@@ -12,18 +12,20 @@ and changelog).
 
 In JavaScript or TypeScript, the [`@ugas/spec` npm package](../packages/spec/README.md) ships the
 same files at the same paths, plus types, schema ids and the reference checker; pin it like any
-dependency instead of fetching.
+dependency instead of fetching. Its `files()` and `genres()` exports return the manifest and the
+genre-pack catalog with package-relative paths, so you can read a pack's entities without
+rewriting the site's `v<version>/` prefix.
 
 ## The artifacts
 
 | Artifact | What it is |
 |----------|------------|
 | `index.json` | **Start here.** Manifest of every resource at this version: `id`, `kind`, `path`, `url`, `mediaType`, `bytes`, `sha256`. |
-| `sections/index.json` + `sections/<NN>-<slug>.md` | The spec pre-chunked into individually-fetchable sections with stable ids (`effects`, `attributes`, …). Load one section instead of the whole spec. |
+| `sections/index.json` + `sections/<NN>-<slug>.md` | The spec pre-chunked into individually-fetchable sections with stable ids (`gameplay-effects`, `attributes`, …). Load one section instead of the whole spec. |
 | `SPEC.md` | The whole spec in one Markdown file (if you'd rather not chunk). |
-| `genres/index.json` | Every genre pack: `scope`, `signatureMechanic`, `specPath`, and its `entities[]` (`id`, `type`, `path`). |
+| `genres/index.json` | Every genre pack (10 at this version): `scope`, `signatureMechanic`, `specPath`, and its `entities[]` (`id`, `type`, `path`). |
 | `genres/<pack>/entities/*.yaml` | Copy-and-extend template entities for a genre. |
-| `schemas/<type>.json` / `.yaml` | Per-type JSON Schemas (Draft-07). |
+| `schemas/<type>.json` / `.yaml` | Per-type JSON Schemas (Draft-07), 11 types: `attribute`, `attribute_set`, `gameplay_tag`, `gameplay_effect`, `gameplay_ability`, `gameplay_controller`, `input_action`, `input_modifier`, `input_mapping`, `input_action_set`, `scene`. They are closed (`additionalProperties: false`): an unknown field is an error. Entity keys are PascalCase (`DurationPolicy`, `GrantedTags`). |
 | `schemas/bundle.json` | All schemas in one self-contained document; validate any entity **offline** against it. |
 | `schemas/manifest/*.schema.json` | Meta-schemas for the manifests above, so you can validate what you vendor. |
 | `conformance/valid/` + `conformance/invalid/` | Labelled corpus to test your loader/validator against. |
@@ -48,8 +50,9 @@ dependency instead of fetching.
    and **validate every emitted entity** against the schema named by its `$schema` (resolve it
    offline against `bundle.json`) before use.
 6. **Keep authoring separate from realization.** Author engine-agnostic UGAS data first; map it
-   to your engine (objects, scripts, calculation seams) as a distinct step, and name the engine
-   seams (`ExecCalc_*`) explicitly so they're implementable.
+   to your engine (objects, scripts, calculation seams) as a distinct step, and list the engine
+   seams the data depends on (spec §15.5: `ExecCalc_*` calculators, attribute thresholds such as
+   death at `Health` 0, presentation tasks, gameplay events) so they're implementable.
 7. **Refresh via manifest diff.** On a new UGAS version, diff `index.json` (compare `sha256`s)
    to see exactly what changed and re-vendor only those pieces.
 
@@ -73,6 +76,11 @@ errors = list(validator.iter_errors(entity))  # [] == valid
 Run the shipped `conformance/` corpus through the same code to confirm your validator agrees:
 every `valid/` entity should pass and every `invalid/` entity should fail.
 
+Schema validity is per document. That the documents refer to each other correctly — an
+ability's `Cost` names an effect that exists, every tag is in the registry — is a separate
+check: `checkReferences` in `@ugas/spec`, or `scripts/check_example_references.py <directory>`
+from a source checkout.
+
 ## Behavioral conformance
 
 Entity schema validity does not demonstrate runtime correctness. The separate
@@ -91,13 +99,29 @@ still require tests in the adapter.
 
 ## Authoring skills
 
-The `gameplay-creator-assistant` and `ugas-schema-author` skills (installable from this repo)
-author UGAS data from natural-language intent. Their I/O is pluggable — a **fetch adapter**
-(network / bundled resource / local checkout) and an **output adapter** (write files / return
-data / hand to an engine step) — so a browser or no-egress agent can reuse the authoring logic
-by pointing the fetch adapter at vendored artifacts. They resolve the target version at runtime
-from `versions.json` rather than hard-coding it, and stamp the canonical `ugas.jbltx.com`
-`$schema` on everything they emit.
+Three skills ship in this repo under `.claude/skills/`:
 
-> The `unity-tools` skill in this repo is a Unity-Editor bridge, not part of the consumer
-> packaging; its packaging/distribution is tracked separately.
+| Skill | Scope |
+|-------|-------|
+| `gameplay-creator-assistant` | Scaffolds a whole game from a genre pack into `ugas/<game-name>/` in your project. |
+| `ugas-schema-author` | Authors, reviews, balances and simulates single entities. |
+| `ugas-harness` | Drives author → validate → run → observe → iterate against a live engine. |
+
+The first two author UGAS data from natural-language intent. Their I/O is pluggable — a **fetch
+adapter** (network / bundled resource / npm package / local checkout) and an **output adapter**
+(write files / return data / hand to an engine step) — so a browser or no-egress agent can reuse
+the authoring logic by pointing the fetch adapter at vendored artifacts. They resolve the target
+version at runtime from `versions.json` rather than hard-coding it, and stamp the canonical
+`ugas.jbltx.com` `$schema` on everything they emit.
+
+`gameplay-creator-assistant` bundles `scripts/validate_dir.py`, which validates a directory of
+authored entities against `schemas/bundle.json` (from `--bundle`, an installed `@ugas/spec`, or
+the published site) and runs `checkReferences` when `@ugas/spec` and Node are available:
+
+```sh
+python3 .claude/skills/gameplay-creator-assistant/scripts/validate_dir.py ugas/<game-name>/entities
+```
+
+> `ugas-harness` needs two things that are **not** part of UGAS and do not ship in this repo for
+> its run and observe stages: the `ugas-unity` Unity runtime and the `unity-tools` editor-bridge
+> server. Without them it still authors and validates, and emits its scenarios as ready-to-run code.

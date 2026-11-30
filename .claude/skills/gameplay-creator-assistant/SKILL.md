@@ -66,6 +66,10 @@ adapter** your environment supports; the rest of this skill is identical either 
   `sections/`, `genres/index.json` + the pack(s) you target, and `schemas/bundle.json` into
   your resource tree at build time, then read them through your resource-read tool. No runtime
   network needed. This is the recommended mode for embedded consumers.
+- **npm package** — in a JavaScript/TypeScript project, `@ugas/spec` ships the same files at
+  the same paths (`node_modules/@ugas/spec/schemas/bundle.json`, `genres/index.json`,
+  `sections/`), and its `genres()` export returns the pack catalog with package-relative entity
+  paths. The package version is the UGAS version.
 - **Local checkout** — if a `jbltx/ugas` checkout is at hand, read its working tree
   (`spec/`, `schemas/`, `genres/<pack>/`); match the checkout's version to `UGAS_VERSION`.
 
@@ -98,8 +102,8 @@ resolve it offline against `schemas/bundle.json` rather than over the network.
 4. **Delegate entity authoring** — Hand the per-entity YAML generation, schema-field lookups,
    and balancing math to the `ugas-schema-author` skill. You own the *whole-game* structure
    and consistency; it owns *single-entity* correctness.
-5. **Validate** — Check every file against the fetched JSON schemas (or via
-   `ugas-schema-author`) and fix every error before presenting the game.
+5. **Validate** — Run `scripts/validate_dir.py` (bundled with this skill) over the output
+   directory and fix every failure before presenting the game.
 
 ## Working autonomously (and as a harness building block)
 
@@ -160,7 +164,7 @@ shooter") or the user hasn't given a full brief.
 5. **Delegate entity authoring.** For each new or modified entity, use `ugas-schema-author`
    to generate the exact YAML, look up schema fields, and sanity-check the math.
 6. **Validate & present.** Validate, fix errors, then summarize the game: what each pillar
-   contains, the player loop, and the engine seams (`ExecCalc_*`) the user must implement.
+   contains, the player loop, and the engine seams (§15.5) the user must implement.
 
 ### One-shot mode (for AI agents and power users)
 
@@ -169,7 +173,7 @@ definition with no interactive Q&A. Conceptually:
 
 ```
 build(genre="shooter", brief="4-player arena FPS, 3 weapons, shields regen, headshots matter")
-  -> a complete entities/ set (4 pillars + Gameplay Controller), validated
+  -> ugas/<game-name>/entities/ (4 pillars + Gameplay Controller) + README.md, validated
 ```
 
 Trigger one-shot mode when the user gives a genre and enough of a brief in one message, or
@@ -177,13 +181,13 @@ explicitly asks for "the whole thing" without wanting questions. Resolve the gen
 fetched catalog (fuzzy-match the name; if ambiguous, pick the closest pack and say so), apply
 the same scaffolding and delegation as guided mode, infer reasonable defaults for anything the
 brief omits, validate, and return the result with a short note listing the assumptions you
-made and the engine seams to implement.
+made and the engine seams (§15.5) to implement.
 
 ## The genre packs are your catalog
 
 Don't hardcode the genre list — read it from the published catalog so new packs appear
-automatically. Fetch `{UGAS_DOCS}/{UGAS_VERSION}/genres/` (or the `llms.txt` index, which
-lists every pack). For each pack you'll find:
+automatically. Fetch `{UGAS_DOCS}/{UGAS_VERSION}/genres/index.json` (or call `genres()` from
+`@ugas/spec`). For each pack you'll find:
 
 - a **spec** — what the pack is and its signature mechanics, with worked examples;
 - **`entities/*.yaml`** — the template entities you copy and extend.
@@ -204,47 +208,122 @@ Use this as the completeness checklist:
    attribute set.
 2. **Tags** — a tag registry covering states (`State.*`), loadout/classification, ability
    types, damage types, teams/immunity. State is mutated **only through Effects** — abilities
-   never write tags directly.
-   - **Reference the core lifecycle tags; never redeclare them.** `State.Alive`,
-     `State.Combat`, and `State.Dead` are owned by the core spec's tag registry. Your game
-     *references* them on abilities/effects/controllers, but must **not** add its own
-     declarations of them. Reason: when the core registry is loaded alongside your registry,
-     a duplicate declaration is a tag collision that fails validation and creates two
-     conflicting definitions of the same state. Declare only the genre/game-specific states
-     you add.
+   never write tags directly, and every tag a controller owns is held by an active effect
+   (§9.7).
+   - **Declare every tag you reference — lifecycle tags included.** There is no shared "core
+     registry" loaded alongside yours: a tag resolves only if *your* registry declares it, or
+     declares a descendant of it (a parent of a registered tag is implicitly registered —
+     declaring a parent does not register its children). `State.Alive`, `State.Dead`
+     and any other lifecycle tag the game uses go in the registry like every other tag; the
+     packs do exactly this so that they resolve as standalone sets. Declare each tag once.
+   - **`GrantedTags` needs a durational effect.** An `Instant` effect is never active, so
+     `GrantedTags` on one is invalid (§9.7). A lasting state such as `State.Dead` is granted by
+     an `Infinite` effect.
 3. **Abilities** — the player's verbs. Each gates on `ActivationRequiredTags`, blocks on
-   `ActivationBlockedTags`, references its `Cost`/`Cooldown` effects, and drives `Tasks`.
-4. **Effects** — costs, cooldowns, buffs/debuffs, damage, and state grants. Stateful or
-   branching math (reload transfer, hit resolution) goes through an `Executions`
-   `CalculatorClass` (an `ExecCalc_*` engine seam), not a static modifier.
-5. **Gameplay Controller** — the actor that ties it together: its Attribute Set, granted
-   abilities, active/startup effects, and owned tags. Provide at least the player; add
-   enemies/NPCs when the brief calls for combat targets. Record expected `CurrentValue`s where
-   a worked example aids the engine implementer.
+   `ActivationBlockedTags`, references its `Cost` (an `Instant` effect) and `Cooldown` (a
+   durational effect granting a `Cooldown.*` tag) by effect `Name`, and lists `Tasks`.
+   - `Tasks` run in declaration order and are the ability's whole behaviour after Commit
+     (§10.7). Use the **core task vocabulary of §10.8** with exactly its `Params` keys
+     (`WaitDelay`, `WaitInputRelease`, `WaitGameplayEvent`, `WaitTagAdded`, `WaitTagRemoved`,
+     `ApplyEffectToOwner`, `RemoveEffectFromOwner`, `ApplyEffectToTarget`,
+     `ApplyEffectToActorsInRadius`, `WaitAny`) — read that section rather than guessing.
+   - An ability that applies an effect it should later take away ends its sequence with
+     `RemoveEffectFromOwner`: ending an ability removes nothing else, and that cleanup task
+     still runs when the ability is cancelled.
+   - Target enemies with `Affiliation: Hostile`, not with an absolute team tag.
+   - Presentation tasks (`PlayMontage`, `SpawnProjectile`, `WaitTargetData`, …) are engine
+     seams and never change Attributes or Tags; any other task `Type` is an extension task the
+     engine must implement, or it refuses to grant the ability. Use one only when the core
+     vocabulary cannot express the mechanic, and list it as a seam.
+4. **Effects** — costs, cooldowns, buffs/debuffs, damage, and state grants. A durational
+   effect changes a value only while active unless it has a `Period`; periodic executions
+   write the Base Value (§9.3). Repeated applications follow the effect's `ExecutionPolicy`,
+   capped by `MaxInstances` (§9.6) — there are no "stacks". Stateful or branching math (reload
+   transfer, hit resolution) goes through an `Executions` `CalculatorClass` (an `ExecCalc_*`
+   engine seam), not a static modifier.
+5. **Gameplay Controller** — the actor that ties it together. It is a *configuration*
+   (§4.6): a required `Name` (what a scene placement refers to), its `AttributeSets` with Base
+   Values, `GrantedAbilities`, startup effects under `ActiveEffects` (`EffectClass` and
+   optionally `Level` only), and `OwnedTags`. Leave out snapshot fields (`Handle`, `bIsActive`,
+   `RemainingDuration`, `InstanceCount`, …); include a `CurrentValue` only when it is exactly
+   what the pipeline produces from the Base Values and startup effects. Provide at least the
+   player; add enemies/NPCs when the brief calls for combat targets.
+6. **Engine seams** — the list of what the engine must supply for the data to play (§15.5).
+   See *Name the engine seams* below.
 
 Cross-consistency rules (verify before validating):
-- Every ability's `Cost`/`Cooldown` references an effect that exists (or is intentionally
-  referenced-not-shipped, the Racing/Shooter convention — call it out if so).
-- Every effect modifies an attribute defined in an Attribute Set.
-- Every tag referenced by an ability/effect/controller exists in your tag registry **or** is a
-  core lifecycle tag referenced by design (not redeclared).
-- Win/lose conditions map to real states (e.g. `State.Dead` granted by a lethal-damage path).
+- Every ability's `Cost`/`Cooldown`, every task `EffectClass` and every controller
+  `ActiveEffects` entry names an effect that exists in the set.
+- Every effect modifies an attribute defined in an Attribute Set, and every controller
+  `AttributeSets` entry names a set that exists.
+- Every tag referenced by an ability/effect/controller is declared in your tag registry.
+- Win/lose conditions map to real states, and whatever produces them is either data (an
+  effect applied by a task) or a named engine seam (e.g. "apply `GE_Dead` when `Health`
+  reaches 0").
+
+## Name the engine seams
+
+UGAS has no declarative "when Attribute X reaches V, do Y". Such reactions, and everything
+else the data refers to but cannot define, are **engine seams** (§15.5), and a distributed
+data set MUST list the ones it depends on. Write an "Engine seams" section in the game's
+`README.md` with, for each seam, its kind, the identifier the data uses, and what the runtime
+must do:
+
+| Kind | Identifier in the data |
+|------|------------------------|
+| Attribute thresholds (death at `Health` 0, exhaustion, level-up) | none — describe the trigger and the effect to apply |
+| Execution calculations | `Executions[].CalculatorClass` (`ExecCalc_*`) |
+| Magnitude calculators | `Magnitude.CalculatorClass` (`MMC_*`) |
+| Curve tables | `Magnitude.Curve` |
+| Input-modifier calculators | `CalculatorClass` on the modifier |
+| Presentation and extension tasks | `Tasks[].Type` |
+| Gameplay events | `Params.EventTag` of a `WaitGameplayEvent` |
+| Spatial queries and affiliation | `Area`, `MaxRange`, `Affiliation`, regions |
+| Physics-owned state (grounded, in water) | none — name the effect the engine applies and removes |
+
+If the game uses none, say so. Never leave a mechanic resting on an unlisted seam.
 
 ## Output & validation
 
-- **Where to write.** Write into the **consumer's own project**, not into any UGAS path. If
-  the project has an obvious home for gameplay data, use it; otherwise default to a clear
-  directory like `ugas/<game-name>/` (or ask in guided mode) and tell the user where the files
-  landed and how to point their engine/validator at them.
+- **Where to write.** Always `ugas/<game-name>/` at the root of the **consumer's own
+  project**, unless the user names another directory:
+
+  ```
+  ugas/<game-name>/
+    README.md          # what the game is, the assumptions made, and the "Engine seams" section
+    entities/*.yaml    # every entity, one directory, the layout the genre packs use
+  ```
+
+  Tell the user where the files landed. Never write into a UGAS path (`schemas/`, `genres/`).
 - **`$schema` on every file.** Each entity carries the concrete, version-pinned canonical id
   `https://ugas.jbltx.com/<UGAS_VERSION>/schemas/<type>.json` (see *the canonical source* for
-  why the concrete resolved version, not the placeholder or a raw.githubusercontent URL).
+  why the concrete resolved version, not the placeholder or a raw.githubusercontent URL). All
+  files name the same version.
 - **No placeholder scalars.** Use real values; tokens like `string`/`float` fail validation.
-- **Validate and fix.** Validate every file before presenting, by either:
-  - delegating to `ugas-schema-author` (preferred — it owns validation), or
-  - validating each file against the schema named by its `$schema` — resolve it offline against
-    `schemas/bundle.json` (one file, no network) or fetch `schemas/<type>.json`.
-  Resolve every error before presenting the game.
+- **Closed schemas.** A field the schema does not define fails validation — never add one to
+  carry a note; use a YAML comment or the entity's `Metadata`.
+- **Validate and fix.** One path, and it works in a project that has nothing of UGAS but
+  these files:
+
+  ```bash
+  python3 <this skill's directory>/scripts/validate_dir.py ugas/<game-name>/entities
+  ```
+
+  It needs `pyyaml` and `jsonschema`. It validates every document against the schema bundle
+  for the version the files name — `schemas/bundle.json`, which dispatches on each document's
+  `$schema` — and rejects a `%%UGAS_VERSION%%` placeholder, a non-canonical `$schema` host and
+  mixed versions. The bundle comes from `--bundle <file>` if given, else from
+  `node_modules/@ugas/spec/schemas/bundle.json`, else it is fetched from
+  `{UGAS_DOCS}/{UGAS_VERSION}/schemas/bundle.json`. With no network and no package, download
+  or vendor `bundle.json` once and pass `--bundle`.
+
+  Cross-entity references are checked by `checkReferences` from `@ugas/spec` when Node and
+  the package are installed. Read the `references:` line of the report: `checked` means they
+  resolve; `skipped: …` means **you** must verify the cross-consistency rules above by
+  reading the files, and say in your summary that the reference check did not run.
+
+  Done means `all_valid: true`. If the script cannot run at all (exit status 2), say so and
+  say why; do not present the game as validated.
 
 ## Delegating to `ugas-schema-author`
 
@@ -269,8 +348,9 @@ If `ugas-schema-author` is unavailable, fall back to the fetched schema YAMLs an
   modifier `Channel`s; racing: a traction calc). Preserve it — it's the genre's identity.
 - **Prefer additive extension.** New mechanics are new Effects + Abilities + `State.*` tags
   granted by Effects, never edits that contradict the spec or the pack's spec.
-- **Name the engine seams.** List every `ExecCalc_*` the game relies on so the implementer
-  knows exactly what custom code to write; everything else is pure data.
+- **Name the engine seams.** List every seam the game relies on (§15.5) — calculators,
+  attribute thresholds, presentation tasks, gameplay events — so the implementer knows exactly
+  what custom code to write; everything else is pure data.
 
 ## Author engine-agnostic data vs realize it in an engine
 
@@ -281,10 +361,10 @@ These are two separate concerns; this skill owns only the first.
   schemas/packs and an output adapter for the result. A browser, an IDE, or a CI job can all
   author.
 - **Realization** maps that data onto a specific engine — attributes to fields, tags to a
-  string set, abilities/effects to functions, and each `ExecCalc_*` to an engine seam. That is
+  string set, abilities/effects to functions, and each engine seam to code. That is
   the consuming project's job, downstream of authoring, and varies per engine.
 
-Keep them decoupled: emit portable data and **name the `ExecCalc_*` seams** the game relies on,
+Keep them decoupled: emit portable data and **name the engine seams** the game relies on,
 but do not assume or generate engine code here. A consumer can adopt authoring without
 inheriting any engine or environment assumptions.
 
@@ -293,13 +373,15 @@ inheriting any engine or environment assumptions.
 If you're ever invoked *inside* the UGAS spec repo (you'll see `schemas/` and `genres/` at the
 repo root), prefer those local files over fetching — they're authoritative and free. In that
 mode, the `%%UGAS_VERSION%%` placeholder in `$schema` is correct (the repo's pipeline
-substitutes it), and the repo's own `scripts/validate_schema_examples.py` validates entities
-written under `schemas/examples/`. Everything else in this skill applies unchanged.
+substitutes it), and the repo's own checks apply instead of `validate_dir.py`:
+`python3 scripts/validate_schema_examples.py` for entities written under `schemas/examples/`,
+and `python3 scripts/check_example_references.py <directory>` for references. Everything else
+in this skill applies unchanged.
 
 ## Non-goals
 
 - **Engine-specific code generation.** This skill produces engine-agnostic UGAS data, not
-  Unity/Unreal/Godot code. (Naming the `ExecCalc_*` seams to implement is fine; writing the
+  Unity/Unreal/Godot code. (Naming the engine seams to implement is required; writing the
   engine code is not.)
 - **Authoring new genre packs.** Creating or editing the packs published under `genres/` is a
   separate workflow — this skill *consumes* packs, it doesn't produce them.

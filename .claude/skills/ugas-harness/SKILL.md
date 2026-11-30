@@ -10,8 +10,9 @@ description: >
   Iterate: it delegates authoring to `gameplay-creator-assistant` and `ugas-schema-author`,
   validates against the JSON schemas, imports into a Unity project running the `ugas-unity`
   runtime, exercises the systems with the `unity-tools` eval-sim, and fixes what fails —
-  autonomously, pausing only at genuine decision forks. Prerequisite for the Run/Observe
-  stages: a Unity project with `ugas-unity` and the `unity-tools` server installed. For pure
+  autonomously, pausing only at genuine decision forks. External prerequisite for the
+  Run/Observe stages (neither ships with UGAS): a Unity project with the `ugas-unity` runtime
+  and the `unity-tools` editor-bridge server installed. For pure
   scaffolding with NO in-engine verification, use `gameplay-creator-assistant` directly.
 ---
 
@@ -31,13 +32,13 @@ acceptance scenarios. Green scenarios are the definition of done.
 | Stage | What happens | Tool / building block | Output |
 |-------|--------------|-----------------------|--------|
 | **1. Author** | Scaffold the four pillars + Controller from the closest genre pack, extended to the brief | `gameplay-creator-assistant` (whole game) → `ugas-schema-author` (each entity) | `entities/*.yaml` |
-| **2. Validate** | Every file passes its JSON schema; cross-references resolve | schemas + `ugas-schema-author` / `scripts/validate_schema_examples.py` | validated entities |
+| **2. Validate** | Every file passes its JSON schema; cross-references resolve | `gameplay-creator-assistant`'s `scripts/validate_dir.py <entities dir>` (schema bundle + reference check) | validated entities |
 | **3. Run** | Import the entities into the Unity project and build the runtime state | `unity-tools eval` against `ugas-unity` | live `UgasController`s |
 | **4. Observe** | Exercise the signature mechanics deterministically and read the results | `unity-tools eval` / `run-tests --mode EditMode` | pass/fail + numbers |
 | **5. Iterate** | Diagnose each failure; fix the definition, or flag a genuine runtime/spec gap | you | a fix or a precise report |
 
 Repeat 3–5 until the genre's acceptance scenarios pass. Then summarize what works, the numbers
-observed, the engine seams the consumer must still implement (`ExecCalc_*`), and every
+observed, the engine seams the consumer must still implement (§15.5), and every
 assumption you made.
 
 ## Building blocks — delegate, don't reinvent
@@ -46,11 +47,19 @@ assumption you made.
 |------|-----------|
 | `gameplay-creator-assistant` | Whole-game structure from a genre pack: which pillars/actors/mechanics; cross-entity consistency. It fetches the spec/schemas/packs from the docs site. |
 | `ugas-schema-author` | Single-entity YAML correctness, schema-field lookups, the modifier-pipeline math, and **balance simulation** (`scripts/simulate.py`: DPS curves, time-to-kill, build compares). |
-| `unity-tools` | The Run/Observe substrate — drive the live editor: `reload`, `eval`, `run-tests --mode EditMode`, `get-logs`. |
+
+The first two are skills that ship with UGAS. The Run/Observe substrate is **not** a skill and
+is not part of UGAS — it is an external prerequisite the user's Unity project must already have:
+
+| External tool | What it provides |
+|---------------|------------------|
+| `ugas-unity` | The Unity runtime that loads UGAS data (`UgasController`, `UgasSpatialWorld`, `SceneLoader`). |
+| `unity-tools` | An editor-bridge command-line server that drives the live Unity editor: `reload`, `eval`, `run-tests --mode EditMode`, `get-logs`. |
 
 Own the *loop* and the *verification*; delegate *authoring* and *balancing* to the skills that
 carry those contracts. If a skill isn't installed, fall back to the fetched schema YAMLs and the
-pack `entities/` as worked examples.
+pack `entities/` as worked examples. If the external tools are absent, see *Prerequisites &
+environment*.
 
 ## Genre packs are soft priors, not truth
 
@@ -58,8 +67,9 @@ A pack is the fastest correct starting point, not a specification to obey. You m
 extend, or **depart** from any pack element when the brief calls for it. Two rules:
 
 - Extend **additively** and through the pillars — new `State.*` tags granted by Effects, new
-  Effects/Abilities — never by mutating attributes directly (§3.1) or redeclaring core lifecycle
-  tags (`State.Alive/Combat/Dead` are owned by the core registry; reference, don't redeclare).
+  Effects/Abilities — never by mutating attributes directly (§3.1). Every tag the game
+  references, lifecycle tags such as `State.Alive` / `State.Dead` included, is declared in the
+  game's own tag registry; nothing else supplies them.
 - A *meaningful* departure from the pack's signature model (e.g. replacing hitscan with
   projectiles, or ammo with heat) is a **fork** — surface it at the Ask gate below before you
   commit to it. Cosmetic deviations (numbers, names) need no confirmation.
@@ -107,25 +117,47 @@ for AoE — then assert on granted tags and attribute deltas.
 Rules that keep verification honest:
 
 - **EditMode + `eval` only.** They are reliable. **Do NOT drive PlayMode through the `unity-tools`
-  server — it wedges** (see the `unity-tools` skill / project notes); use the in-editor Test Runner
-  if PlayMode is ever truly needed.
+  server — it wedges** (a limitation of that external tool; see its own documentation); use the
+  in-editor Test Runner if PlayMode is ever truly needed.
 - **`reload` after any C# change** before running.
 - **CI is not your oracle.** In `ugas-unity`'s CI the Unity test job is *skipped* (no license); the
   authoritative signal is your **local** EditMode/eval run against the live editor.
-- **Determinism.** Fixed tick sizes, seeded RNG (§9.5), and stable spatial ordering (§17.7) so a
+- **Determinism.** Fixed tick sizes, seeded RNG (§9.5.1), and stable spatial ordering (§17.7) so a
   scenario's result is reproducible — otherwise it isn't an oracle.
 - `Object` is ambiguous in `eval`; use `UnityEngine.Object.DestroyImmediate` and clean up spawned
   GameObjects/SOs.
-- **Ability tasks run in *sequence*, and the factory models a *subset* of them.** Tasks execute in
-  declaration order — each pauses the ability until it completes, then the next activates (so
-  `[WaitDelay, ApplyEffectToOwner]` = "wait, then act"; the ability auto-ends after the last task).
-  **Modeled:** `WaitDelay` (honors `Duration`), `ApplyEffectToOwner`, `RemoveEffectFromOwner`,
-  `ApplyEffectToActorsInRadius`, `ApplyEffectToTarget` (nearest-in-range, name-filtered), `WaitTagAdded`,
-  and `WaitInputRelease` (needs the controller's input-state source — auto-wired by `UgasInputSystem`).
-  **Still NoOp:** `PlayMontage`, `WaitGameplayEvent`, `WaitTargetData`. So don't infer a mechanic works
-  from "the ability activated" — when its verb is an unmodeled task, that task did *nothing*. Verify an
-  ability-driven mechanic by confirming its task type is modeled, or by **applying its payload Effect(s)
-  directly** and asserting the state change.
+
+## Ability tasks — the spec defines them, the runtime may lag
+
+What a task sequence means is **normative spec text, not a property of any runtime**:
+
+- **§10.7** — how an ability's `Tasks` array runs: declaration order, one task at a time, the
+  ability ends after the last task, nothing is cleaned up implicitly, and on cancel only the
+  remaining cleanup tasks run. It also classifies every task `Type` as core gameplay,
+  presentation, or extension, and says what a runtime must do with each.
+- **§10.8** — the core task vocabulary: every core `Type`, its exact `Params` keys, its
+  semantics, and how `ApplyEffectToTarget` / `ApplyEffectToActorsInRadius` select targets.
+
+Read those sections for the vocabulary; do not work from a remembered list. Write each
+scenario's oracle from §10.7–10.8, never from what the runtime happens to do.
+
+**A property of the external `ugas-unity` runtime, not of UGAS:** its task factory has modeled
+only a subset of the task types, and it has substituted a no-op for the ones it lacks. The
+subset changes between `ugas-unity` versions, so establish it for the version in the project
+(its task factory, or a one-line eval-sim per task type) before trusting an ability-driven
+scenario. Then:
+
+- A **core** task (§10.8) the runtime does not model is a **runtime conformance gap**: §10.7
+  requires core tasks to be implemented with exactly the §10.8 semantics. Report it; do not
+  rewrite the ability to avoid the task.
+- A **presentation** task that does nothing is conformant — §10.7 lets a runtime without it
+  complete it immediately — and it must not be where the gameplay consequence lives.
+- An **extension** task the runtime lacks must make it refuse to grant the ability (§10.7). A
+  runtime that grants it and silently skips the task is non-conformant; report that too.
+
+So don't infer a mechanic works from "the ability activated". Until the gap is fixed, verify
+the mechanic by **applying its payload Effect(s) directly** and asserting the state change,
+and say in the report that the ability path itself was not exercised.
 
 ## Compose a scene (§18)
 
@@ -163,14 +195,20 @@ On failure, read the eval output and localize:
 - **Right definition, wrong engine behavior** → a genuine `ugas-unity` runtime gap or a spec
   ambiguity. Do not paper over it in the data. Capture the minimal failing eval-sim, and flag it
   (a `ugas-unity` issue, or a spec question) — a precise repro is the deliverable.
-- **Missing seam** → the mechanic needs an `ExecCalc_*` execution the consumer implements; note it
-  as a seam, not a failure.
+- **Missing seam** → the mechanic depends on an engine seam (§15.5) the consumer implements — an
+  `ExecCalc_*` execution, an attribute-threshold reaction such as death at `Health` 0, a gameplay
+  event; note it as a seam, not a failure.
 
-Before flagging a runtime gap, rule out two **known-correct-but-surprising** behaviors: (1) a mechanic
-whose ability verb is an unmodeled task silently no-ops (see the task-factory caveat above) — assert on
-the payload directly; (2) **periodic effects on a clamped resource clamp *after each execution*, not
-over their net sum** (§9.3), so stacked regen/decay (or boost/drag on a bounded speed) is order-sensitive
-at a bound — an "off" survival/racing number is often this, not a bug.
+Before flagging a runtime gap, check the scenario's oracle against the spec rules that most often
+surprise: (1) **periodic effects on a clamped resource clamp *after each execution*, not over their
+net sum** (§9.3), so opposing regen/decay (or boost/drag on a bounded speed) is order-sensitive at a
+bound — an "off" survival/racing number is often this, not a bug; (2) **periodic execution *n* is due
+at `t0 + n × Period`, and one due at the instant of expiry fires before removal** (§9.3) — `Duration`
+10 / `Period` 1 is 10 executions, 11 with `ExecuteOnApplication`; (3) **a Base Value write re-clamps
+first** (§5.2, §5.4), so a hit taken after a `MaxHealth` buff expired is visible rather than absorbed;
+(4) **a durational effect without a `Period` never changes the Base Value** — its value returns at
+expiry (§9.2); (5) repeated applications follow the effect's `ExecutionPolicy` and `MaxInstances`
+(§9.6). If the runtime disagrees with one of these, that is the runtime gap to report.
 
 ## Prerequisites & environment
 

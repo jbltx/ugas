@@ -56,8 +56,8 @@ CurrentValue = clamp( (BaseValue + Σ Add) × Π_channels (1 + Σ magnitudes) + 
 
 There is no separate "additive percentage" operation — the only operations are `Add`,
 `Multiply`, `AddPost`, and `Override`. `Multiply` takes a **signed bonus**, not a raw
-factor: `+0.25` means +25% and `-0.25` means −25%. There is no `Divide`; a 50% reduction
-is `Multiply` with magnitude `-0.5`.
+factor: `+0.25` means +25% and `-0.25` means −25%. A 50% reduction is `Multiply` with
+magnitude `-0.5` (a magnitude of `0.5` would be a +50% bonus).
 
 Full 7-step pipeline (spec §5.3 Order of Operations):
 1. Sum all flat `Add` magnitudes: `flat = ΣAdd`
@@ -72,16 +72,49 @@ Modifiers sharing a `Channel` **add** their magnitudes into one factor; differen
 multiply. A `Multiply` with no `Channel` is its own implicit singleton (contributing
 `1 + magnitude`), *not* a member of a shared global channel.
 
-There are three duration policies:
-- **Instant** — Permanently changes the Base Value. Not "active" after application.
+There are three duration policies (spec §9.2):
+- **Instant** — Permanently changes the Base Value. Never "active", so it cannot grant tags:
+  `GrantedTags` on an `Instant` effect is invalid and the schema rejects it (§9.7).
 - **HasDuration** — Temporarily modifies Current Value for a set time. Reverts on expiry.
 - **Infinite** — Modifies Current Value until explicitly removed.
+
+Rules that the schemas alone do not make obvious:
+
+- **A `Period` changes what the modifiers do.** On a durational effect *without* `Period`, a
+  modifier is a temporary Current-Value modifier that disappears at expiry. *With* `Period`,
+  each execution writes `Add` / `AddPost` / `Override` to the Base Value, permanently (§9.3).
+  A damage-over-time effect therefore needs a `Period`; without one the "damage" comes back
+  when the effect ends.
+- **Periodic timing (§9.3).** Execution *n* is due at `t0 + n × Period`, and an execution due
+  at the instant of expiry fires before the effect is removed. A `HasDuration` effect
+  executes `floor(Duration / Period)` times, plus one with `ExecuteOnApplication: true`.
+  `Duration: 10`, `Period: 1` is 10 executions (t = 1 … 10), or 11 with
+  `ExecuteOnApplication` (t = 0 … 10).
+- **Every Base Value write is re-clamp, operate, clamp (§5.2, §5.4).** The stored Base Value
+  is first clamped to the bounds as they resolve now, then the operation is applied, then the
+  result is clamped. Each periodic execution is such a write, so bounds apply after every
+  execution, never once over a net sum.
+- **Every tag a controller owns is held by an active effect (§9.7).** A state that should
+  last is granted by a `HasDuration` / `Infinite` effect and ended by removing that effect.
+  `EffectTags` describe the effect itself and are never added to the target (§9.1).
+- **There are no "stacks".** How repeated applications of the same effect interact is the
+  effect's `ExecutionPolicy` — `RunInParallel` (default), `RunInSequence`, `RunInMerge` —
+  optionally capped by `MaxInstances` (§9.6). The number of instances held is
+  `InstanceCount`, a controller *snapshot* field (§4.6), not something an effect authors.
+- **Application can fail (§9.1).** `ApplicationRequiredTags` and `ApplicationBlockedTags` are
+  tested once, at application; an immunity is an `ApplicationBlockedTags` entry.
+- **An ability's `Tasks` are its whole behaviour after Commit.** They run in declaration
+  order (§10.7); use the core task types of §10.8 and their exact `Params` keys. Anything a
+  data file cannot express is an engine seam (§15.5) and must be named, not implied.
+- **The schemas are closed.** A field that is not in `references/schemas.md` fails
+  validation; do not invent one to carry an idea the schema has no place for.
 
 Read `references/schemas.md` for the full schema definitions. Always refer to it when
 generating entity files — never guess at field names or allowed values.
 
-> The schema definitions are **bundled** in `references/schemas.md`, so authoring and validation
-> work fully offline — the `$schema` URL you stamp is a canonical *identifier*, not a runtime fetch.
+> The schema definitions are **bundled** in `references/schemas.md` — all 11 schemas, generated
+> verbatim from the UGAS repository's `schemas/` (never edit it by hand) — so authoring works
+> fully offline. The `$schema` URL you stamp is a canonical *identifier*, not a runtime fetch.
 > If you need spec prose beyond the schemas (mechanic semantics, section references), read `spec/`
 > from a local `jbltx/ugas` checkout matched to the version you are authoring against.
 
@@ -111,14 +144,23 @@ When the user asks you to create a gameplay entity:
    UGAS repo is the `%%UGAS_VERSION%%` placeholder correct).
 
 4. **Generate YAML** — Produce clean, commented YAML files. Use the examples in
-   `references/schemas.md` as style guides. Place output files in `schemas/examples/`
-   unless the user specifies otherwise.
+   `references/schemas.md` as style guides. Inside the UGAS repo, place output files in
+   `schemas/examples/`; in any other project, write where the user's gameplay data lives
+   (ask once if it is not obvious).
 
-5. **Validate** — After writing files, run the project's validation script:
-   ```bash
-   python scripts/validate_schema_examples.py
-   ```
-   Fix any errors before presenting the result.
+5. **Validate** — After writing files, validate them and fix any errors before presenting
+   the result.
+   - Inside the UGAS repo:
+     ```bash
+     python3 scripts/validate_schema_examples.py
+     python3 scripts/check_example_references.py
+     ```
+   - In any other project those scripts do not exist. Validate each entity against the
+     schema bundle of the targeted version (`schemas/bundle.json`, published at
+     `https://ugas.jbltx.com/<version>/schemas/bundle.json` and shipped in the `@ugas/spec`
+     npm package). If the `gameplay-creator-assistant` skill is installed, its
+     `scripts/validate_dir.py <directory> --bundle <bundle.json>` does this for a whole
+     directory. If you cannot run a validator, say so instead of claiming the files are valid.
 
 6. **Cross-reference** — Check that all references are consistent:
    - Abilities referencing Cost/Cooldown effects that exist
@@ -138,13 +180,15 @@ When the user asks you to review or improve existing entities:
 
 3. **Design review** — Look for gameplay design issues:
    - Effects with no GameplayCues (missing feedback)
-   - Abilities with no ActivationBlockedTags (can be spammed without restriction)
+   - Abilities with neither a `Cooldown` nor `ActivationBlockedTags` (can be spammed)
+   - A durational effect that changes a resource without a `Period` (reverts at expiry)
    - Attributes without Clamping (can go negative or infinite)
    - Missing Metadata (no DisplayName, no Description)
 
 4. **Suggest improvements** — Propose additions that would make the system more
    complete. If there's a Health attribute but no MaxHealth, suggest it. If there's
-   a damage effect but no death handling, mention it.
+   a damage effect but no death handling, mention it — and say that reacting to `Health`
+   reaching 0 is an engine seam (§15.5), not something a data file can declare.
 
 ## Spec & Schema Audit workflow
 
@@ -157,44 +201,50 @@ this structured checklist:
 Work through these categories. For each, check the relevant files, note findings
 immediately, then move to the next category:
 
-1. **Modifier operations alignment** — Compare operations listed in PURPOSE.md, the
-   SPEC, and the schema `enum` values. Known pitfall: PURPOSE.md mentions "Divide"
-   as a modifier operation, but the only operations are `Add`, `Multiply`, `AddPost`,
-   and `Override`. A reduction is `Multiply` with a *negative signed* magnitude
-   (`-0.5` for −50%) — NOT a reciprocal factor like `0.5`, which under the
-   `1 + magnitude` convention is a +50% bonus. The SPEC itself says "There is no
-   Divide operation." Flag any contradictions.
+1. **Modifier operations alignment** — Compare the operations in the spec (§5.3, §9.4.1)
+   with the schema `enum` values. There are exactly four: `Add`, `Multiply`, `AddPost`,
+   `Override`. A reduction is `Multiply` with a *negative signed* magnitude (`-0.5` for
+   −50%) — NOT a reciprocal factor like `0.5`, which under the `1 + magnitude` convention
+   is a +50% bonus. Flag any text or example that treats a magnitude as a raw factor.
 
-2. **JSON Schema keyword consistency** — Check whether schemas use `$defs` or
-   `definitions` for internal references. Both are valid JSON Schema keywords but
-   mixing them in the same project is inconsistent. Check all `.json` schema files.
+2. **YAML / JSON twins** — Every `schemas/<type>.yaml` has a `schemas/<type>.json` twin.
+   Run `python3 scripts/compare_schema_definitions.py` and report what it reports; do not
+   compare the pairs by eye.
 
-3. **Tag pattern enforcement** — The `gameplay_tag.yaml` and `gameplay_controller.yaml`
-   schemas enforce a regex pattern on tag strings (e.g., `^[A-Z][a-zA-Z0-9]*(\.[A-Z][a-zA-Z0-9]*)*$`).
-   Check whether `gameplay_ability` and `gameplay_effect` schemas enforce the same
-   pattern on their tag fields (`AbilityTags`, `BlockedByTags`, `GrantedTags`, etc.).
-   If they don't, flag the inconsistency.
+3. **Tag pattern enforcement** — Every tag-typed field in every schema should carry the
+   tag regex (`^[A-Z][a-zA-Z0-9]*(\.[A-Z][a-zA-Z0-9]*)*$`): `AbilityTags`,
+   `ActivationBlockedTags`, `GrantedTags`, `EffectTags`, `ApplicationBlockedTags`,
+   `OwnedTags`, and so on. Flag a tag field without it.
 
-4. **Stacking configuration** — The SPEC discusses stacking behavior (MaxStacks,
-   StackingType, stack expiration policies). Check whether these fields exist in the
-   `gameplay_effect` schema. If missing, flag it.
+4. **Execution policy** — The spec has no stacking; it has execution policies (§9.6).
+   Check that `ExecutionPolicy` and `MaxInstances` in the `gameplay_effect` schema, and
+   `InstanceCount` / `ExecutionPolicyState` in the `gameplay_controller` schema, match
+   §9.6 and §4.6. Flag any spec text, example or pack that still says "stack".
 
-5. **Metadata consistency** — Check which schemas include a `Metadata` property and
-   what fields it contains. Flag if some schemas have Metadata and others don't, or
-   if the Metadata structure differs across schemas.
+5. **Closed schemas** — Every object should set `additionalProperties: false` unless it is
+   a name-keyed map or free-form metadata. Flag an object that silently accepts unknown
+   fields, and any example that only validates because of one.
 
-6. **BlockedByTags vs ActivationBlockedTags** — The ability schema has both
-   `BlockedByTags` and `ActivationBlockedTags`. Check whether the spec clarifies the
-   semantic difference. Flag if ambiguous.
+6. **Schema-encoded rules** — Check that rules the spec states as invalid are rejected by
+   the schema rather than left to prose: `HasDuration` requires `Duration`; `GrantedTags`
+   on an `Instant` effect is invalid (§9.7); a controller requires `Name` (§4.6).
 
-7. **Example file validation** — Check example files against their schemas:
-   - Do all examples have `$schema` fields?
-   - Do field names in examples match schema property names exactly?
-   - Are there references to effects/abilities that don't have example files?
+7. **Example file validation** — Run the validators and report their output:
+   ```bash
+   python3 scripts/validate_schema_examples.py
+   python3 scripts/check_example_references.py
+   python3 scripts/run_conformance.py
+   ```
+   Then read the examples for what a validator cannot see: an example whose comment
+   describes behaviour the entity does not have under the spec.
 
-8. **Cross-schema references** — Do effect schemas reference attribute names that
-   match the attribute schema's naming conventions? Do ability schemas reference
-   effect names consistently?
+8. **Spec ↔ schema field names** — For each schema, check that every field the spec's
+   prose and examples use exists in the schema, and that every schema field is described
+   somewhere in the cited section.
+
+**Report only what you can show.** Every finding quotes the file and line it comes from, or
+the validator output that demonstrates it. If a category turns up nothing, say "no finding"
+for it — a clean result is a valid audit outcome, and an invented finding is worse than none.
 
 ### Audit output format
 
@@ -227,16 +277,18 @@ When the user wants to project how attributes evolve over time:
    `xlsx` skill for `.xlsx` output).
 
    **Important simulation config notes:**
-   - For periodic effects (DOTs, HOTs), set `execute_on_application: true` if the
-     first tick should happen immediately when the effect starts. Set `false` if
-     the first tick should happen after one full period elapses.
-   - Example: A "poison that does 8 damage/second for 12 seconds" should use
-     `execute_on_application: true` with `period: 1.0` and `duration: 12.0` to get
-     13 ticks (t=0 through t=12), or `execute_on_application: false` to get 12 ticks
-     (t=1 through t=12). The user's phrasing "8 damage/second for 12 seconds"
-     typically implies 12 ticks of damage (96 total), so use `execute_on_application: true`
-     with `duration: 12.0` — the simulator will produce the first tick immediately at
-     application time, then subsequent ticks every 1s until duration expires.
+   - The simulator follows the spec's periodic timing (§9.3): execution *n* fires at
+     `apply_at + n × period`, and an execution due at the instant of expiry still fires. A
+     periodic effect with `duration: D` and `period: P` executes `floor(D / P)` times;
+     `execute_on_application: true` adds one more, at `apply_at`.
+   - Example: "a poison that does 8 damage/second for 12 seconds" is 12 executions, 96
+     damage. Author it as `period: 1.0`, `duration: 12.0`,
+     `execute_on_application: false` — executions at t = 1 … 12. With
+     `execute_on_application: true` the same effect executes 13 times (t = 0 … 12) for 104
+     damage, which is not what the phrase means.
+   - If the first tick must land immediately *and* the total must stay 12 ticks, use
+     `execute_on_application: true` with `duration: 11.0` (t = 0 … 11). State which reading
+     you chose.
    - For non-periodic duration effects (buffs/debuffs), `execute_on_application` is
      not relevant — the modifiers are applied as long as the effect is active.
 
@@ -290,31 +342,41 @@ explain why and keep it consistent with the existing style.
 Use these as starting points when the user describes a mechanic:
 
 ### Damage-over-Time (DOT)
-- A `HasDuration` effect with a `Period` (e.g., 1s)
+- A `HasDuration` effect with a `Period` (e.g., 1s) — the `Period` is what makes the damage
+  permanent (§9.3)
 - Modifier: `Add` to Health with negative magnitude
 - GrantedTags: `State.Debuff.<Type>` (e.g., `State.Debuff.Poisoned`)
 - GameplayCues for tick feedback
+- Tick count is `floor(Duration / Period)`, plus one with `ExecuteOnApplication`
 
 ### Buff / Debuff
 - `HasDuration` or `Infinite` effect
 - Modifier: `Multiply` or `Add` to target attribute
 - GrantedTags marking the buff state
-- Consider stacking behavior
+- Choose the `ExecutionPolicy` for re-application (§9.6): `RunInMerge` to refresh one
+  instance, `RunInParallel` (default) for independent instances that all contribute, with
+  `MaxInstances` as the cap
 
 ### Resource cost
 - `Instant` effect with negative `Add` to the resource attribute
-- Referenced by ability's `Cost` field
+- Referenced by ability's `Cost` field; the ability cannot activate when the cost would
+  take the attribute below its minimum (§8.3 cost check)
 
 ### Cooldown
 - `HasDuration` effect that grants a `Cooldown.<AbilityName>` tag
-- The ability has `Cooldown.<AbilityName>` in its `ActivationBlockedTags`
+- Referenced by the ability's `Cooldown` field: the ability is on cooldown while its
+  controller has any tag that effect grants (§8.3 cooldown check), so the tag does not also
+  need to be listed in `ActivationBlockedTags`
 
 ### Passive aura
 - `Infinite` effect applied to self or nearby targets
 - Modifiers to relevant attributes
-- Removed when the source is destroyed or moves out of range
+- Removed by whatever applied it: a scene region applies its `AppliedEffects` on entry and
+  removes them on exit (§17.4); otherwise removal is title logic
 
 ### Shield / Absorb
 - A `Shield` attribute in a defensive Attribute Set
-- Damage effects check Shield first via Execution Calculations
-- `Infinite` effect that sets Shield value; removed when Shield reaches 0
+- Damage effects check Shield first via an Execution Calculation (`Executions`, an
+  `ExecCalc_*` engine seam)
+- `Infinite` effect that sets Shield value; removing it when Shield reaches 0 is an
+  attribute-threshold engine seam (§15.5) — name it for the implementer
