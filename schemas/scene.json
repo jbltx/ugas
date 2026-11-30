@@ -8,7 +8,12 @@
     "Name",
     "Placements"
   ],
+  "additionalProperties": false,
   "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
     "Name": {
       "type": "string",
       "description": "Unique scene identifier"
@@ -28,10 +33,11 @@
         "required": [
           "Controller"
         ],
+        "additionalProperties": false,
         "properties": {
           "Controller": {
             "type": "string",
-            "description": "Name of the GameplayControllerConfig to instantiate"
+            "description": "Name of the gameplay_controller configuration to instantiate (§18.2)"
           },
           "InstanceId": {
             "type": "string",
@@ -42,20 +48,25 @@
             "description": "World position as x, y, z",
             "items": {
               "type": "number"
-            }
+            },
+            "minItems": 3,
+            "maxItems": 3
           },
           "Rotation": {
             "type": "array",
             "description": "World rotation as a quaternion x, y, z, w",
             "items": {
               "type": "number"
-            }
+            },
+            "minItems": 4,
+            "maxItems": 4
           },
           "StartupTags": {
             "type": "array",
-            "description": "Tags granted to the instance on spawn",
+            "description": "Tags held by the instance for its lifetime, granted through one runtime-generated Infinite effect (§18.2)",
             "items": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
             }
           },
           "StartupEffects": {
@@ -87,8 +98,19 @@
         "required": [
           "Name",
           "Shape",
-          "Origin",
-          "GrantedTags"
+          "Origin"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "AppliedEffects"
+            ]
+          },
+          {
+            "required": [
+              "GrantedTags"
+            ]
+          }
         ],
         "additionalProperties": false,
         "properties": {
@@ -164,14 +186,16 @@
                 "type": "array",
                 "description": "Candidate must own all these tags (§7, hierarchical)",
                 "items": {
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
                 }
               },
               "ExcludeTags": {
                 "type": "array",
                 "description": "Candidate must own none of these tags",
                 "items": {
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
                 }
               },
               "Affiliation": {
@@ -193,11 +217,21 @@
               }
             }
           },
-          "GrantedTags": {
+          "AppliedEffects": {
             "type": "array",
-            "description": "Tags granted to occupants while inside the region",
+            "description": "Names of effects applied to a GC on entry and removed on exit (§17.4)",
+            "minItems": 1,
             "items": {
               "type": "string"
+            }
+          },
+          "GrantedTags": {
+            "type": "array",
+            "description": "Tags held by occupants while inside the region; shorthand for one runtime-generated Infinite effect (§17.4)",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
             }
           }
         },
@@ -255,8 +289,10 @@
       "items": {
         "type": "object",
         "required": [
-          "Name"
+          "Name",
+          "Position"
         ],
+        "additionalProperties": false,
         "properties": {
           "Name": {
             "type": "string",
@@ -267,20 +303,25 @@
             "description": "Spawn position as x, y, z",
             "items": {
               "type": "number"
-            }
+            },
+            "minItems": 3,
+            "maxItems": 3
           },
           "Rotation": {
             "type": "array",
             "description": "Spawn rotation as a quaternion x, y, z, w",
             "items": {
               "type": "number"
-            }
+            },
+            "minItems": 4,
+            "maxItems": 4
           },
           "Tags": {
             "type": "array",
             "description": "Classification tags for spawn selection",
             "items": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
             }
           }
         }

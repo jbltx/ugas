@@ -1,0 +1,8 @@
+# label: invalid — a core task takes exactly its §10.8 Params; RequireTag is not one of them
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+Name: GA_Strike
+Tasks:
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_Strike
+      RequireTag: Team.Hostile

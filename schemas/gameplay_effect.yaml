@@ -7,13 +7,29 @@ required:
   - DurationPolicy
 allOf:
   - if:
+      required:
+        - DurationPolicy
       properties:
         DurationPolicy:
           const: HasDuration
     then:
       required:
         - Duration
+  - if:
+      required:
+        - DurationPolicy
+      properties:
+        DurationPolicy:
+          const: Instant
+    then:
+      not:
+        required:
+          - GrantedTags
+additionalProperties: false
 properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
   Name:
     type: string
     description: Unique effect identifier
@@ -24,11 +40,17 @@ properties:
       - HasDuration
       - Infinite
   Duration:
-    $ref: "#/$defs/MagnitudeDefinition"
+    description: Duration in tick-time units (§9.2), evaluated once at application. A static Value must be positive.
+    allOf:
+      - $ref: "#/$defs/MagnitudeDefinition"
+      - properties:
+          Value:
+            exclusiveMinimum: 0
   Period:
     type: object
     required:
       - Period
+    additionalProperties: false
     properties:
       Period:
         type: number
@@ -45,6 +67,11 @@ properties:
       - RunInSequence
       - RunInMerge
     default: RunInParallel
+    description: How instances of this effect on one target interact; instances are keyed by (target GC, effect Name) (§9.6)
+  MaxInstances:
+    type: integer
+    minimum: 1
+    description: Cap on concurrent instances (running and queued) on one target. An application at the cap fails. Absent = unbounded; no effect under RunInMerge (§9.6)
   Priority:
     type: integer
     default: 0
@@ -60,24 +87,44 @@ properties:
     type: array
     items:
       type: object
+      additionalProperties: false
+      required:
+        - CalculatorClass
       properties:
         CalculatorClass:
           type: string
-          description: Custom calculation class reference
+          description: Custom calculation class reference (an engine seam, §15.5)
   GrantedTags:
     type: array
     items:
       type: string
-    description: Tags granted while this effect is active
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Tags granted to the target while this effect is active. Not permitted on an Instant effect (§9.7)
+  EffectTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Tags describing the effect itself; never granted to the target (§9.1)
   ApplicationRequiredTags:
     type: array
     items:
       type: string
-    description: Tags required on target for effect to apply
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Application fails unless the target has all of these tags when the effect is applied (§9.1)
+  ApplicationBlockedTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Application fails if the target has any of these tags when the effect is applied (immunity, §9.1)
   GrantedAbilities:
     type: array
     items:
       type: object
+      required:
+        - AbilityClass
+      additionalProperties: false
       properties:
         AbilityClass:
           type: string
@@ -97,12 +144,14 @@ properties:
     type: array
     items:
       type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
     description: Visual/audio cues to trigger
   Area:
     type: object
     description: "Optional area application (§17.3). When present, the effect applies to every anchor matching the filter within the shape (via the §17.2 spatial queries) instead of a single target; the execution policy (§9.6) governs per-target combination."
     required:
       - Shape
+    additionalProperties: false
     properties:
       Shape:
         type: string
@@ -111,8 +160,12 @@ properties:
           - Cone
         description: "Query shape centered at the application origin (EffectContext.WorldOrigin, §9.9)."
       Radius:
-        $ref: "#/$defs/MagnitudeDefinition"
-        description: "Sphere radius / cone range. May be AttributeBased to scale with an attribute (§9.4.2)."
+        description: "Sphere radius / cone range, evaluated once at application. May be AttributeBased to scale with an attribute (§9.4.2). A static Value must be positive."
+        allOf:
+          - $ref: "#/$defs/MagnitudeDefinition"
+          - properties:
+              Value:
+                exclusiveMinimum: 0
       HalfAngleDeg:
         type: number
         minimum: 0
@@ -122,11 +175,13 @@ properties:
         type: array
         items:
           type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
         description: "Candidate must own all these tags (§7, hierarchical). Empty = no requirement."
       ExcludeTags:
         type: array
         items:
           type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
         description: "Candidate must own none of these tags."
       Affiliation:
         type: string
@@ -165,6 +220,7 @@ $defs:
     type: object
     required:
       - Type
+    additionalProperties: false
     properties:
       Type:
         type: string
@@ -175,13 +231,16 @@ $defs:
           - SetByCaller
       Value:
         type: number
-        description: Static value for ScalableFloat. A ScalableFloat needs Value, Curve, or both (§9.4.2).
+        description: Static value for ScalableFloat. A ScalableFloat needs Value, Curve, or both; with both the result is Value × Curve(x) (§9.4.2).
       Curve:
         type: string
         description: Curve table reference
       CurveInput:
         type: string
-        description: Input parameter for curve evaluation
+        enum:
+          - Level
+        default: Level
+        description: Input parameter for curve evaluation. Level (the EffectSpec level) is the only defined input (§9.4.2)
       BackingAttribute:
         type: string
         description: Attribute to use for AttributeBased magnitude
@@ -190,7 +249,12 @@ $defs:
         enum:
           - Source
           - Target
-        description: Which GC to read the backing attribute from
+        default: Source
+        description: Which GC to read the backing attribute from. Source is the instigator (§9.4.2)
+      Snapshot:
+        type: boolean
+        default: false
+        description: AttributeBased only. False (default) keeps a durational modifier live; true captures the value at application (§9.4.2)
       Coefficient:
         type: number
         default: 1
@@ -248,6 +312,7 @@ $defs:
       - Attribute
       - Operation
       - Magnitude
+    additionalProperties: false
     properties:
       Attribute:
         type: string

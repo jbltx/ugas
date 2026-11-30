@@ -2,7 +2,8 @@
 """Run the conformance corpus against the schema bundle.
 
 Asserts every entity under conformance/valid/ validates and every entity under
-conformance/invalid/ is rejected — a shared, labelled corpus that regression-
+conformance/invalid/ is rejected for the reason conformance/invalid/expected.json
+declares (failing keyword + instance path) — a shared, labelled corpus that regression-
 tests the schemas here and that downstream loaders/validators can run too.
 
 Validation goes through the in-memory schema bundle (built from schemas/), so
@@ -22,6 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_schema_bundle  # noqa: E402
 
+EXPECTED = "expected.json"
+
 
 def load_docs(path: Path):
     if path.suffix == ".json":
@@ -37,6 +40,40 @@ def schema_type(doc: dict) -> str | None:
     return ref.rsplit("/", 1)[-1].removesuffix(".json")
 
 
+def leaf_errors(error):
+    """The errors that actually name a failing keyword, through oneOf/anyOf/if dispatch."""
+    if error.context:
+        for child in error.context:
+            yield from leaf_errors(child)
+    else:
+        yield error
+
+
+def failures(validator, doc) -> list[tuple[str, str]]:
+    """(keyword, instance path) of every leaf error, path segments joined by '/'."""
+    found = []
+    for error in validator.iter_errors(doc):
+        for leaf in leaf_errors(error):
+            found.append((leaf.validator, "/".join(str(p) for p in leaf.absolute_path)))
+    return found
+
+
+def corpus_files(directory: Path, errors: list[str]) -> list[Path]:
+    """Fixture files directly under directory; anything the runner would skip is an error."""
+    files = []
+    for path in sorted(directory.iterdir()):
+        rel = f"{directory.name}/{path.name}"
+        if path.is_dir():
+            errors.append(f"{rel}: nested directories are not part of the corpus")
+        elif path.name == EXPECTED:
+            continue
+        elif path.suffix.lower() not in {".yaml", ".yml", ".json"}:
+            errors.append(f"{rel}: not a .yaml/.yml/.json fixture")
+        else:
+            files.append(path)
+    return files
+
+
 def main() -> int:
     bundle = build_schema_bundle.build(ROOT / "schemas", "v0")
     validator = Draft7Validator(bundle)  # internal #/$defs refs resolve against the bundle
@@ -46,10 +83,11 @@ def main() -> int:
     errors: list[str] = []
     n_valid = n_invalid = 0
 
-    for path in sorted((corpus / "valid").glob("*")):
-        if path.suffix.lower() not in {".yaml", ".yml", ".json"}:
-            continue
-        for doc in load_docs(path):
+    for path in corpus_files(corpus / "valid", errors):
+        docs = load_docs(path)
+        if not docs:
+            errors.append(f"valid/{path.name}: contains no document")
+        for doc in docs:
             n_valid += 1
             if schema_type(doc) not in known_types:
                 errors.append(f"valid/{path.name}: $schema does not name a known type")
@@ -58,25 +96,46 @@ def main() -> int:
             if errs:
                 errors.append(f"valid/{path.name}: expected to pass but failed — {errs[0].message}")
 
-    for path in sorted((corpus / "invalid").glob("*")):
-        if path.suffix.lower() not in {".yaml", ".yml", ".json"}:
+    # Every invalid fixture declares WHY it must fail: the JSON Schema keyword and the
+    # instance path it fails at. A fixture that is rejected for some other reason (a
+    # typo, a later schema change) no longer proves its constraint, so that is an error.
+    import json
+    expected = json.loads((corpus / "invalid" / EXPECTED).read_text(encoding="utf-8"))
+    invalid_files = corpus_files(corpus / "invalid", errors)
+    for name in sorted(set(expected) - {p.name for p in invalid_files}):
+        errors.append(f"invalid/{EXPECTED}: '{name}' has no fixture file")
+    for path in invalid_files:
+        docs = load_docs(path)
+        if not docs:
+            errors.append(f"invalid/{path.name}: contains no document")
+        if len(docs) > 1:
+            errors.append(f"invalid/{path.name}: an invalid fixture holds exactly one document")
+        want = expected.get(path.name)
+        if not isinstance(want, dict) or set(want) != {"keyword", "path"}:
+            errors.append(f"invalid/{path.name}: no {{keyword, path}} entry in {EXPECTED}")
             continue
-        for doc in load_docs(path):
+        for doc in docs:
             n_invalid += 1
             # bundle_* cases test the dispatch itself: a missing or unknown $schema
             # must be rejected by the bundle, not skipped.
             if not path.name.startswith("bundle_") and schema_type(doc) not in known_types:
                 errors.append(f"invalid/{path.name}: $schema does not name a known type (dispatch would not engage)")
                 continue
-            if not list(validator.iter_errors(doc)):
+            found = failures(validator, doc)
+            if not found:
                 errors.append(f"invalid/{path.name}: expected to fail but passed")
+            elif (want["keyword"], want["path"]) not in found:
+                seen = ", ".join(sorted({f"{k} at '{p}'" for k, p in found}))
+                errors.append(
+                    f"invalid/{path.name}: rejected, but not by {want['keyword']} at '{want['path']}' (got: {seen})"
+                )
 
     if errors:
         print(f"✗ {len(errors)} conformance failure(s):", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print(f"✓ conformance OK ({n_valid} valid pass, {n_invalid} invalid rejected)")
+    print(f"✓ conformance OK ({n_valid} valid pass, {n_invalid} invalid rejected for the declared reason)")
     return 0
 
 

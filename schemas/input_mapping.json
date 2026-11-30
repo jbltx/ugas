@@ -8,14 +8,24 @@
     "ActionSet",
     "Bindings"
   ],
+  "additionalProperties": false,
   "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
     "ActionSet": {
       "type": "string",
       "description": "The ActionSet this mapping belongs to"
     },
     "Platform": {
       "type": "string",
-      "enum": ["PC", "Console", "Mobile", "VR"],
+      "enum": [
+        "PC",
+        "Console",
+        "Mobile",
+        "VR"
+      ],
       "description": "Optional platform filter. When set, these bindings only apply on the specified platform. Omit for universal bindings."
     },
     "Bindings": {
@@ -27,6 +37,7 @@
     },
     "Metadata": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "DisplayName": {
           "type": "string"
@@ -40,11 +51,22 @@
   "$defs": {
     "DeviceInput": {
       "type": "object",
-      "required": ["Device", "Input"],
+      "required": [
+        "Device",
+        "Input"
+      ],
+      "additionalProperties": false,
       "properties": {
         "Device": {
           "type": "string",
-          "enum": ["Keyboard", "Mouse", "Gamepad", "Touch", "Gyro", "Custom"],
+          "enum": [
+            "Keyboard",
+            "Mouse",
+            "Gamepad",
+            "Touch",
+            "Gyro",
+            "Custom"
+          ],
           "description": "Device family"
         },
         "Input": {
@@ -60,6 +82,7 @@
     "CompositeInputs": {
       "type": "object",
       "description": "Composes multiple digital inputs into an axis value. Used for WASD-to-2D-vector, arrow-keys-to-axis, etc.",
+      "additionalProperties": false,
       "properties": {
         "Up": {
           "$ref": "#/$defs/DeviceInput"
@@ -83,7 +106,22 @@
     },
     "Binding": {
       "type": "object",
-      "required": ["Action"],
+      "required": [
+        "Action"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "Inputs"
+          ]
+        },
+        {
+          "required": [
+            "CompositeInputs"
+          ]
+        }
+      ],
+      "additionalProperties": false,
       "properties": {
         "Action": {
           "type": "string",
@@ -95,7 +133,7 @@
             "$ref": "#/$defs/DeviceInput"
           },
           "minItems": 1,
-          "description": "Device input(s) for this binding. A single entry is a simple binding. Multiple entries create a chord (all must be active simultaneously)."
+          "description": "Device input(s) for this binding. A single entry is a simple binding. For a Digital action several entries form a chord (all must be active simultaneously); for an Axis2D / Axis3D action they are the value's components in declaration order (§11.5)."
         },
         "CompositeInputs": {
           "$ref": "#/$defs/CompositeInputs"
@@ -124,11 +162,13 @@
         },
         "Tags": {
           "type": "object",
+          "additionalProperties": false,
           "properties": {
             "RequiredTags": {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
               },
               "description": "Additional tag requirements beyond the ActionSet's ActivationTags"
             }

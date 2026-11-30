@@ -5,7 +5,11 @@ type: object
 required:
   - Name
   - ValueType
+additionalProperties: false
 properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
   Name:
     type: string
     description: Unique identifier for this action, referenced by InputID on granted abilities
@@ -49,14 +53,17 @@ properties:
     description: Whether this action consumes the input event, preventing lower-priority actions from receiving it
   Tags:
     type: object
+    additionalProperties: false
     properties:
       ActionTags:
         type: array
         items:
           type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
         description: Tags describing this action for bulk queries (e.g. disable all combat inputs)
   Metadata:
     type: object
+    additionalProperties: false
     properties:
       DisplayName:
         type: string

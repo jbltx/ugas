@@ -4,12 +4,23 @@
   "title": "Tag Registry Schema",
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Appendix B",
   "type": "object",
+  "required": [
+    "Tags"
+  ],
+  "additionalProperties": false,
   "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
     "Tags": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["Tag"],
+        "required": [
+          "Tag"
+        ],
+        "additionalProperties": false,
         "properties": {
           "Tag": {
             "type": "string",
@@ -21,7 +32,8 @@
           },
           "AllowMultiple": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Authoring hint that several concurrent grants are expected. Never changes reference counting (§7.6)."
           },
           "DevComment": {
             "type": "string"

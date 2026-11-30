@@ -1,0 +1,8 @@
+# label: invalid — there is no DerivedFrom expression language (§6.4)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
+Name: DerivedStatsSet
+Attributes:
+  - Name: EffectiveHealth
+    DefaultBaseValue: 0
+    DerivedFrom:
+      Expression: "Health * 2"

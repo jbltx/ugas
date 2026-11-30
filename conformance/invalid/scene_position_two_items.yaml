@@ -1,0 +1,6 @@
+# label: invalid — a Position has exactly three components
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
+Name: Arena
+Placements:
+  - Controller: GC_Goblin
+    Position: [0, 0]

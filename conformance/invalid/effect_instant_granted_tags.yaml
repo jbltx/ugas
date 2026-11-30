@@ -1,0 +1,6 @@
+# label: invalid — an Instant effect is never active, so it cannot grant tags (§9.7)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_Hit
+DurationPolicy: Instant
+GrantedTags:
+  - State.Damaged

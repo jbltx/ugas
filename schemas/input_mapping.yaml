@@ -5,7 +5,11 @@ type: object
 required:
   - ActionSet
   - Bindings
+additionalProperties: false
 properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
   ActionSet:
     type: string
     description: The ActionSet this mapping belongs to
@@ -26,6 +30,7 @@ properties:
     minItems: 1
   Metadata:
     type: object
+    additionalProperties: false
     properties:
       DisplayName:
         type: string
@@ -38,6 +43,7 @@ $defs:
     required:
       - Device
       - Input
+    additionalProperties: false
     properties:
       Device:
         type: string
@@ -64,6 +70,7 @@ $defs:
     description: >-
       Composes multiple digital inputs into an axis value.
       Used for WASD-to-2D-vector, arrow-keys-to-axis, etc.
+    additionalProperties: false
     properties:
       Up:
         $ref: "#/$defs/DeviceInput"
@@ -82,6 +89,12 @@ $defs:
     type: object
     required:
       - Action
+    oneOf:
+      - required:
+          - Inputs
+      - required:
+          - CompositeInputs
+    additionalProperties: false
     properties:
       Action:
         type: string
@@ -93,7 +106,9 @@ $defs:
         minItems: 1
         description: >-
           Device input(s) for this binding. A single entry is a simple binding.
-          Multiple entries create a chord (all must be active simultaneously).
+          For a Digital action several entries form a chord (all must be active
+          simultaneously); for an Axis2D / Axis3D action they are the value's
+          components in declaration order (§11.5).
       CompositeInputs:
         $ref: "#/$defs/CompositeInputs"
       Modifiers:
@@ -119,9 +134,11 @@ $defs:
         description: Whether the player can change this binding in controls settings
       Tags:
         type: object
+        additionalProperties: false
         properties:
           RequiredTags:
             type: array
             items:
               type: string
+              pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
             description: Additional tag requirements beyond the ActionSet's ActivationTags

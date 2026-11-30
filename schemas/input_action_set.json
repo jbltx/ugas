@@ -8,7 +8,12 @@
     "Name",
     "Actions"
   ],
+  "additionalProperties": false,
   "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
     "Name": {
       "type": "string",
       "description": "Unique identifier for this action set"
@@ -29,18 +34,21 @@
     },
     "ActivationTags": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "RequiredTags": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           },
           "description": "Tags required on the owning GC for this set to be active (AND logic)"
         },
         "BlockedTags": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           },
           "description": "Tags that deactivate this set if any are present on the GC"
         }
@@ -54,6 +62,7 @@
     "InputBuffer": {
       "type": "object",
       "description": "Per-set input buffering configuration, overrides the global InputBufferConfig",
+      "additionalProperties": false,
       "properties": {
         "Enabled": {
           "type": "boolean",
@@ -74,6 +83,7 @@
     },
     "Metadata": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "DisplayName": {
           "type": "string"

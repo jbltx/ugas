@@ -8,7 +8,38 @@
     "Name",
     "Type"
   ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "Type"
+        ],
+        "properties": {
+          "Type": {
+            "const": "Custom"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "Params"
+        ],
+        "properties": {
+          "Params": {
+            "required": [
+              "CalculatorClass"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false,
   "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
     "Name": {
       "type": "string",
       "description": "Unique identifier for this modifier"
@@ -33,6 +64,7 @@
     "Params": {
       "type": "object",
       "description": "Type-specific parameters",
+      "additionalProperties": false,
       "properties": {
         "InnerThreshold": {
           "type": "number",
@@ -48,7 +80,10 @@
         },
         "DeadZoneShape": {
           "type": "string",
-          "enum": ["Axial", "Radial"],
+          "enum": [
+            "Axial",
+            "Radial"
+          ],
           "description": "DeadZone: Axial applies per-axis, Radial applies to magnitude of 2D vector"
         },
         "Multiplier": {
@@ -65,7 +100,12 @@
         },
         "CurveType": {
           "type": "string",
-          "enum": ["Linear", "Exponential", "SCurve", "Custom"],
+          "enum": [
+            "Linear",
+            "Exponential",
+            "SCurve",
+            "Custom"
+          ],
           "description": "ResponseCurve: curve shape"
         },
         "Exponent": {
@@ -76,6 +116,7 @@
           "type": "array",
           "items": {
             "type": "object",
+            "additionalProperties": false,
             "properties": {
               "In": {
                 "type": "number"
@@ -145,6 +186,7 @@
     },
     "Metadata": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "DisplayName": {
           "type": "string",

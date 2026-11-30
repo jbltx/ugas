@@ -1,0 +1,7 @@
+# label: invalid — Duration must be positive; -1 is not "infinite" (use DurationPolicy: Infinite)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_Aura
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: -1

@@ -8,19 +8,35 @@
     "Name",
     "ValueType"
   ],
+  "additionalProperties": false,
   "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
     "Name": {
       "type": "string",
       "description": "Unique identifier for this action, referenced by InputID on granted abilities"
     },
     "ValueType": {
       "type": "string",
-      "enum": ["Digital", "Axis1D", "Axis2D", "Axis3D"],
+      "enum": [
+        "Digital",
+        "Axis1D",
+        "Axis2D",
+        "Axis3D"
+      ],
       "description": "Semantic value type this action produces. Digital actions emit trigger events (Started/Ongoing/Completed). Axis actions emit a continuous value each frame while nonzero."
     },
     "TriggerBehavior": {
       "type": "string",
-      "enum": ["OnPressed", "OnReleased", "WhileHeld", "OnTap", "OnDoubleTap"],
+      "enum": [
+        "OnPressed",
+        "OnReleased",
+        "WhileHeld",
+        "OnTap",
+        "OnDoubleTap"
+      ],
       "default": "OnPressed",
       "description": "When this action fires its trigger event. OnPressed fires once on activation. WhileHeld fires every frame while input is nonzero. OnTap requires press-then-release within TapThreshold."
     },
@@ -43,11 +59,13 @@
     },
     "Tags": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "ActionTags": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           },
           "description": "Tags describing this action for bulk queries (e.g. disable all combat inputs)"
         }
@@ -55,6 +73,7 @@
     },
     "Metadata": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "DisplayName": {
           "type": "string",
