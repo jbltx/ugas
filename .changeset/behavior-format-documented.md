@@ -1,0 +1,5 @@
+---
+'ugas': patch
+---
+
+[Changed] The behavioral fixture format is documented in full and its schema is stricter. `conformance/behavior/README.md` now defines every operation with its defaults, every observation field with its array order, the complete `trace` vocabulary for the async and prediction models, the journal and window rules, the error strings, and the comparison rules (numbers widen across `1` / `1.0` / `1e0` only; floats compare exactly). `format.schema.json` constrains `expect` to the observation fields of the fixture's model with their types, restricts `trace` entries to the documented vocabulary, requires 64-bit RNG values to be decimal strings, limits the RNG `sub` to 65534, and requires the timeouts and prediction limits to be greater than zero (`exclusiveMinimum`) where it used to admit zero. **Breaking for authored fixtures:** an `expect` with an unknown field or an `error` member, a zero `timeout`, `default_timeout`, `max_millis`, `max_frames`, `max_actions` or `max_requests`, and an empty `error` string no longer validate.

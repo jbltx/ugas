@@ -56,7 +56,7 @@ class BehaviorConformanceTests(unittest.TestCase):
 
     def test_integer_input_normalization_does_not_admit_invalid_types(self):
         with tempfile.TemporaryDirectory() as directory:
-            for value in (True, 55.5, "55"):
+            for value in (True, 55.5, "55", 65535):
                 case = load(CORPUS / "R3-child-stream.json")
                 case["initial"]["sub"] = value
                 corpus = write_corpus(directory, {"R3-child-stream.json": case})
@@ -210,6 +210,30 @@ class BehaviorConformanceTests(unittest.TestCase):
         bad_expectation["steps"][0]["expect"]["misspelled"] = 100
         with self.assertRaisesRegex(ValueError, "misspelled"):
             run_case(bad_expectation)
+
+    def test_schema_rejects_zero_limits_and_unknown_expectations(self):
+        def edit(name, change):
+            case = load(CORPUS / name)
+            change(case)
+            return name, case
+        cases = [
+            edit("A1-success-duplicate.json", lambda c: c.update(initial={"default_timeout": 0})),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0]["args"].update(timeout=0)),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0]["expect"].update(misspelled=1)),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0]["expect"].update(error="x")),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0]["expect"].update(pending="A")),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0].update(expect={})),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0].update(error="")),
+            edit("R1-raw-known-answer.json", lambda c: c["steps"][-1]["expect"].update(state=17)),
+            edit("R1-raw-known-answer.json", lambda c: c["steps"][-1]["expect"].update(mana=1)),
+            edit("N1-rejected-cost.json", lambda c: c["steps"][-1]["expect"].update(trace=["sent:1"])),
+            edit("N1-rejected-cost.json", lambda c: c["steps"][-1]["expect"]["state"].pop("mana")),
+        ] + [edit("N1-rejected-cost.json", lambda c, key=key: c.update(initial={key: 0}))
+             for key in ("max_millis", "max_frames", "max_actions", "max_requests")]
+        for name, case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                with self.assertRaises(ValidationError):
+                    run(write_corpus(directory, {name: case}))
 
     def test_fixture_id_and_empty_corpus_fail(self):
         with tempfile.TemporaryDirectory() as directory:
