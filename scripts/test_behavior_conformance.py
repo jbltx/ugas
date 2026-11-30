@@ -10,11 +10,23 @@ from unittest.mock import patch
 
 from jsonschema import ValidationError
 from behavior_model import AsyncActivation, Prediction, RNG
-from run_behavior_conformance import ROOT, json_equal, load, run, run_case
+from run_behavior_conformance import MANIFEST, ROOT, json_equal, load, run, run_case
 
 CORPUS = ROOT / "conformance/behavior"
+SCHEMA = "format.schema.json"
 BASELINE = {"mana": 100, "tags": [], "cooldowns": [], "effects": []}
 ROOT_NODE = [{"sub": 0, "parent": None, "cost": 10}]
+
+
+def write_corpus(directory, cases, manifest=None):
+    """Write a throwaway corpus: {file name: fixture object or raw text}."""
+    root = Path(directory)
+    (root / SCHEMA).write_text((CORPUS / SCHEMA).read_text())
+    for name, case in cases.items():
+        (root / name).write_text(case if isinstance(case, str) else json.dumps(case))
+    listed = sorted(cases) if manifest is None else manifest
+    (root / MANIFEST).write_text("".join(name + "\n" for name in listed))
+    return root
 
 
 class BehaviorConformanceTests(unittest.TestCase):
@@ -22,9 +34,10 @@ class BehaviorConformanceTests(unittest.TestCase):
         observations = run(CORPUS)
         with tempfile.TemporaryDirectory() as directory:
             corpus = Path(directory)
-            (corpus / "format.schema.json").write_text((CORPUS / "format.schema.json").read_text())
+            for name in (SCHEMA, MANIFEST):
+                (corpus / name).write_text((CORPUS / name).read_text())
             for path in sorted(CORPUS.glob("*.json")):
-                if path.name == "format.schema.json":
+                if path.name == SCHEMA:
                     continue
                 case = load(path)
                 # Change input representation only; keep golden observations fixed.
@@ -43,12 +56,10 @@ class BehaviorConformanceTests(unittest.TestCase):
 
     def test_integer_input_normalization_does_not_admit_invalid_types(self):
         with tempfile.TemporaryDirectory() as directory:
-            corpus = Path(directory)
-            (corpus / "format.schema.json").write_text((CORPUS / "format.schema.json").read_text())
             for value in (True, 55.5, "55"):
                 case = load(CORPUS / "R3-child-stream.json")
                 case["initial"]["sub"] = value
-                (corpus / "case.json").write_text(json.dumps(case))
+                corpus = write_corpus(directory, {"R3-child-stream.json": case})
                 with self.subTest(value=value), self.assertRaises(ValidationError):
                     run(corpus)
 
@@ -190,11 +201,9 @@ class BehaviorConformanceTests(unittest.TestCase):
                          lambda c: c["steps"][0].update(op="strat"),
                          lambda c: c["steps"][0]["args"].update(typo=1)):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
-                root = Path(directory)
-                (root / "format.schema.json").write_text((CORPUS / "format.schema.json").read_text())
                 case = deepcopy(original)
                 mutation(case)
-                (root / "case.json").write_text(json.dumps(case))
+                root = write_corpus(directory, {"A1-success-duplicate.json": case})
                 with self.assertRaises(ValidationError):
                     run(root)
         bad_expectation = deepcopy(original)
@@ -202,21 +211,143 @@ class BehaviorConformanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "misspelled"):
             run_case(bad_expectation)
 
-    def test_duplicate_ids_and_empty_corpus_fail(self):
+    def test_fixture_id_and_empty_corpus_fail(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "format.schema.json").write_text((CORPUS / "format.schema.json").read_text())
             with self.assertRaisesRegex(ValueError, "empty behavior corpus"):
+                run(write_corpus(directory, {}))
+            text = (CORPUS / "A1-success-duplicate.json").read_text()
+            with self.assertRaisesRegex(ValueError, "differs from its file name"):
+                run(write_corpus(directory, {"one.json": text}))
+
+    def test_manifest_pins_the_scenario_set(self):
+        name = "A1-success-duplicate.json"
+        text = (CORPUS / name).read_text()
+        other = (CORPUS / "A3-cancel-wins.json").read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            root = write_corpus(directory, {name: text})
+            (root / "README.md").write_text("support files need no listing")
+            self.assertEqual(list(run(root)), ["A1-success-duplicate"])
+            # A deleted scenario fails even though every remaining file passes.
+            (root / MANIFEST).write_text("A1-success-duplicate.json\nA3-cancel-wins.json\n")
+            with self.assertRaisesRegex(ValueError, "is missing: A3-cancel-wins.json"):
                 run(root)
-            for name in ("one", "two"):
-                (root / f"{name}.json").write_text((CORPUS / "A1-success-duplicate.json").read_text())
-            with self.assertRaisesRegex(ValueError, "duplicate fixture id"):
+            # A scenario saved under another extension is not silently skipped.
+            for stray in ("A3-cancel-wins.jsn", "A3-cancel-wins.json.bak", "A3-cancel-wins.JSON", "nested"):
+                (root / MANIFEST).write_text(name + "\n")
+                path = root / stray
+                path.mkdir() if stray == "nested" else path.write_text(other)
+                with self.subTest(stray=stray), self.assertRaisesRegex(ValueError, "not listed in scenarios.txt: " + stray):
+                    run(root)
+                path.rmdir() if stray == "nested" else path.unlink()
+            # An unlisted .json fixture is not silently run either.
+            (root / "A3-cancel-wins.json").write_text(other)
+            with self.assertRaisesRegex(ValueError, "not listed in scenarios.txt"):
                 run(root)
+            for listing, message in (("A3-cancel-wins.json\nA1-success-duplicate.json\n", "sorted order"),
+                                     (name + "\n" + name + "\n", "sorted order"),
+                                     ("A3-cancel-wins.jsn\n", "not a scenario file name"),
+                                     ("sub/A3-cancel-wins.json\n", "not a scenario file name"),
+                                     (SCHEMA + "\n", "not a scenario file name")):
+                (root / MANIFEST).write_text(listing)
+                with self.subTest(listing=listing), self.assertRaisesRegex(ValueError, message):
+                    run(root)
+            (root / MANIFEST).write_text("# comment\n\n" + "A1-success-duplicate.json\nA3-cancel-wins.json\n")
+            self.assertEqual(len(run(root)), 2)
+            (root / MANIFEST).unlink()
+            with self.assertRaisesRegex(ValueError, "missing scenario manifest"):
+                run(root)
+
+    def test_checked_in_manifest_matches_the_directory(self):
+        listed = [line for line in (CORPUS / MANIFEST).read_text().splitlines()
+                  if line and not line.startswith("#")]
+        on_disk = sorted(path.name for path in CORPUS.glob("*.json") if path.name != SCHEMA)
+        self.assertEqual(listed, on_disk)
+        self.assertEqual(len(run(CORPUS)), len(listed))
+
+    def test_duplicate_json_keys_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "case.json"
+            for text in ('{"a": 1, "a": 2}', '{"x": [{"expect": {"mana": 1}, "expect": {"mana": 2}}]}',
+                         '{"a": {"b": 1, "c": 2, "b": 1}}'):
+                path.write_text(text)
+                with self.subTest(text=text), self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                    load(path)
+            path.write_text('{"a": {"b": 1}, "c": {"b": 1}}')
+            self.assertEqual(load(path), {"a": {"b": 1}, "c": {"b": 1}})
+            path.unlink()
+            # A second `expect` must not quietly replace the first in a real fixture.
+            name = "A1-success-duplicate.json"
+            text = (CORPUS / name).read_text().replace('"expect": {', '"expect": {"mana": 100}, "expect": {', 1)
+            with self.assertRaisesRegex(ValueError, name + ": duplicate JSON key: expect"):
+                run(write_corpus(directory, {name: text}))
+            results = Path(directory) / "results.json"
+            results.write_text('{"A": [], "A": []}')
+            with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                load(results)
+
+    def test_conflicting_error_expectations_fail(self):
+        case = load(CORPUS / "A6-request-budget.json")
+        observations = run_case(case)
+        for error in ("request budget exhausted", "something else", None):
+            conflicted = deepcopy(case)
+            conflicted["steps"][1]["expect"]["error"] = error
+            for external in (None, observations):
+                with self.subTest(error=error, external=external is not None):
+                    with self.assertRaisesRegex(ValueError, r"step 2 \(start\): expect.error conflicts"):
+                        run_case(conflicted) if external is None else run_case(conflicted, external)
+        # The step's own error member is what is compared, in both modes.
+        wrong = deepcopy(case)
+        wrong["steps"][1]["error"] = "another error"
+        with self.assertRaisesRegex(ValueError, "error: expected 'another error'"):
+            run_case(wrong)
+        missing = deepcopy(case)
+        del missing["steps"][1]["error"]
+        with self.assertRaisesRegex(ValueError, "error: expected None"):
+            run_case(missing)
+        with self.assertRaisesRegex(ValueError, "error: expected None"):
+            run_case(missing, observations)
+        unexpected = deepcopy(observations)
+        unexpected[0]["error"] = "boom"
+        with self.assertRaisesRegex(ValueError, r"step 1 \(start\), error"):
+            run_case(case, unexpected)
+        del unexpected[0]["error"]
+        with self.assertRaisesRegex(ValueError, r"step 1 \(start\), error"):
+            run_case(case, unexpected)
+
+    def test_every_step_assertion_is_guarded(self):
+        case = load(CORPUS / "A1-success-duplicate.json")
+        observations = run_case(case)
+        for change, message in (
+                (lambda c: c["steps"][1].update(expect={}), r"step 2 \(resolve\): expect must name"),
+                (lambda c: c["steps"][1].update(expect=[]), r"step 2 \(resolve\): expect must name"),
+                (lambda c: c["steps"][1].update(expect=None), r"step 2 \(resolve\): expect must name"),
+                (lambda c: c["steps"][1]["expect"].update(state={}), r"step 2 \(resolve\): unknown observation field state"),
+                (lambda c: c["steps"][-1].pop("expect"), "final step has no behavioral assertions")):
+            broken = deepcopy(case)
+            change(broken)
+            for external in (None, observations):
+                with self.subTest(message=message, external=external is not None):
+                    with self.assertRaisesRegex(ValueError, message):
+                        run_case(broken) if external is None else run_case(broken, external)
+        # An adapter cannot satisfy an unknown field by echoing it back.
+        echoed = deepcopy(case)
+        echoed["steps"][0]["expect"]["extra"] = 1
+        adapter = deepcopy(observations)
+        adapter[0]["extra"] = 1
+        with self.assertRaisesRegex(ValueError, "unknown observation field extra"):
+            run_case(echoed, adapter)
+        # Additional adapter fields that no fixture checks stay allowed.
+        self.assertEqual(run_case(case, adapter), adapter)
+        # Every checked field must be present on that step, not merely on a later one.
+        partial = deepcopy(observations)
+        del partial[0]["cooldowns"]
+        with self.assertRaisesRegex(ValueError, r"step 1 \(start\), cooldowns"):
+            run_case(case, partial)
 
     def test_nonfinite_json_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "case.json"
-            for value in ("NaN", "Infinity", "1e999"):
+            for value in ("NaN", "Infinity", "-Infinity", "1e999"):
                 path.write_text('{"x":' + value + '}')
                 with self.assertRaisesRegex(ValueError, "non-finite"):
                     load(path)
