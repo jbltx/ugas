@@ -1,5 +1,8 @@
-# Timed health regeneration buff: restores 5 Health every second for 5 seconds.
-# Demonstrates HasDuration + periodic execution.
+# Timed health regeneration buff (a potion or shrine; applied by title logic - no shipped ability
+# uses it). HasDuration 5 with Period 1 and no execution on application: it executes at t = 1, 2, 3,
+# 4 and 5 (a tick due exactly at expiry fires, §9.3), five times in all. Each execution writes +5 to
+# Health's Base Value, clamped to MaxHealth, so it restores up to 25 and nothing is taken back at
+# expiry.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_Regeneration

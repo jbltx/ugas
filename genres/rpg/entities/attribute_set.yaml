@@ -17,21 +17,21 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Dexterity
-      Description: Increases attack speed and critical hit chance
+      Description: Dexterity primary stat; no shipped effect derives from it yet
       UICategory: Primary
   - Name: Intelligence
     DefaultBaseValue: 10.0
     Category: Statistic
     Metadata:
       DisplayName: Intelligence
-      Description: Increases spell damage and maximum mana
+      Description: Intelligence primary stat; no shipped effect derives from it yet
       UICategory: Primary
   - Name: Vitality
     DefaultBaseValue: 10.0
     Category: Statistic
     Metadata:
       DisplayName: Vitality
-      Description: Increases maximum health
+      Description: Vitality primary stat; no shipped effect derives from it yet
       UICategory: Primary
 
   # --- Vitals (resources, clamped to their derived maxima) ---
@@ -50,7 +50,7 @@ Attributes:
     ReplicationMode: All
     Metadata:
       DisplayName: Health
-      Description: Current life; reaching 0 kills the character
+      Description: Current life; reaching 0 kills the character (threshold seam applies GE_Dead)
       UICategory: Vitals
   - Name: MaxMana
     DefaultBaseValue: 50.0
@@ -76,14 +76,14 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Weapon Damage
-      Description: Aggregated outgoing damage; target of the damage-bucket channels (see spec section 4)
+      Description: Aggregated outgoing damage; target of the damage-bucket channels (see the pack spec, Damage buckets)
       UICategory: Combat
   - Name: Armor
     DefaultBaseValue: 0.0
     Category: Statistic
     Metadata:
       DisplayName: Armor
-      Description: Flat physical damage reduction
+      Description: Flat physical damage reduction; not read by the shipped damage effect
       UICategory: Combat
   - Name: CritChance
     DefaultBaseValue: 0.05
@@ -93,14 +93,14 @@ Attributes:
       Max: 1
     Metadata:
       DisplayName: Critical Hit Chance
-      Description: Probability (0..1) that an attack critically strikes
+      Description: Probability (0..1) that an attack critically strikes; not read by the shipped damage effect
       UICategory: Combat
   - Name: CritDamage
     DefaultBaseValue: 1.5
     Category: Statistic
     Metadata:
       DisplayName: Critical Hit Damage
-      Description: Multiplier applied on a critical strike
+      Description: Multiplier applied on a critical strike; not read by the shipped damage effect
       UICategory: Combat
 
   # --- Progression ---

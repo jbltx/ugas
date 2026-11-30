@@ -1,0 +1,5 @@
+---
+'ugas': patch
+---
+
+[Fixed] RPG genre pack plays as shipped. `GA_BasicAttack` and `GA_Whirlwind` target with relative `Affiliation: Hostile` instead of the absolute `Team.Hostile` filter (Whirlwind previously had no side filter and struck allies), and the legacy `RequireTag` / `IgnoreTargetsWithTag` params are gone: physical immunity is `ApplicationBlockedTags` on `GE_BasicAttackDamage`. Both hits are timed by a `WaitDelay` instead of waiting on an `Event.Montage.HitWindow` gameplay event that no headless runtime sends, which left the ability active forever. `GA_Whirlwind` no longer requires and owns the same `State.Combat` tag. `State.Dead` and `State.Debuff.Stunned` have sources (`GE_Dead`, `GE_Stunned`), the `OnFoot` action set is suspended while dead, `GE_MainStat_Strength` reads the character's own `Strength`, the controller's `OwnedTags` no longer repeats the tags the Fire Sword effect grants, and the pack lists its engine seams. **Breaking for authored data built on this pack:** the `Team.Friendly`, `Team.Hostile`, `State.Combat` and `Event.Montage.HitWindow` tags are removed from the pack registry.
