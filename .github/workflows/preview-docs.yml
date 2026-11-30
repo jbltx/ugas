@@ -26,14 +26,27 @@ jobs:
 
       - name: Compute preview metadata
         id: ver
+        # Event data reaches the shell through env, never by interpolation into the
+        # script: a branch name is attacker-chosen text. Each value is validated, so the
+        # outputs later steps interpolate can only hold [A-Za-z0-9._-].
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          SHA="${{ github.event.pull_request.head.sha || github.sha }}"
-          echo "version=dev-${SHA:0:7}" >> "$GITHUB_OUTPUT"
-          PR_NUM="${{ github.event.pull_request.number }}"
+          if [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::unexpected commit id" >&2; exit 1
+          fi
+          echo "version=dev-${HEAD_SHA:0:7}" >> "$GITHUB_OUTPUT"
           if [ -n "$PR_NUM" ]; then
+            if [[ ! "$PR_NUM" =~ ^[0-9]+$ ]]; then
+              echo "::error::unexpected pull request number" >&2; exit 1
+            fi
             echo "branch=pr-${PR_NUM}" >> "$GITHUB_OUTPUT"
           else
-            echo "branch=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+            branch="$(printf '%s' "$REF_NAME" | LC_ALL=C tr -c 'A-Za-z0-9._-' '-')"
+            branch="${branch#-}"
+            echo "branch=${branch:-preview}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Resolve version placeholders
@@ -136,14 +149,17 @@ jobs:
       - name: Post preview URL as PR comment
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         if: github.event_name == 'pull_request'
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         with:
           script: |
-            const url = '${{ steps.deploy.outputs.deployment-url }}';
+            const url = process.env.DEPLOY_URL;
             if (!url) {
               core.warning('No deployment URL found; skipping PR comment.');
               return;
             }
-            const sha  = '${{ github.event.pull_request.head.sha }}'.slice(0, 7);
+            const sha  = (process.env.HEAD_SHA || '').slice(0, 7);
             const body = `## 📄 Spec preview\n\n` +
               `Deployed from commit \`${sha}\`\n\n` +
               `**→ ${url}**`;
