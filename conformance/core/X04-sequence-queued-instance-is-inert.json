@@ -1,0 +1,132 @@
+{
+  "id": "X04-sequence-queued-instance-is-inert",
+  "series": "X",
+  "title": "A queued periodic instance executes nothing until it runs",
+  "spec": [
+    "9.6",
+    "9.3"
+  ],
+  "comment": "A Duration 2, Period 1 burn that executes on application, applied at 0 and 0.5. The first executes at 0, 1 and 2. The second is queued until t = 2: its execution on application and its period schedule start then (2, 3, 4), not at 0.5. At t = 2 the first's last execution precedes its expiry, which starts the second.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Period": {
+          "Period": 1.0,
+          "ExecuteOnApplication": true
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "ExecutionPolicy": "RunInSequence"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn"
+    },
+    {
+      "at": 0.5,
+      "apply": "Burn"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "until": 1.9,
+      "count": 2
+    },
+    {
+      "check": "state",
+      "at": 1.9,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "count": 6
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Burn",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 0.5
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 2
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

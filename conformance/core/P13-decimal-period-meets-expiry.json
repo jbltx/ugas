@@ -1,0 +1,84 @@
+{
+  "id": "P13-decimal-period-meets-expiry",
+  "series": "P",
+  "title": "Duration 0.3 with Period 0.1 executes three times",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "floor(0.3 / 0.1) = 3: the third execution is due at the instant of expiry and fires before the effect is removed. In binary floating point 3 x 0.1 is 0.30000000000000004, a hair after 0.3, and 0.3 / 0.1 is 2.9999999999999996; a runtime that compares raw sums drops the last execution.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sting",
+        "DurationPolicy": "HasDuration",
+        "Duration": 0.3,
+        "Period": {
+          "Period": 0.1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Sting"
+    }
+  ],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "executions",
+      "effect": "Sting",
+      "count": 3
+    },
+    {
+      "check": "events",
+      "effect": "Sting",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 0.1
+        },
+        {
+          "event": "executed",
+          "at": 0.2
+        },
+        {
+          "event": "executed",
+          "at": 0.3
+        },
+        {
+          "event": "expired",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 97
+      },
+      "base": {
+        "Health": 97
+      }
+    }
+  ]
+}

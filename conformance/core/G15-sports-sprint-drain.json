@@ -1,0 +1,107 @@
+{
+  "id": "G15-sports-sprint-drain",
+  "series": "G",
+  "title": "Sports: sprinting costs a net 5 Stamina per second - 96 - 5n",
+  "spec": [
+    "9.3",
+    "5.4"
+  ],
+  "comment": "genres/sports, GC_PlayerCharacter as shipped (GE_StaminaRecover +3 per 1.0 always on). The timeline stands for GA_Sprint held from t = 0 and released at t = 5.25: it applies GE_SprintDrain (Infinite, -4 every 0.5, executing on application) and removes it on release. 96 on activation, 92 at 0.5, and at each whole second the recovery executes first (applied first), then the drain: 96 - 5n. After the release the recovery alone runs.",
+  "pack": {
+    "name": "sports",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "Stamina",
+      "MaxStamina"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "sprint",
+      "at": 0,
+      "apply": "GE_SprintDrain",
+      "remove_at": 5.25,
+      "comment": "GA_Sprint: task 1 applies the drain, task 3 removes it on release."
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "state",
+      "after": "sprint",
+      "current": {
+        "Stamina": 96
+      },
+      "tags": {
+        "Athlete.State.Sprinting": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 0.5,
+      "current": {
+        "Stamina": 92
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Stamina": 91
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Stamina": 86
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Stamina": 81
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Stamina": 71
+      },
+      "base": {
+        "Stamina": 71
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_SprintDrain",
+      "count": 11
+    },
+    {
+      "check": "state",
+      "at": 5.25,
+      "current": {
+        "Stamina": 71
+      },
+      "tags": {
+        "Athlete.State.Sprinting": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Stamina": 74
+      }
+    },
+    {
+      "check": "state",
+      "at": 7,
+      "current": {
+        "Stamina": 77
+      }
+    }
+  ]
+}

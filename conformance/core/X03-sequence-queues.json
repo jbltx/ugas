@@ -1,0 +1,149 @@
+{
+  "id": "X03-sequence-queues",
+  "series": "X",
+  "title": "RunInSequence: one instance runs, the others wait their turn",
+  "spec": [
+    "9.6"
+  ],
+  "comment": "A Duration 2 stun applied at 0, 0.5 and 1 runs from 0 to 2, 2 to 4 and 4 to 6. A queued instance is inert: the -100 modifier and the tag are present once, never three times, and a queued instance's duration does not run down.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MoveSpeed",
+        "BaseValue": 300
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "MoveSpeed",
+            "Operation": "Add",
+            "Magnitude": -100
+          }
+        ],
+        "GrantedTags": [
+          "State.Debuff.Stunned"
+        ],
+        "ExecutionPolicy": "RunInSequence"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Stun"
+    },
+    {
+      "id": "b",
+      "at": 0.5,
+      "apply": "Stun"
+    },
+    {
+      "id": "c",
+      "at": 1,
+      "apply": "Stun"
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "application",
+      "id": "a",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "queued"
+    },
+    {
+      "check": "application",
+      "id": "c",
+      "outcome": "queued"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MoveSpeed": 200
+      },
+      "tags": {
+        "State.Debuff.Stunned": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "MoveSpeed": 200
+      },
+      "tags": {
+        "State.Debuff.Stunned": 1
+      },
+      "comment": "The first ended and the second started at the same instant."
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "MoveSpeed": 200
+      },
+      "tags": {
+        "State.Debuff.Stunned": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "MoveSpeed": 300
+      },
+      "tags": {
+        "State.Debuff.Stunned": 0
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Stun",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 0.5
+        },
+        {
+          "event": "queued",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 2
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 4
+        },
+        {
+          "event": "applied",
+          "at": 4
+        },
+        {
+          "event": "expired",
+          "at": 6
+        }
+      ]
+    }
+  ]
+}

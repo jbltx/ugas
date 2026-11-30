@@ -1,0 +1,99 @@
+{
+  "id": "C09-override-tie-last-applied-wins",
+  "series": "C",
+  "title": "Equal Priority: the most recently applied Override wins",
+  "spec": [
+    "5.3"
+  ],
+  "comment": "Priority defaults to 0. First (10) then Second (20): 20. A later effect with a negative Priority (Weak, 30, Priority -10) does not displace them. Removing Second leaves First.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MoveSpeed",
+        "BaseValue": 300
+      }
+    ],
+    "effects": [
+      {
+        "Name": "First",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "MoveSpeed",
+            "Operation": "Override",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "Second",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "MoveSpeed",
+            "Operation": "Override",
+            "Magnitude": 20
+          }
+        ]
+      },
+      {
+        "Name": "Weak",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "MoveSpeed",
+            "Operation": "Override",
+            "Magnitude": 30
+          }
+        ],
+        "Priority": -10
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "First"
+    },
+    {
+      "at": 2,
+      "apply": "Second",
+      "remove_at": 4
+    },
+    {
+      "at": 3,
+      "apply": "Weak"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MoveSpeed": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "MoveSpeed": 20
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "MoveSpeed": 20
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "MoveSpeed": 10
+      }
+    }
+  ]
+}

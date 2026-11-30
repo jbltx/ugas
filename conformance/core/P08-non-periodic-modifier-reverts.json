@@ -1,0 +1,90 @@
+{
+  "id": "P08-non-periodic-modifier-reverts",
+  "series": "P",
+  "title": "Without a Period, a HasDuration modifier is temporary and returns at expiry",
+  "spec": [
+    "9.2",
+    "9.7"
+  ],
+  "comment": "GE_Burning of 9.7 with its Period removed: the -10 is a Current-Value modifier. Health reads 90 for 5 and 100 again afterwards; the Base Value never changes. This is a debuff, not damage.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "GE_Burning",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "GrantedTags": [
+          "State.Debuff.Burning",
+          "State.Element.Fire"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "GE_Burning"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 100
+      },
+      "tags": {
+        "State.Debuff.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.9,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      },
+      "tags": {
+        "State.Debuff.Burning": 0
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_Burning",
+      "count": 0
+    }
+  ]
+}

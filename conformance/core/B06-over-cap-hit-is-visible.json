@@ -1,0 +1,111 @@
+{
+  "id": "B06-over-cap-hit-is-visible",
+  "series": "B",
+  "title": "A write re-clamps the stored Base Value first: 150 -> 100 -> 70",
+  "spec": [
+    "5.2",
+    "5.4"
+  ],
+  "comment": "A +50 MaxHealth buff and a +50 heal leave Health with Base Value 150. After the buff expires the Current Value reads 100 while the Base Value is still 150. A -30 hit then re-clamps (150 -> 100), operates (70) and clamps: the hit is visible. Without the re-clamp the result would be 120, which still reads 100.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxHealth",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxHealth"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Vigor",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "Modifiers": [
+          {
+            "Attribute": "MaxHealth",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Heal",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Vigor"
+    },
+    {
+      "at": 2,
+      "apply": "Heal"
+    },
+    {
+      "at": 7,
+      "apply": "Hit"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 150
+      },
+      "base": {
+        "Health": 150
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Health": 100,
+        "MaxHealth": 100
+      },
+      "base": {
+        "Health": 150
+      },
+      "comment": "The bound dropped; no write happened, so the Base Value is unchanged."
+    },
+    {
+      "check": "state",
+      "at": 7,
+      "current": {
+        "Health": 70
+      },
+      "base": {
+        "Health": 70
+      }
+    }
+  ]
+}

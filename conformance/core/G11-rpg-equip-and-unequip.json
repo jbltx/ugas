@@ -1,0 +1,72 @@
+{
+  "id": "G11-rpg-equip-and-unequip",
+  "series": "G",
+  "title": "RPG: WeaponDamage is 15.0 without the sword and 18.0 with it",
+  "spec": [
+    "5.3",
+    "9.2",
+    "9.7"
+  ],
+  "comment": "genres/rpg, GC_PlayerCharacter without its startup effects, which the timeline applies instead: GE_MainStat_Strength at initialisation, then the equipment system (title logic) applies GE_Weapon_FireSword on equip (t = 1) and removes it on unequip (t = 3). 10 x 1.5 = 15.0 bare-handed, 10 x 1.5 x 1.2 = 18.0 with the sword; the item tags live exactly as long as the effect.",
+  "pack": {
+    "name": "rpg",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "WeaponDamage",
+      "Strength"
+    ],
+    "startup_effects": false
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "GE_MainStat_Strength",
+      "comment": "Startup effect of the controller."
+    },
+    {
+      "at": 1,
+      "apply": "GE_Weapon_FireSword",
+      "remove_at": 3,
+      "comment": "Equipment system: equip at 1, unequip at 3."
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "WeaponDamage": 15.0
+      },
+      "tags": {
+        "Item.Type.Sword": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "WeaponDamage": 18.0
+      },
+      "base": {
+        "WeaponDamage": 10
+      },
+      "tags": {
+        "Item.Type.Sword": 1,
+        "Item.Equipped.Weapon": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "WeaponDamage": 15.0
+      },
+      "tags": {
+        "Item.Type.Sword": 0,
+        "Item.Equipped.Weapon": 0,
+        "DamageType.Fire": 0
+      }
+    }
+  ]
+}
