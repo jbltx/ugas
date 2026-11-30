@@ -7,7 +7,7 @@ An Attribute MUST implement the following data structure:
 [source,typescript]
 ----
 struct Attribute {
-  /** Permanent value, modified only by Instant effects */
+  /** Permanent value, modified only by Instant effects and periodic executions */
   BaseValue: float;
 
   /** Dynamically calculated value including all active modifiers */
@@ -54,7 +54,7 @@ enum AttributeCategory {
 Every Attribute MUST implement the dual-value pattern consisting of Base Value and Current Value. This distinction is the primary mechanism for handling temporary modifications.
 
 Base Value::
-  The permanent, persistent value of the Attribute. Base Values are modified ONLY by Instant effects and represent permanent changes such as leveling, permanent upgrades, or instant damage/healing.
+  The permanent, persistent value of the Attribute. Base Values are modified ONLY by Instant effects and by the periodic executions of durational effects (§9.3), and represent permanent changes such as leveling, permanent upgrades, damage, or healing.
 
 Current Value::
   The dynamically calculated result of the Base Value plus all active temporary Modifiers. Current Values are ephemeral and automatically recalculated when Modifiers are added or removed.
@@ -66,7 +66,7 @@ Current Value::
 | Persistence
 
 | Base Value
-| Instant Effects only
+| Instant Effects and periodic executions (§9.3)
 | Persistent (saved)
 | Current Value
 | All Modifier types

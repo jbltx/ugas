@@ -139,8 +139,6 @@ Ability:
       - "Ability.Element.Fire"
     ActivationOwnedTags:
       - "State.Casting"
-    CancelAbilitiesWithTags:
-      - "State.Stunned"
     ActivationBlockedTags:
       - "State.Silenced"
 
@@ -157,20 +155,18 @@ class GA_Fireball extends GameplayAbility {
   ProjectileClass: ProjectileClass;
 
   ActivateAbility(context: AbilityContext): void {
-    // 1. Commit resources
-    if (!CommitAbility()) {
-      EndAbility(true);
-      return;
-    }
+    // The runtime has already committed (§8.4): the cost is paid, the cooldown
+    // is running and State.Casting is granted before ActivateAbility is called.
+    // An ability never commits itself.
 
-    // 2. Play cast animation
+    // 1. Play cast animation
     PlayAnimation("Anim_CastFireball");
 
-    // 3. Wait for cast time
+    // 2. Wait for cast time
     const waitTask = WaitDelay(this.CastTime);
     waitTask.OnComplete.Subscribe(this.OnCastComplete);
 
-    // 4. Listen for interruption
+    // 3. Listen for interruption (a stun cancels the cast; the cost stays spent, §8.6)
     const interruptTask = WaitTagAdded("State.Stunned");
     interruptTask.OnTagFound.Subscribe(this.OnInterrupted);
   }

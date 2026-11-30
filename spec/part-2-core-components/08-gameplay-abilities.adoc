@@ -215,8 +215,10 @@ Modifiers:
   - Attribute: "Mana"
     Operation: Add
     Magnitude:
-      Type: ScalableFloat
-      Value: -50.0  # Negative to subtract
+      Type: AttributeBased
+      BackingAttribute: "ManaCostMultiplier"  # 1.0 by default
+      Source: Source
+      Coefficient: -50.0  # Negative to subtract: 50 Mana × the caster's multiplier
 ----
 
 ===== Cooldown Effect Pattern
@@ -233,7 +235,7 @@ GrantedTags:
   - "Cooldown.Ability.Fireball"
 ----
 
-This pattern enables external modification of costs and cooldowns. For example, a "Mana Efficiency" buff could apply a multiplier to all cost effects:
+This pattern enables external modification of costs and cooldowns. Because the cost above reads the caster's `ManaCostMultiplier` attribute (default Base Value `1.0`), a "Mana Efficiency" buff lowers every cost authored this way by modifying that one attribute:
 
 [source,yaml,subs="+attributes"]
 ----
@@ -248,8 +250,11 @@ Modifiers:
     Operation: Multiply
     Magnitude:
       Type: ScalableFloat
-      Value: -0.25  # -25% mana cost
+      Value: -0.25  # -25%: ManaCostMultiplier 1.0 -> 0.75, Fireball costs 37.5
 ----
+
+A cost authored as a constant `ScalableFloat` is not affected by such a buff: an Effect only ever
+modifies Attributes, so a cost is adjustable exactly when its magnitude is derived from one.
 
 ==== 8.6 Cancellation and Interruption
 
@@ -258,7 +263,7 @@ Abilities may be cancelled by:
 1. _Self-Cancellation_: Ability logic calls EndAbility(true)
 2. _External Cancel_: Another system calls CancelAbility on the GC
 3. _Cancel Tags_: An Effect grants a tag in the Ability's `CancelAbilitiesWithTags` set
-4. _Owner Death_: Owner's Health reaches zero
+4. _Owner Teardown_: The owning GC is destroyed or deactivated (§4.3). Deciding _when_ that happens — for example that an Actor dies when `Health` reaches zero — is title logic, not something the GC infers from an Attribute value
 
 [source,typescript]
 ----

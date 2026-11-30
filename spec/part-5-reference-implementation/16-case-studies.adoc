@@ -278,22 +278,6 @@ Modifiers:
 
 [source,yaml]
 ----
-# GE_Passive_EliteHunter.yaml — passive skill: +15% damage vs. elites
-Name: "GE_Passive_EliteHunter"
-DurationPolicy: Infinite
-ApplicationRequiredTags:
-  - "Status.FightingElite"
-Modifiers:
-  - Attribute: "WeaponDamage"
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.15        # +15% damage vs. elites
-    Channel: "DamageBonuses"
-----
-
-[source,yaml]
-----
 # GE_Set_LegendaryPower.yaml — set bonus: +50% damage (its own channel)
 Name: "GE_Set_LegendaryPower"
 DurationPolicy: Infinite
@@ -322,7 +306,21 @@ Modifiers:
     Channel: "MainStat"
 ----
 
-With all four effects active (Strength 50, fire sword, elite hunter active, legendary set):
+[source,yaml]
+----
+# GE_Gem_Ruby.yaml — socketed gem: a second bonus in the same bucket as the sword
+Name: "GE_Gem_Ruby"
+DurationPolicy: Infinite
+Modifiers:
+  - Attribute: "WeaponDamage"
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: 0.15        # +15% damage
+    Channel: "DamageBonuses"
+----
+
+With all four effects active (Strength 50, fire sword, ruby, legendary set):
 - `MainStat` channel factor: `1 + (0.01 × 50)` = _×1.50_
 - `DamageBonuses` channel factor: `1 + 0.20 + 0.15` = _×1.35_
 - `LegendaryPowers` channel factor: `1 + 0.50` = _×1.50_
@@ -330,7 +328,7 @@ With all four effects active (Strength 50, fire sword, elite hunter active, lege
 
 vs. naive unchanelled stacking: `1.50 × 1.20 × 1.15 × 1.50` = _×3.11_ — a modest difference at low item counts that compounds severely at higher counts.
 
-_Conditional modifiers_ (e.g. the Vulnerability bonus) that depend on target state at hit-time still require an `ExecutionCalculation`, but only for the conditional logic — the stacking math is already handled by the pipeline:
+_Conditional modifiers_ that depend on the *target's* state at hit-time — the Vulnerability bonus, or a passive such as "Elite Hunter: +15% damage vs. elites" — cannot be authored as a modifier on the attacker's `WeaponDamage`: `ApplicationRequiredTags` is tested once, against the GC the effect is applied to, when it is applied (§9.1), so it cannot make an attacker-side bonus follow whichever enemy is being hit. They belong in an `ExecutionCalculation`, but only for the conditional logic — the stacking math is already handled by the pipeline:
 
 [source,typescript]
 ----
@@ -339,13 +337,17 @@ class ExecCalc_ARPGDamage extends ExecutionCalculation {
     // All bucket stacking is already resolved in WeaponDamage's Current Value.
     const weaponDamage = source.Get("WeaponDamage");
 
-    // Only conditional logic needs to live here.
+    // Only conditional logic needs to live here. Both bonuses are conditions on
+    // the target, so they share one additive "vs. target" bucket.
     const vulnerabilityBonus = target.Tags.MatchesTag("Status.Vulnerable") ? 0.20 : 0.0;
+    // Elite Hunter: the attacker owns the passive's tag; the target is an elite.
+    const eliteHunterBonus =
+      source.Tags.MatchesTag("Passive.EliteHunter") && target.Tags.MatchesTag("Enemy.Elite") ? 0.15 : 0.0;
 
     return [{
       Attribute: "Health",
       Operation: Add,
-      Magnitude: -weaponDamage * (1 + vulnerabilityBonus)
+      Magnitude: -weaponDamage * (1 + vulnerabilityBonus + eliteHunterBonus)
     }];
   }
 }

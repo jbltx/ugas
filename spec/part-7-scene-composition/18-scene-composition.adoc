@@ -131,7 +131,7 @@ struct SpawnPoint {
 ----
 
 Selection is a §17.2 concern: "the nearest friendly spawn to the player" or "a random spawn tagged
-`Spawn.Wave.2`" is an ordinary spatial/tag query over the registered spawn points. The dynamic entity a
+`Spawn.Wave.Second`" is an ordinary spatial/tag query over the registered spawn points. The dynamic entity a
 spawn produces is itself a Placement (§18.2) created at runtime rather than at load.
 
 ==== 18.5 Composition and Streaming

@@ -35,6 +35,14 @@ A Tag Container is a collection of tags associated with an entity.
 
 A `TagContainer` MUST maintain _reference counts_ per tag, not a simple set. Multiple concurrent Effects can grant the same tag; each grant increments the count; each removal decrements it. The tag is considered present only while its count is greater than zero.
 
+[[tag-changed-rule]]
+There is exactly one rule for `OnTagChanged`, used everywhere in this specification (§9.7, §12.4): it
+fires once for each tag whose `AllTagCounts` entry crosses between `0` and `1`. Because `AllTagCounts`
+includes ancestors, granting `State.Debuff.Stunned.Magic` to a GC with no other `State` tag dispatches
+four events (the leaf and its three ancestors), and granting a second, different `State.Debuff.*` tag
+afterwards dispatches only for the tags that were not yet matched. `ExplicitTagCounts` never drives
+events on its own: it answers `MatchesTagExact` and `GetTagCount`.
+
 [source,typescript]
 ----
 struct TagContainer {
@@ -65,11 +73,12 @@ interface TagContainer {
    * Ability implementations MUST NOT call this directly.
    * Grant tags via a GameplayEffect with GrantedTags instead.
    *
-   * Increments the grant count of `tag` in ExplicitTagCounts and the grant
-   * count of every ancestor of `tag` in AllTagCounts.
-   * Dispatches an OnTagChanged event ONLY when the count transitions 0 → 1
-   * (i.e. the tag was previously absent). Subsequent grants of the same tag
-   * by additional Effects increment the count silently.
+   * Increments the grant count of `tag` in ExplicitTagCounts, and the count
+   * of `tag` and of every ancestor of `tag` in AllTagCounts.
+   * Dispatches OnTagChanged(T, added = true) once for EACH tag T — `tag`
+   * itself or an ancestor — whose AllTagCounts entry transitions 0 → 1.
+   * A tag whose AllTagCounts entry was already > 0 produces no event, so
+   * further grants by additional Effects increment the counts silently.
    */
   AddTag(tag: Tag): void;
 
@@ -82,9 +91,9 @@ interface TagContainer {
    * count of every ancestor of `tag` in AllTagCounts.
    * MUST NOT decrement below 0; implementations MUST treat an underflow as
    * a logic error (assert / log error and skip).
-   * Dispatches an OnTagChanged event ONLY when the count transitions 1 → 0
-   * (i.e. the tag is now fully absent). While the count remains > 1, no
-   * event is dispatched.
+   * Dispatches OnTagChanged(T, added = false) once for EACH tag T — `tag`
+   * itself or an ancestor — whose AllTagCounts entry transitions 1 → 0.
+   * While an entry remains > 0, no event is dispatched for that tag.
    */
   RemoveTag(tag: Tag): void;
 
@@ -194,7 +203,9 @@ RemoveTag("State.Debuff.Stunned.Magic")  # second effect expires
   AllTagCounts["State.Debuff.Stunned.Magic"]      = 0
   AllTagCounts["State.Debuff.Stunned"]             = 0
   ...
-  # OnTagChanged dispatched for the leaf and each ancestor that hit 0
+  # OnTagChanged dispatched for the leaf and each ancestor whose
+  # AllTagCounts entry hit 0 (here all four; an ancestor still held up by
+  # another descendant would stay > 0 and dispatch nothing)
 ----
 
 This enables hierarchical queries where `MatchesTag("State.Debuff")` matches any active debuff, and the match remains valid as long as any descendant tag has a count > 0.
@@ -222,9 +233,15 @@ This decouples the "How" of a state (animation, logic freeze) from the "What" of
 TagDefinition:
   Tag: string                     # Full hierarchical tag name
   Description: string             # Human-readable description
-  AllowMultiple: boolean          # Can multiple instances exist? (default: false)
+  AllowMultiple: boolean          # Authoring hint only, see below (default: false)
   DevComment: string              # Developer notes
 ----
+
+`AllowMultiple` is an *authoring hint*: it documents that designers expect several concurrent grants of
+the tag (a stacking debuff counted with `GetTagCount`, say), so that tooling can flag an unexpected
+second source of a tag declared `false`. It MUST NOT change runtime behaviour. Every tag is
+reference-counted as described in §7.2 whatever the value, and a runtime MUST NOT reject, coalesce or
+cap grants because of it.
 
 Tag definitions MAY be collected in a tag registry:
 

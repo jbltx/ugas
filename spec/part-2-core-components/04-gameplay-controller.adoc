@@ -1,8 +1,8 @@
-=== 4. Gameplay Controller(GC)
+=== 4. Gameplay Controller (GC)
 
 ==== 4.1 Responsibilities
 
-The Gameplay Controlleris the central hub for all gameplay ability logic. An GC implementation MUST:
+The Gameplay Controller is the central hub for all gameplay ability logic. A GC implementation MUST:
 
 1. Maintain collections of granted Abilities, active Effects, and owned Tags
 2. Manage one or more AttributeSets
@@ -89,9 +89,9 @@ Implementations SHOULD provide an interface for GC discovery:
 
 [source,typescript]
 ----
-interface IAbilitySystemInterface {
+interface GameplayControllerProvider {
   /**
-   * Returns the Gameplay Controllerassociated with this entity.
+   * Returns the Gameplay Controller associated with this entity.
    * @returns The GC instance, or null if not available
    */
   GetGameplayController(): GameplayController | null;
