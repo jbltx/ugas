@@ -1,13 +1,16 @@
-# Auto-attack: acquire the target in range and apply weapon damage. The DamageType.* AbilityTag is
+# Auto-attack: apply weapon damage to the nearest hostile in range. The DamageType.* AbilityTag is
 # the attacker's half of the rock-paper-scissors matrix - this unit fires Siege damage, so
 # ExecCalc_ArmorMitigation (inside GE_UnitDamage) looks up the Siege row against the target's
 # Armor.Class.* tag. Paced by a per-attack cooldown (GE_AttackCooldown, duration = 1 / AttackSpeed)
-# rather than a resource cost. Blocked while the unit is still constructing or cloaked. The
-# "target within AttackRange" check is activation logic (an attribute comparison, which cannot be an
-# activation tag), so ApplyEffectToTarget self-acquires the nearest in-range hostile before applying the
-# damage. Affiliation (which units are Faction.Hostile to this attacker) is the engine team model's job —
-# §17.2 defers affiliation to the title, which tags opponents Faction.Hostile per the registry.
-
+# rather than a resource cost. Blocked while the unit is still under construction.
+#
+# Targeting is the core ApplyEffectToTarget rule (§10.8): the target supplied with the order if
+# there is one, otherwise the nearest candidate - in both cases it must be Hostile to this unit
+# (relative affiliation, resolved by the engine's team model, §17.2) and within MaxRange. MaxRange
+# is a constant on the ability (7.0, the default AttackRange); data cannot bind it to the
+# AttackRange attribute, so a unit with a different range ships its own ability variant. With no
+# hostile in range the ability still commits (the cooldown starts) and applies nothing.
+# One activation is one shot: re-activating when the cooldown ends is the unit AI's job.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_AutoAttack
 Tags:
@@ -18,14 +21,13 @@ Tags:
     - State.Alive
   ActivationBlockedTags:
     - Unit.State.Constructing
-    - Unit.State.Cloaked
 Cooldown: GE_AttackCooldown
+MaxRange: 7.0
 Tasks:
   - Type: ApplyEffectToTarget
     Params:
       EffectClass: GE_UnitDamage
-      MaxRange: 7.0
-      RequireTag: Faction.Hostile
+      Affiliation: Hostile
 Metadata:
   DisplayName: Auto Attack
   Description: Fire the unit's weapon at the nearest enemy within range

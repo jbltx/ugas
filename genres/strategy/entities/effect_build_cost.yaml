@@ -1,5 +1,5 @@
-# Cost for GA_ConstructBuilding: spends Minerals to place a structure. An under-resourced player
-# cannot pay it, so the build cannot start.
+# Cost for GA_ConstructBuilding: 150 Minerals, paid by the commander on Commit. Below 150 the cost
+# is not affordable (core spec §8.3), so the build cannot start.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_BuildCost

@@ -1,6 +1,7 @@
 # Strategy genre tag taxonomy. ADDITIVE: introduces genre-specific tags only.
-# The core lifecycle tags it uses (State.Alive / State.Cutscene) are declared at the end so the
-# pack resolves as a standalone entity set.
+# The core lifecycle tag it uses (State.Alive) is declared at the end so the pack resolves as a
+# standalone entity set. Which side a unit is on is NOT a tag: targeting uses the relative
+# Affiliation filter (core spec §17.2), resolved by the engine's team model.
 #
 # Two tag families drive the signature mechanic and never become attributes:
 #   - DamageType.* : carried by the attacker (its weapon), read by ExecCalc_ArmorMitigation.
@@ -8,7 +9,7 @@
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
 Tags:
-  # --- Unit type / role (set on the unit by its production effect; used for bulk queries) ---
+  # --- Unit type / role (listed in the unit configuration's OwnedTags; used for bulk queries) ---
   - Tag: Unit.Type.Infantry
     Description: Foot soldier; typically Armor.Class.Light
     AllowMultiple: false
@@ -57,8 +58,9 @@ Tags:
   - Tag: Unit.State.Slowed
     Description: Movement is reduced by a slow field; granted by GE_Slow
     AllowMultiple: false
-  - Tag: Unit.State.Cloaked
-    Description: Unit is cloaked and untargetable by normal attacks
+  # --- Commander states (granted by Effects the title applies at a threshold) ---
+  - Tag: Commander.State.SupplyCapped
+    Description: Supply in use leaves no room for another unit; granted by GE_SupplyCapped, blocks GA_TrainUnit
     AllowMultiple: false
 
   # --- Ability classification ---
@@ -75,20 +77,10 @@ Tags:
     Description: Caster ability that spends Energy for an effect (GA_AreaStrike)
     AllowMultiple: false
 
-  # --- Faction (relationship gating for targeting and area effects) ---
-  - Tag: Faction.Friendly
-    Description: Same faction as the source; skipped by hostile-only area effects
-    AllowMultiple: false
-  - Tag: Faction.Hostile
-    Description: Opposing faction; a valid attack/area-strike target
-    AllowMultiple: false
 
-  # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
+  # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
   - Tag: State.Alive
-    Description: Entity is alive and active
-    AllowMultiple: false
-  - Tag: State.Cutscene
-    Description: A cutscene has taken control of the entity
+    Description: Entity is alive and active; held through the controller configurations' OwnedTags
     AllowMultiple: false
 
   # --- Cooldowns (granted by the abilities' cooldown Effects) ---
