@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "id": "A4-sync-reject-at-start",
+  "description": "A failed synchronous check rejects at start: no pending state, no timer, and a later result or retransmit cannot revive it.",
+  "model": "async",
+  "steps": [
+    {
+      "op": "change",
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "pending": [],
+        "terminal": {
+          "A": "Rejected"
+        },
+        "mana": 100,
+        "trace": [
+          "rejected:A"
+        ]
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "commits": [],
+        "mana": 100,
+        "terminal": {
+          "A": "Rejected"
+        }
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "pending": [],
+        "terminal": {
+          "A": "Rejected"
+        },
+        "trace": [
+          "rejected:A"
+        ]
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "granted": false
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B"
+      },
+      "expect": {
+        "pending": [],
+        "terminal": {
+          "A": "Rejected",
+          "B": "Rejected"
+        }
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "granted": true,
+        "mana": 5
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "C"
+      },
+      "expect": {
+        "pending": [],
+        "terminal": {
+          "A": "Rejected",
+          "B": "Rejected",
+          "C": "Rejected"
+        }
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "D",
+        "cost": 5
+      },
+      "expect": {
+        "pending": [
+          "D"
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 5000
+      },
+      "expect": {
+        "pending": [],
+        "commits": [],
+        "mana": 5,
+        "terminal": {
+          "A": "Rejected",
+          "B": "Rejected",
+          "C": "Rejected",
+          "D": "Rejected"
+        },
+        "trace": [
+          "rejected:A",
+          "rejected:B",
+          "rejected:C",
+          "pending:D",
+          "rejected:D"
+        ]
+      }
+    }
+  ]
+}

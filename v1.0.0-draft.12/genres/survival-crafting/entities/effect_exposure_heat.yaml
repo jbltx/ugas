@@ -1,0 +1,23 @@
+# Heat exposure: the desert mirror of GE_Exposure_Cold. INFINITE + PERIOD: each execution writes
+# +0.4 to the BodyTemperature Base Value (clamped to [25, 43]). Applied and removed by a Region that
+# lists it in AppliedEffects (core spec 17.4). It grants Survival.State.Hot for as long as the
+# survivor is exposed. Against GE_Thermoregulation the temperature settles at 41 C and recovers to
+# 37 C after leaving. This pack ships no hot-side Health penalty: a heatstroke effect would mirror
+# GE_Hypothermia and need its own threshold seam above 38 C.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Exposure_Heat
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: false
+Modifiers:
+  - Attribute: BodyTemperature
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 0.4
+GrantedTags:
+  - Survival.State.Hot
+GameplayCues:
+  - GameplayCue.Survival.Overheating

@@ -1,0 +1,8 @@
+# Board stuck: no legal swap remains. Board-owned state (engine seam): the board applies this
+# effect when its move search finds nothing and removes it after reshuffling. While it is active
+# Puzzle.State.Stuck blocks GA_SwapTiles and GA_UseHint.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_BoardStuck
+DurationPolicy: Infinite
+GrantedTags:
+  - Puzzle.State.Stuck

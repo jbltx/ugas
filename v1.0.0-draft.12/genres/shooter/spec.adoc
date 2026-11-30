@@ -1,0 +1,294 @@
+= UGAS Genre Pack: Shooter
+Mickael Bonfill <jbltx>
+:revnumber: 1.0.0-draft.12
+:ugas-version: v1.0.0-draft.12
+:doctype: book
+:toc: left
+:toc-title: Table of Contents
+:toclevels: 4
+:stem: latexmath
+:source-highlighter: highlight.js
+:icons: font
+:sectanchors:
+:sectlinks:
+:docinfo: shared
+
+[[overview]]
+== Overview
+
+This genre pack targets *shooters* in the Call of Duty / Halo / Apex / Counter-Strike mould: a
+character defined by *weapon-handling* attributes, an *ammo economy* (magazine plus reserve), a
+*fire / reload / aim* gunplay loop, and *hit resolution* that couples regenerating shields, hitzone
+multipliers (headshots), and range falloff.
+
+Unlike the Platformer, Racing, and ARPG packs, the core specification ships no dedicated shooter
+case study, so this pack is designed from first principles. It still leans entirely on core
+constructs — the modifier `Channel` mechanism (link:../../SPEC.adoc[core spec] §5.3) for accuracy
+aggregation, cost and cooldown Effects (§8.5) for the ammo gate and the fire rate, the core task
+vocabulary with relative affiliation (§10.8) for targeting, a periodic Effect (§9.3) for shield
+regeneration, custom `Executions` (§9.5) for the stateful reload and damage, and effect-granted tags
+(§9.7) for the weapon-handling state machine. What the data cannot express is listed in
+<<engine-seams>>.
+
+The first-person shooter is the concrete seed, but the same pieces generalize to the wider
+*shooter* family — third-person, hero shooter, battle royale — which layer classes, loot, and
+objectives on top of this gunplay-and-loadout core.
+
+[NOTE]
+====
+Game titles named in this pack only illustrate the genre's typical mechanics. They are
+trademarks of their respective owners. This pack does not reproduce any game's data and is not
+affiliated with or endorsed by those owners.
+====
+
+[[relationship-to-core-spec]]
+== Relationship to the core specification
+
+This document is *additive*. It defines genre-specific Attributes, Tags, Abilities, and
+Effects on top of the core Universal Gameplay Ability System specification.
+
+* It MUST NOT redefine, override, or contradict any concept in the core spec.
+* All entities in `entities/` validate against the same `schemas/*.json` as the core.
+* It *reuses* the core lifecycle tag `State.Alive` by reference (the controller configuration lists
+  it in `OwnedTags`), and adds shooter-specific states (`State.Aiming`, `State.Reloading`), each
+  granted by an Effect (§9.7).
+* Weapon-handling state is mutated *only through Effects* (core spec §3.1) — abilities never write
+  tags directly — and the accuracy stacking is the core modifier `Channel` mechanism, not a new
+  construct.
+
+[[genre-attributes]]
+== Genre Attributes
+
+Defined in `entities/attribute_set.yaml` as the `ShooterCombatSet` set. The base values describe a
+default automatic rifle. Durations and periods are in tick-time units (§9.2); a real-time title
+passes seconds.
+
+[cols="1,1,3",options="header"]
+|===
+| Attribute | Category | Role
+
+| `MaxHealth` / `Health` | Statistic / Resource | `Health` is clamped to `[0, MaxHealth]`; damage spills here once `Shield` is gone.
+| `MaxShield` / `Shield` | Statistic / Resource | Overshield clamped to `[0, MaxShield]`; absorbs incoming damage before `Health` and regenerates `+5` per `1.0` through `GE_ShieldRegen`.
+| `MoveSpeed` | Statistic | Ground movement speed; lowered while aiming down sights.
+| `WeaponDamage` | Statistic | Per-shot damage; read from the shooter by `ExecCalc_HitResolution`.
+| `FireRate` | Statistic | Rounds per `1.0`; the per-shot cooldown lasts latexmath:[1 / \text{FireRate}] (`MMC_ReciprocalRate`).
+| `Spread` | Statistic | Bullet-cone half-angle in degrees; tightened by the `Aim` and `Attachments` channels.
+| `HeadshotMultiplier` | Statistic | Damage multiplier `ExecCalc_HitResolution` applies on a `Hitzone.Head` hit.
+| `EffectiveRange` | Statistic | Distance before damage falloff begins; extended by barrel attachments.
+| `MagazineSize` | Statistic | Rounds per magazine; the upper clamp on `Ammo`.
+| `Ammo` | Resource | Loaded rounds; clamped to `[0, MagazineSize]`, spent by firing.
+| `ReserveAmmo` | Resource | Spare rounds drawn into the magazine on reload.
+| `ReloadTime` | Statistic | Time to complete a reload; the `Duration` of `GE_Reloading` is read from it.
+| `DistanceToTarget`, `EffectiveDamage` | Meta | Outputs of `ExecCalc_HitResolution`, written on the target of each hit: the hit distance and the damage after hitzone and falloff.
+|===
+
+[[genre-gunplay-loop]]
+== The gunplay loop (the core shooter mechanic)
+
+A shooter lives or dies on *gun feel*, and in UGAS that feel is a small loop of abilities, each
+gated by tags and an ammo resource.
+
+=== Fire — cost-gated, rate-paced, affiliation-filtered
+
+`GA_Fire` (`entities/ability_fire.yaml`) requires `Weapon.Equipped` and is blocked while
+`State.Reloading`. Two effects applied at Commit (§8.4) make the cadence work:
+
+* *Cost* — `GE_FireCost` subtracts `1` from `Ammo`. A cost is affordable only if it leaves the
+  Attribute at or above its `Min` (§8.3), so an empty magazine cannot pay it — no explicit
+  ammo-check tag is needed.
+* *Cooldown* — `GE_FireCooldown` grants `Cooldown.Ability.Fire` for latexmath:[1 / \text{FireRate}]
+  (`0.1` at the base `10`). Its duration is a custom magnitude (`MMC_ReciprocalRate`), an engine
+  seam, because a reciprocal is not a linear `AttributeBased` magnitude.
+
+After Commit the ability runs two tasks (§10.7):
+
+. `WaitTargetData` (`TargetingMethod: HitscanTrace`) — a *presentation* task: the engine's trace
+  under the crosshair supplies the hit target. A runtime without it completes the task immediately.
+. `ApplyEffectToTarget` `GE_BallisticDamage` with `MaxRange: 200` and `Affiliation: Hostile` (§10.8).
+  The traced target is used when one was supplied, passes the filter and is within range; otherwise
+  the target is the nearest hostile within `200`. With none, the round is spent and nothing is hit.
+
+`Affiliation` is relative to the shooter, so the ability never damages an ally and is the same
+definition for both teams.
+
+*Automatic fire.* The equip effect grants `Weapon.FireMode.Auto`, and the `Fire` input action is
+`TriggerBehavior: WhileHeld` (§11.2) to match: while the trigger is held, activation of `GA_Fire` is
+requested on every update, and the cooldown check rejects all but one request per
+latexmath:[1 / \text{FireRate}]. Holding Fire from `t = 0` with `Ammo` `30`:
+
+[cols="1,1,3",options="header"]
+|===
+| Time | `Ammo` after | Why
+| `0` | `29` | first shot; cooldown until `0.1`
+| `0.05` | `29` | rejected: `Cooldown.Ability.Fire` present
+| `0.1` | `28` | cooldown expired
+| `0.1 × k` | latexmath:[29 - k] | one shot per `0.1`
+| `2.9` | `0` | 30th shot
+| `3.0` | `0` | rejected: cost not affordable (`0 - 1 < 0`)
+|===
+
+A semi-automatic weapon would use an `OnPressed` action instead; the ability is unchanged.
+
+=== Reload — a state plus a stateful transfer
+
+`GA_Reload` (`entities/ability_reload.yaml`) is blocked while already reloading, and on Commit
+cancels an aim in progress (`CancelAbilitiesWithTags: [Ability.Type.Aim]`, §8.4). Its tasks:
+
+. `ApplyEffectToOwner` `GE_Reloading` — grants `State.Reloading` (blocking fire and aim) for a
+  `Duration` that is `AttributeBased` on `ReloadTime` (`2.0`).
+. `WaitTagRemoved { Tag: State.Reloading }` — completes when that effect expires.
+. `RemoveEffectFromOwner` `GE_Reloading` — a cleanup task: a no-op after a full reload, but it
+  clears the state immediately if the reload is cancelled.
+. `ApplyEffectToOwner` `GE_Reload` — the magazine transfer.
+
+The amount of ammo moved depends on the live `Ammo`, `MagazineSize`, and `ReserveAmmo`, so it cannot
+be a static modifier — `GE_Reload` runs a custom `Execution` (`ExecCalc_MagazineReload`, an engine
+seam) that moves latexmath:[n = \min(\text{MagazineSize} - \text{Ammo},\ \text{ReserveAmmo})]
+rounds. Continuing the example: reload requested at `t = 3.0`, `State.Reloading` until `5.0`, then
+`Ammo` `0 → 30` and `ReserveAmmo` `90 → 60`; a still-held Fire resumes at `5.0`. "Only reload when
+not full and the reserve is non-empty" is an attribute comparison, which activation tags cannot
+express; the title decides when to request a reload, and the calculation moves `0` rounds when there
+is nothing to move.
+
+=== Aim down sights — accuracy traded for mobility
+
+`GA_Aim` uses the hold-then-`WaitInputRelease` shape: it applies `GE_ADS` on press and removes it
+on release. `GE_ADS` is `Infinite` and not periodic, so its modifiers are temporary (§9.2): it
+tightens the bullet cone, slows movement, and grants `State.Aiming`. The removal is a cleanup task,
+so an aim cancelled by a reload also drops `GE_ADS`.
+
+=== Accuracy aggregation across channels
+
+`Spread` is the showcase of the core `Channel` mechanism. Modifiers are *additive within* a channel
+and *multiplicative across* channels, so aiming and attachments compose cleanly:
+
+* `GE_ADS` puts a `Multiply` of `-0.75` in the `Aim` channel: latexmath:[1 - 0.75 = 0.25].
+* `GE_AttachmentBarrel` puts a `Multiply` of `-0.5` in the `Attachments` channel:
+  latexmath:[1 - 0.5 = 0.50].
+
+.Worked example
+The shipped soldier (`entities/gameplay_controller.yaml`) starts with the rifle and the barrel
+attachment as startup effects. From the hip, and while `GA_Aim` holds `GE_ADS`:
+
+[cols="2,3,3",options="header"]
+|===
+| Attribute | From the hip | Aiming
+| `Spread` | latexmath:[2.0 \times 0.50 = 1.0] | latexmath:[2.0 \times 0.25 \times 0.50 = 0.25]
+| `MoveSpeed` | latexmath:[600] | latexmath:[600 \times (1 - 0.3) = 420]
+| `EffectiveRange` | latexmath:[50 + 30 = 80] | latexmath:[80]
+|===
+
+[[genre-hit-resolution]]
+== Hit resolution and shields
+
+`GE_BallisticDamage` (`entities/effect_ballistic_damage.yaml`) is the payload `GA_Fire` applies to
+its target. Shooter damage is not a single subtraction: it couples the shooter's aggregated
+`WeaponDamage` with *range falloff* (hit distance vs `EffectiveRange`), the *hitzone multiplier*
+(× `HeadshotMultiplier` when the hit result carries `Hitzone.Head`), and *shield-before-health*
+absorption. That can't be a static modifier, so the effect delegates to a custom `Execution`
+(`ExecCalc_HitResolution`) — an engine seam, the shooter analogue of the Racing pack's traction
+calculator. It returns the `Shield` and `Health` modifiers and writes `DistanceToTarget` and
+`EffectiveDamage` (`Meta`) on the target. A runtime without the calculation applies no damage.
+
+Two parts of hit handling are plain data:
+
+* *Immunity.* `GE_BallisticDamage` lists `Immunity.Ballistic` in `ApplicationBlockedTags`, so the
+  application fails on an immune target before the calculation runs (§9.1). `GE_SpawnProtection`
+  (`entities/effect_spawn_protection.yaml`) grants that tag for `3.0`; the title applies it on spawn.
+* *Shield regeneration.* `GE_ShieldRegen` (`entities/effect_shield_regen.yaml`) is an always-on
+  periodic startup effect: `+5` `Shield` per `1.0`, clamped to `MaxShield`. A shield knocked from
+  `50` to `20` reads `25, 30, …` and is full again after 6 executions. There is no delay after
+  taking damage and `Health` does not regenerate; both would be title logic.
+
+[[genre-tags]]
+== Genre Tags
+
+Defined in `entities/tag_registry.yaml` (additive only):
+
+* *Weapon-handling states* — `State.Aiming` (`GE_ADS`), `State.Reloading` (`GE_Reloading`).
+* *Weapon loadout* — `Weapon.Equipped`, `Weapon.Type.Rifle` and `Weapon.FireMode.Auto` (granted by
+  `GE_EquipRifle`), `Weapon.Attachment.Barrel` (`GE_AttachmentBarrel`); `Weapon.Type.Pistol|Shotgun|Sniper`
+  and `Weapon.FireMode.SemiAuto|Burst` are reserved for further equip effects.
+* *Ability types* — `Ability.Type.Fire|Reload|Aim|Movement`.
+* *Damage & hitzones* — `DamageType.Ballistic|Explosive` classify abilities and effects
+  (`EffectTags`); `Hitzone.Head|Body|Limb` travel in the hit result. Neither is owned by a GC.
+* *Immunity* — `Immunity.Ballistic`, granted by `GE_SpawnProtection`.
+* *Cooldown* — `Cooldown.Ability.Fire`, granted by `GE_FireCooldown`.
+* *Lifecycle* — `State.Alive`, from the controller's `OwnedTags`.
+
+There are no team tags: `GA_Fire` targets by the relative `Affiliation: Hostile` (§17.2).
+
+[[genre-abilities]]
+== Genre Abilities
+
+* `entities/ability_fire.yaml` — `GA_Fire`: applies `GE_BallisticDamage` to a hostile target within
+  `200`; costs `Ammo` and is paced by a per-shot cooldown.
+* `entities/ability_reload.yaml` — `GA_Reload`: applies `GE_Reloading`, waits for it to expire, then
+  runs the `GE_Reload` magazine transfer; cancels an aim in progress.
+* `entities/ability_aim.yaml` — `GA_Aim`: holds `GE_ADS` for a tighter cone at the cost of movement.
+
+[[genre-effects]]
+== Genre Effects
+
+Startup (listed in the controller configuration):
+
+* `entities/effect_equip_rifle.yaml` — `GE_EquipRifle`: infinite; grants the weapon-loadout tags.
+* `entities/effect_attachment_barrel.yaml` — `GE_AttachmentBarrel`: infinite; `Spread` multiplier in
+  the `Attachments` channel and `+30` `EffectiveRange`; grants `Weapon.Attachment.Barrel`.
+* `entities/effect_shield_regen.yaml` — `GE_ShieldRegen`: infinite + `Period`; `+5` `Shield` per `1.0`.
+
+Applied by abilities:
+
+* `entities/effect_fire_cost.yaml` — `GE_FireCost`: instant `-1` `Ammo`.
+* `entities/effect_fire_cooldown.yaml` — `GE_FireCooldown`: `1 / FireRate`; grants `Cooldown.Ability.Fire`.
+* `entities/effect_ballistic_damage.yaml` — `GE_BallisticDamage`: instant; `ExecCalc_HitResolution`
+  applies falloff, hitzone multiplier and shield-before-health; blocked by `Immunity.Ballistic`.
+* `entities/effect_ads.yaml` — `GE_ADS`: infinite while held; `Spread` and `MoveSpeed` multipliers
+  in the `Aim` channel; grants `State.Aiming`.
+* `entities/effect_reloading.yaml` — `GE_Reloading`: lasts `ReloadTime`; grants `State.Reloading`.
+* `entities/effect_reload.yaml` — `GE_Reload`: instant; `ExecCalc_MagazineReload` transfers reserve
+  rounds into the magazine.
+
+Applied by the title:
+
+* `entities/effect_spawn_protection.yaml` — `GE_SpawnProtection`: `3.0`; grants `Immunity.Ballistic`.
+
+[[using-this-pack]]
+== Using this pack
+
+. Copy `genres/shooter/` into your project (or load `entities/` directly via the
+  `ugas-schema-author` skill).
+. Implement the seams in <<engine-seams>> — `MMC_ReciprocalRate` first: without it the fire cooldown
+  cannot be applied and `GA_Fire` cannot commit.
+. Tune the rifle base values in `ShooterCombatSet` — they carry most of the gun feel — then
+  add new weapons as `GE_Equip*` effects and new attachments as `Attachments`-channel effects.
+. Add new states as `State.*` tags granted by Effects (never mutate tags directly), and new weapons
+  /abilities as Effects + Abilities.
+. Validate with `python scripts/validate_schema_examples.py` and
+  `python scripts/check_example_references.py genres/shooter/entities` before committing.
+
+[[engine-seams]]
+== Engine seams
+
+Per core spec §15.5, this is everything a runtime or title must supply for the pack to play as
+described. Everything not listed here is data.
+
+[cols="2,3,5",options="header"]
+|===
+| Seam | Identifier in the data | What the runtime must do
+
+| Magnitude calculator | `MMC_ReciprocalRate` (`Duration` of `GE_FireCooldown`) | Return `1 / FireRate`, reading the instigator's `FireRate` Current Value when the cooldown is applied (`0.1` at `10`). If it cannot be evaluated the cooldown application fails and `GA_Fire` cannot commit (§9.1, §8.4).
+| Execution calculation | `ExecCalc_HitResolution` (in `GE_BallisticDamage`) | From the shooter's `WeaponDamage`, `EffectiveRange` and `HeadshotMultiplier`, the hit distance (§17.2) and the hitzone in the hit result: apply range falloff and the headshot multiplier, subtract the result from the target's `Shield` first and the remainder from `Health`, and write `DistanceToTarget` and `EffectiveDamage` on the target.
+| Execution calculation | `ExecCalc_MagazineReload` (in `GE_Reload`) | Move latexmath:[n = \min(\text{MagazineSize} - \text{Ammo}, \text{ReserveAmmo})] rounds: `Ammo` `+n`, `ReserveAmmo` `-n`. Must accept `n = 0`.
+| Presentation task | `WaitTargetData` (`TargetingMethod: HitscanTrace`) in `GA_Fire` | Trace under the crosshair, apply `Spread`, and supply the hit GC and its hitzone (`Hitzone.Head`, `Hitzone.Body` or `Hitzone.Limb`) as target data. A runtime without it completes the task immediately and `ApplyEffectToTarget` falls back to the nearest hostile (§10.8).
+| Spatial queries and affiliation | `MaxRange: 200`, `Affiliation: Hostile` on `ApplyEffectToTarget` | Provide the spatial index (§17.2) and a team model in which opponents are `Hostile`.
+| Attribute threshold | `Health` | A down / kill at `Health` `0`: tear down or deactivate the GC (§4.3). The pack defines no dead state.
+| Title logic: reload request | `GA_Reload` | Request the reload when `Ammo < MagazineSize` and `ReserveAmmo > 0` (on the Reload input, or automatically on an empty magazine).
+| Title logic: spawn | `GE_SpawnProtection` | Apply it when a character spawns or respawns.
+| Title logic: loadout | `GE_EquipRifle`, `GE_AttachmentBarrel`, action `CycleWeapon` | Weapon switching: remove one equip effect and apply another. The pack ships one weapon.
+| Movement and interaction | `MoveSpeed`, actions `Move`, `Look`, `Jump`, `Sprint`, `Interact` | Drive locomotion from the `MoveSpeed` Current Value. These actions are bound to no ability.
+| Input modifiers | `StickDeadzone`, `MouseSensitivity`, `TriggerThreshold`, `AimAssistCurve`, `RadialScaling` | Built-in modifier types (§11.6); no `Custom` calculator is used.
+| Presentation | `GameplayCue.Weapon.*` | Play the cues (§12). They change nothing in the simulation.
+|===
+
+The pack uses no curve table, no extension task type and no gameplay event tag.

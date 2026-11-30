@@ -254,7 +254,8 @@
      SKILLS / LLM
      ============================================================ */
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 50px; }
-  @media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
+  .split--3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 820px) { .split, .split--3 { grid-template-columns: 1fr; } }
   .card {
     background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 28px;
     transition: border-color .2s ease, transform .2s ease;
@@ -373,18 +374,18 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow"><span class="dot"></span> <span class="mono">v1.0.0-draft.11 · open specification</span></span>
+      <span class="eyebrow"><span class="dot"></span> <span class="mono">v1.0.0-draft.12 · open specification</span></span>
       <h1>The portable<br>standard for<br><span class="hl">gameplay logic.</span></h1>
       <p class="lead">UGAS is an open, engine-agnostic specification for gameplay attributes, tags, abilities, and effects — defined once as data, runnable across Unreal, Unity, Godot, and AI world models.</p>
       <div class="hero-cta">
-        <a class="btn btn--primary" href="v1.0.0-draft.11/index.html">Read the spec <span class="arr">→</span></a>
+        <a class="btn btn--primary" href="v1.0.0-draft.12/index.html">Read the spec <span class="arr">→</span></a>
         <a class="btn" href="llms-full.txt">Get llms-full.txt</a>
       </div>
       <div class="hero-meta">
         <span><b>4</b> core pillars</span>
-        <span><b>6</b> JSON / YAML schemas</span>
-        <span><b>4</b> genre packs</span>
-        <span><b>2</b> agent skills</span>
+        <span><b>11</b> JSON / YAML schemas</span>
+        <span><b>10</b> genre packs</span>
+        <span><b>3</b> agent skills</span>
       </div>
     </div>
 
@@ -473,9 +474,9 @@
   <div class="wrap">
     <span class="sec-tag">Agents &amp; LLM-ready resources</span>
     <h2>Built to be read by models,<br>not just humans.</h2>
-    <p class="sec-lead">Two complementary skills turn the spec into working game definitions, and the whole corpus is published as a single context file an LLM can ingest in one shot.</p>
+    <p class="sec-lead">Three complementary skills turn the spec into working game definitions, and the whole corpus is published as a single context file an LLM can ingest in one shot.</p>
 
-    <div class="split">
+    <div class="split split--3">
       <div class="card reveal">
         <div class="kicker">Skill · whole-game</div>
         <h3><code>gameplay-creator-assistant</code></h3>
@@ -485,6 +486,11 @@
         <div class="kicker">Skill · single-entity</div>
         <h3><code>ugas-schema-author</code></h3>
         <p>Authoring, review, balancing, and simulation for one ability, effect, or attribute at a time. The two compose — the creator delegates each entity's YAML to the author.</p>
+      </div>
+      <div class="card reveal">
+        <div class="kicker">Skill · build-and-verify</div>
+        <h3><code>ugas-harness</code></h3>
+        <p>Closes the loop: author, validate, run in an engine, observe, iterate. Composes the other two and checks the result against runnable scenarios. The run stages need an external engine runtime.</p>
       </div>
     </div>
 
@@ -496,7 +502,7 @@
 
 <span class="c-comment"># every entity is $schema-tagged and validates</span>
 <span class="c-key">$schema</span>: <span class="c-str">".../schemas/gameplay_effect.json"</span>
-<span class="c-key">durationPolicy</span>: <span class="c-str">"Instant"</span>   <span class="c-comment"># permanent Base Value change</span></pre>
+<span class="c-key">DurationPolicy</span>: <span class="c-str">Instant</span>   <span class="c-comment"># permanent Base Value change</span></pre>
     </div>
   </div>
 </section>
@@ -509,25 +515,25 @@
     <p class="sec-lead">Additive packs that extend — never replace — the core spec, each with schema-conformant template entities you can load directly.</p>
 
     <div class="packs">
-      <a class="pack reveal" href="v1.0.0-draft.11/genres/rpg/index.html">
+      <a class="pack reveal" href="v1.0.0-draft.12/genres/rpg/index.html">
         <div class="px">PACK · RPG</div>
         <h4>Role-Playing</h4>
         <p>Damage buckets, itemization, and stat scaling — seeded by the ARPG case study.</p>
         <span class="go">open <span class="arr">→</span></span>
       </a>
-      <a class="pack reveal" href="v1.0.0-draft.11/genres/racing/index.html">
+      <a class="pack reveal" href="v1.0.0-draft.12/genres/racing/index.html">
         <div class="px">PACK · RACING</div>
         <h4>Racing</h4>
         <p>Biome-based traction, downforce, and tuning — Forza-style vehicle simulation.</p>
         <span class="go">open <span class="arr">→</span></span>
       </a>
-      <a class="pack reveal" href="v1.0.0-draft.11/genres/action/index.html">
+      <a class="pack reveal" href="v1.0.0-draft.12/genres/action/index.html">
         <div class="px">PACK · ACTION</div>
         <h4>Action</h4>
         <p>Coyote time, variable jumps, and power-ups — platformer-led action mechanics.</p>
         <span class="go">open <span class="arr">→</span></span>
       </a>
-      <a class="pack reveal" href="v1.0.0-draft.11/genres/shooter/index.html">
+      <a class="pack reveal" href="v1.0.0-draft.12/genres/shooter/index.html">
         <div class="px">PACK · SHOOTER</div>
         <h4>Shooter</h4>
         <p>Ammo economy, accuracy channels, and hit resolution for FPS/TPS gunplay.</p>
@@ -535,7 +541,7 @@
       </a>
     </div>
     <p class="mono" style="margin-top:22px;font-size:12.5px;color:var(--ink-faint);">
-      → Browse the <a href="v1.0.0-draft.11/genres/index.html" style="color:var(--accent)">full pack index</a> and the non-normative <a href="v1.0.0-draft.11/genres/taxonomy.html" style="color:var(--accent)">genre taxonomy</a>.
+      → Browse the <a href="v1.0.0-draft.12/genres/index.html" style="color:var(--accent)">full pack index</a> and the non-normative <a href="v1.0.0-draft.12/genres/taxonomy.html" style="color:var(--accent)">genre taxonomy</a>.
     </p>
   </div>
 </section>
@@ -551,7 +557,13 @@
         <span>Version</span><span class="hide-sm">Published</span><span>Status</span><span>Open</span>
       </div>
       <div class="vrow">
-        <span class="ver"><span class="latest">v1.0.0-draft.11</span> ← latest</span>
+        <span class="ver"><span class="latest">v1.0.0-draft.12</span> ← latest</span>
+        <span class="hide-sm" style="color:var(--ink-faint)">2026-11-30</span>
+        <span class="badge pre">pre-release</span>
+        <a class="open" href="v1.0.0-draft.12/index.html">spec · schemas →</a>
+      </div>
+      <div class="vrow">
+        <span class="ver">v1.0.0-draft.11</span>
         <span class="hide-sm" style="color:var(--ink-faint)">2026-10-28</span>
         <span class="badge pre">pre-release</span>
         <a class="open" href="v1.0.0-draft.11/index.html">spec · schemas →</a>
@@ -630,11 +642,11 @@
       <div class="steps reveal">
         <div class="step">
           <div class="n">1</div>
-          <div><h4>Read the specification</h4><p>Start with the four pillars in the <a href="v1.0.0-draft.11/index.html" style="color:var(--accent)">latest draft</a>, rendered from AsciiDoc.</p></div>
+          <div><h4>Read the specification</h4><p>Start with the four pillars in the <a href="v1.0.0-draft.12/index.html" style="color:var(--accent)">latest draft</a>, rendered from AsciiDoc.</p></div>
         </div>
         <div class="step">
           <div class="n">2</div>
-          <div><h4>Grab the schemas</h4><p>Validate your data against the six core <code>schemas/*.json</code> — attribute, effect, ability, tag, set, controller.</p></div>
+          <div><h4>Grab the schemas</h4><p>Validate your data against the eleven <code>schemas/*.json</code> — attribute, attribute set, tag, effect, ability, controller, the four input types, and scene — or the single offline <code>schemas/bundle.json</code>.</p></div>
         </div>
         <div class="step">
           <div class="n">3</div>
@@ -666,14 +678,14 @@
       <div class="foot-links">
         <div class="foot-col">
           <h5>Spec</h5>
-          <a href="v1.0.0-draft.11/index.html">Latest draft</a>
-          <a href="v1.0.0-draft.11/schemas/">Schemas</a>
-          <a href="v1.0.0-draft.11/SPEC.md">Markdown</a>
+          <a href="v1.0.0-draft.12/index.html">Latest draft</a>
+          <a href="v1.0.0-draft.12/schemas/">Schemas</a>
+          <a href="v1.0.0-draft.12/SPEC.md">Markdown</a>
         </div>
         <div class="foot-col">
           <h5>Packs</h5>
-          <a href="v1.0.0-draft.11/genres/index.html">Genre packs</a>
-          <a href="v1.0.0-draft.11/genres/taxonomy.html">Taxonomy</a>
+          <a href="v1.0.0-draft.12/genres/index.html">Genre packs</a>
+          <a href="v1.0.0-draft.12/genres/taxonomy.html">Taxonomy</a>
         </div>
         <div class="foot-col">
           <h5>Machine</h5>

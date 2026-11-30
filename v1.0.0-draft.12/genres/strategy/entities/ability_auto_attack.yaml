@@ -1,0 +1,34 @@
+# Auto-attack: apply weapon damage to the nearest hostile in range. The DamageType.* AbilityTag is
+# the attacker's half of the rock-paper-scissors matrix - this unit fires Siege damage, so
+# ExecCalc_ArmorMitigation (inside GE_UnitDamage) looks up the Siege row against the target's
+# Armor.Class.* tag. Paced by a per-attack cooldown (GE_AttackCooldown, duration = 1 / AttackSpeed)
+# rather than a resource cost. Blocked while the unit is still under construction.
+#
+# Targeting is the core ApplyEffectToTarget rule (§10.8): the target supplied with the order if
+# there is one, otherwise the nearest candidate - in both cases it must be Hostile to this unit
+# (relative affiliation, resolved by the engine's team model, §17.2) and within MaxRange. MaxRange
+# is a constant on the ability (7.0, the default AttackRange); data cannot bind it to the
+# AttackRange attribute, so a unit with a different range ships its own ability variant. With no
+# hostile in range the ability still commits (the cooldown starts) and applies nothing.
+# One activation is one shot: re-activating when the cooldown ends is the unit AI's job.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_AutoAttack
+Tags:
+  AbilityTags:
+    - Ability.Type.Attack
+    - DamageType.Siege
+  ActivationRequiredTags:
+    - State.Alive
+  ActivationBlockedTags:
+    - Unit.State.Constructing
+Cooldown: GE_AttackCooldown
+MaxRange: 7.0
+Tasks:
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_UnitDamage
+      Affiliation: Hostile
+Metadata:
+  DisplayName: Auto Attack
+  Description: Fire the unit's weapon at the nearest enemy within range
+  Icon: ui/icons/attack.png

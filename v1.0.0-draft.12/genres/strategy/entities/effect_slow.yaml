@@ -1,0 +1,27 @@
+# Slow field: the tower-defense-flavoured debuff GA_AreaStrike (or a slow tower) drops on enemies.
+# HasDuration so it wears off; a Multiply of -0.4 on MoveSpeed in the "Debuffs" channel
+# (factor 1 - 0.4 = 0.60, i.e. 40% slower). Because it sits in its own channel it multiplies cleanly
+# against any movement Upgrades a unit carries, instead of fighting them additively. Grants
+# Unit.State.Slowed for cues. Who is slowed is decided by the applying task (GA_AreaStrike uses
+# Affiliation: Hostile, relative to the caster); the effect itself carries no faction test.
+# RunInMerge (core spec §9.6): a second slow on the same unit extends the one instance instead of
+# adding a second -0.4, which would sum within the channel to -0.8.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Slow
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 4.0
+ExecutionPolicy: RunInMerge
+Modifiers:
+  - Attribute: MoveSpeed
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: -0.4
+    Channel: Debuffs
+GrantedTags:
+  - Unit.State.Slowed
+GameplayCues:
+  - GameplayCue.Unit.Slowed

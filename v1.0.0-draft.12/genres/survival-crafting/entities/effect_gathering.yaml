@@ -1,0 +1,12 @@
+# Gathering activity state: an INFINITE effect granting Survival.State.Gathering and looping the
+# harvest cue. GA_Gather applies it, waits the 2.5 harvest window, then removes it with
+# RemoveEffectFromOwner - a cleanup task, so a cancelled gather does not leave the state behind. The
+# state blocks conflicting actions (no crafting mid-swing).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Gathering
+DurationPolicy: Infinite
+GrantedTags:
+  - Survival.State.Gathering
+GameplayCues:
+  - GameplayCue.Survival.Gathering

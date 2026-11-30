@@ -1,0 +1,9 @@
+# Board resolving: the lasting "a move is being resolved" state. GA_SwapTiles and
+# GA_ActivatePowerup apply it once the move is confirmed and remove it (RemoveEffectFromOwner, a
+# cleanup task that also runs on cancel) when the board resolver reports Event.Puzzle.BoardSettled.
+# While it is active the board has Puzzle.State.Matching, which blocks both move abilities.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_BoardResolving
+DurationPolicy: Infinite
+GrantedTags:
+  - Puzzle.State.Matching

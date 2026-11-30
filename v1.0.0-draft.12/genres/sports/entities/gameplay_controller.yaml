@@ -1,0 +1,50 @@
+# Striker controller CONFIGURATION (core spec 4.6): what an outfield athlete GC is created from. A
+# fresh striker at kick-off: every attribute at its AthletePerformanceSet default (Stamina 100,
+# Momentum 0), so no BaseValue override is listed, and snapshot fields are omitted.
+#
+# OwnedTags lists only what this athlete ALWAYS has: State.Alive and its positional role. State
+# tags (Sprinting, Fatigued, HasBall, Tackled, ...) come from the effects that grant them, and which
+# team the athlete is on is the engine's affiliation model (core spec 17.2), not a tag.
+#
+# Startup effects, applied in this order at initialisation:
+#   GE_StaminaRecover  Stamina +3 per 1.0 (clamped to MaxStamina)
+#   GE_Fatigue         the continuous Stamina -> Speed / ShotAccuracy coupling; factor 1.0 at Stamina 100
+# GA_MomentumSurge has no InputID: the title requests it when the Momentum meter is full.
+# The worked numbers (a striker at Stamina 40 on a momentum surge) are in the pack spec.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_controller.json
+Name: GC_PlayerCharacter
+OwnerActor:
+  ActorID: Athlete_Striker_09
+  ActorType: PlayerCharacter
+AttributeSets:
+  - Name: AthletePerformanceSet
+GrantedAbilities:
+  - AbilityClass: GA_Sprint
+    Level: 1
+    InputID: Sprint
+  - AbilityClass: GA_Pass
+    Level: 1
+    InputID: Pass
+  - AbilityClass: GA_Shoot
+    Level: 1
+    InputID: Shoot
+  - AbilityClass: GA_Tackle
+    Level: 1
+    InputID: Tackle
+  - AbilityClass: GA_SkillMove
+    Level: 1
+    InputID: SkillMove
+  - AbilityClass: GA_MomentumSurge
+    Level: 1
+ActiveEffects:
+  - EffectClass: GE_StaminaRecover
+  - EffectClass: GE_Fatigue
+OwnedTags:
+  - State.Alive
+  - Role.Striker
+ReplicationMode: Mixed
+Metadata:
+  DisplayName: Striker
+  Description: Starting outfield striker with the stamina recovery and fatigue coupling always on
+  DebugCategory: sports-pack

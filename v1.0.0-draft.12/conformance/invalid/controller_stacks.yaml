@@ -1,0 +1,10 @@
+# label: invalid — the count is InstanceCount; Stacks was removed (§9.6)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_controller.json
+Name: GC_Car
+OwnerActor:
+  ActorType: Vehicle
+AttributeSets:
+  - Name: VehicleSet
+ActiveEffects:
+  - EffectClass: GE_Tuning
+    Stacks: 2

@@ -1,0 +1,56 @@
+# Heavy attack: the slow, high-damage normal and the combo's cancel target.
+# Timeline from Commit (t = 0): startup 0 - 0.2 (Combat.Move.Startup), hit at 0.2, recovery
+# 0.2 - 0.55 (Combat.Move.Recovery). GE_HeavyAttackCooldown (0.6) is applied at Commit.
+# The hit applies GE_MeleeDamage to the nearest Hostile GC within MaxRange 1.8; the damage, poise
+# damage and guard damage of a heavy are resolved by ExecCalc_MeleeResolution (engine seam).
+# Combo cancel: CancelAbilitiesWithTags lists Ability.Type.Light, which matches GA_LightAttack's
+# AbilityTags, so committing the heavy cancels an active light (§8.4). The heavy is blocked by
+# Combat.Move.Startup but not by Combat.Move.Recovery, so the only moment that can happen is the
+# light's recovery: light -> heavy, expressed with tags alone. The cancelled light's cleanup tasks
+# remove its GE_MoveRecovery before this ability's tasks start.
+# Cannot start while in hitstun, blockstun, staggered, blocking, or during any wind-up.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_HeavyAttack
+Tags:
+  AbilityTags:
+    - Ability.Type.Heavy
+  CancelAbilitiesWithTags:
+    - Ability.Type.Light
+  ActivationRequiredTags:
+    - State.Combat
+  ActivationBlockedTags:
+    - Combat.State.Hitstun
+    - Combat.State.Blockstun
+    - Combat.State.Staggered
+    - Combat.State.Blocking
+    - Combat.Move.Startup
+Cooldown: GE_HeavyAttackCooldown
+Tasks:
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_MoveStartup
+  - Type: WaitDelay
+    Params:
+      Duration: 0.2
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_MoveStartup
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_MeleeDamage
+      MaxRange: 1.8
+      Affiliation: Hostile
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_MoveRecovery
+  - Type: WaitDelay
+    Params:
+      Duration: 0.35
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_MoveRecovery
+Metadata:
+  DisplayName: Heavy Attack
+  Description: A slow, heavy blow that cancels light-attack recovery and deals heavy poise/guard damage
+  Icon: ui/icons/heavy_attack.png

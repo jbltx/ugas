@@ -1,0 +1,12 @@
+# Cost for GA_ConstructBuilding: 150 Minerals, paid by the commander on Commit. Below 150 the cost
+# is not affordable (core spec §8.3), so the build cannot start.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_BuildCost
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Minerals
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -150.0

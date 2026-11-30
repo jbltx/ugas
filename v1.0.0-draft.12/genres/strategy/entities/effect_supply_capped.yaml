@@ -1,0 +1,9 @@
+# Supply capped: the lasting "no room for another unit" state on the commander. Threshold detection
+# is an engine seam (core spec §15.5): the title applies this effect while Supply + 3 (the trained
+# unit's SupplyCost) would exceed MaxSupply - with the default MaxSupply 10, from Supply 8 upward -
+# and removes it when there is room again. Commander.State.SupplyCapped blocks GA_TrainUnit.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_SupplyCapped
+DurationPolicy: Infinite
+GrantedTags:
+  - Commander.State.SupplyCapped

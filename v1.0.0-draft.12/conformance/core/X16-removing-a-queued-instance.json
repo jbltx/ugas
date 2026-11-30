@@ -1,0 +1,120 @@
+{
+  "id": "X16-removing-a-queued-instance",
+  "series": "X",
+  "title": "Removing a queued instance takes it out of the queue",
+  "spec": [
+    "9.6"
+  ],
+  "comment": "Each instance, running or queued, has its own handle. Duration 4: a runs from 0, b is queued at 1 and removed at 2 while still queued, c is queued at 3. When a expires at 4 it is c that starts, and the sequence ends at 8. Had b stayed in the queue it would run 4 to 8 and c 8 to 12.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MoveSpeed",
+        "BaseValue": 300
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "MoveSpeed",
+            "Operation": "Add",
+            "Magnitude": -100
+          }
+        ],
+        "GrantedTags": [
+          "State.Debuff.Stunned"
+        ],
+        "ExecutionPolicy": "RunInSequence"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Stun"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Stun",
+      "remove_at": 2
+    },
+    {
+      "id": "c",
+      "at": 3,
+      "apply": "Stun"
+    }
+  ],
+  "duration": 13,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "queued"
+    },
+    {
+      "check": "application",
+      "id": "c",
+      "outcome": "queued"
+    },
+    {
+      "check": "events",
+      "effect": "Stun",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 2
+        },
+        {
+          "event": "queued",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 4
+        },
+        {
+          "event": "applied",
+          "at": 4
+        },
+        {
+          "event": "expired",
+          "at": 8
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "MoveSpeed": 200
+      },
+      "tags": {
+        "State.Debuff.Stunned": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 8,
+      "current": {
+        "MoveSpeed": 300
+      },
+      "tags": {
+        "State.Debuff.Stunned": 0
+      }
+    }
+  ]
+}

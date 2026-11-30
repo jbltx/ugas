@@ -1,0 +1,71 @@
+{
+  "id": "C14-instant-override-and-addpost",
+  "series": "C",
+  "title": "Instant Override sets the Base Value; Instant AddPost adds to it",
+  "spec": [
+    "5.2"
+  ],
+  "comment": "Override 40: Base 100 -> 40. AddPost +5 on a Base Value write is a plain addition: 45.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Level",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Reset",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Level",
+            "Operation": "Override",
+            "Magnitude": 40
+          }
+        ]
+      },
+      {
+        "Name": "Bonus",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Level",
+            "Operation": "AddPost",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Reset"
+    },
+    {
+      "at": 2,
+      "apply": "Bonus"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Level": 40
+      },
+      "base": {
+        "Level": 40
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Level": 45
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "N4-idle-step-opens-window",
+  "description": "The window opens at the oldest speculative step, here an idle one, not at the first activation.",
+  "model": "prediction",
+  "initial": {
+    "period_ms": 10,
+    "tick_mana": 5
+  },
+  "steps": [
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 100
+      },
+      "expect": {
+        "state": {
+          "mana": 150,
+          "cooldowns": [],
+          "tags": [],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 10
+          }
+        },
+        "history_frames": 1
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 140,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 10
+          }
+        },
+        "history_frames": 1
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 149,
+        "frames": 0
+      },
+      "expect": {
+        "ready": true,
+        "history_frames": 1
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 1,
+        "frames": 0
+      },
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 0
+          }
+        },
+        "ready": false,
+        "history_frames": 0,
+        "pending": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "expired"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# Fatigue coupling: the SIGNATURE mechanic of this pack and the showcase for the AttributeBased
+# magnitude type (core spec 9.4.2). Each modifier's magnitude is DERIVED from the athlete's live
+# Stamina, so performance scales smoothly as the athlete tires - no calculation code, just data.
+#
+# AttributeBased magnitude formula (core spec 9.4.2):
+#   m = (BackingAttribute + PreMultiplyAdditive) * Coefficient + PostMultiplyAdditive
+# With BackingAttribute = Stamina (read from the Target) and PreMultiplyAdditive = -100:
+#   Speed        : m = (Stamina - 100) * 0.005   -> 0 at Stamina 100, -0.30 at Stamina 40
+#   ShotAccuracy : m = (Stamina - 100) * 0.004   -> 0 at Stamina 100, -0.24 at Stamina 40
+# Each modifier is a Multiply in the Fatigue channel, so the pipeline factor is (1 + m):
+#   at Stamina 100 the factor is 1.0 (no penalty); as Stamina drops the factor shrinks.
+#   e.g. Speed base 100 at Stamina 40 -> 100 * (1 - 0.30) = 70.0
+#
+# CONTINUOUS: this is an always-on STARTUP effect of the controller configuration - Infinite, not
+# periodic, never removed. On a non-periodic durational modifier an AttributeBased magnitude is live
+# (re-evaluated whenever Stamina's Current Value changes), so the penalty follows Stamina over the
+# whole 100 -> 0 range with no step. It grants no tag: the hard "cannot sprint" gate is a separate
+# effect, GE_Fatigued. The constant 100 is the default MaxStamina; a title with a different maximum
+# changes PreMultiplyAdditive to match.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Fatigue
+DurationPolicy: Infinite
+Modifiers:
+  - Attribute: Speed
+    Operation: Multiply
+    Magnitude:
+      Type: AttributeBased
+      BackingAttribute: Stamina
+      Source: Target
+      Coefficient: 0.005
+      PreMultiplyAdditive: -100.0
+    Channel: Fatigue
+  - Attribute: ShotAccuracy
+    Operation: Multiply
+    Magnitude:
+      Type: AttributeBased
+      BackingAttribute: Stamina
+      Source: Target
+      Coefficient: 0.004
+      PreMultiplyAdditive: -100.0
+    Channel: Fatigue

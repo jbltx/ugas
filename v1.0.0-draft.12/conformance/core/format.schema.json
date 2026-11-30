@@ -1,0 +1,308 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UGAS core behavioural conformance scenario",
+  "description": "One scenario of conformance/core: a world on a single Gameplay Controller, a timeline of effect applications, and expectations. See README.md in the same directory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "series", "title", "spec", "timeline", "duration", "expect"],
+  "oneOf": [
+    {"required": ["world"], "not": {"required": ["pack"]}},
+    {"required": ["pack"], "not": {"required": ["world"]}}
+  ],
+  "properties": {
+    "id": {
+      "description": "Stable identifier; equals the file name without .json.",
+      "type": "string",
+      "pattern": "^[CBPXTG][0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "series": {"enum": ["C", "B", "P", "X", "T", "G"]},
+    "title": {"type": "string", "minLength": 1},
+    "spec": {
+      "description": "Sections of the specification the scenario pins, e.g. \"5.3\".",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"}
+    },
+    "comment": {"type": "string"},
+    "world": {"$ref": "#/definitions/world"},
+    "pack": {"$ref": "#/definitions/pack"},
+    "timeline": {
+      "description": "Effect applications in time order. Entries sharing an instant are applied in file order.",
+      "type": "array",
+      "items": {"$ref": "#/definitions/step"}
+    },
+    "duration": {
+      "description": "How far the clock is advanced, in tick-time units.",
+      "type": "number",
+      "minimum": 0
+    },
+    "expect": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/definitions/expectation"}
+    }
+  },
+  "definitions": {
+    "tag": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*(\\.[A-Z][A-Za-z0-9]*)*$"
+    },
+    "tags": {"type": "array", "items": {"$ref": "#/definitions/tag"}, "uniqueItems": true},
+    "name": {"type": "string", "minLength": 1},
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attributes"],
+      "properties": {
+        "attributes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/definitions/attribute"}
+        },
+        "effects": {"type": "array", "items": {"$ref": "#/definitions/effect"}},
+        "owned_tags": {
+          "description": "Tags the controller holds for its whole life (controller OwnedTags): one generated Infinite effect applied first at t = 0.",
+          "$ref": "#/definitions/tags"
+        }
+      }
+    },
+    "attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Name", "BaseValue"],
+      "properties": {
+        "Name": {"$ref": "#/definitions/name"},
+        "BaseValue": {"type": "number"},
+        "Clamping": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "Min": {"$ref": "#/definitions/bound"},
+            "Max": {"$ref": "#/definitions/bound"}
+          }
+        }
+      }
+    },
+    "bound": {
+      "description": "A number, or the name of another attribute of the world.",
+      "oneOf": [{"type": "number"}, {"$ref": "#/definitions/name"}]
+    },
+    "effect": {
+      "description": "A Gameplay Effect with the entity schema's field names. Duration and Magnitude are plain numbers (the value a ScalableFloat with a static Value resolves to).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Name", "DurationPolicy"],
+      "properties": {
+        "Name": {"$ref": "#/definitions/name"},
+        "DurationPolicy": {"enum": ["Instant", "HasDuration", "Infinite"]},
+        "Duration": {"type": "number", "exclusiveMinimum": 0},
+        "Period": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Period"],
+          "properties": {
+            "Period": {"type": "number", "exclusiveMinimum": 0},
+            "ExecuteOnApplication": {"type": "boolean"}
+          }
+        },
+        "Modifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["Attribute", "Operation", "Magnitude"],
+            "properties": {
+              "Attribute": {"$ref": "#/definitions/name"},
+              "Operation": {"enum": ["Add", "Multiply", "AddPost", "Override"]},
+              "Magnitude": {"type": "number"},
+              "Channel": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "GrantedTags": {"$ref": "#/definitions/tags"},
+        "ApplicationRequiredTags": {"$ref": "#/definitions/tags"},
+        "ApplicationBlockedTags": {"$ref": "#/definitions/tags"},
+        "ExecutionPolicy": {"enum": ["RunInParallel", "RunInSequence", "RunInMerge"]},
+        "MaxInstances": {"type": "integer", "minimum": 1},
+        "Priority": {"type": "integer"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"DurationPolicy": {"const": "HasDuration"}}},
+          "then": {"required": ["Duration"]},
+          "else": {"not": {"required": ["Duration"]}}
+        },
+        {
+          "if": {"properties": {"DurationPolicy": {"const": "Instant"}}},
+          "then": {"not": {"anyOf": [{"required": ["Period"]}, {"required": ["GrantedTags"]}]}}
+        }
+      ]
+    },
+    "pack": {
+      "description": "Load the world from a genre pack's entity files (genres/<name>/entities/*.yaml).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "controller"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+        "controller": {
+          "description": "Name of the controller configuration the world is created from.",
+          "$ref": "#/definitions/name"
+        },
+        "attributes": {
+          "description": "Restrict the world to these attributes. Omitted: every attribute of the controller's sets.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/definitions/name"}
+        },
+        "base_values": {
+          "description": "Base Values that differ from the controller configuration at the start of the scenario.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "number"}
+        },
+        "startup_effects": {
+          "description": "Apply the controller's ActiveEffects at t = 0, in declared order (default true).",
+          "type": "boolean"
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "apply"],
+      "properties": {
+        "id": {
+          "description": "Handle for expectations that refer to this application.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "at": {"type": "number", "minimum": 0},
+        "apply": {"description": "Name of the effect to apply.", "$ref": "#/definitions/name"},
+        "remove_at": {
+          "description": "When the instance this application refers to is removed explicitly (RemoveActiveGameplayEffect).",
+          "type": "number",
+          "minimum": 0
+        },
+        "comment": {"type": "string"}
+      }
+    },
+    "values": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"type": "number"}
+    },
+    "counts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/definitions/tag"},
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "expectation": {
+      "oneOf": [
+        {
+          "description": "Attribute values and tag counts at a moment.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["check"],
+          "properties": {
+            "check": {"const": "state"},
+            "at": {
+              "description": "After every event due at or before this time.",
+              "type": "number",
+              "minimum": 0
+            },
+            "after": {
+              "description": "Immediately after this timeline entry was applied (including its execution on application).",
+              "type": "string"
+            },
+            "before": {
+              "description": "Immediately before this timeline entry is applied.",
+              "type": "string"
+            },
+            "current": {"description": "Current Values (clamped, 5.3).", "$ref": "#/definitions/values"},
+            "base": {"description": "Base Values (5.2).", "$ref": "#/definitions/values"},
+            "tags": {"description": "ExplicitTagCounts (7.2); 0 = not held.", "$ref": "#/definitions/counts"},
+            "all_tags": {"description": "AllTagCounts (7.2): the tag and its descendants.", "$ref": "#/definitions/counts"},
+            "comment": {"type": "string"}
+          },
+          "oneOf": [
+            {"required": ["at"]},
+            {"required": ["after"]},
+            {"required": ["before"]}
+          ],
+          "anyOf": [
+            {"required": ["current"]},
+            {"required": ["base"]},
+            {"required": ["tags"]},
+            {"required": ["all_tags"]}
+          ]
+        },
+        {
+          "description": "Number of periodic executions of an effect (all its instances), including executions on application.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["check", "effect", "count"],
+          "properties": {
+            "check": {"const": "executions"},
+            "effect": {"$ref": "#/definitions/name"},
+            "until": {"description": "Count executions due at or before this time (default: the whole run).", "type": "number", "minimum": 0},
+            "count": {"type": "integer", "minimum": 0},
+            "comment": {"type": "string"}
+          }
+        },
+        {
+          "description": "What a timeline entry's application did.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["check", "id", "outcome"],
+          "properties": {
+            "check": {"const": "application"},
+            "id": {"type": "string"},
+            "outcome": {"enum": ["applied", "merged", "queued", "rejected"]},
+            "comment": {"type": "string"}
+          }
+        },
+        {
+          "description": "Every event of one effect, in order.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["check", "effect", "sequence"],
+          "properties": {
+            "check": {"const": "events"},
+            "effect": {"$ref": "#/definitions/name"},
+            "sequence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["event", "at"],
+                "properties": {
+                  "event": {"enum": ["applied", "executed", "expired", "removed", "merged", "queued", "rejected"]},
+                  "at": {"type": "number", "minimum": 0}
+                }
+              }
+            },
+            "comment": {"type": "string"}
+          }
+        },
+        {
+          "description": "The 8.3 cost check for an Instant cost effect, at a moment.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["check", "at", "cost", "affordable"],
+          "properties": {
+            "check": {"const": "affordable"},
+            "at": {"type": "number", "minimum": 0},
+            "cost": {"$ref": "#/definitions/name"},
+            "affordable": {"type": "boolean"},
+            "comment": {"type": "string"}
+          }
+        }
+      ]
+    }
+  }
+}

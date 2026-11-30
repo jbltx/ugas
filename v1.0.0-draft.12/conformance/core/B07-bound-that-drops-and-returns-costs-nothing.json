@@ -1,0 +1,79 @@
+{
+  "id": "B07-bound-that-drops-and-returns-costs-nothing",
+  "series": "B",
+  "title": "A temporary reduction of a bound does not rewrite the Base Value",
+  "spec": [
+    "5.4"
+  ],
+  "comment": "Health 100 with Max: MaxHealth. A debuff lowers MaxHealth to 60 for 3: Health reads 60, its Base Value is still 100, and with no write in between it reads 100 again when the debuff expires.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxHealth",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxHealth"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Wither",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Modifiers": [
+          {
+            "Attribute": "MaxHealth",
+            "Operation": "Add",
+            "Magnitude": -40
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Wither"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 60,
+        "MaxHealth": 60
+      },
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.5,
+      "current": {
+        "Health": 60
+      },
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      }
+    }
+  ]
+}

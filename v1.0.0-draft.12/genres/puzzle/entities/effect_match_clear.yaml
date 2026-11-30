@@ -1,0 +1,17 @@
+# Match clear: the scoring payload, applied once per match formed - by GA_SwapTiles for the
+# player's own match and by the board resolver (engine seam) for each cascade match. Scoring is
+# not a static add: the points are the PRODUCT of three live inputs,
+#     BaseMatchValue x ComboMultiplier x (1 + ChainLength)
+# so a single ScalableFloat modifier cannot express it. The effect therefore delegates to a custom
+# Execution, ExecCalc_MatchScore (engine seam, core spec §9.5), which reads the Current Value of
+# those three attributes, adds the product to Score, and writes the telemetry attributes
+# LastMatchScore (the product) and TilesCleared (the size of the match, which the calculator gets
+# from the board; it is NOT a factor of the score).
+# The effect is Instant, so it grants no tag: Puzzle.State.Matching comes from GE_BoardResolving.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_MatchClear
+DurationPolicy: Instant
+Executions:
+  - CalculatorClass: ExecCalc_MatchScore
+GameplayCues:
+  - GameplayCue.Puzzle.MatchClear

@@ -1,0 +1,16 @@
+# Hypothermia slow: the movement half of hypothermia. INFINITE and NOT periodic, so its modifier is
+# a temporary Current-Value modifier: -25% MoveSpeed in the Cold channel while active. Applied and
+# removed by the same temperature seam as GE_Hypothermia (BodyTemperature below 36 C). The Cold
+# channel is distinct from GE_Overencumbered's Encumbrance channel, so the two factors multiply:
+# 300 x 0.60 x 0.75 = 135.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_HypothermiaSlow
+DurationPolicy: Infinite
+Modifiers:
+  - Attribute: MoveSpeed
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: -0.25
+    Channel: Cold

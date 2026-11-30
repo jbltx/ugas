@@ -1,0 +1,93 @@
+# Combat genre tag taxonomy. ADDITIVE: introduces genre-specific tags only.
+# The core lifecycle tags it uses (State.Alive / State.Combat / State.Cutscene) are declared at the
+# end so the pack resolves as a standalone entity set. Frame-data states and the
+# stagger/block states are all GRANTED BY EFFECTS; abilities only gate on them.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_tag.json
+Tags:
+  # --- Combat states (granted by Effects; the frame-data + stagger/guard state machine) ---
+  - Tag: Combat.State.Hitstun
+    Description: Recovering from a clean hit; granted by GE_Hitstun, blocks all actions for the stun window
+    AllowMultiple: false
+  - Tag: Combat.State.Blockstun
+    Description: Recovering from a blocked hit; granted by GE_Blockstun, blocks all actions for the block window
+    AllowMultiple: false
+  - Tag: Combat.State.Blocking
+    Description: Actively guarding; granted by GE_Blocking while the block input is held
+    AllowMultiple: false
+  - Tag: Combat.State.Staggered
+    Description: Poise broken; granted by GE_Stagger (applied by the Poise threshold seam), leaving the fighter open to punish
+    AllowMultiple: false
+
+  # --- Move frame phases (granted by GE_MoveStartup / GE_MoveRecovery, applied by the attacks) ---
+  - Tag: Combat.Move.Startup
+    Description: Wind-up before the hit; granted by GE_MoveStartup, blocks every other action
+    AllowMultiple: false
+  - Tag: Combat.Move.Recovery
+    Description: Tail after the hit; granted by GE_MoveRecovery, the window a heavy or special can cancel
+    AllowMultiple: false
+
+  # --- Ability classification (used by cancel/block tag queries between moves) ---
+  - Tag: Ability.Type.Light
+    Description: Fast, low-damage normal; the combo starter
+    AllowMultiple: false
+  - Tag: Ability.Type.Heavy
+    Description: Slow, high-damage normal; cancels a light attack in its recovery
+    AllowMultiple: false
+  - Tag: Ability.Type.Block
+    Description: Defensive guard ability
+    AllowMultiple: false
+  - Tag: Ability.Type.Special
+    Description: Super-meter spender with a committed/uncancellable super-freeze startup
+    AllowMultiple: false
+
+  # --- Hitzones (vocabulary for ExecCalc_MeleeResolution's high/mid/low guard rules; no shipped
+  #     effect or ability reads or grants them) ---
+  - Tag: Hitzone.High
+    Description: Overhead hit; must be blocked standing
+    AllowMultiple: false
+  - Tag: Hitzone.Mid
+    Description: Mid-level hit; blockable standing or crouching
+    AllowMultiple: false
+  - Tag: Hitzone.Low
+    Description: Low hit; must be blocked crouching
+    AllowMultiple: false
+
+  # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
+  - Tag: State.Alive
+    Description: Entity is alive and active; controller OwnedTags
+    AllowMultiple: false
+  - Tag: State.Combat
+    Description: Entity is in a match; controller OwnedTags
+    AllowMultiple: false
+  - Tag: State.Cutscene
+    Description: A cutscene has taken control of the entity; applied by title logic, suspends the Brawl action set
+    AllowMultiple: false
+
+  # --- Cooldowns (granted by the abilities' cooldown Effects) ---
+  - Tag: Cooldown.Ability.LightAttack
+    Description: Light attack is recovering; paces the jab rate
+    AllowMultiple: false
+  - Tag: Cooldown.Ability.HeavyAttack
+    Description: Heavy attack is recovering
+    AllowMultiple: false
+  - Tag: Cooldown.Ability.Special
+    Description: Super move is on cooldown and cannot be chained
+    AllowMultiple: false
+
+  # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
+  - Tag: GameplayCue.Combat.Impact
+    Description: Plays the hit spark, hitstop and impact sound
+    AllowMultiple: false
+  - Tag: GameplayCue.Combat.Hitstun
+    Description: Plays the hit-reaction animation and flash
+    AllowMultiple: false
+  - Tag: GameplayCue.Combat.Blockstun
+    Description: Plays the guard-impact spark and pushback
+    AllowMultiple: false
+  - Tag: GameplayCue.Combat.Guard
+    Description: Shows the raised-guard visual
+    AllowMultiple: false
+  - Tag: GameplayCue.Combat.Stagger
+    Description: Plays the poise-break stagger effect
+    AllowMultiple: false

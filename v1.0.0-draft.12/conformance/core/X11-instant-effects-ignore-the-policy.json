@@ -1,0 +1,84 @@
+{
+  "id": "X11-instant-effects-ignore-the-policy",
+  "series": "X",
+  "title": "An Instant effect holds no instance: policy and cap do not apply",
+  "spec": [
+    "9.6"
+  ],
+  "comment": "An Instant effect is never active. Three applications at the same instant all land, in order, whatever its ExecutionPolicy and MaxInstances say: 100 - 3 x 10 = 70.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "ExecutionPolicy": "RunInSequence",
+        "MaxInstances": 1
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 1,
+      "apply": "Hit"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Hit"
+    },
+    {
+      "id": "c",
+      "at": 1,
+      "apply": "Hit"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "application",
+      "id": "a",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "c",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "after": "b",
+      "base": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 70
+      },
+      "base": {
+        "Health": 70
+      }
+    }
+  ]
+}

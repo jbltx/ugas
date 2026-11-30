@@ -1,0 +1,25 @@
+# Drink: drink one carried water ration to restore Thirst, mirroring GA_ConsumeFood. The Cost
+# (GE_DrinkCost: Water -1) is what requires a ration. After Commit: a 1.5 drink wait, then the
+# instant GE_DrinkWater (+50 Thirst). Blocked while crafting.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_Drink
+Tags:
+  AbilityTags:
+    - Ability.Type.Consume
+  ActivationRequiredTags:
+    - State.Alive
+  ActivationBlockedTags:
+    - Survival.State.Crafting
+Cost: GE_DrinkCost
+Tasks:
+  - Type: WaitDelay
+    Params:
+      Duration: 1.5
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_DrinkWater
+Metadata:
+  DisplayName: Drink Water
+  Description: Drink a carried water ration to restore hydration
+  Icon: ui/icons/drink.png

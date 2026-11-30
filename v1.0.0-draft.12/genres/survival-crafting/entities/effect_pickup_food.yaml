@@ -1,0 +1,14 @@
+# Pick up food: an INSTANT effect that adds one ration to the Food Base Value. ENGINE SEAM
+# (core spec 15.5): no ability in this pack applies it - the title's pickup / forage / container
+# logic applies it to the survivor when a world item tagged Item.Type.Food is collected. Rations
+# are weightless in this pack.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_PickupFood
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Food
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 1.0

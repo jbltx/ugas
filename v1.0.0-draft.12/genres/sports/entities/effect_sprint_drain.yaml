@@ -1,0 +1,22 @@
+# Sprint drain: INFINITE + PERIOD. Every 0.5 it writes -4 to the Stamina Base Value (core spec 9.3),
+# and once on application: 8 Stamina per 1.0 of sprinting. GA_Sprint applies it and removes it with
+# RemoveEffectFromOwner when the sprint ends; it is never refreshed and does not expire on its own.
+# Grants Athlete.State.Sprinting while active. The always-on GE_StaminaRecover (+3 per 1.0) keeps
+# running, so the net is -5 Stamina per 1.0. From 100: 96 on activation, 92 at t = 0.5, 91 at t = 1.0
+# (recover +3 executes first, then -4), i.e. 96 - 5n at whole n, and 17 at t = 15.5 - below the
+# fatigue threshold of 20, where the fatigue seam applies GE_Fatigued and the sprint ends.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_SprintDrain
+DurationPolicy: Infinite
+Period:
+  Period: 0.5
+  ExecuteOnApplication: true
+Modifiers:
+  - Attribute: Stamina
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -4.0
+GrantedTags:
+  - Athlete.State.Sprinting

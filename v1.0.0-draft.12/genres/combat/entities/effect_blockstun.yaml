@@ -1,0 +1,16 @@
+# Blockstun: the recovery state forced on a fighter who blocks a hit. HasDuration so it self-expires
+# after the block window; grants Combat.State.Blockstun, which blocks every action ability. Applied
+# to the target by ExecCalc_MeleeResolution (engine seam) on a blocked hit. At 0.25 it outlasts the
+# light's recovery (0.18: the jab is safe on block) and ends before the heavy's (0.35: a blocked
+# heavy is punishable for 0.10).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Blockstun
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 0.25
+GrantedTags:
+  - Combat.State.Blockstun
+GameplayCues:
+  - GameplayCue.Combat.Blockstun

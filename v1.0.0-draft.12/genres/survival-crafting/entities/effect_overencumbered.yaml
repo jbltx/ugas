@@ -1,0 +1,22 @@
+# Overencumbered: the encumbrance threshold penalty. ENGINE SEAM (core spec 15.5, attribute
+# threshold): the runtime applies this effect when CarryWeight exceeds MaxCarryWeight and removes it
+# once CarryWeight is back at or under the limit - which GA_Craft and GA_Build bring about, since
+# their costs remove the weight of the materials they spend. INFINITE and not periodic: -40%
+# MoveSpeed in the Encumbrance channel while active, and Survival.State.Overencumbered, which blocks
+# GA_Sprint. The channel is distinct from GE_HypothermiaSlow's Cold channel, so an overencumbered
+# AND hypothermic survivor multiplies the two factors (300 x 0.60 x 0.75 = 135).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Overencumbered
+DurationPolicy: Infinite
+Modifiers:
+  - Attribute: MoveSpeed
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: -0.40
+    Channel: Encumbrance
+GrantedTags:
+  - Survival.State.Overencumbered
+GameplayCues:
+  - GameplayCue.Survival.Overencumbered

@@ -1,0 +1,10 @@
+# label: invalid — WaitAny children are validated as tasks too (§10.8)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_Jump
+Tasks:
+  - Type: WaitAny
+    Params:
+      Tasks:
+        - Type: WaitDelay
+          Params:
+            Duration: -1

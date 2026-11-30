@@ -1,0 +1,36 @@
+# Default single-target weapon strike. Free (no cost, no cooldown).
+# PlayMontage is a presentation task (§10.7): it starts the swing animation and a runtime without
+# animation completes it immediately. The hit is timed in data - WaitDelay 0.25 is the wind-up -
+# so the ability resolves identically with or without an animation system. With the default Single
+# instancing the hero cannot start a second swing during the 0.25, which is the attack rate.
+# The hit is ApplyEffectToTarget: GE_BasicAttackDamage goes to the supplied target if the activation
+# carries one, otherwise to the nearest Hostile GC within MaxRange 2.5 (§10.8). Affiliation is
+# relative to the attacker, so the same ability can be granted to a monster. Targets holding
+# Immunity.Physical are refused by the effect's own ApplicationBlockedTags.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_BasicAttack
+Tags:
+  AbilityTags:
+    - Ability.Type.Melee
+    - DamageType.Physical
+  ActivationBlockedTags:
+    - State.Dead
+    - State.Debuff.Stunned
+Tasks:
+  - Type: PlayMontage
+    Params:
+      MontageToPlay: Anim_BasicAttack
+      PlayRate: 1.0
+  - Type: WaitDelay
+    Params:
+      Duration: 0.25
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_BasicAttackDamage
+      MaxRange: 2.5
+      Affiliation: Hostile
+Metadata:
+  DisplayName: Basic Attack
+  Description: Strike a single target for weapon damage
+  Icon: ui/icons/basic_attack.png

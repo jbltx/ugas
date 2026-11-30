@@ -1,0 +1,127 @@
+{
+  "id": "X09-max-instances-counts-queued",
+  "series": "X",
+  "title": "Under RunInSequence the cap counts running and queued instances",
+  "spec": [
+    "9.6"
+  ],
+  "comment": "MaxInstances 2, Duration 4. At 0 one runs; at 1 one is queued (count 2); at 2 the application fails. At 4 the first ends and the queued one runs (count 1), so the application at 5 is queued.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MoveSpeed",
+        "BaseValue": 300
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "MoveSpeed",
+            "Operation": "Add",
+            "Magnitude": -100
+          }
+        ],
+        "ExecutionPolicy": "RunInSequence",
+        "MaxInstances": 2
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Stun"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Stun"
+    },
+    {
+      "id": "c",
+      "at": 2,
+      "apply": "Stun"
+    },
+    {
+      "id": "d",
+      "at": 5,
+      "apply": "Stun"
+    }
+  ],
+  "duration": 13,
+  "expect": [
+    {
+      "check": "application",
+      "id": "a",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "queued"
+    },
+    {
+      "check": "application",
+      "id": "c",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "d",
+      "outcome": "queued"
+    },
+    {
+      "check": "events",
+      "effect": "Stun",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 1
+        },
+        {
+          "event": "rejected",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 4
+        },
+        {
+          "event": "applied",
+          "at": 4
+        },
+        {
+          "event": "queued",
+          "at": 5
+        },
+        {
+          "event": "expired",
+          "at": 8
+        },
+        {
+          "event": "applied",
+          "at": 8
+        },
+        {
+          "event": "expired",
+          "at": 12
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 12,
+      "current": {
+        "MoveSpeed": 300
+      }
+    }
+  ]
+}

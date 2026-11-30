@@ -1,0 +1,83 @@
+{
+  "id": "T07-instance-end-releases-only-its-grant",
+  "series": "T",
+  "title": "Each ending instance releases one grant, in the order instances end",
+  "spec": [
+    "7.2",
+    "9.6"
+  ],
+  "comment": "Three parallel instances of one Duration 3 effect applied at 0, 1 and 2 end at 3, 4 and 5: the count steps 3, 2, 1, 0. The tag changes presence only at the first grant and the last release.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Mark",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "GrantedTags": [
+          "State.Marked"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Mark"
+    },
+    {
+      "at": 1,
+      "apply": "Mark"
+    },
+    {
+      "at": 2,
+      "apply": "Mark"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "tags": {
+        "State.Marked": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "tags": {
+        "State.Marked": 3
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "tags": {
+        "State.Marked": 2
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "tags": {
+        "State.Marked": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "tags": {
+        "State.Marked": 0
+      },
+      "all_tags": {
+        "State": 0
+      }
+    }
+  ]
+}

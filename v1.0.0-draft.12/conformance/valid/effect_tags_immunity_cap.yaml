@@ -1,0 +1,25 @@
+# label: valid — EffectTags, ApplicationBlockedTags, MaxInstances and a snapshot magnitude (§9.1, §9.4.2, §9.6)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Poison
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 10
+Period:
+  Period: 1
+ExecutionPolicy: RunInParallel
+MaxInstances: 3
+Modifiers:
+  - Attribute: Health
+    Operation: Add
+    Magnitude:
+      Type: AttributeBased
+      BackingAttribute: AttackPower
+      Coefficient: -0.5
+      Snapshot: true
+GrantedTags:
+  - State.Debuff.Poisoned
+EffectTags:
+  - Gameplay.Effect.Persistent
+ApplicationBlockedTags:
+  - Status.Immune.Poison

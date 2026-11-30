@@ -1,0 +1,72 @@
+{
+  "id": "G13-shooter-shield-regeneration",
+  "series": "G",
+  "title": "Shooter: a shield knocked to 20 is full again after 6 executions",
+  "spec": [
+    "9.3",
+    "5.4"
+  ],
+  "comment": "genres/shooter, GC_PlayerCharacter with its Shield knocked down to 20 (shipped: 50 of MaxShield 50). The startup effect GE_ShieldRegen writes +5 every 1.0: 45 at t = 5, 50 at t = 6. Later executions are clamped to MaxShield.",
+  "pack": {
+    "name": "shooter",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "Shield",
+      "MaxShield"
+    ],
+    "base_values": {
+      "Shield": 20
+    }
+  },
+  "timeline": [],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Shield": 20
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Shield": 25
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Shield": 45
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Shield": 50
+      },
+      "base": {
+        "Shield": 50
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_ShieldRegen",
+      "until": 6,
+      "count": 6
+    },
+    {
+      "check": "state",
+      "at": 8,
+      "current": {
+        "Shield": 50
+      },
+      "base": {
+        "Shield": 50
+      }
+    }
+  ]
+}

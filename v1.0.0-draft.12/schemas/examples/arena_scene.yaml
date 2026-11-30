@@ -1,0 +1,40 @@
+# Example: Arena Scene
+# A small combat arena — a player, two enemies, a hazard zone, and a respawn point.
+# PlayerCharacter and Goblin name the controller configurations in arena_controllers.yaml (§18.2).
+# The lava pit shows both region forms (§17.4): an effect applied on entry and removed on exit,
+# and the GrantedTags shorthand.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/scene.json
+Name: Arena
+Placements:
+  - Controller: PlayerCharacter
+    InstanceId: player-1
+    Position: [0, 0, 0]
+    StartupTags:
+      - Faction.Player
+  - Controller: Goblin
+    InstanceId: goblin-1
+    Position: [5, 0, 3]
+    StartupTags:
+      - Faction.Enemy
+    AttributeOverrides:
+      Health: 60
+  - Controller: Goblin
+    InstanceId: goblin-2
+    Position: [-4, 0, 6]
+    StartupTags:
+      - Faction.Enemy
+Regions:
+  - Name: LavaPit
+    Shape: Sphere
+    Origin: [0, 0, 10]
+    Radius: 4
+    AppliedEffects:
+      - LavaBurnEffect
+    GrantedTags:
+      - Zone.Hazard.Fire
+SpawnPoints:
+  - Name: PlayerRespawn
+    Position: [0, 0, -8]
+    Tags:
+      - Spawn.Player

@@ -1,0 +1,61 @@
+# Swap tiles: the core puzzle move. Selecting a tile activates the ability; Commit pays the cost
+# (Cost: GE_MoveCost, -1 MovesRemaining) before anything else runs (core spec §8.4). Because an
+# ability cannot activate when it cannot pay its cost (§8.3), that one cost is what stops play at
+# 0 moves - no explicit "out of moves" check is needed.
+#
+# Task sequence (§10.7 - tasks run in order, the ability ends after the last one):
+#   1. WaitConfirm            presentation task: the player picks the adjacent second tile. The board
+#                             confirms only a swap that forms a match; for any other pick the title
+#                             calls CancelAbility (the move stays spent, §8.6). A runtime without the
+#                             presentation completes the task immediately.
+#   2. GE_BoardResolving      Infinite; grants Puzzle.State.Matching, which blocks further moves.
+#   3. GE_MatchClear          Instant; ExecCalc_MatchScore banks base x combo x (1 + chain) into Score.
+#   4. GE_ComboBuild          opens / extends the combo: +1 ComboMultiplier for 2.5 (after scoring, so
+#                             the first match of a run scores at x1).
+#   5. WaitGameplayEvent      the board resolver (engine seam) applies GE_CascadeChain, GE_MatchClear
+#                             and GE_ComboBuild for every gravity cascade, then sends
+#                             Event.Puzzle.BoardSettled.
+#   6. Remove GE_CascadeChain drops every cascade instance: ChainLength returns to 0 and
+#                             Puzzle.State.Cascading is released.
+#   7. Remove GE_BoardResolving  releases Puzzle.State.Matching; the board is interactive again.
+# Steps 6-7 are cleanup tasks, so they also run if the ability is cancelled mid-resolution.
+# Blocked while the board is resolving (Matching / Cascading) or has no legal move (Stuck);
+# requires the Playing phase.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_SwapTiles
+Tags:
+  AbilityTags:
+    - Ability.Type.Swap
+  ActivationRequiredTags:
+    - Puzzle.Phase.Playing
+  ActivationBlockedTags:
+    - Puzzle.State.Stuck
+    - Puzzle.State.Matching
+    - Puzzle.State.Cascading
+Cost: GE_MoveCost
+Tasks:
+  - Type: WaitConfirm
+    Params:
+      TargetingMethod: AdjacentTilePair
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_BoardResolving
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_MatchClear
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_ComboBuild
+  - Type: WaitGameplayEvent
+    Params:
+      EventTag: Event.Puzzle.BoardSettled
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_CascadeChain
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_BoardResolving
+Metadata:
+  DisplayName: Swap Tiles
+  Description: Swap two adjacent tiles to form a match; costs one move
+  Icon: ui/icons/swap.png

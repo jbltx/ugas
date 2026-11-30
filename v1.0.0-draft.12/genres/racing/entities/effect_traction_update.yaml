@@ -1,0 +1,10 @@
+# Traction recompute: couples the declarative grip stat to the non-linear physics.
+# An ExecutionCalculation reads grip, downforce, speed, and tire temperature and writes
+# AvailableTraction. Instant; the physics simulation applies it to the vehicle each physics step
+# (engine seam). ExecCalc_VehicleTraction is an engine seam too; core spec §16.2 has a reference body.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Traction_Update
+DurationPolicy: Instant
+Executions:
+  - CalculatorClass: ExecCalc_VehicleTraction

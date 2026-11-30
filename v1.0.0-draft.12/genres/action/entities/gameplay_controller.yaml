@@ -1,0 +1,59 @@
+# Worked example: a "Super" platformer hero - the configuration (§4.6) of a hero who starts the
+# level already powered up.
+# GE_SuperMushroom is a startup effect, so the Super form (State.PowerUp.Super, Scale) comes from
+# it. The extra hit point of the pickup is an Instant effect (GE_SuperMushroom_Heal) and Instant
+# effects write the Base Value, so it appears here as Health BaseValue 2 rather than as a modifier.
+# CurrentValue is informative and equals the §5.3 pipeline result:
+#   Scale:  base 1.0 x SizeBonuses(1 + 1.0) = 2.0
+#   Health: base 2.0, no modifier           = 2.0 (within [0, MaxHealth 3])
+# OwnedTags lists only what the hero always has. State.Grounded is not here: the physics seam
+# applies GE_Grounded when the hero is on the ground.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_controller.json
+Name: GC_PlayerCharacter
+OwnerActor:
+  ActorID: Hero_Platformer_01
+  ActorType: PlayerCharacter
+AttributeSets:
+  - Name: PlatformerMovementSet
+    Attributes:
+      - Name: GravityScale
+        BaseValue: 1.0
+        CurrentValue: 1.0
+      - Name: JumpVelocity
+        BaseValue: 1200.0
+        CurrentValue: 1200.0
+      - Name: AirControl
+        BaseValue: 0.65
+        CurrentValue: 0.65
+      - Name: HorizontalSpeed
+        BaseValue: 600.0
+        CurrentValue: 600.0
+      - Name: Scale
+        BaseValue: 1.0
+        CurrentValue: 2.0
+      - Name: MaxHealth
+        BaseValue: 3.0
+        CurrentValue: 3.0
+      - Name: Health
+        BaseValue: 2.0
+        CurrentValue: 2.0
+      - Name: Lives
+        BaseValue: 3.0
+        CurrentValue: 3.0
+GrantedAbilities:
+  - AbilityClass: GA_Jump
+    Level: 1
+    InputID: Jump
+  - AbilityClass: GA_GroundPound
+    Level: 1
+    InputID: GroundPound
+ActiveEffects:
+  - EffectClass: GE_SuperMushroom
+OwnedTags:
+  - State.Alive
+ReplicationMode: Mixed
+Metadata:
+  DisplayName: Super Hero
+  Description: Worked-example platformer hero that starts in the Super form (Scale 2, Health 2)
+  DebugCategory: action-pack-example

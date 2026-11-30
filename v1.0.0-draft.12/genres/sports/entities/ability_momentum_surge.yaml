@@ -1,0 +1,25 @@
+# Momentum surge: spend a full Momentum meter into GE_MomentumBoost. The Cost (GE_MomentumSurgeCost:
+# Momentum -100) is affordable only at Momentum 100 (core spec 8.3), so no threshold tag is needed.
+# On Commit the meter drops to 0; the single task applies GE_MomentumBoost (+20% ShotPower and
+# PassAccuracy for 15, grants Team.State.HighMomentum) and the ability ends. Blocked while a surge is
+# already running. It has no InputID: the title requests it for each athlete of the team when the
+# meter fills (or binds it to an input of its own).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_MomentumSurge
+Tags:
+  AbilityTags:
+    - Ability.Type.Momentum
+  ActivationRequiredTags:
+    - State.Alive
+  ActivationBlockedTags:
+    - Team.State.HighMomentum
+Cost: GE_MomentumSurgeCost
+Tasks:
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_MomentumBoost
+Metadata:
+  DisplayName: Momentum Surge
+  Description: Spend a full momentum meter for a timed boost to shot power and pass accuracy
+  Icon: ui/icons/momentum.png

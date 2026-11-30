@@ -1,0 +1,71 @@
+{
+  "id": "C04-negative-multiply-is-a-penalty",
+  "series": "C",
+  "title": "A negative Multiply magnitude is a signed penalty",
+  "spec": [
+    "5.3",
+    "9.4.1"
+  ],
+  "comment": "There is no Divide. -0.25 and -0.25 in one channel are 1 - 0.5 = x0.5: 200 -> 100. A magnitude is a signed bonus, never a raw factor (a raw factor of -0.25 would give a negative value).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MoveSpeed",
+        "BaseValue": 200
+      }
+    ],
+    "effects": [
+      {
+        "Name": "SlowA",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "MoveSpeed",
+            "Operation": "Multiply",
+            "Magnitude": -0.25,
+            "Channel": "Debuffs"
+          }
+        ]
+      },
+      {
+        "Name": "SlowB",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "MoveSpeed",
+            "Operation": "Multiply",
+            "Magnitude": -0.25,
+            "Channel": "Debuffs"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "SlowA"
+    },
+    {
+      "at": 1,
+      "apply": "SlowB"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "MoveSpeed": 150
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MoveSpeed": 100
+      }
+    }
+  ]
+}

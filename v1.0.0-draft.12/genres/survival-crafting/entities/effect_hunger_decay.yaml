@@ -1,0 +1,17 @@
+# Hunger decay: the core of the survival needs loop. An INFINITE effect with a PERIOD that writes
+# -0.5 to the Hunger Base Value every 1.0 - the canonical periodic effect (cf. core spec 9.3
+# GE_Poison). A startup effect in the controller configuration, never removed. From a full 100,
+# Hunger reaches its clamp floor of 0 at t = 200; the starvation seam then applies GE_Starvation.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_HungerDecay
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: false
+Modifiers:
+  - Attribute: Hunger
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -0.5

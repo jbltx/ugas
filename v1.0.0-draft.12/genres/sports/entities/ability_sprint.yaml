@@ -1,0 +1,40 @@
+# Sprint: hold to run flat-out, draining stamina. Task sequence (core spec 10.7 / 10.8):
+#   1. apply GE_SprintDrain - Infinite + Period, -4 Stamina per 0.5 (first execution on application),
+#      grants Athlete.State.Sprinting
+#   2. wait until EITHER the Sprint input is released OR Athlete.State.Fatigued appears (WaitAny)
+#   3. remove GE_SprintDrain (a cleanup task: it also runs if the ability is cancelled)
+# The drain is Infinite and held by the ability; nothing refreshes it. ActivationBlockedTags are only
+# tested on activation (core spec 8.3), so the WaitTagAdded branch is what stops a sprint in progress
+# when the fatigue seam applies GE_Fatigued. Sprint is a WhileHeld action, so a held trigger starts
+# the next sprint as soon as Athlete.State.Fatigued is gone.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_Sprint
+Tags:
+  AbilityTags:
+    - Ability.Type.Sprint
+  ActivationRequiredTags:
+    - State.Alive
+  ActivationBlockedTags:
+    - Athlete.State.Fatigued
+    - Athlete.State.Tackled
+Tasks:
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_SprintDrain
+  - Type: WaitAny
+    Params:
+      Tasks:
+        - Type: WaitInputRelease
+          Params:
+            InputID: Sprint
+        - Type: WaitTagAdded
+          Params:
+            Tag: Athlete.State.Fatigued
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_SprintDrain
+Metadata:
+  DisplayName: Sprint
+  Description: Hold to sprint at full speed, draining stamina; ends on release or when fatigued
+  Icon: ui/icons/sprint.png

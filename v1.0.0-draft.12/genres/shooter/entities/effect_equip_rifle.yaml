@@ -1,0 +1,15 @@
+# Equips the default automatic rifle. INFINITE; grants the weapon-loadout tags that gate the
+# fire/reload/aim abilities. A startup effect of the shipped controller. The rifle's stat block is
+# the ShooterCombatSet base values, so this effect carries no modifiers - swapping weapons means
+# removing this effect and applying another equip effect (title logic; the CycleWeapon action is
+# bound to no ability in this pack).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_EquipRifle
+DurationPolicy: Infinite
+GrantedTags:
+  - Weapon.Equipped
+  - Weapon.Type.Rifle
+  - Weapon.FireMode.Auto
+GameplayCues:
+  - GameplayCue.Weapon.Equip

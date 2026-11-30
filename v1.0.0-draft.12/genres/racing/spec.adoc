@@ -1,0 +1,258 @@
+= UGAS Genre Pack: Racing
+Mickael Bonfill <jbltx>
+:revnumber: 1.0.0-draft.12
+:ugas-version: v1.0.0-draft.12
+:doctype: book
+:toc: left
+:toc-title: Table of Contents
+:toclevels: 4
+:stem: latexmath
+:source-highlighter: highlight.js
+:icons: font
+:sectanchors:
+:sectlinks:
+:docinfo: shared
+
+[[overview]]
+== Overview
+
+This genre pack targets *driving and racing games* in the Forza / Gran Turismo / arcade-kart
+mould: a vehicle defined by drivetrain and chassis attributes, track surfaces and tuning parts
+that modify performance, signature driver abilities (nitro, drift), and — at its core — a
+*traction pipeline* that has to stay coherent as surfaces, upgrades, and physics all push on grip
+at once.
+
+It is the practical, copy-and-extend companion to the *Racing (Forza-style)* case study in
+link:../../SPEC.adoc[the core specification] (Section 16.2). Where the case study sketches the
+vehicle attribute set, biome surface effects, and the traction `ExecutionCalculation`, this pack
+ships the matching schema-conformant Attributes, Tags, Abilities, and Effects in `entities/`, plus
+a vehicle configuration in `entities/gameplay_controller.yaml` and a small track in
+`entities/scene_test_track.yaml`. It sits in the taxonomy's
+link:../taxonomy.html#family-racing[Racing family].
+
+[NOTE]
+====
+Game titles named in this pack only illustrate the genre's typical mechanics. They are
+trademarks of their respective owners. This pack does not reproduce any game's data and is not
+affiliated with or endorsed by those owners.
+====
+
+[[relationship-to-core-spec]]
+== Relationship to the core specification
+
+This document is *additive*. It defines genre-specific Attributes, Tags, Abilities, and
+Effects on top of the core Universal Gameplay Ability System specification.
+
+* It MUST NOT redefine, override, or contradict any concept in the core spec.
+* All entities in `entities/` validate against the same `schemas/*.json` as the core.
+* Track surfaces are *regions* (link:../../SPEC.adoc[core spec] §17.4): a region applies its biome
+  effect when the vehicle enters and removes it on exit. The pack diverges from the §16.2 sketch in
+  one detail: asphalt is the baseline and carries no grip modifier, rather than an `Override`.
+* Every lasting state is a durational Effect that something removes (§9.7); what the data leaves to
+  the engine is listed under <<engine-seams>> (§15.5).
+* The grip stacking it relies on is the core modifier `Channel` mechanism
+  (link:../../SPEC.adoc[core spec] §5.3 and §16.2), and the non-linear physics coupling is a core
+  `ExecutionCalculation` — neither is a new construct.
+
+[[genre-attributes]]
+== Genre Attributes
+
+Defined in `entities/attribute_set.yaml` as the `VehiclePerformanceSet` set.
+
+[cols="1,1,3",options="header"]
+|===
+| Attribute | Category | Role
+
+| `EngineTorque` | Statistic | Drive torque (Nm); raised by tuning upgrades.
+| `MaxSpeed` | Statistic | Top speed (km/h); lowered by low-grip surfaces, raised by boost.
+| `AeroDownforce` | Statistic | Downforce coefficient; scales effective traction with speed.
+| `TireGripMultiplier` | Statistic | The aggregated grip stat targeted by the traction channels.
+| `TireTemperature` | Statistic | Tire core temperature (°C), clamped to `[20, 150]`, written by the physics simulation; grip peaks in the 80–100 window.
+| `MaxBoost` / `Boost` | Statistic / Resource | `Boost` is clamped to `[0, MaxBoost]`; the nitro ability spends `25`, drifting refills `10` every `0.5`.
+| `EngineRPM`, `CurrentSpeed`, `AvailableTraction` | Meta | Runtime telemetry written each frame by the physics simulation and the traction calc.
+|===
+
+[[genre-traction-pipeline]]
+== The traction pipeline (the core racing mechanic)
+
+Grip in a racing game is pushed on from several directions at once — the surface under the tires,
+the parts bolted to the car, downforce that grows with speed, and tire temperature. UGAS expresses
+this in two complementary layers, both landing on `TireGripMultiplier` / `AvailableTraction`.
+
+=== Declarative grip channels
+
+Surface and upgrade modifiers stack through *named channels*: additive *within* a channel,
+multiplicative *across* channels — exactly the damage-bucket mechanism from §16.3, reused for grip.
+
+[cols="1,3,2",options="header"]
+|===
+| Channel | What goes in it | Stacking
+
+| `Surface` | Penalties of the surface under the car (mud; gravel, ice, wet in a title's own biome effects). Asphalt is the baseline and contributes nothing | Additive within
+| `Upgrades` | Tuning parts and tire compounds | Additive within, multiplied across the others
+|===
+
+Because channels are part of the core modifier pipeline, surface and tuning effects stack
+*declaratively* in Effect YAML — no custom calculation code is needed for them.
+
+=== Surfaces are regions
+
+A surface is not a property of the car. Each stretch of track is a region (core spec §17.4) that
+lists its biome effect under `AppliedEffects`: the region applies the effect when the vehicle's
+anchor enters and removes that instance when it leaves. `Surface.*` tags are granted by those
+effects and by nothing else — the vehicle configuration does not list them. Leaving the mud
+restores grip because the mud effect is gone, not because another effect overrides it.
+
+.Worked example (`entities/scene_test_track.yaml`, `entities/gameplay_controller.yaml`)
+A Sport-class car with the sport tuning package (`GE_Tuning_Sport`, a startup effect) drives along a
+strip of asphalt that has a mud patch between `x = 30` and `x = 50`:
+
+[cols="2,2,1,1,1",options="header"]
+|===
+| Position | Surface effects on the car | `TireGripMultiplier` | `MaxSpeed` | `EngineTorque`
+
+| On asphalt (`x = 0`)
+| `GE_Biome_Asphalt`
+| latexmath:[1.0 \times 1.10 = 1.10]
+| latexmath:[250 + 20 = 270]
+| latexmath:[400 + 80 = 480]
+
+| In the mud patch (`x = 40`)
+| `GE_Biome_Asphalt`, `GE_Biome_Mud`
+| latexmath:[1.0 \times 0.40 \times 1.10 = 0.44]
+| latexmath:[250 + 20 - 30 = 240]
+| 480
+
+| Back on asphalt (`x = 60`)
+| `GE_Biome_Asphalt`
+| 1.10
+| 270
+| 480
+|===
+
+The `0.40` is the `Surface` factor (mud, latexmath:[1 + (-0.6)]) and the `1.10` the `Upgrades`
+factor (tuning, latexmath:[1 + 0.10]).
+
+=== Physics coupling via ExecutionCalculation
+
+Downforce scaling (latexmath:[\propto \text{speed}^2]) and the tire-temperature window are
+*non-linear*, so they live in an `ExecutionCalculation` rather than a channel. `GE_Traction_Update`
+(`entities/effect_traction_update.yaml`) invokes `ExecCalc_VehicleTraction`, which reads the
+aggregated `TireGripMultiplier`, `AeroDownforce`, `TireTemperature`, and `CurrentSpeed` and writes
+`AvailableTraction`. The simulation applies this instant effect each physics step. See §16.2 for
+the reference calculation body.
+
+[[genre-tags]]
+== Genre Tags
+
+Defined in `entities/tag_registry.yaml` (additive only):
+
+* *Surfaces* — `Surface.Asphalt|Mud` (granted by the region-applied biome effects), plus
+  `Surface.Gravel|Ice|Wet` as vocabulary for biome effects a title adds.
+* *Vehicle classification* — the base `Vehicle` tag and `Vehicle.Class.Sport|Kart|Formula` (listed
+  in a vehicle configuration's `OwnedTags`), and `Vehicle.Tuned` (granted by `GE_Tuning_Sport`).
+* *Vehicle states* — `Vehicle.State.Boosting` (`GE_NitroBoost`), `Vehicle.State.Drifting` (held
+  while `GA_Drift` is active), `Vehicle.State.SpunOut` (`GE_SpunOut`, applied by physics).
+* *Ability types* — `Ability.Type.Boost|Handling`.
+* *Race progression* — `Race.Phase.Countdown|Racing|Finished`, `Race.Status.FinalLap`, granted by
+  the `GE_RacePhase_*` / `GE_RaceStatus_FinalLap` effects the race director applies.
+* *Cooldown* — `Cooldown.Ability.Nitro` (`GE_NitroCooldown`).
+
+[[genre-abilities]]
+== Genre Abilities
+
+* `entities/ability_nitro_boost.yaml` — `GA_NitroBoost`: spends `25` `Boost`
+  (`Cost: GE_NitroCost`) on a `3` cooldown (`GE_NitroCooldown`) and applies `GE_NitroBoost` to the
+  vehicle. Blocked while `Vehicle.State.SpunOut`; requires `Race.Phase.Racing`.
+* `entities/ability_drift.yaml` — `GA_Drift`: hold-to-slide handling technique. Holds
+  `Vehicle.State.Drifting` while active. Its task sequence applies the periodic `GE_DriftCharge`,
+  waits with `WaitAny` for the `Drift` input to be released (`WaitInputRelease`) or for
+  `Vehicle.State.SpunOut` to appear (`WaitTagAdded`), then removes `GE_DriftCharge`
+  (`RemoveEffectFromOwner`, which also runs on cancel).
+
+.Worked example — drift charge
+The tank is empty after four bursts (latexmath:[100 - 4 \times 25 = 0]), so `GA_NitroBoost` is
+refused. The player holds `Drift` from `t = 0` and releases at `t = 1.6`: `GE_DriftCharge` executes
+at `0.5`, `1.0` and `1.5`, `Boost` is `30`, and the effect is removed at the release — `Boost` is
+still `30` at `t = 5`. One burst (`25`) is affordable again.
+
+[[genre-effects]]
+== Genre Effects
+
+* `entities/effect_tuning_sport.yaml` — `GE_Tuning_Sport`: infinite upgrade; flat
+  `+EngineTorque` / `+MaxSpeed` and `+10%` grip in the `Upgrades` channel; grants `Vehicle.Tuned`.
+* `entities/effect_biome_mud.yaml` — `GE_Biome_Mud`: infinite surface, region-applied; `-60%` grip
+  in the `Surface` channel and `-30` `MaxSpeed`; grants `Surface.Mud`. Requires the `Vehicle` tag.
+* `entities/effect_biome_asphalt.yaml` — `GE_Biome_Asphalt`: infinite surface with no modifier (the
+  baseline); grants `Surface.Asphalt`. Requires the `Vehicle` tag.
+* `entities/effect_nitro_boost.yaml` — `GE_NitroBoost`: `HasDuration` burst; flat
+  `+EngineTorque` / `+MaxSpeed`; grants `Vehicle.State.Boosting`.
+* `entities/effect_drift_charge.yaml` — `GE_DriftCharge`: `Infinite` + `Period`; `+10` `Boost`
+  every `0.5` until `GA_Drift` removes it.
+* `entities/effect_nitro_cost.yaml`, `entities/effect_nitro_cooldown.yaml` — `GE_NitroCost`
+  (instant `−25` `Boost`) and `GE_NitroCooldown` (`HasDuration` `3`, grants `Cooldown.Ability.Nitro`).
+* `entities/effect_spun_out.yaml` — `GE_SpunOut`: `HasDuration` `2`; grants `Vehicle.State.SpunOut`.
+  Applied by the physics simulation.
+* `entities/effect_race_phase.yaml` — `GE_RacePhase_Countdown|Racing|Finished`,
+  `GE_RaceStatus_FinalLap`: `Infinite`; each grants its `Race.*` tag. Applied by the race director.
+* `entities/effect_traction_update.yaml` — `GE_Traction_Update`: instant; runs the
+  `ExecCalc_VehicleTraction` `ExecutionCalculation` to recompute `AvailableTraction`.
+
+[[using-this-pack]]
+== Using this pack
+
+. Copy `genres/racing/` into your project (or load `entities/` directly via the
+  `ugas-schema-author` skill).
+. Keep, rename, or extend the `VehiclePerformanceSet`; add vehicle classes/parts as new
+  Effects, and driver techniques as new Abilities.
+. Author new grip modifiers by choosing the right `Channel` — surface conditions go in
+  `Surface`, parts and compounds in `Upgrades`; reserve `ExecutionCalculation`s for non-linear
+  physics coupling. Use `Multiply`, never `Override`, for a surface: an `Override` replaces the
+  whole computed value, upgrades included.
+. Lay surfaces out as regions with `AppliedEffects` (see `entities/scene_test_track.yaml`); do not
+  put `Surface.*` tags on a vehicle.
+. Implement the engine seams listed below.
+. Validate with `python scripts/validate_schema_examples.py` before committing.
+
+[[engine-seams]]
+== Engine seams
+
+Per link:../../SPEC.adoc[core spec] §15.5, this is everything a runtime or title must supply for the
+pack to play as intended.
+
+[cols="2,2,5",options="header"]
+|===
+| Seam | Identifier in the data | What the runtime must do
+
+| Execution calculation
+| `ExecCalc_VehicleTraction` (`GE_Traction_Update`)
+| Read `TireGripMultiplier`, `AeroDownforce`, `TireTemperature` and `CurrentSpeed`; write
+  `AvailableTraction` (reference body in core spec §16.2).
+
+| Physics-owned state: telemetry
+| `GE_Traction_Update`, `CurrentSpeed`, `EngineRPM`, `TireTemperature`
+| Write the telemetry attributes from the simulation and apply `GE_Traction_Update` to the vehicle
+  each physics step. Read `EngineTorque`, `MaxSpeed` and `AvailableTraction` back as the car's limits.
+
+| Physics-owned state: spin-out
+| `GE_SpunOut`
+| Apply it to the vehicle when the simulation detects a loss of control.
+
+| Physics-owned state: drift handling
+| `Vehicle.State.Drifting`
+| Change the tire model while the vehicle has the tag. The data ships no grip modifier for a drift.
+
+| Spatial queries: regions
+| `Regions[].AppliedEffects` in `scene_test_track.yaml`
+| Track each vehicle's anchor, apply a region's effects on entry and remove them on exit (§17.4).
+
+| Race director (title logic)
+| `GE_RacePhase_Countdown`, `GE_RacePhase_Racing`, `GE_RacePhase_Finished`, `GE_RaceStatus_FinalLap`
+| Apply and remove the phase effects as the race progresses. Without `Race.Phase.Racing` the
+  `RacingOnTrack` action set is inactive and `GA_NitroBoost` cannot activate.
+|===
+
+The pack uses only core task types (`ApplyEffectToOwner`, `RemoveEffectFromOwner`, `WaitAny`,
+`WaitInputRelease`, `WaitTagAdded`): no presentation or extension task, no gameplay event, no
+magnitude calculator (`MMC_*`), no curve table and no custom input modifier. Steering, throttle and
+brake are read by the simulation directly from the input actions; no ability is bound to them.

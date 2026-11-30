@@ -1,0 +1,13 @@
+# Cost for GA_Drink (Instant, core spec 8.3): spends one carried water ration. With Water at 0 the
+# cost is not affordable, so the ability cannot activate - the same cost-as-gate convention as
+# GE_CraftCost. This is the pack's source of "has water": a counted attribute, not a tag.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_DrinkCost
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Water
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -1.0

@@ -1,0 +1,24 @@
+# Cold exposure: pushes BodyTemperature DOWN while the survivor stands in a cold region. INFINITE +
+# PERIOD: each execution writes -0.4 to the BodyTemperature Base Value (clamped to [25, 43]). It is
+# applied and removed by a Region that lists it in AppliedEffects (core spec 17.4) - a snow biome
+# volume - not by any ability. It grants Survival.State.Cold for as long as the survivor is exposed,
+# whatever the temperature currently is. GE_Thermoregulation pulls the other way, so the temperature
+# settles at 33 C under exposure and recovers to 37 C after leaving. Being below the 36 C comfort
+# bound is a separate state (Survival.State.Hypothermic), applied by the temperature seam.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Exposure_Cold
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: false
+Modifiers:
+  - Attribute: BodyTemperature
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -0.4
+GrantedTags:
+  - Survival.State.Cold
+GameplayCues:
+  - GameplayCue.Survival.Shivering

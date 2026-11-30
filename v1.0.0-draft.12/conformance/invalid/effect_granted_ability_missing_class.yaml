@@ -1,0 +1,6 @@
+# label: invalid — a granted ability must name its AbilityClass
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Sword
+DurationPolicy: Infinite
+GrantedAbilities:
+  - Level: 1

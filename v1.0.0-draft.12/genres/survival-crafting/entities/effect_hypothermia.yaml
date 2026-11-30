@@ -1,0 +1,25 @@
+# Hypothermia: the Health drain for the cold side of the temperature window. ENGINE SEAM (core spec
+# 15.5, attribute threshold): the runtime applies this effect, together with GE_HypothermiaSlow, when
+# BodyTemperature falls below 36 C and removes both once it is back at or above 36 C. INFINITE +
+# PERIOD: every 1.0 (and once on application) it writes -1 to the Health Base Value. It grants
+# Survival.State.Hypothermic. The temperature PUSH is GE_Exposure_Cold's job and the recovery is
+# GE_Thermoregulation's; this effect is only the consequence of being out of the window. The
+# movement penalty is a separate non-periodic effect because a periodic effect holds no temporary
+# modifiers (core spec 9.2).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Hypothermia
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: true
+Modifiers:
+  - Attribute: Health
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -1.0
+GrantedTags:
+  - Survival.State.Hypothermic
+GameplayCues:
+  - GameplayCue.Survival.Hypothermia

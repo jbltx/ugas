@@ -1,0 +1,22 @@
+# Powerup bomb: the payload GA_ActivatePowerup applies when a Bomb special tile is triggered.
+# Unlike a normal match, a bomb's reward does not flow through the combo/chain product - it is a
+# flat board-clear bonus, expressed declaratively as a single Score add. The magnitude is
+# AttributeBased on the board's own BaseMatchValue (x20) rather than a hard-coded number, so the
+# bonus scales automatically if a level tunes its base match value: 100 x 20 = 2000 by default.
+# The effect is Instant and grants no tag. The hole the blast punches usually triggers gravity
+# cascades; those are scored by the board resolver through the normal pipeline, and each one
+# applies GE_CascadeChain, which is what grants Puzzle.State.Cascading. Powerup classification is
+# carried by tags (Powerup.Type.Bomb) on the special tile, not by this effect.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_PowerupBomb
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Score
+    Operation: Add
+    Magnitude:
+      Type: AttributeBased
+      BackingAttribute: BaseMatchValue
+      Source: Source
+      Coefficient: 20.0
+GameplayCues:
+  - GameplayCue.Puzzle.BombBlast

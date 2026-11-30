@@ -1,0 +1,83 @@
+{
+  "id": "B04-bound-is-the-clamped-current-value",
+  "series": "B",
+  "title": "A referenced bound resolves to the referenced attribute's clamped Current Value",
+  "spec": [
+    "5.4"
+  ],
+  "comment": "The example of 5.4: MaxHealth is itself capped at 200 and carries a +500 buff, so it reads 200, not 700. Health bounded by Max: MaxHealth is limited to 200 after a +1000 heal.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxHealth",
+        "BaseValue": 100,
+        "Clamping": {
+          "Max": 200
+        }
+      },
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxHealth"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Titan",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "MaxHealth",
+            "Operation": "Add",
+            "Magnitude": 500
+          }
+        ]
+      },
+      {
+        "Name": "FullHeal",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 1000
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Titan"
+    },
+    {
+      "at": 2,
+      "apply": "FullHeal"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MaxHealth": 200,
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 200
+      },
+      "base": {
+        "Health": 200
+      }
+    }
+  ]
+}

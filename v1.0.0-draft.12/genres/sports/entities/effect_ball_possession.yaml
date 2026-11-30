@@ -1,0 +1,11 @@
+# Ball possession: an INFINITE effect granting Athlete.State.HasBall. ENGINE SEAM (core spec 15.5,
+# physics-owned state): the ball is a physics object, so the engine applies this effect to the
+# athlete who gains control of it and removes it when the ball leaves them (pass struck, shot struck,
+# dispossessed, out of play). No ability in this pack applies or removes it. GA_Pass, GA_Shoot and
+# GA_SkillMove require the tag; GA_Tackle only targets an opponent who has it.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_BallPossession
+DurationPolicy: Infinite
+GrantedTags:
+  - Athlete.State.HasBall

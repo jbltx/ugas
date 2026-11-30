@@ -1,0 +1,321 @@
+= UGAS Genre Pack: Puzzle
+Mickael Bonfill <jbltx>
+:revnumber: 1.0.0-draft.12
+:ugas-version: v1.0.0-draft.12
+:doctype: book
+:toc: left
+:toc-title: Table of Contents
+:toclevels: 4
+:stem: latexmath
+:source-highlighter: highlight.js
+:icons: font
+:sectanchors:
+:sectlinks:
+:docinfo: shared
+
+[[overview]]
+== Overview
+
+This genre pack targets *puzzle games* in the Bejeweled / Candy Crush / Puzzle & Dragons mould: a
+board defined by a *score resource* and a *move economy*, a *swap / match / cascade* loop, and — at
+its core — a *match-scoring pipeline* in which a base match score is multiplied by a *combo* factor
+(consecutive matches) and a *chain* factor (cascade depth). Each move is a spent resource;
+running out of moves ends the level.
+
+It is the practical, copy-and-extend companion to the *Puzzle (2048-style)* case study in
+link:../../SPEC.adoc[the core specification] (Section 16.4). Where the case study sketches the
+grid-cell attribute set, the move ability that drives state through Tasks, and the principle that
+board state is mutated only through Effects (never by direct tag writes — §3.1), this pack ships the
+matching schema-conformant Attributes, Tags, Abilities, and Effects in `entities/`, plus a board
+configuration in `entities/gameplay_controller.yaml`. The case study uses 2048's slide-and-merge grid as its
+concrete model; this pack uses tile-matching (match-3) as its concrete seed, but the same pieces —
+the scoring factors, the move economy, and the cascade chain — generalize across the wider
+*puzzle* family (physics, logic, puzzle-platformer) catalogued under
+link:../taxonomy.html#family-puzzle[the Puzzle family] of the taxonomy.
+
+[NOTE]
+====
+Game titles named in this pack only illustrate the genre's typical mechanics. They are
+trademarks of their respective owners. This pack does not reproduce any game's data and is not
+affiliated with or endorsed by those owners.
+====
+
+[[relationship-to-core-spec]]
+== Relationship to the core specification
+
+This document is *additive*. It defines genre-specific Attributes, Tags, Abilities, and
+Effects on top of the core Universal Gameplay Ability System specification.
+
+* It MUST NOT redefine, override, or contradict any concept in the core spec.
+* All entities in `entities/` validate against the same `schemas/*.json` as the core.
+* Board state is mutated *only through Effects* (link:../../SPEC.adoc[core spec] §3.1, echoed by the
+  §16.4 case study) — abilities gate on tags and apply Effects; they never write tags directly.
+* Every lasting state is a durational Effect (core spec §9.7): an `Instant` effect is never active
+  and so grants no tag. The resolution states and the level phases are `Infinite` effects that an
+  ability's task sequence (§10.7) or the title removes.
+* What the data cannot express — finding matches on a grid, gravity, deciding that the level is won
+  or lost — is listed under <<engine-seams>> (core spec §15.5).
+* The multiplicative combo×chain scoring it relies on is a core `ExecutionCalculation`
+  (link:../../SPEC.adoc[core spec] §9.5) — `ExecCalc_MatchScore` — not a new construct. The combo and
+  chain counters themselves are ordinary attributes accumulated by additive Effect modifiers; only the
+  final multiply-and-bank lives in the Execution.
+
+[[genre-attributes]]
+== Genre Attributes
+
+Defined in `entities/attribute_set.yaml` as the `PuzzleBoardSet` set. The base values describe a
+default match-3 level (target 1000, 25 moves, base match value 100), so the set is playable as
+shipped.
+
+[cols="1,1,3",options="header"]
+|===
+| Attribute | Category | Role
+
+| `Score` | Resource | Accumulated level score, clamped to `[0, ∞)`; raised by `GE_MatchClear` through `ExecCalc_MatchScore`. Clearing the level needs `Score ≥ TargetScore`.
+| `TargetScore` | Statistic | The score goal for the level. Detecting that it was reached is an engine seam; the title then applies `GE_PhaseCleared`.
+| `BaseMatchValue` | Statistic | Points per match before the combo and chain multipliers; the `b` term in the scoring formula.
+| `MaxMoves` / `MovesRemaining` | Statistic / Resource | `MovesRemaining` is clamped to `[0, MaxMoves]`; each swap costs `1`. At `0` the swap can no longer pay its cost.
+| `MaxTime` / `TimeRemaining` | Statistic / Resource | Optional timed-mode budget, clamped to `[0, MaxTime]`; drained by the title's level clock (an engine seam — no drain effect is shipped), topped up by `GE_TimeBonus`. Ignored by move-limited levels.
+| `ComboMultiplier` | Statistic | Consecutive-match multiplier, Base Value `1`, clamped to `≥ 1`. Each scored match adds `+1` for `2.5` through its own `GE_ComboBuild` instance, so it reads latexmath:[1 + {}] the number of matches scored in the last `2.5`.
+| `ChainLength` | Meta | Cascade depth of the current resolution: Base Value `0`, `+1` per active `GE_CascadeChain` instance; the chain factor is latexmath:[1 + \text{ChainLength}].
+| `TilesCleared` / `LastMatchScore` | Meta | Telemetry written by `ExecCalc_MatchScore` each match — the tile count of the last match and the points it contributed; drive the floating-score popup. `TilesCleared` is not a factor of the score.
+|===
+
+[[genre-scoring-pipeline]]
+== The match-scoring pipeline (the core puzzle mechanic)
+
+Scoring a match depends on two things the player controls — how many matches they have strung
+together, and how deep the resulting cascade runs. This pack expresses that as a single product of
+three factors:
+
+[stem]
+++++
+\text{MatchScore} = \underbrace{b}_{\text{base}} \times \underbrace{m_{\text{combo}}}_{\text{combo factor}} \times \underbrace{(1 + d_{\text{chain}})}_{\text{chain factor}}
+++++
+
+where latexmath:[b] is `BaseMatchValue` (points per match), latexmath:[m_{\text{combo}}] is the
+Current Value of `ComboMultiplier`, and latexmath:[d_{\text{chain}}] is the Current Value of
+`ChainLength`. This is the only scoring formula in the pack: the size of a match is recorded in
+`TilesCleared` for the UI but does not enter the product. (A title that wants bigger matches to
+score more extends `ExecCalc_MatchScore`; the data does not change.)
+
+=== The two scoring factors
+
+The combo and chain multipliers are each accumulated as an *ordinary attribute* through additive
+Effect modifiers — there is no `Channel:` field on any entity. Both effects are durational and
+non-periodic, so their `+1` is a temporary Current-Value modifier (core spec §9.2), and both declare
+`ExecutionPolicy: RunInParallel` (§9.6), so every application is an independent instance and every
+active instance contributes its own `+1`.
+
+[cols="1,2,3",options="header"]
+|===
+| Factor | Effect | Accumulation and reset
+
+| Combo
+| `GE_ComboBuild` — `HasDuration` `2.5`, `RunInParallel`, `+1` `ComboMultiplier`
+| Applied after each scored match. Each instance has its own timer and expires `2.5` after the
+  match that applied it: the multiplier is a sliding-window count that climbs `1 → 2 → 3 …` during a
+  fast run and steps back down to `1` when the player stops matching.
+
+| Chain
+| `GE_CascadeChain` — `Infinite`, `RunInParallel`, `+1` `ChainLength`, grants `Puzzle.State.Cascading`
+| Applied before each cascade's match. All instances are removed together by the move ability's
+  `RemoveEffectFromOwner` task when the board settles, which returns `ChainLength` to `0`.
+|===
+
+Two behaviours follow from the policy and are worth knowing before tuning. A new match does *not*
+refresh the timers of earlier `GE_ComboBuild` instances — a single refreshed instance is
+`RunInMerge`, which holds its modifier once and so could never raise the multiplier above `2`. And
+the first match of a run scores at `×1`, because `GE_ComboBuild` is applied *after* `GE_MatchClear`.
+
+=== Per-match product via ExecutionCalculation
+
+The match score is a *product of three live inputs* (`BaseMatchValue`, `ComboMultiplier`,
+`ChainLength`), so it cannot be a static `ScalableFloat` modifier — multiplying runtime attributes
+together is exactly the case the core reserves for a custom `ExecutionCalculation` (§9.5).
+`GE_MatchClear` (`entities/effect_match_clear.yaml`) therefore delegates to `ExecCalc_MatchScore`,
+which reads the three Current Values, adds the product to `Score`, and writes `LastMatchScore` and
+`TilesCleared` for the UI. The combo and chain factors still accumulate declaratively in effect
+YAML; the calculation only performs the final multiply-and-bank.
+
+=== Order of a resolution
+
+One move resolves in a fixed order. The data drives the player's own match; the board resolver
+(<<engine-seams>>) drives the cascades between steps 4 and 5.
+
+. `GA_SwapTiles` commits: `GE_MoveCost` (`−1` `MovesRemaining`).
+. The player's second tile is confirmed (`WaitConfirm`). The board confirms only a swap that forms
+  a match; otherwise the title cancels the ability and the move stays spent (core spec §8.6).
+. `GE_BoardResolving` is applied: `Puzzle.State.Matching` blocks further moves.
+. `GE_MatchClear` scores the match, then `GE_ComboBuild` adds a combo instance.
+. For each cascade the resolver applies `GE_CascadeChain`, then `GE_MatchClear`, then
+  `GE_ComboBuild`. When nothing more falls it sends `Event.Puzzle.BoardSettled`.
+. The ability removes every `GE_CascadeChain` instance and `GE_BoardResolving`, and ends.
+
+.Worked example
+A fresh board from `entities/gameplay_controller.yaml` (`Score` `0`, `MovesRemaining` `25`,
+`BaseMatchValue` `100`). The player makes two quick swaps; the second causes one cascade.
+
+[cols="1,3,2,1,1,1",options="header"]
+|===
+| Time | Event | Match score | `Score` | `ComboMultiplier` after | `ChainLength` after
+
+| 0.0 | Swap 1 (`MovesRemaining` 25 → 24), match A | latexmath:[100 \times 1 \times (1+0) = 100] | 100 | 2 | 0
+| 1.0 | Swap 2 (`MovesRemaining` 24 → 23), match B | latexmath:[100 \times 2 \times (1+0) = 200] | 300 | 3 | 0
+| 1.2 | Cascade: `GE_CascadeChain`, then match C | latexmath:[100 \times 3 \times (1+1) = 600] | 900 | 4 | 1
+| 1.5 | Board settles: cascade instance removed | — | 900 | 4 | 0
+| 2.5 | Combo instance from match A expires | — | 900 | 3 | 0
+| 3.5 | Combo instance from match B expires | — | 900 | 2 | 0
+| 3.7 | Combo instance from match C expires | — | 900 | 1 | 0
+|===
+
+`Score` `900` is still short of `TargetScore` `1000` with `23` moves in hand, so the board stays in
+`Puzzle.Phase.Playing`.
+
+[[genre-move-economy]]
+== The move economy
+
+Every swap is a spent resource. `GA_SwapTiles` (`entities/ability_swap_tiles.yaml`) declares
+`Cost: GE_MoveCost`, an `Instant` effect that subtracts `1` from `MovesRemaining`. Because *an
+ability cannot activate if it cannot pay its cost* (core spec §8.3: the unclamped result must stay
+at or above the attribute's `Min` of `0`), this single cost gate is what stops play at zero moves —
+with `MovesRemaining` `1` the swap is affordable (`1 − 1 = 0`), with `0` it is not. This is the
+direct parallel of the Shooter pack, where the ammo cost on `GA_Fire` is what stops the gun firing
+on an empty magazine. `GA_ActivatePowerup` draws from the same `MovesRemaining` budget, so powerups
+trade against ordinary moves; `GA_UseHint` is free but rate-limited by a cooldown (`GE_HintCooldown`,
+`10`, grants `Cooldown.Ability.Hint`).
+
+The cost gate closes the *input*; it does not by itself declare the level lost. Moving the board to
+`Puzzle.Phase.GameOver` (or `Puzzle.Phase.Cleared`) is a threshold reaction and therefore an engine
+seam — see <<engine-seams>>.
+
+[[genre-tags]]
+== Genre Tags
+
+Defined in `entities/tag_registry.yaml` (additive only). Every state tag has a named source:
+
+[cols="2,3",options="header"]
+|===
+| Tag | Source
+
+| `Puzzle.State.Matching` | `GE_BoardResolving`, applied and removed by the move abilities
+| `Puzzle.State.Cascading` | `GE_CascadeChain`, applied by the board resolver, removed by the move abilities
+| `Puzzle.State.Stuck` | `GE_BoardStuck`, applied and removed by the board
+| `Puzzle.Phase.Playing` | `GE_PhasePlaying`, a startup effect of the board configuration
+| `Puzzle.Phase.Cleared` / `Puzzle.Phase.GameOver` | `GE_PhaseCleared` / `GE_PhaseGameOver`, applied by the title
+| `Tile.Type.Special` (on the board) | `GE_SpecialTileSelected`, applied and removed by the board
+| `Cooldown.Ability.Hint` | `GE_HintCooldown`
+|===
+
+The remaining tags classify things rather than describe board state: tile types
+(`Tile.Type.Red|Blue|Green|Yellow|Special`), powerups (`Powerup.Type.Bomb|Line|Color`), abilities
+(`Ability.Type.Swap|Powerup|Hint`), the gameplay event `Event.Puzzle.BoardSettled`, and the
+`GameplayCue.Puzzle.*` cues.
+
+[[genre-abilities]]
+== Genre Abilities
+
+* `entities/ability_swap_tiles.yaml` — `GA_SwapTiles`: the core move; `Cost: GE_MoveCost` (`−1`
+  `MovesRemaining`). Its task sequence is the resolution order above. Blocked while the board is
+  resolving (`Matching` / `Cascading`) or `Stuck`; requires `Puzzle.Phase.Playing`.
+* `entities/ability_activate_powerup.yaml` — `GA_ActivatePowerup`: detonates a selected special tile,
+  applying `GE_PowerupBomb` (a flat latexmath:[100 \times 20 = 2000] `Score`), then waits for the board
+  to settle like a swap; also costs a move. Requires `Tile.Type.Special`.
+* `entities/ability_use_hint.yaml` — `GA_UseHint`: a no-cost assist on a cooldown
+  (`Cooldown: GE_HintCooldown`); active for `1.5` while the title highlights a legal move.
+
+[[genre-effects]]
+== Genre Effects
+
+* `entities/effect_match_clear.yaml` — `GE_MatchClear`: instant; runs `ExecCalc_MatchScore` to bank
+  the match product into `Score`.
+* `entities/effect_combo_build.yaml` — `GE_ComboBuild`: `HasDuration` `2.5`, `RunInParallel`; `+1`
+  `ComboMultiplier` per instance (the combo factor).
+* `entities/effect_cascade_chain.yaml` — `GE_CascadeChain`: `Infinite`, `RunInParallel`; `+1`
+  `ChainLength` per instance (the chain factor); grants `Puzzle.State.Cascading`.
+* `entities/effect_board_resolving.yaml` — `GE_BoardResolving`: `Infinite`; grants
+  `Puzzle.State.Matching` while a move resolves.
+* `entities/effect_powerup_bomb.yaml` — `GE_PowerupBomb`: instant; an `AttributeBased` flat `Score`
+  bonus scaled off `BaseMatchValue`.
+* `entities/effect_time_bonus.yaml` — `GE_TimeBonus`: instant; `+5` `TimeRemaining` for timed modes.
+* `entities/effect_move_cost.yaml` — `GE_MoveCost`: instant; `−1` `MovesRemaining`.
+* `entities/effect_hint_cooldown.yaml` — `GE_HintCooldown`: `HasDuration` `10`; grants
+  `Cooldown.Ability.Hint`.
+* `entities/effect_level_phase.yaml` — `GE_PhasePlaying`, `GE_PhaseCleared`, `GE_PhaseGameOver`:
+  `Infinite`; each grants its `Puzzle.Phase.*` tag.
+* `entities/effect_board_stuck.yaml`, `entities/effect_special_tile_selected.yaml` —
+  `GE_BoardStuck`, `GE_SpecialTileSelected`: `Infinite` board-owned states.
+
+[[using-this-pack]]
+== Using this pack
+
+. Copy `genres/puzzle/` into your project (or load `entities/` directly via the
+  `ugas-schema-author` skill).
+. Tune the level shape in `PuzzleBoardSet` first — `TargetScore`, `MaxMoves`, and `BaseMatchValue`
+  set the difficulty — then add tile types as `Tile.Type.*` tags and new powerups as
+  `Powerup.Type.*` effects.
+. Author new scoring sources by feeding the right factor: consecutive-play bonuses add into
+  `ComboMultiplier`, cascade-depth bonuses into `ChainLength`; reserve the `ExecCalc_MatchScore`
+  calculation for the final multiply-and-bank.
+. Implement the engine seams listed below; everything else is data.
+. Add new states as `Puzzle.State.*` / `Puzzle.Phase.*` tags granted by durational Effects (never
+  mutate tags directly, and never put `GrantedTags` on an `Instant` effect), and new moves as
+  Effects + Abilities.
+. Validate with `python scripts/validate_schema_examples.py` before committing.
+
+[[engine-seams]]
+== Engine seams
+
+Per link:../../SPEC.adoc[core spec] §15.5, this is everything a runtime or title must supply for the
+pack to play as intended.
+
+[cols="2,2,5",options="header"]
+|===
+| Seam | Identifier in the data | What the runtime must do
+
+| Execution calculation
+| `ExecCalc_MatchScore` (`GE_MatchClear`)
+| Read the Current Value of `BaseMatchValue`, `ComboMultiplier` and `ChainLength` on the board; add
+  latexmath:[b \times m_{\text{combo}} \times (1 + d_{\text{chain}})] to `Score`; set
+  `LastMatchScore` to that product and `TilesCleared` to the size of the match being cleared.
+
+| Board resolver (title logic)
+| `GE_CascadeChain`, `GE_MatchClear`, `GE_ComboBuild`
+| Own the grid: find matches, clear tiles, apply gravity. For every cascade that forms a match,
+  apply `GE_CascadeChain`, then `GE_MatchClear`, then `GE_ComboBuild` to the board, in that order.
+
+| Gameplay event
+| `Event.Puzzle.BoardSettled`
+| Send it to the board once per resolving move, when nothing more falls and no match remains —
+  including when the move caused no cascade. Until it arrives the move ability stays active and
+  `Puzzle.State.Matching` blocks input.
+
+| Presentation task
+| `WaitConfirm` (`TargetingMethod: AdjacentTilePair`, `SingleTile`)
+| Let the player confirm the second tile / the special tile. Confirm a swap only if it forms a
+  match; otherwise call `CancelAbility` (the move is not refunded). A runtime without it completes
+  the task immediately, i.e. treats every swap as a confirmed match.
+
+| Attribute thresholds
+| Not referenced
+| After the board settles: if `Score ≥ TargetScore`, remove `GE_PhasePlaying` and apply
+  `GE_PhaseCleared`; otherwise if `MovesRemaining` is `0` (or, in timed modes, `TimeRemaining` is
+  `0`), remove `GE_PhasePlaying` and apply `GE_PhaseGameOver`.
+
+| Board-owned state
+| `GE_BoardStuck`, `GE_SpecialTileSelected`
+| Apply `GE_BoardStuck` when no legal swap exists and remove it after a reshuffle. Apply
+  `GE_SpecialTileSelected` while the selected tile is a special tile and remove it when the
+  selection changes.
+
+| Level clock (timed modes only)
+| `TimeRemaining`
+| Drain `TimeRemaining` as the title sees fit; the pack ships only the `GE_TimeBonus` top-up.
+
+| Hint presentation
+| `GA_UseHint`
+| Show a legal move while the ability is active. No gameplay state depends on it.
+|===
+
+The pack uses no magnitude calculator (`MMC_*`), no curve table, no custom input modifier, no
+extension task and no spatial query.

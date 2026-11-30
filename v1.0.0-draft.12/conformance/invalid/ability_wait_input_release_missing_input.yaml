@@ -1,0 +1,5 @@
+# label: invalid — WaitInputRelease must name the input it waits on (§10.8)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_Drift
+Tasks:
+  - Type: WaitInputRelease

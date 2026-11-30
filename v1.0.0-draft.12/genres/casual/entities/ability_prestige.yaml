@@ -1,0 +1,26 @@
+# Prestige: the signature meta-progression reset. Gated by Meta.State.PrestigeReady, which is granted
+# by GE_PrestigeReady - an effect the title applies once LifetimeCurrency crosses the prestige
+# requirement (attribute comparisons cannot be activation tags, so threshold DETECTION is an engine
+# seam; the GATE is this tag). On
+# activation it applies GE_PrestigeBoost, which permanently multiplies income in the Prestige channel
+# and grants Meta.State.Prestiged.
+#
+# NOTE: the RESET itself - zeroing Currency and LifetimeCurrency, removing the generator effects and
+# GE_PrestigeReady, resetting Stage/Level - is engine logic that runs when this ability ends. UGAS data captures the
+# permanent reward (GE_PrestigeBoost) and the gate; the bookkeeping of the wipe is an engine seam.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_Prestige
+Tags:
+  AbilityTags:
+    - Ability.Type.Prestige
+  ActivationRequiredTags:
+    - Meta.State.PrestigeReady
+Tasks:
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_PrestigeBoost
+Metadata:
+  DisplayName: Prestige
+  Description: Reset this run in exchange for a permanent income multiplier
+  Icon: ui/icons/prestige.png

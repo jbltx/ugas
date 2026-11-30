@@ -1,0 +1,68 @@
+{
+  "id": "P04-sixty-executions-in-one-second",
+  "series": "P",
+  "title": "Period 1/60 over a Duration of 1 executes exactly 60 times",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "Execution n is due at t0 + n x P, computed from the activation time. 1/60 is not representable in binary; a schedule that accumulates the period gains or loses the execution at the 1.0 boundary. The Period below is the double nearest to 1/60.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 1000
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 1,
+        "Period": {
+          "Period": 0.016666666666666666
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "until": 0.5,
+      "count": 30
+    },
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "count": 60
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 940
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 940
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Momentum gain: an INSTANT +10 to the Momentum Base Value, clamped to [0, MaxMomentum]. ENGINE SEAM
+# (core spec 15.5): "positive play" is a match event only the title can judge, so the title applies
+# this effect to every athlete of a team when that team completes a pass, wins a tackle or puts a
+# shot on target. Ten gains fill the meter from 0, which makes GA_MomentumSurge affordable.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_MomentumGain
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Momentum
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 10.0

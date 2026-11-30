@@ -1,0 +1,125 @@
+{
+  "id": "G03-survival-sprint-drains-stamina",
+  "series": "G",
+  "title": "Survival: sprinting drains stamina to 0 at t = 18",
+  "spec": [
+    "9.3",
+    "9.2",
+    "5.4"
+  ],
+  "comment": "genres/survival-crafting, GC_PlayerCharacter as shipped (GE_StaminaRegen +5 per 1.0 always on). The timeline stands for GA_Sprint held from t = 0: its tasks apply GE_Sprinting (+50% MoveSpeed) and GE_SprintDrain (-10 Stamina per 1.0, executing on application). Stamina is 90 at t = 0 and then 90 - 5n: at each whole second the regeneration executes first (applied first), then the drain. At t = 18: 5 -> 10 -> 0. At Stamina 0 the exhaustion seam applies GE_Exhaustion and GA_Sprint's WaitTagAdded branch ends the sprint; the removals are placed at 18.25 to stand for the cleanup tasks. Regeneration alone then refills 25 in 5 executions.",
+  "pack": {
+    "name": "survival-crafting",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "Stamina",
+      "MaxStamina",
+      "MoveSpeed"
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "GE_Sprinting",
+      "remove_at": 18.25,
+      "comment": "GA_Sprint task 1 (ApplyEffectToOwner) and task 5 (RemoveEffectFromOwner)."
+    },
+    {
+      "id": "drain",
+      "at": 0,
+      "apply": "GE_SprintDrain",
+      "remove_at": 18.25,
+      "comment": "GA_Sprint task 2 and task 4."
+    },
+    {
+      "at": 18.25,
+      "apply": "GE_Exhaustion",
+      "comment": "Engine seam: threshold reaction to Stamina 0."
+    }
+  ],
+  "duration": 24,
+  "expect": [
+    {
+      "check": "state",
+      "after": "drain",
+      "current": {
+        "Stamina": 90,
+        "MoveSpeed": 450
+      },
+      "base": {
+        "MoveSpeed": 300
+      },
+      "tags": {
+        "Survival.State.Sprinting": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Stamina": 85
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Stamina": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 9,
+      "current": {
+        "Stamina": 45
+      }
+    },
+    {
+      "check": "state",
+      "at": 17,
+      "current": {
+        "Stamina": 5
+      }
+    },
+    {
+      "check": "state",
+      "at": 18,
+      "current": {
+        "Stamina": 0
+      },
+      "base": {
+        "Stamina": 0
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_SprintDrain",
+      "count": 19
+    },
+    {
+      "check": "state",
+      "at": 18.25,
+      "current": {
+        "MoveSpeed": 300
+      },
+      "tags": {
+        "Survival.State.Sprinting": 0,
+        "Survival.State.Exhausted": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 19,
+      "current": {
+        "Stamina": 5
+      }
+    },
+    {
+      "check": "state",
+      "at": 23,
+      "current": {
+        "Stamina": 25
+      }
+    }
+  ]
+}

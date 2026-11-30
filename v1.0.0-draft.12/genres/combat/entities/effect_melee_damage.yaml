@@ -1,0 +1,17 @@
+# The melee hit payload applied by GA_LightAttack / GA_HeavyAttack / GA_Special to their target.
+# Combat damage is not a single subtraction: it couples the source's AttackPower (scaled by the
+# move's multiplier) with the target's flat Defense, the Block channel reduction when the target
+# owns Combat.State.Blocking, plus poise damage and guard damage, and it feeds the super gauge of
+# both fighters. That cannot be a static modifier, so the effect delegates to a custom Execution,
+# ExecCalc_MeleeResolution - an engine seam (§15.5). All three attacks apply this one effect; the
+# calc tells them apart by the SourceAbility in the effect context (§9.9). Its contract is spelled
+# out in spec.adoc, "Engine seams". Friendly fire needs no check here: the abilities only target
+# Hostile GCs.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_MeleeDamage
+DurationPolicy: Instant
+Executions:
+  - CalculatorClass: ExecCalc_MeleeResolution
+GameplayCues:
+  - GameplayCue.Combat.Impact

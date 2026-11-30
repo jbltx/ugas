@@ -1,0 +1,94 @@
+{
+  "id": "P05-infinite-periodic",
+  "series": "P",
+  "title": "An Infinite periodic effect executes every Period for as long as it is active",
+  "spec": [
+    "9.2",
+    "9.3"
+  ],
+  "comment": "+5 every 2.0 with no execution on application: executions at 2, 4, 6, 8, 10. 50 -> 75 at t = 10, nothing at t = 0 or between executions.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxEnergy",
+        "BaseValue": 200
+      },
+      {
+        "Name": "Energy",
+        "BaseValue": 50,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxEnergy"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Regen",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 2.0,
+          "ExecuteOnApplication": false
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Energy",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Regen"
+    }
+  ],
+  "duration": 10,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Energy": 50
+      }
+    },
+    {
+      "check": "state",
+      "at": 1.9,
+      "current": {
+        "Energy": 50
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Energy": 55
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Regen",
+      "until": 5,
+      "count": 2
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "current": {
+        "Energy": 75
+      },
+      "base": {
+        "Energy": 75
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Regen",
+      "count": 5
+    }
+  ]
+}

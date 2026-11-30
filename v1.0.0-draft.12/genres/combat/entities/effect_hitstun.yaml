@@ -1,0 +1,16 @@
+# Hitstun: the recovery state forced on a fighter who is cleanly hit. HasDuration so it self-expires
+# after the stun window; grants Combat.State.Hitstun, which blocks every action ability
+# (their ActivationBlockedTags list it). Applied to the target by ExecCalc_MeleeResolution
+# (engine seam) on a clean (unblocked) hit. The duration is the hitstun window in tick-time units;
+# one value serves every move as shipped.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Hitstun
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 0.4
+GrantedTags:
+  - Combat.State.Hitstun
+GameplayCues:
+  - GameplayCue.Combat.Hitstun

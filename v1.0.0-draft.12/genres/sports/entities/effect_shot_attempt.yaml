@@ -1,0 +1,16 @@
+# Shot resolution, applied instantly by GA_Shoot to the opposing goalkeeper. A shot outcome is not a
+# single subtraction: it couples the shooter's ShotPower and (fatigue-coupled) ShotAccuracy with
+# Stamina, Composure and the defender pressure on the shooter. That multi-attribute, source-vs-target
+# logic can't be a static modifier, so the effect delegates to a custom Execution
+# (ExecCalc_ShotResolution, core spec 9.5). ENGINE SEAM (core spec 15.5): the calculation body is not
+# part of this pack. It captures the shooter's attributes as Source and returns modifiers that write
+# EffectiveShotPower and GoalProbability (both Meta) on the target - the keeper facing the shot. The
+# title reads GoalProbability to decide the goal. A runtime without the calculation applies nothing.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_ShotAttempt
+DurationPolicy: Instant
+Executions:
+  - CalculatorClass: ExecCalc_ShotResolution
+GameplayCues:
+  - GameplayCue.Ball.Shot
