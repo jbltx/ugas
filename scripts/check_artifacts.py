@@ -4,9 +4,14 @@
 Doubles as the CI drift guard: run it after build-artifacts.sh. Checks that
   * index.json and sections/index.json validate against their meta-schemas,
   * every manifest resource path exists and its sha256 matches,
-  * no section file splits a fenced code block,
-  * the generated llms.txt lists every genre pack and every schema,
-  * no unsubstituted %%UGAS_VERSION%% placeholder leaked into the artifacts.
+  * no section file splits a fenced code block or carries a stray Part heading,
+  * the generated llms.txt lists every genre pack and every schema, and each of
+    its links resolves from the docs root,
+  * schemas/bundle.json accepts every example, genre entity and valid
+    conformance fixture in the tree, rejects every invalid fixture, and has each
+    of its $defs exercised by at least one of them,
+  * no unsubstituted %%UGAS_VERSION%% placeholder is left in any file of the
+    version tree (or in llms.txt / llms-full.txt / versions.json beside it).
 
 Usage:
     check_artifacts.py <version-dir> <llms-txt>
@@ -95,6 +100,25 @@ def check_genre_index(version_dir: Path, errors: list[str]) -> None:
                 fail(f"genres/index.json entity path missing: {e['path']}", errors)
 
 
+ENTITY_SUFFIXES = {".yaml", ".yml", ".json"}
+
+
+def load_entities(path: Path) -> list:
+    """The entity documents in a file (a YAML file may hold several)."""
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".json":
+        return [json.loads(text)]
+    import yaml
+    return [d for d in yaml.safe_load_all(text) if d is not None]
+
+
+def entity_files(version_dir: Path, *patterns: str) -> list[Path]:
+    return sorted(
+        p for pattern in patterns for p in version_dir.glob(pattern)
+        if p.is_file() and p.suffix.lower() in ENTITY_SUFFIXES
+    )
+
+
 def check_bundle(version_dir: Path, errors: list[str]) -> None:
     bundle_path = version_dir / "schemas" / "bundle.json"
     if not bundle_path.is_file():
@@ -105,18 +129,79 @@ def check_bundle(version_dir: Path, errors: list[str]) -> None:
     except Exception as e:  # malformed bundle
         fail(f"schemas/bundle.json is not a valid draft-07 schema: {e}", errors)
         return
-    # It must resolve offline: instantiating the validator and validating a
-    # trivial doc must not raise a $ref resolution error.
-    try:
-        Draft7Validator(bundle).is_valid({})
-    except Exception as e:
-        fail(f"schemas/bundle.json has unresolved internal $refs: {e}", errors)
+    validator = Draft7Validator(bundle)
+    defs = set(bundle.get("$defs", {}))
+
+    # Every entity schema shipped next to the bundle must be in it.
+    meta = {"bundle"}
+    for path in sorted((version_dir / "schemas").glob("*.json")):
+        if path.stem not in meta and path.stem not in defs:
+            fail(f"schemas/bundle.json has no $defs.{path.stem} for schemas/{path.name}", errors)
+
+    # Validating `{}` never reaches a `then` branch, so it would pass with every
+    # $defs entry broken. Validate the instances that ship in the tree instead:
+    # each one dispatches on its $schema into #/$defs/<type> and follows the
+    # rewritten $refs there. A dangling $ref raises, which is reported.
+    def problems(doc) -> list[str]:
+        try:
+            return [e.message for e in validator.iter_errors(doc)]
+        except Exception as e:
+            return [f"unresolved $ref: {e}"]
+
+    def type_of(doc) -> str | None:
+        ref = doc.get("$schema") if isinstance(doc, dict) else None
+        return ref.rsplit("/", 1)[-1].removesuffix(".json") if isinstance(ref, str) else None
+
+    exercised: set[str] = set()
+    valid = entity_files(
+        version_dir, "schemas/examples/*", "genres/*/entities/*", "conformance/valid/*"
+    )
+    for path in valid:
+        rel = path.relative_to(version_dir).as_posix()
+        try:
+            docs = load_entities(path)
+        except Exception as e:
+            fail(f"{rel}: cannot be parsed: {e}", errors)
+            continue
+        if not docs:
+            fail(f"{rel}: holds no entity document", errors)
+        for doc in docs:
+            found = problems(doc)
+            if found:
+                fail(f"{rel}: rejected by schemas/bundle.json: {found[0]}", errors)
+            elif type_of(doc) in defs:
+                exercised.add(type_of(doc))
+
+    for path in entity_files(version_dir, "conformance/invalid/*"):
+        rel = path.relative_to(version_dir).as_posix()
+        try:
+            docs = load_entities(path)
+        except Exception as e:
+            fail(f"{rel}: cannot be parsed: {e}", errors)
+            continue
+        if not docs:
+            fail(f"{rel}: holds no entity document", errors)
+        for doc in docs:
+            if not problems(doc):
+                fail(f"{rel}: accepted by schemas/bundle.json but must be rejected", errors)
+
+    if not valid:
+        fail("no entity instance in the tree to validate schemas/bundle.json with", errors)
+    for name in sorted(defs - exercised):
+        fail(f"schemas/bundle.json $defs.{name} is exercised by no valid instance in the tree", errors)
 
 
 def check_fences(version_dir: Path, errors: list[str]) -> None:
     for md in sorted((version_dir / "sections").glob("*.md")):
-        n = sum(1 for line in md.read_text(encoding="utf-8").splitlines() if FENCE_RE.match(line))
-        if n % 2:
+        in_fence = False
+        for line in md.read_text(encoding="utf-8").splitlines():
+            if FENCE_RE.match(line):
+                in_fence = not in_fence
+            elif not in_fence and re.match(r"^#\s+Part\s", line):
+                # A grouping heading belongs to no section; one here is the
+                # opening of the next Part appended to this chapter.
+                fail(f"stray Part heading in section {md.name}: {line.strip()}", errors)
+        if in_fence:
             fail(f"unbalanced code fence in section {md.name}", errors)
 
 
@@ -185,11 +270,45 @@ def check_llms(version_dir: Path, llms_path: Path, manifest: dict, errors: list[
         if f"schemas/{s}" not in text:
             fail(f"llms.txt missing schema: {s}", errors)
 
+    # llms.txt sits at the docs root, so every link is docs-root-relative: into
+    # this version's directory (as the manifest spells it), or to a root file.
+    prefixes = {r["path"].split("/", 1)[0] for r in manifest["resources"] if "/" in r["path"]}
+    root_files = {"llms-full.txt", "versions.json"}
+    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+        if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target in root_files:
+            continue
+        head, _, rest = target.partition("/")
+        if head not in prefixes or not rest:
+            fail(f"llms.txt link is not docs-root-relative: {target}", errors)
+        elif not (version_dir / rest.split("#", 1)[0]).exists():
+            fail(f"llms.txt link target missing on disk: {target}", errors)
+
+
+PLACEHOLDER = b"%%UGAS_VERSION%%"
+
 
 def check_placeholders(version_dir: Path, llms_path: Path, errors: list[str]) -> None:
-    for f in [version_dir / "index.json", llms_path]:
-        if "%%UGAS_VERSION%%" in f.read_text(encoding="utf-8"):
-            fail(f"unsubstituted %%UGAS_VERSION%% in {f.name}", errors)
+    """No published file may still carry the source placeholder.
+
+    Scans every file of the version tree (schemas, genre entities, conformance
+    fixtures, sections, rag, HTML, ...) plus the docs-root files generated
+    beside it, not only the two that were easiest to check.
+    """
+    outside = [llms_path, llms_path.parent / "llms-full.txt", version_dir.parent / "versions.json"]
+    tree = sorted(p for p in version_dir.rglob("*") if p.is_file())
+    seen: set[Path] = set()
+    leaked: list[str] = []
+    for f in tree + outside:
+        key = f.resolve()
+        if key in seen or not f.is_file():
+            continue
+        seen.add(key)
+        if PLACEHOLDER in f.read_bytes():
+            leaked.append(f.relative_to(version_dir).as_posix() if f in tree else f.name)
+    for name in leaked[:25]:
+        fail(f"unsubstituted %%UGAS_VERSION%% in {name}", errors)
+    if len(leaked) > 25:
+        fail(f"unsubstituted %%UGAS_VERSION%% in {len(leaked) - 25} more file(s)", errors)
 
 
 def main(argv: list[str]) -> int:
