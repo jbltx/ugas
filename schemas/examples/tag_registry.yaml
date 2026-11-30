@@ -118,3 +118,11 @@ Tags:
   - Tag: Spawn.Player
     Description: Spawn point usable by the player
     AllowMultiple: false
+
+  # Region-applied burn (lava_burn_effect.yaml)
+  - Tag: State.Debuff.Burning
+    Description: Taking periodic fire damage
+    AllowMultiple: true
+
+  - Tag: DamageType.Fire
+    Description: Effect-level tag (EffectTags) classifying fire damage; never granted to a target

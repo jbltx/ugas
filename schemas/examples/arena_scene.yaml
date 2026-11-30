@@ -1,7 +1,8 @@
 # Example: Arena Scene
 # A small combat arena — a player, two enemies, a hazard zone, and a respawn point.
-# PlayerCharacter and Goblin name GameplayControllerConfigs (§18.2) the title defines; UGAS has no
-# schema for a named config, so they are not part of this example set.
+# PlayerCharacter and Goblin name the controller configurations in arena_controllers.yaml (§18.2).
+# The lava pit shows both region forms (§17.4): an effect applied on entry and removed on exit,
+# and the GrantedTags shorthand.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
 Name: Arena
@@ -28,6 +29,8 @@ Regions:
     Shape: Sphere
     Origin: [0, 0, 10]
     Radius: 4
+    AppliedEffects:
+      - LavaBurnEffect
     GrantedTags:
       - Zone.Hazard.Fire
 SpawnPoints:

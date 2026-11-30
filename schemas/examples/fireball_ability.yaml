@@ -7,11 +7,10 @@ Tags:
   AbilityTags:
     - Ability.Magic.Fireball
     - Ability.Offensive
-  BlockedByTags:
-    - State.Dead
   ActivationRequiredTags:
     - State.CanCast
   ActivationBlockedTags:
+    - State.Dead
     - State.Silenced
     - State.Stunned
     - State.Disarmed.Magic
