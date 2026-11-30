@@ -64,8 +64,14 @@ flowchart LR
 2. AttributeSets are registered with GC
 3. Owner and Avatar references are set
 4. Initial Abilities are granted
-5. Initial Effects are applied
-6. Replication is configured (if networked)
+5. The configuration's `OwnedTags`, if any, are granted through one runtime-generated `Infinite`
+   Effect (§9.7) that lasts for the GC's lifetime
+6. Initial Effects are applied
+7. Replication is configured (if networked)
+
+`OwnedTags` in a controller configuration therefore means "tags this GC always has". They are
+re-created from the configuration every time the GC is initialised and are never part of a saved
+snapshot (§14).
 
 ===== Possession Handling
 
@@ -173,15 +179,24 @@ ApplyGameplayEffectToTarget(
 [source,typescript]
 ----
 /**
- * Removes an active effect.
- * @param handle - Handle to the active effect
- * @param stacksToRemove - Number of stacks to remove (-1 for all)
+ * Removes one active (or queued) effect instance. Each instance has its
+ * own handle (§9.6); to remove every instance of an effect, remove each
+ * handle or use RemoveActiveEffectsByName.
+ * @param handle - Handle to the effect instance
  * @returns True if removal succeeded
  */
-RemoveActiveGameplayEffect(
-  handle: ActiveEffectHandle,
-  stacksToRemove: number = -1
-): boolean;
+RemoveActiveGameplayEffect(handle: ActiveEffectHandle): boolean;
+
+/**
+ * Removes every active and queued instance of the named effect on this GC.
+ * @returns The number of instances removed
+ */
+RemoveActiveEffectsByName(effectName: string): number;
+
+/**
+ * Number of instances (running and queued) of the named effect on this GC (§9.6).
+ */
+GetEffectInstanceCount(effectName: string): number;
 ----
 
 ===== Ability Management
@@ -209,5 +224,35 @@ GrantAbility(
 TryActivateAbility(handle: AbilitySpecHandle): boolean;
 ----
 
-'''
+==== 4.6 Configuration and Snapshot
 
+One schema, `gameplay_controller`, describes a GC in two roles, and each field belongs to one of them:
+
+[cols="2,3,4",options="header"]
+|===
+| Role | Fields | Meaning
+
+| Configuration
+| `Name`, `OwnerActor`, `AvatarActor`, `AttributeSets` (set names and Base Values),
+  `GrantedAbilities` (`AbilityClass`, `Level`, `InputID`), `OwnedTags`, `ReplicationMode`,
+  `Metadata`; and `ActiveEffects` read as _startup effects_
+| What a GC is created from. This is what a genre pack ships and what a scene placement (§18.2)
+  references by `Name`.
+
+| Snapshot
+| `CurrentValue` on attributes, `Handle` and `bIsActive` on granted abilities, the per-instance
+  state of `ActiveEffects` (`Handle`, `RemainingDuration`, `PeriodicState`, …), `ActiveActionSets`,
+  `bIsActive`
+| The state of a running GC, as captured by §14. Ignored when a GC is created from a configuration.
+|===
+
+`Name` is required and identifies the configuration. In a configuration, an `ActiveEffects` entry
+needs only `EffectClass` (and optionally `Level`): the effect is applied at initialisation step 6.
+An authored configuration SHOULD omit snapshot fields; where it includes `CurrentValue`, the value
+is informative and MUST equal what the pipeline (§5.3) produces from the Base Values and the startup
+effects.
+
+`ReplicationMode: None` declares a GC that is never replicated — a server-only or single-player GC.
+The replication modes of §13.2 apply only to GCs that replicate; `None` is the absence of one.
+
+'''

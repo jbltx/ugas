@@ -224,6 +224,9 @@ function EndAbility(wasCancelled: boolean): void {
 }
 ----
 
+For a data-authored ability the same end path additionally runs any remaining cleanup tasks before
+the owned-tags effect is removed (§10.7, §8.6).
+
 ==== 10.6 Tick Budgeting and Performance
 
 Most tasks are event-driven and impose no per-frame cost: as described in §10.1, an ability registers a task, goes dormant, and is woken only when the trigger fires. A subset of tasks, however, cannot be expressed as a single subscription and require periodic re-evaluation. The clearest example is the _Spatial_ category (§10.3): `WaitOverlap` and `WaitForTarget` poll physics queries to detect overlaps or acquire targets.
@@ -306,5 +309,179 @@ To make expensive tasks identifiable in production, implementations SHOULD expos
 
 These metrics SHOULD be surfaced through the host engine's profiler or an equivalent instrumentation channel, so that integrators can attribute frame cost to specific task types and tune `TickInterval`, `Priority`, and the per-frame budget accordingly.
 
-'''
+[[task-sequences]]
+==== 10.7 Data-Authored Task Sequences
 
+An ability definition (§8.7) carries a `Tasks` array. It is the complete, portable description of
+what the ability does after Commit (§8.4): a runtime needs no per-ability code to execute it. This
+section defines how the array runs; §10.8 defines the task types every runtime understands.
+
+===== Sequence (normative)
+
+. *Declaration order.* Tasks run one at a time, in declaration order. A task _activates_ when its
+  predecessor _completes_; the first task activates immediately after Commit.
+. *Instantaneous and waiting tasks.* An instantaneous task (it applies or removes an Effect)
+  completes during its own activation, so the next task activates in the same update step. A waiting
+  task completes when its condition is met; if the condition already holds when the task activates,
+  it completes immediately.
+. *End.* When the last task completes the runtime ends the ability with `EndAbility(false)`. An
+  ability with no `Tasks` ends immediately after Commit: it is a pure cost / cooldown / owned-tags
+  pulse.
+. *No implicit cleanup.* Ending removes only the owned-tags effect (§8.4). An Effect applied by a
+  task stays active for its own duration unless a later task removes it.
+. *Cancel.* When the ability is cancelled (§8.6) the waiting task is cancelled and every task after
+  it is skipped, except *cleanup tasks*: each remaining cleanup task still runs, in declaration
+  order, before the owned-tags effect is removed. `RemoveEffectFromOwner` is the only cleanup task
+  in the core vocabulary. A cancelled ability therefore never leaves behind an Effect that its own
+  sequence was going to remove.
+. *Per-attempt state.* The position in the sequence (`TaskCursor`, §8.1) belongs to the activation
+  attempt. With `Instancing: Multiple` each attempt advances independently.
+. *Time.* Task durations are measured in the runtime's tick time, the same clock as Effect
+  durations (§9.2). A `WaitDelay` completes in the first update at which the time elapsed since its
+  activation is greater than or equal to its `Duration`.
+
+[source,typescript]
+----
+// Called after Commit, and again whenever the waiting task completes.
+function AdvanceTasks(attempt: AbilityAttempt): void {
+  const tasks = attempt.Spec.AbilityClass.Tasks;
+  while (attempt.TaskCursor < tasks.length) {
+    const task = Instantiate(tasks[attempt.TaskCursor], attempt);
+    task.Activate();
+    if (!task.IsCompleted) return;       // waiting: resume here on completion
+    attempt.TaskCursor++;
+  }
+  EndAbility(attempt, /* wasCancelled */ false);
+}
+
+function RunRemainingCleanupTasks(attempt: AbilityAttempt): void {
+  const tasks = attempt.Spec.AbilityClass.Tasks;
+  for (let i = attempt.TaskCursor + 1; i < tasks.length; i++) {
+    if (IsCleanupTask(tasks[i].Type)) Instantiate(tasks[i], attempt).Activate();
+  }
+}
+----
+
+===== Concurrency
+
+A sequence is linear. The one construct for waiting on alternatives is `WaitAny` (§10.8): it
+activates all of its child tasks together, completes when the *first* child completes, and cancels
+the others. When several children complete in the same update step, the first in declaration order
+is the one considered complete. There is no parallel "wait for all" construct and no branching: an
+ability whose control flow cannot be written as a sequence with `WaitAny` is implemented in code
+(§10.4) and registered as an extension task or a code-defined ability.
+
+===== Task classes and unknown types
+
+Every task `Type` falls in exactly one class:
+
+[cols="2,3,4",options="header"]
+|===
+| Class | Types | Runtime obligation
+
+| Core gameplay
+| The §10.8 vocabulary
+| MUST be implemented with exactly the semantics of §10.8. They are deterministic and replayable
+  under prediction (§13.8), given the journalled inputs.
+
+| Presentation
+| `PlayMontage`, `PlayMontageAndWait`, `SpawnProjectile`, `WaitTargetData`, `WaitConfirm`
+| Engine-bound (§15.5). `Params` are engine-defined. A runtime that does not support one — a
+  headless server, a simulator, a test harness — MUST complete it immediately and continue the
+  sequence. A presentation task MUST NOT mutate Attributes or Tags; gameplay consequences are
+  expressed by the core tasks around it.
+
+| Extension
+| Any other `Type`
+| Title- or engine-defined (§10.4). A runtime that does not implement an extension task used by an
+  ability MUST refuse to grant that ability and report the unknown type. It MUST NOT grant it and
+  silently skip the task.
+|===
+
+The distinction is deliberate: skipping a presentation task changes how an ability looks, while
+skipping an unknown gameplay task changes what it does.
+
+[[core-tasks]]
+==== 10.8 Core Task Vocabulary
+
+Each task is authored as `{ Type, Params }`. The table lists every `Params` key; keys marked
+_required_ MUST be present, and no other keys are permitted on a core task. `EffectClass` is the
+`Name` of a Gameplay Effect. Effects are applied at the ability's level, with the owning GC as
+instigator and the ability as `SourceAbility` (§9.9).
+
+[cols="3,4,6",options="header"]
+|===
+| Type | Params | Semantics
+
+| `WaitDelay`
+| `Duration` (required, number ≥ 0)
+| Waits `Duration` tick-time units.
+
+| `WaitInputRelease`
+| `InputID` (required)
+| Waits until the Input Action named `InputID` (§11) is not held. Completes immediately if it is
+  not held when the task activates.
+
+| `WaitGameplayEvent`
+| `EventTag` (required)
+| Waits for the next gameplay event delivered to the owner whose tag matches `EventTag`
+  (hierarchically). Events are transient signals sent by title or engine logic (§15.5); one that
+  arrived before the task activated does not count.
+
+| `WaitTagAdded`
+| `Tag` (required)
+| Waits until the owner matches `Tag` (§7.3 `MatchesTag`). Completes immediately if it already does.
+
+| `WaitTagRemoved`
+| `Tag` (required)
+| Waits until the owner no longer matches `Tag`. Completes immediately if it does not.
+
+| `ApplyEffectToOwner`
+| `EffectClass` (required)
+| Instantaneous. Applies the effect to the owning GC. A failed application (§9.1) does not stop the
+  sequence.
+
+| `RemoveEffectFromOwner`
+| `EffectClass` (required)
+| Instantaneous, *cleanup task*. Removes every active and queued instance of the effect from the
+  owning GC, whoever applied it (the §9.6 instance key). No-op when there is none.
+
+| `ApplyEffectToTarget`
+| `EffectClass` (required), `MaxRange`, `Affiliation`, `RequireTags`, `ExcludeTags`
+| Instantaneous. Applies the effect to one target, selected as described below. If no target is
+  selected, nothing is applied and the sequence continues.
+
+| `ApplyEffectToActorsInRadius`
+| `EffectClass` (required), `Radius` (required, number > 0), `Affiliation`, `RequireTags`,
+  `ExcludeTags`, `MaxTargets`
+| Instantaneous. Applies the effect to every GC returned by `OverlapSphere` (§17.2) around the
+  owner's anchor, ordered by distance then GC identifier and truncated to `MaxTargets` when it is
+  greater than `0` (the §17.3 order). An owner without an anchor affects nobody.
+
+| `WaitAny`
+| `Tasks` (required, one or more task definitions)
+| Activates every child, completes when the first one completes, cancels the rest (§10.7).
+|===
+
+===== Target selection
+
+`ApplyEffectToTarget` and `ApplyEffectToActorsInRadius` filter candidates with the §17.2
+`SpatialFilter` fields `RequireTags`, `ExcludeTags` and `Affiliation`. `Affiliation` is relative to
+the owning GC and defaults to `ExcludeSelf`. An ability that must only hit enemies says
+`Affiliation: Hostile`; it does not test for an absolute tag such as `Team.Hostile`, which would be
+wrong the moment the ability is granted to the other team.
+
+`ApplyEffectToTarget` selects its single target by the first rule that applies:
+
+. *Supplied target.* If the activation carries target data — from the activation request (§13.7) or
+  from a preceding `WaitTargetData` task — that target is used, provided it passes the filter and is
+  within range.
+. *Nearest candidate.* Otherwise the target is the first result of `Nearest(ownerAnchor, 1, filter)`
+  (§17.2) that lies within range.
+
+Range is the task's `MaxRange`, falling back to the ability's `MaxRange` (§8.7); when neither is
+set or the value is `0`, range is unbounded. Because rule 2 is a deterministic §17.2 query, an
+ability authored with `ApplyEffectToTarget` behaves the same on a runtime that has no targeting
+presentation at all.
+
+'''

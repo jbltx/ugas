@@ -42,7 +42,10 @@ struct Placement {
   Position?: Vector3;
   Rotation?: Quaternion;
 
-  /** Tags granted to the instance on spawn (§7) — team, role, difficulty band, etc. */
+  /**
+   * Tags held by the instance for its lifetime (§7) — team, role, difficulty band, etc.
+   * Granted through one runtime-generated Infinite effect (§9.7).
+   */
   StartupTags?: GameplayTag[];
 
   /** Effects applied to the instance on spawn (§9) — starting buffs, passives, loadout. */
@@ -67,6 +70,12 @@ Normative:
 . *Startup state order.* After base initialisation, apply in this order: `AttributeOverrides` (base
   values, §5) → `StartupTags` (§7) → `StartupEffects` (§9). This mirrors the persistence restore order
   (§14.4) so a placed instance and a restored instance reach the same state.
+. *Startup tags are an effect.* `StartupTags` are granted by one runtime-generated `Infinite` effect
+  (§9.7), in addition to the effect generated for the controller configuration's own `OwnedTags`
+  (§4.3). Neither is serialized: on restore both are re-created, from the placement and from the
+  configuration, before the saved effects are re-applied.
+. *Controller resolution.* `Controller` MUST equal the `Name` of a controller configuration (§4.6)
+  available to the scene. A Placement naming an unknown controller is an authoring error.
 . *Identity.* `InstanceId`, when present, MUST be unique within the loaded world and is the key under
   which §14 captures and restores this instance. Two Placements with the same `InstanceId` are an
   authoring error.
@@ -100,7 +109,7 @@ struct Scene {
 Loading a Scene MUST follow this order so that dependencies are satisfied as each step runs:
 
 . *Regions first.* Instantiate every `Region` (§17.4) and begin evaluating occupancy. Establishing
-  zones before placements means an instance spawned inside a zone receives its granted tags on its
+  zones before placements means an instance spawned inside a zone receives the zone's effects on its
   first spatial evaluation, not a frame late.
 . *Placements next.* Instantiate each Placement in declaration order (§18.2). Declaration order is the
   tie-break for any order-dependent effect, so scene load is reproducible (§18.6).
@@ -144,8 +153,8 @@ error; an implementation MUST report it rather than silently pick a winner.
 
 *Streaming.* Large worlds load and unload scenes as chunks. What is _active_ is governed by the spatial
 partition (§17.6) and the ambient budget (§10.6); what _persists_ across a load/unload cycle is governed
-by §14 — an instance keyed by `InstanceId` resumes its captured state when its chunk reloads. Region and
-perception tags are derived state (§17.4, §17.5): they are re-evaluated on load, never streamed.
+by §14 — an instance keyed by `InstanceId` resumes its captured state when its chunk reloads. Region-applied effects and
+perception state are derived (§17.4, §17.5): they are re-evaluated on load, never streamed.
 
 ==== 18.6 Determinism and Persistence
 
@@ -157,6 +166,6 @@ the same world state the authoritative load produced.
 Persistence composes directly: a loaded scene's runtime state is the set of per-instance §14 snapshots
 keyed by `InstanceId`. Capturing the scene captures each instance's base values, active effects, and
 granted abilities; restoring re-instantiates the scene, then applies each snapshot. Derived state —
-current values, region-granted tags (§17.4), perception (§17.5) — is recomputed, never serialised
+current values, region-applied effects and tags (§17.4), startup tags (§18.2), perception (§17.5) — is recomputed, never serialised
 (§14.2), so a scene reloaded from a save is indistinguishable from one freshly composed and advanced to
 the same point.

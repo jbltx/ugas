@@ -85,7 +85,14 @@ according to the operation:
   Channel grouping is a Current-Value concept and does not apply to a Base-Value write — each Instant
   `Multiply` scales the Base Value independently, in authored order.
 
-The result is then clamped to the Attribute's declared bounds. These per-operation rules are *total*: an
+A Base Value write is always three steps, in this order:
+
+. *Re-clamp.* Clamp the stored Base Value to the Attribute's bounds as they resolve now (§5.4).
+. *Operate.* Apply the operation to that value.
+. *Clamp.* Clamp the result to the same bounds and store it.
+
+Step 1 matters when a bound has dropped since the Base Value was last written (§5.4). The same three
+steps apply to each periodic execution (§9.3). These per-operation rules are *total*: an
 implementation MUST NOT silently drop any operation (a `Multiply` on an Instant effect is a Base-Value
 scale, not a no-op). An Instant `Multiply` with magnitude `0` is the identity (`stem:[times 1]`).
 
@@ -227,10 +234,21 @@ the unclamped result would let a dependent Attribute exceed the very bound it re
 `Max: "MaxHealth"` MUST be limited to `200`, not to `700`.
 
 Because a Current Value includes the referenced Attribute's active modifiers, a bound is
-*temporary* when they are. An Instant Effect that writes the Base Value while a referenced
-bound is temporarily reduced is clamped to the reduced bound (§5.2), and that write is
-permanent — the Base Value does not recover when the modifier expires. Implementations
-SHOULD surface this in tooling, as it is a common source of surprise.
+*temporary* when they are. A bound that moves does not by itself rewrite a stored Base Value:
+the Base Value is only ever changed by a write (§5.2), while the Current Value is clamped to
+the bound as it resolves at each recalculation. Two consequences follow, and implementations
+MUST exhibit both:
+
+* *A bound that drops and comes back costs nothing.* `Health` is `100` with `Max: "MaxHealth"`,
+  and a debuff lowers `MaxHealth` to `60`. The Current Value reads `60`; the Base Value is still
+  `100`. When the debuff expires with no write in between, `Health` reads `100` again.
+* *A write re-clamps first.* Every Base Value write starts by clamping the stored Base Value to
+  the bounds as they resolve at that moment (§5.2 step 1). With a `+50` `MaxHealth` buff and a
+  `+50` heal, `Health` has Base Value `150`. After the buff expires the Current Value reads
+  `100`, and a `−30` hit gives `150 → 100 → 70`: the hit is visible, not absorbed by the stale
+  excess. Likewise a write made while the bound is temporarily reduced is clamped to the reduced
+  bound, and that result is permanent — the Base Value does not recover when the modifier
+  expires. Implementations SHOULD surface this in tooling, as it is a common source of surprise.
 
 > _Note:_ When a resolved `Min` exceeds a resolved `Max`, `Min` wins. This follows from
 the §5.3 formula stem:[max(V_{min}, min(V_{max}, x))], in which the `Min` clamp is applied

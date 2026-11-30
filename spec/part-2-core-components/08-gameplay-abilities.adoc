@@ -12,16 +12,22 @@ abstract class GameplayAbility {
   /** Tags describing this ability */
   AbilityTags: TagContainer;
 
-  /** Tags that block this ability's activation */
-  BlockedByTags: TagContainer;
-
-  /** Tags that this ability blocks when active */
+  /**
+   * While this ability is active, no ability on the same GC whose AbilityTags
+   * match any of these tags can activate (§8.3 check 5).
+   */
   BlockAbilitiesWithTags: TagContainer;
 
-  /** Tags required on owner for activation */
+  /**
+   * On Commit, every other active ability on the same GC whose AbilityTags
+   * match any of these tags is cancelled (§8.4, §8.6).
+   */
+  CancelAbilitiesWithTags: TagContainer;
+
+  /** Tags the owner must ALL have for activation */
   ActivationRequiredTags: TagContainer;
 
-  /** Tags that prevent activation if present */
+  /** Tags that prevent activation if the owner has ANY of them */
   ActivationBlockedTags: TagContainer;
 
   /**
@@ -37,6 +43,12 @@ abstract class GameplayAbility {
 
   /** Cooldown effect applied on commit */
   CooldownEffect?: GameplayEffectClass;
+
+  /** Single (default): one attempt at a time per grant. Multiple: concurrent attempts (§8.3). */
+  Instancing: "Single" | "Multiple";
+
+  /** Data-authored task sequence run after Commit (§10.7). Empty: the ability ends right after Commit. */
+  Tasks: TaskDefinition[];
 
   /** Called when ability is activated */
   abstract ActivateAbility(context: AbilityContext): void;
@@ -74,6 +86,9 @@ struct AbilitySpec {
 
   /** Is currently active? PendingConfirmation is false. */
   IsActive: boolean;
+
+  /** Index into AbilityClass.Tasks of the task currently waiting (§10.7); undefined when not active. */
+  TaskCursor?: number;
 
   /**
    * Handle to the auto-generated Infinite Effect that grants ActivationOwnedTags.
@@ -116,41 +131,90 @@ flowchart TB
 
 ==== 8.3 Activation Requirements
 
-Before an Ability can activate, the following checks MUST pass:
+Before an Ability can activate, the following checks MUST pass, in this order:
 
-1. _Granted Check_: Ability must be granted to the GC
-2. _No Conflicting Activation_: A single-instance ability must be neither active nor pending validation. Multiple-instance abilities require separate attempt state for each instance.
-3. _Required Tags_: Owner must have all tags in `ActivationRequiredTags`
-4. _Blocked Tags_: Owner must NOT have any tags in `ActivationBlockedTags`
-5. _Cost Verification_: If CostEffect is defined, owner must have sufficient resources
-6. _Cooldown Verification_: Cooldown tag must not be present
+1. _Granted Check_: The ability must be granted to the GC.
+2. _No Conflicting Activation_: With `Instancing: Single` (the default) the grant must be neither active nor pending validation. With `Instancing: Multiple` each activation is a separate attempt with its own attempt state, task cursor and owned-tags effect, and this check always passes.
+3. _Required Tags_: The owner must have all tags in `ActivationRequiredTags`.
+4. _Blocked Tags_: The owner must NOT have any tag in `ActivationBlockedTags`.
+5. _Not Blocked by an Active Ability_: No ability currently active on the same GC lists, in its `BlockAbilitiesWithTags`, a tag that matches one of this ability's `AbilityTags`.
+6. _Cooldown Verification_: The ability must not be on cooldown.
+7. _Cost Verification_: The cost must be affordable.
+8. _Range_: When the ability declares `MaxRange` and the activation names a target, the target must be within range (§17.3).
+
+Tag tests in checks 3–6 use the hierarchical `MatchesTag` semantics of §7.3. "Matches" in check 5
+(and in `CancelAbilitiesWithTags`, §8.4) is between an ability's own `AbilityTags` and the listed
+tags: an ability tagged `Ability.Type.Spell.Fire` is matched by a listed `Ability.Type.Spell`.
+
+The four tag fields that gate or interrupt abilities are distinct and MUST NOT be conflated:
+
+[cols="2,2,4",options="header"]
+|===
+| Field | Tested against | Meaning
+| `ActivationRequiredTags` | Owner's tags | Activation fails unless the owner has all of them.
+| `ActivationBlockedTags` | Owner's tags | Activation fails if the owner has any of them.
+| `BlockAbilitiesWithTags` | Other abilities' `AbilityTags` | While this ability is active, matching abilities cannot activate.
+| `CancelAbilitiesWithTags` | Other abilities' `AbilityTags` | When this ability commits, matching active abilities are cancelled.
+|===
+
+None of them is re-evaluated against the owner while the ability runs: an ability is not cancelled
+because a tag in its own `ActivationBlockedTags` appears mid-execution. Interrupting a running
+ability from a tag change is done by a task that waits on that tag (§10.8) or by title logic calling
+`CancelAbility`.
+
+===== Cooldown check
+
+An ability is _on cooldown_ when it declares a `Cooldown` effect and the owner matches *any* tag in
+that effect's `GrantedTags`. There is no separate cooldown timer: the cooldown lasts exactly as long
+as an active effect grants one of those tags. A Cooldown effect MUST be durational and MUST grant at
+least one tag under the reserved `Cooldown.*` prefix (§7.1). Two abilities whose Cooldown effects
+grant the same tag share a cooldown.
+
+===== Cost check
+
+A Cost effect MUST be `Instant`. The cost is _affordable_ when, for every Attribute the Cost effect
+modifies, applying the effect's Modifiers for that Attribute to its Base Value in authored order
+*without clamping* (§5.2) leaves a value greater than or equal to the Attribute's resolved
+`Clamping.Min` — or greater than or equal to `0` when the Attribute declares no `Min`. Magnitudes are
+evaluated exactly as they would be on application (§9.4.2), so an `AttributeBased` cost is checked at
+its current value. An ability with no `Cost` is always affordable.
 
 [source,typescript]
 ----
-function CanActivateAbility(spec: AbilitySpec): boolean {
-  if (!IsStillGranted(spec) || HasConflictingActiveOrPendingAttempt(spec)) return false;
+function CanActivateAbility(spec: AbilitySpec, target?: GameplayController): boolean {
+  const ability = spec.AbilityClass;
+  if (!IsStillGranted(spec)) return false;
+  if (ability.Instancing === "Single" && HasActiveOrPendingAttempt(spec)) return false;
   const ownerTags = GC.GetOwnedTags();
 
-  // Check required tags
-  if (!ownerTags.HasAll(spec.AbilityClass.ActivationRequiredTags)) {
-    return false;
+  if (!ownerTags.HasAll(ability.ActivationRequiredTags)) return false;
+  if (ownerTags.HasAny(ability.ActivationBlockedTags)) return false;
+
+  // Blocked by another active ability on this GC
+  for (const other of GC.GetActiveAbilities()) {
+    if (ability.AbilityTags.HasAny(other.AbilityClass.BlockAbilitiesWithTags)) return false;
   }
 
-  // Check blocked tags
-  if (ownerTags.HasAny(spec.AbilityClass.ActivationBlockedTags)) {
-    return false;
-  }
+  // Cooldown: any tag granted by the Cooldown effect is present
+  if (ability.CooldownEffect && ownerTags.HasAny(ability.CooldownEffect.GrantedTags)) return false;
 
-  // Check cooldown
-  if (ownerTags.MatchesTag(GetCooldownTag(spec))) {
-    return false;
-  }
+  // Cost: unclamped result stays at or above the floor
+  if (ability.CostEffect && !CanAffordCost(spec)) return false;
 
-  // Check cost
-  if (!CanAffordCost(spec)) {
-    return false;
-  }
+  if (target && ability.MaxRange > 0 && !WithinRange(GC, target, ability.MaxRange)) return false;
+  return true;
+}
 
+function CanAffordCost(spec: AbilitySpec): boolean {
+  const cost = MakeOutgoingSpec(spec.AbilityClass.CostEffect, spec.Level);
+  const scratch = new Map<AttributeReference, float>();
+  for (const modifier of cost.EffectClass.Modifiers) {
+    const base = scratch.get(modifier.Attribute) ?? GC.GetBaseValue(modifier.Attribute);
+    scratch.set(modifier.Attribute, ApplyOperationUnclamped(base, modifier, cost)); // §5.2
+  }
+  for (const [attribute, value] of scratch) {
+    if (value < (GC.ResolveMin(attribute) ?? 0)) return false;
+  }
   return true;
 }
 ----
@@ -167,7 +231,15 @@ is reversible through §13.5. Once authoritative commit succeeds:
 1. Cost Effect is applied (resources consumed)
 2. Cooldown Effect is applied (cooldown tag granted)
 3. Activation Owned Tags are granted
-4. Ability proceeds to execution
+4. Every other active ability on the same GC whose `AbilityTags` match a tag in this ability's
+   `CancelAbilitiesWithTags` is cancelled (§8.6)
+5. Ability proceeds to execution: its `Tasks` start (§10.7)
+
+Commit is performed by the runtime, once, before any ability logic runs. An ability does not commit
+itself: there is no point in an ability's own execution at which cost and cooldown are still unpaid.
+An ability ends when its task sequence completes (§10.7), when its own logic calls `EndAbility`, or
+when it is cancelled (§8.6). Ending removes the owned-tags effect and nothing else: Effects the
+ability applied keep their own duration unless a task removes them.
 
 [source,typescript]
 ----
@@ -196,7 +268,15 @@ function CommitAbility(spec: AbilitySpec): boolean {
     if (!transaction.StageOwnedTagsEffect(ownedTagsSpec)) return transaction.Fail();
   }
 
-  return transaction.Commit();
+  if (!transaction.Commit()) return false;
+
+  // After the commit is durable: interrupt the abilities this one cancels.
+  for (const other of GC.GetActiveAbilities()) {
+    if (other !== spec && other.AbilityClass.AbilityTags.HasAny(spec.AbilityClass.CancelAbilitiesWithTags)) {
+      CancelAbility(other.Handle);
+    }
+  }
+  return true;
 }
 ----
 
@@ -258,18 +338,36 @@ modifies Attributes, so a cost is adjustable exactly when its magnitude is deriv
 
 ==== 8.6 Cancellation and Interruption
 
-Abilities may be cancelled by:
+An active Ability is cancelled by:
 
 1. _Self-Cancellation_: Ability logic calls EndAbility(true)
 2. _External Cancel_: Another system calls CancelAbility on the GC
-3. _Cancel Tags_: An Effect grants a tag in the Ability's `CancelAbilitiesWithTags` set
-4. _Owner Teardown_: The owning GC is destroyed or deactivated (§4.3). Deciding _when_ that happens — for example that an Actor dies when `Health` reaches zero — is title logic, not something the GC infers from an Attribute value
+3. _Cancel Tags_: Another ability on the same GC commits, and its `CancelAbilitiesWithTags` matches this ability's `AbilityTags` (§8.4)
+4. _Owner Teardown_: The owning GC is destroyed or deactivated (§4.3). Deciding _when_ that happens — for example that an Actor dies when `Health` reaches zero — is title logic, not something the GC infers from an Attribute value (§15.5)
+5. _Ungrant_: The ability is removed from the GC while active
+
+Cancelling an active ability MUST, in this order:
+
+. cancel the task that is currently waiting, and skip every task after it — except _cleanup tasks_,
+  which still run, in declaration order (§10.7);
+. remove the owned-tags effect;
+. call the ability's end handler with `wasCancelled = true`.
+
+Cancellation after Commit refunds nothing. The cost stays spent and the cooldown keeps running,
+because both are ordinary Effects that were applied at Commit and are not owned by the activation.
+Effects the ability applied through its tasks likewise keep their own duration unless a cleanup task
+removes them. An attempt cancelled _before_ Commit (while `PendingConfirmation`, §8.8.5) has
+consumed nothing and has nothing to clean up.
 
 [source,typescript]
 ----
 function CancelAbility(handle: AbilitySpecHandle): void {
   const spec = GetAbilitySpec(handle);
   if (!spec.IsActive) return;
+
+  // Stop the waiting task, then run the remaining cleanup tasks in order (§10.7).
+  CancelCurrentTask(handle);
+  RunRemainingCleanupTasks(handle);
 
   // Remove activation tags by removing the Effect that granted them.
   // Direct tag mutation is prohibited (§3.1).
@@ -280,9 +378,6 @@ function CancelAbility(handle: AbilitySpecHandle): void {
 
   // Call ability's end handler
   spec.AbilityInstance.EndAbility(true /* wasCancelled */);
-
-  // Cleanup active tasks
-  CancelAllAbilityTasks(handle);
 
   spec.IsActive = false;
 }
@@ -297,15 +392,16 @@ Ability:
 
   Tags:
     AbilityTags: [string]         # Tags describing this ability
-    BlockedByTags: [string]       # Tags that block activation
-    BlockAbilitiesWithTags: [string]  # Tags blocked while active
-    CancelAbilitiesWithTags: [string] # Tags cancelled on activation
-    ActivationRequiredTags: [string]  # Required for activation
-    ActivationBlockedTags: [string]   # Block activation if present
-    ActivationOwnedTags: [string]     # Granted while active
+    BlockAbilitiesWithTags: [string]  # Abilities with these tags cannot activate while this is active
+    CancelAbilitiesWithTags: [string] # Active abilities with these tags are cancelled on Commit
+    ActivationRequiredTags: [string]  # Owner tags required for activation
+    ActivationBlockedTags: [string]   # Owner tags that block activation
+    ActivationOwnedTags: [string]     # Granted to the owner while active
 
-  Cost: string                    # Effect name for cost
-  Cooldown: string                # Effect name for cooldown
+  Cost: string                    # Instant effect name for cost
+  Cooldown: string                # Durational effect name granting a Cooldown.* tag
+  Instancing: enum                # Single (default) | Multiple
+  MaxRange: number                # Targeting range (§17.3); absent or 0 = no range gate
 
   AsyncValidation:                # Optional: async server validation (§8.8)
     Required: boolean             # If true, route through PendingConfirmation
@@ -313,8 +409,8 @@ Ability:
     TimeoutMs: number             # Positive monotonic ms; omitted uses finite adapter default
     Predicted: boolean            # If true, client may speculatively Activate (§13.8)
 
-  Tasks:                          # Sequential task definitions
-    - Type: string                # Task type name
+  Tasks:                          # Sequential task definitions (§10.7)
+    - Type: string                # Task type name (§10.8)
       Params: object              # Task-specific parameters
 
   Metadata:
@@ -412,7 +508,7 @@ Commit stages effects and defers reentrant callbacks until terminalization. Canc
 processed before commit invalidates the attempt first, then attempts to abort the remote
 validation. Aborting is best effort: late results MUST be discarded. Cancellation processed
 after successful commit follows §8.6's active-ability cancellation policy, including its
-cost/cooldown rules; it cannot retroactively turn success into an uncommitted attempt.
+cost/cooldown rules (nothing is refunded); it cannot retroactively turn success into an uncommitted attempt.
 
 Remote inventory reservations or purchases require an adapter-defined idempotent
 reserve/commit/release protocol using the attempt ID. A local gameplay rollback cannot undo

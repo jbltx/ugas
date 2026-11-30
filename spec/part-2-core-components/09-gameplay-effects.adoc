@@ -25,17 +25,29 @@ struct GameplayEffect {
   /** Complex calculations */
   Executions: ExecutionCalculation[];
 
-  /** Tags granted while active */
+  /**
+   * Tags that describe the effect itself. They are never granted to the
+   * target; they let rules and tooling classify effects (see below).
+   */
+  EffectTags: Tag[];
+
+  /** Tags granted to the target while active. Not permitted on an Instant effect. */
   GrantedTags: Tag[];
 
-  /** Tags required on target for application */
+  /** Application fails unless the target has ALL of these tags when it is applied */
   ApplicationRequiredTags: Tag[];
+
+  /** Application fails if the target has ANY of these tags when it is applied (immunity) */
+  ApplicationBlockedTags: Tag[];
 
   /** Abilities granted while active */
   GrantedAbilities: AbilityGrant[];
 
   /** Execution policy for multiple instances */
   ExecutionPolicy: ExecutionPolicy;
+
+  /** Optional cap on concurrent instances on one target (§9.6). Absent = unbounded. */
+  MaxInstances?: integer;
 
   /**
    * Override conflict resolution priority.
@@ -50,6 +62,37 @@ struct GameplayEffect {
   GameplayCues: Tag[];
 }
 ----
+
+===== Application (normative)
+
+Applying an effect to a target GC either succeeds and returns a valid handle, or fails, returns the
+invalid handle and changes nothing — no modifier, tag, ability grant, cue or event. An application
+MUST fail when any of the following holds, tested in this order against the target at the moment of
+application:
+
+. the target does not have all tags in `ApplicationRequiredTags`;
+. the target has any tag in `ApplicationBlockedTags`;
+. a magnitude cannot be evaluated (§9.4.2: a missing `SetByCaller` key, an unknown Attribute);
+. the effect is already at its `MaxInstances` on that target (§9.6).
+
+Tag tests use `MatchesTag` (§7.3). Both tag lists are *application-time* tests only. They are not
+re-evaluated while the effect is active: an effect that was applied stays applied when the target
+later loses a required tag or gains a blocked one. Removing an effect in reaction to a tag change is
+done by whatever applied it — a region on exit (§17.4), an ability's cleanup task (§10.7), or title
+logic.
+
+===== Effect-level tags
+
+`EffectTags` describe the effect; `GrantedTags` change the target. The two never mix: an entry in
+`EffectTags` is not added to the target's tag container. This specification reserves two effect-level
+tags, and they are only ever read from `EffectTags`:
+
+* `Gameplay.Effect.AuthoritativeOnly` — the effect is never applied speculatively by a predicting
+  client (§13.7).
+* `Gameplay.Effect.Persistent` — the effect is kept by the persistence filters of §14.3.2.
+
+Titles MAY define further effect-level tags for their own classification (a damage type, a dispel
+category).
 
 ==== 9.2 Duration Policies
 
@@ -115,7 +158,29 @@ struct PeriodicSettings {
 }
 ----
 
-Periodic effects behave like repeated Instant effects within a duration container:
+Periodic effects behave like repeated Instant effects within a duration container. A periodic
+effect's Modifiers are not Current-Value modifiers: each execution writes them to the Base Value
+(§5.2), and those writes are permanent.
+
+===== Timing (normative)
+
+Let stem:[t_0] be the time the instance became active, stem:[P] its period and stem:[D] its duration.
+
+. *Schedule.* Execution stem:[n] (stem:[n = 1, 2, \dots]) is due at exactly stem:[t_0 + n \times P].
+  The schedule is computed from the activation time, not by accumulating frame deltas, so the number
+  of executions does not depend on the update step. `ExecuteOnApplication: true` adds one execution
+  at stem:[t_0].
+. *Tick at expiry.* An execution due at the instant the effect expires fires *before* the effect is
+  removed. A `HasDuration` effect therefore executes stem:[\lfloor D / P \rfloor] times, plus one
+  with `ExecuteOnApplication`. `GE_Poison` below executes 10 times, at t = 1 … 10, for 50 damage.
+. *Catch-up.* An update that advances time past several due executions performs each of them; none
+  is dropped or merged.
+. *Order.* Due executions and expiries are processed in ascending order of due time. At the same
+  due time, every periodic execution precedes every expiry, and within each group effects are
+  processed in the order they were applied to the target. A runtime MUST produce the same result
+  for one update of 1.0 as for ten updates of 0.1.
+. *Operations.* An execution applies `Add`, `AddPost` and `Override` modifiers to the Base Value;
+  `Multiply` modifiers of a periodic effect are not applied on executions (§5.2).
 
 [source,yaml,subs="+attributes"]
 ----
@@ -143,7 +208,7 @@ Each periodic execution is an independent Instant application to the Base Value 
 
 _Example:_ `Health` is clamped to `[0, 100]` and currently `100`. In one tick a `+10` regeneration and a `−30` poison both execute. Regen first: `min(100, 100+10)=100`, then `100−30=70`. Poison first: `100−30=70`, then `min(100, 70+10)=80`. Summing-then-clamping would give `min(100, 100+10−30)=80`. The three disagree only because a bound is reached mid-sequence.
 
-Implementations SHOULD execute a tick's due periodic executions in a deterministic, documented order so that a scenario is reproducible. To make opposing periodics commute at a bound, model them as a single net-magnitude periodic Effect, or leave the Attribute unclamped and clamp on read.
+The order is fixed by rule 4 above — application order — so the outcome is reproducible across runtimes. To make opposing periodics commute at a bound, model them as a single net-magnitude periodic Effect, or leave the Attribute unclamped and clamp on read.
 ====
 
 ==== 9.4 Modifier Specification
@@ -222,17 +287,23 @@ struct Modifier {
 ===== 9.4.2 Magnitude Calculation Types
 
 ScalableFloat::
-  Static or curve-based value.
+  Static value, curve lookup, or both.
 
 [source,yaml]
 ----
 Magnitude:
   Type: ScalableFloat
   Value: 25.0                 # Static value
-  # OR
-  Curve: "DamageCurve"        # Curve lookup
-  CurveInput: "Level"         # Curve x-axis
+  Curve: "DamageCurve"        # Optional curve lookup
+  CurveInput: "Level"         # Curve x-axis (default: Level)
 ----
+
+The result is `Value` when only `Value` is present, `Curve(x)` when only `Curve` is present, and
+`Value × Curve(x)` when both are. `x` is selected by `CurveInput`; `Level` — the `EffectSpec.Level`
+of the application (§9.9) — is the default and the only input this specification defines. A curve is
+a named table of `(x, y)` keys provided by the engine or title (§15.5). It MUST be evaluated by
+linear interpolation between the two neighbouring keys, and clamped to the first or last key's `y`
+outside the table's range. A reference to a curve the runtime cannot resolve fails the application.
 
 AttributeBased::
   Derived from another attribute.
@@ -246,8 +317,29 @@ Magnitude:
   Coefficient: 1.5
   PreMultiplyAdditive: 0.0
   PostMultiplyAdditive: 10.0
+  Snapshot: false             # Optional; default false (live)
   # Result = (AttributeValue + PreAdd) * Coefficient + PostAdd
 ----
+
+`AttributeValue` is the backing Attribute's Current Value. `Source` selects the GC it is read from:
+`Source` (the default) is the instigator, `Target` is the GC the effect is applied to. When the
+effect has no instigator (a region-applied effect, §17.4), `Source` reads from the target.
+
+When the value is read depends on how the magnitude is used:
+
+* On an `Instant` effect, and on each periodic execution, the magnitude is evaluated at that
+  execution.
+* On a durational, non-periodic modifier the magnitude is *live* by default: it is re-evaluated
+  whenever the backing Attribute's Current Value changes, and the modified Attribute recalculates.
+  This is how a derived Attribute follows its source (§6.4). If the source GC is destroyed, the last
+  value is kept.
+* `Snapshot: true` evaluates the magnitude once, when the effect is applied, and keeps it for the
+  effect's lifetime. The captured value is part of the effect's persisted state (§14.3).
+
+A live magnitude creates a dependency from the modified Attribute to the backing Attribute. These
+dependencies, together with attribute-referenced bounds (§5.4), MUST NOT form a cycle.
+
+An effect's `Duration` and `Area.Radius` are evaluated once, at application, whatever their type.
 
 CustomCalculation::
   Custom Modifier Magnitude Calculator (MMC).
@@ -260,7 +352,8 @@ Magnitude:
 ----
 
 SetByCaller::
-  Runtime-provided value via EffectSpec.
+  Runtime-provided value via EffectSpec. If the spec carries no magnitude for `DataTag` when the
+  effect is applied, the application fails (§9.1); a missing key is never read as `0`.
 
 [source,yaml]
 ----
@@ -440,17 +533,35 @@ Execution Policies define how multiple instances of the same Effect interact. Th
 | Policy
 | Behavior
 
-| `RunInParallel`
-| All instances execute simultaneously; magnitude stacks N times
+| `RunInParallel` (default)
+| Every application is its own instance; all run simultaneously and their modifiers all contribute
 | `RunInSequence`
-| Instances queue; executes one after another
+| Instances queue; one runs at a time, the next starts when it ends
 | `RunInMerge`
-| Single logical instance; durations merge (earliest start to latest end)
+| One logical instance; a new application extends it
 |===
+
+===== Instances (normative)
+
+. *Instance key.* The policy groups instances by *(target GC, effect `Name`)*. The instigator is not
+  part of the key: two casters applying the same effect to one target interact under that effect's
+  policy exactly as one caster applying it twice would. Different effects never interact through a
+  policy, even when they grant the same tag.
+. *Instance count.* `InstanceCount` is the number of instances currently held under a key —
+  running and queued. It is the one name this specification uses for that number: there are no
+  "stacks". Each instance has its own handle, and `RemoveActiveGameplayEffect(handle)` removes
+  exactly that instance.
+. *Cap.* `MaxInstances` (integer ≥ 1) bounds `InstanceCount`. When a key is at its cap, a further
+  application under `RunInParallel` or `RunInSequence` fails and returns the invalid handle (§9.1).
+  `MaxInstances` has no effect under `RunInMerge`, which never holds more than one instance. An
+  effect without `MaxInstances` is unbounded.
+. *Instant effects* are never active, so they hold no instance and ignore the policy.
 
 ===== RunInParallel
 
-Each instance of the effect runs simultaneously, applying N times the magnitude.
+Each application creates an independent instance with its own duration, period schedule, level,
+`SetByCaller` magnitudes and context. With N instances active the effect's modifiers are present N
+times in the pipeline (§5.3) and its granted tags are held N times (§7.2).
 
 [source,mermaid]
 ----
@@ -492,11 +603,26 @@ gantt
 
 Use case: Channeled effects, crowd control chains
 
-_Chaining mechanism:_ The GC owns the queue for each `RunInSequence` effect class. When the active instance's duration expires (or it is manually removed), the GC automatically dequeues and begins the next instance, resetting the duration timer. Ability authors do not manage this transition; applying the same effect class while one is already active is sufficient to enqueue. The `OnEffectApplied` / `OnEffectRemoved` delegates fire for each instance individually, so callers can observe the moment one stun ends and the next begins.
+A queued instance is inert: it contributes no modifiers, grants no tags, executes no periods, and
+its duration does not run down. Its duration, period schedule and `ExecuteOnApplication` execution
+start when it becomes the running instance. Instances run in the order they were applied.
+
+_Chaining mechanism:_ The GC owns the queue for each `RunInSequence` instance key. When the active instance's duration expires (or it is manually removed), the GC automatically dequeues and begins the next instance, resetting the duration timer. Ability authors do not manage this transition; applying the same effect class while one is already active is sufficient to enqueue. The `OnEffectApplied` / `OnEffectRemoved` delegates fire for each instance individually, so callers can observe the moment one stun ends and the next begins.
 
 ===== RunInMerge
 
-Multiple applications merge into a single logical instance with combined duration.
+Multiple applications merge into a single logical instance. Applying the effect while an instance
+exists under the key does not create a second one. Instead, on the existing instance:
+
+* the end time becomes `max(current end, now + new duration)` — the instance spans from the earliest
+  start to the latest end, and a shorter re-application never shortens it (an `Infinite` instance
+  stays infinite);
+* `Level`, `SetByCaller` magnitudes and the `EffectContext` are replaced by those of the latest
+  application, and magnitudes are re-evaluated from them;
+* the periodic schedule is *not* reset, and `ExecuteOnApplication` does not fire again;
+* modifiers and granted tags stay present once; no tag event or cue fires for the merge.
+
+The application returns the handle of the existing instance.
 
 [source,mermaid]
 ----
@@ -520,7 +646,33 @@ Use case: Buff refreshing, grace periods
 
 ==== 9.7 Tag Grants
 
-Effects MAY grant Tags while active:
+Effects MAY grant Tags while active. "While active" is literal: only a `HasDuration` or `Infinite`
+effect can grant tags. An `Instant` effect is never active (§9.2), so `GrantedTags` on an `Instant`
+effect is invalid and the schema rejects it. A state that should last is granted by a durational
+effect and ended by removing that effect.
+
+Every tag a GC owns is held by an active effect. The declarative shortcuts elsewhere in this
+specification are all defined as a runtime-generated `Infinite` effect, so this remains true for them:
+
+[cols="3,5",options="header"]
+|===
+| Shortcut | Generated effect
+
+| Ability `ActivationOwnedTags` (§8.1)
+| Applied at Commit, removed when the ability ends.
+
+| Controller `OwnedTags` (§4.3)
+| Applied at initialisation, held for the GC's lifetime.
+
+| Scene placement `StartupTags` (§18.2)
+| Applied when the placement is instantiated, held for the instance's lifetime.
+
+| Region `GrantedTags` (§17.4)
+| Applied on entry, removed on exit.
+|===
+
+Generated effects have no authored definition, are never serialized (§14) and are re-created from
+the configuration, placement or region that declares them.
 
 [source,yaml,subs="+attributes"]
 ----
