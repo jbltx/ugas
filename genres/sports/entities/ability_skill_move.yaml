@@ -1,8 +1,9 @@
-# Skill move: a technical dribble (stepover, feint, roulette) to beat a defender. Costs stamina
-# (GE_SkillMoveCost: Stamina -5) and goes on a short cooldown (GE_SkillMoveCooldown). Blocked while
-# Fatigued - a tired athlete can't pull off flair - so it shares the GE_Fatigue gate with GA_Sprint.
-# GE_SkillMoveCost and GE_SkillMoveCooldown are a flat Stamina cost and a cooldown tag
-# (effect_skill_move_cost.yaml, effect_skill_move_cooldown.yaml).
+# Skill move: a technical dribble (stepover, feint, roulette) to beat a defender. Requires the ball.
+# Costs 5 Stamina (GE_SkillMoveCost) and goes on a 2.0 cooldown (GE_SkillMoveCooldown). It applies
+# GE_SkillMove to its owner (Athlete.State.Evading for 0.6: GA_Tackle cannot target the dribbler),
+# then plays the montage. PlayMontageAndWait is a presentation task (core spec 10.7): a runtime
+# without montages completes it immediately, and the 0.6 evasion still runs its full duration.
+# Blocked while Fatigued - a tired athlete can't pull off flair - and while Tackled.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_SkillMove
@@ -11,15 +12,20 @@ Tags:
     - Ability.Type.Skill
   ActivationRequiredTags:
     - State.Alive
+    - Athlete.State.HasBall
   ActivationBlockedTags:
     - Athlete.State.Fatigued
+    - Athlete.State.Tackled
 Cost: GE_SkillMoveCost
 Cooldown: GE_SkillMoveCooldown
 Tasks:
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_SkillMove
   - Type: PlayMontageAndWait
     Params:
       MontageSection: SkillMove
 Metadata:
   DisplayName: Skill Move
-  Description: Perform a technical dribble to beat a defender; cannot be used while fatigued
+  Description: Perform a technical dribble that cannot be tackled for 0.6; cannot be used while fatigued
   Icon: ui/icons/skill_move.png

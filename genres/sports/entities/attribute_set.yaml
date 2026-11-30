@@ -22,7 +22,7 @@ Attributes:
     ReplicationMode: All
     Metadata:
       DisplayName: Stamina
-      Description: Effort reserve; drained by GE_SprintDrain and ability costs, recovered by GE_StaminaRecover. Backs the fatigue coupling (see spec section 9.4.2)
+      Description: Effort reserve; drained by GE_SprintDrain (8 per 1.0) and ability costs, recovered by the always-on GE_StaminaRecover (3 per 1.0). Backs the GE_Fatigue coupling (core spec 9.4.2); below 20 the fatigue seam applies GE_Fatigued
       UICategory: Condition
 
   # --- Physical attributes (the fatigue coupling scales Speed down as Stamina falls) ---
@@ -31,7 +31,7 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Speed
-      Description: Top movement speed; reduced by GE_Fatigue in the Fatigue channel as Stamina depletes
+      Description: Top movement speed; scaled by GE_Fatigue (Fatigue channel) as Stamina depletes, halved by GE_Tackled (Challenge channel), -15 from GE_Injury
       UICategory: Physical
   - Name: Acceleration
     DefaultBaseValue: 80.0
@@ -75,7 +75,7 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Tackling
-      Description: Ability to dispossess an opponent cleanly without conceding a foul
+      Description: Ability to win the ball in a challenge; sets the length of the GE_Tackled stagger (0.2 + Tackling x 0.01)
       UICategory: Skill
   - Name: Composure
     DefaultBaseValue: 70.0
@@ -101,10 +101,10 @@ Attributes:
     ReplicationMode: All
     Metadata:
       DisplayName: Team Momentum
-      Description: Team-wide swing meter; built by positive play and spent into GE_MomentumBoost when it peaks
+      Description: Swing meter; +10 per GE_MomentumGain (applied by the title on positive play), spent 100 at a time by GA_MomentumSurge into GE_MomentumBoost
       UICategory: Team
 
-  # --- Runtime state (driven by the simulation / shot-resolution calc) ---
+  # --- Outputs of the ExecCalc_ShotResolution seam, written on the keeper facing the shot ---
   - Name: EffectiveShotPower
     DefaultBaseValue: 0.0
     Category: Meta

@@ -1,0 +1,12 @@
+# Cost for GA_MomentumSurge (Instant, core spec 8.3): spends the whole 100-point Momentum meter. The
+# cost is affordable only when Momentum is at 100, so the cost check IS the "meter is full" gate.
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_MomentumSurgeCost
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Momentum
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -100.0

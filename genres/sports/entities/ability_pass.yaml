@@ -1,8 +1,9 @@
-# Pass: distribute the ball to a team-mate under the reticle. Costs a little stamina (GE_PassCost:
-# Stamina -2) and goes on a short cooldown (GE_PassCooldown) so passing is not free-spammed. The pass
-# itself selects a friendly receiver (WaitTargetData) - PassAccuracy (momentum-boosted in the Momentum
-# channel) governs how cleanly it arrives. GE_PassCost and GE_PassCooldown are a flat Stamina cost
-# and a cooldown tag (effect_pass_cost.yaml, effect_pass_cooldown.yaml).
+# Pass: play the ball to a team-mate. Requires the ball (Athlete.State.HasBall). Costs 2 Stamina
+# (GE_PassCost) and goes on a 0.5 cooldown (GE_PassCooldown). Its one task applies GE_PassTarget to
+# an ALLIED athlete within 40 units - the receiver supplied with the activation request when the
+# player aimed at one, otherwise the nearest (core spec 10.8 target selection). Affiliation is
+# relative to the passer, so the same ability works for either team. The ball's flight, how cleanly
+# it arrives (PassAccuracy) and the transfer of possession are the engine's.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_Pass
@@ -11,14 +12,17 @@ Tags:
     - Ability.Type.Pass
   ActivationRequiredTags:
     - State.Alive
+    - Athlete.State.HasBall
+  ActivationBlockedTags:
+    - Athlete.State.Tackled
 Cost: GE_PassCost
 Cooldown: GE_PassCooldown
 Tasks:
-  - Type: WaitTargetData
+  - Type: ApplyEffectToTarget
     Params:
-      TargetingMethod: ReceiverSelect
-      RequiredTags:
-        - Team.Friendly
+      EffectClass: GE_PassTarget
+      MaxRange: 40.0
+      Affiliation: Allied
 Metadata:
   DisplayName: Pass
   Description: Play the ball to a team-mate; accuracy scales with PassAccuracy

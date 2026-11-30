@@ -1,7 +1,9 @@
-# Injury (knock): a timed debuff applied when an athlete takes a heavy challenge.
-# HasDuration so it wears off over the match; flat penalties to the physical stats and a lower
-# MaxStamina ceiling (so the athlete also tires faster while carrying the knock). Grants
-# Athlete.State.Injured for cues, substitution AI, and broadcast overlays.
+# Injury (knock): a timed debuff. HasDuration 30, not periodic, so every modifier is temporary and
+# reverts on expiry: Speed -15, Acceleration -20, MaxStamina -20. With MaxStamina at 80 the Stamina
+# Current Value is capped at 80 (core spec 5.4), which the GE_Fatigue coupling reads as fatigue.
+# Grants Athlete.State.Injured for cues, substitution AI, and broadcast overlays. ENGINE SEAM (core
+# spec 15.5): no ability applies it - the title applies it when its foul / collision logic judges a
+# heavy challenge.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_Injury

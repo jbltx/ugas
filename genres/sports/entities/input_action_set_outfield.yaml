@@ -1,6 +1,6 @@
 # Outfield action set: the default input context for an outfield athlete in open play.
 # Groups movement, on-ball, and off-ball actions into a single set that is active whenever the
-# athlete is alive and not in a stoppage (cutscene/replay). Input buffering is enabled with a tight
+# athlete has State.Alive. Suspending input during a stoppage or replay is the title's job. Input buffering is enabled with a tight
 # 0.12 s window so quick pass/skill-move sequences feel responsive without swallowing repeats - the
 # same convention the shooter pack uses for its on-foot set.
 
@@ -18,8 +18,6 @@ Priority: 0
 ActivationTags:
   RequiredTags:
     - State.Alive
-  BlockedTags:
-    - State.Cutscene
 Exclusive: false
 InputBuffer:
   Enabled: true
