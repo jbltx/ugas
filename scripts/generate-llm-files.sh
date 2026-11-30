@@ -74,14 +74,20 @@ for example_file in "${SOURCE_DIR}"/schemas/examples/*.yaml; do
   printf '```\n' >> "${OUTPUT_DIR}/llms-full.txt"
 done
 
-if compgen -G "${SOURCE_DIR}/genres/*/entities/*.yaml" > /dev/null; then
+# Genre entities may be authored as .yaml, .yml or .json; all three are schema-bearing
+# entities and all three are listed by the genre manifest.
+genre_entities() {
+  find "$1" -maxdepth 1 -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) | LC_ALL=C sort
+}
+
+if [ -n "$(for d in "${SOURCE_DIR}"/genres/[!_]*/entities; do [ -d "$d" ] && genre_entities "$d"; done)" ]; then
   cat >> "${OUTPUT_DIR}/llms-full.txt" <<'HEADER'
 
 ---
 
 # Genre Pack Templates
 
-The following YAML files are schema-conformant template entities from the genre packs. Copy a pack's entities as a starting point for a new game in that genre.
+The following files are schema-conformant template entities from the genre packs. Copy a pack's entities as a starting point for a new game in that genre.
 
 HEADER
 
@@ -89,12 +95,13 @@ HEADER
     genre="$(basename "${genre_dir}")"
     case "${genre}" in _*) continue ;; esac
     [ -d "${genre_dir}entities" ] || continue
-    compgen -G "${genre_dir}entities/*.yaml" > /dev/null || continue
+    [ -n "$(genre_entities "${genre_dir}entities")" ] || continue
     printf '\n## Genre Pack: %s\n' "${genre}" >> "${OUTPUT_DIR}/llms-full.txt"
-    for entity_file in "${genre_dir}entities"/*.yaml; do
+    genre_entities "${genre_dir}entities" | while IFS= read -r entity_file; do
       filename="$(basename "${entity_file}")"
-      pretty_name="$(echo "${filename%.yaml}" | tr '_' ' ' | awk '{for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) substr($i,2)}1')"
-      printf '\n### %s\n\n```yaml\n' "${pretty_name}" >> "${OUTPUT_DIR}/llms-full.txt"
+      case "${filename}" in *.json) fence=json ;; *) fence=yaml ;; esac
+      pretty_name="$(echo "${filename%.*}" | tr '_' ' ' | awk '{for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) substr($i,2)}1')"
+      printf '\n### %s\n\n```%s\n' "${pretty_name}" "${fence}" >> "${OUTPUT_DIR}/llms-full.txt"
       cat "${entity_file}" >> "${OUTPUT_DIR}/llms-full.txt"
       printf '```\n' >> "${OUTPUT_DIR}/llms-full.txt"
     done
