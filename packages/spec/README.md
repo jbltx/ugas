@@ -88,7 +88,8 @@ for (const entity of rpg.entities) readFileSync(fileUrl(entity.path), 'utf8'); /
 See [Consuming UGAS programmatically](https://github.com/jbltx/ugas/blob/main/docs/CONSUMING.md)
 for how the artifacts fit together.
 
-Use `files({ kind: 'behavioral-conformance' })` to discover the behavioral scenarios.
+Use `files({ kind: 'behavioral-conformance' })` to discover the behavioral scenarios, and
+`files({ kind: 'core-conformance' })` for the core behavioural corpus (`conformance/core/`).
 Their format schema and adapter instructions are available at
 `conformance/behavior/format.schema.json` and `conformance/behavior/README.md` through the
 existing `@ugas/spec/conformance/*` export. They are separate from the `conformance` kind
