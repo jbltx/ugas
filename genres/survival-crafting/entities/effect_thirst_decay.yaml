@@ -1,7 +1,7 @@
-# Thirst decay: the second pillar of the needs loop. INFINITE + PERIOD, draining Thirst faster
-# than Hunger (people dehydrate before they starve). Applied at spawn and never removed. When
-# Thirst reaches the [0, MaxThirst] clamp floor, the engine grants Survival.State.Dehydrated and
-# applies GE_Dehydration. Hot biomes layer an extra thirst drain on top via their own area effect.
+# Thirst decay: the second pillar of the needs loop. INFINITE + PERIOD, writing -0.8 to the Thirst
+# Base Value every 1.0 - faster than Hunger (people dehydrate before they starve). A startup effect,
+# never removed. From a full 100, Thirst reaches its clamp floor of 0 at t = 125; the dehydration
+# seam then applies GE_Dehydration.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_ThirstDecay

@@ -1,8 +1,7 @@
-# Hunger decay: the core of the survival needs loop. An INFINITE effect with a PERIOD that
-# subtracts a flat amount of Hunger every tick - the canonical periodic effect (cf. core spec
-# 9.3 GE_Poison). Applied once at character spawn and never removed; the simulation runs it for
-# the whole session. When Hunger hits its [0, MaxHunger] clamp floor, the engine's threshold
-# detector grants Survival.State.Starving and applies GE_Starvation (see the spec's signature section).
+# Hunger decay: the core of the survival needs loop. An INFINITE effect with a PERIOD that writes
+# -0.5 to the Hunger Base Value every 1.0 - the canonical periodic effect (cf. core spec 9.3
+# GE_Poison). A startup effect in the controller configuration, never removed. From a full 100,
+# Hunger reaches its clamp floor of 0 at t = 200; the starvation seam then applies GE_Starvation.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_HungerDecay

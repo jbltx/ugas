@@ -1,0 +1,18 @@
+# Sprint drain: INFINITE + PERIOD. Every 1.0 it writes -10 to the Stamina Base Value (core spec 9.3),
+# and once on application, so even a tap costs 10. GA_Sprint applies it together with GE_Sprinting
+# and removes it when the sprint ends; it is never refreshed. Against the always-on +5 GE_StaminaRegen
+# the net is -5 Stamina per 1.0. From a full 100: 90 on activation, then 85, 80, ... and 0 at t = 18
+# (regen executes first because it was applied first, core spec 9.3 rule 4: 5 -> 10 -> 0).
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_SprintDrain
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: true
+Modifiers:
+  - Attribute: Stamina
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -10.0

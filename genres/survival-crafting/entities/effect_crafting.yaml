@@ -1,14 +1,11 @@
-# Crafting activity state: a HasDuration effect granting Survival.State.Crafting for the length of
-# the craft. GA_Craft applies this (after paying its Materials cost), waits, then applies the crafted
-# item's effect (e.g. GE_CraftedTool). The state blocks gathering and other crafts while the bench
-# is in use. Duration mirrors the craft wait in GA_Craft.
+# Crafting activity state: an INFINITE effect granting Survival.State.Crafting and looping the craft
+# cue. GA_Craft applies it (after its Materials cost is paid on Commit), waits the 3.0 craft window,
+# then removes it with RemoveEffectFromOwner - a cleanup task, so a cancelled craft does not leave
+# the state behind. The state blocks gathering, building, consuming and other crafts.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_Crafting
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 3.0
+DurationPolicy: Infinite
 GrantedTags:
   - Survival.State.Crafting
 GameplayCues:

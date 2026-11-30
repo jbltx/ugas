@@ -19,8 +19,6 @@ Priority: 0
 ActivationTags:
   RequiredTags:
     - State.Alive
-  BlockedTags:
-    - State.Dead
 Exclusive: false
 InputBuffer:
   Enabled: true

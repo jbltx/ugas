@@ -1,14 +1,11 @@
-# Gathering activity state: a HasDuration effect granting Survival.State.Gathering for the length of
-# the harvest. GA_Gather applies this, waits the same duration, then applies the GE_GatherResource
-# payload. The state both drives the harvest animation/cue and blocks conflicting actions (you can't
-# craft mid-swing). Duration mirrors the gather wait in GA_Gather.
+# Gathering activity state: an INFINITE effect granting Survival.State.Gathering and looping the
+# harvest cue. GA_Gather applies it, waits the 2.5 harvest window, then removes it with
+# RemoveEffectFromOwner - a cleanup task, so a cancelled gather does not leave the state behind. The
+# state blocks conflicting actions (no crafting mid-swing).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_Gathering
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 2.5
+DurationPolicy: Infinite
 GrantedTags:
   - Survival.State.Gathering
 GameplayCues:

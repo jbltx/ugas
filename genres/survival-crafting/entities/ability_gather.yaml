@@ -1,8 +1,9 @@
-# Gather: harvest a resource node into the inventory. Enters the gathering state (GE_Gathering grants
-# Survival.State.Gathering), waits the harvest window, then applies the GE_GatherResource payload
-# (+Materials, +CarryWeight). Blocked while already gathering or crafting. The "is the survivor
-# looking at a valid Resource.Node" check is activation logic in the engine (it depends on the traced
-# target, which a tag on the survivor can't express); the gather loop itself is pure data.
+# Gather: harvest a resource node into the inventory. After Commit: apply GE_Gathering (grants
+# Survival.State.Gathering), wait the 2.5 harvest window, remove GE_Gathering, apply the
+# GE_GatherResource payload (+5 Materials, +5 CarryWeight). Blocked while already gathering or
+# crafting. If the gather is cancelled the cleanup task still removes GE_Gathering and nothing is
+# harvested. ENGINE SEAM (core spec 15.5): "is the survivor facing a Resource.Node in reach" is not
+# expressed here - the title only requests activation when its interaction trace hits a node.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_Gather
@@ -14,8 +15,6 @@ Tags:
   ActivationBlockedTags:
     - Survival.State.Gathering
     - Survival.State.Crafting
-  ActivationOwnedTags:
-    - Survival.State.Gathering
 Tasks:
   - Type: ApplyEffectToOwner
     Params:
@@ -23,6 +22,9 @@ Tasks:
   - Type: WaitDelay
     Params:
       Duration: 2.5
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_Gathering
   - Type: ApplyEffectToOwner
     Params:
       EffectClass: GE_GatherResource

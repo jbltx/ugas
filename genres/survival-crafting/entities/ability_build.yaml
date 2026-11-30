@@ -1,9 +1,8 @@
 # Build: spend materials to place a structure (wall, shelter, campfire). Like GA_Craft, the Cost
-# (GE_BuildCost: Materials -10) gates the ability on having enough materials. A short placement wait,
-# then the structure is spawned by the engine - the actual spawn is engine logic keyed off the
-# ability completing, since placing a world actor is outside the attribute/effect model. Sheltering
-# structures are what let a survivor earn Survival.State.Sheltered and escape cold exposure.
-# GE_BuildCost (effect_build_cost.yaml) is a flat Materials cost.
+# (GE_BuildCost: Materials -10, CarryWeight -10) gates the ability on having 10 Materials. After
+# Commit there is a 2.0 placement wait and the ability ends. ENGINE SEAM (core spec 15.5): spawning
+# the structure is outside the attribute/effect model - the title spawns it when GA_Build ends
+# without being cancelled. Blocked while gathering or crafting.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_Build
@@ -22,5 +21,5 @@ Tasks:
       Duration: 2.0
 Metadata:
   DisplayName: Build
-  Description: Place a structure from carried materials
+  Description: Place a structure from 10 carried materials
   Icon: ui/icons/build.png

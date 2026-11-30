@@ -1,6 +1,6 @@
-# Drink water: an INSTANT effect that restores Thirst, mirroring GE_EatFood. It tops up the Thirst
-# BASE VALUE, lifting it off the 0 floor so the engine clears Survival.State.Dehydrated and removes
-# GE_Dehydration. Applied by GA_Drink. Thirst is clamped to [0, MaxThirst].
+# Drink water: an INSTANT effect that adds 50 to the Thirst Base Value, clamped to [0, MaxThirst].
+# Applied by GA_Drink at the end of its drink wait. Lifting Thirst off 0 is what lets the
+# dehydration seam remove GE_Dehydration.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_DrinkWater

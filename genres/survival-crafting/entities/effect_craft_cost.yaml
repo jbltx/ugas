@@ -1,10 +1,17 @@
-# Cost for GA_Craft: spends 20 Materials per tool. Too few Materials cannot pay it, so crafting is gated.
+# Cost for GA_Craft (Instant, core spec 8.3): spends 20 Materials and takes their 20 kg off
+# CarryWeight - a unit of Materials weighs 1 kg, the same 1:1 ratio GE_GatherResource adds. With
+# fewer than 20 Materials the cost is not affordable, so crafting is gated.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_CraftCost
 DurationPolicy: Instant
 Modifiers:
   - Attribute: Materials
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -20.0
+  - Attribute: CarryWeight
     Operation: Add
     Magnitude:
       Type: ScalableFloat

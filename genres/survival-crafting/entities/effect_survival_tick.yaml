@@ -1,11 +1,11 @@
-# Survival tick: the OPTIONAL aggregated-penalty seam. Instead of stacking three independent periodic
-# Health drains (GE_Starvation + GE_Dehydration + GE_Hypothermia), a game can run ONE periodic effect
-# whose Execution couples the combined deficits - how far each need is below its threshold and how far
-# BodyTemperature is outside the comfort window, offset by WarmthRating - into a single Health delta,
-# writing VitalsDrainRate (Meta) for the UI. This is the survival analogue of the racing pack's
-# ExecCalc_VehicleTraction and the shooter pack's ExecCalc_HitResolution: the seam where a genre's
-# signature math plugs into UGAS. INFINITE + PERIOD; ExecuteOnApplication so the first tick lands at spawn.
-# Use EITHER this single calc OR the individual GE_Starvation/GE_Dehydration/GE_Hypothermia drains.
+# Survival tick: the OPTIONAL aggregated-penalty seam. Instead of three independent periodic Health
+# drains (GE_Starvation + GE_Dehydration + GE_Hypothermia), a game can run ONE periodic effect whose
+# Execution couples the combined deficits - which needs sit at 0 and how far BodyTemperature is
+# below the comfort window, offset by WarmthRating - into a single Health delta, writing
+# VitalsDrainRate (Meta) for the UI. ExecCalc_SurvivalTick is an engine seam (core spec 15.5): its
+# body is not part of this pack. INFINITE + PERIOD; ExecuteOnApplication so the first execution lands
+# on application. It is NOT a startup effect of the shipped controller: use EITHER this single calc
+# OR the individual GE_Starvation / GE_Dehydration / GE_Hypothermia drains.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_SurvivalTick
