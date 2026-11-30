@@ -1,0 +1,8 @@
+# Special tile selected: board-owned state (engine seam). The board applies this effect while the
+# currently selected tile carries a powerup payload and removes it when the selection changes.
+# Tile.Type.Special on the board is what GA_ActivatePowerup requires to activate.
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_SpecialTileSelected
+DurationPolicy: Infinite
+GrantedTags:
+  - Tile.Type.Special

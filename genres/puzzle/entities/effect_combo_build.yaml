@@ -1,17 +1,21 @@
-# Combo build: the consecutive-match factor of the scoring pipeline. Each match within the combo
-# window applies this effect, which adds +1 to ComboMultiplier and, crucially, REFRESHES its own
-# HasDuration timer - re-applying a HasDuration effect restarts the remaining duration, so a fast
-# run of matches keeps the window alive and the multiplier climbing (1 -> 2 -> 3 ...). The moment
-# the player lets the 2.5 s window lapse without a new match, this effect expires; its +1 modifier
-# is removed and ComboMultiplier falls back toward its clamped floor of 1. ExecCalc_MatchScore reads
-# the aggregated ComboMultiplier, so the combo factor enters the score product declaratively.
-
+# Combo build: the consecutive-match factor of the scoring pipeline. Every scored match applies
+# this effect right AFTER its GE_MatchClear (GA_SwapTiles for the player's match, the board
+# resolver for cascade matches).
+#
+# It is HasDuration 2.5 and RunInParallel (§9.6): each application is an independent instance with
+# its own 2.5 timer, and every active instance contributes its +1. ComboMultiplier is therefore
+# 1 + (matches scored in the last 2.5): a fast run of matches climbs 1 -> 2 -> 3 ..., and each
+# match's contribution drops out 2.5 after it was scored, so the multiplier steps back down to its
+# base of 1 once the player stops matching. A re-application does NOT refresh the older instances
+# (that would be RunInMerge, which holds a single instance and so could never exceed x2).
+# ExecCalc_MatchScore reads the Current Value of ComboMultiplier.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_ComboBuild
 DurationPolicy: HasDuration
 Duration:
   Type: ScalableFloat
   Value: 2.5
+ExecutionPolicy: RunInParallel
 Modifiers:
   - Attribute: ComboMultiplier
     Operation: Add

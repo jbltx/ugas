@@ -1,0 +1,5 @@
+---
+'ugas': patch
+---
+
+[Fixed] The puzzle pack plays under the spec's effect and task semantics. No `Instant` effect grants a tag any more: `Puzzle.State.Matching` comes from the new `Infinite` `GE_BoardResolving`, `Puzzle.State.Cascading` from `GE_CascadeChain` (now `Infinite`), and the level phases from `GE_PhasePlaying` / `GE_PhaseCleared` / `GE_PhaseGameOver`. `GE_ComboBuild` and `GE_CascadeChain` declare `ExecutionPolicy: RunInParallel`, so the combo multiplier is 1 + the matches scored in the last 2.5 and the chain length is the number of cascades in the current resolution. `GA_SwapTiles` and `GA_ActivatePowerup` hold the resolving state until `Event.Puzzle.BoardSettled` and then remove it. The pack has one scoring formula, `BaseMatchValue × ComboMultiplier × (1 + ChainLength)`; `TilesCleared` is telemetry. The controller is a level-start configuration, and the pack lists its engine seams. **Breaking for authored puzzle data:** `GE_ResetChain` is removed (removing the `GE_CascadeChain` instances resets `ChainLength`), `GE_MatchClear` and `GE_PowerupBomb` no longer grant tags, and a board must start with `GE_PhasePlaying` to be playable.
