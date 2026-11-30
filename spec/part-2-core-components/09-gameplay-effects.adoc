@@ -177,8 +177,10 @@ Let stem:[t_0] be the time the instance became active, stem:[P] its period and s
   is dropped or merged.
 . *Order.* Due executions and expiries are processed in ascending order of due time. At the same
   due time, every periodic execution precedes every expiry, and within each group effects are
-  processed in the order they were applied to the target. A runtime MUST produce the same result
-  for one update of 1.0 as for ten updates of 0.1.
+  processed in the order they were applied to the target. An effect application made at that same
+  instant is processed before both: a re-application landing exactly on a `RunInMerge` instance's
+  end extends it, and an Instant write landing exactly on a buff's expiry is still made under the
+  buff. A runtime MUST produce the same result for one update of 1.0 as for ten updates of 0.1.
 . *Operations.* An execution applies `Add`, `AddPost` and `Override` modifiers to the Base Value;
   `Multiply` modifiers of a periodic effect are not applied on executions (§5.2).
 
