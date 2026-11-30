@@ -34,7 +34,8 @@ if [ ! -f "$TEMPLATE" ]; then
 fi
 
 # The version ends up in file names, HTML and a sed expression.
-if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'; then
+VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
+if ! [[ "$VERSION" =~ $VERSION_RE ]]; then
   echo "Not a version (expected e.g. 1.0.0 or 1.0.0-draft.4, no leading v): ${VERSION}" >&2
   exit 1
 fi
