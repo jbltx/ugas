@@ -40,6 +40,30 @@
           "tags": [],
           "effects": []
         },
+        "outcomes": [],
+        "resolved_through": 1
+      },
+      "expect": {
+        "revision": 0,
+        "watermark": 0,
+        "ready": false,
+        "pending": [
+          1,
+          2
+        ]
+      },
+      "error": "watermark crossed pending input"
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
         "outcomes": [
           {
             "base": 2,

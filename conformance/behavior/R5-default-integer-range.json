@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "id": "R5-default-integer-range",
+  "description": "Omitted integer bounds default to minimum 0 and maximum 1; each call still consumes a word.",
+  "model": "rng",
+  "steps": [
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "maximum": 3
+      },
+      "expect": {
+        "output": [
+          0
+        ],
+        "draws": 1
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "minimum": -1
+      },
+      "expect": {
+        "output": [
+          0,
+          0
+        ],
+        "draws": 2
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "int"
+      },
+      "expect": {
+        "output": [
+          0,
+          0,
+          0
+        ],
+        "draws": 3
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "minimum": -1
+      },
+      "expect": {
+        "output": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "draws": 4
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "maximum": 3
+      },
+      "expect": {
+        "output": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "draws": 5
+      }
+    }
+  ]
+}

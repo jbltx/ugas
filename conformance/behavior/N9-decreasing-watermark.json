@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "id": "N9-decreasing-watermark",
+  "description": "A lower resolution watermark is invalid: speculation is discarded for resynchronization and nothing is un-retired.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              false
+            ]
+          },
+          {
+            "base": 2,
+            "accepted": [
+              false
+            ]
+          }
+        ],
+        "resolved_through": 2
+      },
+      "expect": {
+        "watermark": 2,
+        "pending": [],
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        }
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 3,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "3:0"
+          ],
+          "tags": [
+            "3:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          3
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 2,
+        "state": {
+          "mana": 50,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [],
+        "resolved_through": 1
+      },
+      "error": "decreasing resolution watermark",
+      "expect": {
+        "watermark": 2,
+        "revision": 1,
+        "ready": false,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "journal": [],
+        "pending": [
+          3
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 2,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [],
+        "resolved_through": 2
+      },
+      "expect": {
+        "watermark": 2,
+        "revision": 2,
+        "ready": true,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "journal": [],
+        "pending": [
+          3
+        ]
+      }
+    }
+  ]
+}
