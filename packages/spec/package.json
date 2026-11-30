@@ -47,6 +47,16 @@
     "./rag/*": "./rag/*",
     "./package.json": "./package.json"
   },
+  "typesVersions": {
+    "*": {
+      "references": [
+        "./dist/references.d.ts"
+      ],
+      "types": [
+        "./dist/generated/types/index.d.ts"
+      ]
+    }
+  },
   "files": [
     "dist/",
     "schemas/",
@@ -65,7 +75,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test test/*.test.mjs && tsc -p test/types/tsconfig.json",
+    "test": "node --test test/*.test.mjs && node test/types/link.mjs && tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.node10.json",
     "pack:dry": "cd build && npm pack --dry-run",
     "prepublishOnly": "node -e \"console.error('Publish from packages/spec/build (npm run build first), not from the source directory.'); process.exit(1)\""
   },

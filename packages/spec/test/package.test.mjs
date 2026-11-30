@@ -50,6 +50,32 @@ test('files() lists every packaged file with a matching sha256', () => {
   assert.ok(ugas.files({ kind: ['spec-section'] }).length >= 20);
 });
 
+test('genres() lists every pack with package-relative paths that exist', () => {
+  const packs = ugas.genres();
+  const index = JSON.parse(readFileSync(path.join(BUILD, 'genres', 'index.json'), 'utf8'));
+  assert.deepEqual(packs.map((p) => p.id), index.packs.map((p) => p.id));
+  assert.ok(packs.length >= 10);
+  for (const pack of packs) {
+    assert.match(pack.specPath, /^genres\//);
+    assert.ok(existsSync(ugas.fileUrl(pack.specPath)), pack.specPath);
+    assert.ok(pack.entities.length > 0, `${pack.id} has no entities`);
+    for (const entity of pack.entities) {
+      assert.match(entity.path, /^genres\//);
+      assert.ok(existsSync(ugas.fileUrl(entity.path)), entity.path);
+    }
+  }
+});
+
+test('typesVersions mirrors the typed exports for node10 resolution', () => {
+  const typed = Object.entries(pkg.exports).filter(([key, t]) => key !== '.' && typeof t === 'object' && t.types);
+  assert.ok(typed.length >= 2);
+  assert.deepEqual(
+    pkg.typesVersions,
+    { '*': Object.fromEntries(typed.map(([key, t]) => [key.slice(2), [t.types]])) },
+  );
+  assert.equal(pkg.types, pkg.exports['.'].types);
+});
+
 test('every exports subpath target exists', () => {
   for (const [subpath, target] of Object.entries(pkg.exports)) {
     const targets = typeof target === 'string' ? [target] : Object.values(target);

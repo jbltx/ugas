@@ -4,14 +4,19 @@
 Lets consumers present a genre menu and load a pack's template entities
 deterministically, instead of scraping the 469 KB llms-full.txt. Per pack it
 records id, scope, signatureMechanic (from the pack's pack.yaml), the spec path,
-and an entities[] list; multi-document entity files expand to one entry per
-document. The scaffold pack (``_template``) is excluded.
+and an entities[] list; an entity file is ``.yaml``, ``.yml`` or ``.json``, and a
+multi-document YAML file expands to one entry per document. The scaffold pack
+(``_template``) is excluded.
 
 Usage:
     build_genre_manifest.py <genres-dir> <version> [--out genres/index.json]
 
 ``version`` (with or without leading v) is echoed into the manifest and used to
-build docs-root-relative paths (``v<version>/genres/...``).
+build docs-root-relative paths (``v<version>/genres/...``), the same convention
+as the resource manifest (index.json). The npm package ships this file unchanged
+under ``genres/``, where there is no ``v<version>/`` directory: its ``genres()``
+helper returns the same listing with package-relative paths, as ``files()`` does
+for index.json.
 """
 from __future__ import annotations
 
@@ -21,6 +26,8 @@ import re
 from pathlib import Path
 
 import yaml
+
+ENTITY_SUFFIXES = {".yaml", ".yml", ".json"}
 
 TITLE_RE = re.compile(r"^= UGAS Genre Pack:\s*(.+?)\s*$", re.MULTILINE)
 
@@ -55,13 +62,16 @@ def collect_entities(pack_dir: Path, version: str, pack_id: str) -> list[dict]:
     entities_dir = pack_dir / "entities"
     if not entities_dir.is_dir():
         return entities
-    for f in sorted(entities_dir.glob("*.yaml")):
+    for f in sorted(p for p in entities_dir.iterdir() if p.is_file() and p.suffix.lower() in ENTITY_SUFFIXES):
         rel = f"{version}/genres/{pack_id}/entities/{f.name}"
         try:
-            docs = list(yaml.safe_load_all(f.read_text(encoding="utf-8")))
-        except yaml.YAMLError as e:  # surface malformed template content loudly
+            text = f.read_text(encoding="utf-8")
+            docs = [json.loads(text)] if f.suffix.lower() == ".json" else list(yaml.safe_load_all(text))
+        except (yaml.YAMLError, ValueError) as e:  # surface malformed template content loudly
             raise SystemExit(f"Failed to parse {f}: {e}")
         docs = [d for d in docs if d]
+        if not docs:
+            raise SystemExit(f"{f} holds no entity document")
         for i, doc in enumerate(docs):
             fallback = f.stem if len(docs) == 1 else f"{f.stem}[{i}]"
             entities.append(

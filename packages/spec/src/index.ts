@@ -5,4 +5,6 @@ export { checkReferences, formatIssue, schemaType } from './references.js';
 export type { EntitySource, ReferenceIssue, CheckReferencesOptions } from './references.js';
 export { files, fileUrl } from './files.js';
 export type { Resource, FilesFilter } from './files.js';
+export { genres } from './genres.js';
+export type { GenrePack, GenreEntity } from './genres.js';
 export type * from './generated/types/index.js';
