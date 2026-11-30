@@ -69,6 +69,10 @@ jobs:
         run: |
           python scripts/compare_schema_definitions.py
 
+      - name: Check the skill schema reference is generated from schemas/
+        run: |
+          python scripts/build_skill_schema_reference.py --check
+
       - name: Check version consistency
         run: |
           python scripts/check_version_consistency.py
