@@ -17,8 +17,8 @@ Mickael Bonfill <jbltx>
 == Overview
 
 This genre pack targets *casual* games — the low-barrier, short-session, broadest-reach corner of
-the medium (the largest player base by reach in the link:taxonomy.html[genre taxonomy],
-<<family-casual-party,Casual & Party family>>). That family spans four flavors: *casual* (light,
+the medium (the largest player base by reach in the genre taxonomy's
+link:../taxonomy.html#family-casual-party[Casual & Party family]). That family spans four flavors: *casual* (light,
 mass-market loops), *hypercasual* (one-thumb, instantly-understood mechanics), *idle / incremental*
 (clickers that play themselves), and *party* (social multiplayer minigames).
 
@@ -35,7 +35,7 @@ study, so this pack is designed from first principles. It still leans entirely o
 the modifier `Channel` mechanism (link:../../SPEC.adoc[core spec] §5.3) for income aggregation, a
 *periodic* `Infinite` effect (§9.3) for the income tick, an `AttributeBased` magnitude (§9.4.2) so
 that tick pays out the live income rate, a custom `ExecutionCalculation` (§9.5) for offline progress,
-and effect-granted tags (§7.5) for the meta-progression state machine.
+and effect-granted tags (§7.5, §9.7) for the meta-progression state machine.
 
 [[relationship-to-core-spec]]
 == Relationship to the core specification
@@ -45,10 +45,11 @@ Effects on top of the core Universal Gameplay Ability System specification.
 
 * It MUST NOT redefine, override, or contradict any concept in the core spec.
 * All entities in `entities/` validate against the same `schemas/*.json` as the core.
-* It *reuses* the core lifecycle tag (`State.Alive`) by reference — the Idle action set activates
-  while the profile is alive — and adds casual-specific states (`Meta.State.Prestiged`,
+* It *reuses* the core lifecycle tag (`State.Alive`) by reference — the profile configuration lists
+  it in `OwnedTags` (core spec §4.3), so the profile holds it for its whole lifetime and the `Idle`
+  action set, which requires it, is active — and adds casual-specific states (`Meta.State.Prestiged`,
   `Booster.State.DoubleIncome`, …).
-* Meta-progression state is mutated *only through Effects* (core spec §7.5) — abilities gate on tags
+* Meta-progression state is mutated *only through Effects* (core spec §3.1, §9.7) — abilities gate on tags
   and apply Effects, never write tags directly — and the income stacking is the core modifier
   `Channel` mechanism, not a new construct.
 
@@ -67,7 +68,7 @@ fresh save — zero income, full energy, run one — so the set is playable as s
 | `PrestigeMultiplier` | Statistic | Display of the `Prestige`-channel factor; clamped `Min: 1.0` and multiplied up by each `GE_PrestigeBoost`.
 | `MaxEnergy` / `Energy` | Statistic / Resource | `Energy` is clamped to `[0, MaxEnergy]`; spent by `GA_Play` and refilled by `GE_EnergyRegen`. The energy gate.
 | `Stage` / `Level` | Statistic | Run progression — current world and active-area tier; advanced by milestones and reset on prestige.
-| `LifetimeCurrency` | Meta | Total earned this run; the engine compares it against the prestige threshold to grant `Meta.State.PrestigeReady`.
+| `LifetimeCurrency` | Meta | Total earned this run, written by title logic; the title compares it against the prestige threshold and applies `GE_PrestigeReady` (<<genre-engine-seams>>).
 | `OfflineSeconds` | Meta | Elapsed real time since the session was last seen; read by `ExecCalc_OfflineProgress` to pay accrued income on return.
 |===
 
@@ -100,8 +101,8 @@ latexmath:[+50]. Prestige and boosters each live in their *own* `Multiply` chann
 *across* the generator total rather than diluting into it — which is exactly what produces the
 runaway big-number growth idle players chase.
 
-.Worked example (`entities/gameplay_controller.yaml`)
-A save with one generator's worth of income, after a single prestige:
+.Worked example
+A save with one factory, after a single prestige:
 
 [stem]
 ++++
@@ -110,8 +111,8 @@ A save with one generator's worth of income, after a single prestige:
 
 The base of `0` matters: because generators use flat `Add`, the channels multiply a *non-zero*
 subtotal (here `50`), so the arithmetic stays clean — a generator-less save earns nothing, exactly as
-intended. The worked controller drives this further with three mines, a factory, *and* a double-income
-booster active at once (see <<genre-passive-income>>).
+intended. The shipped profile drives this further with three mines and a factory, and then a
+double-income booster on top (see <<genre-passive-income>>).
 
 === Multiple modifiers within one channel
 
@@ -136,60 +137,80 @@ the live, fully-aggregated `CurrencyPerSecond` — so the magnitude is `Attribut
 ++++
 
 As generators and prestige push `CurrencyPerSecond` up, every tick automatically pays out more, with
-no change to the effect itself. For the worked save — three mines (latexmath:[3 \times 5 = 15]) plus a
-factory (latexmath:[+50]) = latexmath:[65] flat, the `Prestige` channel (latexmath:[\times 3.0]), and
-the `Booster` channel (latexmath:[\times 2.0]):
+no change to the effect itself. The magnitude reads the rate from the profile itself (`Source:
+Target`), and a periodic magnitude is evaluated at each execution, so a change to the rate shows up
+on the next tick.
+
+The shipped profile (`entities/gameplay_controller.yaml`) starts with three mines
+(latexmath:[3 \times 5 = 15]) plus a factory (latexmath:[+50]) = latexmath:[65] flat and the
+`Prestige` channel (latexmath:[\times 3.0]):
+
+[stem]
+++++
+\text{CurrencyPerSecond} = 65 \times 3.0 = 195 \quad\Rightarrow\quad +195\ \text{Currency / tick}
+++++
+
+Using `GA_Boost` adds the `Booster` channel (latexmath:[\times 2.0]) for `60`:
 
 [stem]
 ++++
 \text{CurrencyPerSecond} = 65 \times 3.0 \times 2.0 = 390 \quad\Rightarrow\quad +390\ \text{Currency / tick}
 ++++
 
-These are exactly the `CurrentValue` entries recorded for the example profile.
+Sixty ticks at `390` and the rate returns to `195`; `GE_BoostCooldown` keeps `GA_Boost` unavailable
+until `300` after it was used.
 
 [[genre-energy-gate]]
 == The energy gate
 
 Active casual play is rationed by *energy* — the same lever as a match-3's lives or a hypercasual
 "plays remaining". `GA_Play` (`entities/ability_play.yaml`) declares a `Cost` effect (`GE_PlayCost`,
-an `Energy` subtraction). Because an ability cannot activate if it cannot pay its cost, an empty
-`Energy` pool simply blocks play — *no explicit energy-check tag is needed*. This is the exact
+an `−20` `Energy`). Because an ability cannot activate if it cannot pay its cost (core spec §8.3: the
+result must stay at or above the attribute's `Min` of `0`), a pool below `20` simply blocks play —
+*no explicit energy-check tag is needed*. This is the exact
 analogue of the Shooter pack's ammo gate (`GA_Fire` cannot fire on an empty magazine); here the
 "magazine" is energy and it refills on a timer rather than on reload.
 
 The refill is `GE_EnergyRegen` (`entities/effect_energy_regen.yaml`): an `Infinite` + `Period` effect
-that adds `Energy` every few seconds, capped by the attribute's own `[0, MaxEnergy]` clamp. `GA_Play`
-is additionally blocked while `Session.State.OutOfEnergy` so the UI can present a refill prompt
-instead of a silent failure. `GE_PlayCost` (`entities/effect_play_cost.yaml`) is a flat resource
-cost.
+that adds `+5` `Energy` every `5.0`, capped by the attribute's own `[0, MaxEnergy]` clamp. It is a
+startup effect of the profile. From the shipped profile's `40` Energy: two plays leave `0`, a third is
+refused, and the fourth regen tick (at `20.0`) brings Energy back to `20`, enough for one more play.
+
+`GA_Play` is additionally blocked while `Session.State.OutOfEnergy`, a tag granted by
+`GE_OutOfEnergy`. The title applies that effect when `Energy` reaches `0` and removes it when
+`Energy` is above `0` again (<<genre-engine-seams>>); it exists so the UI can present a refill prompt
+and is not what enforces the gate.
 
 [[genre-tags]]
 == Genre Tags
 
 Defined in `entities/tag_registry.yaml` (additive only):
 
-* *Meta-progression states* — `Meta.State.PrestigeReady` (threshold gate for prestige),
-  `Meta.State.Prestiged` (granted by `GE_PrestigeBoost`).
+* *Meta-progression states* — `Meta.State.PrestigeReady` (threshold gate for prestige, granted by
+  `GE_PrestigeReady`), `Meta.State.Prestiged` (granted by `GE_PrestigeBoost`).
 * *Booster states* — `Booster.State.DoubleIncome` (granted by `GE_DoubleIncome`).
 * *Generator classification* — `Generator.Type.Mine|Factory|Bank` (`AllowMultiple`, so the engine can
   count installed generators).
 * *Ability types* — `Ability.Type.Tap|Buy|Prestige|Play|Boost`.
 * *Cooldowns* — `Cooldown.Ability.Boost` (granted by `GE_BoostCooldown`).
-* *Session state* — `Session.State.OutOfEnergy`.
+* *Session state* — `Session.State.OutOfEnergy` (granted by `GE_OutOfEnergy`).
+* *Lifecycle* — `State.Alive`, held through the profile's `OwnedTags`.
 
 [[genre-abilities]]
 == Genre Abilities
 
 * `entities/ability_tap.yaml` — `GA_Tap`: the active click; applies `GE_TapReward` (`+Currency`). No
   cost, no cooldown — the lowest-barrier interaction.
-* `entities/ability_buy_generator.yaml` — `GA_BuyGenerator`: spends `Currency` (`Cost:
-  GE_BuyGeneratorCost`, `entities/effect_buy_generator_cost.yaml`) and applies a `GE_Generator_*`, raising
-  `CurrencyPerSecond`. The cost gate prevents buying without enough currency.
+* `entities/ability_buy_generator.yaml` — `GA_BuyGenerator`: spends a flat `50` `Currency` (`Cost:
+  GE_BuyGeneratorCost`, `entities/effect_buy_generator_cost.yaml`) and applies `GE_Generator_Mine`, raising
+  `CurrencyPerSecond` by `5`. The cost gate prevents buying with a balance below `50`. The price does
+  not scale with the number owned as shipped.
 * `entities/ability_prestige.yaml` — `GA_Prestige`: requires the threshold tag
   `Meta.State.PrestigeReady`; applies `GE_PrestigeBoost`. The reset itself is documented as engine
   logic.
-* `entities/ability_play.yaml` — `GA_Play`: spends `Energy` (`Cost: GE_PlayCost`); blocked while
-  `Session.State.OutOfEnergy`. The energy-gated active round.
+* `entities/ability_play.yaml` — `GA_Play`: spends `20` `Energy` (`Cost: GE_PlayCost`); blocked while
+  `Session.State.OutOfEnergy`. The energy-gated active round; the round is title logic, and as shipped
+  the ability pays one `GE_TapReward` as a placeholder reward.
 * `entities/ability_boost.yaml` — `GA_Boost`: applies `GE_DoubleIncome` to the owner. No cost; rationed
   by `Cooldown: GE_BoostCooldown` (`entities/effect_boost_cooldown.yaml`, 300 s, grants
   `Cooldown.Ability.Boost`). The cooldown outlasts the 60 s booster, so boosters never overlap. What
@@ -216,24 +237,60 @@ Defined in `entities/tag_registry.yaml` (additive only):
   `Cooldown.Ability.Boost`, the cooldown of `GA_Boost`.
 * `entities/effect_offline_progress.yaml` — `GE_OfflineProgress`: `Instant`; runs the
   `ExecCalc_OfflineProgress` `ExecutionCalculation` to pay accrued offline income into `Currency`.
-* `entities/effect_tap_reward.yaml` — `GE_TapReward`: `Instant`; flat `+Currency`, the payload of
+* `entities/effect_tap_reward.yaml` — `GE_TapReward`: `Instant`; flat `+1` `Currency`, the payload of
   `GA_Tap`.
+* `entities/effect_buy_generator_cost.yaml`, `entities/effect_play_cost.yaml` — `GE_BuyGeneratorCost`
+  (`−50` `Currency`), `GE_PlayCost` (`−20` `Energy`): `Instant` costs.
+* `entities/effect_prestige_ready.yaml`, `entities/effect_out_of_energy.yaml` — `GE_PrestigeReady`,
+  `GE_OutOfEnergy`: `Infinite` threshold states applied and removed by the title.
 
 [[genre-engine-seams]]
 == Engine seams
 
-Three pieces are deliberately left to the adopting engine — the rest is data:
+Per link:../../SPEC.adoc[core spec] §15.5, this is everything a runtime or title must supply for the
+pack to play as intended; the rest is data.
 
-* *Prestige reset* — `GA_Prestige` triggers the bookkeeping wipe (zero `Currency`, remove the
-  generator effects, reset `Stage`/`Level`, re-grant `GE_PassiveIncome`). UGAS captures the *reward*
-  (`GE_PrestigeBoost`) and the *gate*; the wipe itself is engine logic.
-* *Threshold detection* — attribute comparisons cannot be activation tags, so the engine watches
-  `LifetimeCurrency` against the prestige requirement and grants `Meta.State.PrestigeReady` (and
-  `Session.State.OutOfEnergy` when `Energy` hits 0).
-* *`ExecCalc_OfflineProgress`* — the idle "welcome back" payout reads `CurrencyPerSecond` and
-  `OfflineSeconds` and writes a capped/discounted lump sum into `Currency`. This is the idle analogue
-  of the Racing pack's traction calculator and the Shooter pack's hit-resolution calculator — the
-  seam where the genre's signature math plugs into UGAS.
+[cols="2,2,5",options="header"]
+|===
+| Seam | Identifier in the data | What the runtime must do
+
+| Execution calculation
+| `ExecCalc_OfflineProgress` (`GE_OfflineProgress`)
+| Read `CurrencyPerSecond` and `OfflineSeconds` and add a capped / discounted lump sum to `Currency`
+  (for example `CurrencyPerSecond × min(OfflineSeconds, cap) × efficiency`). The title sets
+  `OfflineSeconds` and applies `GE_OfflineProgress` once on session resume.
+
+| Attribute threshold: prestige
+| `GE_PrestigeReady`
+| Maintain `LifetimeCurrency` (total earned this run) and apply `GE_PrestigeReady` when it reaches the
+  title's prestige requirement.
+
+| Attribute threshold: energy
+| `GE_OutOfEnergy`
+| Apply `GE_OutOfEnergy` when `Energy` reaches `0`; remove it when `Energy` is above `0`.
+
+| Prestige reset (title logic)
+| `GA_Prestige`
+| When `GA_Prestige` ends: set `Currency` and `LifetimeCurrency` to `0`, remove every
+  `GE_Generator_*` instance and `GE_PrestigeReady`, reset `Stage` / `Level`. The data supplies the
+  gate and the reward (`GE_PrestigeBoost`); the wipe is not expressed as data.
+
+| Progression (title logic)
+| `Stage`, `Level`
+| Advance them on the title's milestones. No shipped effect writes them.
+
+| Boost reward source (title logic)
+| `Boost` input action
+| Fire the `Boost` action when the player has earned the booster (a rewarded ad, a chest). No input
+  mapping binds it.
+
+| Input-modifier calculator
+| `InputMod_TapDebounce` (`TapDebounce`)
+| Swallow a second tap that arrives within a few frames of the first.
+|===
+
+The pack uses only core task types (`ApplyEffectToOwner`): no presentation or extension task, no
+gameplay event, no magnitude calculator (`MMC_*`), no curve table and no spatial query.
 
 [[using-this-pack]]
 == Using this pack
@@ -246,8 +303,7 @@ Three pieces are deliberately left to the adopting engine — the rest is data:
 . Author new income modifiers by choosing the right home: per-generator income is flat `Add`;
   permanent multipliers go in the `Prestige` channel; timed multipliers in the `Booster` channel.
   Reserve an `ExecutionCalculation` for non-linear math like offline progress.
-. Implement the engine seams (the prestige reset, threshold detection, and `ExecCalc_OfflineProgress`);
-  everything else is data.
+. Implement the engine seams listed above; everything else is data.
 . Add new states as `State.*` / `Meta.State.*` tags granted by Effects (never mutate tags directly),
   and new mechanics as Effects + Abilities.
 . Validate with `python scripts/validate_schema_examples.py` before committing.

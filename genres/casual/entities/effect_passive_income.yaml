@@ -4,6 +4,9 @@
 # CurrencyPerSecond - so the magnitude is AttributeBased with BackingAttribute CurrencyPerSecond
 # (spec section 9.4.2): Result = (CurrencyPerSecond + 0) x 1.0 + 0. As generators and prestige
 # push CurrencyPerSecond up, every tick automatically pays out more, with no change to this effect.
+# Source: Target reads the rate from the profile the effect is applied to, so the tick is correct
+# however it was applied (as a startup effect it has no ability behind it). A periodic magnitude is
+# evaluated at each execution, so a booster that starts or ends between ticks changes the next tick.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_PassiveIncome
@@ -17,7 +20,7 @@ Modifiers:
     Magnitude:
       Type: AttributeBased
       BackingAttribute: CurrencyPerSecond
-      Source: Source
+      Source: Target
       Coefficient: 1.0
       PreMultiplyAdditive: 0.0
       PostMultiplyAdditive: 0.0

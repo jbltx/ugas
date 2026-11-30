@@ -1,0 +1,5 @@
+---
+'ugas': patch
+---
+
+[Fixed] The casual pack's `Idle` action set can activate: the profile configuration now lists `State.Alive` in `OwnedTags`, the one tag it always has, instead of tags that effects grant. The controller is a configuration with startup effects only (the income and energy ticks, the installed generators, the prestige), so `CurrencyPerSecond` starts at 65 × 3 = 195 and reaches 390 while `GA_Boost` is running. `Meta.State.PrestigeReady` and `Session.State.OutOfEnergy` have a source, the new `Infinite` effects `GE_PrestigeReady` and `GE_OutOfEnergy`, which the title applies at the thresholds. `GE_PassiveIncome` reads the income rate from its target, so it pays correctly as a startup effect. The generator price is documented as the flat 50 it is, and the pack lists its engine seams. **Breaking for authored casual data:** a profile needs `State.Alive` in `OwnedTags`, and threshold logic that granted `Meta.State.PrestigeReady` or `Session.State.OutOfEnergy` directly must apply `GE_PrestigeReady` / `GE_OutOfEnergy` instead.
