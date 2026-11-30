@@ -141,6 +141,10 @@ def classify(rel: Path, section_titles: dict[str, dict]) -> tuple[str, str, str]
         if bucket == "behavior":
             kind = "behavioral-conformance" if rel.suffix == ".json" and name != "format.schema.json" else "doc"
             return kind, f"conformance.behavior.{name}", f"Behavior conformance: {stem}"
+        if bucket == "core":
+            fixture = rel.suffix == ".json" and name not in {"format.schema.json", "manifest.json"}
+            kind = "core-conformance" if fixture else "doc"
+            return kind, f"conformance.core.{name}", f"Core conformance: {stem}"
         if bucket in {"valid", "invalid"}:
             return "conformance", f"conformance.{bucket}.{stem}", f"Conformance ({bucket}): {stem}"
         return "doc", f"conformance.{rel.as_posix()}", name

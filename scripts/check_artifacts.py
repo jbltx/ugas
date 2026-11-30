@@ -254,6 +254,28 @@ def check_behavior(version_dir: Path, manifest: dict, errors: list[str]) -> None
         fail(f"behavioral conformance: {exc}", errors)
 
 
+def check_core(version_dir: Path, manifest: dict, errors: list[str]) -> None:
+    """Run the core behavioural corpus as packaged, against the packaged genre packs."""
+    corpus = version_dir / "conformance" / "core"
+    if not corpus.is_dir():  # Older version trees have no core corpus.
+        return
+    from run_core_conformance import run
+    try:
+        result = run(corpus, version_dir / "genres")
+        for failure in result["failures"]:
+            fail(f"core conformance: {failure}", errors)
+        if not result["scenarios"]:
+            fail("core conformance: the packaged corpus holds no scenario", errors)
+        expected = {p.name for p in corpus.glob("*.json")
+                    if p.name not in {"format.schema.json", "manifest.json"}}
+        listed = {Path(r["path"]).name for r in manifest["resources"]
+                  if r["kind"] == "core-conformance"}
+        if expected != listed:
+            fail("core corpus manifest membership differs from disk", errors)
+    except Exception as exc:
+        fail(f"core conformance: {exc}", errors)
+
+
 def check_llms(version_dir: Path, llms_path: Path, manifest: dict, errors: list[str]) -> None:
     text = llms_path.read_text(encoding="utf-8")
     packs = sorted(
@@ -323,6 +345,7 @@ def main(argv: list[str]) -> int:
     if manifest is not None:
         check_checksums(version_dir, manifest, errors)
         check_behavior(version_dir, manifest, errors)
+        check_core(version_dir, manifest, errors)
         check_llms(version_dir, llms_path, manifest, errors)
     check_genre_index(version_dir, errors)
     check_bundle(version_dir, errors)
