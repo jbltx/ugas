@@ -3,8 +3,15 @@
 
 The test suite is validated by mutation, not by counting checks: a passing suite
 proves nothing on its own, because an assertion can pass for the wrong reason.
-This applies one behaviour-changing edit to `scripts/simulate.py` at a time, runs
-the suite, and reports whether any case noticed. Run it from anywhere:
+This applies one behaviour-changing edit to a COPY of `scripts/simulate.py` at a
+time, runs a copy of the suite against it, and reports whether any case noticed.
+
+The real `scripts/simulate.py` is never written. Each mutant lives in its own
+temporary directory laid out like the skill (`scripts/simulate.py`,
+`tests/test_simulate.py`), so an interrupted run — Ctrl-C, a CI timeout, a kill —
+cannot leave a mutated simulator behind, and mutants can run concurrently.
+
+Run it from anywhere:
 
     python .claude/skills/ugas-schema-author/tests/mutate.py
     python .claude/skills/ugas-schema-author/tests/mutate.py --list
@@ -17,9 +24,10 @@ mutation SURVIVED undocumented or any anchor went stale.
 
 1. **The diff gate.** If a mutation's anchor text is not found, the file is
    unchanged and the suite passes — which reads exactly like "the mutation was not
-   detected". Every mutation is therefore verified to have changed the file, with
-   `diff` as the arbiter, and reports SKIP-BROKEN rather than a result otherwise.
-   A stale anchor is a failure of this harness, not evidence about the suite.
+   detected". Every mutation is therefore verified to have changed the text, and to
+   have been written to the copy the suite imports, and reports BROKEN rather than
+   a result otherwise. A stale anchor is a failure of this harness, not evidence
+   about the suite.
 
 2. **Crash detection.** Python exits 1 on an uncaught exception — the same code the
    suite uses for "some cases failed". A mutation that crashes the suite mid-run
@@ -28,7 +36,7 @@ mutation SURVIVED undocumented or any anchor went stale.
 
 ## EQUIVALENT mutations
 
-Three mutations survive and are *supposed* to: they change the code without
+Some mutations survive and are *supposed* to: they change the code without
 changing its behaviour, and the reason is recorded next to each. They are listed
 so that a future change making one of them observable shows up as a surprise
 rather than as a new mystery.
@@ -36,9 +44,13 @@ rather than as a new mystery.
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -276,60 +288,72 @@ MUTATIONS: list[tuple] = [
 ]
 
 
-def run_one(mid: str, description: str, edits: list, expected: str) -> str:
+def run_one(mid: str, description: str, edits: list, expected: str) -> tuple:
+    """Run the suite against one mutant. Returns (result, report line)."""
     original = SRC.read_text()
     text = original
     for anchor, replacement in edits:
         if anchor not in text:
-            print(f"  BROKEN    {mid}: anchor not found — {anchor.splitlines()[0][:70]!r}")
-            print("            (a stale anchor says nothing about the suite; fix it here)")
-            return BROKEN
+            return BROKEN, (
+                f"  BROKEN    {mid}: anchor not found — {anchor.splitlines()[0][:70]!r}\n"
+                "            (a stale anchor says nothing about the suite; fix it here)"
+            )
         text = text.replace(anchor, replacement, 1)
     if text == original:
-        print(f"  BROKEN    {mid}: edits produced no net change")
-        return BROKEN
+        return BROKEN, f"  BROKEN    {mid}: edits produced no net change"
 
-    backup = SRC.with_suffix(".py.mutation-backup")
-    shutil.copy(SRC, backup)
-    SRC.write_text(text)
-    try:
-        # Guard 1: prove the file really differs before trusting any result.
-        if subprocess.run(["diff", "-q", str(SRC), str(backup)],
-                          capture_output=True).returncode == 0:
-            print(f"  BROKEN    {mid}: diff reports the file unchanged")
-            return BROKEN
+    # The mutant and a copy of the suite go in a private directory with the
+    # skill's layout; the suite finds `simulate` relative to its own location, so
+    # the copy imports the mutant and the real file is never touched.
+    with tempfile.TemporaryDirectory(prefix=f"ugas-mutant-{mid}-") as tmp:
+        root = Path(tmp)
+        (root / "scripts").mkdir()
+        (root / "tests").mkdir()
+        mutant = root / "scripts" / SRC.name
+        mutant.write_text(text)
+        suite = root / "tests" / TESTS.name
+        shutil.copy(TESTS, suite)
+        # Guard 1: prove the suite's copy really differs before trusting a result.
+        if mutant.read_text() == original:
+            return BROKEN, f"  BROKEN    {mid}: the mutant copy is unchanged"
         try:
-            proc = subprocess.run([PYTHON, str(TESTS)], capture_output=True,
-                                  text=True, timeout=120)
+            proc = subprocess.run(
+                [PYTHON, str(suite)], capture_output=True, text=True, timeout=120,
+                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+            )
         except subprocess.TimeoutExpired:
-            print(f"  CAUGHT    {mid}: suite did not finish within 120s ({description})")
-            return CAUGHT
-        # Guard 2: the summary line is the only proof the suite ran to completion.
-        finished = any("passed," in line for line in proc.stdout.splitlines()[-3:])
-        if not finished:
-            last = (proc.stderr.strip().splitlines() or ["<no stderr>"])[-1]
-            print(f"  CAUGHT    {mid}: suite crashed :: {last[:90]}")
-            return CAUGHT
-        failures = [l.strip() for l in proc.stdout.splitlines()
-                    if l.strip().startswith("FAIL")]
-        if failures:
-            print(f"  CAUGHT    {mid}: {len(failures)} failing — {failures[0][5:85]}")
-            return CAUGHT
-        if expected is EQUIVALENT:
-            print(f"  EQUIVALENT {mid}: survived as documented")
-            return EQUIVALENT
-        print(f"  SURVIVED  {mid}: NOT DETECTED — {description}")
-        return SURVIVED
-    finally:
-        shutil.copy(backup, SRC)
-        backup.unlink()
+            return CAUGHT, (
+                f"  CAUGHT    {mid}: suite did not finish within 120s ({description})"
+            )
+    # Guard 2: the summary line is the only proof the suite ran to completion.
+    finished = any("passed," in line for line in proc.stdout.splitlines()[-3:])
+    if not finished:
+        last = (proc.stderr.strip().splitlines() or ["<no stderr>"])[-1]
+        return CAUGHT, f"  CAUGHT    {mid}: suite crashed :: {last[:90]}"
+    failures = [l.strip() for l in proc.stdout.splitlines()
+                if l.strip().startswith("FAIL")]
+    if failures:
+        return CAUGHT, (
+            f"  CAUGHT    {mid}: {len(failures)} failing — {failures[0][5:85]}"
+        )
+    if expected is EQUIVALENT:
+        return EQUIVALENT, f"  EQUIVALENT {mid}: survived as documented"
+    return SURVIVED, f"  SURVIVED  {mid}: NOT DETECTED — {description}"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--list", action="store_true", help="list mutations and exit")
     parser.add_argument("--only", nargs="+", metavar="ID", help="run only these ids")
+    parser.add_argument("--jobs", type=int, default=os.cpu_count() or 1,
+                        help="mutants to run at once (default: CPU count)")
     args = parser.parse_args()
+
+    ids = [m[0] for m in MUTATIONS]
+    duplicates = sorted({i for i in ids if ids.count(i) > 1})
+    if duplicates:
+        print(f"duplicate mutation id(s): {duplicates}", file=sys.stderr)
+        return 1
 
     selected = [m for m in MUTATIONS if not args.only or m[0] in args.only]
     if args.list:
@@ -337,13 +361,15 @@ def main() -> int:
             print(f"  {mid:<5} [{expected}] {description}")
         return 0
     if args.only:
-        unknown = set(args.only) - {m[0] for m in MUTATIONS}
+        unknown = set(args.only) - set(ids)
         if unknown:
             print(f"unknown mutation id(s): {sorted(unknown)}", file=sys.stderr)
             return 1
 
-    # A mutated file left behind by an interrupted run would silently poison every
-    # later result, so refuse to start unless the suite is green to begin with.
+    # Let a `timeout`/CI kill unwind normally, so temporary directories are removed.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+
+    # A result means nothing unless the unmutated suite is green to begin with.
     baseline = subprocess.run([PYTHON, str(TESTS)], capture_output=True, text=True)
     if baseline.returncode != 0:
         print("refusing to run: the suite does not pass unmutated", file=sys.stderr)
@@ -352,9 +378,11 @@ def main() -> int:
     print(f"baseline: {baseline.stdout.strip().splitlines()[-1]}\n")
 
     tally: dict = {}
-    for mid, description, edits, expected in selected:
-        result = run_one(mid, description, edits, expected)
-        tally[result] = tally.get(result, 0) + 1
+    with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        # `map` yields in submission order, so the report reads top to bottom.
+        for result, line in pool.map(lambda m: run_one(*m), selected):
+            print(line, flush=True)
+            tally[result] = tally.get(result, 0) + 1
 
     print(f"\n{tally.get(CAUGHT, 0)} caught, {tally.get(EQUIVALENT, 0)} equivalent, "
           f"{tally.get(SURVIVED, 0)} survived, {tally.get(BROKEN, 0)} broken anchors")
