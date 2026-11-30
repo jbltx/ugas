@@ -1,0 +1,13 @@
+# Fatigued: the hard state gate that complements the continuous GE_Fatigue coupling. ENGINE SEAM
+# (core spec 15.5, attribute threshold): the runtime applies this effect when Stamina falls below 20
+# and removes it once Stamina is back at or above 40. INFINITE, no modifiers - the performance
+# penalty is entirely GE_Fatigue's. It grants Athlete.State.Fatigued, which blocks GA_Sprint and
+# GA_SkillMove on activation and ends a sprint in progress (GA_Sprint waits on the tag).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Fatigued
+DurationPolicy: Infinite
+GrantedTags:
+  - Athlete.State.Fatigued
+GameplayCues:
+  - GameplayCue.Athlete.Fatigued

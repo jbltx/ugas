@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "id": "N4-window-slides-frames",
+  "description": "The frame limit counts simulated steps since the confirmed checkpoint, not since the first prediction of the session.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 10,
+        "frames": 10
+      },
+      "expect": {
+        "history_frames": 11
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 20
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "history_frames": 11
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              true
+            ]
+          }
+        ],
+        "resolved_through": 1,
+        "checkpoint_frame": 10
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          2
+        ],
+        "history_frames": 1
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 10,
+        "frames": 10
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "history_frames": 11,
+        "ready": true
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 5,
+        "frames": 5
+      },
+      "expect": {
+        "history_frames": 16,
+        "ready": true
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 0,
+        "frames": 1
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "journal": [],
+        "history_frames": 0,
+        "ready": false,
+        "pending": [
+          2
+        ]
+      }
+    }
+  ]
+}

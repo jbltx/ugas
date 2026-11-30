@@ -1,0 +1,29 @@
+# Tackle payload: applied by GA_Tackle to the opposing ball-carrier. A stagger whose LENGTH comes
+# from the tackler: Duration is AttributeBased on the instigator's Tackling (Source), evaluated once
+# at application (core spec 9.4.2): 0.2 + Tackling x 0.01, so Tackling 65 gives 0.85. Not periodic:
+# the -50% Speed (Challenge channel) is a temporary modifier that ends with the effect. Grants
+# Athlete.State.Tackled, which blocks the carrier's GA_Pass, GA_Shoot, GA_SkillMove, GA_Sprint and
+# GA_Tackle for the stagger. Whether the ball comes loose is the engine's (physics seam: it removes
+# GE_BallPossession). RunInMerge: a second tackle extends the stagger, it does not stack the slow.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Tackled
+DurationPolicy: HasDuration
+Duration:
+  Type: AttributeBased
+  BackingAttribute: Tackling
+  Source: Source
+  Coefficient: 0.01
+  PostMultiplyAdditive: 0.2
+ExecutionPolicy: RunInMerge
+Modifiers:
+  - Attribute: Speed
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: -0.5
+    Channel: Challenge
+GrantedTags:
+  - Athlete.State.Tackled
+GameplayCues:
+  - GameplayCue.Athlete.Tackled

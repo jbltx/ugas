@@ -1,0 +1,65 @@
+# Special: the meter-spending super move.
+# Cost: GE_SuperCost is Instant, -100 Super. The cost check (§8.3) needs Super - 100 >= 0, so the
+# special is available only on a full gauge (MaxSuper 100) - no extra "has meter" tag is needed.
+# Timeline from Commit (t = 0): super-freeze startup 0 - 0.5 (Combat.Move.Startup), hit at 0.5,
+# recovery 0.5 - 0.9 (Combat.Move.Recovery). GE_SpecialCooldown (8.0) is applied at Commit, so it
+# cannot be chained even with meter to spare.
+# Super cancel: CancelAbilitiesWithTags lists the two normals, and the special is blocked by
+# Combat.Move.Startup but not Combat.Move.Recovery, so it can be committed out of a normal's
+# recovery and cancels that normal.
+# Self-lock: BlockAbilitiesWithTags matches the AbilityTags of the owner's OWN Light / Heavy / Block,
+# so none of them can activate while the special is active (§8.3 check 5). It does not touch the
+# opponent.
+# The hit applies GE_MeleeDamage to the nearest Hostile GC within MaxRange 2.5.
+# Cannot start while in hitstun, blockstun, staggered, blocking, or during any wind-up.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_Special
+Tags:
+  AbilityTags:
+    - Ability.Type.Special
+  CancelAbilitiesWithTags:
+    - Ability.Type.Light
+    - Ability.Type.Heavy
+  BlockAbilitiesWithTags:
+    - Ability.Type.Light
+    - Ability.Type.Heavy
+    - Ability.Type.Block
+  ActivationRequiredTags:
+    - State.Combat
+  ActivationBlockedTags:
+    - Combat.State.Hitstun
+    - Combat.State.Blockstun
+    - Combat.State.Staggered
+    - Combat.State.Blocking
+    - Combat.Move.Startup
+Cost: GE_SuperCost
+Cooldown: GE_SpecialCooldown
+Tasks:
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_MoveStartup
+  - Type: WaitDelay
+    Params:
+      Duration: 0.5
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_MoveStartup
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_MeleeDamage
+      MaxRange: 2.5
+      Affiliation: Hostile
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_MoveRecovery
+  - Type: WaitDelay
+    Params:
+      Duration: 0.4
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_MoveRecovery
+Metadata:
+  DisplayName: Special
+  Description: Spend a full super bar for a high-damage super move; committed/uncancellable during the super-freeze
+  Icon: ui/icons/special.png

@@ -1,0 +1,12 @@
+# Crafting activity state: an INFINITE effect granting Survival.State.Crafting and looping the craft
+# cue. GA_Craft applies it (after its Materials cost is paid on Commit), waits the 3.0 craft window,
+# then removes it with RemoveEffectFromOwner - a cleanup task, so a cancelled craft does not leave
+# the state behind. The state blocks gathering, building, consuming and other crafts.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Crafting
+DurationPolicy: Infinite
+GrantedTags:
+  - Survival.State.Crafting
+GameplayCues:
+  - GameplayCue.Survival.Crafting

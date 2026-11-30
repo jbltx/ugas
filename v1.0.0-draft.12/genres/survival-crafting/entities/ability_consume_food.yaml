@@ -1,0 +1,26 @@
+# Consume food: eat one carried ration to restore Hunger. The Cost (GE_EatCost: Food -1) is what
+# requires a ration - with Food at 0 the cost is not affordable and the ability does not activate.
+# After Commit: a 1.5 eat wait, then the instant GE_EatFood (+40 Hunger). The ration is spent on
+# Commit, so a cancelled meal is lost (core spec 8.6: no refund). Blocked while crafting.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_ConsumeFood
+Tags:
+  AbilityTags:
+    - Ability.Type.Consume
+  ActivationRequiredTags:
+    - State.Alive
+  ActivationBlockedTags:
+    - Survival.State.Crafting
+Cost: GE_EatCost
+Tasks:
+  - Type: WaitDelay
+    Params:
+      Duration: 1.5
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_EatFood
+Metadata:
+  DisplayName: Eat Food
+  Description: Eat a carried food ration to restore satiation
+  Icon: ui/icons/eat.png

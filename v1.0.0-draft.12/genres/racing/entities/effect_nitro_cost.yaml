@@ -1,0 +1,13 @@
+# Cost for GA_NitroBoost: spends 25 Boost per burst (four bursts from a full 100-point tank).
+# The cost is affordable while Boost - 25 >= 0 (core spec §8.3). Drifting refills Boost: +10 every
+# 0.5 held (GE_DriftCharge).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_NitroCost
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Boost
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -25.0

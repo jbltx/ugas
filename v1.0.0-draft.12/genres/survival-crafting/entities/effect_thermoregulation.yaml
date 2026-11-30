@@ -1,0 +1,27 @@
+# Thermoregulation: the body's own pull back toward 37 C, and the pack's temperature recovery.
+# An always-on INFINITE + PERIOD startup effect. Each execution adds
+#     (BodyTemperature - 37) x -0.1
+# to the BodyTemperature Base Value: an AttributeBased magnitude read from the target and evaluated
+# at every periodic execution (core spec 9.4.2), so it closes 10% of the gap to 37 per 1.0 from
+# either side and never overshoots. A periodic execution is a one-off evaluation, not a live
+# modifier, so reading the attribute it writes creates no dependency cycle.
+# Against GE_Exposure_Cold (-0.4 per 1.0) the two balance where 0.1 x (37 - T) = 0.4, i.e. T = 33:
+# a survivor left in the cold settles at 33 C (hypothermic) instead of sinking to the clamp floor.
+# Against GE_Exposure_Heat the balance point is 41 C. Out of the exposure region the gap decays as
+# 37 - 4 x 0.9^n, so from 33 the survivor is back at or above 36 after 14 executions.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Thermoregulation
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: false
+Modifiers:
+  - Attribute: BodyTemperature
+    Operation: Add
+    Magnitude:
+      Type: AttributeBased
+      BackingAttribute: BodyTemperature
+      Source: Target
+      PreMultiplyAdditive: -37.0
+      Coefficient: -0.1

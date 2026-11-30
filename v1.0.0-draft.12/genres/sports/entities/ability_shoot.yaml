@@ -1,0 +1,32 @@
+# Shoot: attempt on goal. Requires the ball (Athlete.State.HasBall). Costs 8 Stamina (GE_ShootCost)
+# and goes on a 1.5 cooldown (GE_ShootCooldown) covering the shot animation and recovery. Its one
+# task applies GE_ShotAttempt to the HOSTILE athlete tagged Role.Goalkeeper within 35 units; with no
+# keeper in range nothing is applied (cost and cooldown are still paid). GE_ShotAttempt runs
+# ExecCalc_ShotResolution (an engine seam), which couples ShotPower / ShotAccuracy / Stamina /
+# Composure / defender pressure into EffectiveShotPower and GoalProbability. A tired athlete shoots
+# with reduced ShotAccuracy (the GE_Fatigue coupling), so stamina management feeds into finishing.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_Shoot
+Tags:
+  AbilityTags:
+    - Ability.Type.Shoot
+  ActivationRequiredTags:
+    - State.Alive
+    - Athlete.State.HasBall
+  ActivationBlockedTags:
+    - Athlete.State.Tackled
+Cost: GE_ShootCost
+Cooldown: GE_ShootCooldown
+Tasks:
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_ShotAttempt
+      MaxRange: 35.0
+      Affiliation: Hostile
+      RequireTags:
+        - Role.Goalkeeper
+Metadata:
+  DisplayName: Shoot
+  Description: Strike the ball at goal; outcome resolved by ExecCalc_ShotResolution from power, accuracy, stamina, and pressure
+  Icon: ui/icons/shoot.png

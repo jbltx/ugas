@@ -1,0 +1,5 @@
+# label: invalid — a binding has exactly one of Inputs / CompositeInputs
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/input_mapping.json
+ActionSet: OnFoot
+Bindings:
+  - Action: Move

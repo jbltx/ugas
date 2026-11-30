@@ -1,0 +1,51 @@
+# Vehicle configuration (core spec §4.6): a Sport-class car with the sport tuning package fitted.
+# OwnedTags are the tags the car always has. Everything situational comes from an effect that is
+# applied and removed: Vehicle.Tuned from GE_Tuning_Sport (the one startup effect), Surface.* from
+# the track's regions (scene_test_track.yaml), Race.Phase.* from the race director's phase effects.
+#
+# What the pipeline (§5.3) produces from the Base Values and the startup effect:
+#   TireGripMultiplier: base 1.0 x Upgrades(1 + 0.10)            = 1.10
+#   MaxSpeed:           base 250 + Tuning(+20)                   = 270.0
+#   EngineTorque:       base 400 + Tuning(+80)                   = 480.0
+# While the car is inside a mud region (GE_Biome_Mud applied by the region):
+#   TireGripMultiplier: 1.0 x Surface(1 - 0.6 = 0.40) x Upgrades(1.10) = 0.44
+#   MaxSpeed:           250 + 20 - 30                            = 240.0
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_controller.json
+Name: GC_PlayerVehicle
+OwnerActor:
+  ActorID: Vehicle_SportCar_01
+  ActorType: PlayerVehicle
+AttributeSets:
+  - Name: VehiclePerformanceSet
+    Attributes:
+      - Name: EngineTorque
+        BaseValue: 400.0
+      - Name: MaxSpeed
+        BaseValue: 250.0
+      - Name: TireGripMultiplier
+        BaseValue: 1.0
+      - Name: AeroDownforce
+        BaseValue: 100.0
+      - Name: TireTemperature
+        BaseValue: 80.0
+      - Name: MaxBoost
+        BaseValue: 100.0
+      - Name: Boost
+        BaseValue: 100.0
+GrantedAbilities:
+  - AbilityClass: GA_NitroBoost
+    Level: 1
+    InputID: Boost
+  - AbilityClass: GA_Drift
+    Level: 1
+    InputID: Drift
+ActiveEffects:
+  - EffectClass: GE_Tuning_Sport
+OwnedTags:
+  - Vehicle
+  - Vehicle.Class.Sport
+ReplicationMode: Mixed
+Metadata:
+  DisplayName: Sport Car (Tuned)
+  Description: Vehicle configuration showing traction-pipeline aggregation on TireGripMultiplier; surfaces are applied by track regions
+  DebugCategory: racing-pack-example

@@ -1,0 +1,39 @@
+# Area strike: a caster ability that spends Energy to hit an area with Magic damage and a slow.
+# Cost: GE_AreaStrikeCost (Instant -75 Energy), paid on Commit; Cooldown: GE_AreaStrikeCooldown (10).
+# A unit starts with 50 Energy, so the first strike is NOT affordable at spawn: the cost check
+# (core spec §8.3) needs Energy - 75 >= 0. The unit's startup effect GE_EnergyRegen (+5 every 2.0)
+# brings 50 to 75 after five ticks, at t = 10; after a cast (Energy 0) the next one needs 15 ticks.
+#
+# The two tasks apply GE_AreaStrikeDamage (instant Magic damage through ExecCalc_ArmorMitigation)
+# and GE_Slow to every hostile within 4.0 of the caster. "Hostile" is relative - Affiliation:
+# Hostile is resolved against the caster by the engine's team model (§17.2), so the same ability
+# works unchanged for either side; no absolute faction tag is tested. The blast is centred on the
+# caster (ApplyEffectToActorsInRadius queries around the owner's anchor, §10.8); a ground-targeted
+# variant needs an extension task.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_AreaStrike
+Tags:
+  AbilityTags:
+    - Ability.Type.Cast
+    - DamageType.Magic
+  ActivationRequiredTags:
+    - State.Alive
+  ActivationBlockedTags:
+    - Unit.State.Constructing
+Cost: GE_AreaStrikeCost
+Cooldown: GE_AreaStrikeCooldown
+Tasks:
+  - Type: ApplyEffectToActorsInRadius
+    Params:
+      EffectClass: GE_AreaStrikeDamage
+      Radius: 4.0
+      Affiliation: Hostile
+  - Type: ApplyEffectToActorsInRadius
+    Params:
+      EffectClass: GE_Slow
+      Radius: 4.0
+      Affiliation: Hostile
+Metadata:
+  DisplayName: Area Strike
+  Description: Spend energy to blast the area around the caster with magic damage and a slowing field
+  Icon: ui/icons/area_strike.png

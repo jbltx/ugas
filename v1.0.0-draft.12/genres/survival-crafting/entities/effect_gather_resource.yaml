@@ -1,0 +1,23 @@
+# Harvest payload: an INSTANT effect applied at the end of the gather wait. It adds 5 Materials AND
+# their 5 kg to CarryWeight (1 kg per unit) - the link between gathering and encumbrance. Both are
+# Base Value writes. GE_CraftCost and GE_BuildCost take the same weight back off when the materials
+# are spent. Once CarryWeight exceeds MaxCarryWeight (50: the 11th haul, 55 kg), the encumbrance seam
+# applies GE_Overencumbered. A real game would vary the yield by node type
+# (Resource.Node.Tree/Rock/Bush); this is the baseline haul.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_GatherResource
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Materials
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 5.0
+  - Attribute: CarryWeight
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 5.0
+GameplayCues:
+  - GameplayCue.Survival.Harvest

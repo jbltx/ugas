@@ -1,0 +1,48 @@
+# Commander configuration (core spec §4.6): the per-player GC that owns the economy and the
+# production abilities. It registers the same UnitStatsSet (the pack ships one set) but only its
+# economy attributes matter here; the combat attributes stay at their defaults and are unused.
+#
+# Startup effects: two GE_MineralIncome instances - two working harvesters, +5 Minerals per 1.0
+# each. The title applies one more instance when a harvester starts working and removes one when
+# it stops (engine seam).
+#
+# Opening, from Minerals 50 at +10 per 1.0:
+#   t = 0    GA_ConstructBuilding (150) is refused: 50 - 150 < 0.
+#   t = 10   Minerals 150 once the t = 10 income ticks have run: GA_ConstructBuilding is affordable -> Minerals 0.
+#   t = 15   Minerals 50:  GA_TrainUnit is affordable -> Minerals 0, Supply 3;
+#            Cooldown.Ability.Train until t = 30, when the unit is produced.
+# Supply: three units bring Supply to 9; from Supply 8 the title holds GE_SupplyCapped, which
+# blocks a fourth until a unit is lost (GE_SupplyRelease) or MaxSupply is raised.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_controller.json
+Name: GC_Commander
+OwnerActor:
+  ActorID: Commander_Player_01
+  ActorType: PlayerCommander
+AttributeSets:
+  - Name: UnitStatsSet
+    Attributes:
+      - Name: Minerals
+        BaseValue: 50.0
+      - Name: Gas
+        BaseValue: 0.0
+      - Name: Supply
+        BaseValue: 0.0
+      - Name: MaxSupply
+        BaseValue: 10.0
+GrantedAbilities:
+  - AbilityClass: GA_ConstructBuilding
+    Level: 1
+    InputID: Build
+  - AbilityClass: GA_TrainUnit
+    Level: 1
+    InputID: Train
+ActiveEffects:
+  - EffectClass: GE_MineralIncome
+  - EffectClass: GE_MineralIncome
+OwnedTags:
+  - State.Alive
+ReplicationMode: Mixed
+Metadata:
+  DisplayName: Commander (2 harvesters)
+  Description: Per-player commander configuration - mineral income, supply, and the build / train abilities
+  DebugCategory: strategy-pack-example

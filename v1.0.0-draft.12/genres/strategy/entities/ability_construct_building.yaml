@@ -1,0 +1,37 @@
+# Construct building: a COMMANDER ability (granted by gameplay_controller_commander.yaml), because
+# the commander GC owns Minerals and a Cost effect is always paid by the ability's owner.
+# Cost: GE_BuildCost (Instant -150 Minerals), paid on Commit - an ability cannot activate if it
+# cannot pay its cost (core spec §8.3), so an under-resourced player cannot start a build and no
+# "enough minerals" tag is needed.
+#
+# Task sequence (§10.7):
+#   1. WaitTargetData      presentation task: the player places the structure; the title spawns the
+#                          site GC and supplies it as the target. Cancelling the placement cancels
+#                          the ability, and a cancelled ability is not refunded (§8.6).
+#   2. ApplyEffectToTarget GE_Constructing on that site: Unit.State.Constructing for 20, which
+#                          blocks the site's own abilities. The filter (Allied, Unit.Type.Structure)
+#                          keeps the effect off anything that is not one of the player's structures.
+# The ability then ends; GE_Constructing runs out on its own 20 later and the structure is live.
+# The commander can place the next building immediately.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_ConstructBuilding
+Tags:
+  AbilityTags:
+    - Ability.Type.Build
+  ActivationRequiredTags:
+    - State.Alive
+Cost: GE_BuildCost
+Tasks:
+  - Type: WaitTargetData
+    Params:
+      TargetingMethod: BuildingPlacement
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_Constructing
+      Affiliation: Allied
+      RequireTags:
+        - Unit.Type.Structure
+Metadata:
+  DisplayName: Construct Building
+  Description: Spend minerals to place a structure and build it over time
+  Icon: ui/icons/build.png

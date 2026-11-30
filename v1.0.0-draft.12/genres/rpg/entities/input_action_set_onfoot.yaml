@@ -1,0 +1,19 @@
+# RPG on-foot action set. Active while the character is alive and not dead: State.Alive is a
+# controller OwnedTag, and GE_Dead (applied by the death seam) grants the State.Dead that suspends it.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/input_action_set.json
+Name: OnFoot
+Actions:
+  - BasicAttack
+  - Ability1
+  - Move
+  - Look
+Priority: 0
+ActivationTags:
+  RequiredTags:
+    - State.Alive
+  BlockedTags:
+    - State.Dead
+Metadata:
+  DisplayName: On Foot
+  Description: Standard RPG controls for exploration and combat

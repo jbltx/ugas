@@ -1,0 +1,20 @@
+# Sprinting: the "while held" half of GA_Sprint. INFINITE and NOT periodic, so its modifier is a
+# temporary Current-Value modifier (core spec 9.2): +50% MoveSpeed in the Sprint channel for exactly
+# as long as the effect is active, 300 -> 450 on an unburdened survivor. Grants
+# Survival.State.Sprinting. GA_Sprint applies it on activation and removes it with
+# RemoveEffectFromOwner on release, on exhaustion, or on cancel. The Stamina drain is a separate
+# periodic effect (GE_SprintDrain): a periodic effect's modifiers are Base-Value writes, so the speed
+# bonus cannot live in the same effect.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Sprinting
+DurationPolicy: Infinite
+Modifiers:
+  - Attribute: MoveSpeed
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: 0.5
+    Channel: Sprint
+GrantedTags:
+  - Survival.State.Sprinting

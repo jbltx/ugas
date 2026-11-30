@@ -1,0 +1,69 @@
+{
+  "id": "G14-shooter-aim-down-sights",
+  "series": "G",
+  "title": "Shooter: aiming tightens Spread to 0.25 and slows movement to 420",
+  "spec": [
+    "5.3",
+    "9.2"
+  ],
+  "comment": "genres/shooter, GC_PlayerCharacter as shipped: GE_AttachmentBarrel gives Spread 2.0 x (1 - 0.5) = 1.0 and EffectiveRange 50 + 30 = 80. The timeline stands for GA_Aim held from t = 1 to t = 3 (it applies GE_ADS and removes it on release): the Aim channel multiplies across the Attachments channel, 2.0 x 0.25 x 0.5 = 0.25, and MoveSpeed is 600 x 0.7 = 420.",
+  "pack": {
+    "name": "shooter",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "Spread",
+      "MoveSpeed",
+      "EffectiveRange"
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "GE_ADS",
+      "remove_at": 3,
+      "comment": "GA_Aim: applied on activation, removed when the Aim input is released."
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Spread": 1.0,
+        "EffectiveRange": 80,
+        "MoveSpeed": 600
+      },
+      "tags": {
+        "Weapon.Type.Rifle": 1,
+        "Weapon.Attachment.Barrel": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Spread": 0.25,
+        "MoveSpeed": 420
+      },
+      "base": {
+        "Spread": 2.0,
+        "MoveSpeed": 600
+      },
+      "tags": {
+        "State.Aiming": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Spread": 1.0,
+        "MoveSpeed": 600
+      },
+      "tags": {
+        "State.Aiming": 0
+      }
+    }
+  ]
+}

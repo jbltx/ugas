@@ -1,0 +1,28 @@
+# Cascade chain: the chain factor of the scoring pipeline, and the source of
+# Puzzle.State.Cascading. After a clear, gravity drops the tiles above into the gaps; if they form
+# new matches the board re-resolves. The board resolver (engine seam) applies this effect once per
+# such cascade, BEFORE that cascade's GE_MatchClear.
+#
+# It is Infinite and RunInParallel (§9.6): every application is its own instance, so with N
+# instances the +1 modifier is present N times and ChainLength reads N (a temporary Current-Value
+# modifier - the Base Value stays 0). ExecCalc_MatchScore turns that into the chain factor
+# (1 + ChainLength): the player's own match resolves at ChainLength 0 (factor 1), the first cascade
+# at 1 (factor 2), the second at 2 (factor 3), and so on.
+#
+# When the board settles, GA_SwapTiles / GA_ActivatePowerup run RemoveEffectFromOwner
+# GE_CascadeChain, which removes every instance at once: ChainLength falls back to 0 and the
+# Cascading tag is released. No separate reset effect is needed.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_CascadeChain
+DurationPolicy: Infinite
+ExecutionPolicy: RunInParallel
+Modifiers:
+  - Attribute: ChainLength
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 1.0
+GrantedTags:
+  - Puzzle.State.Cascading
+GameplayCues:
+  - GameplayCue.Puzzle.Cascade

@@ -1,0 +1,26 @@
+# Aim down sights: INFINITE and not periodic, so both modifiers are temporary Current-Value
+# modifiers that last exactly as long as GA_Aim keeps the effect (applied on press, removed on
+# release or cancel). A Multiply contributes a factor of 1 + Value: Spread x (1 - 0.75) = x0.25 and
+# MoveSpeed x (1 - 0.3) = x0.70. Spread sits in the Aim channel; the Attachments channel
+# (GE_AttachmentBarrel) multiplies across it. Grants State.Aiming.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_ADS
+DurationPolicy: Infinite
+Modifiers:
+  - Attribute: Spread
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: -0.75
+    Channel: Aim
+  - Attribute: MoveSpeed
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: -0.3
+    Channel: Aim
+GrantedTags:
+  - State.Aiming
+GameplayCues:
+  - GameplayCue.Weapon.ADS

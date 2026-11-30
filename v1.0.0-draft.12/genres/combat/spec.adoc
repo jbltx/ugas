@@ -1,0 +1,334 @@
+= UGAS Genre Pack: Combat
+Mickael Bonfill <jbltx>
+:revnumber: 1.0.0-draft.12
+:ugas-version: v1.0.0-draft.12
+:doctype: book
+:toc: left
+:toc-title: Table of Contents
+:toclevels: 4
+:stem: latexmath
+:source-highlighter: highlight.js
+:icons: font
+:sectanchors:
+:sectlinks:
+:docinfo: shared
+
+[[overview]]
+== Overview
+
+This genre pack targets *skill-based melee combat* — fighters, brawlers, and hack-and-slash in the
+Street Fighter / Tekken / God of War mould: a character defined by *frame-data states* (hitstun and
+blockstun), a *poise → stagger* system that opens punish windows, a *guard / block damage channel*
+that trades chip damage and mobility for safety, a *super meter* spent on specials, and *combo
+cancels* expressed through ability block/cancel tags. Its core loop is the melee exchange — strike,
+block, cancel, stagger, punish — rather than the projectile-and-ammo loop of a shooter.
+
+The core specification ships no dedicated fighting case study, so this pack is designed from first
+principles. It still leans entirely on core constructs: the modifier `Channel` mechanism
+(link:../../index.html[core spec] §5.3) for the guard damage reduction, a custom `Execution`
+(§9.5) for the multi-attribute hit resolution, `ActivationBlockedTags` / `CancelAbilitiesWithTags` /
+`BlockAbilitiesWithTags` (§8.3) for the cancel and super-freeze rules, and effect-granted tags
+(§7.5, §9.7) for the entire frame-data and stagger state machine.
+
+The 1v1 duelist is the concrete seed, but the same pieces generalize across the wider
+link:../taxonomy.html#family-combat[*Combat* family] — beat 'em up, brawler, hack-and-slash — which layer
+crowd targeting, juggles, and arenas on top of this strike-block-stagger core. Where the
+link:../shooter/index.html[Shooter pack] resolves hits at range with ammo, falloff, and hitzone
+multipliers, this pack resolves them in melee with frame phases, a guard meter, and a stagger meter
+— no projectiles, no reloads.
+
+[NOTE]
+====
+Game titles named in this pack only illustrate the genre's typical mechanics. They are
+trademarks of their respective owners. This pack does not reproduce any game's data and is not
+affiliated with or endorsed by those owners.
+====
+
+[[relationship-to-core-spec]]
+== Relationship to the core specification
+
+This document is *additive*. It defines genre-specific Attributes, Tags, Abilities, and
+Effects on top of the core Universal Gameplay Ability System specification.
+
+* It MUST NOT redefine, override, or contradict any concept in the core spec.
+* All entities in `entities/` validate against the same `schemas/*.json` as the core.
+* It *reuses* the core lifecycle tags (`State.Alive`, `State.Combat`, `State.Cutscene`) by reference,
+  and adds combat-specific states (`Combat.State.Hitstun`, `Combat.State.Staggered`, …).
+* Combat state is mutated *only through Effects* (core spec §3.1) — abilities gate on tags and apply
+  Effects, never writing tags directly — and the guard damage reduction is the core modifier
+  `Channel` mechanism (§5.3), not a new construct.
+
+[[genre-attributes]]
+== Genre Attributes
+
+Defined in `entities/attribute_set.yaml` as the `FighterCombatSet` set. The base values describe a
+default all-rounder fighter, so the set is playable as shipped.
+
+[cols="1,1,3",options="header"]
+|===
+| Attribute | Category | Role
+
+| `MaxHealth` / `Health` | Statistic / Resource | `Health` is clamped to `[0, MaxHealth]`; reaching 0 is a KO (an engine seam). `ExecCalc_MeleeResolution` writes the per-hit loss.
+| `MaxPoise` / `Poise` | Statistic / Resource | The stagger meter, clamped to `[0, MaxPoise]`; drained by poise damage. At 0, the Poise threshold seam applies `GE_Stagger`.
+| `MaxSuper` / `Super` | Statistic / Resource | The super gauge, clamped to `[0, MaxSuper]`; built by dealing and taking hits, spent by `GE_SuperCost`.
+| `AttackPower` | Statistic | Base offense; scaled by each move's multiplier before mitigation.
+| `Defense` | Statistic | Flat pre-mitigation damage reduction subtracted by the hit-resolution calc.
+| `MaxGuardHealth` / `GuardHealth` | Statistic / Resource | Block stamina, clamped to `[0, MaxGuardHealth]`; chipped by guard damage while blocking. At 0 the guard breaks (an engine seam).
+| `MoveSpeed` | Statistic | Ground movement speed; slowed while blocking (the `Block` channel).
+| `IncomingDamage` | Meta | Per-hit raw damage written by the calc; its Current Value carries the `Block` channel reduction.
+| `EffectiveDamage` | Meta | Output of the hit-resolution calc after `Defense` and the `Block` channel; for telemetry/UI.
+|===
+
+[[genre-melee-exchange]]
+== The melee exchange (the core combat mechanic)
+
+A fighting game lives or dies on the *exchange*: who can strike, who must block, and who gets
+punished. In UGAS that exchange is a small set of tag-gated abilities, a guard damage channel, and
+two depletable meters.
+
+=== Frame-data states gate every action
+
+Real fighting games are governed by _frame data_: after a move connects, the loser spends a fixed
+number of frames unable to act. UGAS models those windows as *effect-granted states*:
+
+* A clean hit applies `GE_Hitstun` (`entities/effect_hitstun.yaml`), which grants
+  `Combat.State.Hitstun` for `0.4`.
+* A blocked hit applies `GE_Blockstun` (`entities/effect_blockstun.yaml`), which grants
+  `Combat.State.Blockstun` for `0.25`.
+
+Both are applied by the hit resolution (`ExecCalc_MeleeResolution`, see <<engine-seams>>). Both
+states appear in every action ability's `ActivationBlockedTags`, so a stunned fighter simply
+cannot *start* an action until the timed effect expires — no explicit timer lives in the ability.
+`ActivationBlockedTags` is an activation-time test (core spec §8.3): an attack already in progress
+is not stopped by it, so interrupting the victim's active abilities is part of the same seam.
+
+Whether the defender's blockstun expires before the attacker's own recovery is what makes a blocked
+string _safe_ or _punishable_: blockstun `0.25` outlasts the light's `0.18` recovery (safe) and ends
+`0.10` before the heavy's `0.35` recovery does (punishable).
+
+=== Cancel windows via the frame-phase tags
+
+Every attack is the same task sequence: apply `GE_MoveStartup`, `WaitDelay`, remove it, apply the
+hit, apply `GE_MoveRecovery`, `WaitDelay`, remove it (`entities/effect_move_phases.yaml`). The two
+effects grant `Combat.Move.Startup` and `Combat.Move.Recovery`, and the removals are cleanup tasks
+(core spec §10.7), so a cancelled attack never leaves a phase tag behind.
+
+[cols="1,1,1,1,1",options="header"]
+|===
+| Move | Startup | Hit at | Recovery ends | Cooldown (from Commit)
+
+| `GA_LightAttack` | `0.08` | `0.08` | `0.26` | `0.3`
+| `GA_HeavyAttack` | `0.2` | `0.2` | `0.55` | `0.6`
+| `GA_Special` | `0.5` | `0.5` | `0.9` | `8.0`
+|===
+
+The combo system is then pure tag logic:
+
+* `Combat.Move.Startup` is in the `ActivationBlockedTags` of every action: a wind-up cannot be
+  skipped or overlapped.
+* `Combat.Move.Recovery` blocks `GA_LightAttack` and `GA_Block`, but not `GA_HeavyAttack` or
+  `GA_Special`.
+* `GA_HeavyAttack` lists `Ability.Type.Light` in its `CancelAbilitiesWithTags`. That matches the
+  light's `AbilityTags`, so committing a heavy cancels an active light (core spec §8.4) — and since
+  the heavy cannot activate during the light's startup, the cancel can only happen in its recovery:
+  the canonical light → heavy combo. A light committed at `t = 0` hits at `0.08`; a heavy pressed
+  at `0.10` commits, cancels the light, and hits at `0.30`.
+* `GA_Special` lists both normals in `CancelAbilitiesWithTags` (the super cancel, on the same
+  recovery-only rule) and lists Light/Heavy/Block in `BlockAbilitiesWithTags`, locking the
+  super-user out of *their own* normals while the special is active — `BlockAbilitiesWithTags` is
+  owner-scoped, so this commits the player to the super rather than touching the opponent.
+
+=== The guard damage channel
+
+`GA_Block` (`entities/ability_block.yaml`) holds `GE_Blocking` (`entities/effect_blocking.yaml`)
+while the block input is down: apply, `WaitInputRelease`, remove. `GE_Blocking` is the genre's signature effect. Modifiers stack through *named
+channels* — additive *within* a channel, multiplicative *across* channels (§5.3) — so `GE_Blocking`
+puts a single `Multiply` in a `Block` channel:
+
+* On `IncomingDamage`: a `Multiply` of latexmath:[-0.6] → factor latexmath:[1 - 0.6 = 0.40]. The
+  hit-resolution calc writes the raw hit to the Base Value and reads the reduced Current Value.
+* On `MoveSpeed`: a `Multiply` of latexmath:[-0.5] → factor latexmath:[1 - 0.5 = 0.50]. Committing
+  to guard costs mobility.
+
+Both modifiers are temporary: they vanish when `GA_Block` removes the effect. Because the reduction
+lives in its own named channel, additional defensive layers (a parry, a guard upgrade) authored in
+a *different* channel multiply across it cleanly.
+
+=== Poise drains to a stagger
+
+`Poise` is a depletable stat: every hit (blocked or not) deals poise damage. Reacting to `Poise`
+reaching `0` is an attribute-threshold engine seam (core spec §15.5): the runtime applies
+`GE_Stagger` (`entities/effect_stagger.yaml`), which grants `Combat.State.Staggered` for `1.5` — a
+guaranteed punish — cancels the fighter's active abilities, and refills `Poise`. The state is still
+*granted by an Effect, never written directly*. The pack ships no passive `Poise` or `GuardHealth`
+recovery.
+
+=== Worked example (`entities/gameplay_controller.yaml`)
+
+The shipped fighter (`GC_PlayerCharacter`, at its starting Base Values) holds `GA_Block` and eats
+one heavy hit. The attacker's `AttackPower` (latexmath:[20]) scaled by the
+heavy move multiplier (latexmath:[2.5]) is the raw hit, handed to the calc as `IncomingDamage`. The
+defender owns `Combat.State.Blocking`, so the `Block` channel and `Defense` both apply:
+
+[stem]
+++++
+\text{IncomingDamage}_{\text{post-block}} = 50 \times \underbrace{(1 - 0.6)}_{\text{Block channel}} = 20.0
+++++
+
+[stem]
+++++
+\text{EffectiveDamage} = \max\!\left(0,\; 20 - \underbrace{10}_{\text{Defense}}\right) = 10.0
+++++
+
+The same blocked hit drains the two meters and feeds the gauge, and holding guard slows the fighter
+through the `Block` channel:
+
+* `Health`: latexmath:[200 - 10 = 190] (the `EffectiveDamage`)
+* `GuardHealth`: latexmath:[80 - 30 = 50] (heavy guard damage, chipped while blocking)
+* `Poise`: latexmath:[100 - 10 = 90] (the heavy's block-poise chip)
+* `Super`: latexmath:[0 + 8 = 8] (meter gained for taking the hit)
+* `MoveSpeed`: latexmath:[500 \times (1 - 0.5) = 250] (the `Block` channel)
+
+The first four are Instant writes to Base Values; `MoveSpeed` is a Current Value that returns to
+`500` when the guard drops. The same trace is in the controller file's header. Had the hit landed
+*unblocked*, the `Block` channel would be absent (factor latexmath:[1.0]), the calc would apply
+`GE_Hitstun` instead of `GE_Blockstun`, and poise damage would be far higher — the difference
+between a chipped guard and a broken one.
+
+=== Hit resolution via ExecutionCalculation
+
+Melee damage is not a single subtraction: it couples the source's `AttackPower` (× the move
+multiplier), the target's flat `Defense`, the `Block` channel reduction, poise damage, guard damage,
+and the super gain for *both* fighters. That is inherently multi-attribute and cross-actor, so
+`GE_MeleeDamage` (`entities/effect_melee_damage.yaml`) delegates to a custom `Execution` (§9.5),
+`ExecCalc_MeleeResolution`, which writes `EffectiveDamage` (a `Meta` attribute) for telemetry and
+UI. Friendly fire needs no check in the calc: every attack targets with `Affiliation: Hostile`,
+which is relative to the attacker (core spec §10.8), so the same abilities work for both fighters.
+The calc is the seam where the genre's signature math plugs into UGAS; its contract is in
+<<engine-seams>>. An adopter who prefers a declarative poise-damage rule can express it as an
+`AttributeBased` magnitude (§9.4.2) keyed on the source's `AttackPower`
+(latexmath:[(\text{AttackPower} + \text{PreAdd}) \times \text{Coefficient} + \text{PostAdd}]); the
+worked numbers above keep poise damage inside the calc for a single source of truth.
+
+[[genre-tags]]
+== Genre Tags
+
+Defined in `entities/tag_registry.yaml` (additive only):
+
+* *Combat states* — `Combat.State.Hitstun`, `Combat.State.Blockstun`, `Combat.State.Blocking`,
+  `Combat.State.Staggered` (all granted by Effects).
+* *Move frame phases* — `Combat.Move.Startup`, `Combat.Move.Recovery` (granted by `GE_MoveStartup` /
+  `GE_MoveRecovery`).
+* *Ability types* — `Ability.Type.Light|Heavy|Block|Special` (the keys for cancel/block queries).
+* *Hitzones* — `Hitzone.High|Mid|Low` (vocabulary for the calc's high/mid/low guard rules; no
+  shipped entity reads them).
+
+There are no team tags: who is hostile to whom is the runtime's team model, queried through
+`Affiliation`.
+
+[[genre-abilities]]
+== Genre Abilities
+
+* `entities/ability_light_attack.yaml` — `GA_LightAttack`: fast startup, short recovery; hits the
+  nearest `Hostile` within `1.5`.
+* `entities/ability_heavy_attack.yaml` — `GA_HeavyAttack`: slow, high-damage; hits within `1.8`;
+  its `CancelAbilitiesWithTags` cancels a light in its recovery.
+* `entities/ability_block.yaml` — `GA_Block`: holds `GE_Blocking` for the `Block`-channel reduction
+  at the cost of movement; ends on input release.
+* `entities/ability_special.yaml` — `GA_Special`: costs a full bar (`Cost: GE_SuperCost`), hits
+  within `2.5`, cancels a normal in its recovery, and uses `BlockAbilitiesWithTags` to lock the user
+  out of *their own* normals while it is active; on `GE_SpecialCooldown`.
+
+[[genre-effects]]
+== Genre Effects
+
+* `entities/effect_melee_damage.yaml` — `GE_MeleeDamage`: instant; runs `ExecCalc_MeleeResolution`
+  to resolve a hit (damage, poise, guard, super) and write `EffectiveDamage`.
+* `entities/effect_hitstun.yaml` — `GE_Hitstun`: `HasDuration`; grants `Combat.State.Hitstun`,
+  blocking all actions.
+* `entities/effect_blockstun.yaml` — `GE_Blockstun`: `HasDuration`; grants `Combat.State.Blockstun`,
+  blocking all actions (shorter than hitstun).
+* `entities/effect_move_phases.yaml` — `GE_MoveStartup` / `GE_MoveRecovery`: infinite; grant the
+  frame-phase tags while an attack applies them.
+* `entities/effect_blocking.yaml` — `GE_Blocking`: infinite-while-held; `Block`-channel `Multiply`
+  on `IncomingDamage` and `MoveSpeed`; grants `Combat.State.Blocking`.
+* `entities/effect_stagger.yaml` — `GE_Stagger`: `HasDuration`; grants `Combat.State.Staggered`,
+  applied by the Poise threshold seam.
+
+The trivial cost and cooldown effects the abilities reference — `GE_SuperCost` (subtracts `Super`),
+`GE_LightAttackCooldown`, `GE_HeavyAttackCooldown`, `GE_SpecialCooldown` — are an Instant resource
+cost and durational effects granting a `Cooldown.Ability.*` tag, shipped in `entities/` so the pack
+resolves as a set.
+
+[[using-this-pack]]
+== Using this pack
+
+. Copy `genres/combat/` into your project (or load `entities/` directly via the
+  `ugas-schema-author` skill).
+. Tune the fighter base values in `FighterCombatSet` first — `MaxHealth`, the `Poise`/`GuardHealth`
+  meters, and `AttackPower`/`Defense` carry the match pacing — then add moves as new Abilities +
+  `GE_MeleeDamage` payloads and new defensive layers as effects in their own `Channel`.
+. Implement the <<engine-seams>> in your engine — above all `ExecCalc_MeleeResolution` (damage,
+  poise, guard, and super math) and the three threshold reactions.
+. Author new states as `Combat.State.*` tags granted by Effects (never mutate tags directly).
+. Validate with `python scripts/validate_schema_examples.py` before committing.
+
+[[engine-seams]]
+== Engine seams
+
+Per core spec §15.5, this is everything a runtime must supply in engine or title code before the
+pack plays as described.
+
+[cols="2,2,5",options="header"]
+|===
+| Seam | Identifier in the data | What the runtime must do
+
+| Execution calculation
+| `ExecCalc_MeleeResolution` (on `GE_MeleeDamage`)
+a| Resolve one hit from the source GC on the target GC. It owns a per-move table keyed by the
+effect context's `SourceAbility` (`GA_LightAttack`, `GA_HeavyAttack`, `GA_Special`): move
+multiplier, poise damage, guard damage and super gain, each for the clean and the blocked case. The
+pack fixes one row, the blocked heavy of the worked example (multiplier `2.5`, guard damage `30`,
+poise chip `10`, defender super gain `8`); the rest is the title's tuning. Per hit it must:
+
+. write source `AttackPower` × move multiplier to the target's `IncomingDamage` Base Value and read
+  back its Current Value (which carries the `Block` channel while `GE_Blocking` is active);
+. write `max(0, IncomingDamage − Defense)` to `EffectiveDamage` and subtract it from `Health`;
+. subtract poise damage from `Poise`; when the target owns `Combat.State.Blocking`, subtract guard
+  damage from `GuardHealth`;
+. add the super gain to both fighters' `Super`;
+. apply `GE_Blockstun` to the target if it owns `Combat.State.Blocking`, otherwise apply
+  `GE_Hitstun` and cancel the target's active abilities (a hit interrupts the victim's move);
+. apply any high / mid / low guard rule it wants, using the `Hitzone.*` vocabulary.
+
+| Attribute threshold
+| `Poise` → `GE_Stagger`
+| When `Poise` reaches 0: apply `GE_Stagger` to the fighter, cancel its active abilities, and refill
+  `Poise` to `MaxPoise` with an Instant effect of the title's own.
+
+| Attribute threshold
+| `GuardHealth`
+| When `GuardHealth` reaches 0: cancel `GA_Block` (its cleanup task removes `GE_Blocking`) and apply
+  the title's guard-break punishment, for example `GE_Stagger`; refill `GuardHealth` afterwards.
+
+| Attribute threshold
+| `Health`
+| When `Health` reaches 0: the KO — cancel abilities, end the round or tear down the GC.
+
+| Spatial queries and affiliation
+| `MaxRange`, `Affiliation: Hostile` on the three attacks
+| Provide the core spec §17.2 spatial index and a team model in which the two fighters are
+  `Hostile` to each other.
+
+| Title logic
+| `State.Cutscene`
+| Apply an effect granting `State.Cutscene` to suspend the `Brawl` action set during cinematics.
+  The pack ships no such effect.
+
+| Input-modifier calculators
+| none
+| The input modifiers in `entities/input_modifiers.yaml` are built-in types.
+|===
+
+The pack uses no magnitude calculator, curve table, presentation task, extension task, or gameplay
+event, and no physics-owned effect.

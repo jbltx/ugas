@@ -1,0 +1,26 @@
+# Surface area effect: driving onto mud. Cuts grip in the "Surface" channel and lowers top speed.
+# Infinite, with no duration of its own: it is region-applied (core spec §17.4). A mud region lists
+# it under AppliedEffects, applies it when the vehicle's anchor enters and removes it on exit - see
+# scene_test_track.yaml. Surface.Mud therefore comes from this effect, never from the vehicle
+# configuration. Two overlapping mud regions would each apply an instance, and their -0.6 would sum
+# within the Surface channel, so author mud regions without overlap.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Biome_Mud
+DurationPolicy: Infinite
+ApplicationRequiredTags:
+  - Vehicle
+Modifiers:
+  - Attribute: TireGripMultiplier
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: -0.6
+    Channel: Surface
+  - Attribute: MaxSpeed
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -30.0
+GrantedTags:
+  - Surface.Mud

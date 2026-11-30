@@ -1,0 +1,23 @@
+# Timed health regeneration buff (a potion or shrine; applied by title logic - no shipped ability
+# uses it). HasDuration 5 with Period 1 and no execution on application: it executes at t = 1, 2, 3,
+# 4 and 5 (a tick due exactly at expiry fires, §9.3), five times in all. Each execution writes +5 to
+# Health's Base Value, clamped to MaxHealth, so it restores up to 25 and nothing is taken back at
+# expiry.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Regeneration
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 5.0
+Period:
+  Period: 1.0
+  ExecuteOnApplication: false
+Modifiers:
+  - Attribute: Health
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 5.0
+GrantedTags:
+  - State.Buff.Regenerating

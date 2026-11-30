@@ -1,0 +1,31 @@
+# Momentum boost: the team-momentum half of the signature mechanic. Applied by GA_MomentumSurge when
+# a full Momentum meter is spent. HasDuration 15, not periodic: a temporary Multiply of +0.20 on the
+# offensive skill stats in a dedicated Momentum channel - a DIFFERENT channel from GE_Fatigue's
+# Fatigue channel, so the two compose multiplicatively per the core pipeline (core spec 5.3).
+#   ShotPower    : base 80 x Momentum(1 + 0.20) = 96.0
+#   PassAccuracy : base 70 x Momentum(1 + 0.20) = 84.0
+# Grants Team.State.HighMomentum for cues and AI, and to block a second surge while it runs.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_MomentumBoost
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 15.0
+Modifiers:
+  - Attribute: ShotPower
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: 0.20
+    Channel: Momentum
+  - Attribute: PassAccuracy
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: 0.20
+    Channel: Momentum
+GrantedTags:
+  - Team.State.HighMomentum
+GameplayCues:
+  - GameplayCue.Team.MomentumSurge

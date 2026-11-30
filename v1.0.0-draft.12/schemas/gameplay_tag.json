@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_tag.json",
+  "title": "Tag Registry Schema",
+  "description": "Based on UGAS Specification v1.0.0-draft.12 - Appendix B",
+  "type": "object",
+  "required": [
+    "Tags"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
+    "Tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "Tag"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "Tag": {
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$",
+            "description": "Hierarchical tag in dot notation (e.g., State.Debuff.Stunned)"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "AllowMultiple": {
+            "type": "boolean",
+            "default": false,
+            "description": "Authoring hint that several concurrent grants are expected. Never changes reference counting (§7.6)."
+          },
+          "DevComment": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

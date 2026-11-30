@@ -1,0 +1,9 @@
+# label: invalid — a static Area radius must be positive
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Blast
+DurationPolicy: Instant
+Area:
+  Shape: Sphere
+  Radius:
+    Type: ScalableFloat
+    Value: 0

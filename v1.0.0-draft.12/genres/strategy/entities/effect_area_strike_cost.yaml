@@ -1,0 +1,13 @@
+# Cost for GA_AreaStrike: spends 75 caster Energy. A unit spawns with 50, so the strike becomes
+# affordable only once GE_EnergyRegen (+5 every 2.0, a startup effect of the unit) has brought Energy
+# to 75 - five ticks, t = 10. From 0 after a cast, the next one takes 15 ticks (30).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_AreaStrikeCost
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Energy
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -75.0

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "R6-zero-seed-state",
+  "description": "Seed 0/Sub 0 is a valid stream: increment 1 and a nonzero initialized state.",
+  "model": "rng",
+  "initial": {
+    "seed": "0",
+    "sub": 0
+  },
+  "steps": [
+    {
+      "op": "observe",
+      "expect": {
+        "draws": 0,
+        "state": "6364136223846793006",
+        "increment": "1"
+      }
+    },
+    {
+      "op": "next",
+      "expect": {
+        "output": [
+          3837872008
+        ],
+        "draws": 1,
+        "state": "13885033948157127959"
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "float"
+      },
+      "expect": {
+        "output": [
+          3837872008,
+          0.21723014116287231
+        ],
+        "draws": 2,
+        "state": "14678909342070756876"
+      }
+    }
+  ]
+}

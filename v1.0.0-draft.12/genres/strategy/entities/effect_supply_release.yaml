@@ -1,0 +1,11 @@
+# Supply release: gives back the 3 Supply a unit held. Applied to the commander by the title when
+# one of its trained units is destroyed (engine seam: the death threshold at Health 0).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_SupplyRelease
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Supply
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -3.0

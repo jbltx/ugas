@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "R5-threshold-equality",
+  "description": "A word equal to the rejection threshold is accepted; the threshold is 2^32 modulo the span.",
+  "model": "rng",
+  "steps": [
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "minimum": -2147483648,
+        "maximum": 747483648
+      },
+      "expect": {
+        "output": [
+          559678135
+        ],
+        "draws": 1
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "minimum": -2147483648,
+        "maximum": 79170551
+      },
+      "expect": {
+        "output": [
+          559678135,
+          -79170551
+        ],
+        "draws": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "id": "T05-parallel-instances-hold-the-tag-n-times",
+  "series": "T",
+  "title": "N parallel instances of one effect hold its tag N times; a merged one holds it once",
+  "spec": [
+    "7.2",
+    "9.6"
+  ],
+  "comment": "Three applications of each effect. Bleed is RunInParallel: count 3. Chill is RunInMerge: count 1. Both effects grant two tags; every tag of an instance is counted.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bleed",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "GrantedTags": [
+          "State.Debuff.Bleeding",
+          "State.Wounded"
+        ],
+        "ExecutionPolicy": "RunInParallel"
+      },
+      {
+        "Name": "Chill",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "GrantedTags": [
+          "State.Debuff.Chilled",
+          "State.Cold"
+        ],
+        "ExecutionPolicy": "RunInMerge"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Bleed"
+    },
+    {
+      "at": 0,
+      "apply": "Chill"
+    },
+    {
+      "at": 1,
+      "apply": "Bleed"
+    },
+    {
+      "at": 1,
+      "apply": "Chill"
+    },
+    {
+      "at": 2,
+      "apply": "Bleed"
+    },
+    {
+      "at": 2,
+      "apply": "Chill"
+    }
+  ],
+  "duration": 13,
+  "expect": [
+    {
+      "check": "state",
+      "at": 2,
+      "tags": {
+        "State.Debuff.Bleeding": 3,
+        "State.Wounded": 3,
+        "State.Debuff.Chilled": 1,
+        "State.Cold": 1
+      },
+      "all_tags": {
+        "State": 8,
+        "State.Debuff": 4
+      }
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "tags": {
+        "State.Debuff.Bleeding": 2,
+        "State.Debuff.Chilled": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 12,
+      "tags": {
+        "State.Debuff.Bleeding": 0,
+        "State.Wounded": 0,
+        "State.Debuff.Chilled": 0,
+        "State.Cold": 0
+      },
+      "all_tags": {
+        "State": 0
+      }
+    }
+  ]
+}

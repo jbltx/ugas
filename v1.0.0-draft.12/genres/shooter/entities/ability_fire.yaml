@@ -1,0 +1,38 @@
+# Primary fire: one round at a hostile target. On Commit it pays GE_FireCost (Ammo -1) - with an
+# empty magazine the cost is not affordable, which is what stops the gun (core spec 8.3) - and
+# applies GE_FireCooldown (1 / FireRate, 0.1 at the base 10 rounds per 1.0). Cannot fire mid-reload.
+# Tasks (core spec 10.7 / 10.8):
+#   1. WaitTargetData - a PRESENTATION task: the engine's hitscan trace under the crosshair supplies
+#      the hit target. A runtime without it completes the task immediately.
+#   2. ApplyEffectToTarget GE_BallisticDamage, within 200 units, Affiliation: Hostile. It uses the
+#      traced target when one was supplied and passes the filter; otherwise the nearest hostile in
+#      range. With no hostile in range the round is spent and nothing is hit.
+# Affiliation is relative to the shooter, so the same ability works for either team and never hits
+# an ally. AUTOMATIC FIRE: the Fire input action is WhileHeld, so activation is requested on every
+# update while the trigger is held; the cooldown tag rejects all but one request per 1 / FireRate.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_Fire
+Tags:
+  AbilityTags:
+    - Ability.Type.Fire
+    - DamageType.Ballistic
+  ActivationRequiredTags:
+    - Weapon.Equipped
+  ActivationBlockedTags:
+    - State.Reloading
+Cost: GE_FireCost
+Cooldown: GE_FireCooldown
+Tasks:
+  - Type: WaitTargetData
+    Params:
+      TargetingMethod: HitscanTrace
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_BallisticDamage
+      MaxRange: 200.0
+      Affiliation: Hostile
+Metadata:
+  DisplayName: Fire
+  Description: Fire the equipped weapon at the hostile target under the crosshair
+  Icon: ui/icons/fire.png

@@ -1,0 +1,20 @@
+# Damage from a single bullet hit, applied by GA_Fire to its hostile target. Shooter damage is not
+# a single static subtraction: it couples the shooter's aggregated WeaponDamage with range falloff
+# (distance vs EffectiveRange), the hitzone multiplier (x HeadshotMultiplier on a head hit) and
+# shield-before-health absorption - so it runs through a custom Execution. ENGINE SEAM (core spec
+# 15.5): the body of ExecCalc_HitResolution is not part of this pack; a runtime without it applies
+# no damage. Immunity is data: ApplicationBlockedTags makes the application fail on a target that
+# has Immunity.Ballistic (core spec 9.1), before the calculation runs. EffectTags classifies the
+# effect and is never granted to the target.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_BallisticDamage
+DurationPolicy: Instant
+Executions:
+  - CalculatorClass: ExecCalc_HitResolution
+EffectTags:
+  - DamageType.Ballistic
+ApplicationBlockedTags:
+  - Immunity.Ballistic
+GameplayCues:
+  - GameplayCue.Weapon.Impact

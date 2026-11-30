@@ -1,0 +1,17 @@
+# In-progress reload state. HasDuration, not periodic: its Duration is AttributeBased on the
+# reloader's ReloadTime (2.0 by default), evaluated once at application (core spec 9.4.2), so a
+# faster-reload upgrade is just a modifier on ReloadTime. Grants State.Reloading, which blocks
+# GA_Fire, GA_Aim and a second GA_Reload. GA_Reload applies it, waits for the tag to go (expiry),
+# then applies GE_Reload; if the reload is cancelled GA_Reload's cleanup task removes it early.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Reloading
+DurationPolicy: HasDuration
+Duration:
+  Type: AttributeBased
+  BackingAttribute: ReloadTime
+  Source: Source
+GrantedTags:
+  - State.Reloading
+GameplayCues:
+  - GameplayCue.Weapon.Reload

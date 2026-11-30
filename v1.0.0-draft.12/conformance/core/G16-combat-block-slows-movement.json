@@ -1,0 +1,72 @@
+{
+  "id": "G16-combat-block-slows-movement",
+  "series": "G",
+  "title": "Combat: MoveSpeed is 250 while blocking and 500 after",
+  "spec": [
+    "9.2",
+    "5.3"
+  ],
+  "comment": "genres/combat, GC_PlayerCharacter as shipped. The timeline stands for GA_Block held from t = 1 to t = 3: ApplyEffectToOwner GE_Blocking, WaitInputRelease, RemoveEffectFromOwner GE_Blocking. GE_Blocking is Infinite and not periodic, so its modifiers are temporary: MoveSpeed 500 x (1 - 0.5) = 250 while held, with the Base Value untouched, and 500 the moment it is removed.",
+  "pack": {
+    "name": "combat",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "MoveSpeed"
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "GE_Blocking",
+      "remove_at": 3,
+      "comment": "GA_Block: applied on activation, removed when the Block input is released."
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "MoveSpeed": 500
+      },
+      "tags": {
+        "Combat.State.Blocking": 0,
+        "State.Combat": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MoveSpeed": 250
+      },
+      "base": {
+        "MoveSpeed": 500
+      },
+      "tags": {
+        "Combat.State.Blocking": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 2.9,
+      "current": {
+        "MoveSpeed": 250
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "MoveSpeed": 500
+      },
+      "base": {
+        "MoveSpeed": 500
+      },
+      "tags": {
+        "Combat.State.Blocking": 0
+      }
+    }
+  ]
+}

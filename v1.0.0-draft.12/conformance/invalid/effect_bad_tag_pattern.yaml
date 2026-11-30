@@ -1,0 +1,6 @@
+# label: invalid — tags are PascalCase dot-separated segments (§7.1)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Wave
+DurationPolicy: Infinite
+GrantedTags:
+  - Spawn.Wave.2

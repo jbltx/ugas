@@ -1,0 +1,15 @@
+# Drink water: an INSTANT effect that adds 50 to the Thirst Base Value, clamped to [0, MaxThirst].
+# Applied by GA_Drink at the end of its drink wait. Lifting Thirst off 0 is what lets the
+# dehydration seam remove GE_Dehydration.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_DrinkWater
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Thirst
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 50.0
+GameplayCues:
+  - GameplayCue.Survival.Drink

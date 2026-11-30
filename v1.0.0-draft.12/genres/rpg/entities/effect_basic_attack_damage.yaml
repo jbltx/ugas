@@ -1,0 +1,25 @@
+# Instant damage dealt by a weapon strike: subtracts the source's fully-aggregated WeaponDamage
+# (its Current Value, after all damage-bucket channels resolve) from the target's Health Base Value.
+# Source: Source reads the attacker. With the worked-example hero that is -18 per hit.
+# ApplicationBlockedTags: a target holding Immunity.Physical refuses the application (§9.1) and
+# nothing changes - no damage, no cue.
+# Armor, CritChance and CritDamage are not read here; a title that wants mitigation or crits
+# replaces the modifier with an Execution of its own.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_BasicAttackDamage
+DurationPolicy: Instant
+EffectTags:
+  - DamageType.Physical
+ApplicationBlockedTags:
+  - Immunity.Physical
+Modifiers:
+  - Attribute: Health
+    Operation: Add
+    Magnitude:
+      Type: AttributeBased
+      BackingAttribute: WeaponDamage
+      Source: Source
+      Coefficient: -1.0
+GameplayCues:
+  - GameplayCue.Character.Damage

@@ -1,0 +1,31 @@
+# Race phase and status: Infinite effects that grant the Race.* tags for as long as they are
+# active. A tag only exists while an effect grants it (core spec §9.7), so the race director (title
+# logic, an engine seam) moves a vehicle through the race by removing one phase effect and applying
+# the next: GE_RacePhase_Countdown on the grid, GE_RacePhase_Racing at lights-out,
+# GE_RacePhase_Finished at the line. GE_RaceStatus_FinalLap is applied alongside the Racing phase
+# when the leader starts the last lap. Race.Phase.Racing is what GA_NitroBoost and the
+# RacingOnTrack action set require.
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_RacePhase_Countdown
+DurationPolicy: Infinite
+GrantedTags:
+  - Race.Phase.Countdown
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_RacePhase_Racing
+DurationPolicy: Infinite
+GrantedTags:
+  - Race.Phase.Racing
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_RacePhase_Finished
+DurationPolicy: Infinite
+GrantedTags:
+  - Race.Phase.Finished
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_RaceStatus_FinalLap
+DurationPolicy: Infinite
+GrantedTags:
+  - Race.Status.FinalLap

@@ -1,0 +1,29 @@
+# Train unit: a COMMANDER ability (granted by gameplay_controller_commander.yaml) - the commander GC
+# owns Minerals and Supply, and a Cost effect is always paid by the ability's owner.
+# Cost: GE_TrainCost (Instant: -50 Minerals, +3 Supply), paid on Commit. The cost check (core spec
+# §8.3) covers the Minerals side: training is refused below 50 Minerals. It cannot cover the supply
+# cap - a cost is checked against an attribute's Min, never its Max - so the cap is a threshold
+# seam: the title keeps GE_SupplyCapped applied while Supply + 3 would exceed MaxSupply, and the
+# Commander.State.SupplyCapped tag it grants blocks this ability.
+# Cooldown: GE_TrainCooldown (15) is the production timer and matches the WaitDelay below, so the
+# commander trains one unit at a time. When the ability ends the title spawns the unit (engine
+# seam). A cancelled training is not refunded (§8.6).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_TrainUnit
+Tags:
+  AbilityTags:
+    - Ability.Type.Train
+  ActivationRequiredTags:
+    - State.Alive
+  ActivationBlockedTags:
+    - Commander.State.SupplyCapped
+Cost: GE_TrainCost
+Cooldown: GE_TrainCooldown
+Tasks:
+  - Type: WaitDelay
+    Params:
+      Duration: 15.0
+Metadata:
+  DisplayName: Train Unit
+  Description: Spend minerals and supply to produce a unit over time
+  Icon: ui/icons/train.png

@@ -1,0 +1,11 @@
+# Grounded state: granted while the character may jump from the ground.
+# Physics-owned (engine seam, §15.5): the physics subsystem applies it on landing and removes it on
+# takeoff - or CoyoteTimeDuration after the hero walks off a ledge, so the grace window still
+# satisfies GA_Jump's ActivationRequiredTags. Abilities only read State.Grounded; none applies or
+# removes this effect.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_Grounded
+DurationPolicy: Infinite
+GrantedTags:
+  - State.Grounded

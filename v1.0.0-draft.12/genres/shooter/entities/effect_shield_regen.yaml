@@ -1,0 +1,18 @@
+# Shield regeneration: what makes the Shield a REGENERATING overshield. An always-on INFINITE +
+# PERIOD startup effect: +5 to the Shield Base Value every 1.0, clamped to MaxShield. A shield
+# knocked from 50 to 20 is full again after 6 executions. It is unconditional - there is no
+# "delay after taking damage": pausing regeneration on a hit would be title logic that removes and
+# re-applies this effect. Health does not regenerate in this pack.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_ShieldRegen
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: false
+Modifiers:
+  - Attribute: Shield
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 5.0

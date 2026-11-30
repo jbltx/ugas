@@ -1,0 +1,18 @@
+# Stamina regen: an always-on INFINITE + PERIOD startup effect that writes +5 to the Stamina Base
+# Value every 1.0 (clamped to MaxStamina). It is never removed and has no tag gate, so it also runs
+# during a sprint; GE_SprintDrain's -10 per 1.0 outpaces it for a net -5 while sprinting. After an
+# exhausted survivor stops, this effect alone refills Stamina: 0 -> 25 (the exhaustion recovery
+# margin) in 5 executions, 0 -> 100 in 20.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_StaminaRegen
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: false
+Modifiers:
+  - Attribute: Stamina
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 5.0

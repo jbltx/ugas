@@ -1,0 +1,45 @@
+# Template entity: Attribute Set (file: attribute_set.yaml, one set per pack is the usual shape).
+# Replace with the genre's attributes. Every field uses a real value - the validator rejects
+# placeholder tokens like "string"/"float". A resource is clamped to its maximum by naming the
+# maximum attribute in Clamping.Max; every such reference must resolve inside the pack.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/attribute_set.json
+Name: ExampleAttributes
+Attributes:
+  - Name: MaxHealth
+    DefaultBaseValue: 100.0
+    Category: Statistic
+    Metadata:
+      DisplayName: Maximum Health
+      UICategory: Vitals
+  - Name: Health
+    DefaultBaseValue: 100.0
+    Category: Resource
+    Clamping:
+      Min: 0
+      Max: MaxHealth
+    ReplicationMode: All
+    Metadata:
+      DisplayName: Health
+      Description: Hit points; what happens at 0 is an engine seam, listed in spec.adoc
+      UICategory: Vitals
+  - Name: MaxEnergy
+    DefaultBaseValue: 100.0
+    Category: Statistic
+    Metadata:
+      DisplayName: Maximum Energy
+      UICategory: Vitals
+  - Name: Energy
+    DefaultBaseValue: 100.0
+    Category: Resource
+    Clamping:
+      Min: 0
+      Max: MaxEnergy
+    ReplicationMode: All
+    Metadata:
+      DisplayName: Energy
+      Description: Resource spent by GA_Example (GE_ExampleCost) and restored by GE_EnergyRegen
+      UICategory: Vitals
+Metadata:
+  DisplayName: Example Attributes
+  Description: Replace with the genre's attribute set

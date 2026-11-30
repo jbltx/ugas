@@ -1,0 +1,40 @@
+# Reload. On Commit it cancels an aim in progress (CancelAbilitiesWithTags matches GA_Aim's
+# AbilityTags, core spec 8.4; GA_Aim's cleanup task then removes GE_ADS). Tasks:
+#   1. apply GE_Reloading - HasDuration = the ReloadTime attribute (2.0), grants State.Reloading
+#   2. WaitTagRemoved State.Reloading - completes when GE_Reloading expires
+#   3. remove GE_Reloading - a cleanup task: a no-op after a full reload, but if the reload is
+#      cancelled it clears the state at once so fire and aim are not left blocked
+#   4. apply GE_Reload - the instant magazine transfer (ExecCalc_MagazineReload)
+# A cancelled reload skips step 4, so no rounds move. Blocked while already reloading.
+# ENGINE SEAM: "only reload when Ammo < MagazineSize and ReserveAmmo > 0" is an attribute
+# comparison, which activation tags cannot express; the title decides when to request the reload,
+# and ExecCalc_MagazineReload moves 0 rounds when there is nothing to move.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_Reload
+Tags:
+  AbilityTags:
+    - Ability.Type.Reload
+  CancelAbilitiesWithTags:
+    - Ability.Type.Aim
+  ActivationRequiredTags:
+    - Weapon.Equipped
+  ActivationBlockedTags:
+    - State.Reloading
+Tasks:
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_Reloading
+  - Type: WaitTagRemoved
+    Params:
+      Tag: State.Reloading
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_Reloading
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_Reload
+Metadata:
+  DisplayName: Reload
+  Description: Reload the equipped weapon, drawing rounds from the reserve
+  Icon: ui/icons/reload.png

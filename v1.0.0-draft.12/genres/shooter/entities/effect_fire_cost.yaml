@@ -1,0 +1,13 @@
+# Cost for GA_Fire (Instant, core spec 8.3): spends one round from the magazine. At Ammo 0 the cost
+# would leave -1, below the attribute's Min of 0, so it is not affordable - which is what stops the
+# gun firing until GA_Reload refills Ammo.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_FireCost
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Ammo
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -1.0

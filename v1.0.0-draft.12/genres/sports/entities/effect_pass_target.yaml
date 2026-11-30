@@ -1,0 +1,15 @@
+# Pass payload: applied by GA_Pass to the receiving team-mate. HasDuration 2.0, not periodic; it
+# grants Athlete.State.ReceivingPass so control switching, receiver animation and AI know who the
+# ball is meant for. It changes no attribute. The ball's flight and the transfer of
+# GE_BallPossession are the engine's (physics seam); how cleanly the pass arrives is read by the
+# engine from the passer's PassAccuracy Current Value.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_PassTarget
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 2.0
+ExecutionPolicy: RunInMerge
+GrantedTags:
+  - Athlete.State.ReceivingPass

@@ -1,0 +1,133 @@
+= UGAS Genre Pack: <Genre Name>
+Mickael Bonfill <jbltx>
+:revnumber: 1.0.0-draft.12
+:ugas-version: v1.0.0-draft.12
+:doctype: book
+:toc: left
+:toc-title: Table of Contents
+:toclevels: 4
+:stem: latexmath
+:source-highlighter: highlight.js
+:icons: font
+:sectanchors:
+:sectlinks:
+:docinfo: shared
+
+// This is the skeleton for a UGAS "genre pack" additional specification.
+// Copy the genres/_template/ directory to genres/<your-genre>/ and fill it in.
+// A genre pack EXTENDS the core spec — it must never contradict or override it.
+
+[[overview]]
+== Overview
+
+// TODO: One paragraph describing the genre, the kind of games it targets, and
+// which UGAS pillars it leans on most. Link the matching core case study, e.g.
+// the Platformer / Racing / ARPG / Puzzle studies in
+// link:../../index.html[the core specification] (Section 16, Case Studies).
+
+This is the skeleton pack. Its `entities/` are a minimal but complete and playable set — one
+attribute set, one ability with a cost and a cooldown, the effects it needs, a controller and an
+input context — that passes the same checks as a shipped pack. Replace them with the genre's own.
+
+[[relationship-to-core-spec]]
+== Relationship to the core specification
+
+This document is *additive*. It defines genre-specific Attributes, Tags, Abilities,
+and Effects on top of the core Universal Gameplay Ability System specification.
+
+* It MUST NOT redefine, override, or contradict any concept in the core spec.
+* All entities in `entities/` validate against the same `schemas/*.yaml` as the core.
+* Refer to the core spec for the four pillars and the Gameplay Controller:
+  link:../../index.html[UGAS Specification].
+
+[[naming-conventions]]
+== Naming conventions
+
+Shipped packs name their files and entities the same way, so that a reader — or an agent — can find
+an entity from its name:
+
+[cols="2,2,3",options="header"]
+|===
+| Entity | `Name` | File
+
+| Attribute Set | `<Genre><Purpose>Set` or `<Genre>Attributes` | `attribute_set.yaml`
+| Tag registry | — | `tag_registry.yaml`
+| Gameplay Ability | `GA_<Name>` | `ability_<name>.yaml`
+| Gameplay Effect | `GE_<Name>` | `effect_<name>.yaml` (closely related effects may share a file as YAML documents)
+| Gameplay Controller | `GC_<Name>` | `gameplay_controller.yaml`
+| Input Actions | the action name, e.g. `Jump` | `input_actions.yaml` (one document per action)
+| Input Action Set | the set name, e.g. `OnFoot` | `input_action_set_<set>.yaml`
+| Input Mapping | — | `input_mapping_<set>_<platform>.yaml`
+| Input Modifiers | the modifier name | `input_modifiers.yaml`
+| Execution / magnitude calculator | `ExecCalc_<Name>` / `MMC_<Name>` | engine code — an engine seam
+|===
+
+Tags are dot-separated PascalCase segments (core spec §7.1): states under `State.*`, cooldowns under
+the reserved `Cooldown.*`, cues under `GameplayCue.*`, ability classification under
+`Ability.Type.*`. `pack.yaml` holds the pack's `id` (its directory name), `scope` and
+`signatureMechanic`.
+
+[[genre-attributes]]
+== Genre Attributes
+
+// TODO: Describe the attributes this genre introduces (e.g. movement, resources).
+// Provide the canonical definitions in entities/attribute_set.yaml.
+
+The skeleton ships `ExampleAttributes`: `Health` clamped to `[0, MaxHealth]` and `Energy` clamped to
+`[0, MaxEnergy]`, all starting at `100`.
+
+[[genre-tags]]
+== Genre Tags
+
+// TODO: Describe the gameplay tag hierarchy this genre relies on.
+// Provide the registry in entities/tag_registry.yaml. Every tag needs a source.
+
+[[genre-abilities]]
+== Genre Abilities
+
+// TODO: Describe the signature abilities of this genre and their task sequences.
+// Provide the definitions in entities/ability_<name>.yaml.
+
+The skeleton ships `GA_Example`: it costs `25` `Energy` (four casts from a full pool), goes on a
+`2.0` cooldown, and `0.2` after Commit removes `10` `Health` from the nearest `Hostile` within `3.0`.
+
+[[genre-effects]]
+== Genre Effects
+
+// TODO: Describe the gameplay effects this genre uses to mutate state.
+// Provide the definitions in entities/effect_<name>.yaml.
+
+The skeleton shows one effect of each kind:
+
+* `GE_ExampleDamage` and `GE_ExampleCost` — `Instant`: write the Base Value, grant no tags.
+* `GE_ExampleCooldown` and `GE_ExampleStunned` — `HasDuration`: grant a tag while active.
+* `GE_EnergyRegen` — `Infinite` with a `Period`: `+5` `Energy` per `1.0`, written to the Base Value.
+
+[[engine-seams]]
+== Engine seams
+
+// TODO: Per core spec §15.5 a pack MUST list every engine seam it depends on: attribute-threshold
+// reactions, each ExecCalc_* / MMC_* / curve / custom input modifier, each presentation or
+// extension task type, each gameplay event tag, physics-owned effects, spatial queries and
+// affiliation. Name the identifier the data uses and what a runtime must do. If there are none,
+// say so. The table below lists the skeleton's own seams; replace it.
+
+[cols="2,2,5",options="header"]
+|===
+| Seam | Identifier in the data | What the runtime must do
+
+| Attribute threshold
+| `Health`
+| Decide what happens when `Health` reaches 0 (cancel abilities, tear down the GC).
+
+| Spatial queries and affiliation
+| `MaxRange`, `Affiliation: Hostile` on `GA_Example`
+| Provide the core spec §17.2 spatial index and a team model.
+
+| Title logic
+| `GE_ExampleStunned`
+| Apply the stun from whatever causes it; no shipped ability does.
+|===
+
+The skeleton uses no execution calculation, magnitude calculator, curve table, custom input
+modifier, presentation task, extension task, gameplay event, or physics-owned effect.

@@ -1,0 +1,17 @@
+# Stamina recovery: the steady regeneration that opposes sprint and action costs. An always-on
+# INFINITE + PERIOD startup effect: +3 to the Stamina Base Value every 1.0, clamped at MaxStamina.
+# It is never paused or removed - it also runs during a sprint, where GE_SprintDrain's 8 per 1.0
+# outpaces it for a net -5 per 1.0.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_StaminaRecover
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: false
+Modifiers:
+  - Attribute: Stamina
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 3.0

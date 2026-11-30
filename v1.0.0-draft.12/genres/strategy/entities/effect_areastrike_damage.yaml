@@ -1,0 +1,14 @@
+# Area strike payload: instant Magic damage applied to every hostile in the blast, dealt by
+# GA_AreaStrike. It runs the same ExecCalc_ArmorMitigation as a normal weapon hit, but the caster
+# ability tags the strike DamageType.Magic, so the matrix lands its bonus on Armor.Class.Shielded
+# targets and its penalty on Light/Fortified - the area weapon obeys the same rock-paper-scissors
+# rules as single-target fire. Who is hit is decided by the applying task (GA_AreaStrike uses
+# Affiliation: Hostile, relative to the caster); the effect itself carries no faction test.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_AreaStrikeDamage
+DurationPolicy: Instant
+Executions:
+  - CalculatorClass: ExecCalc_ArmorMitigation
+GameplayCues:
+  - GameplayCue.Unit.AreaStrike

@@ -1,0 +1,6 @@
+# label: invalid — a spawn point must have a Position (§18.4)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/scene.json
+Name: Arena
+Placements: []
+SpawnPoints:
+  - Name: Respawn

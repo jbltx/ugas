@@ -1,0 +1,10 @@
+# Out of energy: the lasting "no energy left" state. Threshold detection is an engine seam (core
+# spec §15.5): the title applies this effect when Energy reaches 0 and removes it as soon as Energy
+# is above 0 again (the first GE_EnergyRegen tick). While it is active, Session.State.OutOfEnergy
+# lets the UI present a refill prompt and blocks GA_Play. The gate itself does not depend on it:
+# GA_Play is already unaffordable whenever Energy is below its 20-point cost (§8.3).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_effect.json
+Name: GE_OutOfEnergy
+DurationPolicy: Infinite
+GrantedTags:
+  - Session.State.OutOfEnergy

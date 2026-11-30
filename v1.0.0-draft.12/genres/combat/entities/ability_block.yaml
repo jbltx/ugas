@@ -1,0 +1,37 @@
+# Block: hold to guard. Applies GE_Blocking (Block-channel damage reduction, slower movement,
+# Combat.State.Blocking), waits for the block input to release, then removes it.
+# GE_Blocking is Infinite and its modifiers are temporary, so MoveSpeed returns to its Base Value
+# the moment the effect is removed. RemoveEffectFromOwner is a cleanup task: if the block is
+# cancelled (a guard break, a stagger) the guard still drops.
+# While Combat.State.Blocking is owned, ExecCalc_MeleeResolution resolves incoming hits through its
+# blocked-hit branch (reduced damage + guard damage + blockstun) instead of a clean hit.
+# Cannot raise guard while in hitstun, blockstun, staggered, or during an attack's startup or
+# recovery. Each blocked hit chips GuardHealth; the guard break at GuardHealth 0 is an engine seam.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_Block
+Tags:
+  AbilityTags:
+    - Ability.Type.Block
+  ActivationRequiredTags:
+    - State.Combat
+  ActivationBlockedTags:
+    - Combat.State.Hitstun
+    - Combat.State.Blockstun
+    - Combat.State.Staggered
+    - Combat.Move.Startup
+    - Combat.Move.Recovery
+Tasks:
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_Blocking
+  - Type: WaitInputRelease
+    Params:
+      InputID: Block
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_Blocking
+Metadata:
+  DisplayName: Block
+  Description: Hold to guard, reducing damage and gaining blockstun instead of hitstun on contact
+  Icon: ui/icons/block.png

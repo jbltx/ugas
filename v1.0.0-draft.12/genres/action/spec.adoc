@@ -1,0 +1,263 @@
+= UGAS Genre Pack: Action / Action-Adventure
+Mickael Bonfill <jbltx>
+:revnumber: 1.0.0-draft.12
+:ugas-version: v1.0.0-draft.12
+:doctype: book
+:toc: left
+:toc-title: Table of Contents
+:toclevels: 4
+:stem: latexmath
+:source-highlighter: highlight.js
+:icons: font
+:sectanchors:
+:sectlinks:
+:docinfo: shared
+
+[[overview]]
+== Overview
+
+This genre pack targets *action games* in the Mario / Celeste / Hollow Knight mould: a
+character defined by tight movement attributes, a *variable-height jump*, power-ups that change
+form and grant abilities, and a movement *state machine* — grounded, airborne, coyote time —
+that has to stay consistent while abilities, physics, and power-ups all read and write it.
+
+It is the practical, copy-and-extend companion to the *Platformer (Mario-style)* case study in
+link:../../index.html[the core specification] (Section 16.1). Where the case study sketches the
+movement attribute set, the variable-height `GA_Jump`, and power-up effects, this pack ships the
+matching schema-conformant Attributes, Tags, Abilities, and Effects in `entities/`, plus a worked
+hero in `entities/gameplay_controller.yaml`.
+
+Platforming is the concrete seed, but the same pieces generalize to the wider *Action /
+Action-Adventure* family — hack-and-slash, stealth, Metroidvania — which layer combat, exploration,
+and progression on top of this movement-and-ability core.
+
+[NOTE]
+====
+Game titles named in this pack only illustrate the genre's typical mechanics. They are
+trademarks of their respective owners. This pack does not reproduce any game's data and is not
+affiliated with or endorsed by those owners.
+====
+
+[[relationship-to-core-spec]]
+== Relationship to the core specification
+
+This document is *additive*. It defines genre-specific Attributes, Tags, Abilities, and
+Effects on top of the core Universal Gameplay Ability System specification.
+
+* It MUST NOT redefine, override, or contradict any concept in the core spec.
+* All entities in `entities/` validate against the same `schemas/*.json` as the core.
+* It *reuses* the core lifecycle tag `State.Alive` by reference, and adds the platformer movement
+  states (`State.Grounded`, `State.InAir`, …) introduced by the §16.1 case study.
+* Movement state is mutated *only through Effects* (core spec §3.1) — abilities never write tags
+  directly — and the size/speed power-up stacking is the core modifier `Channel` mechanism
+  (link:../../index.html[core spec] §5.3), not a new construct.
+* `GA_Jump` is authored entirely in the core task vocabulary (core spec §10.8), including the
+  `WaitAny` construct; everything the data cannot express is listed under <<engine-seams>>.
+
+[[genre-attributes]]
+== Genre Attributes
+
+Defined in `entities/attribute_set.yaml` as the `PlatformerMovementSet` set.
+
+[cols="1,1,3",options="header"]
+|===
+| Attribute | Category | Role
+
+| `GravityScale` | Statistic | Multiplier on world gravity; raised by `GE_JumpCut` to cut a jump short.
+| `JumpVelocity` | Statistic | Upward impulse applied by physics when `GA_Jump` activates.
+| `AirControl` | Statistic | Fraction of ground control retained while airborne; clamped to `[0, 1]`.
+| `HorizontalSpeed` | Statistic | Ground run speed; raised while the invincibility star is active.
+| `CoyoteTimeDuration` | Statistic | Length of the grace window after leaving a ledge; the duration of `GE_CoyoteTime`.
+| `JumpBufferDuration` | Statistic | Tuning value for a physics-side jump buffer. The buffer this pack ships is the `OnFoot` action set's `InputBuffer` (window `0.15`).
+| `MaxJumpCount` | Statistic | Jumps allowed before landing, for a title's double-jump logic. `GA_Jump` as shipped allows one.
+| `VerticalVelocity` | Meta | Live vertical velocity kept in sync by the physics avatar.
+| `Scale` | Statistic | Character size; doubled by the Super power-up.
+| `MaxHealth` / `Health` | Statistic / Resource | `Health` is clamped to `[0, MaxHealth]`; reaching 0 costs a life (an engine seam).
+| `Lives` | Resource | Remaining lives; game over at 0 (an engine seam).
+|===
+
+[[genre-movement-state-machine]]
+== The movement state machine (the core action mechanic)
+
+A platformer lives or dies on *game feel*, and in UGAS that feel is a small *tag-driven state
+machine* whose transitions are owned by whichever system is responsible for them.
+
+=== Tag ownership follows responsibility
+
+[cols="1,2,2",options="header"]
+|===
+| State tag | Owner | How it changes
+
+| `State.Grounded` | Physics subsystem | `GE_Grounded` is applied on landing and removed on takeoff, or `CoyoteTimeDuration` after walking off a ledge.
+| `State.InAir` | `GA_Jump` | `ActivationOwnedTags`: held while the jump is active, removed when it ends on landing or is cancelled.
+| `Status.CoyoteTime` | Physics subsystem | `GE_CoyoteTime` is applied when the hero leaves a ledge without jumping and expires after `CoyoteTimeDuration`.
+|===
+
+No system writes another's tag, and *no system mutates tags directly* — every transition goes
+through an Effect (core spec §3.1). This is why `GA_Jump` does not toggle `State.Grounded`; it only
+reads it, and owns `State.InAir` through the effect the runtime generates for its
+`ActivationOwnedTags` (core spec §9.7).
+
+`State.InAir` therefore means "in a jump". A hero who simply walks off a ledge is not `State.InAir`,
+so `GA_GroundPound` is available from a jump only.
+
+Jump buffering is input, not state: a `Jump` pressed just before landing is held by the `OnFoot`
+action set's `InputBuffer` and activates `GA_Jump` once it can.
+
+=== Variable-height jump
+
+`GA_Jump` (`entities/ability_jump.yaml`) requires `State.Grounded`. Coyote time needs no second
+gate: physics keeps `GE_Grounded` applied through the grace window, so a late press passes the same
+check. When the ability activates, physics applies the `JumpVelocity` impulse and removes
+`GE_Grounded`. The task list then shapes the arc:
+
+. `WaitAny[WaitTagRemoved State.Grounded, WaitDelay 0.1]` — wait for lift-off, or give up after
+  `0.1` if physics refused the jump.
+. `WaitAny[WaitInputRelease Jump, WaitTagAdded State.Grounded]` — whichever comes first: the
+  player lets go, or the hero is back on the ground.
+. `ApplyEffectToOwner GE_JumpCut` — gravity is multiplied.
+. `WaitTagAdded State.Grounded` — wait for the landing.
+. `RemoveEffectFromOwner GE_JumpCut` — a cleanup task, so it also runs when the jump is cancelled.
+
+Held until landing, steps 2–5 complete in the same update and the cut is applied and removed at
+once. Released in the air, gravity stays multiplied from the release until the landing. A release
+on the way down is a fast fall; a title that wants the cut only while rising gates on
+`VerticalVelocity` in physics.
+
+The sequence waits on the `State.Grounded` *tag*, not on a one-shot landing event. A gameplay event
+that arrives before its `WaitGameplayEvent` task activates does not count (core spec §10.8), so a
+landing in the same step as the release — or a jump that never left the ground — would leave the
+ability waiting forever and the hero unable to jump again. A tag wait completes immediately when
+its condition already holds, so every path ends.
+
+`GE_JumpCut` places its gravity multiplier in the `JumpControl` channel, whose factor is one plus
+the sum of its magnitudes: latexmath:[1 + 1.5 = 2.5], i.e. `GravityScale` is
+latexmath:[1.0 \times 2.5 = 2.5] while the cut is active and `1.0` again once it is removed.
+
+=== Power-ups change attributes and grant tags
+
+Power-ups are durational Effects that grant a `State.PowerUp.*` tag and modify attributes.
+Percentage changes use named channels (additive within, multiplicative across), so `Value: 1.0` in
+the `SizeBonuses` channel reads as +100%.
+
+The Super Mushroom is two effects applied together by the pickup: `GE_SuperMushroom` (`Infinite`)
+is the form — the tag and the doubled `Scale` — and `GE_SuperMushroom_Heal` (`Instant`) is the
+extra hit point, written to the Base Value of `Health`. The hit point is not a modifier on the
+`Infinite` effect: a temporary `+1` would sit on top of a Base Value that damage can only lower to
+0, so Current `Health` could never drop below 1.
+
+.Worked example (`entities/gameplay_controller.yaml`)
+A hero who starts in the Super form (`GE_SuperMushroom` as a startup effect, `Health` Base Value 2):
+
+* `Scale`: base latexmath:[1.0 \times (1 + 1.0) = 2.0] (the `SizeBonuses` channel)
+* `Health`: base `2`, no modifier, so `2` — one `GE_ContactDamage` leaves `1`, a second leaves `0`
+
+These are exactly the `CurrentValue` entries recorded for the example hero.
+
+[[genre-tags]]
+== Genre Tags
+
+Defined in `entities/tag_registry.yaml` (additive only):
+
+* *Movement states* — `State.Grounded`, `State.InAir`, `Status.CoyoteTime`.
+* *Power-up states* — `State.PowerUp.Super|Invincible`, and `State.PowerUp.Fire` as an extension
+  point no shipped effect grants.
+* *Ability types* — `Ability.Type.Movement|Attack`.
+* *Hazards & combat* — `DamageType.Contact` (the `EffectTags` of `GE_ContactDamage`),
+  `DamageType.Pit` (extension point), `Immunity.Contact`.
+
+[[genre-abilities]]
+== Genre Abilities
+
+* `entities/ability_jump.yaml` — `GA_Jump`: the signature variable-height jump. Owns `State.InAir`
+  while active, applies `GE_JumpCut` on release and removes it on landing.
+* `entities/ability_ground_pound.yaml` — `GA_GroundPound`: a slam out of a jump. Requires
+  `State.InAir`, blocked while `State.Grounded`; when `State.Grounded` returns it applies
+  `GE_ContactDamage` to every `Hostile` GC within `200` units. Targets holding `Immunity.Contact`
+  are skipped because the effect's own `ApplicationBlockedTags` refuses them.
+
+[[genre-effects]]
+== Genre Effects
+
+* `entities/effect_grounded.yaml` — `GE_Grounded`: infinite; grants `State.Grounded`
+  (applied/removed by the physics subsystem).
+* `entities/effect_coyote_time.yaml` — `GE_CoyoteTime`: lasts `CoyoteTimeDuration`; grants
+  `Status.CoyoteTime` (applied by the physics subsystem).
+* `entities/effect_jump_cut.yaml` — `GE_JumpCut`: infinite until `GA_Jump` removes it; `+150%`
+  `GravityScale` in the `JumpControl` channel for a shorter jump.
+* `entities/effect_super_mushroom.yaml` — `GE_SuperMushroom`: infinite; doubles `Scale`
+  (`SizeBonuses` channel) and grants `State.PowerUp.Super`. `GE_SuperMushroom_Heal`: instant; `+1`
+  `Health`.
+* `entities/effect_invincibility_star.yaml` — `GE_InvincibilityStar`: lasts `10`; `+30%`
+  `HorizontalSpeed` and grants `State.PowerUp.Invincible` + `Immunity.Contact`.
+* `entities/effect_contact_damage.yaml` — `GE_ContactDamage`: instant; `-1` `Health`; refused by
+  targets holding `Immunity.Contact`. Used by hazards against the player and by `GA_GroundPound`
+  against enemies.
+
+[[using-this-pack]]
+== Using this pack
+
+. Copy `genres/action/` into your project (or load `entities/` directly via the
+  `ugas-schema-author` skill).
+. Keep, rename, or extend the `PlatformerMovementSet`; tune the jump-feel attributes first — they
+  carry most of the game feel.
+. Add new states as `State.*` tags granted by Effects (never mutate tags directly), and new
+  power-ups/attacks as Effects + Abilities.
+. Implement the <<engine-seams>> below in your engine.
+. Validate with `python scripts/validate_schema_examples.py` before committing.
+
+[[engine-seams]]
+== Engine seams
+
+Per core spec §15.5, this is everything a runtime must supply in engine or title code before the
+pack plays as described.
+
+[cols="2,2,5",options="header"]
+|===
+| Seam | Identifier in the data | What the runtime must do
+
+| Physics-owned state
+| `GE_Grounded`
+| Apply it when the hero lands and remove it on takeoff. After the hero walks off a ledge without
+  jumping, keep it for `CoyoteTimeDuration`, then remove it.
+
+| Physics-owned state
+| `GE_CoyoteTime`
+| Apply it when the hero walks off a ledge without jumping; remove it early if the hero jumps.
+
+| Physics-owned state
+| `VerticalVelocity`, `GravityScale`, `JumpVelocity`, `AirControl`, `HorizontalSpeed`, `Scale`
+| Read the Current Values each step to drive the body, and keep `VerticalVelocity` in sync.
+
+| Jump impulse
+| `GA_Jump` (activation), `JumpVelocity`
+| When `GA_Jump` activates, apply an upward impulse of `JumpVelocity` and remove `GE_Grounded`
+  (and `GE_CoyoteTime`).
+
+| Ground-pound plunge
+| `GA_GroundPound` (activation)
+| While `GA_GroundPound` is active, drive the hero straight down until it lands.
+
+| Attribute thresholds
+| `Health`, `State.PowerUp.Super`
+| When a hit lowers `Health` while the hero holds `State.PowerUp.Super`, remove `GE_SuperMushroom`
+  (the hero shrinks).
+
+| Attribute thresholds
+| `Health`, `Lives`
+| At `Health` 0, take one from `Lives` with an Instant effect of the title's own and respawn or
+  tear down the GC; at `Lives` 0, end the game.
+
+| Pickups and hazards (title logic)
+| `GE_SuperMushroom` + `GE_SuperMushroom_Heal`, `GE_InvincibilityStar`, `GE_ContactDamage`
+| Apply both mushroom effects on pickup, the star effect on pickup, and `GE_ContactDamage` to the
+  hero on contact with an enemy or hazard.
+
+| Spatial queries and affiliation
+| `Radius`, `Affiliation: Hostile` on `GA_GroundPound`
+| Provide the core spec §17.2 spatial index and a team model in which enemies are `Hostile` to the
+  hero.
+|===
+
+The pack uses no execution calculation, magnitude calculator, curve table, custom input modifier,
+presentation task, extension task, or gameplay event.

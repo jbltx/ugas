@@ -1,0 +1,55 @@
+# Light attack: the fast combo starter. Quick startup, short recovery, low damage.
+# Timeline from Commit (t = 0): startup 0 - 0.08 (Combat.Move.Startup), hit at 0.08, recovery
+# 0.08 - 0.26 (Combat.Move.Recovery). GE_LightAttackCooldown (0.3) is applied at Commit, so the next
+# jab is possible at 0.3.
+# The hit is ApplyEffectToTarget: GE_MeleeDamage goes to the nearest Hostile GC within MaxRange 1.5.
+# Affiliation is relative to the attacker, so the same ability works for either fighter. High / mid /
+# low guard rules are resolved by ExecCalc_MeleeResolution (engine seam).
+# Combo cancel: GA_HeavyAttack and GA_Special list Ability.Type.Light in CancelAbilitiesWithTags and
+# are not blocked by Combat.Move.Recovery, so committing either during this recovery cancels the
+# light. They ARE blocked by Combat.Move.Startup, so the wind-up cannot be skipped.
+# Cannot start while in hitstun, blockstun, staggered, blocking, or during any move phase.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.12/schemas/gameplay_ability.json
+Name: GA_LightAttack
+Tags:
+  AbilityTags:
+    - Ability.Type.Light
+  ActivationRequiredTags:
+    - State.Combat
+  ActivationBlockedTags:
+    - Combat.State.Hitstun
+    - Combat.State.Blockstun
+    - Combat.State.Staggered
+    - Combat.State.Blocking
+    - Combat.Move.Startup
+    - Combat.Move.Recovery
+Cooldown: GE_LightAttackCooldown
+Tasks:
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_MoveStartup
+  - Type: WaitDelay
+    Params:
+      Duration: 0.08
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_MoveStartup
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_MeleeDamage
+      MaxRange: 1.5
+      Affiliation: Hostile
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_MoveRecovery
+  - Type: WaitDelay
+    Params:
+      Duration: 0.18
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_MoveRecovery
+Metadata:
+  DisplayName: Light Attack
+  Description: A fast jab that starts combos; cancellable into a heavy attack
+  Icon: ui/icons/light_attack.png
