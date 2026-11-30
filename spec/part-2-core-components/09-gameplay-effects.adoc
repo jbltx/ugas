@@ -127,8 +127,10 @@ Infinite Effects::
   Modify the Current Value indefinitely until explicitly removed. Classic examples: passive auras, equipment bonuses, persistent status effects.
 
 A durational effect that declares a `Period` (§9.3) is the exception to "Base Value unchanged": its
-Modifiers are not held as Current-Value modifiers at all. Each periodic execution writes them to the
-Base Value like an Instant effect, and those writes do *not* revert when the effect ends. This is what
+`Add`, `AddPost` and `Override` modifiers are not held as Current-Value modifiers. Each periodic
+execution writes them to the Base Value like an Instant effect, and those writes do *not* revert when
+the effect ends. Its `Multiply` modifiers, if any, are never executed: they stay ordinary
+Current-Value modifiers for as long as the effect is active (§5.2). This is what
 makes a damage-over-time effect deal damage rather than lend it.
 
 [NOTE]
@@ -159,8 +161,8 @@ struct PeriodicSettings {
 ----
 
 Periodic effects behave like repeated Instant effects within a duration container. A periodic
-effect's Modifiers are not Current-Value modifiers: each execution writes them to the Base Value
-(§5.2), and those writes are permanent.
+effect's `Add`, `AddPost` and `Override` modifiers are not Current-Value modifiers: each execution
+writes them to the Base Value (§5.2), and those writes are permanent.
 
 ===== Timing (normative)
 
@@ -182,7 +184,10 @@ Let stem:[t_0] be the time the instance became active, stem:[P] its period and s
   end extends it, and an Instant write landing exactly on a buff's expiry is still made under the
   buff. A runtime MUST produce the same result for one update of 1.0 as for ten updates of 0.1.
 . *Operations.* An execution applies `Add`, `AddPost` and `Override` modifiers to the Base Value;
-  `Multiply` modifiers of a periodic effect are not applied on executions (§5.2).
+  `Multiply` modifiers of a periodic effect are not applied on executions and remain Current-Value
+  modifiers while the effect is active (§5.2).
+. *Removal.* An explicit removal at the same instant as a due execution or expiry is processed after
+  applications and before executions: an effect removed at an instant does not execute at it.
 
 [source,yaml,subs="+attributes"]
 ----

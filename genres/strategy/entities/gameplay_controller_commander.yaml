@@ -8,7 +8,7 @@
 #
 # Opening, from Minerals 50 at +10 per 1.0:
 #   t = 0    GA_ConstructBuilding (150) is refused: 50 - 150 < 0.
-#   t = 10   Minerals 150: GA_ConstructBuilding is affordable -> Minerals 0.
+#   t = 10   Minerals 150 once the t = 10 income ticks have run: GA_ConstructBuilding is affordable -> Minerals 0.
 #   t = 15   Minerals 50:  GA_TrainUnit is affordable -> Minerals 0, Supply 3;
 #            Cooldown.Ability.Train until t = 30, when the unit is produced.
 # Supply: three units bring Supply to 9; from Supply 8 the title holds GE_SupplyCapped, which
