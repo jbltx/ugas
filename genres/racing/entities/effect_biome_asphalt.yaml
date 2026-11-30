@@ -1,17 +1,14 @@
-# Surface area effect: dry asphalt. Overrides the Surface-channel grip to the clean 1.0 baseline,
-# clearing any prior off-track penalty. Infinite while the vehicle is on the surface.
-
+# Surface effect: dry asphalt, the baseline surface. It carries NO grip modifier - baseline grip is
+# simply the absence of a Surface-channel penalty - and only grants Surface.Asphalt while the
+# vehicle is on the track. (An Override here would replace the whole computed TireGripMultiplier,
+# tuning included, and Channel has no meaning on an Override, §5.3.)
+# Region-applied (core spec §17.4): the track's asphalt region lists it under AppliedEffects, so it
+# is applied when the vehicle's anchor enters and removed when it leaves - see scene_test_track.yaml.
+# Leaving a mud patch needs no "clearing": the mud region removes GE_Biome_Mud on exit.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_Biome_Asphalt
 DurationPolicy: Infinite
 ApplicationRequiredTags:
   - Vehicle
-Modifiers:
-  - Attribute: TireGripMultiplier
-    Operation: Override
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.0
-    Channel: Surface
 GrantedTags:
   - Surface.Asphalt

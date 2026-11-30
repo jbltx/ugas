@@ -1,0 +1,12 @@
+# Spun out: the car has lost control. Physics-owned state (engine seam, core spec §15.5): the
+# simulation applies this effect when it detects a spin. For 2.0 the vehicle has
+# Vehicle.State.SpunOut, which blocks GA_NitroBoost and GA_Drift, ends a drift in progress
+# (GA_Drift waits on the tag) and deactivates the RacingOnTrack action set.
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_SpunOut
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 2.0
+GrantedTags:
+  - Vehicle.State.SpunOut

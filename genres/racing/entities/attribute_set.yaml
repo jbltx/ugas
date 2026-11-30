@@ -26,14 +26,14 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Aero Downforce
-      Description: Downforce coefficient; scales effective traction with speed (see spec section 4)
+      Description: Downforce coefficient; scales effective traction with speed (see the pack spec, 'The traction pipeline')
       UICategory: Chassis
   - Name: TireGripMultiplier
     DefaultBaseValue: 1.0
     Category: Statistic
     Metadata:
       DisplayName: Tire Grip
-      Description: Aggregated grip; target of the Surface and Upgrades channels (see spec section 4)
+      Description: Aggregated grip; target of the Surface and Upgrades channels (see the pack spec, 'The traction pipeline')
       UICategory: Tires
   - Name: TireTemperature
     DefaultBaseValue: 80.0
@@ -43,7 +43,7 @@ Attributes:
       Max: 150.0
     Metadata:
       DisplayName: Tire Temperature
-      Description: Tire core temperature in degrees C; grip peaks in the 80-100 window
+      Description: Tire core temperature in degrees C, written by the physics simulation; grip peaks in the 80-100 window
       UICategory: Tires
 
   # --- Boost resource (spent by the nitro ability, refilled by drifting) ---
@@ -62,7 +62,7 @@ Attributes:
     ReplicationMode: All
     Metadata:
       DisplayName: Boost
-      Description: Nitro charge spent to activate GA_NitroBoost
+      Description: Nitro charge spent to activate GA_NitroBoost (25 per burst); refilled by GE_DriftCharge while drifting
       UICategory: Boost
 
   # --- Runtime physics state (driven each frame by the simulation / traction calc) ---
