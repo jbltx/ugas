@@ -77,11 +77,11 @@
           "effects": []
         },
         "trace": [
-          "send:1",
           "predict:1",
+          "send:1",
           "resync",
-          "send:2",
-          "authority:2"
+          "authority:2",
+          "send:2"
         ]
       }
     },

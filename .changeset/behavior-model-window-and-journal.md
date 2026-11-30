@@ -1,0 +1,5 @@
+---
+'ugas': patch
+---
+
+[Fixed] The behavioral reference model (`scripts/behavior_model.py`) now follows §13.8 where it previously diverged. The prediction window is measured from the oldest speculative record still in the journal, so it slides when a checkpoint retires earlier records instead of staying anchored to the first prediction (§13.8.2). A multi-frame `advance` records one step per frame and checks the limits before each, so a checkpoint can fall inside it. Every simulated frame is recorded while the client may predict, with or without input, so a periodic effect advances the same way before and after the first activation (§13.8.5). `reconnect` keeps the owning GC unless one is given and refuses an epoch that was already retired (§13.8.6). The trace now lists the prediction attempt before `send` (§13.4), and no longer reports `predict:N` or `replay:N` for an activation that applied nothing. **Breaking for adapters that compare `trace`:** `send:N` now follows `predict:N` / `authority:N` / `unwind:N`, and `replay:N` is absent when every node of the request was ineligible.

@@ -62,10 +62,9 @@
           1
         ],
         "trace": [
-          "send:1",
           "predict:1",
+          "send:1",
           "ineligible:1:0",
-          "replay:1",
           "update:1"
         ]
       }

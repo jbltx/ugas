@@ -61,11 +61,11 @@
           2
         ],
         "trace": [
-          "send:1",
           "predict:1",
+          "send:1",
           "expired",
-          "send:2",
-          "authority:2"
+          "authority:2",
+          "send:2"
         ]
       }
     }

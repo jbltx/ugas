@@ -175,6 +175,15 @@ class AsyncActivation:
                 "cooldowns": sorted(self.cooldowns), "tags": sorted(self.tags), "trace": self.trace[:]}
 
 
+def _shares(total, frames):
+    """Split a call's total milliseconds over its frames; the shares sum to the total.
+
+    Step i ends at floor(total * i / frames), and the last step ends exactly at total.
+    """
+    marks = [total * i // frames for i in range(frames)] + [total]
+    return [later - earlier for earlier, later in zip(marks, marks[1:])]
+
+
 class Prediction:
     def __init__(self, mana=100, max_millis=250, max_frames=16, max_actions=8,
                  max_requests=64, epoch=1, owner="player", period_ms=0, tick_mana=0):
@@ -187,6 +196,7 @@ class Prediction:
         self.max_millis, self.max_frames = max_millis, max_frames
         self.max_actions, self.max_requests = max_actions, max_requests
         self.epoch, self.owner = epoch, owner
+        self.retired_epochs = set()
         self.now = self.frame = self.revision = self.watermark = 0
         self.requests = {}
         self.terminal = {}
@@ -197,7 +207,6 @@ class Prediction:
         self.ready = True
         self.next_base = 1
         self.frame_actions = 0
-        self.window_start = None
 
     def _apply(self, request, replay=False, subs=None):
         allowed = set(subs) if subs is not None else {n["sub"] for n in request["nodes"]}
@@ -216,13 +225,26 @@ class Prediction:
             applied.append(node["sub"])
             if node.get("target") and not node.get("authority_only") and label not in self.presentation_retired:
                 self.overlays.add(label)
-        self.trace.append(("replay:" if replay else "predict:") + str(request["base"]))
+        if applied:  # an activation that applied nothing was neither predicted nor replayed
+            self.trace.append(("replay:" if replay else "predict:") + str(request["base"]))
         return applied
 
-    def _record(self, action):
+    def _record(self, action, since):
+        # One record per simulated frame. `since` is the local (monotonic ms, frame) boundary
+        # the action started from: the window is measured from the oldest one still retained.
         if not self.journal or self.journal[-1]["frame"] != self.frame:
             self.journal.append({"time": self.now, "frame": self.frame, "actions": []})
-        self.journal[-1]["actions"].append(action)
+        self.journal[-1]["actions"].append({**action, "since": since})
+
+    def _expired(self, since=None):
+        """§13.8.2: at equality with either limit, speculation stops.
+
+        Both limits are measured from the oldest speculative record still in the journal,
+        so the window slides as authoritative checkpoints retire the records before it.
+        """
+        start_time, start_frame = self.journal[0]["actions"][0]["since"] if self.journal else since
+        return (self.now - start_time >= self.max_millis
+                or self.frame - start_frame >= self.max_frames)
 
     def _tick(self, milliseconds):
         if self.period_ms:
@@ -251,8 +273,14 @@ class Prediction:
         self.next_base += 1
         request = {**payload, "payload": payload, "time": self.now, "frame": self.frame}
         self.requests[base] = request
+        # §13.4: predict when possible, then submit exactly once either way.
+        self._predict(request)
         self.trace.append("send:" + str(base))
-        eligible = (self.ready and predictable and self.frame_actions + len(nodes) <= self.max_actions)
+
+    def _predict(self, request):
+        base, nodes = request["base"], request["nodes"]
+        eligible = (self.ready and request["predictable"]
+                    and self.frame_actions + len(nodes) <= self.max_actions)
         if not eligible:
             self.trace.append("authority:" + str(base))
             return
@@ -260,42 +288,47 @@ class Prediction:
         before = deepcopy(self.state)
         overlays = self.overlays.copy()
         subs = self._apply(request)
-        if local_failure or late_nonpredictable:
+        if request["local_failure"] or request["late_nonpredictable"]:
             self.state = before
             self.overlays = overlays
             self.trace.append("unwind:" + str(base))
             return
         if not subs:
             return  # The original authoritative request remains outstanding.
-        if self.window_start is None:
-            self.window_start = (self.now, self.frame)
-        self._record({"kind": "request", "request": request, "subs": subs})
+        self._record({"kind": "request", "request": request, "subs": subs}, (self.now, self.frame))
 
     def _discard(self, reason):
         self.state = deepcopy(self.baseline)
         self.overlays.clear()
         self.journal.clear()
-        self.window_start = None
         self.ready = False
         self.trace.append(reason)
 
     def advance(self, milliseconds, frames=1, simulation_ms=None):
         require(milliseconds >= 0 and frames >= 0, "time cannot move backwards")
         require(frames > 0 or simulation_ms in (None, 0), "simulation time requires frame progress")
-        self.now += milliseconds
-        self.frame += frames
-        if frames:
-            self.frame_actions = 0
-        if self.journal:
-            start_time, start_frame = self.window_start
-            if self.now - start_time >= self.max_millis or self.frame - start_frame >= self.max_frames:
+        require(simulation_ms is None or simulation_ms >= 0, "time cannot move backwards")
+        if not frames:
+            # A clock-only check can expire prediction but never simulates, records a step
+            # or reopens the per-frame action capacity.
+            self.now += milliseconds
+            if self.journal and self._expired():
                 self._discard("expired")
-            elif frames:
-                # A clock-only check can expire prediction but never simulates or records
-                # another substep. Each new frame contributes at most one timer record.
-                delta = milliseconds if simulation_ms is None else simulation_ms
-                self._tick(delta)
-                self._record({"kind": "tick", "milliseconds": delta})
+            return
+        simulation = milliseconds if simulation_ms is None else simulation_ms
+        for wall, delta in zip(_shares(milliseconds, frames), _shares(simulation, frames)):
+            since = (self.now, self.frame)
+            self.now += wall
+            self.frame += 1
+            self.frame_actions = 0
+            if not self.ready:
+                continue  # awaiting authority: nothing is simulated ahead of the baseline
+            if self._expired(since):  # checked before each step, including idle ones
+                self._discard("expired")
+                continue
+            # Every simulated frame, idle or not, is one replayable record (§13.8.5).
+            self._tick(delta)
+            self._record({"kind": "tick", "milliseconds": delta}, since)
 
     def receipt(self, base):
         require(base in self.requests, "unknown request")
@@ -319,7 +352,7 @@ class Prediction:
         try:
             require(resolved_through >= self.watermark, "decreasing resolution watermark")
             require(resolved_through < self.next_base, "resolution watermark exceeds allocated inputs")
-            resolved = set()
+            resolved = {}
             for group in outcomes:
                 base = group["base"]
                 if base <= self.watermark:
@@ -332,7 +365,7 @@ class Prediction:
                     require(not ok or n["parent"] is None or accepted[n["parent"]], "accepted descendant of rejected parent")
                 require(base not in self.terminal or self.terminal[base] == accepted,
                         "terminal outcome changed")
-                resolved.add(base)
+                resolved[base] = accepted[:]
             require(all(base in resolved or base in self.terminal for base in self.requests if base <= resolved_through),
                     "watermark crossed pending input")
         except ValueError:
@@ -343,52 +376,46 @@ class Prediction:
         self.state = deepcopy(state)
         self.overlays.clear()
         # Outcomes identify executions already incorporated, even past the watermark.
-        incorporated = set(included or []) | resolved
-        suffix = []
-        for record in self.journal:
-            actions = [a for a in record["actions"]
-                       if (a["kind"] == "request" and a["request"]["base"] not in incorporated)
-                       or (a["kind"] == "tick" and record["frame"] > checkpoint_frame)]
-            if actions:
-                suffix.append({**record, "actions": actions})
-        self.journal = suffix
-        if not suffix:
-            self.window_start = None
-        for group in outcomes:
-            if group["base"] in self.requests:
-                self.terminal[group["base"]] = group["accepted"][:]
+        incorporated = set(included or []) | set(resolved)
+        self.terminal.update(resolved)
         for base in list(self.requests):
             if base <= resolved_through:
                 retired = self.requests.pop(base)
                 self.terminal.pop(base, None)
                 self.presentation_retired.difference_update(
                     f'{base}:{node["sub"]}' for node in retired["nodes"])
-        if not complete_history or (not self.ready and suffix):
+        if not complete_history:
             self._discard("resync")
             return
         self.ready = True
+        # Replay the suffix after the checkpoint: steps the State already represents and
+        # attempts it already incorporates are dropped, everything else keeps its order.
         replayed = []
-        for record in suffix:
+        for record in self.journal:
             actions = []
             for action in record["actions"]:
                 if action["kind"] == "request":
+                    if action["request"]["base"] in incorporated:
+                        continue
                     subs = self._apply(action["request"], replay=True, subs=action["subs"])
                     if subs:
                         actions.append({**action, "subs": subs})
-                else:
+                elif record["frame"] > checkpoint_frame:
                     self._tick(action["milliseconds"])
                     self.trace.append("replay-step:" + str(record["frame"]))
                     actions.append(action)
             if actions:
                 replayed.append({**record, "actions": actions})
         self.journal = replayed
-        if not replayed:
-            self.window_start = None
         self.trace.append("update:" + str(revision))
 
-    def reconnect(self, epoch, owner="player"):
+    def reconnect(self, epoch, owner=None):
         require(epoch != self.epoch, "epoch must change")
-        self.epoch, self.owner = epoch, owner
+        require(epoch not in self.retired_epochs, "epoch already retired")
+        self.retired_epochs.add(self.epoch)
+        self.epoch = epoch
+        if owner is not None:  # the owning GC is stable across connection epochs
+            self.owner = owner
         self.requests.clear()
         self.terminal.clear()
         self.presentation_retired.clear()

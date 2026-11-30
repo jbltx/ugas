@@ -13,6 +13,8 @@ from behavior_model import AsyncActivation, Prediction, RNG
 from run_behavior_conformance import ROOT, json_equal, load, run, run_case
 
 CORPUS = ROOT / "conformance/behavior"
+BASELINE = {"mana": 100, "tags": [], "cooldowns": [], "effects": []}
+ROOT_NODE = [{"sub": 0, "parent": None, "cost": 10}]
 
 
 class BehaviorConformanceTests(unittest.TestCase):
@@ -236,20 +238,166 @@ class BehaviorConformanceTests(unittest.TestCase):
                 self.assertEqual(len(model.commits), int(order[0] == "success"))
 
     def test_resolving_root_does_not_extend_idle_replay_window(self):
+        # The checkpoint is frame 0, so the idle step of frame 1 stays speculative after the
+        # root resolves: the window still counts from that checkpoint, in frames and in time.
+        for advance, survives in (((0, 14), True), ((0, 15), False), ((248, 1), True), ((249, 1), False)):
+            with self.subTest(advance=advance):
+                model = Prediction()
+                model.submit(1, ROOT_NODE)
+                model.advance(1)
+                model.update(1, BASELINE, [{"base": 1, "accepted": [False]}], resolved_through=1)
+                self.assertEqual(model.observe()["history_frames"], 1)
+                model.advance(advance[0], frames=advance[1])
+                self.assertEqual(model.ready, survives)
+                self.assertEqual(model.state, BASELINE)
+                self.assertEqual(model.trace.count("expired"), int(not survives))
+
+    def test_window_slides_to_the_oldest_remaining_record(self):
+        # §13.8.2: both limits are measured from the oldest speculative frame still retained.
         model = Prediction()
-        model.submit(1, [{"sub": 0, "parent": None, "cost": 10}])
-        model.advance(1)
-        baseline = {"mana": 100, "tags": [], "cooldowns": [], "effects": []}
-        model.update(1, baseline, [{"base": 1, "accepted": [False]}], resolved_through=1)
-        model.advance(0, frames=15)
+        model.submit(1, ROOT_NODE)
+        model.advance(100)
+        model.submit(2, ROOT_NODE)
+        model.advance(100)
+        confirmed = {**BASELINE, "mana": 90}
+        model.update(1, confirmed, [{"base": 1, "accepted": [True]}], resolved_through=1, checkpoint_frame=1)
+        self.assertEqual(model.journal[0]["actions"][0]["since"], (100, 1))
+        model.advance(149, frames=0)  # 349 ms after the first prediction, 249 after the oldest record
+        self.assertTrue(model.ready)
+        self.assertEqual(model.state["mana"], 80)
+        model.advance(1, frames=0)
         self.assertFalse(model.ready)
-        self.assertEqual(model.state, baseline)
+        self.assertEqual(model.state, confirmed)
+        # A checkpoint that retires every record leaves no window to expire.
+        model = Prediction()
+        model.submit(1, ROOT_NODE)
+        model.advance(100)
+        model.update(1, confirmed, [{"base": 1, "accepted": [True]}], resolved_through=1, checkpoint_frame=1)
+        self.assertEqual(model.journal, [])
+        model.advance(1000, frames=0)
+        self.assertTrue(model.ready)
+        model.advance(249, frames=15)
+        self.assertTrue(model.ready)
+        self.assertEqual(model.observe()["history_frames"], 15)
+
+    def test_multi_frame_advance_records_one_step_per_frame(self):
+        model = Prediction(period_ms=10, tick_mana=5)
+        model.submit(1, ROOT_NODE)
+        model.advance(10, frames=4, simulation_ms=40)
+        self.assertEqual([record["frame"] for record in model.journal], [0, 1, 2, 3, 4])
+        self.assertEqual([record["time"] for record in model.journal], [0, 2, 5, 7, 10])
+        ticks = [action for record in model.journal for action in record["actions"] if action["kind"] == "tick"]
+        self.assertEqual([tick["milliseconds"] for tick in ticks], [10, 10, 10, 10])
+        self.assertEqual([tick["since"] for tick in ticks], [(0, 0), (2, 1), (5, 2), (7, 3)])
+        self.assertEqual((model.now, model.frame), (10, 4))
+        self.assertEqual(model.state["period"], {"elapsed": 0, "count": 4})
+        # Fractional totals still sum exactly, and action capacity reopens every frame.
+        model = Prediction(max_actions=1)
+        model.submit(1, ROOT_NODE)
+        model.advance(2.5, frames=2)
+        self.assertEqual(model.now, 2.5)
+        self.assertEqual([record["time"] for record in model.journal], [0, 1.0, 2.5])
+        model.submit(2, ROOT_NODE)
+        self.assertEqual(model.observe()["journal"], [1, 2])
+        # Expiry inside the call stops simulation there; the clock and frame still advance.
+        model = Prediction(period_ms=10, tick_mana=5)
+        model.submit(1, ROOT_NODE)
+        model.advance(200, frames=20, simulation_ms=200)
+        self.assertEqual((model.now, model.frame, model.ready), (200, 20, False))
+        self.assertEqual(model.trace, ["predict:1", "send:1", "expired"])
+        self.assertEqual(model.state, model.baseline)
+
+    def test_negative_time_is_rejected_before_mutation(self):
+        model = Prediction(period_ms=10, tick_mana=5)
+        model.submit(1, ROOT_NODE)
+        before = deepcopy(vars(model))
+        for args in ((-1,), (1, -1), (1, 1, -1), (1, 1, -5)):
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError, "time cannot move backwards"):
+                model.advance(*args)
+            self.assertEqual(vars(model), before)
+        clock = AsyncActivation()
+        with self.assertRaisesRegex(ValueError, "time cannot move backwards"):
+            clock.advance(-1)
+        self.assertEqual(clock.now, 0)
+
+    def test_reconnect_keeps_owner_and_rejects_retired_epochs(self):
+        model = Prediction(owner="hero", epoch=3)
+        model.reconnect(4)
+        self.assertEqual((model.owner, model.epoch, model.ready), ("hero", 4, False))
+        model.update(1, BASELINE, [], owner="player")
+        self.assertEqual(model.revision, 0)
+        model.update(1, BASELINE, [], owner="hero", epoch=4)
+        self.assertEqual((model.revision, model.ready), (1, True))
+        for epoch, message in ((3, "epoch already retired"), (4, "epoch must change")):
+            before = deepcopy(vars(model))
+            with self.subTest(epoch=epoch), self.assertRaisesRegex(ValueError, message):
+                model.reconnect(epoch)
+            self.assertEqual(vars(model), before)
+        model.reconnect(5, owner="other")
+        self.assertEqual((model.owner, model.epoch), ("other", 5))
+        for epoch in (3, 4):
+            with self.assertRaisesRegex(ValueError, "epoch already retired"):
+                model.reconnect(epoch)
+
+    def test_invalid_model_limits_are_rejected(self):
+        for limits in ({"max_millis": 0}, {"max_frames": 0}, {"max_actions": 0}, {"max_requests": 0},
+                       {"max_frames": -1}):
+            with self.subTest(limits=limits), self.assertRaisesRegex(ValueError, "invalid prediction limits"):
+                Prediction(**limits)
+        self.assertEqual(Prediction(max_millis=1, max_frames=1, max_actions=1, max_requests=1).max_frames, 1)
+        for timeout in (0, -1, float("inf"), float("nan")):
+            with self.subTest(timeout=timeout):
+                with self.assertRaisesRegex(ValueError, "invalid default timeout"):
+                    AsyncActivation(default_timeout=timeout)
+                model = AsyncActivation()
+                with self.assertRaisesRegex(ValueError, "invalid timeout"):
+                    model.start("A", timeout=timeout)
+                self.assertEqual(model.attempts, {})
+        self.assertEqual(AsyncActivation(default_timeout=1).default_timeout, 1)
+
+    def test_documented_defaults(self):
+        prediction = Prediction()
+        self.assertEqual((prediction.max_millis, prediction.max_frames, prediction.max_actions,
+                          prediction.max_requests, prediction.epoch, prediction.owner),
+                         (250, 16, 8, 64, 1, "player"))
+        self.assertEqual(prediction.state, BASELINE)
+        self.assertEqual((prediction.period_ms, prediction.tick_mana), (0, 0))
+        activation = AsyncActivation()
+        self.assertEqual((activation.mana, activation.default_timeout, activation.max_requests), (100, 5000, 64))
+        rng = RNG()
+        self.assertEqual((rng.increment, rng.draws), (109, 0))
+        # One millisecond is a valid deadline; a stale outcome for a retired Base stores nothing.
+        activation.start("A", timeout=1)
+        self.assertEqual(activation.attempts["A"]["deadline"], 1)
+        prediction.submit(1, ROOT_NODE)
+        prediction.update(1, BASELINE, [{"base": 1, "accepted": [False]}], resolved_through=1)
+        prediction.update(2, BASELINE, [{"base": 1, "accepted": [True]}], resolved_through=1)
+        self.assertEqual((prediction.terminal, prediction.requests, prediction.revision), ({}, {}, 2))
+
+    def test_base_and_sub_limits(self):
+        model = Prediction(max_requests=1)
+        model.next_base = (1 << 32) - 1
+        model.submit((1 << 32) - 1, ROOT_NODE)
+        self.assertEqual(model.observe()["pending"], [(1 << 32) - 1])
+        model = Prediction()
+        model.next_base = 1 << 32
+        with self.assertRaisesRegex(ValueError, "invalid or exhausted Base"):
+            model.submit(1 << 32, ROOT_NODE)
+        # Sub 65535 is the reserved NONE value; 65534 is the last usable one.
+        group = [{"sub": i, "parent": None if i == 0 else 0, "cost": 0} for i in range(65535)]
+        model = Prediction(max_actions=1 << 16)
+        model.submit(1, group)
+        self.assertEqual(len(model.state["tags"]), 65535)
+        model = Prediction(max_actions=1 << 17)
+        with self.assertRaisesRegex(ValueError, "invalid Sub allocation"):
+            model.submit(1, group + [{"sub": 65535, "parent": 0, "cost": 0}])
+        self.assertEqual(model.requests, {})
 
     def test_retransmission_cannot_change_terminal_outcome(self):
         model = Prediction()
         nodes = [{"sub": 0, "parent": None, "cost": 10}]
         model.submit(1, nodes)
-        baseline = {"mana": 100, "tags": [], "cooldowns": [], "effects": []}
+        baseline = BASELINE
         model.update(1, baseline, [{"base": 1, "accepted": [False]}])
         model.update(2, baseline, [{"base": 1, "accepted": [False]}])
         model.submit(1, nodes)
@@ -313,6 +461,7 @@ class BehaviorConformanceTests(unittest.TestCase):
             self.assertEqual(model.presentation_retired, {f"{base}:0"})
             model.update(2 * base, baseline, [], resolved_through=base)
             self.assertEqual(model.presentation_retired, set())
+            self.assertEqual(model.terminal, {})
             self.assertEqual(model.requests, {})
             self.assertEqual(model.journal, [])
             # A retransmission below the watermark must not revive presentation.
@@ -341,10 +490,16 @@ class BehaviorConformanceTests(unittest.TestCase):
             model.update(2, deepcopy(model.baseline), [], resolved_through=3)
 
     def test_invalid_rng_inputs_and_extreme_ranges(self):
-        with self.assertRaises(ValueError):
-            RNG(seed=str(1 << 64))
-        with self.assertRaises(ValueError):
-            RNG(sub=65535)
+        for seed in (str(1 << 64), "-1", "4.2", "", 42, "0x2a"):
+            with self.subTest(seed=seed), self.assertRaisesRegex(ValueError, "seed"):
+                RNG(seed=seed)
+        for sub in (65535, -1):
+            with self.subTest(sub=sub), self.assertRaisesRegex(ValueError, "out of range"):
+                RNG(sub=sub)
+        self.assertEqual(RNG(seed=str((1 << 64) - 1), sub=65534).increment, 131069)
+        self.assertEqual(RNG(seed="0", sub=0).increment, 1)
+        with self.assertRaisesRegex(ValueError, "unknown RNG operation"):
+            RNG().next("double")
         rng = RNG()
         rng.next("int", -(1 << 31), 1 << 31)
         self.assertEqual(rng.output, [2707161783 - (1 << 31)])
