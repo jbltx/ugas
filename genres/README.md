@@ -18,13 +18,45 @@ Each pack is one self-contained directory under `genres/`, named in kebab-case:
 ```
 genres/
   README.md            <- this file (convention + index)
+  index.adoc           <- rendered pack index (genres/index.html)
+  taxonomy.adoc        <- non-normative genre taxonomy (genres/taxonomy.html)
   _template/           <- copyable skeleton pack
   <genre>/
-    spec.adoc          <- additional genre spec (extends the core spec)
+    pack.yaml          <- pack metadata: id, scope, signatureMechanic
+    spec.adoc          <- additional genre spec (extends the core spec), ends with "Engine seams"
     entities/
       *.yaml           <- template entities, each $schema-tagged with real values
     README.md          <- what the pack is + how to use it
 ```
+
+`pack.yaml` is the one file under a pack that is not a schema instance. It carries three keys:
+
+```yaml
+id: <genre>                 # the directory name
+scope: '...'                # one sentence: the genre and a few example titles
+signatureMechanic: '...'    # one sentence: the mechanic the pack is built around
+```
+
+`scripts/build_genre_manifest.py` reads it to build `genres/index.json`, the machine-readable pack
+menu (`id`, `title` from the `spec.adoc` heading, `scope`, `signatureMechanic`, and one entry per
+entity document). A directory whose name starts with `_` is left out of the manifest.
+
+### Naming conventions
+
+| Entity | `Name` | File |
+|--------|--------|------|
+| Attribute Set | `<Genre><Purpose>Set` / `<Genre>Attributes` | `entities/attribute_set.yaml` |
+| Tag registry | — | `entities/tag_registry.yaml` |
+| Gameplay Ability | `GA_<Name>` | `entities/ability_<name>.yaml` |
+| Gameplay Effect | `GE_<Name>` | `entities/effect_<name>.yaml` |
+| Gameplay Controller | `GC_<Name>` | `entities/gameplay_controller.yaml` |
+| Input Actions | the action name | `entities/input_actions.yaml` (one YAML document per action) |
+| Input Action Set | the set name | `entities/input_action_set_<set>.yaml` |
+| Input Mapping | — | `entities/input_mapping_<set>_<platform>.yaml` |
+| Input Modifiers | the modifier name | `entities/input_modifiers.yaml` |
+
+Engine-side calculators are named `ExecCalc_<Name>` and `MMC_<Name>`. Tags are dot-separated
+PascalCase segments; cooldown tags live under the reserved `Cooldown.*` prefix.
 
 ## Rules
 
@@ -35,20 +67,33 @@ genres/
   instance carrying a root `$schema` key that ends in one of the core UGAS schemas
   (e.g. `…/schemas/attribute.json`). Use the version placeholder:
   `$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/<name>.json`.
-  Only such entity files may live under `genres/` — `scripts/validate_schema_examples.py`
-  validates the whole tree and fails on a missing/unknown `$schema`.
+  Apart from each pack's `pack.yaml` (and the generated `index.json`), only such entity files may
+  live under `genres/` — `scripts/validate_schema_examples.py` validates the whole tree and fails
+  on a missing/unknown `$schema`. The schemas are closed: an unknown key is an error.
 - **Entities must resolve as a set.** Each pack ships standalone, so every Attribute, Effect,
   Ability, Input and tag its entities name must be defined in that same pack's `entities/`
   (tags in its tag registry). Check with
   `python scripts/check_example_references.py genres/<genre>/entities`; CI runs it per pack.
 - **No placeholder scalars.** Use real values; tokens like `string` or `float` fail validation.
+- **States are durational effects.** A tag is granted by a `HasDuration` or `Infinite` effect and
+  leaves with it; `GrantedTags` on an `Instant` effect is rejected. Every state tag a pack relies on
+  has a source: an effect, the controller's `OwnedTags`, or an engine seam that applies a named
+  effect.
+- **The controller is a configuration.** `gameplay_controller.yaml` describes what a character is
+  created from (core spec §4.6): Base Values, granted abilities, startup effects, and only the tags
+  it always owns.
+- **Engine seams are listed.** Each `spec.adoc` ends with an "Engine seams" section (core spec
+  §15.5) naming everything a runtime must implement in engine code — threshold reactions,
+  calculators, presentation and extension tasks, gameplay events, physics-owned effects, spatial
+  queries and affiliation — or stating that there is none.
 - **Consistent docs.** Reuse the core AsciiDoc header attributes (see `_template/spec.adoc`).
   Each `spec.adoc` is built to its own `genres/<genre>/index.html` by the docs workflows.
 
 ## Authoring a new pack
 
 1. Copy `_template/` to `genres/<your-genre>/`.
-2. Rename and fill in `spec.adoc`, the `entities/`, and `README.md`.
+2. Set `id`, `scope` and `signatureMechanic` in `pack.yaml`, then rename and fill in `spec.adoc`,
+   the `entities/`, and `README.md`.
 3. Run `python scripts/validate_schema_examples.py` and
    `python scripts/check_example_references.py genres/<your-genre>/entities` — both must pass.
 
@@ -67,8 +112,8 @@ consume packs the same two ways:
 4. Extend **additively**: add new mechanics as Effects + Abilities, and new states as
    `State.*` tags **granted by Effects** (never mutate tags directly). Don't contradict the
    core spec or the pack's spec.
-5. Implement the engine seams the pack names — its `ExecCalc_*` calculators — in your engine;
-   everything else is data.
+5. Implement the engine seams the pack lists (the "Engine seams" section of its `spec.adoc`) in
+   your engine; everything else is data.
 6. Run `python scripts/validate_schema_examples.py` before committing.
 
 ### Skill-driven: let an agent scaffold it

@@ -1,0 +1,17 @@
+# Template entity: Instant Gameplay Effect (file: effect_<name>.yaml, Name: GE_<Name>).
+# An Instant effect writes the Base Value and is never "active", so it cannot carry GrantedTags
+# (the schema rejects that). EffectTags classify the effect itself; GameplayCues are cosmetic.
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_ExampleDamage
+DurationPolicy: Instant
+EffectTags:
+  - DamageType.Example
+Modifiers:
+  - Attribute: Health
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -10.0
+GameplayCues:
+  - GameplayCue.Example.Hit

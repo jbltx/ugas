@@ -1,0 +1,18 @@
+# Template entity: a periodic effect. With a Period, each execution writes the Base Value and the
+# change is permanent (§9.3); without one, the same modifier would be a temporary bonus that
+# disappears with the effect. Infinite + Period 1.0: +5 Energy at t = 1, 2, 3, ... clamped to
+# MaxEnergy. Listed as a startup effect in gameplay_controller.yaml. After one cast (100 -> 75) the
+# pool is full again 5 time units later.
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_EnergyRegen
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: false
+Modifiers:
+  - Attribute: Energy
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 5.0

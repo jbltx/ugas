@@ -1,0 +1,25 @@
+# Template entity: Input Actions (file: input_actions.yaml, one YAML document per action).
+# An ability is bound to an action by the controller grant's InputID.
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
+Name: Example
+ValueType: Digital
+TriggerBehavior: OnPressed
+ConsumeInput: true
+Tags:
+  ActionTags:
+    - Ability.Type.Example
+Metadata:
+  DisplayName: Example Action
+  Description: Replace with a genre-specific input action
+  Category: General
+---
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
+Name: Move
+ValueType: Axis2D
+TriggerBehavior: WhileHeld
+ConsumeInput: true
+Metadata:
+  DisplayName: Move
+  Description: Continuous 2D movement input
+  Category: Movement
