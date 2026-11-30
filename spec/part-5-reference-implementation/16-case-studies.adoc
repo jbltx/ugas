@@ -133,7 +133,8 @@ Name: "VehiclePerformanceSet"
 Attributes:
   - Name: "EngineTorque"
     DefaultBaseValue: 400.0
-    Description: "Base torque in Nm"
+    Metadata:
+      Description: "Base torque in Nm"
 
   - Name: "EngineRPM"
     DefaultBaseValue: 0.0
@@ -141,7 +142,8 @@ Attributes:
 
   - Name: "MaxSpeed"
     DefaultBaseValue: 250.0
-    Description: "Top speed in km/h"
+    Metadata:
+      Description: "Top speed in km/h"
 
   - Name: "TireGripMultiplier"
     DefaultBaseValue: 1.0
@@ -149,7 +151,8 @@ Attributes:
 
   - Name: "AeroDownforce"
     DefaultBaseValue: 100.0
-    Description: "Downforce coefficient"
+    Metadata:
+      Description: "Downforce coefficient"
 
   - Name: "TireTemperature"
     DefaultBaseValue: 80.0

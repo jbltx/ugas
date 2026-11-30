@@ -84,7 +84,8 @@ def schema_key_from_schema_id(schema_id: Any) -> Optional[str]:
     return None
 
 
-SOURCE_BLOCK = re.compile(r"^\[source,(yaml|yml|json)\b([^\]]*)\]\s*$")
+SOURCE_BLOCK = re.compile(r"^\[source,\s*(yaml|yml|json)\b([^\]]*)\]\s*$")
+BLOCK_TITLE = re.compile(r"^\.[^\s.].*$")
 ATTRIBUTE_ENTRY = re.compile(r"^:([\w-]+):\s*(.*)$")
 ATTRIBUTE_REF = re.compile(r"\{([\w-]+)\}")
 
@@ -111,12 +112,17 @@ def extract_adoc_blocks(
     i = 0
     while i < len(lines):
         match = SOURCE_BLOCK.match(lines[i])
-        if not match or i + 1 >= len(lines) or not re.fullmatch(r"-{4,}", lines[i + 1]):
+        # A block title (".Some title") may sit between the attribute line and the
+        # delimiter; Asciidoctor accepts it in either position.
+        fence = i + 1
+        while match and fence < len(lines) and BLOCK_TITLE.match(lines[fence]):
+            fence += 1
+        if not match or fence >= len(lines) or not re.fullmatch(r"-{4,}", lines[fence]):
             i += 1
             continue
         lang, options = match.group(1), match.group(2)
-        delimiter = lines[i + 1]
-        start = i + 2
+        delimiter = lines[fence]
+        start = fence + 1
         end = start
         while end < len(lines) and lines[end] != delimiter:
             end += 1
@@ -251,26 +257,23 @@ def main() -> int:
             for index, doc in enumerate(docs, start=1):
                 if doc is None:
                     continue
-                normalized = normalize_candidate(doc)
-                if normalized is None:
+                source = f"{rel}:{start_line} (doc {index})"
+                # A snippet that carries a $schema line claims to be a complete entity.
+                # It is validated in full: an unknown schema, a placeholder value or a
+                # missing required field is a broken example, not a "partial snippet".
+                # Only snippets WITHOUT $schema (shape sketches, fragments) are skipped.
+                if not isinstance(doc, dict) or "$schema" not in doc:
                     skipped_spec += 1
+                    continue
+                normalized = normalize_candidate(doc)
+                if normalized is None or normalized[0] not in validators:
+                    errors.append(f"{source}: $schema {doc.get('$schema')!r} names no UGAS schema")
                     continue
 
                 schema_key, payload = normalized
-                if schema_key not in validators:
-                    skipped_spec += 1
-                    continue
-
                 if has_placeholder(payload):
-                    skipped_spec += 1
+                    errors.append(f"{source}: placeholder values in a snippet that declares $schema")
                     continue
-
-                required = required_fields.get(schema_key, [])
-                if required and not all(key in payload for key in required):
-                    skipped_spec += 1
-                    continue
-
-                source = f"{rel}:{start_line} (doc {index})"
                 validate_document(validators[schema_key], payload, source, errors)
                 validated_count += 1
                 spec_validated += 1
