@@ -98,6 +98,15 @@ class GA_Jump extends GameplayAbility {
 }
 ----
 
+The class above is a code-defined ability. The same jump can be authored as data with the core task
+vocabulary (§10.8), provided it waits on _state_ rather than on a one-shot landing event: own
+`State.InAir` through `ActivationOwnedTags`, then
+`WaitAny[WaitTagRemoved{State.Grounded}, WaitDelay]` (lift-off),
+`WaitAny[WaitInputRelease{Jump}, WaitTagAdded{State.Grounded}]`, `ApplyEffectToOwner{GE_JumpCut}`,
+`WaitTagAdded{State.Grounded}`, `RemoveEffectFromOwner{GE_JumpCut}`. A sequence that waited for an
+`Event.Landed` after the release would hang whenever the landing came first. The `action` genre pack
+ships this form; the impulse and the grounded effect remain engine seams (§15.5).
+
 ===== Power-Up Effects
 
 [source,yaml,subs="+attributes"]
@@ -113,13 +122,21 @@ Modifiers:
     Magnitude:
       Type: ScalableFloat
       Value: 1.0  # +100% (doubles size)
+GameplayCues:
+  - "GameplayCue.PowerUp.Super"
+---
+# The extra hit point is a separate Instant effect. As a modifier on the Infinite
+# effect above it would be a permanent +1 on the Current Value, and Health could
+# never be reduced below 1 while the power-up lasted.
+$schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
+Name: "GE_SuperMushroom_Heal"
+DurationPolicy: Instant
+Modifiers:
   - Attribute: "Health"
     Operation: Add
     Magnitude:
       Type: ScalableFloat
       Value: 1.0  # Gain 1 hit point
-GameplayCues:
-  - "GameplayCue.PowerUp.Super"
 ----
 
 ==== 16.2 Racing (Forza-style)
