@@ -1774,5 +1774,190 @@ check("CLI: identical whole-second values at --timestep 0.05 / 0.1 / 1",
       tables["0.05"] == tables["0.1"] == tables["1"] and len(tables["1"]) == 5,
       f"got {tables}")
 
+print("== 24. Override priority: highest wins, last applied on a tie (spec 5.3) ==")
+def override(name, value, at, priority=None, **kw):
+    entry = eff(name, "Infinite", at=at, mods=[("Speed", "Override", value)], **kw)
+    if priority is not None:
+        entry["priority"] = priority
+    return entry
+
+SPEED = {"Speed": 300.0}
+# The spec's own example: Freeze (0, priority 10) against Slow (50, priority 5).
+tr = S.run_trace(world([override("Freeze", 0.0, 1.0, 10),
+                        override("Slow", 50.0, 2.0, 5)], SPEED), 5.0)
+check("a later, lower-priority Override does not displace a higher one",
+      tr.value_at("Speed", 3.0) == 0.0, f"got {tr.value_at('Speed', 3.0)}")
+tr = S.run_trace(world([override("Slow", 50.0, 1.0, 5),
+                        override("Freeze", 0.0, 2.0, 10, remove_at=4.0)], SPEED), 5.0)
+check("the higher priority wins whichever was applied first",
+      (tr.value_at("Speed", 1.5), tr.value_at("Speed", 3.0)) == (50.0, 0.0),
+      f"got {tr.value_at('Speed', 1.5)}, {tr.value_at('Speed', 3.0)}")
+check("...and the lower one shows again once the winner is removed",
+      tr.value_at("Speed", 4.0) == 50.0, f"got {tr.value_at('Speed', 4.0)}")
+tr = S.run_trace(world([override("A", 10.0, 1.0, 3), override("B", 20.0, 2.0, 3),
+                        override("C", 30.0, 3.0)], SPEED), 5.0)
+check("equal priority: the most recently applied wins; default priority is 0",
+      tr.value_at("Speed", 4.0) == 20.0, f"got {tr.value_at('Speed', 4.0)}")
+tr = S.run_trace(world([override("Neg", 10.0, 1.0, -10), override("Zero", 20.0, 0.0)],
+                       SPEED), 5.0)
+check("a negative priority loses to the default even when applied later",
+      tr.value_at("Speed", 2.0) == 20.0, f"got {tr.value_at('Speed', 2.0)}")
+bad_effect("a non-integer priority is rejected", override("P", 1.0, 0.0, 1.5),
+           "'P'", "priority must be an integer")
+bad_effect("a boolean priority is rejected", override("P", 1.0, 0.0, True),
+           "'P'", "priority must be an integer")
+
+print("== 25. Application-time tag tests (spec 9.1) ==")
+HIT = [("Health", "Add", -10.0)]
+def tagged(tags, at=0.0, **kw):
+    return eff("Grant", "HasDuration", at=at, duration=5.0, granted_tags=tags, **kw)
+
+tr = S.run_trace(world([tagged(["Immunity.Contact"], at=1.0),
+                        eff("Hit", "Instant", at=0.5, mods=HIT,
+                            application_blocked_tags=["Immunity.Contact"]),
+                        eff("Hit", "Instant", at=2.0, mods=HIT,
+                            application_blocked_tags=["Immunity.Contact"]),
+                        eff("Hit", "Instant", at=7.0, mods=HIT,
+                            application_blocked_tags=["Immunity.Contact"])]), 8.0)
+check("a blocked application is rejected and changes nothing; others land",
+      (tr.count("rejected", "Hit"), tr.count("apply", "Hit"),
+       tr.value_at("Health", 8.0)) == (1, 2, 980.0),
+      f"got {tr.count('rejected', 'Hit')}, {tr.count('apply', 'Hit')}, "
+      f"{tr.value_at('Health', 8.0)}")
+tr = S.run_trace(world([tagged(["State.Debuff.Stunned.Magic"]),
+                        eff("Hit", "Instant", at=1.0, mods=HIT,
+                            application_blocked_tags=["State.Debuff"]),
+                        eff("Hit2", "Instant", at=1.0, mods=HIT,
+                            application_blocked_tags=["State.Deb"]),
+                        eff("Hit3", "Instant", at=1.0, mods=HIT,
+                            application_required_tags=["State.Debuff.Stunned"]),
+                        eff("Hit4", "Instant", at=1.0, mods=HIT,
+                            application_required_tags=["State.Debuff.Stunned.Magic.Deep"])
+                        ]), 2.0)
+check("tag tests are hierarchical (MatchesTag): a parent matches, a prefix of a "
+      "segment and a descendant do not",
+      [tr.count("rejected", n) for n in ("Hit", "Hit2", "Hit3", "Hit4")] == [1, 0, 0, 1]
+      and tr.value_at("Health", 2.0) == 980.0,
+      f"got {[tr.count('rejected', n) for n in ('Hit', 'Hit2', 'Hit3', 'Hit4')]}")
+tr = S.run_trace(world([tagged(["Vehicle"], at=0.0),
+                        eff("Buff", "HasDuration", at=0.0, duration=5.0,
+                            mods=[("Health", "Add", 50.0)], granted_tags=["Buffed"],
+                            application_required_tags=["Vehicle", "State.Alive"])]), 2.0)
+check("ALL required tags are needed; a rejected durational effect grants no tag, "
+      "adds no modifier and holds no instance",
+      tr.count("rejected", "Buff") == 1 and tr.tag_count("Buffed", 1.0) == 0
+      and tr.value_at("Health", 1.0) == 1000.0)
+tr = S.run_trace(world([tagged(["Key"], at=0.0),
+                        eff("Buff", "HasDuration", at=1.0, duration=20.0,
+                            mods=[("Health", "Add", 50.0)],
+                            application_required_tags=["Key"],
+                            application_blocked_tags=["Lock"]),
+                        eff("Lock", "Infinite", at=2.0, granted_tags=["Lock"])]), 10.0)
+check("the tests are not re-evaluated: losing a required tag or gaining a blocked "
+      "one does not remove the effect",
+      tr.value_at("Health", 9.0) == 1050.0 and tr.tag_count("Key", 9.0) == 0
+      and tr.tag_count("Lock", 9.0) == 1, f"got {tr.value_at('Health', 9.0)}")
+tr = S.run_trace(world([eff("Dot", "HasDuration", at=0.0, duration=3.0, period=1.0,
+                            mods=HIT, max_instances=1,
+                            application_blocked_tags=["Shield"]),
+                        eff("Shield", "Infinite", at=0.5, granted_tags=["Shield"]),
+                        eff("Dot", "HasDuration", at=4.0, duration=3.0, period=1.0,
+                            mods=HIT, execution_policy="RunInMerge",
+                            application_blocked_tags=["Shield"])]), 8.0)
+check("a blocked re-application is rejected under any policy and never executes",
+      tr.count("rejected", "Dot") == 1 and tr.tick_count("Dot") == 3)
+bad_effect("application_blocked_tags must be a list of tag names",
+           eff("E", "Instant", mods=HIT, application_blocked_tags="Shield"),
+           "'E'", "application_blocked_tags must be a list")
+bad_effect("application_required_tags must be a list of tag names",
+           eff("E", "Instant", mods=HIT, application_required_tags=[1]),
+           "'E'", "application_required_tags must be a list")
+
+print("== 26. remove_at: explicit removal of an instance ==")
+tr = S.run_trace(world([eff("Charge", "Infinite", at=0.0, period=0.5, remove_at=1.6,
+                            mods=[("Health", "Add", 10.0)], granted_tags=["Charging"])]),
+                 5.0)
+check("a removed periodic effect stops executing; its base writes stay",
+      (tr.tick_count("Charge"), tr.value_at("Health", 5.0)) == (3, 1030.0),
+      f"got {tr.tick_count('Charge')}, {tr.value_at('Health', 5.0)}")
+check("...the removal is a `remove` event and releases the tag",
+      kinds(tr, "Charge")[-1] == ("remove", 1.6) and tr.tag_count("Charging", 1.5) == 1
+      and tr.tag_count("Charging", 1.6) == 0, f"got {kinds(tr, 'Charge')}")
+tr = S.run_trace(world([eff("Guard", "Infinite", at=1.0, remove_at=3.0,
+                            mods=[("Health", "Multiply", -0.5)])]), 5.0)
+check("a removed non-periodic effect's modifier leaves with it",
+      [tr.value_at("Health", t) for t in (0.5, 2.0, 3.0)] == [1000.0, 500.0, 1000.0])
+tr = S.run_trace(world([eff("Dot", "Infinite", at=0.0, period=1.0, remove_at=2.0,
+                            mods=HIT)]), 5.0)
+check("a removal precedes an execution due at the same instant",
+      tr.tick_count("Dot") == 1, f"got {tr.tick_count('Dot')}")
+tr = S.run_trace(world([eff("Buff", "HasDuration", at=0.0, duration=2.0, remove_at=5.0,
+                            mods=[("Health", "Add", 50.0)])]), 6.0)
+check("removing an instance that already expired does nothing",
+      tr.count("remove") == 0 and tr.count("expire") == 1)
+tr = S.run_trace(world([eff("Stun", "HasDuration", at=0.0, duration=4.0, remove_at=1.0,
+                            mods=[("Health", "Add", 1.0)], granted_tags=["Stunned"],
+                            execution_policy="RunInSequence"),
+                        eff("Stun", "HasDuration", at=0.5, duration=4.0,
+                            mods=[("Health", "Add", 1.0)], granted_tags=["Stunned"],
+                            execution_policy="RunInSequence")]), 10.0)
+check("removing the running RunInSequence instance starts the queued one then",
+      kinds(tr, "Stun") == [("apply", 0.0), ("queued", 0.5), ("remove", 1.0),
+                            ("apply", 1.0), ("expire", 5.0)], f"got {kinds(tr, 'Stun')}")
+tr = S.run_trace(world([eff("Stun", "HasDuration", at=0.0, duration=4.0,
+                            granted_tags=["Stunned"], execution_policy="RunInSequence"),
+                        eff("Stun", "HasDuration", at=0.5, duration=4.0, remove_at=1.0,
+                            granted_tags=["Stunned"], execution_policy="RunInSequence")]),
+                 10.0)
+check("removing a queued application takes it out of the queue",
+      kinds(tr, "Stun") == [("apply", 0.0), ("queued", 0.5), ("remove", 1.0),
+                            ("expire", 4.0)] and tr.tag_count("Stunned", 4.0) == 0,
+      f"got {kinds(tr, 'Stun')}")
+tr = S.run_trace(world([eff("Stun", "HasDuration", at=0.0, duration=4.0,
+                            granted_tags=["Stunned"], execution_policy="RunInSequence"),
+                        eff("Stun", "HasDuration", at=0.5, duration=4.0, remove_at=6.0,
+                            granted_tags=["Stunned"], execution_policy="RunInSequence")]),
+                 10.0)
+check("a queued application that has started is removed as a running instance",
+      kinds(tr, "Stun") == [("apply", 0.0), ("queued", 0.5), ("expire", 4.0),
+                            ("apply", 4.0), ("remove", 6.0)]
+      and tr.tag_count("Stunned", 6.0) == 0, f"got {kinds(tr, 'Stun')}")
+tr = S.run_trace(world([eff("Slow", "HasDuration", at=0.0, duration=8.0,
+                            mods=[("Health", "Add", -100.0)],
+                            execution_policy="RunInMerge"),
+                        eff("Slow", "HasDuration", at=1.0, duration=8.0, remove_at=2.0,
+                            mods=[("Health", "Add", -100.0)],
+                            execution_policy="RunInMerge")]), 10.0)
+check("a merged application's handle is the existing instance, so removing it "
+      "removes that instance", tr.value_at("Health", 2.0) == 1000.0
+      and tr.count("expire") == 0, f"got {kinds(tr, 'Slow')}")
+bad_effect("remove_at on an Instant effect is rejected",
+           eff("E", "Instant", mods=HIT, remove_at=1.0), "'E'", "'remove_at' is meaningless")
+bad_effect("remove_at before apply_at is rejected",
+           eff("E", "Infinite", at=2.0, mods=HIT, remove_at=1.0),
+           "'E'", "is before apply_at")
+bad_effect("a non-finite remove_at is rejected",
+           eff("E", "Infinite", mods=HIT, remove_at=INF), "'E'", "remove_at must be finite")
+
+print("== 27. Trace.after_application: the state between two events at one instant ==")
+tr = S.run_trace(world([eff("Chain", "Infinite", at=1.0, mods=[("Health", "Add", 1.0)]),
+                        eff("Combo", "Infinite", at=1.0, mods=[("Health", "Add", 10.0)]),
+                        eff("Drip", "Infinite", at=1.0, period=1.0,
+                            execute_on_application=True, mods=HIT)]), 0.5)
+check("an application the run never reached has no state", tr.after_application(0) is None)
+tr = S.run_trace(world([eff("Chain", "Infinite", at=1.0, mods=[("Health", "Add", 1.0)]),
+                        eff("Combo", "Infinite", at=1.0, mods=[("Health", "Add", 10.0)]),
+                        eff("Drip", "Infinite", at=1.0, period=1.0,
+                            execute_on_application=True, mods=HIT)]), 3.0)
+check("each application's state excludes the later ones at the same instant",
+      [tr.after_application(i).attributes["Health"] for i in range(3)]
+      == [1001.0, 1011.0, 1001.0],
+      f"got {[tr.after_application(i).attributes['Health'] for i in range(3)]}")
+check("...includes its own execution on application, and no later execution",
+      tr.after_application(2).kind == "tick" and tr.after_application(2).time == 1.0)
+check("only application events carry an index",
+      [e.application for e in tr.events] == [0, 1, 2, 2, None, None],
+      f"got {[e.application for e in tr.events]}")
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

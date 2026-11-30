@@ -141,8 +141,20 @@ MUTATIONS: list[tuple] = [
        "    pass")],
      CAUGHT),
     ("R6", "Override tie-break reversed: earliest wins instead of latest (§5.3 LIFO)",
-     [("        return self.override_entries[-1][1] if self.override_entries else None",
-       "        return self.override_entries[0][1] if self.override_entries else None")],
+     [("            if winner is None or entry[2] >= winner[2]:",
+       "            if winner is None or entry[2] > winner[2]:")],
+     CAUGHT),
+    ("O2", "Override priority ignored: the last applied always wins",
+     [("            if winner is None or entry[2] >= winner[2]:",
+       "            if True:")],
+     CAUGHT),
+    ("O3", "Override priority inverted: the lowest wins",
+     [("            if winner is None or entry[2] >= winner[2]:",
+       "            if winner is None or entry[2] <= winner[2]:")],
+     CAUGHT),
+    ("O4", "an effect's priority is not carried onto its Override entries",
+     [("            state.override_entries.append((owner_id, mod.value, priority))",
+       "            state.override_entries.append((owner_id, mod.value, 0))")],
      CAUGHT),
 
     # ------------------------------------------------------- clamping semantics (§5.3/§5.4)
@@ -325,8 +337,8 @@ MUTATIONS: list[tuple] = [
      CAUGHT),
 
     ("T16", "every instance's modifiers share one owner, so one expiry removes all",
-     [("            add_duration_modifiers(inst.uid, effect.modifiers, self.attributes)",
-       "            add_duration_modifiers(0, effect.modifiers, self.attributes)")],
+     [("                inst.uid, effect.modifiers, self.attributes, effect.priority",
+       "                0, effect.modifiers, self.attributes, effect.priority")],
      CAUGHT),
     ("T17", "expiry removes another instance's modifiers",
      [("        remove_duration_modifiers(inst.uid, self.attributes)",
@@ -422,8 +434,8 @@ MUTATIONS: list[tuple] = [
        '        if effect.execution_policy == "RunInSequence" and running and False:')],
      CAUGHT),
     ("Q2", "RunInSequence queue is LIFO",
-     [("            self._start(queue.pop(0), inst.expire_at)",
-       "            self._start(queue.pop(), inst.expire_at)")],
+     [("            self._start(queue.pop(0), end_time)",
+       "            self._start(queue.pop(), end_time)")],
      CAUGHT),
     ("Q3", "the queue is never drained",
      [("        queue = self.queues.get(name)\n        if queue:",
@@ -548,6 +560,92 @@ MUTATIONS: list[tuple] = [
      CAUGHT),
 
     # ------------------------------------------------------------------- EQUIVALENT
+    # ------------------------------------------------ application tag tests (§9.1)
+    ("AT1", "ApplicationRequiredTags needs ANY tag instead of ALL",
+     [("        if not all(\n            matches_tag(self.tag_counts, tag)\n"
+       "            for tag in effect.application_required_tags",
+       "        if effect.application_required_tags and not any(\n"
+       "            matches_tag(self.tag_counts, tag)\n"
+       "            for tag in effect.application_required_tags")],
+     CAUGHT),
+    ("AT2", "ApplicationBlockedTags is ignored",
+     [("            for tag in effect.application_blocked_tags\n        ):",
+       "            for tag in ()\n        ):")],
+     CAUGHT),
+    ("AT3", "ApplicationRequiredTags is ignored",
+     [("            for tag in effect.application_required_tags\n        ) or any(",
+       "            for tag in ()\n        ) or any(")],
+     CAUGHT),
+    ("AT4", "tag tests match the exact tag only (MatchesTagExact, not MatchesTag)",
+     [("    return any(held == tag or held.startswith(prefix) for held in tag_counts)",
+       "    return any(held == tag for held in tag_counts)")],
+     CAUGHT),
+    ("AT5", "tag tests match any string prefix, not whole segments",
+     [('    prefix = tag + "."', '    prefix = tag')],
+     CAUGHT),
+    ("AT6", "tag tests match ancestors of the held tag's descendants the wrong way round",
+     [("    return any(held == tag or held.startswith(prefix) for held in tag_counts)",
+       '    return any(held == tag or tag.startswith(held + ".") for held in tag_counts)')],
+     CAUGHT),
+    ("AT7", "tag tests run after the Instant branch, so an Instant is never blocked",
+     [('            self._emit(now, "rejected", effect.name)\n            return\n\n'
+       '        if effect.duration_policy == "Instant":',
+       '            if effect.duration_policy != "Instant":\n'
+       '                self._emit(now, "rejected", effect.name)\n                return\n\n'
+       '        if effect.duration_policy == "Instant":')],
+     CAUGHT),
+
+    # ------------------------------------------------------------ explicit removal
+    ("RM1", "remove_at is never scheduled",
+     [("            if effect.remove_at is not None:\n                self._push(",
+       "            if False:\n                self._push(")],
+     CAUGHT),
+    ("RM2", "a removal runs after the executions due at that instant",
+     [("PHASE_REMOVE = 0.5", "PHASE_REMOVE = 1.5")],
+     CAUGHT),
+    ("RM3", "a removal does not start the next RunInSequence instance",
+     [('                self._end(handle, now, now, "remove")',
+       '                handle.active = False\n'
+       '                self.instances.remove(handle)\n'
+       '                remove_duration_modifiers(handle.uid, self.attributes)\n'
+       '                self._emit(now, "remove", effect.name)')],
+     CAUGHT),
+    ("RM4", "a removal is reported as an expiry",
+     [('        self._emit(now, kind, name)', '        self._emit(now, "expire", name)')],
+     CAUGHT),
+    ("RM5", "removing a queued application leaves it in the queue",
+     [("                    del queue[position]\n", "")],
+     CAUGHT),
+    ("RM6", "a merged application gets no handle, so its removal does nothing",
+     [("            self._handles[effect.instance_id] = inst\n"
+       '            self._emit(now, "merge", effect.name)',
+       '            self._emit(now, "merge", effect.name)')],
+     CAUGHT),
+    ("RM7", "a queued application keeps the queue-entry handle after it starts",
+     [("        self.instances.append(inst)\n"
+       "        self._handles[effect.instance_id] = inst\n",
+       "        self.instances.append(inst)\n"
+       "        self._handles.setdefault(effect.instance_id, inst)\n")],
+     CAUGHT),
+    ("RM8", "remove_at before apply_at is accepted",
+     [("            if remove_at < apply_at:", "            if False:")],
+     CAUGHT),
+    ("RM9", "remove_at on an Instant effect is accepted",
+     [('        if remove_at is not None:\n            if policy == "Instant":',
+       '        if remove_at is not None:\n            if False:')],
+     CAUGHT),
+
+    # ------------------------------------------------------- Trace.after_application
+    ("W1", "events are not tagged with their application",
+     [("                    event.application = payload.instance_id",
+       "                    event.application = None")],
+     CAUGHT),
+    ("W2", "after_application returns the application's first event, not its last",
+     [("            if event.application == index:\n                last = event",
+       "            if event.application == index and last is None:\n"
+       "                last = event")],
+     CAUGHT),
+
     ("E1", "memo shared across the whole clamp_base_values batch. Equivalent because "
            "dependency ordering puts every reader of a batch member after its write, "
            "so no stale value is ever read. Scoped per iteration anyway, so that "

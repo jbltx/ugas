@@ -17,8 +17,9 @@ expiry is an event at an absolute time (execution `n` of an effect lands at
 one global chronological order. `--timestep` only chooses the instants at which
 rows are sampled, so the same config gives the same numbers at any timestep and
 regardless of the order effects are listed in. Events at one instant run in a
-fixed order: applications (config order), then periodic executions, then
-expiries, the last two in the order the effects were applied.
+fixed order: applications (config order), then explicit removals (`remove_at`,
+config order), then periodic executions, then expiries, the last two in the
+order the effects were applied.
 
 Usage:
   python simulate.py --config config.yaml [--duration 20] [--timestep 0.1] [--output results.csv]
@@ -130,6 +131,14 @@ class ActiveEffect:
     execution_policy: str = "RunInParallel"
     max_instances: Optional[int] = None  # None = unbounded
     granted_tags: List[str] = field(default_factory=list)
+    # Override conflict resolution (§5.3): highest priority wins, last applied on a tie.
+    priority: int = 0
+    # Application-time tag tests (§9.1). Not re-evaluated while the effect is active.
+    application_required_tags: List[str] = field(default_factory=list)
+    application_blocked_tags: List[str] = field(default_factory=list)
+    # When the instance this application created (or merged into) is removed
+    # explicitly, e.g. by an ability's cleanup task. None = never.
+    remove_at: Optional[float] = None
 
 
 @dataclass
@@ -161,12 +170,17 @@ class AttributeState:
     multiply_modifiers: List[tuple] = field(default_factory=list)
     # (owner_id, magnitude)
     add_post_modifiers: List[tuple] = field(default_factory=list)
-    # (owner_id, value); the most recently applied entry wins (§5.3 LIFO tie-break)
+    # (owner_id, value, priority), in application order. The entry with the highest
+    # priority wins; among equals the most recently applied one does (§5.3).
     override_entries: List[tuple] = field(default_factory=list)
 
     @property
     def override_value(self) -> Optional[float]:
-        return self.override_entries[-1][1] if self.override_entries else None
+        winner = None
+        for entry in self.override_entries:
+            if winner is None or entry[2] >= winner[2]:
+                winner = entry
+        return winner[1] if winner else None
 
 
 @dataclass
@@ -193,15 +207,15 @@ TOP_LEVEL_KEYS = ("attributes", "clamping", "effects", "simulation")
 SIMULATION_KEYS = ("duration", "timestep")
 EFFECT_KEYS = ("name", "duration_policy", "duration", "period",
                "execute_on_application", "apply_at", "modifiers",
-               "execution_policy", "max_instances", "granted_tags")
+               "execution_policy", "max_instances", "granted_tags", "priority",
+               "application_required_tags", "application_blocked_tags", "remove_at")
 MODIFIER_KEYS = ("attribute", "operation", "value", "channel")
 
 # Fields of the full GameplayEffect schema that this simplified format does not
 # model, in canonical form. A config adapted from a genre-pack entity file carries
 # them wholesale, so the error should say they are unsupported rather than typos.
 SPEC_ONLY_EFFECT_KEYS = frozenset({
-    "priority", "executions", "applicationrequiredtags",
-    "applicationblockedtags", "effecttags", "grantedabilities", "gameplaycues",
+    "executions", "effecttags", "grantedabilities", "gameplaycues",
     "area", "$schema",
 })
 
@@ -404,6 +418,35 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 f"effect {name!r}: duration must be >= 0 for HasDuration, got "
                 f"{duration!r} (use duration_policy Infinite for no expiry)"
             )
+        priority = edef.get("priority", 0)
+        if isinstance(priority, bool) or not isinstance(priority, int):
+            raise ConfigError(
+                f"effect {name!r}: priority must be an integer, got {priority!r}"
+            )
+        tag_tests = {}
+        for key in ("application_required_tags", "application_blocked_tags"):
+            tags = edef.get(key, [])
+            if not isinstance(tags, list) or not all(
+                isinstance(tag, str) and tag for tag in tags
+            ):
+                raise ConfigError(
+                    f"effect {name!r}: {key} must be a list of tag names, got "
+                    f"{tags!r}"
+                )
+            tag_tests[key] = list(tags)
+        remove_at = edef.get("remove_at")
+        if remove_at is not None:
+            if policy == "Instant":
+                raise ConfigError(
+                    f"effect {name!r}: 'remove_at' is meaningless on an Instant "
+                    f"effect (it is never active, so there is nothing to remove)"
+                )
+            remove_at = require_number(remove_at, "remove_at", name)
+            if remove_at < apply_at:
+                raise ConfigError(
+                    f"effect {name!r}: remove_at {remove_at!r} is before apply_at "
+                    f"{apply_at!r}"
+                )
 
         modifiers = []
         mod_defs = edef.get("modifiers", [])
@@ -486,6 +529,10 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 execution_policy=execution_policy,
                 max_instances=max_instances,
                 granted_tags=list(granted_tags),
+                priority=priority,
+                application_required_tags=tag_tests["application_required_tags"],
+                application_blocked_tags=tag_tests["application_blocked_tags"],
+                remove_at=remove_at,
             )
         )
     return effects
@@ -885,6 +932,7 @@ def add_duration_modifiers(
     owner_id: int,
     modifiers: List[Modifier],
     attributes: Dict[str, AttributeState],
+    priority: int = 0,
 ) -> None:
     """Duration/Infinite effects add temporary modifiers to CurrentValue.
 
@@ -903,7 +951,7 @@ def add_duration_modifiers(
         elif mod.operation == "AddPost":
             state.add_post_modifiers.append((owner_id, mod.value))
         elif mod.operation == "Override":
-            state.override_entries.append((owner_id, mod.value))
+            state.override_entries.append((owner_id, mod.value, priority))
 
 
 def remove_duration_modifiers(
@@ -1160,6 +1208,19 @@ def build_world(config: Any) -> tuple:
 # execution due exactly at expiry still run (a 10 s effect with a 1 s period and
 # no execution on application executes 10 times, not 9).
 PHASE_APPLY, PHASE_TICK, PHASE_EXPIRE = 0, 1, 2
+# An explicit removal (`remove_at`) is an external action like an application, so
+# it runs with them: after every application at that instant, in config order, and
+# before the executions and expiries due then — an execution of the removed
+# instance due at the same instant does not happen. The spec orders applications,
+# executions and expiries (§9.3 rule 4) but not explicit removals; this is the
+# simulator's choice, kept in one place.
+PHASE_REMOVE = 0.5
+
+
+def matches_tag(tag_counts: Dict[str, int], tag: str) -> bool:
+    """§7.3 `MatchesTag`: `tag` itself or any descendant of it is held."""
+    prefix = tag + "."
+    return any(held == tag or held.startswith(prefix) for held in tag_counts)
 
 # A run that would process more events than this is reported rather than left to
 # grind: a period of 1e-9 over 20 s is 2e10 executions.
@@ -1170,13 +1231,20 @@ MAX_EVENTS = 5_000_000
 class TraceEvent:
     """One thing that happened, and the world immediately after it.
 
-    `kind` is one of `apply`, `tick`, `expire`, `merge`, `queued`, `rejected`.
-    The three state mappings are filled only when the engine records snapshots
-    (`run_trace` does; `simulate` samples rows instead).
+    `kind` is one of `apply`, `tick`, `expire`, `remove`, `merge`, `queued`,
+    `rejected`. The three state mappings are filled only when the engine records
+    snapshots (`run_trace` does; `simulate` samples rows instead).
+
+    `application` is the index of the config `effects` entry whose application
+    produced the event — its `apply` / `merge` / `queued` / `rejected`, and the
+    execution on application that follows an `apply`. It is None for everything
+    that happens later (executions, expiries, removals, a queued instance
+    starting).
     """
     time: float
     kind: str
     effect: str
+    application: Optional[int] = None
     attributes: Optional[Dict[str, float]] = None   # clamped Current Values
     base_values: Optional[Dict[str, float]] = None
     tags: Optional[Dict[str, int]] = None           # tag -> reference count (> 0)
@@ -1198,6 +1266,9 @@ class Engine:
         # Applications waiting behind a running RunInSequence instance, per effect.
         self.queues: Dict[str, List[ActiveEffect]] = {}
         self.tag_counts: Dict[str, int] = {}
+        # What each application currently refers to: the running instance it
+        # started or merged into, or the entry itself while it waits in a queue.
+        self._handles: Dict[int, Any] = {}
         self.record_snapshots = False
         self._heap: List[tuple] = []
         self._pushed = 0
@@ -1206,6 +1277,10 @@ class Engine:
         self._out: List[TraceEvent] = []
         for effect in self.effects:
             self._push(effect.apply_at, PHASE_APPLY, effect.instance_id, 0, effect)
+            if effect.remove_at is not None:
+                self._push(
+                    effect.remove_at, PHASE_REMOVE, effect.instance_id, 0, effect
+                )
 
     # ------------------------------------------------------------------ reads
     def current_values(self) -> Dict[str, float]:
@@ -1263,6 +1338,19 @@ class Engine:
 
     # ------------------------------------------------------------ transitions
     def _apply(self, effect: ActiveEffect, now: float) -> None:
+        # Application-time tag tests (§9.1), in the spec's order and before
+        # anything else: a failed application changes nothing. They apply to
+        # every policy, Instant included, and are never re-evaluated later.
+        if not all(
+            matches_tag(self.tag_counts, tag)
+            for tag in effect.application_required_tags
+        ) or any(
+            matches_tag(self.tag_counts, tag)
+            for tag in effect.application_blocked_tags
+        ):
+            self._emit(now, "rejected", effect.name)
+            return
+
         if effect.duration_policy == "Instant":
             write_base_values(effect.modifiers, self.attributes, self.clamp_rules)
             self._emit(now, "apply", effect.name)
@@ -1286,6 +1374,7 @@ class Engine:
                     if new_end > inst.expire_at:
                         inst.expire_at = new_end
                         self._push(new_end, PHASE_EXPIRE, inst.uid, 0, inst)
+            self._handles[effect.instance_id] = inst
             self._emit(now, "merge", effect.name)
             return
 
@@ -1300,6 +1389,7 @@ class Engine:
 
         if effect.execution_policy == "RunInSequence" and running:
             queue.append(effect)
+            self._handles[effect.instance_id] = effect
             self._emit(now, "queued", effect.name)
             return
 
@@ -1317,13 +1407,16 @@ class Engine:
         )
         self._next_uid += 1
         self.instances.append(inst)
+        self._handles[effect.instance_id] = inst
         for tag in effect.granted_tags:
             self.tag_counts[tag] = self.tag_counts.get(tag, 0) + 1
 
         if effect.period is None:
             # Non-periodic durational: every modifier is a Current-Value
             # modifier for the instance's lifetime, and returns at expiry.
-            add_duration_modifiers(inst.uid, effect.modifiers, self.attributes)
+            add_duration_modifiers(
+                inst.uid, effect.modifiers, self.attributes, effect.priority
+            )
             self._emit(now, "apply", effect.name)
         else:
             # Periodic durational (§5.2): the effect's `Multiply` modifiers
@@ -1335,6 +1428,7 @@ class Engine:
                 inst.uid,
                 [m for m in effect.modifiers if m.operation == "Multiply"],
                 self.attributes,
+                effect.priority,
             )
             self._emit(now, "apply", effect.name)
             # The first execution lands at `start` when the effect executes on
@@ -1373,6 +1467,32 @@ class Engine:
             or not same_instant(now, inst.expire_at)
         ):
             return
+        self._end(inst, inst.expire_at, now, "expire")
+
+    def _remove(self, effect: ActiveEffect, now: float) -> None:
+        """Explicit removal of whatever this application refers to (`remove_at`).
+
+        A running instance ends exactly as at expiry: its modifiers and tags
+        leave, it executes no more, and under RunInSequence the next queued
+        application starts. An application still waiting in a queue is taken out
+        of it. One that was rejected, or whose instance has already ended, has
+        nothing left to remove.
+        """
+        handle = self._handles.pop(effect.instance_id, None)
+        if isinstance(handle, EffectInstance):
+            if handle.active:
+                self._end(handle, now, now, "remove")
+        elif handle is not None:
+            queue = self.queues.get(effect.name, [])
+            for position, queued in enumerate(queue):
+                if queued is handle:
+                    del queue[position]
+                    self._emit(now, "remove", effect.name)
+                    break
+
+    def _end(
+        self, inst: EffectInstance, end_time: float, now: float, kind: str
+    ) -> None:
         inst.active = False
         self.instances.remove(inst)
         remove_duration_modifiers(inst.uid, self.attributes)
@@ -1383,12 +1503,12 @@ class Engine:
             else:
                 del self.tag_counts[tag]
         name = inst.definition.name
-        self._emit(now, "expire", name)
+        self._emit(now, kind, name)
         # RunInSequence: the next queued application starts the instant this one
         # ends, with a fresh duration and period timer.
         queue = self.queues.get(name)
         if queue:
-            self._start(queue.pop(0), inst.expire_at)
+            self._start(queue.pop(0), end_time)
 
     # ---------------------------------------------------------------- driving
     def advance_to(self, t: float) -> List[TraceEvent]:
@@ -1403,7 +1523,12 @@ class Engine:
                     f"use a larger period or a shorter duration"
                 )
             if phase == PHASE_APPLY:
+                first = len(self._out)
                 self._apply(payload, time)
+                for event in self._out[first:]:
+                    event.application = payload.instance_id
+            elif phase == PHASE_REMOVE:
+                self._remove(payload, time)
             elif phase == PHASE_TICK:
                 self._tick(payload, n, time)
             else:
@@ -1459,6 +1584,19 @@ class Trace:
             and (effect is None or e.effect == effect)
             and (until is None or at_or_before(e.time, until))
         )
+
+    def after_application(self, index: int) -> Optional[TraceEvent]:
+        """The state right after config entry `index` was applied.
+
+        The last event that application produced — so after its execution on
+        application, and before any later application, execution or expiry at
+        the same instant. None if the run ended before `apply_at`.
+        """
+        last = None
+        for event in self.events:
+            if event.application == index:
+                last = event
+        return last
 
     def tick_count(
         self, effect: Optional[str] = None, until: Optional[float] = None
