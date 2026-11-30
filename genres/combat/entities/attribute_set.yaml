@@ -23,7 +23,7 @@ Attributes:
     ReplicationMode: All
     Metadata:
       DisplayName: Health
-      Description: Hit points; reaching 0 is a KO. ExecCalc_MeleeResolution writes the per-hit loss
+      Description: Hit points; reaching 0 is a KO (threshold seam). ExecCalc_MeleeResolution writes the per-hit loss
       UICategory: Survivability
 
   # --- Poise / stagger meter (the signature stagger system) ---
@@ -42,7 +42,7 @@ Attributes:
     ReplicationMode: All
     Metadata:
       DisplayName: Poise
-      Description: Stagger meter drained by poise damage; at 0 an engine threshold applies GE_Stagger
+      Description: Stagger meter drained by poise damage; at 0 the Poise threshold seam applies GE_Stagger
       UICategory: Stagger
 
   # --- Super meter (built by landing/taking hits, spent by GA_Special) ---
@@ -96,7 +96,7 @@ Attributes:
     ReplicationMode: All
     Metadata:
       DisplayName: Guard Health
-      Description: Block stamina; chipped by guard damage while blocking. At 0 the guard breaks (open to punish)
+      Description: Block stamina; chipped by guard damage while blocking. At 0 the guard breaks (threshold seam)
       UICategory: Defense
 
   # --- Movement ---
@@ -114,7 +114,7 @@ Attributes:
     Category: Meta
     Metadata:
       DisplayName: Incoming Damage
-      Description: Transient per-hit damage magnitude handed to ExecCalc_MeleeResolution before mitigation
+      Description: Per-hit raw damage written by ExecCalc_MeleeResolution; its Current Value carries the Block channel reduction
       UICategory: Telemetry
   - Name: EffectiveDamage
     DefaultBaseValue: 0.0
