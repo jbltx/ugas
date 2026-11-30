@@ -11,8 +11,21 @@ following the UGAS modifier pipeline (spec §5.3):
 factors. Modifiers sharing a Channel add their magnitudes into one factor;
 distinct channels multiply. A modifier with no Channel is its own singleton.
 
+Time is event-driven, not step-driven. Every application, periodic execution and
+expiry is an event at an absolute time (execution `n` of an effect lands at
+`start + n × period`, never at an accumulated sum), and events are processed in
+one global chronological order. `--timestep` only chooses the instants at which
+rows are sampled, so the same config gives the same numbers at any timestep and
+regardless of the order effects are listed in. Events at one instant run in a
+fixed order: applications (config order), then periodic executions, then
+expiries, the last two in the order the effects were applied.
+
 Usage:
   python simulate.py --config config.yaml [--duration 20] [--timestep 0.1] [--output results.csv]
+
+Library use (no CLI): `simulate(config, duration, timestep)` returns the sampled
+rows; `run_trace(config, duration)` returns a `Trace` of every event with the
+attribute values, Base Values and tag counts after it.
 """
 
 from __future__ import annotations
@@ -28,17 +41,19 @@ from typing import Any, Dict, Iterable, List, Optional
 
 import yaml
 
-# Schedule timestamps are quantised to the same precision as the simulation clock
-# (`t = round(step * timestep, TIME_DP)`). Without this, accumulating a period of
-# 0.1 reaches 0.30000000000000004, which compares greater than an `expire_at` of
-# 0.3 and silently drops the execution landing exactly on the expiry boundary.
+# Event times are computed directly (`start + n * period`), so they carry no
+# accumulated drift, but they are still floats: 3 * 0.1 is 0.30000000000000004,
+# which is not the 0.3 an expiry or another effect's application sits at. Events
+# are therefore ORDERED by their time quantised to the same precision as the
+# sampling clock (`t = round(step * timestep, TIME_DP)`), so that "the same
+# instant" means the same thing to every event and to every row.
 #
 # Quantising is not a proof of exactness, only a normalisation: `round(x, TIME_DP)`
 # stops changing anything once one ulp exceeds the grid step (from |t| = 2**19),
 # and an `apply_at` carrying full float precision can leave a residue larger than
-# the grid at magnitudes as low as a few hundred. So the boundary comparison uses
-# `at_or_before` rather than a bare `<=`, which is what actually makes an execution
-# landing on the expiry instant reliable.
+# the grid at magnitudes as low as a few hundred. So an execution due at its own
+# effect's expiry is snapped onto the expiry time when it is scheduled (see
+# `same_instant`), which is what makes the tick-at-expiry rule reliable.
 TIME_DP = 10
 
 # Half a grid step. Two schedule timestamps closer than this are the same instant
@@ -57,7 +72,34 @@ def at_or_before(a: float, b: float) -> bool:
     Uses a relative tolerance so it holds at large `t`, where one ulp is itself
     wider than the quantisation grid, plus an absolute floor for times near zero.
     """
-    return a <= b or math.isclose(a, b, rel_tol=1e-12, abs_tol=TIME_EPS)
+    return a <= b or same_instant(a, b)
+
+
+def same_instant(a: float, b: float) -> bool:
+    """Are two schedule times the same instant as far as the clock can express?"""
+    return math.isclose(a, b, rel_tol=1e-12, abs_tol=TIME_EPS)
+
+
+def finite_number(value: Any) -> Optional[float]:
+    """`value` as a float if it is a real, finite number; otherwise None.
+
+    Rejects bools (`bool` is an int subclass, so a YAML `yes` would become 1.0),
+    NaN and the infinities (YAML spells them `.nan` / `.inf`; every comparison
+    against NaN is False, so it slips through each bound check and poisons the
+    whole run), and integers too large for a float.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        as_float = float(value)
+    except OverflowError:
+        return None
+    return as_float if math.isfinite(as_float) else None
+
+
+def is_number(value: Any) -> bool:
+    """A number of any kind, finite or not — bools excluded."""
+    return not isinstance(value, bool) and isinstance(value, (int, float))
 
 
 @dataclass
@@ -71,29 +113,46 @@ class Modifier:
 
 @dataclass
 class ActiveEffect:
-    # Unique per config entry. Modifier ownership is keyed on this rather than on
-    # `name`, so two effects sharing a name stay independent.
+    """One entry of the config's `effects` list: a definition plus when to apply it.
+
+    This is not runtime state. Each application that starts running becomes an
+    `EffectInstance`, which is what owns modifiers, tags and timers.
+    """
+    # Index of the config entry; breaks ties between applications at one instant.
     instance_id: int
     name: str
     duration_policy: str  # Instant, HasDuration, Infinite
-    duration: float  # seconds, -1 for Infinite
-    period: Optional[float]  # seconds between ticks, None for non-periodic
+    duration: float  # tick-time units; only meaningful for HasDuration
+    period: Optional[float]  # time between executions, None for non-periodic
     execute_on_application: bool
     modifiers: List[Modifier]
     apply_at: float  # when to apply
-    # Runtime state. Schedules are absolute simulation times derived from
-    # `apply_at`, never running per-step accumulators — so an effect's lifetime
-    # and tick cadence do not depend on `--timestep`.
-    applied: bool = False
-    expire_at: Optional[float] = None  # None for Infinite (never expires)
-    next_tick_at: Optional[float] = None  # None for non-periodic
+    execution_policy: str = "RunInParallel"
+    max_instances: Optional[int] = None  # None = unbounded
+    granted_tags: List[str] = field(default_factory=list)
+
+
+@dataclass
+class EffectInstance:
+    """A running (HasDuration / Infinite) effect instance.
+
+    `uid` is unique per started instance and grows in application order. Modifier
+    ownership is keyed on it rather than on the effect name, so two instances of
+    one effect stay independent, and it is the "application order" that orders
+    periodic executions and expiries falling on the same instant.
+    """
+    uid: int
+    definition: ActiveEffect
+    start: float
+    expire_at: Optional[float]  # None for Infinite (never expires)
+    active: bool = True
 
 
 @dataclass
 class AttributeState:
     base_value: float
     # Active modifiers from duration/infinite effects. Every entry carries the
-    # `instance_id` of the effect that owns it, so expiry removes exactly that
+    # `uid` of the effect instance that owns it, so expiry removes exactly that
     # effect's contributions regardless of what else was applied or removed in
     # between — and two effects sharing a `name` remain independent.
     # (owner_id, magnitude)
@@ -123,6 +182,7 @@ def load_config(path: Path) -> Dict[str, Any]:
 
 VALID_OPERATIONS = ("Add", "AddPost", "Multiply", "Override")
 VALID_DURATION_POLICIES = ("Instant", "HasDuration", "Infinite")
+VALID_EXECUTION_POLICIES = ("RunInParallel", "RunInSequence", "RunInMerge")
 
 # Closed key sets. Every mapping this script reads keys out of gets one, and this
 # script validates nothing it does not read — an unknown key would otherwise mean
@@ -132,16 +192,17 @@ VALID_DURATION_POLICIES = ("Instant", "HasDuration", "Infinite")
 TOP_LEVEL_KEYS = ("attributes", "clamping", "effects", "simulation")
 SIMULATION_KEYS = ("duration", "timestep")
 EFFECT_KEYS = ("name", "duration_policy", "duration", "period",
-               "execute_on_application", "apply_at", "modifiers")
+               "execute_on_application", "apply_at", "modifiers",
+               "execution_policy", "max_instances", "granted_tags")
 MODIFIER_KEYS = ("attribute", "operation", "value", "channel")
 
 # Fields of the full GameplayEffect schema that this simplified format does not
 # model, in canonical form. A config adapted from a genre-pack entity file carries
 # them wholesale, so the error should say they are unsupported rather than typos.
 SPEC_ONLY_EFFECT_KEYS = frozenset({
-    "executionpolicy", "priority", "executions", "grantedtags",
-    "applicationrequiredtags", "grantedabilities", "gameplaycues", "area",
-    "$schema",
+    "priority", "executions", "applicationrequiredtags",
+    "applicationblockedtags", "effecttags", "grantedabilities", "gameplaycues",
+    "area", "$schema",
 })
 
 
@@ -206,11 +267,16 @@ def require_number(value: Any, label: str, effect_name: str) -> float:
     exponent) and hands back as a string. Comparing that against a number later
     raises a bare TypeError traceback, so it is caught here instead.
     """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if not is_number(value):
         raise ConfigError(
             f"effect {effect_name!r}: {label} must be a number, got {value!r}"
         )
-    return float(value)
+    finite = finite_number(value)
+    if finite is None:
+        raise ConfigError(
+            f"effect {effect_name!r}: {label} must be finite, got {value!r}"
+        )
+    return finite
 
 
 def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
@@ -257,7 +323,15 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
             raise ConfigError(f"effect #{index}: missing required 'name'")
         name = edef["name"]
 
-        policy = edef.get("duration_policy", "Instant")
+        # Required, never defaulted: an effect that lost its `duration_policy` line
+        # would otherwise run as an Instant, permanently writing to the Base Value
+        # what was authored as a temporary modifier.
+        if "duration_policy" not in edef:
+            raise ConfigError(
+                f"effect {name!r}: missing required 'duration_policy'; expected "
+                f"one of {list(VALID_DURATION_POLICIES)}"
+            )
+        policy = edef["duration_policy"]
         if policy not in VALID_DURATION_POLICIES:
             raise ConfigError(
                 f"effect {name!r}: duration_policy {policy!r} is not one of "
@@ -278,8 +352,53 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 raise ConfigError(
                     f"effect {name!r}: period must be > 0, got {period!r}"
                 )
+        # A HasDuration effect with no `duration` used to default to 0 and expire
+        # in the step it was applied — a buff that silently does nothing.
+        if policy == "HasDuration" and "duration" not in edef:
+            raise ConfigError(
+                f"effect {name!r}: missing required 'duration' for HasDuration "
+                f"(use duration_policy Infinite for no expiry)"
+            )
         duration = require_number(edef.get("duration", 0.0), "duration", name)
         apply_at = require_number(edef.get("apply_at", 0.0), "apply_at", name)
+        # `bool("false")` is True and `bool(0.0)` is False, so anything but a real
+        # boolean here would be read as a flag the author did not write.
+        execute_on_application = edef.get("execute_on_application", False)
+        if not isinstance(execute_on_application, bool):
+            raise ConfigError(
+                f"effect {name!r}: execute_on_application must be true or false, "
+                f"got {execute_on_application!r}"
+            )
+        execution_policy = edef.get("execution_policy", "RunInParallel")
+        if execution_policy not in VALID_EXECUTION_POLICIES:
+            raise ConfigError(
+                f"effect {name!r}: execution_policy {execution_policy!r} is not one "
+                f"of {list(VALID_EXECUTION_POLICIES)}"
+            )
+        max_instances = edef.get("max_instances")
+        if max_instances is not None and (
+            isinstance(max_instances, bool)
+            or not isinstance(max_instances, int)
+            or max_instances < 1
+        ):
+            raise ConfigError(
+                f"effect {name!r}: max_instances must be an integer >= 1 or "
+                f"omitted, got {max_instances!r}"
+            )
+        granted_tags = edef.get("granted_tags", [])
+        if not isinstance(granted_tags, list) or not all(
+            isinstance(tag, str) and tag for tag in granted_tags
+        ):
+            raise ConfigError(
+                f"effect {name!r}: granted_tags must be a list of tag names, got "
+                f"{granted_tags!r}"
+            )
+        if policy == "Instant" and granted_tags:
+            raise ConfigError(
+                f"effect {name!r}: granted_tags on an Instant effect would never "
+                f"be held (an Instant effect has no lifetime); use HasDuration or "
+                f"Infinite"
+            )
         if policy == "HasDuration" and duration < 0:
             raise ConfigError(
                 f"effect {name!r}: duration must be >= 0 for HasDuration, got "
@@ -361,9 +480,12 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 duration_policy=policy,
                 duration=duration,
                 period=period,
-                execute_on_application=edef.get("execute_on_application", False),
+                execute_on_application=execute_on_application,
                 modifiers=modifiers,
                 apply_at=apply_at,
+                execution_policy=execution_policy,
+                max_instances=max_instances,
+                granted_tags=list(granted_tags),
             )
         )
     return effects
@@ -439,6 +561,11 @@ def parse_clamping(
                 raise ConfigError(
                     f"clamping for {attr_name!r}: {label} must be a number or an "
                     f"attribute name, got {ref!r}"
+                )
+            if not isinstance(ref, str) and finite_number(ref) is None:
+                raise ConfigError(
+                    f"clamping for {attr_name!r}: {label} must be finite, got "
+                    f"{ref!r} (omit the bound to leave that side unbounded)"
                 )
             if isinstance(ref, str) and ref not in known:
                 raise ConfigError(
@@ -718,6 +845,42 @@ def apply_periodic_modifiers(
     return apply_instant_modifiers(base_writes, attributes)
 
 
+def write_base_values(
+    modifiers: List[Modifier],
+    attributes: Dict[str, AttributeState],
+    clamp_rules: Dict[str, "ClampRule"],
+    periodic: bool = False,
+) -> List[str]:
+    """One complete Base Value write: clamp, apply, clamp (spec §5.4).
+
+    Every base write — an Instant application, an execute-on-application first
+    execution, a periodic execution — goes through here. The stored Base of each
+    attribute about to be written is first clamped to its CURRENT bounds, then
+    the operations apply, then the result is clamped.
+
+    The leading clamp is what makes a write land on the value the player sees. A
+    Base can legitimately sit above its bound: heal to 150 under a temporary
+    +50 MaxHealth, and once the buff expires the Base is still 150 while the
+    Current Value reads 100. Without the leading clamp a 30-point hit would take
+    the hidden 150 to 120, which still reads 100 — an invisible hit. With it the
+    write is 150 -> 100 -> 70.
+
+    Only the attributes this write targets are touched, so a temporary reduction
+    of a bound with no write against the dependent attribute still recovers.
+    """
+    apply = apply_periodic_modifiers if periodic else apply_instant_modifiers
+    targets: List[str] = []
+    for mod in modifiers:
+        if periodic and mod.operation == "Multiply":
+            continue  # not a base write on a periodic execution (§5.2)
+        if mod.attribute in attributes and mod.attribute not in targets:
+            targets.append(mod.attribute)
+    clamp_base_values(targets, attributes, clamp_rules)
+    written = apply(modifiers, attributes)
+    clamp_base_values(written, attributes, clamp_rules)
+    return written
+
+
 def add_duration_modifiers(
     owner_id: int,
     modifiers: List[Modifier],
@@ -725,7 +888,7 @@ def add_duration_modifiers(
 ) -> None:
     """Duration/Infinite effects add temporary modifiers to CurrentValue.
 
-    Each entry is tagged with the owning effect's `instance_id`; removal filters
+    Each entry is tagged with the owning instance's `uid`; removal filters
     on that id, so stacked effects on one attribute can expire in any order even
     if they share a name.
     """
@@ -797,6 +960,10 @@ def parse_simulation(sim_def: Any) -> Dict[str, float]:
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise ConfigError(
                     f"simulation: {key} must be a number, got {value!r}"
+                )
+            if finite_number(value) is None:
+                raise ConfigError(
+                    f"simulation: {key} must be finite, got {value!r}"
                 )
     # A zero or negative timestep divides by zero when the step count is computed —
     # the same never-advances class as `period: 0`, which is already rejected, and
@@ -904,12 +1071,12 @@ def clamp_base_values(
         state.base_value = apply_bounds(state.base_value, min_v, max_v)
 
 
-def simulate(
-    config: Dict[str, Any],
-    duration: float,
-    timestep: float,
-) -> List[Dict[str, Any]]:
-    """Run the simulation and return time-series data."""
+def build_world(config: Any) -> tuple:
+    """Validate a config and return `(attributes, clamp_rules, effects)`.
+
+    Shared by every entry point, so the CLI, `simulate()` and `run_trace()` reject
+    exactly the same configs.
+    """
 
     # An empty YAML file loads as None, which used to traceback in main() before the
     # ConfigError handler could turn it into a message.
@@ -955,6 +1122,11 @@ def simulate(
                 f"attribute {name!r}: initial value must be a number, got "
                 f"{base_val!r}"
             )
+        if finite_number(base_val) is None:
+            raise ConfigError(
+                f"attribute {name!r}: initial value must be finite, got "
+                f"{base_val!r}"
+            )
         attributes[name] = AttributeState(base_value=float(base_val))
 
     # Parse clamping (validates rule keys, bound references, and acyclicity)
@@ -979,106 +1151,395 @@ def simulate(
     # can leak into a Base Value here (the bug §5.2 forbids).
     clamp_base_values(sorted(attributes), attributes, clamp_rules)
 
-    active_effects: List[ActiveEffect] = []
+    return attributes, clamp_rules, effects
 
-    attr_names = sorted(attributes.keys())
+
+# Order of events falling on one instant: every application first (in config
+# order), then periodic executions, then expiries — the last two in the order
+# their instances were applied. "Executions before expiries" is what lets an
+# execution due exactly at expiry still run (a 10 s effect with a 1 s period and
+# no execution on application executes 10 times, not 9).
+PHASE_APPLY, PHASE_TICK, PHASE_EXPIRE = 0, 1, 2
+
+# A run that would process more events than this is reported rather than left to
+# grind: a period of 1e-9 over 20 s is 2e10 executions.
+MAX_EVENTS = 5_000_000
+
+
+@dataclass
+class TraceEvent:
+    """One thing that happened, and the world immediately after it.
+
+    `kind` is one of `apply`, `tick`, `expire`, `merge`, `queued`, `rejected`.
+    The three state mappings are filled only when the engine records snapshots
+    (`run_trace` does; `simulate` samples rows instead).
+    """
+    time: float
+    kind: str
+    effect: str
+    attributes: Optional[Dict[str, float]] = None   # clamped Current Values
+    base_values: Optional[Dict[str, float]] = None
+    tags: Optional[Dict[str, int]] = None           # tag -> reference count (> 0)
+
+
+class Engine:
+    """Event-driven core: owns the world state and a time-ordered event queue.
+
+    `advance_to(t)` processes every event at or before `t`, in order, and returns
+    them. Calling it once with the horizon or many times with increasing sample
+    times processes the identical sequence, which is what makes sampled results
+    independent of the sampling step.
+    """
+
+    def __init__(self, config: Any) -> None:
+        self.attributes, self.clamp_rules, self.effects = build_world(config)
+        self.attribute_names: List[str] = sorted(self.attributes)
+        self.instances: List[EffectInstance] = []  # active, in application order
+        # Applications waiting behind a running RunInSequence instance, per effect.
+        self.queues: Dict[str, List[ActiveEffect]] = {}
+        self.tag_counts: Dict[str, int] = {}
+        self.record_snapshots = False
+        self._heap: List[tuple] = []
+        self._pushed = 0
+        self._next_uid = 0
+        self._processed = 0
+        self._out: List[TraceEvent] = []
+        for effect in self.effects:
+            self._push(effect.apply_at, PHASE_APPLY, effect.instance_id, 0, effect)
+
+    # ------------------------------------------------------------------ reads
+    def current_values(self) -> Dict[str, float]:
+        """Clamped Current Value of every attribute (§5.3), unrounded."""
+        memo: Dict[str, float] = {}
+        return {
+            name: clamped_current(name, self.attributes, self.clamp_rules, memo)
+            for name in self.attribute_names
+        }
+
+    def base_values(self) -> Dict[str, float]:
+        return {n: self.attributes[n].base_value for n in self.attribute_names}
+
+    # ------------------------------------------------------------- scheduling
+    def _push(self, time: float, phase: int, order: int, n: int, payload: Any) -> None:
+        # `_pushed` is a unique tiebreak so the heap never compares payloads.
+        self._pushed += 1
+        heapq.heappush(
+            self._heap, (qtime(time), phase, order, n, self._pushed, time, payload)
+        )
+
+    def _push_tick(self, inst: EffectInstance, n: int) -> None:
+        """Schedule execution `n` at `start + n × period`.
+
+        Multiplying rather than accumulating is the whole point: adding a period
+        of 1/60 sixty times does not land on 1.0, and the error grows with `n`.
+        """
+        period = inst.definition.period
+        time = inst.start + n * period
+        # A positive period is not sufficient for progress: on the TIME_DP grid a
+        # tiny period rounds away entirely, and at very large `t` the float
+        # addition itself is a no-op. Either would spin forever at one instant.
+        if qtime(time) <= qtime(inst.start + (n - 1) * period):
+            raise ConfigError(
+                f"effect {inst.definition.name!r}: period {period!r} does "
+                f"not advance the tick schedule at t={time!r} (schedules are "
+                f"quantised to {TIME_DP} decimal places); use a larger period"
+            )
+        # An execution due at the instance's own expiry is put on exactly the
+        # expiry time, so "executions before expiries" decides the order rather
+        # than a one-ulp difference between two sums. (A merge that moves the end
+        # onto an execution already scheduled is not re-snapped; that only
+        # matters beyond |t| = 2**19, where the grid stops absorbing an ulp.)
+        if inst.expire_at is not None and same_instant(time, inst.expire_at):
+            time = inst.expire_at
+        self._push(time, PHASE_TICK, inst.uid, n, inst)
+
+    def _emit(self, time: float, kind: str, effect: str) -> None:
+        event = TraceEvent(time=time, kind=kind, effect=effect)
+        if self.record_snapshots:
+            event.attributes = self.current_values()
+            event.base_values = self.base_values()
+            event.tags = dict(self.tag_counts)
+        self._out.append(event)
+
+    # ------------------------------------------------------------ transitions
+    def _apply(self, effect: ActiveEffect, now: float) -> None:
+        if effect.duration_policy == "Instant":
+            write_base_values(effect.modifiers, self.attributes, self.clamp_rules)
+            self._emit(now, "apply", effect.name)
+            return
+
+        # The instance key is (target, effect name); this world has one target.
+        running = [i for i in self.instances if i.definition.name == effect.name]
+        queue = self.queues.setdefault(effect.name, [])
+
+        if effect.execution_policy == "RunInMerge" and running:
+            # One logical instance: the end time becomes the later of the current
+            # end and now + the new duration. Nothing else restarts — the period
+            # timer keeps its phase and there is no second on-application
+            # execution, modifier set or tag grant.
+            inst = running[0]
+            if inst.expire_at is not None:
+                if effect.duration_policy == "Infinite":
+                    inst.expire_at = None
+                else:
+                    new_end = now + effect.duration
+                    if new_end > inst.expire_at:
+                        inst.expire_at = new_end
+                        self._push(new_end, PHASE_EXPIRE, inst.uid, 0, inst)
+            self._emit(now, "merge", effect.name)
+            return
+
+        if (
+            effect.max_instances is not None
+            and len(running) + len(queue) >= effect.max_instances
+        ):
+            # At the cap a new application fails outright (RunInParallel and
+            # RunInSequence); it is not queued and replaces nothing.
+            self._emit(now, "rejected", effect.name)
+            return
+
+        if effect.execution_policy == "RunInSequence" and running:
+            queue.append(effect)
+            self._emit(now, "queued", effect.name)
+            return
+
+        self._start(effect, now)
+
+    def _start(self, effect: ActiveEffect, now: float) -> None:
+        inst = EffectInstance(
+            uid=self._next_uid,
+            definition=effect,
+            start=now,
+            expire_at=(
+                now + effect.duration
+                if effect.duration_policy == "HasDuration" else None
+            ),
+        )
+        self._next_uid += 1
+        self.instances.append(inst)
+        for tag in effect.granted_tags:
+            self.tag_counts[tag] = self.tag_counts.get(tag, 0) + 1
+
+        if effect.period is None:
+            # Non-periodic durational: every modifier is a Current-Value
+            # modifier for the instance's lifetime, and returns at expiry.
+            add_duration_modifiers(inst.uid, effect.modifiers, self.attributes)
+            self._emit(now, "apply", effect.name)
+        else:
+            # Periodic durational (§5.2): the effect's `Multiply` modifiers
+            # remain Current-Value modifiers for its whole lifetime, while
+            # Add/AddPost/Override are written to the Base Value on each
+            # execution. Registering the Multiply subset here is what keeps
+            # it from being dropped entirely — expiry removes it by uid.
+            add_duration_modifiers(
+                inst.uid,
+                [m for m in effect.modifiers if m.operation == "Multiply"],
+                self.attributes,
+            )
+            self._emit(now, "apply", effect.name)
+            # The first execution lands at `start` when the effect executes on
+            # application, otherwise one full period later.
+            if effect.execute_on_application:
+                self._execute(inst, now)
+            self._push_tick(inst, 1)
+
+        if inst.expire_at is not None:
+            self._push(inst.expire_at, PHASE_EXPIRE, inst.uid, 0, inst)
+
+    def _execute(self, inst: EffectInstance, now: float) -> None:
+        """One periodic execution: a Base Value write (§5.2: Add / AddPost /
+        Override only — Multiply is skipped so it cannot compound per tick)."""
+        write_base_values(
+            inst.definition.modifiers, self.attributes, self.clamp_rules,
+            periodic=True,
+        )
+        self._emit(now, "tick", inst.definition.name)
+
+    def _tick(self, inst: EffectInstance, n: int, now: float) -> None:
+        # The next execution is always scheduled, even past the current expiry,
+        # because a merge may extend the instance. Expiry sorts first when the
+        # execution is genuinely later, and deactivates the instance.
+        if not inst.active:
+            return
+        self._execute(inst, now)
+        self._push_tick(inst, n + 1)
+
+    def _expire(self, inst: EffectInstance, now: float) -> None:
+        # A merge that moved the end time leaves the old expiry event in the
+        # queue; it no longer matches the instance and is ignored.
+        if (
+            not inst.active
+            or inst.expire_at is None
+            or not same_instant(now, inst.expire_at)
+        ):
+            return
+        inst.active = False
+        self.instances.remove(inst)
+        remove_duration_modifiers(inst.uid, self.attributes)
+        for tag in inst.definition.granted_tags:
+            remaining = self.tag_counts[tag] - 1
+            if remaining:
+                self.tag_counts[tag] = remaining
+            else:
+                del self.tag_counts[tag]
+        name = inst.definition.name
+        self._emit(now, "expire", name)
+        # RunInSequence: the next queued application starts the instant this one
+        # ends, with a fresh duration and period timer.
+        queue = self.queues.get(name)
+        if queue:
+            self._start(queue.pop(0), inst.expire_at)
+
+    # ---------------------------------------------------------------- driving
+    def advance_to(self, t: float) -> List[TraceEvent]:
+        """Process every event at or before `t`; return them in the order run."""
+        self._out = []
+        while self._heap and at_or_before(self._heap[0][0], t):
+            _key, phase, _order, n, _seq, time, payload = heapq.heappop(self._heap)
+            self._processed += 1
+            if self._processed > MAX_EVENTS:
+                raise ConfigError(
+                    f"simulation exceeds {MAX_EVENTS} events before t={time!r}; "
+                    f"use a larger period or a shorter duration"
+                )
+            if phase == PHASE_APPLY:
+                self._apply(payload, time)
+            elif phase == PHASE_TICK:
+                self._tick(payload, n, time)
+            else:
+                self._expire(payload, time)
+        out, self._out = self._out, []
+        return out
+
+
+@dataclass
+class Trace:
+    """Every event of a run, each with the state after it. See `run_trace`."""
+    duration: float
+    attribute_names: List[str]
+    initial_attributes: Dict[str, float]
+    initial_base_values: Dict[str, float]
+    events: List[TraceEvent]
+
+    def _last(self, t: float) -> Optional[TraceEvent]:
+        last = None
+        for event in self.events:
+            if not at_or_before(event.time, t):
+                break
+            last = event
+        return last
+
+    def values_at(self, t: float) -> Dict[str, float]:
+        """Clamped Current Values after every event at or before `t`."""
+        last = self._last(t)
+        return dict(last.attributes if last else self.initial_attributes)
+
+    def value_at(self, attribute: str, t: float) -> float:
+        return self.values_at(t)[attribute]
+
+    def base_values_at(self, t: float) -> Dict[str, float]:
+        last = self._last(t)
+        return dict(last.base_values if last else self.initial_base_values)
+
+    def tag_counts_at(self, t: float) -> Dict[str, int]:
+        """Reference count of every held tag after the events at or before `t`."""
+        last = self._last(t)
+        return dict(last.tags) if last else {}
+
+    def tag_count(self, tag: str, t: float) -> int:
+        return self.tag_counts_at(t).get(tag, 0)
+
+    def count(
+        self, kind: str, effect: Optional[str] = None, until: Optional[float] = None
+    ) -> int:
+        """Number of events of `kind`, optionally for one effect and up to `until`."""
+        return sum(
+            1 for e in self.events
+            if e.kind == kind
+            and (effect is None or e.effect == effect)
+            and (until is None or at_or_before(e.time, until))
+        )
+
+    def tick_count(
+        self, effect: Optional[str] = None, until: Optional[float] = None
+    ) -> int:
+        """Periodic executions, including an execution on application."""
+        return self.count("tick", effect, until)
+
+
+def check_run_parameter(label: str, value: Any, minimum_exclusive: bool) -> float:
+    """Bounds for `duration` / `timestep` however they arrive (flag or argument)."""
+    finite = finite_number(value)
+    if finite is None:
+        raise ConfigError(f"{label} must be a finite number, got {value!r}")
+    if minimum_exclusive and finite <= 0:
+        raise ConfigError(f"{label} must be > 0, got {value!r}")
+    if finite < 0:
+        raise ConfigError(f"{label} must be >= 0, got {value!r}")
+    return finite
+
+
+def run_trace(config: Dict[str, Any], duration: float) -> Trace:
+    """Run a config to `duration` and return every event with the state after it.
+
+    Independent of any sampling step. Does not mutate `config`.
+    """
+    duration = check_run_parameter("duration", duration, minimum_exclusive=False)
+    engine = Engine(config)
+    initial_attributes = engine.current_values()
+    initial_base_values = engine.base_values()
+    engine.record_snapshots = True
+    events = engine.advance_to(duration)
+    return Trace(
+        duration=duration,
+        attribute_names=list(engine.attribute_names),
+        initial_attributes=initial_attributes,
+        initial_base_values=initial_base_values,
+        events=events,
+    )
+
+
+# More rows than this is a mistyped timestep, not a request.
+MAX_ROWS = 5_000_000
+
+
+def simulate(
+    config: Dict[str, Any],
+    duration: float,
+    timestep: float,
+) -> List[Dict[str, Any]]:
+    """Run the simulation and return time-series data.
+
+    One row per sample instant `step × timestep`. A row holds the state after
+    every event at or before its time, and lists those events since the previous
+    row in the order they ran.
+    """
+    duration = check_run_parameter("duration", duration, minimum_exclusive=False)
+    timestep = check_run_parameter("timestep", timestep, minimum_exclusive=True)
+    engine = Engine(config)
+    attributes, clamp_rules = engine.attributes, engine.clamp_rules
+
+    attr_names = engine.attribute_names
     results: List[Dict[str, Any]] = []
 
     total_steps = int(round(duration / timestep))
+    if total_steps > MAX_ROWS:
+        raise ConfigError(
+            f"duration {duration!r} at timestep {timestep!r} is {total_steps} rows "
+            f"(limit {MAX_ROWS}); use a larger timestep"
+        )
     for step in range(total_steps + 1):
         t = round(step * timestep, 10)
-        events = []
-
-        # Apply effects that should activate at this time
-        for effect in effects:
-            if not effect.applied and t >= effect.apply_at:
-                effect.applied = True
-                events.append(f"apply:{effect.name}")
-
-                if effect.duration_policy == "Instant":
-                    written = apply_instant_modifiers(effect.modifiers, attributes)
-                    clamp_base_values(written, attributes, clamp_rules)
-                else:
-                    # Schedules are absolute and derived from the authored `apply_at`,
-                    # not from the step the effect happened to be noticed on, so they
-                    # are independent of `--timestep`. Infinite effects never expire.
-                    if effect.duration_policy == "HasDuration":
-                        effect.expire_at = qtime(effect.apply_at + effect.duration)
-                    active_effects.append(effect)
-
-                    if effect.period is None:
-                        # Non-periodic durational: every modifier is a Current-Value
-                        # modifier for the effect's lifetime.
-                        add_duration_modifiers(
-                            effect.instance_id, effect.modifiers, attributes
-                        )
-                    else:
-                        # Periodic durational (§5.2): the effect's `Multiply` modifiers
-                        # remain Current-Value modifiers for its whole lifetime, while
-                        # Add/AddPost/Override are written to the Base Value on each
-                        # execution. Registering the Multiply subset here is what keeps
-                        # it from being dropped entirely — expiry removes it by id.
-                        add_duration_modifiers(
-                            effect.instance_id,
-                            [m for m in effect.modifiers if m.operation == "Multiply"],
-                            attributes,
-                        )
-
-                        # The first execution lands at `apply_at` when the effect
-                        # executes on application, otherwise one full period later.
-                        effect.next_tick_at = qtime(effect.apply_at + effect.period)
-                        if effect.execute_on_application:
-                            written = apply_periodic_modifiers(
-                                effect.modifiers, attributes
-                            )
-                            clamp_base_values(written, attributes, clamp_rules)
-                            events.append(f"tick:{effect.name}")
-
-        # Process periodic executions, then expiries — so an execution falling
-        # exactly on the expiry boundary still runs while the effect is active.
-        expired = []
-        for effect in active_effects:
-            if effect.period is not None and effect.next_tick_at is not None:
-                while t >= effect.next_tick_at and (
-                    effect.expire_at is None
-                    or at_or_before(effect.next_tick_at, effect.expire_at)
-                ):
-                    # Each periodic execution writes the Base Value (§5.2: Add/AddPost/
-                    # Override only — Multiply is skipped so it cannot compound per tick)
-                    written = apply_periodic_modifiers(effect.modifiers, attributes)
-                    clamp_base_values(written, attributes, clamp_rules)
-                    events.append(f"tick:{effect.name}")
-                    # A positive period is not sufficient for progress: quantising
-                    # onto the TIME_DP grid can round the advance away entirely if
-                    # the period is tiny, and at very large `t` the float addition
-                    # itself is a no-op. Either way the loop would spin forever, so
-                    # fail loudly instead of hanging.
-                    advanced = qtime(effect.next_tick_at + effect.period)
-                    if advanced <= effect.next_tick_at:
-                        raise ConfigError(
-                            f"effect {effect.name!r}: period {effect.period!r} does "
-                            f"not advance the tick schedule at t="
-                            f"{effect.next_tick_at!r} (schedules are quantised to "
-                            f"{TIME_DP} decimal places); use a larger period"
-                        )
-                    effect.next_tick_at = advanced
-
-            if effect.expire_at is not None and t >= effect.expire_at:
-                events.append(f"expire:{effect.name}")
-                remove_duration_modifiers(effect.instance_id, attributes)
-                expired.append(effect)
-
-        for e in expired:
-            active_effects.remove(e)
+        events = [f"{e.kind}:{e.effect}" for e in engine.advance_to(t)]
 
         # Record state
         row: Dict[str, Any] = {"time": round(t, 4)}
-        # One memo per row. Nothing mutates between a row's reads — application,
-        # ticking and expiry all happened above, and the next step's mutations happen
-        # after the row is recorded — so sharing it across the row's attributes is
-        # exact. It is also the other half of #107's cost: without it, each of N
-        # attributes re-walks the same reference chain, which is what made a
-        # 400-attribute chain take 0.6s for a zero-duration run.
+        # One memo per row. Nothing mutates between a row's reads — every event up
+        # to this instant ran above, and later ones run after the row is recorded —
+        # so sharing it across the row's attributes is exact. It is also the other
+        # half of #107's cost: without it, each of N attributes re-walks the same
+        # reference chain, which is what made a 400-attribute chain take 0.6s for a
+        # zero-duration run.
         memo: Dict[str, float] = {}
         for name in attr_names:
             row[name] = round(clamped_current(name, attributes, clamp_rules, memo), 4)
@@ -1130,7 +1591,19 @@ def main() -> int:
     parser.add_argument("--output", help="Output CSV file path (default: print table)")
     args = parser.parse_args()
 
-    config = load_config(Path(args.config))
+    # A missing file or malformed YAML is the user's input being wrong, so it gets
+    # the same one-line `error:` and exit 2 as a malformed config, not a traceback.
+    try:
+        config = load_config(Path(args.config))
+    except OSError as exc:
+        print(f"error: cannot read config {args.config!r}: {exc.strerror or exc}",
+              file=sys.stderr)
+        return 2
+    except (yaml.YAMLError, UnicodeDecodeError, RecursionError) as exc:
+        reason = " ".join(str(exc).split())
+        print(f"error: config {args.config!r} is not valid YAML: {reason}",
+              file=sys.stderr)
+        return 2
 
     # Inside the try: reading the `simulation` block can itself fail (a non-mapping
     # block, or an empty file that loaded as None), and that has to surface as
@@ -1153,10 +1626,9 @@ def main() -> int:
         )
         # The flags bypass parse_simulation, so they need the same bounds. Without
         # this, `--timestep 0` is a ZeroDivisionError traceback.
-        if timestep <= 0:
-            raise ConfigError(f"--timestep must be > 0, got {timestep!r}")
-        if duration < 0:
-            raise ConfigError(f"--duration must be >= 0, got {duration!r}")
+        # `nan <= 0` is False, so NaN needs its own check.
+        check_run_parameter("--timestep", timestep, minimum_exclusive=True)
+        check_run_parameter("--duration", duration, minimum_exclusive=False)
         results = simulate(config, duration, timestep)
     except ConfigError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -1171,10 +1643,15 @@ def main() -> int:
     if args.output:
         output_path = Path(args.output)
         headers = ["time"] + attr_names + ["events"]
-        with output_path.open("w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=headers, extrasaction="ignore")
-            writer.writeheader()
-            writer.writerows(results)
+        try:
+            with output_path.open("w", newline="", encoding="utf-8") as f:
+                writer = csv.DictWriter(f, fieldnames=headers, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(results)
+        except OSError as exc:
+            print(f"error: cannot write {args.output!r}: {exc.strerror or exc}",
+                  file=sys.stderr)
+            return 2
         print(f"Results written to {output_path}")
     else:
         print(format_table(results, attr_names))
