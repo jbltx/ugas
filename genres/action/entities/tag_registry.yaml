@@ -1,33 +1,30 @@
 # Action / platformer genre tag taxonomy. ADDITIVE: introduces genre-specific tags only,
 # including the platformer movement states under the core State.* namespace as used by the
-# §15.1 case study. The core lifecycle tag it uses (State.Alive) is declared at the end so the
+# §16.1 case study. The core lifecycle tag it uses (State.Alive) is declared at the end so the
 # pack resolves as a standalone entity set.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
 Tags:
   # --- Movement states (granted by Effects; tag ownership follows responsibility, §3.1) ---
   - Tag: State.Grounded
-    Description: Character is standing on ground; owned by the physics subsystem (GE_Grounded)
+    Description: Character may jump from the ground; granted by the physics-owned GE_Grounded
     AllowMultiple: false
   - Tag: State.InAir
-    Description: Character is airborne; granted by GA_Jump (GE_InAir), removed on landing
+    Description: Character is in a jump; owned by GA_Jump while it is active (ActivationOwnedTags)
     AllowMultiple: false
   - Tag: Status.CoyoteTime
-    Description: Brief grace window after leaving a ledge during which a jump still counts
-    AllowMultiple: false
-  - Tag: Status.JumpBuffered
-    Description: A jump input was queued just before landing
+    Description: Grace window after leaving a ledge; granted by the physics-owned GE_CoyoteTime
     AllowMultiple: false
 
   # --- Power-up states (granted by power-up Effects) ---
   - Tag: State.PowerUp.Super
-    Description: Enlarged "super" form; survives one extra hit
+    Description: Enlarged "super" form; granted by GE_SuperMushroom
     AllowMultiple: false
   - Tag: State.PowerUp.Fire
-    Description: Fire form; enables a ranged attack
+    Description: Fire form; enables a ranged attack (extension point - no effect in this pack grants it)
     AllowMultiple: false
   - Tag: State.PowerUp.Invincible
-    Description: Temporary invincibility (star); ignores contact damage
+    Description: Temporary invincibility (star); granted by GE_InvincibilityStar
     AllowMultiple: false
 
   # --- Ability classification ---
@@ -40,23 +37,18 @@ Tags:
 
   # --- Hazards & combat (the action-adventure surface) ---
   - Tag: DamageType.Contact
-    Description: Damage from touching an enemy or hazard
+    Description: Damage from touching an enemy or hazard; EffectTag of GE_ContactDamage
     AllowMultiple: false
   - Tag: DamageType.Pit
-    Description: Falling out of bounds; typically instant
+    Description: Falling out of bounds (extension point - no effect in this pack uses it)
     AllowMultiple: false
   - Tag: Immunity.Contact
-    Description: Ignores incoming contact damage (e.g. while invincible)
+    Description: Blocks GE_ContactDamage applications; granted by GE_InvincibilityStar
     AllowMultiple: false
 
   # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
   - Tag: State.Alive
-    Description: Entity is alive and active
-    AllowMultiple: false
-
-  # --- Gameplay events (sent by the engine; awaited by ability tasks) ---
-  - Tag: Event.Landed
-    Description: Physics reports the character touched ground after being airborne
+    Description: Entity is alive and active; controller OwnedTags
     AllowMultiple: false
 
   # --- Gameplay cues (cosmetic feedback triggered by Effects) ---

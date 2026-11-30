@@ -1,7 +1,8 @@
-# Variable-height jump cut: applied when the jump button is released while still rising.
-# Raises gravity (the §15.1 "gravity multiplier for shorter jump") so the character falls
-# sooner. GA_Jump removes it on landing alongside GE_InAir.
-# Channel JumpControl uses the additive-within-channel convention: factor = 1 + 1.5 = 2.5x gravity.
+# Variable-height jump cut: applied by GA_Jump when the jump button is released before landing.
+# Raises gravity (the §16.1 "gravity multiplier for shorter jump") so the character falls sooner.
+# Infinite and not periodic, so the modifier is temporary: GravityScale returns to its Base Value
+# when GA_Jump's RemoveEffectFromOwner task removes the effect on landing (or on cancel).
+# Channel JumpControl: a channel's factor is (1 + sum of magnitudes) = 1 + 1.5 = 2.5x gravity.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_JumpCut

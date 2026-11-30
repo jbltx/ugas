@@ -1,5 +1,9 @@
-# Ground pound: slam down from the air, damaging every enemy in a small radius on impact.
-# Only usable while airborne; reuses GE_ContactDamage and skips Immunity.Contact targets.
+# Ground pound: slam down from a jump, damaging every hostile in a small radius on impact.
+# Only usable during a jump: State.InAir is owned by the active GA_Jump, and State.Grounded blocks
+# it. The plunge itself is physics (engine seam); the data waits for the ground and applies the hit.
+# It waits on the State.Grounded tag rather than a landing event for the reason given in
+# ability_jump.yaml. Affiliation is relative to the owner, so the same ability works on either team.
+# Targets holding Immunity.Contact are skipped by GE_ContactDamage's own ApplicationBlockedTags.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_GroundPound
@@ -11,14 +15,14 @@ Tags:
   ActivationBlockedTags:
     - State.Grounded
 Tasks:
-  - Type: WaitGameplayEvent
+  - Type: WaitTagAdded
     Params:
-      EventTag: Event.Landed
+      Tag: State.Grounded
   - Type: ApplyEffectToActorsInRadius
     Params:
-      Radius: 200.0
       EffectClass: GE_ContactDamage
-      IgnoreTargetsWithTag: Immunity.Contact
+      Radius: 200.0
+      Affiliation: Hostile
 Metadata:
   DisplayName: Ground Pound
   Description: Slam to the ground, damaging nearby enemies on impact

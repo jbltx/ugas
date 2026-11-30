@@ -1,6 +1,16 @@
-# Super power-up: doubles the character's size and grants one extra hit point.
-# From the §15.1 case study. The Scale modifier sits in the SizeBonuses channel, where the
-# additive-within-channel convention reads Value 1.0 as +100%: factor = 1 + 1.0 = 2.0x size.
+# Super power-up: the "super" form and its extra hit point, as two effects applied together by the
+# pickup (title logic).
+#
+# GE_SuperMushroom (Infinite) is the form: it grants State.PowerUp.Super and doubles Scale. Its
+# Scale modifier is temporary and sits in the SizeBonuses channel: factor = 1 + 1.0 = 2.0x size.
+# GE_SuperMushroom_Heal (Instant) is the hit point: +1 written to Health's Base Value, clamped to
+# MaxHealth (3).
+#
+# The hit point is deliberately NOT a modifier on the Infinite effect. A temporary +1 would sit on
+# top of the Base Value for as long as the form lasts, while damage (Instant) lowers the Base Value,
+# which stops at 0 - so Current Health could never go below 1 and the hero could not die.
+# With the split: small hero Health 1 -> pickup -> 2 -> contact -> 1 -> contact -> 0.
+# Losing the form on a hit, and death at Health 0, are threshold reactions (engine seams).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_SuperMushroom
@@ -14,10 +24,15 @@ Modifiers:
       Type: ScalableFloat
       Value: 1.0
     Channel: SizeBonuses
+GameplayCues:
+  - GameplayCue.PowerUp.Super
+---
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_SuperMushroom_Heal
+DurationPolicy: Instant
+Modifiers:
   - Attribute: Health
     Operation: Add
     Magnitude:
       Type: ScalableFloat
       Value: 1.0
-GameplayCues:
-  - GameplayCue.PowerUp.Super

@@ -17,7 +17,7 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Jump Velocity
-      Description: Upward impulse applied by GA_Jump
+      Description: Upward impulse applied by physics when GA_Jump activates
       UICategory: Movement
   - Name: AirControl
     DefaultBaseValue: 0.65
@@ -41,28 +41,28 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Coyote Time
-      Description: Grace window (s) after leaving a ledge during which a jump still counts
+      Description: Grace window after leaving a ledge during which a jump still counts; duration of GE_CoyoteTime
       UICategory: Movement
   - Name: JumpBufferDuration
     DefaultBaseValue: 0.1
     Category: Statistic
     Metadata:
       DisplayName: Jump Buffer
-      Description: Window (s) before landing during which a jump input is queued
+      Description: Tuning value for a physics-side jump buffer; the shipped buffer is the OnFoot action set's InputBuffer
       UICategory: Movement
   - Name: MaxJumpCount
     DefaultBaseValue: 1.0
     Category: Statistic
     Metadata:
       DisplayName: Max Jumps
-      Description: Jumps allowed before touching ground; raise to 2 for a double jump
+      Description: Jumps allowed before touching ground; read by a title's double-jump logic (GA_Jump as shipped allows one)
       UICategory: Movement
   - Name: VerticalVelocity
     DefaultBaseValue: 0.0
     Category: Meta
     Metadata:
       DisplayName: Vertical Velocity
-      Description: Live vertical velocity kept in sync by the physics avatar; read by GA_Jump
+      Description: Live vertical velocity kept in sync by the physics avatar
       UICategory: Telemetry
 
   # --- Form & vitals (targeted by power-ups and hazard damage) ---
@@ -88,7 +88,7 @@ Attributes:
     ReplicationMode: All
     Metadata:
       DisplayName: Health
-      Description: Hit points; reaching 0 costs a life
+      Description: Hit points; reaching 0 costs a life (threshold reaction, engine seam)
       UICategory: Vitals
   - Name: Lives
     DefaultBaseValue: 3.0
@@ -97,7 +97,7 @@ Attributes:
       Min: 0
     Metadata:
       DisplayName: Lives
-      Description: Remaining lives; game over at 0
+      Description: Remaining lives; game over at 0 (threshold reaction, engine seam)
       UICategory: Vitals
 Metadata:
   DisplayName: Platformer Movement Set
