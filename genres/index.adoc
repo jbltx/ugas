@@ -115,8 +115,9 @@ result.
 . Extend *additively*: add new mechanics as Effects + Abilities, and new states as `State.*`
   tags *granted by Effects* (never mutate tags directly). Don't contradict the core spec or
   the pack's spec.
-. Implement the engine seams a pack names — its `ExecCalc_*` calculators — in your engine;
-  everything else is data.
+. Implement the engine seams a pack lists — the "Engine seams" section at the end of its spec:
+  threshold reactions, `ExecCalc_*` calculators, physics-owned effects, the team model — in your
+  engine; everything else is data.
 
 [[using-a-pack-skill]]
 === Skill-driven: let an agent scaffold it

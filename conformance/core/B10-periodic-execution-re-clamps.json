@@ -1,0 +1,134 @@
+{
+  "id": "B10-periodic-execution-re-clamps",
+  "series": "B",
+  "title": "A periodic execution re-clamps the stored Base Value like any write",
+  "spec": [
+    "5.2",
+    "9.3"
+  ],
+  "comment": "Health is left at Base Value 150 after a +50 MaxHealth buff expires at t = 2 (Current 100). A +5 regeneration starts at t = 2.5; its first execution at t = 3.5 re-clamps 150 -> 100, adds 5 and clamps: Base Value 100. The stale excess is gone at the first write, not consumed 5 at a time.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxHealth",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxHealth"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Vigor",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "MaxHealth",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Heal",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Regen",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Vigor"
+    },
+    {
+      "at": 1,
+      "apply": "Heal"
+    },
+    {
+      "at": 2.5,
+      "apply": "Regen"
+    },
+    {
+      "at": 4,
+      "apply": "Hit"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 150
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.5,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Health": 70
+      },
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.5,
+      "current": {
+        "Health": 75
+      }
+    }
+  ]
+}

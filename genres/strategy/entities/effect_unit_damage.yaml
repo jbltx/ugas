@@ -2,7 +2,8 @@
 # subtraction: it couples the attacker's aggregated AttackDamage with the rock-paper-scissors
 # DAMAGE-TYPE x ARMOR-CLASS matrix (the attacker's DamageType.* tag vs the target's Armor.Class.*
 # tag) and only then subtracts the target's flat Armor - so it runs through a custom Execution.
-# ExecCalc_ArmorMitigation reads both tag sets, applies the matrix multiplier, subtracts Armor
+# ExecCalc_ArmorMitigation (engine seam) reads the DamageType.* tag from the applying ability's
+# AbilityTags and the Armor.Class.* tag from the target, applies the matrix multiplier, subtracts Armor
 # (flooring at a small chip value so a hit is never fully negated), writes the result to Health and
 # records it in the EffectiveDamage Meta attribute for telemetry/UI. This is the strategy analogue
 # of the shooter's hit-resolution calc and the racing pack's traction calc - the seam where the

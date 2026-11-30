@@ -1,0 +1,87 @@
+{
+  "id": "C08-override-priority",
+  "series": "C",
+  "title": "The Override of the effect with the highest Priority wins",
+  "spec": [
+    "5.3",
+    "9.1"
+  ],
+  "comment": "The example of 5.3: Freeze (Override 0, Priority 10) beats Slow (Override 50, Priority 5) although Slow is applied later. When Freeze is removed, Slow's Override is the one left; when Slow is removed the Base Value shows.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MoveSpeed",
+        "BaseValue": 300
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Freeze",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "MoveSpeed",
+            "Operation": "Override",
+            "Magnitude": 0
+          }
+        ],
+        "Priority": 10
+      },
+      {
+        "Name": "Slow",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "MoveSpeed",
+            "Operation": "Override",
+            "Magnitude": 50
+          }
+        ],
+        "Priority": 5
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Freeze",
+      "remove_at": 3
+    },
+    {
+      "at": 2,
+      "apply": "Slow",
+      "remove_at": 4
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MoveSpeed": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "MoveSpeed": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "MoveSpeed": 50
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "MoveSpeed": 300
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "id": "N2-included-later-frame",
+  "description": "An attempt the checkpoint already includes is not replayed even when it was predicted in a frame after the checkpoint.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 10
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 20
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "history_frames": 2
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 80,
+          "cooldowns": [
+            "2:0"
+          ],
+          "tags": [
+            "2:0"
+          ],
+          "effects": []
+        },
+        "outcomes": [],
+        "included": [
+          2
+        ],
+        "checkpoint_frame": 0
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "2:0",
+            "1:0"
+          ],
+          "tags": [
+            "2:0",
+            "1:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1
+        ],
+        "history_frames": 2,
+        "pending": [
+          1,
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "send:2",
+          "replay:1",
+          "replay-step:1",
+          "update:1"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# label: invalid — a controller must have a Name (§4.6)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
+OwnerActor:
+  ActorType: Enemy
+AttributeSets:
+  - Name: VitalsSet

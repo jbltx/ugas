@@ -1,8 +1,10 @@
-# Tackle: challenge a hostile ball-carrier for possession. Costs stamina (GE_TackleCost: Stamina -6)
-# and goes on a cooldown (GE_TackleCooldown) so mistimed lunges leave the defender exposed. Requires a
-# Team.Hostile target; Tackling and Strength govern whether the ball is won cleanly (a mistimed tackle
-# is where GE_Injury typically gets applied to the loser). GE_TackleCost and GE_TackleCooldown are a
-# flat Stamina cost and a cooldown tag (effect_tackle_cost.yaml, effect_tackle_cooldown.yaml).
+# Tackle: challenge the opposing ball-carrier. Costs 6 Stamina (GE_TackleCost) and goes on a 1.5
+# cooldown (GE_TackleCooldown), so a mistimed lunge leaves the defender exposed. Its one task
+# applies GE_Tackled to a HOSTILE athlete within 2.5 units who has Athlete.State.HasBall and is not
+# Athlete.State.Evading (mid skill move). GE_Tackled staggers the carrier for 0.2 + Tackling x 0.01
+# (0.85 at Tackling 65), halving Speed and blocking their abilities. With no such target in range
+# nothing is applied and the cost and cooldown are still paid. Whether the ball comes loose, and
+# whether the challenge was a foul (GE_Injury), is the engine's. Cannot be used while holding the ball.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_Tackle
@@ -11,15 +13,22 @@ Tags:
     - Ability.Type.Tackle
   ActivationRequiredTags:
     - State.Alive
+  ActivationBlockedTags:
+    - Athlete.State.HasBall
+    - Athlete.State.Tackled
 Cost: GE_TackleCost
 Cooldown: GE_TackleCooldown
 Tasks:
-  - Type: WaitTargetData
+  - Type: ApplyEffectToTarget
     Params:
-      TargetingMethod: ChallengeTrace
-      RequiredTags:
-        - Team.Hostile
+      EffectClass: GE_Tackled
+      MaxRange: 2.5
+      Affiliation: Hostile
+      RequireTags:
+        - Athlete.State.HasBall
+      ExcludeTags:
+        - Athlete.State.Evading
 Metadata:
   DisplayName: Tackle
-  Description: Challenge a hostile ball-carrier; success scales with Tackling and Strength
+  Description: Challenge the opposing ball-carrier; the stagger scales with Tackling
   Icon: ui/icons/tackle.png

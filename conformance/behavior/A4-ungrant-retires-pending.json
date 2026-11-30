@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "id": "A4-ungrant-retires-pending",
+  "description": "Ungrant terminalizes a pending attempt at once and releases its timer; a stale result cannot act on a later attempt.",
+  "model": "async",
+  "steps": [
+    {
+      "op": "start",
+      "args": {
+        "id": "A",
+        "timeout": 10
+      },
+      "expect": {
+        "pending": [
+          "A"
+        ],
+        "terminal": {}
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "granted": false
+      },
+      "expect": {
+        "pending": [],
+        "terminal": {
+          "A": "Cancelled"
+        },
+        "commits": [],
+        "mana": 100,
+        "trace": [
+          "pending:A",
+          "cancelled:A"
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 10
+      },
+      "expect": {
+        "terminal": {
+          "A": "Cancelled"
+        },
+        "trace": [
+          "pending:A",
+          "cancelled:A"
+        ]
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "granted": true
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B"
+      },
+      "expect": {
+        "pending": [
+          "B"
+        ]
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "pending": [
+          "B"
+        ],
+        "commits": [],
+        "mana": 100
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "B"
+      },
+      "expect": {
+        "pending": [],
+        "active": [
+          "B"
+        ],
+        "commits": [
+          "B"
+        ],
+        "mana": 90,
+        "terminal": {
+          "A": "Cancelled",
+          "B": "Accepted"
+        },
+        "trace": [
+          "pending:A",
+          "cancelled:A",
+          "pending:B",
+          "accepted:B"
+        ]
+      }
+    }
+  ]
+}

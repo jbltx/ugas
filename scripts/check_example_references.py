@@ -28,11 +28,14 @@ same directory:
   Regions[].GrantedTags and Filter.RequireTags / ExcludeTags, SpawnPoints[].Tags, input ActionTags,
   ActivationTags and binding RequiredTags
 
-Not checked, because UGAS defines no named entity for them: scene
-Placements[].Controller (a GameplayControllerConfig, §18.2 -- the controller
-schema is a runtime snapshot with no Name), CalculatorClass, Curve, and
-instance ids such as Handle and InstigatorGC, nor task Params that name
-engine assets (MontageToPlay, ProjectileClass).
+Also checked: entity names are unique per kind; a controller lists an attribute
+under the set that declares it; an ability's Cost is Instant and its Cooldown is
+durational and grants a Cooldown.* tag (§8.3); a document's $schema names one of
+the entity schemas; and every directory argument exists.
+
+Not checked, because UGAS defines no named entity for them: CalculatorClass,
+Curve, and instance ids such as Handle and InstigatorGC, nor task Params that
+name engine assets (MontageToPlay, ProjectileClass).
 
 Schema validation cannot catch these: each file is valid on its own. Consumers
 vendor the examples as one set, so a dangling name is a broken example.
@@ -51,14 +54,44 @@ ROOT = Path(__file__).resolve().parent.parent
 
 ABILITY_TAG_FIELDS = (
     "AbilityTags",
-    "BlockedByTags",
     "BlockAbilitiesWithTags",
     "CancelAbilitiesWithTags",
     "ActivationRequiredTags",
     "ActivationBlockedTags",
     "ActivationOwnedTags",
 )
-EFFECT_TAG_FIELDS = ("GrantedTags", "ApplicationRequiredTags", "GameplayCues")
+EFFECT_TAG_FIELDS = (
+    "GrantedTags",
+    "EffectTags",
+    "ApplicationRequiredTags",
+    "ApplicationBlockedTags",
+    "GameplayCues",
+)
+# Every $schema basename the checker knows how to read (the 11 entity schemas).
+KNOWN_SCHEMAS = (
+    "attribute",
+    "attribute_set",
+    "gameplay_effect",
+    "gameplay_ability",
+    "gameplay_tag",
+    "gameplay_controller",
+    "scene",
+    "input_action",
+    "input_action_set",
+    "input_mapping",
+    "input_modifier",
+)
+# Entity kinds whose Name must be unique within a set, in report order.
+NAMED_SCHEMAS = (
+    ("attribute set", "attribute_set"),
+    ("effect", "gameplay_effect"),
+    ("ability", "gameplay_ability"),
+    ("controller", "gameplay_controller"),
+    ("scene", "scene"),
+    ("input action", "input_action"),
+    ("input action set", "input_action_set"),
+    ("input modifier", "input_modifier"),
+)
 
 
 def schema_type(doc: dict) -> str | None:
@@ -107,6 +140,7 @@ def check(directory: Path) -> list[str]:
         "attribute set": names("attribute_set"),
         "effect": names("gameplay_effect"),
         "ability": names("gameplay_ability"),
+        "controller": names("gameplay_controller"),
         "scene": names("scene"),
         "input action": names("input_action"),
         "input action set": names("input_action_set"),
@@ -120,6 +154,33 @@ def check(directory: Path) -> list[str]:
 
     errors: list[str] = []
     tag_uses: list[tuple[str, str, str]] = []
+
+    # A document whose $schema names none of the entity schemas would otherwise be
+    # skipped silently, and every reference in it would go unchecked.
+    for kind in entities:
+        if kind not in KNOWN_SCHEMAS:
+            for src, _ in entities[kind]:
+                errors.append(f"{src}: $schema '{kind}' is not a UGAS entity schema")
+
+    # Names are how entities refer to each other, so a duplicate makes a reference ambiguous.
+    def duplicates(label: str, sources: list[tuple[str, object]]) -> None:
+        seen: dict[object, str] = {}
+        for src, name in sources:
+            if name is None:
+                continue
+            if name in seen:
+                errors.append(f"{src}: {label} '{name}' is already defined in {seen[name]}")
+            else:
+                seen[name] = src
+
+    duplicates("attribute", [(src, a.get("Name")) for src, a in attributes])
+    for label, kind in NAMED_SCHEMAS:
+        duplicates(label, [(src, e.get("Name")) for src, e in entities.get(kind, [])])
+    duplicates("tag", [
+        (src, t.get("Tag"))
+        for src, reg in entities.get("gameplay_tag", [])
+        for t in items(reg.get("Tags"))
+    ])
 
     def expect(src: str, field: str, name, kind: str) -> None:
         if name not in known[kind]:
@@ -168,28 +229,57 @@ def check(directory: Path) -> list[str]:
         tags(src, "Area.RequireTags", area.get("RequireTags"))
         tags(src, "Area.ExcludeTags", area.get("ExcludeTags"))
 
-    for src, ability in entities.get("gameplay_ability", []):
-        for field in ("Cost", "Cooldown"):
-            if ability.get(field) is not None:
-                expect(src, field, ability[field], "effect")
-        for field in ABILITY_TAG_FIELDS:
-            tags(src, f"Tags.{field}", mapping(ability.get("Tags")).get(field))
-        for task in items(ability.get("Tasks")):
-            for key, value in mapping(task.get("Params")).items():
+    effects_by_name = {e.get("Name"): e for _, e in entities.get("gameplay_effect", [])}
+
+    def task_refs(src: str, task_list) -> None:
+        for task in items(task_list):
+            for key, value in mapping(mapping(task).get("Params")).items():
                 if key == "EffectClass":
                     expect(src, "Tasks.Params.EffectClass", value, "effect")
                 elif key == "InputID":
                     expect(src, "Tasks.Params.InputID", value, "input action")
+                elif key == "Tasks":
+                    task_refs(src, value)  # WaitAny children (§10.8)
                 elif key.endswith("Tag") and isinstance(value, str):
                     tags(src, f"Tasks.Params.{key}", [value])
                 elif key.endswith("Tags"):
                     tags(src, f"Tasks.Params.{key}", value)
 
+    for src, ability in entities.get("gameplay_ability", []):
+        for field in ("Cost", "Cooldown"):
+            if ability.get(field) is not None:
+                expect(src, field, ability[field], "effect")
+        # §8.3: a Cost effect is Instant; a Cooldown effect is durational and grants a
+        # Cooldown.* tag, because that tag is the cooldown check.
+        cost = effects_by_name.get(ability.get("Cost")) if ability.get("Cost") is not None else None
+        if cost is not None and cost.get("DurationPolicy") != "Instant":
+            errors.append(f"{src}: Cost '{ability['Cost']}' must be an Instant effect (§8.3)")
+        cooldown = effects_by_name.get(ability.get("Cooldown")) if ability.get("Cooldown") is not None else None
+        if cooldown is not None:
+            if cooldown.get("DurationPolicy") == "Instant":
+                errors.append(f"{src}: Cooldown '{ability['Cooldown']}' must be a durational effect (§8.3)")
+            if not any(isinstance(t, str) and t.startswith("Cooldown.") for t in items(cooldown.get("GrantedTags"))):
+                errors.append(f"{src}: Cooldown '{ability['Cooldown']}' grants no Cooldown.* tag (§8.3)")
+        for field in ABILITY_TAG_FIELDS:
+            tags(src, f"Tags.{field}", mapping(ability.get("Tags")).get(field))
+        task_refs(src, ability.get("Tasks"))
+
+    set_attributes = {
+        aset.get("Name"): {a.get("Name") for a in items(aset.get("Attributes"))}
+        for _, aset in entities.get("attribute_set", [])
+    }
     for src, gc in entities.get("gameplay_controller", []):
         for aset in items(gc.get("AttributeSets")):
-            expect(src, "AttributeSets.Name", aset.get("Name"), "attribute set")
+            set_name = aset.get("Name")
+            expect(src, "AttributeSets.Name", set_name, "attribute set")
             for attr in items(aset.get("Attributes")):
                 expect(src, "AttributeSets.Attributes.Name", attr.get("Name"), "attribute")
+                # An attribute listed under a set must be declared by that set, not merely exist.
+                members = set_attributes.get(set_name)
+                if members is not None and attr.get("Name") in known["attribute"] and attr.get("Name") not in members:
+                    errors.append(
+                        f"{src}: AttributeSets.Attributes.Name '{attr.get('Name')}' is not in attribute set '{set_name}'"
+                    )
         grants(src, "GrantedAbilities", gc.get("GrantedAbilities"))
         for active in items(gc.get("ActiveEffects")):
             expect(src, "ActiveEffects.EffectClass", active.get("EffectClass"), "effect")
@@ -205,11 +295,13 @@ def check(directory: Path) -> list[str]:
     for src, scene in entities.get("scene", []):
         expect_all(src, "Extends", scene.get("Extends"), "scene")
         for placement in items(scene.get("Placements")):
+            expect(src, "Placements.Controller", placement.get("Controller"), "controller")
             tags(src, "Placements.StartupTags", placement.get("StartupTags"))
             expect_all(src, "Placements.StartupEffects", placement.get("StartupEffects"), "effect")
             expect_all(src, "Placements.AttributeOverrides",
                        list(mapping(placement.get("AttributeOverrides"))), "attribute")
         for region in items(scene.get("Regions")):
+            expect_all(src, "Regions.AppliedEffects", region.get("AppliedEffects"), "effect")
             tags(src, "Regions.GrantedTags", region.get("GrantedTags"))
             region_filter = mapping(region.get("Filter"))
             tags(src, "Regions.Filter.RequireTags", region_filter.get("RequireTags"))
@@ -254,7 +346,8 @@ def check(directory: Path) -> list[str]:
 
 def main(argv: list[str]) -> int:
     directories = [Path(a).resolve() for a in argv] or [ROOT / "schemas" / "examples"]
-    errors = [e for d in directories for e in check(d)]
+    errors = [f"{d}: not a directory" for d in directories if not d.is_dir()]
+    errors += [e for d in directories if d.is_dir() for e in check(d)]
     if errors:
         print(f"✗ {len(errors)} unresolved example reference(s):", file=sys.stderr)
         for e in errors:

@@ -1,36 +1,29 @@
 #!/usr/bin/env python3
-"""Check that JSON and YAML schema definitions are equivalent."""
+"""Check that JSON and YAML schema definitions are equivalent.
+
+Every `schemas/<name>.json` must have a `schemas/<name>.yaml` twin (and the
+reverse) that describes the same schema. The pairs are discovered from the
+directory, so a schema added without its twin fails.
+
+The comparison is type-strict. Python's `==` treats `False == 0` and `True == 1`
+as equal, which would let `additionalProperties: 0` in one file pass for `false`
+in the other, although JSON Schema gives them different meanings. Only `1` and
+`1.0` are interchangeable: JSON Schema has a single number type.
+
+Usage: compare_schema_definitions.py [schemas-dir]
+"""
 
 from __future__ import annotations
 
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Iterator, List
 
 import yaml
 
-SCHEMA_PAIRS: Dict[str, Tuple[str, str]] = {
-    "attribute": ("schemas/attribute.json", "schemas/attribute.yaml"),
-    "attribute_set": ("schemas/attribute_set.json", "schemas/attribute_set.yaml"),
-    "gameplay_effect": ("schemas/gameplay_effect.json", "schemas/gameplay_effect.yaml"),
-    "gameplay_ability": ("schemas/gameplay_ability.json", "schemas/gameplay_ability.yaml"),
-    "gameplay_tag": ("schemas/gameplay_tag.json", "schemas/gameplay_tag.yaml"),
-    "gameplay_controller": (
-        "schemas/gameplay_controller.json",
-        "schemas/gameplay_controller.yaml",
-    ),
-    "input_action": ("schemas/input_action.json", "schemas/input_action.yaml"),
-    "input_action_set": (
-        "schemas/input_action_set.json",
-        "schemas/input_action_set.yaml",
-    ),
-    "input_mapping": ("schemas/input_mapping.json", "schemas/input_mapping.yaml"),
-    "input_modifier": ("schemas/input_modifier.json", "schemas/input_modifier.yaml"),
-    "scene": ("schemas/scene.json", "schemas/scene.yaml"),
-}
-
 ROOT_METADATA_KEYS = {"$schema", "$id", "title", "description"}
+YAML_SUFFIXES = (".yaml", ".yml")
 
 
 def load_json(path: Path) -> Any:
@@ -49,27 +42,65 @@ def strip_root_metadata(schema: Any) -> Any:
     return {key: value for key, value in schema.items() if key not in ROOT_METADATA_KEYS}
 
 
-def normalize(schema: Any) -> Any:
-    if isinstance(schema, dict):
-        return {key: normalize(value) for key, value in schema.items()}
-    if isinstance(schema, list):
-        return [normalize(item) for item in schema]
-    return schema
+def describe(value: Any) -> str:
+    return f"{value!r} ({type(value).__name__})"
 
 
-def main() -> int:
-    root = Path(__file__).resolve().parents[1]
+def kind(value: Any) -> type:
+    """The JSON type of a value: bool is not a number, int and float are one type."""
+    return float if type(value) in (int, float) else type(value)
+
+
+def differences(a: Any, b: Any, path: str = "$") -> Iterator[str]:
+    """Yield where two documents differ, comparing types exactly (JSON first, YAML second)."""
+    if kind(a) is not kind(b):
+        yield f"{path}: JSON has {describe(a)}, YAML has {describe(b)}"
+    elif isinstance(a, dict):
+        for key in a.keys() | b.keys():
+            if type(key) is not str:
+                yield f"{path}: non-string key {describe(key)}"
+        for key in sorted(map(str, a.keys() | b.keys())):
+            if key not in a:
+                yield f"{path}.{key}: only in YAML"
+            elif key not in b:
+                yield f"{path}.{key}: only in JSON"
+            else:
+                yield from differences(a[key], b[key], f"{path}.{key}")
+    elif isinstance(a, list):
+        if len(a) != len(b):
+            yield f"{path}: JSON has {len(a)} items, YAML has {len(b)}"
+        for index, (x, y) in enumerate(zip(a, b)):
+            yield from differences(x, y, f"{path}[{index}]")
+    elif a != b:
+        yield f"{path}: JSON has {describe(a)}, YAML has {describe(b)}"
+
+
+def schema_names(schemas_dir: Path) -> List[str]:
+    """Stems of the entity schemas in the directory, from either format."""
+    return sorted(
+        {p.stem for p in schemas_dir.iterdir() if p.is_file() and p.suffix in (".json", *YAML_SUFFIXES)}
+        - {"bundle"}  # generated at publish time, JSON only
+    )
+
+
+def compare(schemas_dir: Path) -> List[str]:
     errors: List[str] = []
+    names = schema_names(schemas_dir)
+    if not names:
+        errors.append(f"no schemas found in {schemas_dir}")
 
-    for name, (json_rel, yaml_rel) in SCHEMA_PAIRS.items():
-        json_path = root / json_rel
-        yaml_path = root / yaml_rel
+    for name in names:
+        json_path = schemas_dir / f"{name}.json"
+        yaml_paths = [p for s in YAML_SUFFIXES if (p := schemas_dir / f"{name}{s}").exists()]
 
         if not json_path.exists():
-            errors.append(f"{name}: missing JSON schema ({json_rel})")
+            errors.append(f"{name}: missing JSON schema ({json_path.name})")
             continue
-        if not yaml_path.exists():
-            errors.append(f"{name}: missing YAML schema ({yaml_rel})")
+        if not yaml_paths:
+            errors.append(f"{name}: missing YAML schema ({name}.yaml)")
+            continue
+        if len(yaml_paths) > 1:
+            errors.append(f"{name}: both {yaml_paths[0].name} and {yaml_paths[1].name} exist")
             continue
 
         try:
@@ -79,26 +110,38 @@ def main() -> int:
             continue
 
         try:
-            yaml_schema = load_yaml(yaml_path)
+            yaml_schema = load_yaml(yaml_paths[0])
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{name}: failed to parse YAML schema ({exc})")
             continue
 
-        json_schema = normalize(strip_root_metadata(json_schema))
-        yaml_schema = normalize(strip_root_metadata(yaml_schema))
-
-        if json_schema != yaml_schema:
+        diffs = list(differences(strip_root_metadata(json_schema), strip_root_metadata(yaml_schema)))
+        if diffs:
             errors.append(f"{name}: JSON and YAML schemas differ")
+            errors.extend(f"  {name} {d}" for d in diffs[:20])
+            if len(diffs) > 20:
+                errors.append(f"  {name} ... and {len(diffs) - 20} more")
 
+    return errors
+
+
+def main(argv: List[str]) -> int:
+    root = Path(__file__).resolve().parents[1]
+    schemas_dir = Path(argv[1]) if len(argv) > 1 else root / "schemas"
+    if not schemas_dir.is_dir():
+        print(f"Schema directory not found: {schemas_dir}")
+        return 1
+
+    errors = compare(schemas_dir)
     if errors:
         print("Schema definition equivalence check failed:\n")
         for error in errors:
             print(f"- {error}")
         return 1
 
-    print("Schema definition equivalence check passed.")
+    print(f"Schema definition equivalence check passed ({len(schema_names(schemas_dir))} schema pairs).")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv))

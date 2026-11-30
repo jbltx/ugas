@@ -1,6 +1,6 @@
 # Idle action set: the single input context for an idle/incremental game. Groups the core tap, the
-# economy actions (buy, boost), prestige, and energy-gated play. Active whenever the player is alive
-# (a fresh profile is always "alive"); idle games rarely switch contexts. Input buffering is enabled
+# economy actions (buy, boost), prestige, and energy-gated play. Active whenever the profile has State.Alive,
+# which the profile configuration lists in OwnedTags (gameplay_controller.yaml), so it always does; idle games rarely switch contexts. Input buffering is enabled
 # with a generous window so a flurry of taps all register - the opposite tuning from a twitch shooter,
 # matching casual's forgiving feel.
 

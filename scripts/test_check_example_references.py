@@ -12,7 +12,7 @@ import textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_example_references import check  # noqa: E402
+from check_example_references import check, main as checker_main  # noqa: E402
 
 BASE = "https://ugas.jbltx.com/0/schemas/"
 
@@ -33,6 +33,15 @@ def run(**files: str) -> list[str]:
         for name, body in files.items():
             Path(tmp, name if "." in name else f"{name}.yaml").write_text(textwrap.dedent(body), encoding="utf-8")
         return check(Path(tmp))
+
+
+def main_exit(argv: list[str]) -> int:
+    """Exit code of the checker's CLI entry point, with its output silenced."""
+    import contextlib
+    import io
+
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return checker_main(argv)
 
 
 def expect(name: str, errors: list[str], *needles: str) -> bool:
@@ -162,6 +171,263 @@ def main() -> int:
                 "Cost": "MissingEffect",
             })}),
             "Cost 'MissingEffect'",
+        ),
+        expect(
+            "attribute bounds and set dependencies are checked",
+            run(aset=f"""
+                $schema: {BASE}attribute_set.json
+                Name: Vitals
+                Dependencies: [MissingSet]
+                Attributes:
+                  - Name: Health
+                    DefaultBaseValue: 100
+                    Clamping: {{Min: MissingMin, Max: MissingMax}}
+            """),
+            "Health.Clamping.Min 'MissingMin'", "Health.Clamping.Max 'MissingMax'",
+            "Dependencies 'MissingSet' names no attribute set",
+        ),
+        expect(
+            "every effect reference is checked",
+            run(attr=ATTRIBUTE, reg=REGISTRY, effect=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_Everything
+                DurationPolicy: HasDuration
+                Duration: {{Type: AttributeBased, BackingAttribute: MissingDurationAttr}}
+                Modifiers:
+                  - Attribute: MissingModAttr
+                    Operation: Add
+                    Magnitude: {{Type: SetByCaller, DataTag: Data.Missing}}
+                GrantedAbilities:
+                  - AbilityClass: GA_Missing
+                    InputID: MissingInput
+                GrantedTags: [State.MissingGranted]
+                EffectTags: [Gameplay.Effect.MissingEffectTag]
+                ApplicationRequiredTags: [State.MissingRequired]
+                ApplicationBlockedTags: [State.MissingBlocked]
+                GameplayCues: [GameplayCue.Missing]
+                Area:
+                  Shape: Sphere
+                  Radius: {{Type: AttributeBased, BackingAttribute: MissingRadiusAttr}}
+                  RequireTags: [State.MissingAreaRequire]
+            """),
+            "Duration.BackingAttribute 'MissingDurationAttr'", "Modifiers.Attribute 'MissingModAttr'",
+            "Modifiers.Magnitude.DataTag tag 'Data.Missing'",
+            "GrantedAbilities.AbilityClass 'GA_Missing'", "GrantedAbilities.InputID 'MissingInput'",
+            "GrantedTags tag 'State.MissingGranted'", "EffectTags tag 'Gameplay.Effect.MissingEffectTag'",
+            "ApplicationRequiredTags tag 'State.MissingRequired'",
+            "ApplicationBlockedTags tag 'State.MissingBlocked'", "GameplayCues tag 'GameplayCue.Missing'",
+            "Area.Radius.BackingAttribute 'MissingRadiusAttr'",
+            "Area.RequireTags tag 'State.MissingAreaRequire'",
+        ),
+        expect(
+            "every ability reference is checked, including WaitAny children",
+            run(attr=ATTRIBUTE, reg=REGISTRY, ability=f"""
+                $schema: {BASE}gameplay_ability.json
+                Name: GA_Everything
+                Tags:
+                  AbilityTags: [Ability.MissingA]
+                  BlockAbilitiesWithTags: [Ability.MissingB]
+                  CancelAbilitiesWithTags: [Ability.MissingC]
+                  ActivationRequiredTags: [State.MissingD]
+                  ActivationBlockedTags: [State.MissingE]
+                  ActivationOwnedTags: [State.MissingF]
+                Cooldown: GE_MissingCooldown
+                Tasks:
+                  - Type: ApplyEffectToOwner
+                    Params: {{EffectClass: GE_MissingTaskEffect}}
+                  - Type: WaitGameplayEvent
+                    Params: {{EventTag: Event.Missing}}
+                  - Type: ApplyEffectToTarget
+                    Params: {{EffectClass: GE_MissingTarget, RequireTags: [State.MissingG], ExcludeTags: [State.MissingH]}}
+                  - Type: WaitAny
+                    Params:
+                      Tasks:
+                        - Type: WaitInputRelease
+                          Params: {{InputID: MissingNestedInput}}
+                        - Type: WaitTagAdded
+                          Params: {{Tag: State.MissingNested}}
+            """),
+            "Tags.AbilityTags tag 'Ability.MissingA'", "Tags.BlockAbilitiesWithTags tag 'Ability.MissingB'",
+            "Tags.CancelAbilitiesWithTags tag 'Ability.MissingC'",
+            "Tags.ActivationRequiredTags tag 'State.MissingD'",
+            "Tags.ActivationBlockedTags tag 'State.MissingE'", "Tags.ActivationOwnedTags tag 'State.MissingF'",
+            "Cooldown 'GE_MissingCooldown'", "Tasks.Params.EffectClass 'GE_MissingTaskEffect'",
+            "Tasks.Params.EventTag tag 'Event.Missing'", "Tasks.Params.EffectClass 'GE_MissingTarget'",
+            "Tasks.Params.RequireTags tag 'State.MissingG'", "Tasks.Params.ExcludeTags tag 'State.MissingH'",
+            "Tasks.Params.InputID 'MissingNestedInput'", "Tasks.Params.Tag tag 'State.MissingNested'",
+        ),
+        expect(
+            "cost must be Instant; cooldown must be durational and grant a Cooldown tag",
+            run(attr=ATTRIBUTE, reg=f"""
+                $schema: {BASE}gameplay_tag.json
+                Tags:
+                  - Tag: State.Recovering
+            """, effects=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_DrainCost
+                DurationPolicy: Infinite
+                ---
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_InstantCooldown
+                DurationPolicy: Instant
+                ---
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_UntaggedCooldown
+                DurationPolicy: HasDuration
+                Duration: {{Type: ScalableFloat, Value: 1}}
+                GrantedTags: [State.Recovering]
+            """, abilities=f"""
+                $schema: {BASE}gameplay_ability.json
+                Name: GA_One
+                Cost: GE_DrainCost
+                Cooldown: GE_InstantCooldown
+                ---
+                $schema: {BASE}gameplay_ability.json
+                Name: GA_Two
+                Cooldown: GE_UntaggedCooldown
+            """),
+            "Cost 'GE_DrainCost' must be an Instant effect",
+            "Cooldown 'GE_InstantCooldown' must be a durational effect",
+            "Cooldown 'GE_InstantCooldown' grants no Cooldown.* tag",
+            "Cooldown 'GE_UntaggedCooldown' grants no Cooldown.* tag",
+        ),
+        expect(
+            "every controller reference is checked, and attributes are set-scoped",
+            run(reg=REGISTRY, sets=f"""
+                $schema: {BASE}attribute_set.json
+                Name: Vitals
+                Attributes:
+                  - Name: Health
+                    DefaultBaseValue: 100
+                ---
+                $schema: {BASE}attribute_set.json
+                Name: Offense
+                Attributes:
+                  - Name: AttackPower
+                    DefaultBaseValue: 10
+            """, gc=f"""
+                $schema: {BASE}gameplay_controller.json
+                Name: GC_Hero
+                OwnerActor: {{ActorType: Hero}}
+                AttributeSets:
+                  - Name: MissingSet
+                  - Name: Vitals
+                    Attributes:
+                      - Name: MissingAttr
+                      - Name: AttackPower
+                GrantedAbilities:
+                  - AbilityClass: GA_MissingGrant
+                    InputID: MissingGrantInput
+                ActiveEffects:
+                  - EffectClass: GE_MissingActive
+                    SourceAbility: GA_MissingSource
+                    CapturedAttributes: {{MissingCaptured: 1}}
+                    SetByCallerMagnitudes: {{Data.MissingCaller: 1}}
+                ActiveActionSets: [MissingActionSet]
+                OwnedTags: [State.MissingOwned]
+            """),
+            "AttributeSets.Name 'MissingSet'", "AttributeSets.Attributes.Name 'MissingAttr'",
+            "'AttackPower' is not in attribute set 'Vitals'",
+            "GrantedAbilities.AbilityClass 'GA_MissingGrant'", "GrantedAbilities.InputID 'MissingGrantInput'",
+            "ActiveEffects.EffectClass 'GE_MissingActive'", "ActiveEffects.SourceAbility 'GA_MissingSource'",
+            "ActiveEffects.CapturedAttributes 'MissingCaptured'",
+            "ActiveEffects.SetByCallerMagnitudes tag 'Data.MissingCaller'",
+            "ActiveActionSets 'MissingActionSet'", "OwnedTags tag 'State.MissingOwned'",
+        ),
+        expect(
+            "scene controllers, parents, region effects and filters are checked",
+            run(reg=REGISTRY, scene=f"""
+                $schema: {BASE}scene.json
+                Name: Level
+                Extends: [MissingParent]
+                Placements:
+                  - Controller: GC_Missing
+                Regions:
+                  - Name: Mud
+                    Shape: Sphere
+                    Origin: [0, 0, 0]
+                    Radius: 2
+                    AppliedEffects: [GE_MissingRegionEffect]
+                    Filter: {{RequireTags: [State.MissingRegionRequire]}}
+            """),
+            "Extends 'MissingParent' names no scene", "Placements.Controller 'GC_Missing' names no controller",
+            "Regions.AppliedEffects 'GE_MissingRegionEffect'",
+            "Regions.Filter.RequireTags tag 'State.MissingRegionRequire'",
+        ),
+        expect(
+            "every input reference is checked",
+            run(reg=REGISTRY, action=f"""
+                $schema: {BASE}input_action.json
+                Name: Jump
+                ValueType: Digital
+                Tags: {{ActionTags: [Input.MissingActionTag]}}
+            """, aset=f"""
+                $schema: {BASE}input_action_set.json
+                Name: OnFoot
+                Actions: [Jump, MissingAction]
+                ActivationTags:
+                  RequiredTags: [State.MissingSetRequired]
+                  BlockedTags: [State.MissingSetBlocked]
+            """, mapping=f"""
+                $schema: {BASE}input_mapping.json
+                ActionSet: MissingActionSet
+                Bindings:
+                  - Action: MissingBoundAction
+                    Inputs: [{{Device: Keyboard, Input: A}}]
+                    Modifiers: [MissingModifier]
+                    Tags: {{RequiredTags: [State.MissingBindingTag]}}
+            """),
+            "Tags.ActionTags tag 'Input.MissingActionTag'", "Actions 'MissingAction'",
+            "ActivationTags.RequiredTags tag 'State.MissingSetRequired'",
+            "ActivationTags.BlockedTags tag 'State.MissingSetBlocked'",
+            "ActionSet 'MissingActionSet'", "Bindings.Action 'MissingBoundAction'",
+            "Bindings.Modifiers 'MissingModifier'", "Bindings.Tags.RequiredTags tag 'State.MissingBindingTag'",
+        ),
+        expect(
+            "duplicate names are reported per kind",
+            run(a=ATTRIBUTE, b=ATTRIBUTE, reg=f"""
+                $schema: {BASE}gameplay_tag.json
+                Tags:
+                  - Tag: Faction.Enemy
+                  - Tag: Faction.Enemy
+            """, effects=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_Twice
+                DurationPolicy: Instant
+                ---
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_Twice
+                DurationPolicy: Instant
+            """, abilities=f"""
+                $schema: {BASE}gameplay_ability.json
+                Name: GA_Twice
+                ---
+                $schema: {BASE}gameplay_ability.json
+                Name: GA_Twice
+            """, controllers=f"""
+                $schema: {BASE}gameplay_controller.json
+                Name: GC_Twice
+                ---
+                $schema: {BASE}gameplay_controller.json
+                Name: GC_Twice
+            """),
+            "attribute 'Health' is already defined in", "tag 'Faction.Enemy' is already defined in",
+            "effect 'GE_Twice' is already defined in", "ability 'GA_Twice' is already defined in",
+            "controller 'GC_Twice' is already defined in",
+        ),
+        expect(
+            "a document with an unknown $schema is reported, not skipped",
+            run(typo=f"""
+                $schema: {BASE}gameplay_efect.json
+                Name: GE_Typo
+                DurationPolicy: Instant
+            """),
+            "$schema 'gameplay_efect' is not a UGAS entity schema",
+        ),
+        expect(
+            "a nonexistent directory fails",
+            ["not a directory"] if main_exit(["/nonexistent/ugas-pack"]) == 1 else [],
+            "not a directory",
         ),
         expect(
             "the shipped examples resolve",

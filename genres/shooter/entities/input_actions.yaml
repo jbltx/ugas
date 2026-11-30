@@ -2,12 +2,16 @@
 # movement system can listen for. Actions are grouped into Action Sets (see
 # input_action_set_onfoot.yaml) and bound to hardware in Input Mappings.
 # Digital actions produce trigger events; Axis2D actions produce a continuous 2D vector.
+# Fire is WhileHeld because the shipped rifle is automatic: activation of GA_Fire is requested on
+# every update while the trigger is held and the per-shot cooldown rejects the surplus. Fire, Aim
+# and Reload are bound to abilities; Move, Look, Jump, Sprint, Interact and CycleWeapon are consumed
+# by the title's movement, interaction and loadout code (engine seams).
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
 Name: Fire
 ValueType: Digital
-TriggerBehavior: OnPressed
+TriggerBehavior: WhileHeld
 ConsumeInput: true
 Tags:
   ActionTags:
@@ -15,7 +19,7 @@ Tags:
     - DamageType.Ballistic
 Metadata:
   DisplayName: Fire
-  Description: Primary fire - pull the trigger
+  Description: Primary fire - hold the trigger for automatic fire, paced by the GE_FireCooldown tag
   Icon: ui/icons/fire.png
   Category: Combat
 

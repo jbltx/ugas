@@ -1,5 +1,5 @@
 # Cooldown for GA_TrainUnit: the production timer; the next unit cannot be queued until it ends.
-# Matches the ability's 15 s WaitDelay, so Cooldown.Ability.Train lasts for the whole build.
+# Matches the ability's 15 WaitDelay, so Cooldown.Ability.Train lasts for the whole build.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_TrainCooldown

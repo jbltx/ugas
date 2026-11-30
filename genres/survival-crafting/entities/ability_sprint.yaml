@@ -1,8 +1,14 @@
-# Sprint: hold to run faster while draining Stamina. Same hold-then-WaitInputRelease shape as the
-# shooter pack's GA_Aim and the racing pack's GA_Drift: apply GE_Sprinting on press, remove it on
-# release. GE_Sprinting periodically drains Stamina and grants Survival.State.Sprinting. Blocked while
-# Survival.State.Exhausted (the stamina-zero threshold state) so an exhausted survivor must recover
-# before sprinting again, and while Survival.State.Overencumbered (too laden to run).
+# Sprint: hold to run faster while draining Stamina. Task sequence (core spec 10.7 / 10.8):
+#   1. apply GE_Sprinting   - Infinite, +50% MoveSpeed (Sprint channel), grants Survival.State.Sprinting
+#   2. apply GE_SprintDrain - Infinite + Period, -10 Stamina per 1.0 (first execution on application)
+#   3. wait until EITHER the Sprint input is released OR Survival.State.Exhausted appears (WaitAny)
+#   4. remove both effects (cleanup tasks: they also run if the ability is cancelled)
+# Nothing is refreshed per tick: both effects are Infinite and live exactly as long as the ability
+# keeps them. The -10 drain outpaces the always-on +5 GE_StaminaRegen, so Stamina falls by a net 5
+# per 1.0 while sprinting. ActivationBlockedTags are only tested on activation (core spec 8.3), so the
+# WaitTagAdded branch is what actually stops a sprint when the exhaustion seam applies GE_Exhaustion
+# at Stamina 0. The Sprint action is WhileHeld, so a held key re-activates the sprint as soon as it
+# is allowed again (Exhausted and Overencumbered both block activation).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_Sprint
@@ -14,15 +20,25 @@ Tags:
   ActivationBlockedTags:
     - Survival.State.Exhausted
     - Survival.State.Overencumbered
-  ActivationOwnedTags:
-    - Survival.State.Sprinting
 Tasks:
   - Type: ApplyEffectToOwner
     Params:
       EffectClass: GE_Sprinting
-  - Type: WaitInputRelease
+  - Type: ApplyEffectToOwner
     Params:
-      InputID: Sprint
+      EffectClass: GE_SprintDrain
+  - Type: WaitAny
+    Params:
+      Tasks:
+        - Type: WaitInputRelease
+          Params:
+            InputID: Sprint
+        - Type: WaitTagAdded
+          Params:
+            Tag: Survival.State.Exhausted
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_SprintDrain
   - Type: RemoveEffectFromOwner
     Params:
       EffectClass: GE_Sprinting

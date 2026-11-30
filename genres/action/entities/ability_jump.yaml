@@ -1,29 +1,65 @@
-# Variable-height jump (the signature platformer ability), from the §15.1 case study.
-# Activation gate is State.Grounded OR Status.CoyoteTime - that OR is evaluated in the ability's
-# activation logic, since tag lists are ANDed and cannot express it declaratively.
-# Task order is the happy path: GE_JumpCut is only applied if VerticalVelocity > 0 at release.
+# Variable-height jump (the signature platformer ability), the data form of the §16.1 case study.
+#
+# Activation: requires State.Grounded. Coyote time needs no OR in the gate: the physics seam keeps
+# GE_Grounded applied for CoyoteTimeDuration after the hero walks off a ledge (and marks that window
+# with GE_CoyoteTime), so a jump pressed during the grace window passes the same check.
+# While the ability is active it owns State.InAir (ActivationOwnedTags, removed when it ends or is
+# cancelled), and Instancing is the default Single, so there is no second jump before landing.
+#
+# The jump impulse is an engine seam: physics applies JumpVelocity when GA_Jump activates and then
+# removes its own GE_Grounded. The task list only shapes the arc:
+#   1. wait for lift-off (State.Grounded gone), giving up after 0.1 if physics refused the jump;
+#   2. wait for the button to be released OR for the hero to be back on the ground;
+#   3. apply GE_JumpCut (x2.5 gravity) - the "cut";
+#   4. wait for the ground;
+#   5. remove GE_JumpCut. RemoveEffectFromOwner is a cleanup task, so it also runs if the ability is
+#      cancelled while waiting at step 4 (§10.7): the hero never keeps the heavier gravity.
+#
+# Why wait on the State.Grounded tag instead of a one-shot Event.Landed: a gameplay event that
+# arrives before its WaitGameplayEvent task activates does not count (§10.8). A landing in the same
+# step as the release, or a jump that never left the ground, would leave the ability waiting for an
+# event that already happened - and with Single instancing the hero could never jump again. A tag
+# wait completes immediately when its condition already holds, so every path below terminates.
+#
+# Paths: held until landing -> step 2 ends on State.Grounded, steps 3-5 run in the same update
+# (cut applied and removed at once, no visible change). Released in the air -> gravity is x2.5 from
+# the release until landing. The cut also applies to a release on the way down (a fast fall); a title
+# that wants it only while rising gates on VerticalVelocity in physics.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_Jump
 Tags:
   AbilityTags:
     - Ability.Type.Movement
+  ActivationRequiredTags:
+    - State.Grounded
+  ActivationOwnedTags:
+    - State.InAir
 Tasks:
-  - Type: ApplyEffectToOwner
+  - Type: WaitAny
     Params:
-      EffectClass: GE_InAir
-  - Type: WaitInputRelease
+      Tasks:
+        - Type: WaitTagRemoved
+          Params:
+            Tag: State.Grounded
+        - Type: WaitDelay
+          Params:
+            Duration: 0.1
+  - Type: WaitAny
     Params:
-      InputID: Jump
+      Tasks:
+        - Type: WaitInputRelease
+          Params:
+            InputID: Jump
+        - Type: WaitTagAdded
+          Params:
+            Tag: State.Grounded
   - Type: ApplyEffectToOwner
     Params:
       EffectClass: GE_JumpCut
-  - Type: WaitGameplayEvent
+  - Type: WaitTagAdded
     Params:
-      EventTag: Event.Landed
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_InAir
+      Tag: State.Grounded
   - Type: RemoveEffectFromOwner
     Params:
       EffectClass: GE_JumpCut

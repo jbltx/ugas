@@ -1,0 +1,6 @@
+# label: invalid — BlockedByTags was removed; use ActivationBlockedTags (§8.3)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+Name: GA_Fireball
+Tags:
+  BlockedByTags:
+    - State.Dead

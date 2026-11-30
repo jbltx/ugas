@@ -1,0 +1,38 @@
+# Template entity: Gameplay Controller configuration (file: gameplay_controller.yaml,
+# Name: GC_<Name>) - what a character is created from (§4.6).
+#   - AttributeSets: the set name and the starting Base Values.
+#   - GrantedAbilities: InputID names an Input Action of the pack.
+#   - ActiveEffects: startup effects; only EffectClass (and Level) belong here.
+#   - OwnedTags: only tags the character ALWAYS has. A tag an effect grants is not listed.
+# Snapshot fields (CurrentValue, Handle, bIsActive, ...) are omitted. If you add CurrentValue as a
+# worked example, it must equal the §5.3 pipeline result of the Base Values plus the startup
+# effects. Here the only startup effect is periodic, so it adds no modifier: Current = Base.
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
+Name: GC_ExampleCharacter
+OwnerActor:
+  ActorID: Example_Character_01
+  ActorType: PlayerCharacter
+AttributeSets:
+  - Name: ExampleAttributes
+    Attributes:
+      - Name: MaxHealth
+        BaseValue: 100.0
+      - Name: Health
+        BaseValue: 100.0
+      - Name: MaxEnergy
+        BaseValue: 100.0
+      - Name: Energy
+        BaseValue: 100.0
+GrantedAbilities:
+  - AbilityClass: GA_Example
+    Level: 1
+    InputID: Example
+ActiveEffects:
+  - EffectClass: GE_EnergyRegen
+OwnedTags:
+  - State.Alive
+ReplicationMode: Mixed
+Metadata:
+  DisplayName: Example Character
+  Description: Replace with the genre's worked-example character

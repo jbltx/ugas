@@ -1,0 +1,12 @@
+# Template entity: ability Cost effect. A Cost MUST be Instant (§8.3). The ability is affordable
+# when Energy - 25 stays at or above the attribute's Clamping.Min (0).
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_ExampleCost
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Energy
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -25.0

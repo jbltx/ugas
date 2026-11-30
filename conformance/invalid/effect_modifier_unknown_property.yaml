@@ -1,0 +1,11 @@
+# label: invalid — unknown modifier property: Chanel is a typo for Channel
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_Typo
+DurationPolicy: Infinite
+Modifiers:
+  - Attribute: Damage
+    Operation: Multiply
+    Chanel: Gear
+    Magnitude:
+      Type: ScalableFloat
+      Value: 0.1

@@ -1,5 +1,7 @@
 # Equippable item effect: a Fire Sword that grants +20% damage in the "DamageBonuses" channel.
-# Infinite duration while equipped; grants item/element tags consumed by other systems.
+# Infinite while equipped: the equipment system (title logic) applies it on equip and removes it on
+# unequip, and the modifier is temporary, so WeaponDamage drops back when the sword comes off.
+# The item tags it grants live exactly as long as the effect - the controller does not list them.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_Weapon_FireSword

@@ -34,6 +34,7 @@ type Kind =
   | 'attribute set'
   | 'effect'
   | 'ability'
+  | 'controller'
   | 'scene'
   | 'input action'
   | 'input action set'
@@ -41,14 +42,44 @@ type Kind =
 
 const ABILITY_TAG_FIELDS = [
   'AbilityTags',
-  'BlockedByTags',
   'BlockAbilitiesWithTags',
   'CancelAbilitiesWithTags',
   'ActivationRequiredTags',
   'ActivationBlockedTags',
   'ActivationOwnedTags',
 ];
-const EFFECT_TAG_FIELDS = ['GrantedTags', 'ApplicationRequiredTags', 'GameplayCues'];
+const EFFECT_TAG_FIELDS = [
+  'GrantedTags',
+  'EffectTags',
+  'ApplicationRequiredTags',
+  'ApplicationBlockedTags',
+  'GameplayCues',
+];
+/** Every $schema basename the checker knows how to read (the 11 entity schemas). */
+const KNOWN_SCHEMAS = new Set<string | null>([
+  'attribute',
+  'attribute_set',
+  'gameplay_effect',
+  'gameplay_ability',
+  'gameplay_tag',
+  'gameplay_controller',
+  'scene',
+  'input_action',
+  'input_action_set',
+  'input_mapping',
+  'input_modifier',
+]);
+/** Entity kinds whose Name must be unique within a set, in report order. */
+const NAMED_SCHEMAS: [string, string][] = [
+  ['attribute set', 'attribute_set'],
+  ['effect', 'gameplay_effect'],
+  ['ability', 'gameplay_ability'],
+  ['controller', 'gameplay_controller'],
+  ['scene', 'scene'],
+  ['input action', 'input_action'],
+  ['input action set', 'input_action_set'],
+  ['input modifier', 'input_modifier'],
+];
 
 const isDict = (v: unknown): v is Dict => typeof v === 'object' && v !== null && !Array.isArray(v);
 const items = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -83,7 +114,7 @@ export function schemaType(entity: unknown): string | null {
 /**
  * Check that every cross-entity reference in `entities` names an entity in that same set.
  * Returns one issue per dangling reference, in the Python checker's order; [] means the
- * set resolves. Entities without a recognised `$schema` are ignored.
+ * set resolves. An entity whose `$schema` names no UGAS entity schema is reported.
  */
 export function checkReferences(
   entities: Iterable<EntitySource>,
@@ -109,6 +140,7 @@ export function checkReferences(
     'attribute set': names('attribute_set'),
     effect: names('gameplay_effect'),
     ability: names('gameplay_ability'),
+    controller: names('gameplay_controller'),
     scene: names('scene'),
     'input action': names('input_action'),
     'input action set': names('input_action_set'),
@@ -122,6 +154,37 @@ export function checkReferences(
   const issues: ReferenceIssue[] = [];
   const tagUses: [string, string, unknown][] = [];
   const where = scope === undefined ? '' : ` in ${scope}/`;
+
+  // A document whose $schema names none of the entity schemas would otherwise be
+  // skipped silently, and every reference in it would go unchecked.
+  for (const [kind, list] of byType) {
+    if (KNOWN_SCHEMAS.has(kind)) continue;
+    for (const [src] of list) {
+      issues.push({ path: src, message: `$schema '${pyStr(kind)}' is not a UGAS entity schema` });
+    }
+  }
+
+  // Names are how entities refer to each other, so a duplicate makes a reference ambiguous.
+  const duplicates = (label: string, sources: [string, unknown][]) => {
+    const seen = new Map<unknown, string>();
+    for (const [src, name] of sources) {
+      if (name === null) continue;
+      if (seen.has(name)) {
+        issues.push({ path: src, message: `${label} '${pyStr(name)}' is already defined in ${seen.get(name)}` });
+      } else {
+        seen.set(name, src);
+      }
+    }
+  };
+  duplicates('attribute', attributes.map(([src, a]) => [src, get(a, 'Name')]));
+  for (const [label, kind] of NAMED_SCHEMAS) {
+    duplicates(label, of(kind).map(([src, e]) => [src, get(e, 'Name')]));
+  }
+  const tagSources: [string, unknown][] = [];
+  for (const [src, reg] of of('gameplay_tag')) {
+    for (const t of items(get(reg, 'Tags'))) tagSources.push([src, get(t, 'Tag')]);
+  }
+  duplicates('tag', tagSources);
 
   const expect = (src: string, field: string, name: unknown, kind: Kind) => {
     if (!known[kind].has(name)) {
@@ -177,29 +240,68 @@ export function checkReferences(
     tags(src, 'Area.ExcludeTags', get(area, 'ExcludeTags'));
   }
 
-  for (const [src, ability] of of('gameplay_ability')) {
-    for (const field of ['Cost', 'Cooldown']) {
-      if (get(ability, field) !== null) expect(src, field, get(ability, field), 'effect');
-    }
-    for (const field of ABILITY_TAG_FIELDS) {
-      tags(src, `Tags.${field}`, get(mapping(get(ability, 'Tags')), field));
-    }
-    for (const task of items(get(ability, 'Tasks'))) {
-      for (const [key, raw] of Object.entries(mapping(get(task, 'Params')))) {
+  const effectsByName = new Map<unknown, unknown>();
+  for (const [, e] of of('gameplay_effect')) effectsByName.set(get(e, 'Name'), e);
+
+  const taskRefs = (src: string, taskList: unknown) => {
+    for (const task of items(taskList)) {
+      for (const [key, raw] of Object.entries(mapping(get(mapping(task), 'Params')))) {
         const value = raw === undefined ? null : raw;
         if (key === 'EffectClass') expect(src, 'Tasks.Params.EffectClass', value, 'effect');
         else if (key === 'InputID') expect(src, 'Tasks.Params.InputID', value, 'input action');
+        else if (key === 'Tasks') taskRefs(src, value); // WaitAny children (§10.8)
         else if (key.endsWith('Tag') && typeof value === 'string') tags(src, `Tasks.Params.${key}`, [value]);
         else if (key.endsWith('Tags')) tags(src, `Tasks.Params.${key}`, value);
       }
     }
+  };
+
+  for (const [src, ability] of of('gameplay_ability')) {
+    for (const field of ['Cost', 'Cooldown']) {
+      if (get(ability, field) !== null) expect(src, field, get(ability, field), 'effect');
+    }
+    // §8.3: a Cost effect is Instant; a Cooldown effect is durational and grants a
+    // Cooldown.* tag, because that tag is the cooldown check.
+    const costName = get(ability, 'Cost');
+    const cost = costName !== null ? effectsByName.get(costName) : undefined;
+    if (cost !== undefined && get(cost, 'DurationPolicy') !== 'Instant') {
+      issues.push({ path: src, message: `Cost '${pyStr(costName)}' must be an Instant effect (§8.3)` });
+    }
+    const cooldownName = get(ability, 'Cooldown');
+    const cooldown = cooldownName !== null ? effectsByName.get(cooldownName) : undefined;
+    if (cooldown !== undefined) {
+      if (get(cooldown, 'DurationPolicy') === 'Instant') {
+        issues.push({ path: src, message: `Cooldown '${pyStr(cooldownName)}' must be a durational effect (§8.3)` });
+      }
+      if (!items(get(cooldown, 'GrantedTags')).some((t) => typeof t === 'string' && t.startsWith('Cooldown.'))) {
+        issues.push({ path: src, message: `Cooldown '${pyStr(cooldownName)}' grants no Cooldown.* tag (§8.3)` });
+      }
+    }
+    for (const field of ABILITY_TAG_FIELDS) {
+      tags(src, `Tags.${field}`, get(mapping(get(ability, 'Tags')), field));
+    }
+    taskRefs(src, get(ability, 'Tasks'));
   }
 
+  const setAttributes = new Map<unknown, Set<unknown>>();
+  for (const [, aset] of of('attribute_set')) {
+    setAttributes.set(get(aset, 'Name'), new Set(items(get(aset, 'Attributes')).map((a) => get(a, 'Name'))));
+  }
   for (const [src, gc] of of('gameplay_controller')) {
     for (const aset of items(get(gc, 'AttributeSets'))) {
-      expect(src, 'AttributeSets.Name', get(aset, 'Name'), 'attribute set');
+      const setName = get(aset, 'Name');
+      expect(src, 'AttributeSets.Name', setName, 'attribute set');
       for (const attr of items(get(aset, 'Attributes'))) {
-        expect(src, 'AttributeSets.Attributes.Name', get(attr, 'Name'), 'attribute');
+        const attrName = get(attr, 'Name');
+        expect(src, 'AttributeSets.Attributes.Name', attrName, 'attribute');
+        // An attribute listed under a set must be declared by that set, not merely exist.
+        const members = setAttributes.get(setName);
+        if (members !== undefined && known.attribute.has(attrName) && !members.has(attrName)) {
+          issues.push({
+            path: src,
+            message: `AttributeSets.Attributes.Name '${pyStr(attrName)}' is not in attribute set '${pyStr(setName)}'`,
+          });
+        }
       }
     }
     grants(src, 'GrantedAbilities', get(gc, 'GrantedAbilities'));
@@ -218,11 +320,13 @@ export function checkReferences(
   for (const [src, scene] of of('scene')) {
     expectAll(src, 'Extends', get(scene, 'Extends'), 'scene');
     for (const placement of items(get(scene, 'Placements'))) {
+      expect(src, 'Placements.Controller', get(placement, 'Controller'), 'controller');
       tags(src, 'Placements.StartupTags', get(placement, 'StartupTags'));
       expectAll(src, 'Placements.StartupEffects', get(placement, 'StartupEffects'), 'effect');
       expectAll(src, 'Placements.AttributeOverrides', Object.keys(mapping(get(placement, 'AttributeOverrides'))), 'attribute');
     }
     for (const region of items(get(scene, 'Regions'))) {
+      expectAll(src, 'Regions.AppliedEffects', get(region, 'AppliedEffects'), 'effect');
       tags(src, 'Regions.GrantedTags', get(region, 'GrantedTags'));
       const regionFilter = mapping(get(region, 'Filter'));
       tags(src, 'Regions.Filter.RequireTags', get(regionFilter, 'RequireTags'));

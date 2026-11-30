@@ -1,0 +1,14 @@
+# Spawn protection: HasDuration 3.0, grants Immunity.Ballistic, which GE_BallisticDamage lists in
+# ApplicationBlockedTags - so bullets do nothing to the target for 3.0. This is the pack's source of
+# the immunity tag. ENGINE SEAM (core spec 15.5): no ability applies it; the title applies it when
+# it spawns or respawns a character. RunInMerge so a re-application refreshes it.
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_SpawnProtection
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 3.0
+ExecutionPolicy: RunInMerge
+GrantedTags:
+  - Immunity.Ballistic

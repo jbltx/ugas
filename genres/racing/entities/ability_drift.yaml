@@ -1,6 +1,18 @@
-# Drift ability: hold to slide. Grants Vehicle.State.Drifting and refills boost via GE_DriftCharge,
-# trading cornering grip for nitro charge. Ends when the input is released.
-
+# Drift ability: hold to slide, charging boost for as long as the input is held.
+# While the ability is active the vehicle has Vehicle.State.Drifting (ActivationOwnedTags, removed
+# when the ability ends or is cancelled). The slide itself - the loss of cornering grip - is the
+# physics simulation's reaction to that tag (engine seam); no grip modifier is shipped for it.
+#
+# Task sequence (core spec §10.7):
+#   1. ApplyEffectToOwner GE_DriftCharge    Infinite, +10 Boost every 0.5.
+#   2. WaitAny                              ends the drift on whichever comes first:
+#        WaitInputRelease { InputID: Drift }      the player lets go, or
+#        WaitTagAdded { Vehicle.State.SpunOut }   the car spins out (GE_SpunOut, applied by physics).
+#   3. RemoveEffectFromOwner GE_DriftCharge  stops the charge. A cleanup task, so it also runs if
+#                                            the ability is cancelled; nothing is removed
+#                                            automatically when an ability ends (§10.7).
+# Example: held from t = 0 and released at t = 1.6 -> ticks at 0.5, 1.0, 1.5 -> +30 Boost, and no
+# further tick after the release.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_Drift
 Tags:
@@ -16,8 +28,19 @@ Tasks:
   - Type: ApplyEffectToOwner
     Params:
       EffectClass: GE_DriftCharge
-  - Type: WaitInputRelease
+  - Type: WaitAny
+    Params:
+      Tasks:
+        - Type: WaitInputRelease
+          Params:
+            InputID: Drift
+        - Type: WaitTagAdded
+          Params:
+            Tag: Vehicle.State.SpunOut
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_DriftCharge
 Metadata:
   DisplayName: Drift
-  Description: Hold to slide through corners, converting grip into boost charge
+  Description: Hold to slide through corners, building boost charge while the slide lasts
   Icon: ui/icons/drift.png

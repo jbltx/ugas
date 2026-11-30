@@ -1,0 +1,95 @@
+{
+  "id": "B03-attribute-referenced-bound",
+  "series": "B",
+  "title": "A bound that names an attribute follows that attribute's Current Value",
+  "spec": [
+    "5.4"
+  ],
+  "comment": "Health has Max: MaxHealth. With MaxHealth 100 a +30 heal is absorbed (100). Under a +50 MaxHealth buff the same heal lands: 130.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxHealth",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxHealth"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Heal",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 30
+          }
+        ]
+      },
+      {
+        "Name": "Vigor",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "Modifiers": [
+          {
+            "Attribute": "MaxHealth",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Heal"
+    },
+    {
+      "at": 2,
+      "apply": "Vigor"
+    },
+    {
+      "at": 3,
+      "apply": "Heal"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 100,
+        "MaxHealth": 150
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 130
+      },
+      "base": {
+        "Health": 130
+      }
+    }
+  ]
+}

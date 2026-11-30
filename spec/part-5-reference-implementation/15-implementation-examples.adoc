@@ -139,8 +139,6 @@ Ability:
       - "Ability.Element.Fire"
     ActivationOwnedTags:
       - "State.Casting"
-    CancelAbilitiesWithTags:
-      - "State.Stunned"
     ActivationBlockedTags:
       - "State.Silenced"
 
@@ -157,20 +155,18 @@ class GA_Fireball extends GameplayAbility {
   ProjectileClass: ProjectileClass;
 
   ActivateAbility(context: AbilityContext): void {
-    // 1. Commit resources
-    if (!CommitAbility()) {
-      EndAbility(true);
-      return;
-    }
+    // The runtime has already committed (§8.4): the cost is paid, the cooldown
+    // is running and State.Casting is granted before ActivateAbility is called.
+    // An ability never commits itself.
 
-    // 2. Play cast animation
+    // 1. Play cast animation
     PlayAnimation("Anim_CastFireball");
 
-    // 3. Wait for cast time
+    // 2. Wait for cast time
     const waitTask = WaitDelay(this.CastTime);
     waitTask.OnComplete.Subscribe(this.OnCastComplete);
 
-    // 4. Listen for interruption
+    // 3. Listen for interruption (a stun cancels the cast; the cost stays spent, §8.6)
     const interruptTask = WaitTagAdded("State.Stunned");
     interruptTask.OnTagFound.Subscribe(this.OnInterrupted);
   }
@@ -261,5 +257,74 @@ class ExecCalc_ArmorPenetration extends ExecutionCalculation {
 }
 ----
 
-'''
+[[engine-seams]]
+==== 15.5 Engine Seams
 
+UGAS data is portable, but a game is not made of data alone. An _engine seam_ is a point where this
+specification deliberately stops and names what the engine or title must supply. Seams are part of
+the contract: a data set that depends on one is complete only together with its implementation, and
+the dependency must be visible rather than implied.
+
+[cols="2,4,3",options="header"]
+|===
+| Seam | What the engine or title supplies | Referenced from data as
+
+| Attribute thresholds
+| Detecting that an Attribute crossed a value and reacting: death at `Health` 0, exhaustion at
+  `Stamina` 0, a level-up at an XP total. The reaction is expressed through the pillars (apply an
+  Effect, cancel abilities, tear down the GC, send a gameplay event).
+| Not referenced; listed by the pack
+
+| Execution calculations
+| The `Execute` body of each calculation (§9.5).
+| `Executions[].CalculatorClass` (`ExecCalc_*`)
+
+| Magnitude calculators
+| The body of each custom magnitude calculation (§9.4.2).
+| `Magnitude.CalculatorClass` (`MMC_*`)
+
+| Curve tables
+| The `(x, y)` keys of each named curve (§9.4.2).
+| `Magnitude.Curve`
+
+| Input-modifier calculators
+| The body of a `Custom` input modifier (§11).
+| `CalculatorClass` on the modifier
+
+| Presentation tasks
+| Montages, projectiles, targeting reticles and confirmation UI (§10.7).
+| `Tasks[].Type`
+
+| Extension tasks
+| The implementation of any task type outside §10.8.
+| `Tasks[].Type`
+
+| Gameplay events
+| Sending the transient events that `WaitGameplayEvent` waits for (a landing, an animation notify, a
+  match-state change).
+| `Params.EventTag`
+
+| Spatial queries and affiliation
+| The spatial index and the team model that answer §17.2.
+| `Area`, `MaxRange`, `Affiliation`, regions
+
+| Physics-owned state
+| Effects the engine applies and removes from simulation state it alone knows — grounded, in
+  water, colliding.
+| Not referenced; listed by the pack
+|===
+
+There is intentionally no declarative trigger of the form "when Attribute X reaches V, do Y" in this
+version. Threshold reactions are a seam, so that a runtime never has to guess one from an attribute's
+name.
+
+===== Listing seams (normative)
+
+A distributed data set — a genre pack, a sample, a title's exported definitions — MUST list the
+engine seams it depends on, in an "Engine seams" section of its documentation. Each entry names the
+seam, the identifier the data uses for it (a calculator class, a task type, an event tag, a curve
+name) where there is one, and what a runtime must do for the data to play as intended. A data set
+that uses none says so. A reader must be able to tell from that list alone what has to be written in
+engine code before the data set is playable.
+
+'''

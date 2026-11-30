@@ -1,0 +1,9 @@
+# Prestige ready: the lasting "this run may be prestiged" state. Threshold detection is an engine
+# seam (core spec §15.5): the title applies this effect once LifetimeCurrency reaches its prestige
+# requirement and removes it as part of the prestige reset. Meta.State.PrestigeReady is the tag
+# GA_Prestige requires.
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_PrestigeReady
+DurationPolicy: Infinite
+GrantedTags:
+  - Meta.State.PrestigeReady

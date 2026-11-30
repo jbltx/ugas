@@ -1,7 +1,8 @@
 # Use hint: a no-cost assist that highlights one legal swap for the player. It spends no move - the
 # economy is untouched - but it is rate-limited by a cooldown (Cooldown: GE_HintCooldown) so it
 # cannot be spammed. Requires the Playing phase and is blocked while the board is Stuck (there is no
-# legal move to surface). It runs a brief highlight task and ends; it applies no scoring effect.
+# legal move to surface). It stays active for 1.5 (WaitDelay) while the title shows the highlight, then
+# ends; it applies no effect. Drawing the highlight is presentation the title hangs off the ability.
 # GE_HintCooldown (effect_hint_cooldown.yaml) is a short duration granting a cooldown tag.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json

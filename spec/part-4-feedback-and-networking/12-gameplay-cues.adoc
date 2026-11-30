@@ -49,7 +49,7 @@ class GC_Impact_Fire extends GameplayCueBurst {
 ----
 
 _Looping Cues_ (Duration-Bound)
-: Persist while the triggering Effect is active.
+: Persist while at least one triggering Effect is active on the target (§12.4).
 
 [source,typescript]
 ----
@@ -77,15 +77,19 @@ The Cue Manager is a client-side system responsible for:
 3. Instantiating and managing Cue resources
 4. Pooling frequently-used Cues for performance
 
+A looping cue is identified by the pair (target GC, cue tag), not by the handle of the effect that triggered it. Cue tags follow the reference-counting rule of §9.7: the runtime counts, per GC, the active effects that carry a given cue tag, sends `Add` only when that count goes `0 → 1` and `Remove` only when it goes `1 → 0`. Two effects that carry the same looping cue on the same target therefore share one cue instance, which stops when the last of them is removed. A burst cue (`Execute`) has no lifetime and is not tracked.
+
 [source,typescript]
 ----
 class GameplayCueManager {
   private CueRegistry: Map<Tag, GameplayCueClass>;
-  private ActiveLoopingCues: Map<ActiveEffectHandle, GameplayCue[]>;
+  /** One looping cue per (target GC, cue tag) */
+  private ActiveLoopingCues: Map<[GCIdentity, Tag], GameplayCue>;
 
   HandleCueNotify(tag: Tag, context: CueContext, type: CueNotifyType): void {
     const cueClass = this.CueRegistry.get(tag);
     if (!cueClass) return;
+    const key = [context.Target, tag];
 
     switch (type) {
       case Execute:
@@ -93,18 +97,18 @@ class GameplayCueManager {
         burstCue.OnExecute(context);
         break;
 
-      case Add:
+      case Add:                                   // cue tag count on the target went 0 → 1
+        if (this.ActiveLoopingCues.has(key)) break; // already looping: a repeated Add is a no-op
         const loopingCue = this.InstantiateCue(cueClass);
         loopingCue.OnAdd(context);
-        this.ActiveLoopingCues.get(context.EffectHandle).push(loopingCue);
+        this.ActiveLoopingCues.set(key, loopingCue);
         break;
 
-      case Remove:
-        const activeCues = this.ActiveLoopingCues.get(context.EffectHandle);
-        for (const cue of activeCues) {
-          cue.OnRemove();
-        }
-        this.ActiveLoopingCues.delete(context.EffectHandle);
+      case Remove:                                // cue tag count on the target went 1 → 0
+        const activeCue = this.ActiveLoopingCues.get(key);
+        if (!activeCue) break;                    // a repeated Remove is a no-op
+        activeCue.OnRemove();
+        this.ActiveLoopingCues.delete(key);
         break;
     }
   }

@@ -1,0 +1,13 @@
+# Template entity: Input Modifiers (file: input_modifiers.yaml, one YAML document per modifier).
+# Built-in modifier types need no engine code; a Custom modifier's CalculatorClass is an engine seam.
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
+Name: StickDeadzone
+Type: DeadZone
+Params:
+  DeadZoneShape: Radial
+  InnerThreshold: 0.15
+  OuterThreshold: 0.95
+Metadata:
+  DisplayName: Stick Dead Zone
+  Description: Replace with a genre-specific modifier

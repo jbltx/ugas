@@ -1,8 +1,8 @@
-# Starvation: the cascading threshold penalty for hunger. The engine's threshold detector applies
-# this effect (and it grants Survival.State.Starving) when Hunger reaches 0; it removes it when
-# Hunger climbs back above 0 after the survivor eats. INFINITE + PERIOD so it keeps draining Health
-# every tick for as long as the survivor starves. This is the "need bottoms out -> drains Health"
-# cascade described in the signature section; the detection is engine logic, the drain is pure data.
+# Starvation: the threshold penalty for hunger. ENGINE SEAM (core spec 15.5, attribute threshold):
+# the runtime applies this effect when Hunger reaches 0 and removes it when Hunger is above 0 again
+# (after GA_ConsumeFood). INFINITE + PERIOD: every 1.0, and once on application, it writes -2 to the
+# Health Base Value for as long as the survivor starves. Grants Survival.State.Starving. Detection is
+# the seam; the drain is data.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_Starvation

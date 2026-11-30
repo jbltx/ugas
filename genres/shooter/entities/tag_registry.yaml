@@ -1,23 +1,23 @@
 # Shooter genre tag taxonomy. ADDITIVE: introduces genre-specific tags only.
-# The core lifecycle tags it uses (State.Alive / State.InVehicle / State.Cutscene) are declared at
-# the end so the pack resolves as a standalone entity set.
+# The core lifecycle tag it uses (State.Alive) is declared at the end so the pack resolves as a
+# standalone entity set. Team membership is NOT a tag: GA_Fire filters its target with a relative
+# Affiliation (core spec 10.8), answered by the engine's team model.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
 Tags:
-  # --- Weapon-handling states (granted by Effects; tag ownership follows responsibility) ---
+  # --- Weapon-handling states (granted by Effects) ---
   - Tag: State.Aiming
-    Description: Aiming down sights; granted by GE_ADS, removed when the aim input is released
+    Description: Aiming down sights; granted by GE_ADS, applied and removed by GA_Aim
     AllowMultiple: false
   - Tag: State.Reloading
-    Description: A reload is in progress; granted by GE_Reloading, blocks firing and aiming
-    AllowMultiple: false
-  - Tag: State.Sprinting
-    Description: Tactical sprint state (owned by the movement system); documented for a sprint extension
+    Description: A reload is in progress; granted by GE_Reloading (applied by GA_Reload), blocks firing and aiming
     AllowMultiple: false
 
-  # --- Weapon classification & loadout (granted by equip / attachment Effects) ---
+  # --- Weapon classification & loadout (granted by equip / attachment Effects; GE_EquipRifle
+  #     grants Equipped, Type.Rifle and FireMode.Auto. The other types and fire modes are reserved
+  #     for further GE_Equip* effects and are granted by nothing in this pack) ---
   - Tag: Weapon.Equipped
-    Description: A weapon is equipped and ready; gate for the fire/reload/aim abilities
+    Description: A weapon is equipped and ready; granted by GE_EquipRifle, gate for the fire/reload/aim abilities
     AllowMultiple: false
   - Tag: Weapon.Type.Rifle
     Description: Automatic rifle
@@ -32,7 +32,7 @@ Tags:
     Description: Long-range precision rifle
     AllowMultiple: false
   - Tag: Weapon.FireMode.Auto
-    Description: Fully automatic fire while the trigger is held
+    Description: Fully automatic fire while the trigger is held; granted by GE_EquipRifle. The Fire action is WhileHeld to match
     AllowMultiple: false
   - Tag: Weapon.FireMode.SemiAuto
     Description: One shot per trigger pull
@@ -58,7 +58,7 @@ Tags:
     Description: Locomotion ability (sprint, slide, vault)
     AllowMultiple: false
 
-  # --- Damage types ---
+  # --- Damage types (AbilityTags on GA_Fire, EffectTags on GE_BallisticDamage; never owned by a GC) ---
   - Tag: DamageType.Ballistic
     Description: Kinetic projectile / hitscan damage
     AllowMultiple: false
@@ -66,7 +66,8 @@ Tags:
     Description: Area damage from grenades and rockets
     AllowMultiple: false
 
-  # --- Hitzones (drive the headshot damage multiplier) ---
+  # --- Hitzones (carried in the hit result the engine's trace hands to ExecCalc_HitResolution;
+  #     never owned by a GC) ---
   - Tag: Hitzone.Head
     Description: Hit landed on the head; the hit-resolution calc applies HeadshotMultiplier
     AllowMultiple: false
@@ -77,26 +78,14 @@ Tags:
     Description: Hit landed on a limb; typically reduced damage
     AllowMultiple: false
 
-  # --- Teams & immunity ---
-  - Tag: Team.Friendly
-    Description: Same team as the source; used to skip friendly fire
-    AllowMultiple: false
-  - Tag: Team.Hostile
-    Description: Opposing team; a valid damage target
-    AllowMultiple: false
+  # --- Immunity ---
   - Tag: Immunity.Ballistic
-    Description: Ignores incoming ballistic damage (e.g. spawn protection); honored by the hit-resolution calc
+    Description: Ignores incoming ballistic damage; granted by GE_SpawnProtection, listed in GE_BallisticDamage's ApplicationBlockedTags
     AllowMultiple: false
 
-  # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
+  # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
   - Tag: State.Alive
-    Description: Entity is alive and active
-    AllowMultiple: false
-  - Tag: State.InVehicle
-    Description: Entity is driving or riding a vehicle
-    AllowMultiple: false
-  - Tag: State.Cutscene
-    Description: A cutscene has taken control of the entity
+    Description: Entity is alive and active; held through the controller's OwnedTags for the GC's lifetime
     AllowMultiple: false
 
   # --- Cooldowns (granted by the abilities' cooldown Effects) ---

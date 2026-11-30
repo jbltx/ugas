@@ -98,6 +98,15 @@ class GA_Jump extends GameplayAbility {
 }
 ----
 
+The class above is a code-defined ability. The same jump can be authored as data with the core task
+vocabulary (§10.8), provided it waits on _state_ rather than on a one-shot landing event: own
+`State.InAir` through `ActivationOwnedTags`, then
+`WaitAny[WaitTagRemoved{State.Grounded}, WaitDelay]` (lift-off),
+`WaitAny[WaitInputRelease{Jump}, WaitTagAdded{State.Grounded}]`, `ApplyEffectToOwner{GE_JumpCut}`,
+`WaitTagAdded{State.Grounded}`, `RemoveEffectFromOwner{GE_JumpCut}`. A sequence that waited for an
+`Event.Landed` after the release would hang whenever the landing came first. The `action` genre pack
+ships this form; the impulse and the grounded effect remain engine seams (§15.5).
+
 ===== Power-Up Effects
 
 [source,yaml,subs="+attributes"]
@@ -113,13 +122,21 @@ Modifiers:
     Magnitude:
       Type: ScalableFloat
       Value: 1.0  # +100% (doubles size)
+GameplayCues:
+  - "GameplayCue.PowerUp.Super"
+---
+# The extra hit point is a separate Instant effect. As a modifier on the Infinite
+# effect above it would be a permanent +1 on the Current Value, and Health could
+# never be reduced below 1 while the power-up lasted.
+$schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
+Name: "GE_SuperMushroom_Heal"
+DurationPolicy: Instant
+Modifiers:
   - Attribute: "Health"
     Operation: Add
     Magnitude:
       Type: ScalableFloat
       Value: 1.0  # Gain 1 hit point
-GameplayCues:
-  - "GameplayCue.PowerUp.Super"
 ----
 
 ==== 16.2 Racing (Forza-style)
@@ -133,7 +150,8 @@ Name: "VehiclePerformanceSet"
 Attributes:
   - Name: "EngineTorque"
     DefaultBaseValue: 400.0
-    Description: "Base torque in Nm"
+    Metadata:
+      Description: "Base torque in Nm"
 
   - Name: "EngineRPM"
     DefaultBaseValue: 0.0
@@ -141,7 +159,8 @@ Attributes:
 
   - Name: "MaxSpeed"
     DefaultBaseValue: 250.0
-    Description: "Top speed in km/h"
+    Metadata:
+      Description: "Top speed in km/h"
 
   - Name: "TireGripMultiplier"
     DefaultBaseValue: 1.0
@@ -149,7 +168,8 @@ Attributes:
 
   - Name: "AeroDownforce"
     DefaultBaseValue: 100.0
-    Description: "Downforce coefficient"
+    Metadata:
+      Description: "Downforce coefficient"
 
   - Name: "TireTemperature"
     DefaultBaseValue: 80.0
@@ -186,15 +206,14 @@ Name: "GE_Biome_Asphalt"
 DurationPolicy: Infinite
 ApplicationRequiredTags:
   - "Vehicle"
-Modifiers:
-  - Attribute: "TireGripMultiplier"
-    Operation: Override
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.0
+# No modifier: asphalt is the baseline grip. An Override to 1.0 here would replace
+# the whole computed value (§5.3 step 6) and erase every tuning upgrade.
 GrantedTags:
   - "Surface.Asphalt"
 ----
+
+Each biome is a region of the track (§17.4) that lists its effect under `AppliedEffects`: the effect is
+applied when the vehicle's anchor enters the region and removed when it leaves.
 
 ===== Physics Integration
 
@@ -278,22 +297,6 @@ Modifiers:
 
 [source,yaml]
 ----
-# GE_Passive_EliteHunter.yaml — passive skill: +15% damage vs. elites
-Name: "GE_Passive_EliteHunter"
-DurationPolicy: Infinite
-ApplicationRequiredTags:
-  - "Status.FightingElite"
-Modifiers:
-  - Attribute: "WeaponDamage"
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.15        # +15% damage vs. elites
-    Channel: "DamageBonuses"
-----
-
-[source,yaml]
-----
 # GE_Set_LegendaryPower.yaml — set bonus: +50% damage (its own channel)
 Name: "GE_Set_LegendaryPower"
 DurationPolicy: Infinite
@@ -322,7 +325,21 @@ Modifiers:
     Channel: "MainStat"
 ----
 
-With all four effects active (Strength 50, fire sword, elite hunter active, legendary set):
+[source,yaml]
+----
+# GE_Gem_Ruby.yaml — socketed gem: a second bonus in the same bucket as the sword
+Name: "GE_Gem_Ruby"
+DurationPolicy: Infinite
+Modifiers:
+  - Attribute: "WeaponDamage"
+    Operation: Multiply
+    Magnitude:
+      Type: ScalableFloat
+      Value: 0.15        # +15% damage
+    Channel: "DamageBonuses"
+----
+
+With all four effects active (Strength 50, fire sword, ruby, legendary set):
 - `MainStat` channel factor: `1 + (0.01 × 50)` = _×1.50_
 - `DamageBonuses` channel factor: `1 + 0.20 + 0.15` = _×1.35_
 - `LegendaryPowers` channel factor: `1 + 0.50` = _×1.50_
@@ -330,7 +347,7 @@ With all four effects active (Strength 50, fire sword, elite hunter active, lege
 
 vs. naive unchanelled stacking: `1.50 × 1.20 × 1.15 × 1.50` = _×3.11_ — a modest difference at low item counts that compounds severely at higher counts.
 
-_Conditional modifiers_ (e.g. the Vulnerability bonus) that depend on target state at hit-time still require an `ExecutionCalculation`, but only for the conditional logic — the stacking math is already handled by the pipeline:
+_Conditional modifiers_ that depend on the *target's* state at hit-time — the Vulnerability bonus, or a passive such as "Elite Hunter: +15% damage vs. elites" — cannot be authored as a modifier on the attacker's `WeaponDamage`: `ApplicationRequiredTags` is tested once, against the GC the effect is applied to, when it is applied (§9.1), so it cannot make an attacker-side bonus follow whichever enemy is being hit. They belong in an `ExecutionCalculation`, but only for the conditional logic — the stacking math is already handled by the pipeline:
 
 [source,typescript]
 ----
@@ -339,13 +356,17 @@ class ExecCalc_ARPGDamage extends ExecutionCalculation {
     // All bucket stacking is already resolved in WeaponDamage's Current Value.
     const weaponDamage = source.Get("WeaponDamage");
 
-    // Only conditional logic needs to live here.
+    // Only conditional logic needs to live here. Both bonuses are conditions on
+    // the target, so they share one additive "vs. target" bucket.
     const vulnerabilityBonus = target.Tags.MatchesTag("Status.Vulnerable") ? 0.20 : 0.0;
+    // Elite Hunter: the attacker owns the passive's tag; the target is an elite.
+    const eliteHunterBonus =
+      source.Tags.MatchesTag("Passive.EliteHunter") && target.Tags.MatchesTag("Enemy.Elite") ? 0.15 : 0.0;
 
     return [{
       Attribute: "Health",
       Operation: Add,
-      Magnitude: -weaponDamage * (1 + vulnerabilityBonus)
+      Magnitude: -weaponDamage * (1 + vulnerabilityBonus + eliteHunterBonus)
     }];
   }
 }

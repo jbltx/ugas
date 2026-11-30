@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Regression tests for the simulator's clamping and modifier pipeline.
+"""Regression tests for the simulator: clamping, the modifier pipeline, the event
+schedule (tick times, same-instant order, timestep independence), the Base
+re-clamp rule, execution policies, tag counts, and input validation.
 
 Standalone by design — no pytest dependency, matching the plain-script style of
 `scripts/`. Run it directly:
@@ -31,12 +33,12 @@ wrong reason during review:
 
 The suite is checked by mutation rather than by counting checks: a passing case
 proves nothing on its own. `mutate.py` next to this file applies one
-behaviour-changing edit to `scripts/simulate.py` at a time and reports whether any
-case noticed — run it after changing either file:
+behaviour-changing edit to a temporary copy of `scripts/simulate.py` at a time and
+reports whether any case noticed — run it after changing either file:
 
     python .claude/skills/ugas-schema-author/tests/mutate.py
 
-It also records three mutations that survive *because they are behaviour-preserving*,
+It also records the mutations that survive *because they are behaviour-preserving*,
 with the reason for each, so that a change making one observable shows up as a
 surprise rather than a mystery. Several natural-looking assertions here were found by
 that harness to survive a real defect.
@@ -882,9 +884,9 @@ for label, cfg, needles in (
      with_effect(DurationPolicy="Instant"),
      ("'DurationPolicy'", "snake_case", "is 'duration_policy'")),
     ("spec-only field says it is unsupported, not misspelled",
-     with_effect(GrantedTags=[]), ("'GrantedTags'", "does not model")),
+     with_effect(GameplayCues=[]), ("'GameplayCues'", "does not model")),
     ("both hints appear when both apply",
-     with_effect(DurationPolicy="Instant", GrantedTags=[]),
+     with_effect(DurationPolicy="Instant", GameplayCues=[]),
      ("snake_case", "does not model")),
     # `Magnitude` is a rename, not a case variant, so it needs its own branch.
     # The needle must be text unique to the HINT: "'value'" alone also occurs in the
@@ -1049,6 +1051,913 @@ except S.ConfigError as e:
 # level, so an over-tight key set fails loudly here rather than in a user's config.
 check("the documented example config still parses (all legal keys accepted)",
       len(run(cfg9, duration=1, timestep=1.0)) == 2)
+
+# ======================================================================================
+# Event engine: scheduling, ordering, base re-clamp, execution policies, tags
+# ======================================================================================
+import copy
+import math
+import os
+import subprocess
+import tempfile
+
+
+def eff(name, policy, at=0.0, mods=(), **kw):
+    """One effect entry. `mods` is a sequence of (attribute, operation, value)."""
+    entry = {"name": name, "apply_at": at, "duration_policy": policy,
+             "modifiers": [{"attribute": a, "operation": o, "value": v}
+                           for a, o, v in mods]}
+    entry.update(kw)
+    return entry
+
+
+def world(effects, attributes=None, clamping=None):
+    cfg = {"attributes": dict(attributes or {"Health": 1000.0}), "effects": effects}
+    if clamping:
+        cfg["clamping"] = clamping
+    return cfg
+
+
+def kinds(trace, effect=None):
+    return [(e.kind, e.time) for e in trace.events
+            if effect is None or e.effect == effect]
+
+
+def expect_cfg_error(label, fn, *needles):
+    try:
+        fn()
+    except S.ConfigError as e:
+        msg = str(e)
+        check(label, all(n in msg for n in needles), f"got: {msg}")
+    except Exception as e:  # a traceback-class failure, which is the bug
+        check(label, False, f"raised {type(e).__name__}: {e}")
+    else:
+        check(label, False, "no ConfigError raised")
+
+
+print("== 14. Execution n fires at start + n x period (no accumulated drift) ==")
+# 1/60 is not representable; adding it 60 times gives 0.9999999999999998 or
+# 1.0000000000000002 depending on rounding, and an accumulating schedule then
+# gains or loses the execution at the 1 s boundary. Exactly 60 are due.
+dot60 = world([eff("P", "HasDuration", duration=1.0, period=1 / 60,
+                   mods=[("Health", "Add", -1.0)])])
+tr = S.run_trace(dot60, 1.0)
+check("period 1/60 over 1 s executes exactly 60 times", tr.tick_count("P") == 60,
+      f"got {tr.tick_count('P')}")
+check("...and removes exactly 60", tr.value_at("Health", 1.0) == 940.0,
+      f"got {tr.value_at('Health', 1.0)}")
+tick_times = [t for k, t in kinds(tr, "P") if k == "tick"]
+check("execution n is at exactly n x period (n = 1..59)",
+      tick_times[:59] == [n * (1 / 60) for n in range(1, 60)],
+      f"first mismatch {[ (n, t) for n, t in enumerate(tick_times[:59], 1) if t != n * (1 / 60)][:1]}")
+check("the 60th execution sits on the expiry instant", tick_times[59] == 1.0,
+      f"got {tick_times[59]!r}")
+rows = S.simulate(dot60, 1.0, 1.0)
+check("the sampled run agrees: 60 tick events by t=1 at --timestep 1",
+      rows[-1]["events"].count("tick:P") == 60 and rows[-1]["Health"] == 940.0,
+      f"got {rows[-1]['events'].count('tick:P')} ticks, Health {rows[-1]['Health']}")
+# The same count for periods and start times that are awkward in binary. Each
+# effect lasts exactly 21 periods, so 21 executions are due wherever it starts.
+bad = []
+for period in (0.1, 0.3, 1 / 3, 0.7, 1 / 7, 1 / 60):
+    for start in (0.0, 0.1, 3.3, 1234.567):
+        length = 21 * period
+        t21 = S.run_trace(world([eff("P", "HasDuration", at=start, duration=length,
+                                     period=period,
+                                     mods=[("Health", "Add", -1.0)])]),
+                          start + length + 1)
+        if t21.tick_count("P") != 21:
+            bad.append((period, start, t21.tick_count("P")))
+check("21 periods => 21 executions for awkward periods and start times",
+      not bad, f"got {bad}")
+# ...and at start times large enough that one ulp is wider than the ordering grid,
+# where quantising changes nothing and the schedule stands on its own arithmetic.
+bad = []
+for start in (2.0 ** 21 + 0.1, 2.0 ** 30 + 0.7, 1e9 + 1 / 3):
+    for period in (0.1, 0.3, 1 / 3, 0.7):
+        length = 21 * period
+        tbig = S.run_trace(world([eff("P", "HasDuration", at=start, duration=length,
+                                      period=period,
+                                      mods=[("Health", "Add", -1.0)])]),
+                           start + length + 1)
+        if tbig.tick_count("P") != 21 or tbig.events[-1].kind != "expire":
+            bad.append((start, period, tbig.tick_count("P")))
+check("21 periods => 21 executions at large start times too", not bad, f"got {bad}")
+# The schedule is anchored on the authored apply_at, wherever the sample grid is.
+tr = S.run_trace(world([eff("P", "Infinite", at=0.25, period=0.5,
+                            mods=[("Health", "Add", -1.0)])]), 2.0)
+check("ticks are anchored on apply_at: 0.75, 1.25, 1.75",
+      [t for k, t in kinds(tr) if k == "tick"] == [0.75, 1.25, 1.75],
+      f"got {kinds(tr)}")
+check("an Infinite periodic effect never expires", tr.count("expire") == 0)
+# An effect applied before t=0 is already running when the run starts: its
+# schedule still counts from the authored apply_at, not from the first row.
+tr = S.run_trace(world([eff("Old", "HasDuration", at=-1.5, duration=3.0, period=1.0,
+                            mods=[("Health", "Add", -1.0)])]), 5.0)
+check("a negative apply_at keeps its own schedule (ticks -0.5, 0.5, 1.5; ends 1.5)",
+      kinds(tr) == [("apply", -1.5), ("tick", -0.5), ("tick", 0.5), ("tick", 1.5),
+                    ("expire", 1.5)], f"got {kinds(tr)}")
+rows = S.simulate(world([eff("Old", "HasDuration", at=-1.5, duration=3.0, period=1.0,
+                             mods=[("Health", "Add", -1.0)])]), 2.0, 1.0)
+check("...and the first row already reflects what happened before t=0",
+      rows[0]["events"] == "apply:Old; tick:Old" and rows[0]["Health"] == 999.0,
+      f"got {rows[0]}")
+
+print("== 15. An execution due exactly at expiry runs before removal ==")
+poison = world([eff("Poison", "HasDuration", duration=10.0, period=1.0,
+                    mods=[("Health", "Add", -5.0)])])
+tr = S.run_trace(poison, 20.0)
+check("10 s / 1 s period, no execution on application: 10 executions",
+      tr.tick_count("Poison") == 10, f"got {tr.tick_count('Poison')}")
+check("...for 50 total", tr.value_at("Health", 20.0) == 950.0)
+last_two = [(e.kind, e.time) for e in tr.events][-2:]
+check("the 10th execution precedes the expiry at t=10",
+      last_two == [("tick", 10.0), ("expire", 10.0)], f"got {last_two}")
+poison_now = copy.deepcopy(poison)
+poison_now["effects"][0]["execute_on_application"] = True
+tr = S.run_trace(poison_now, 20.0)
+check("with execution on application: 11 executions (t=0..10)",
+      tr.tick_count("Poison") == 11 and tr.value_at("Health", 20.0) == 945.0,
+      f"got {tr.tick_count('Poison')}")
+check("the on-application execution is at the apply instant, after the apply",
+      [(e.kind, e.time) for e in tr.events][:2] == [("apply", 0.0), ("tick", 0.0)])
+check("tick_count(until=) counts executions up to an instant",
+      tr.tick_count("Poison", until=3.0) == 4 and tr.tick_count(until=0.0) == 1)
+# A zero-length periodic effect has no later execution to run.
+tr = S.run_trace(world([eff("Blip", "HasDuration", duration=0.0, period=1.0,
+                            mods=[("Health", "Add", -5.0)])]), 5.0)
+check("duration 0: applied and expired at once, no execution",
+      [e.kind for e in tr.events] == ["apply", "expire"], f"got {kinds(tr)}")
+
+print("== 16. Results do not depend on --timestep or on config order ==")
+# Nothing here is aligned to a 1 s grid: an Override lands between two ticks,
+# a buff expires mid-step, and two periodic effects interleave.
+mixed_effects = [
+    eff("Set", "Instant", at=0.9, mods=[("Health", "Override", 500.0)]),
+    eff("Dot", "HasDuration", at=0.0, duration=4.5, period=0.3,
+        mods=[("Health", "Add", -10.0)]),
+    eff("Regen", "Infinite", at=1.25, period=0.75, execute_on_application=True,
+        mods=[("Health", "Add", 7.0)]),
+    eff("Cap", "HasDuration", at=2.2, duration=1.35,
+        mods=[("MaxHealth", "Add", -700.0)]),
+    eff("Hit", "Instant", at=3.5, mods=[("Health", "Multiply", -0.5)]),
+    eff("Late", "Instant", at=5.55, mods=[("Health", "AddPost", 3.0)]),
+]
+mixed = world(mixed_effects, {"Health": 1000.0, "MaxHealth": 1000.0},
+              {"Health": {"min": 0, "max": "MaxHealth"}})
+by_step = {ts: S.simulate(mixed, 6.0, ts) for ts in (0.05, 0.1, 0.25, 1.0)}
+whole = [(r["time"], r["Health"], r["MaxHealth"]) for r in by_step[1.0]]
+for ts in (0.05, 0.1, 0.25):
+    sampled = [(r["time"], r["Health"], r["MaxHealth"]) for r in by_step[ts]
+               if r["time"] == int(r["time"])]
+    check(f"--timestep {ts} agrees with --timestep 1 at every whole second",
+          sampled == whole, f"got {sampled} vs {whole}")
+# Pin the actual numbers, so "all four agree" cannot mean "all four are wrong".
+# t=0.3,0.6: 980. t=0.9: Set 500, then the tick -> 490. t=1.0: 490.
+check("the Override at t=0.9 lands between the ticks around it (490 at t=1)",
+      col(by_step[1.0], 1.0, "Health") == 490.0,
+      f"got {col(by_step[1.0], 1.0, 'Health')}")
+events_by_step = {ts: "; ".join(r["events"] for r in rows if r["events"])
+                  for ts, rows in by_step.items()}
+check("the event sequence is identical at every timestep",
+      len(set(events_by_step.values())) == 1)
+check("a coarse row lists its events chronologically",
+      by_step[1.0][1]["events"] == "tick:Dot; tick:Dot; apply:Set; tick:Dot",
+      f"got {by_step[1.0][1]['events']!r}")
+tr_mixed = S.run_trace(mixed, 6.0)
+check("every sampled row equals the trace's state at that instant",
+      all(r[n] == round(tr_mixed.value_at(n, r["time"]), 4)
+          for r in by_step[0.05] for n in ("Health", "MaxHealth")))
+# Listing the effects in another order changes nothing, because every apply_at
+# here is distinct: only applications at the SAME instant fall back to list order.
+for label, order in (("reversed", mixed_effects[::-1]),
+                     ("rotated", mixed_effects[3:] + mixed_effects[:3])):
+    other = dict(mixed, effects=order)
+    check(f"effects listed {label}: identical rows at --timestep 1",
+          S.simulate(other, 6.0, 1.0) == by_step[1.0])
+    check(f"effects listed {label}: identical rows at --timestep 0.05",
+          S.simulate(other, 6.0, 0.05) == by_step[0.05])
+before = copy.deepcopy(mixed)
+S.run_trace(mixed, 6.0)
+S.simulate(mixed, 6.0, 0.5)
+check("a run does not mutate the config it was given", mixed == before)
+
+print("== 17. Order of events at one instant ==")
+# Applications first: a heal landing on the instant a MaxHealth buff expires is
+# written while the buff still holds, so the Base reaches 150.
+at_expiry = world(
+    [eff("Buff", "HasDuration", duration=5.0, mods=[("MaxHealth", "Add", 50.0)]),
+     eff("Heal", "Instant", at=5.0, mods=[("Health", "Add", 50.0)])],
+    {"Health": 100.0, "MaxHealth": 100.0}, {"Health": {"min": 0, "max": "MaxHealth"}})
+tr = S.run_trace(at_expiry, 6.0)
+check("an application at an expiry instant runs before the expiry",
+      [(e.kind, e.effect) for e in tr.events][1:] == [("apply", "Heal"), ("expire", "Buff")]
+      and tr.base_values_at(5.0)["Health"] == 150.0,
+      f"got {[(e.kind, e.effect) for e in tr.events]} base {tr.base_values_at(5.0)}")
+# Applications before executions: an Instant on a tick instant is applied first.
+tr = S.run_trace(world([
+    eff("Dot", "Infinite", period=1.0, mods=[("Health", "Add", -10.0)]),
+    eff("Set", "Instant", at=2.0, mods=[("Health", "Override", 500.0)])]), 2.0)
+check("an application at a tick instant runs before the execution (490, not 500)",
+      tr.value_at("Health", 2.0) == 490.0, f"got {tr.value_at('Health', 2.0)}")
+# Executions run in APPLICATION order, not list order. A is applied first (t=0)
+# but listed second; both execute at t=1.5. A sets 500, then B subtracts 10.
+tr = S.run_trace(world([
+    eff("B", "Infinite", at=0.5, period=1.0, mods=[("Health", "Add", -10.0)]),
+    eff("A", "Infinite", at=0.0, period=1.5, mods=[("Health", "Override", 500.0)])]),
+    1.5)
+check("executions at one instant run in application order (490, not 500)",
+      tr.value_at("Health", 1.5) == 490.0
+      and [(e.kind, e.effect) for e in tr.events][-2:] == [("tick", "A"), ("tick", "B")],
+      f"got {tr.value_at('Health', 1.5)} {[(e.kind, e.effect) for e in tr.events]}")
+# Applications at the same instant fall back to list order.
+tr = S.run_trace(world([
+    eff("First", "Instant", at=1.0, mods=[("Health", "Override", 500.0)]),
+    eff("Second", "Instant", at=1.0, mods=[("Health", "Add", -10.0)])]), 1.0)
+check("same-instant applications run in list order (490)",
+      tr.value_at("Health", 1.0) == 490.0, f"got {tr.value_at('Health', 1.0)}")
+# Every execution at an instant precedes every expiry at it, across effects, even
+# when the expiring effect was applied first. X holds Cap at 10 until t=2; Y's
+# +50 execution at t=2 is therefore still clamped to 10. Expiry-first would
+# write 50.
+tr = S.run_trace(world([
+    eff("X", "HasDuration", at=0.0, duration=2.0, mods=[("Cap", "Add", -90.0)]),
+    eff("Y", "HasDuration", at=1.0, duration=1.0, period=1.0,
+        mods=[("Health", "Add", 50.0)])],
+    {"Health": 0.0, "Cap": 100.0}, {"Health": {"min": 0, "max": "Cap"}}), 3.0)
+check("an execution precedes another effect's expiry at the same instant",
+      [(e.kind, e.effect) for e in tr.events][-3:]
+      == [("tick", "Y"), ("expire", "X"), ("expire", "Y")]
+      and tr.base_values_at(3.0)["Health"] == 10.0,
+      f"got {[(e.kind, e.effect) for e in tr.events]} {tr.base_values_at(3.0)}")
+
+print("== 18. A base write re-clamps the stored Base first (spec 5.4) ==")
+# The review's over-cap case. Heal to 150 under a +50 MaxHealth buff; the buff
+# expires leaving Base 150 behind a displayed 100. A 30-point hit must be seen.
+def overcap(hit):
+    return world(
+        [eff("Buff", "HasDuration", duration=5.0, mods=[("MaxHealth", "Add", 50.0)]),
+         eff("Heal", "Instant", at=1.0, mods=[("Health", "Add", 50.0)]),
+         hit],
+        {"Health": 100.0, "MaxHealth": 100.0},
+        {"Health": {"min": 0, "max": "MaxHealth"}})
+
+tr = S.run_trace(overcap(eff("Hit", "Instant", at=7.0,
+                             mods=[("Health", "Add", -30.0)])), 10.0)
+check("healed to 150 while buffed", tr.value_at("Health", 1.0) == 150.0)
+check("after expiry: displays 100, Base still 150 (nothing wrote it)",
+      tr.value_at("Health", 6.0) == 100.0 and tr.base_values_at(6.0)["Health"] == 150.0,
+      f"got {tr.value_at('Health', 6.0)} / {tr.base_values_at(6.0)['Health']}")
+check("the -30 hit is visible: 150 -> 100 -> 70",
+      tr.value_at("Health", 7.0) == 70.0 and tr.base_values_at(7.0)["Health"] == 70.0,
+      f"got {tr.value_at('Health', 7.0)} / {tr.base_values_at(7.0)['Health']}")
+for ts in (0.05, 0.1, 1.0):
+    rows = S.simulate(overcap(eff("Hit", "Instant", at=7.0,
+                                  mods=[("Health", "Add", -30.0)])), 10.0, ts)
+    check(f"over-cap hit visible at --timestep {ts}",
+          [col(rows, t, "Health") for t in (1.0, 6.0, 7.0, 10.0)]
+          == [150.0, 100.0, 70.0, 70.0])
+# The same rule at the other two base-write sites.
+tr = S.run_trace(overcap(eff("Bleed", "HasDuration", at=6.0, duration=1.0, period=1.0,
+                             mods=[("Health", "Add", -30.0)])), 10.0)
+check("periodic execution: the hit is visible (70)",
+      tr.value_at("Health", 7.0) == 70.0, f"got {tr.value_at('Health', 7.0)}")
+tr = S.run_trace(overcap(eff("Bleed", "HasDuration", at=7.0, duration=1.0, period=5.0,
+                             execute_on_application=True,
+                             mods=[("Health", "Add", -30.0)])), 10.0)
+check("execution on application: the hit is visible (70)",
+      tr.value_at("Health", 7.0) == 70.0, f"got {tr.value_at('Health', 7.0)}")
+# ...and for the other operations: -50% of what is displayed, not of the hidden 150.
+tr = S.run_trace(overcap(eff("Halve", "Instant", at=7.0,
+                             mods=[("Health", "Multiply", -0.5)])), 10.0)
+check("Instant Multiply scales the re-clamped Base (50, not 75)",
+      tr.value_at("Health", 7.0) == 50.0, f"got {tr.value_at('Health', 7.0)}")
+# The leading clamp uses the bounds as they are AT THE WRITE: while the buff still
+# holds, 150 is in bounds and the hit comes off 150.
+tr = S.run_trace(overcap(eff("Hit", "Instant", at=3.0,
+                             mods=[("Health", "Add", -30.0)])), 10.0)
+check("a hit while the buff holds comes off 150 (120)",
+      tr.value_at("Health", 3.0) == 120.0, f"got {tr.value_at('Health', 3.0)}")
+# Only the written attribute is re-clamped: a write to Mana leaves Health's
+# over-cap Base alone.
+tr = S.run_trace(world(
+    [eff("Buff", "HasDuration", duration=5.0, mods=[("MaxHealth", "Add", 50.0)]),
+     eff("Heal", "Instant", at=1.0, mods=[("Health", "Add", 50.0)]),
+     eff("Sip", "Instant", at=7.0, mods=[("Mana", "Add", -5.0)])],
+    {"Health": 100.0, "MaxHealth": 100.0, "Mana": 50.0},
+    {"Health": {"min": 0, "max": "MaxHealth"}}), 10.0)
+check("a write to another attribute does not re-clamp this one (Base stays 150)",
+      tr.base_values_at(7.0) == {"Health": 150.0, "MaxHealth": 100.0, "Mana": 45.0},
+      f"got {tr.base_values_at(7.0)}")
+# A temporary MaxHealth DEBUFF with no hit still recovers: no write, no clamp.
+tr = S.run_trace(world(
+    [eff("Curse", "HasDuration", at=1.0, duration=3.0,
+         mods=[("MaxHealth", "Multiply", -0.5)])],
+    {"Health": 100.0, "MaxHealth": 100.0},
+    {"Health": {"min": 0, "max": "MaxHealth"}}), 6.0)
+check("temporary MaxHealth debuff, no hit: 50 while cursed, 100 after",
+      tr.value_at("Health", 2.0) == 50.0 and tr.value_at("Health", 4.0) == 100.0
+      and tr.base_values_at(4.0)["Health"] == 100.0,
+      f"got {tr.value_at('Health', 2.0)} / {tr.value_at('Health', 4.0)}")
+# The leading clamp also runs against a raised minimum.
+tr = S.run_trace(world(
+    [eff("Ward", "HasDuration", duration=5.0, mods=[("Floor", "Add", 40.0)]),
+     eff("Hit", "Instant", at=1.0, mods=[("Health", "Add", -15.0)])],
+    {"Health": 10.0, "Floor": 0.0}, {"Health": {"min": "Floor"}}), 10.0)
+check("a raised minimum: Base 10 -> 40 -> 25 -> clamped to 40 while warded",
+      tr.base_values_at(1.0)["Health"] == 40.0 and tr.value_at("Health", 6.0) == 40.0,
+      f"got {tr.base_values_at(1.0)} / {tr.value_at('Health', 6.0)}")
+
+# On a PERIODIC effect a Multiply is a Current-Value modifier, not a base write
+# (5.2), so an execution must not re-clamp the Base it merely modifies. Here the
+# periodic effect writes Mana and only multiplies Health; Health's over-cap Base
+# of 150 must survive it.
+tr = S.run_trace(world(
+    [eff("Buff", "HasDuration", duration=5.0, mods=[("MaxHealth", "Add", 50.0)]),
+     eff("Heal", "Instant", at=1.0, mods=[("Health", "Add", 50.0)]),
+     eff("Chill", "HasDuration", at=6.0, duration=2.0, period=1.0,
+         mods=[("Health", "Multiply", -0.1), ("Mana", "Add", -5.0)])],
+    {"Health": 100.0, "MaxHealth": 100.0, "Mana": 50.0},
+    {"Health": {"min": 0, "max": "MaxHealth"}}), 10.0)
+check("a periodic Multiply target is not re-clamped by the execution",
+      tr.base_values_at(8.0) == {"Health": 150.0, "MaxHealth": 100.0, "Mana": 40.0},
+      f"got {tr.base_values_at(8.0)}")
+
+print("== 19. A non-periodic HasDuration modifier is temporary ==")
+# `Add -10` with a duration and no period is a Current-Value modifier: it comes
+# back at expiry and never touches the Base. A damage-over-time needs a `period`.
+burn = world([eff("Burning", "HasDuration", at=1.0, duration=3.0,
+                  mods=[("Health", "Add", -10.0)])], {"Health": 100.0})
+tr = S.run_trace(burn, 6.0)
+check("-10 while active", tr.value_at("Health", 1.0) == 90.0
+      and tr.value_at("Health", 3.9) == 90.0)
+check("returns at expiry", tr.value_at("Health", 4.0) == 100.0)
+check("the Base never changed",
+      all(e.base_values["Health"] == 100.0 for e in tr.events))
+check("no execution happened", tr.tick_count() == 0)
+
+print("== 20. RunInMerge: one logical instance, the end time extends ==")
+def merged(times, duration=8.0, **kw):
+    return world([eff("Shield", "HasDuration", at=t, duration=duration,
+                      execution_policy="RunInMerge",
+                      mods=[("Armor", "Multiply", 0.5), ("Health", "Add", -1.0)],
+                      **kw) for t in times],
+                 {"Health": 1000.0, "Armor": 10.0})
+
+tr = S.run_trace(merged((0.0, 2.0, 4.0), period=3.0, execute_on_application=True,
+                        granted_tags=["State.Shielded"]), 20.0)
+check("applications at 0, 2, 4 of an 8 s effect: one instance ending at 12",
+      [(e.kind, e.time) for e in tr.events if e.kind != "tick"]
+      == [("apply", 0.0), ("merge", 2.0), ("merge", 4.0), ("expire", 12.0)],
+      f"got {[(e.kind, e.time) for e in tr.events if e.kind != 'tick']}")
+check("the modifier is held once, not once per application (15, not 22.5 or 33.75)",
+      tr.value_at("Armor", 5.0) == 15.0 and tr.value_at("Armor", 11.9) == 15.0
+      and tr.value_at("Armor", 12.0) == 10.0,
+      f"got {tr.value_at('Armor', 5.0)}")
+check("the period timer is not reset and nothing re-executes on application",
+      [t for k, t in kinds(tr) if k == "tick"] == [0.0, 3.0, 6.0, 9.0, 12.0],
+      f"got {[t for k, t in kinds(tr) if k == 'tick']}")
+check("the tag is granted once and released at the merged end",
+      tr.tag_count("State.Shielded", 5.0) == 1
+      and tr.tag_count("State.Shielded", 11.9) == 1
+      and tr.tag_counts_at(12.0) == {}, f"got {tr.tag_counts_at(5.0)}")
+# End = max(current end, now + new duration): a shorter re-application never
+# shortens the instance.
+tr = S.run_trace(world([
+    eff("Shield", "HasDuration", at=0.0, duration=10.0, execution_policy="RunInMerge",
+        mods=[("Armor", "Add", 5.0)]),
+    eff("Shield", "HasDuration", at=1.0, duration=2.0, execution_policy="RunInMerge",
+        mods=[("Armor", "Add", 5.0)])], {"Armor": 10.0}), 20.0)
+check("a shorter re-application does not shorten the instance (ends at 10)",
+      [(e.kind, e.time) for e in tr.events]
+      == [("apply", 0.0), ("merge", 1.0), ("expire", 10.0)], f"got {kinds(tr)}")
+# The superseded expiry must not fire: at t=8 the instance is still running.
+tr = S.run_trace(merged((0.0, 4.0)), 20.0)
+check("the superseded expiry at t=8 does nothing; the instance ends at 12",
+      tr.value_at("Armor", 8.0) == 15.0 and tr.count("expire") == 1
+      and tr.count("expire", until=11.9) == 0, f"got {kinds(tr)}")
+# A re-application landing exactly on the end instant still merges (applications
+# run before expiries), and one after the end starts a fresh instance.
+tr = S.run_trace(merged((0.0, 8.0)), 30.0)
+check("re-application exactly at the end instant merges (ends at 16)",
+      [(e.kind, e.time) for e in tr.events]
+      == [("apply", 0.0), ("merge", 8.0), ("expire", 16.0)], f"got {kinds(tr)}")
+tr = S.run_trace(merged((0.0, 9.0), period=3.0, execute_on_application=True), 30.0)
+check("re-application after the end starts a new instance, executing on application",
+      [(e.kind, e.time) for e in tr.events if e.kind != "tick"]
+      == [("apply", 0.0), ("expire", 8.0), ("apply", 9.0), ("expire", 17.0)]
+      and [t for k, t in kinds(tr) if k == "tick"]
+      == [0.0, 3.0, 6.0, 9.0, 12.0, 15.0], f"got {kinds(tr)}")
+# An extended instance keeps executing on its ORIGINAL cadence past the old end.
+tr = S.run_trace(world([
+    eff("Regen", "HasDuration", at=0.0, duration=2.0, period=1.5,
+        execution_policy="RunInMerge", mods=[("Health", "Add", 1.0)]),
+    eff("Regen", "HasDuration", at=1.0, duration=5.0, period=1.5,
+        execution_policy="RunInMerge", mods=[("Health", "Add", 1.0)])]), 20.0)
+check("executions continue on the original cadence after an extension",
+      [t for k, t in kinds(tr) if k == "tick"] == [1.5, 3.0, 4.5, 6.0]
+      and tr.count("expire", until=6.0) == 1, f"got {kinds(tr)}")
+# Infinite on either side: the merged instance has no end.
+for label, first, second in (
+    ("a timed instance merged with an Infinite application",
+     {"duration_policy": "HasDuration", "duration": 3.0}, {"duration_policy": "Infinite"}),
+    ("an Infinite instance merged with a timed application",
+     {"duration_policy": "Infinite"}, {"duration_policy": "HasDuration", "duration": 3.0}),
+):
+    entries = []
+    for at, shape in ((0.0, first), (1.0, second)):
+        entry = eff("Aura", "Infinite", at=at, mods=[("Armor", "Add", 5.0)],
+                    execution_policy="RunInMerge")
+        entry.update(shape)
+        entries.append(entry)
+    tr = S.run_trace(world(entries, {"Armor": 10.0}), 50.0)
+    check(f"{label} never expires",
+          [e.kind for e in tr.events] == ["apply", "merge"]
+          and tr.value_at("Armor", 50.0) == 15.0, f"got {kinds(tr)}")
+# Tick-at-expiry must survive float noise between two differently-derived times.
+# Here the 8th execution is at 11490552.3 + 8 x 0.8 = 11490558.700000001 and the
+# merged end is 11490557.1 + 1.6 = 11490558.7 — one ulp earlier, at a magnitude
+# where the ordering grid can no longer absorb it. The execution is snapped onto
+# the end instant when scheduled, so it still runs before the expiry.
+tr = S.run_trace(world([
+    eff("Regen", "HasDuration", at=11490552.3, duration=5.0, period=0.8,
+        execution_policy="RunInMerge", mods=[("Health", "Add", 1.0)]),
+    eff("Regen", "HasDuration", at=11490557.1, duration=1.6, period=0.8,
+        execution_policy="RunInMerge", mods=[("Health", "Add", 1.0)])]), 11490570.0)
+check("an execution one ulp past the merged end still runs before the expiry",
+      tr.tick_count("Regen") == 8
+      and [e.kind for e in tr.events][-2:] == ["tick", "expire"]
+      and tr.events[-2].time == tr.events[-1].time == 11490557.1 + 1.6,
+      f"got {tr.tick_count('Regen')} ticks, tail {kinds(tr)[-2:]}")
+# Merging is per effect name: a different effect is a different instance.
+tr = S.run_trace(world([
+    eff("A", "HasDuration", duration=5.0, execution_policy="RunInMerge",
+        mods=[("Armor", "Add", 5.0)]),
+    eff("B", "HasDuration", at=1.0, duration=5.0, execution_policy="RunInMerge",
+        mods=[("Armor", "Add", 5.0)])], {"Armor": 10.0}), 3.0)
+check("the instance key is the effect name: A and B do not merge",
+      tr.count("merge") == 0 and tr.value_at("Armor", 2.0) == 20.0)
+
+print("== 21. RunInParallel, RunInSequence and max_instances ==")
+def stacked(times, policy=None, cap=None, duration=8.0):
+    extra = {}
+    if policy:
+        extra["execution_policy"] = policy
+    if cap is not None:
+        extra["max_instances"] = cap
+    return world([eff("Fury", "HasDuration", at=t, duration=duration,
+                      mods=[("Power", "Add", 10.0)], granted_tags=["State.Fury"],
+                      **extra) for t in times], {"Power": 0.0})
+
+tr = S.run_trace(stacked((0.0, 2.0, 4.0)), 20.0)
+check("RunInParallel is the default: three instances, magnitude x3 at t=5",
+      tr.value_at("Power", 5.0) == 30.0, f"got {tr.value_at('Power', 5.0)}")
+check("each instance keeps its own timer (expiries at 8, 10, 12)",
+      [t for k, t in kinds(tr) if k == "expire"] == [8.0, 10.0, 12.0])
+check("each expiry removes only its own instance's modifier (20, 10, 0)",
+      [tr.value_at("Power", t) for t in (8.0, 10.0, 12.0)] == [20.0, 10.0, 0.0],
+      f"got {[tr.value_at('Power', t) for t in (8.0, 10.0, 12.0)]}")
+check("the tag is ref-counted: 3 at t=5, 2 at t=8, 1 at t=10, gone at t=12",
+      [tr.tag_count("State.Fury", t) for t in (5.0, 8.0, 10.0, 12.0)] == [3, 2, 1, 0],
+      f"got {[tr.tag_count('State.Fury', t) for t in (5.0, 8.0, 10.0, 12.0)]}")
+check("a tag at zero is absent, not present with count 0",
+      tr.tag_counts_at(12.0) == {} and tr.tag_counts_at(-1.0) == {})
+tr = S.run_trace(stacked((0.0, 2.0, 4.0, 9.0), cap=2), 20.0)
+check("max_instances 2: the third application fails, a later one succeeds",
+      [(e.kind, e.time) for e in tr.events]
+      == [("apply", 0.0), ("apply", 2.0), ("rejected", 4.0), ("expire", 8.0),
+          ("apply", 9.0), ("expire", 10.0), ("expire", 17.0)], f"got {kinds(tr)}")
+check("the failed application contributes nothing",
+      tr.value_at("Power", 5.0) == 20.0 and tr.tag_count("State.Fury", 5.0) == 2)
+check("max_instances 1 admits exactly one",
+      S.run_trace(stacked((0.0, 1.0), cap=1), 5.0).count("rejected") == 1)
+rows = S.simulate(stacked((0.0, 2.0, 4.0), cap=2), 5.0, 1.0)
+check("a rejected application is named in the events column",
+      col(rows, 4.0, "events") == "rejected:Fury", f"got {col(rows, 4.0, 'events')!r}")
+
+tr = S.run_trace(stacked((0.0, 2.0, 4.0), policy="RunInSequence"), 30.0)
+check("RunInSequence: instances run one after another (0-8, 8-16, 16-24)",
+      [(e.kind, e.time) for e in tr.events]
+      == [("apply", 0.0), ("queued", 2.0), ("queued", 4.0), ("expire", 8.0),
+          ("apply", 8.0), ("expire", 16.0), ("apply", 16.0), ("expire", 24.0)],
+      f"got {kinds(tr)}")
+check("only one instance contributes at a time",
+      [tr.value_at("Power", t) for t in (5.0, 8.0, 12.0, 20.0, 24.0)]
+      == [10.0, 10.0, 10.0, 10.0, 0.0])
+check("the tag is held continuously across the hand-over, count 1",
+      [tr.tag_count("State.Fury", t) for t in (5.0, 8.0, 16.0, 24.0)] == [1, 1, 1, 0])
+tr = S.run_trace(stacked((0.0, 2.0, 4.0), policy="RunInSequence", cap=2), 30.0)
+check("RunInSequence cap counts queued + active: the third fails",
+      [(e.kind, e.time) for e in tr.events if e.kind in ("queued", "rejected")]
+      == [("queued", 2.0), ("rejected", 4.0)]
+      and [t for k, t in kinds(tr) if k == "expire"] == [8.0, 16.0], f"got {kinds(tr)}")
+# The queue is first-in first-out: the 1 s application queued at t=1 runs before
+# the 5 s one queued at t=2.
+tr = S.run_trace(world([
+    eff("Stun", "HasDuration", at=at, duration=d, execution_policy="RunInSequence",
+        mods=[("Power", "Add", 1.0)]) for at, d in ((0.0, 2.0), (1.0, 1.0), (2.0, 5.0))],
+    {"Power": 0.0}), 20.0)
+check("queued applications start in the order they were applied (ends at 2, 3, 8)",
+      [t for k, t in kinds(tr) if k == "expire"] == [2.0, 3.0, 8.0], f"got {kinds(tr)}")
+check("an application at the instant the running one ends is queued, then started",
+      [(e.kind, e.time) for e in tr.events][2:5]
+      == [("queued", 2.0), ("expire", 2.0), ("apply", 2.0)], f"got {kinds(tr)}")
+# A queued periodic instance starts its own timers when it starts.
+tr = S.run_trace(world([
+    eff("Chan", "HasDuration", at=t, duration=2.0, period=1.0,
+        execute_on_application=True, execution_policy="RunInSequence",
+        mods=[("Health", "Add", -1.0)]) for t in (0.0, 0.5)]), 10.0)
+check("a queued instance's period and duration start when it starts",
+      [t for k, t in kinds(tr) if k == "tick"] == [0.0, 1.0, 2.0, 2.0, 3.0, 4.0]
+      and [t for k, t in kinds(tr) if k == "expire"] == [2.0, 4.0], f"got {kinds(tr)}")
+check("RunInSequence with nothing running starts at once",
+      kinds(S.run_trace(stacked((1.0,), policy="RunInSequence"), 2.0))
+      == [("apply", 1.0)])
+check("RunInMerge with nothing running starts at once",
+      kinds(S.run_trace(stacked((1.0,), policy="RunInMerge"), 2.0))
+      == [("apply", 1.0)])
+tr = S.run_trace(world([
+    eff("Aura", "Infinite", mods=[("Power", "Add", 1.0)], granted_tags=["A", "B"]),
+    eff("Glow", "Infinite", at=1.0, mods=[("Power", "Add", 1.0)],
+        granted_tags=["B"])], {"Power": 0.0}), 5.0)
+check("tags from different effects share one count per tag",
+      tr.tag_counts_at(0.5) == {"A": 1, "B": 1} and tr.tag_counts_at(1.0) == {"A": 1, "B": 2})
+check("values_at before the first event is the initial state",
+      S.run_trace(burn, 6.0).values_at(0.5) == {"Health": 100.0}
+      and S.run_trace(burn, 6.0).base_values_at(0.5) == {"Health": 100.0})
+check("the trace stops at the requested duration",
+      S.run_trace(poison, 3.0).tick_count() == 3
+      and S.run_trace(poison, 3.0).duration == 3.0)
+
+print("== 22. Missing fields, non-finite numbers and non-boolean flags ==")
+MODS = [("Health", "Add", -1.0)]
+def bad_effect(label, entry, *needles):
+    expect_cfg_error(label, lambda: S.run_trace(world([entry]), 5.0), *needles)
+
+no_policy = eff("Poison", "Instant", mods=MODS, duration=5.0)
+del no_policy["duration_policy"]
+bad_effect("a missing duration_policy is an error, not an Instant",
+           no_policy, "'Poison'", "missing required 'duration_policy'")
+bad_effect("HasDuration with no duration is an error, not duration 0",
+           eff("Buff", "HasDuration", mods=MODS),
+           "'Buff'", "missing required 'duration'")
+check("Infinite and Instant need no duration",
+      S.run_trace(world([eff("A", "Infinite", mods=MODS),
+                         eff("B", "Instant", mods=MODS)]), 1.0).count("apply") == 2)
+NAN, INF = float("nan"), float("inf")
+for field_name, value in (("duration", NAN), ("duration", INF), ("period", NAN),
+                          ("period", INF), ("apply_at", NAN), ("apply_at", -INF)):
+    entry = eff("E", "HasDuration", mods=MODS, duration=5.0, period=1.0)
+    entry["apply_at" if field_name == "apply_at" else field_name] = value
+    bad_effect(f"{field_name}: {value!r} rejected", entry, field_name, "finite")
+for value in (NAN, INF, -INF):
+    bad_effect(f"modifier value {value!r} rejected",
+               eff("E", "Instant", mods=[("Health", "Add", value)]),
+               "modifier value", "finite")
+    expect_cfg_error(f"attribute initial value {value!r} rejected",
+                     lambda: S.run_trace({"attributes": {"Health": value},
+                                          "effects": []}, 1.0),
+                     "'Health'", "finite")
+    for side in ("min", "max"):
+        expect_cfg_error(f"clamp {side} {value!r} rejected",
+                         lambda: S.run_trace(world([], clamping={
+                             "Health": {side: value}}), 1.0),
+                         "'Health'", side, "finite")
+    for key in ("duration", "timestep"):
+        expect_cfg_error(f"simulation.{key} {value!r} rejected",
+                         lambda: S.run_trace(dict(world([]), simulation={key: value}),
+                                             1.0),
+                         f"simulation: {key}", "finite")
+    expect_cfg_error(f"simulate(duration={value!r}) rejected",
+                     lambda: S.simulate(world([]), value, 1.0), "duration", "finite")
+    expect_cfg_error(f"simulate(timestep={value!r}) rejected",
+                     lambda: S.simulate(world([]), 1.0, value), "timestep", "finite")
+    expect_cfg_error(f"run_trace(duration={value!r}) rejected",
+                     lambda: S.run_trace(world([]), value), "duration", "finite")
+expect_cfg_error("an integer too large for a float is rejected, not OverflowError",
+                 lambda: S.run_trace({"attributes": {"Health": 10 ** 400},
+                                      "effects": []}, 1.0), "finite")
+bad_effect("an oversized integer modifier value is rejected",
+           eff("E", "Instant", mods=[("Health", "Add", 10 ** 400)]), "finite")
+expect_cfg_error("simulate(timestep=0) rejected",
+                 lambda: S.simulate(world([]), 1.0, 0), "timestep must be > 0")
+expect_cfg_error("simulate(duration=-1) rejected",
+                 lambda: S.simulate(world([]), -1, 1.0), "duration must be >= 0")
+expect_cfg_error("run_trace(duration=-1) rejected",
+                 lambda: S.run_trace(world([]), -1), "duration must be >= 0")
+expect_cfg_error("simulate(timestep=True) rejected",
+                 lambda: S.simulate(world([]), 1.0, True), "timestep")
+check("simulate(duration=0) is one row", len(S.simulate(world([]), 0, 1.0)) == 1)
+check("run_trace(duration=0) still runs the events at t=0",
+      S.run_trace(world([eff("B", "Instant", mods=MODS)]), 0).count("apply") == 1)
+for flag in ("true", "false", 1, 0, None, "yes", [True]):
+    bad_effect(f"execute_on_application: {flag!r} rejected (not a boolean)",
+               eff("E", "HasDuration", mods=MODS, duration=5.0, period=1.0,
+                   execute_on_application=flag),
+               "execute_on_application must be true or false", repr(flag))
+for flag in (True, False):
+    check(f"execute_on_application: {flag!r} accepted",
+          S.run_trace(world([eff("E", "HasDuration", mods=MODS, duration=5.0,
+                                 period=1.0, execute_on_application=flag)]),
+                      0.0).tick_count() == int(flag))
+bad_effect("an unknown execution_policy is rejected",
+           eff("E", "Infinite", mods=MODS, execution_policy="Stack"),
+           "execution_policy 'Stack'", "RunInMerge")
+bad_effect("execution_policy matching is case-sensitive",
+           eff("E", "Infinite", mods=MODS, execution_policy="runinmerge"),
+           "execution_policy 'runinmerge'")
+for cap in (0, -1, True, 1.5, "2"):
+    bad_effect(f"max_instances {cap!r} rejected",
+               eff("E", "Infinite", mods=MODS, max_instances=cap),
+               "max_instances must be an integer >= 1", repr(cap))
+for tags in ("State.X", [1], [""], {"a": 1}, None):
+    bad_effect(f"granted_tags {tags!r} rejected",
+               eff("E", "Infinite", mods=MODS, granted_tags=tags),
+               "granted_tags must be a list of tag names")
+bad_effect("granted_tags on an Instant effect is rejected",
+           eff("E", "Instant", mods=MODS, granted_tags=["State.X"]),
+           "granted_tags on an Instant effect")
+check("an empty granted_tags on an Instant effect is fine",
+      S.run_trace(world([eff("E", "Instant", mods=MODS, granted_tags=[])]),
+                  1.0).count("apply") == 1)
+bad_effect("a period too small to advance the schedule is an error, not a hang",
+           eff("E", "Infinite", mods=MODS, period=1e-11), "does not advance")
+expect_cfg_error("...including at a time so large that adding the period is a no-op",
+                 lambda: S.run_trace(world([eff("E", "Infinite", at=1e12, mods=MODS,
+                                                period=1e-5)]), 2e12),
+                 "does not advance")
+real_max_events, real_max_rows = S.MAX_EVENTS, S.MAX_ROWS
+S.MAX_EVENTS = 50
+try:
+    expect_cfg_error("an event flood is reported instead of ground through",
+                     lambda: S.run_trace(world([eff("E", "Infinite", mods=MODS,
+                                                    period=0.01)]), 5.0),
+                     "exceeds 50 events")
+    check("exactly MAX_EVENTS events is still allowed",
+          len(S.run_trace(world([eff("E", "Infinite", mods=MODS, period=0.1)]),
+                          4.9).events) == 50)
+finally:
+    S.MAX_EVENTS = real_max_events
+S.MAX_ROWS = 10
+try:
+    expect_cfg_error("an absurd row count is reported",
+                     lambda: S.simulate(world([]), 100.0, 1.0), "rows", "limit 10")
+    check("exactly MAX_ROWS steps is still allowed",
+          len(S.simulate(world([]), 10.0, 1.0)) == 11)
+finally:
+    S.MAX_ROWS = real_max_rows
+
+print("== 23. The CLI reports bad input as `error:` + exit 2, never a traceback ==")
+def cli(*args, config_text=None):
+    """Run the simulator CLI; returns (exit code, stdout, stderr)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        argv = [sys.executable, S.__file__]
+        if config_text is not None:
+            path = os.path.join(tmp, "config.yaml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(config_text)
+            argv += ["--config", path]
+        argv += [a.replace("{tmp}", tmp) for a in args]
+        proc = subprocess.run(argv, capture_output=True, text=True, timeout=60)
+        return proc.returncode, proc.stdout, proc.stderr
+
+GOOD = """
+attributes: {Health: 100.0}
+effects:
+  - name: Poison
+    apply_at: 0.0
+    duration_policy: HasDuration
+    duration: 3.0
+    period: 1.0
+    modifiers: [{attribute: Health, operation: Add, value: -5.0}]
+simulation: {duration: 4.0, timestep: 1.0}
+"""
+for label, args, text, needle in (
+    ("missing config file", ("--config", "{tmp}/absent.yaml"), None, "cannot read config"),
+    ("config path is a directory", ("--config", "{tmp}"), None, "cannot read config"),
+    ("malformed YAML", (), "attributes: {Health: [1, 2\n", "not valid YAML"),
+    ("empty config file", (), "", "config must be a mapping"),
+    ("--timestep nan", ("--timestep", "nan"), GOOD, "--timestep must be a finite number"),
+    ("--timestep inf", ("--timestep", "inf"), GOOD, "--timestep must be a finite number"),
+    ("--timestep 0", ("--timestep", "0"), GOOD, "--timestep must be > 0"),
+    ("--duration nan", ("--duration", "nan"), GOOD, "--duration must be a finite number"),
+    ("--duration -1", ("--duration", "-1"), GOOD, "--duration must be >= 0"),
+    ("YAML .nan attribute", (), GOOD.replace("100.0", ".nan"), "must be finite"),
+    ("YAML .inf duration", (), GOOD.replace("duration: 3.0", "duration: .inf"),
+     "duration must be finite"),
+    ("missing duration_policy", (), GOOD.replace("    duration_policy: HasDuration\n", ""),
+     "missing required 'duration_policy'"),
+    ("quoted boolean flag", (),
+     GOOD.replace("period: 1.0", "period: 1.0\n    execute_on_application: 'true'"),
+     "execute_on_application must be true or false"),
+    ("unwritable --output", ("--output", "{tmp}/no/such/dir/out.csv"), GOOD,
+     "cannot write"),
+):
+    code, out, err = cli(*args, config_text=text)
+    check(f"CLI {label}: exit 2, one `error:` line, no traceback",
+          code == 2 and err.startswith("error: ") and needle in err
+          and "Traceback" not in err and len(err.strip().splitlines()) == 1
+          and out == "",
+          f"exit {code}, stderr {err!r}, stdout {out[:60]!r}")
+code, out, err = cli(config_text=GOOD)
+check("CLI good config: exit 0 and a table with the final value",
+      code == 0 and err == "" and out.strip().splitlines()[-1].split("|")[1].strip() == "85.0",
+      f"exit {code}, stderr {err!r}, out {out!r}")
+tables = {}
+for ts in ("0.05", "0.1", "1"):
+    code, out, err = cli("--timestep", ts, "--output", "{tmp}/out.csv", config_text=GOOD)
+    code2, out2, _ = cli("--timestep", ts, config_text=GOOD)
+    tables[ts] = [line.split("|")[:2] for line in out2.splitlines()[2:]
+                  if float(line.split("|")[0]) == int(float(line.split("|")[0]))]
+    check(f"CLI --timestep {ts}: exit 0", code == 0 and code2 == 0, err)
+check("CLI: identical whole-second values at --timestep 0.05 / 0.1 / 1",
+      tables["0.05"] == tables["0.1"] == tables["1"] and len(tables["1"]) == 5,
+      f"got {tables}")
+
+print("== 24. Override priority: highest wins, last applied on a tie (spec 5.3) ==")
+def override(name, value, at, priority=None, **kw):
+    entry = eff(name, "Infinite", at=at, mods=[("Speed", "Override", value)], **kw)
+    if priority is not None:
+        entry["priority"] = priority
+    return entry
+
+SPEED = {"Speed": 300.0}
+# The spec's own example: Freeze (0, priority 10) against Slow (50, priority 5).
+tr = S.run_trace(world([override("Freeze", 0.0, 1.0, 10),
+                        override("Slow", 50.0, 2.0, 5)], SPEED), 5.0)
+check("a later, lower-priority Override does not displace a higher one",
+      tr.value_at("Speed", 3.0) == 0.0, f"got {tr.value_at('Speed', 3.0)}")
+tr = S.run_trace(world([override("Slow", 50.0, 1.0, 5),
+                        override("Freeze", 0.0, 2.0, 10, remove_at=4.0)], SPEED), 5.0)
+check("the higher priority wins whichever was applied first",
+      (tr.value_at("Speed", 1.5), tr.value_at("Speed", 3.0)) == (50.0, 0.0),
+      f"got {tr.value_at('Speed', 1.5)}, {tr.value_at('Speed', 3.0)}")
+check("...and the lower one shows again once the winner is removed",
+      tr.value_at("Speed", 4.0) == 50.0, f"got {tr.value_at('Speed', 4.0)}")
+tr = S.run_trace(world([override("A", 10.0, 1.0, 3), override("B", 20.0, 2.0, 3),
+                        override("C", 30.0, 3.0)], SPEED), 5.0)
+check("equal priority: the most recently applied wins; default priority is 0",
+      tr.value_at("Speed", 4.0) == 20.0, f"got {tr.value_at('Speed', 4.0)}")
+tr = S.run_trace(world([override("Neg", 10.0, 1.0, -10), override("Zero", 20.0, 0.0)],
+                       SPEED), 5.0)
+check("a negative priority loses to the default even when applied later",
+      tr.value_at("Speed", 2.0) == 20.0, f"got {tr.value_at('Speed', 2.0)}")
+bad_effect("a non-integer priority is rejected", override("P", 1.0, 0.0, 1.5),
+           "'P'", "priority must be an integer")
+bad_effect("a boolean priority is rejected", override("P", 1.0, 0.0, True),
+           "'P'", "priority must be an integer")
+
+print("== 25. Application-time tag tests (spec 9.1) ==")
+HIT = [("Health", "Add", -10.0)]
+def tagged(tags, at=0.0, **kw):
+    return eff("Grant", "HasDuration", at=at, duration=5.0, granted_tags=tags, **kw)
+
+tr = S.run_trace(world([tagged(["Immunity.Contact"], at=1.0),
+                        eff("Hit", "Instant", at=0.5, mods=HIT,
+                            application_blocked_tags=["Immunity.Contact"]),
+                        eff("Hit", "Instant", at=2.0, mods=HIT,
+                            application_blocked_tags=["Immunity.Contact"]),
+                        eff("Hit", "Instant", at=7.0, mods=HIT,
+                            application_blocked_tags=["Immunity.Contact"])]), 8.0)
+check("a blocked application is rejected and changes nothing; others land",
+      (tr.count("rejected", "Hit"), tr.count("apply", "Hit"),
+       tr.value_at("Health", 8.0)) == (1, 2, 980.0),
+      f"got {tr.count('rejected', 'Hit')}, {tr.count('apply', 'Hit')}, "
+      f"{tr.value_at('Health', 8.0)}")
+tr = S.run_trace(world([tagged(["State.Debuff.Stunned.Magic"]),
+                        eff("Hit", "Instant", at=1.0, mods=HIT,
+                            application_blocked_tags=["State.Debuff"]),
+                        eff("Hit2", "Instant", at=1.0, mods=HIT,
+                            application_blocked_tags=["State.Deb"]),
+                        eff("Hit3", "Instant", at=1.0, mods=HIT,
+                            application_required_tags=["State.Debuff.Stunned"]),
+                        eff("Hit4", "Instant", at=1.0, mods=HIT,
+                            application_required_tags=["State.Debuff.Stunned.Magic.Deep"])
+                        ]), 2.0)
+check("tag tests are hierarchical (MatchesTag): a parent matches, a prefix of a "
+      "segment and a descendant do not",
+      [tr.count("rejected", n) for n in ("Hit", "Hit2", "Hit3", "Hit4")] == [1, 0, 0, 1]
+      and tr.value_at("Health", 2.0) == 980.0,
+      f"got {[tr.count('rejected', n) for n in ('Hit', 'Hit2', 'Hit3', 'Hit4')]}")
+tr = S.run_trace(world([tagged(["Vehicle"], at=0.0),
+                        eff("Buff", "HasDuration", at=0.0, duration=5.0,
+                            mods=[("Health", "Add", 50.0)], granted_tags=["Buffed"],
+                            application_required_tags=["Vehicle", "State.Alive"])]), 2.0)
+check("ALL required tags are needed; a rejected durational effect grants no tag, "
+      "adds no modifier and holds no instance",
+      tr.count("rejected", "Buff") == 1 and tr.tag_count("Buffed", 1.0) == 0
+      and tr.value_at("Health", 1.0) == 1000.0)
+tr = S.run_trace(world([tagged(["Key"], at=0.0),
+                        eff("Buff", "HasDuration", at=1.0, duration=20.0,
+                            mods=[("Health", "Add", 50.0)],
+                            application_required_tags=["Key"],
+                            application_blocked_tags=["Lock"]),
+                        eff("Lock", "Infinite", at=2.0, granted_tags=["Lock"])]), 10.0)
+check("the tests are not re-evaluated: losing a required tag or gaining a blocked "
+      "one does not remove the effect",
+      tr.value_at("Health", 9.0) == 1050.0 and tr.tag_count("Key", 9.0) == 0
+      and tr.tag_count("Lock", 9.0) == 1, f"got {tr.value_at('Health', 9.0)}")
+tr = S.run_trace(world([eff("Dot", "HasDuration", at=0.0, duration=3.0, period=1.0,
+                            mods=HIT, max_instances=1,
+                            application_blocked_tags=["Shield"]),
+                        eff("Shield", "Infinite", at=0.5, granted_tags=["Shield"]),
+                        eff("Dot", "HasDuration", at=4.0, duration=3.0, period=1.0,
+                            mods=HIT, execution_policy="RunInMerge",
+                            application_blocked_tags=["Shield"])]), 8.0)
+check("a blocked re-application is rejected under any policy and never executes",
+      tr.count("rejected", "Dot") == 1 and tr.tick_count("Dot") == 3)
+bad_effect("application_blocked_tags must be a list of tag names",
+           eff("E", "Instant", mods=HIT, application_blocked_tags="Shield"),
+           "'E'", "application_blocked_tags must be a list")
+bad_effect("application_required_tags must be a list of tag names",
+           eff("E", "Instant", mods=HIT, application_required_tags=[1]),
+           "'E'", "application_required_tags must be a list")
+
+print("== 26. remove_at: explicit removal of an instance ==")
+tr = S.run_trace(world([eff("Charge", "Infinite", at=0.0, period=0.5, remove_at=1.6,
+                            mods=[("Health", "Add", 10.0)], granted_tags=["Charging"])]),
+                 5.0)
+check("a removed periodic effect stops executing; its base writes stay",
+      (tr.tick_count("Charge"), tr.value_at("Health", 5.0)) == (3, 1030.0),
+      f"got {tr.tick_count('Charge')}, {tr.value_at('Health', 5.0)}")
+check("...the removal is a `remove` event and releases the tag",
+      kinds(tr, "Charge")[-1] == ("remove", 1.6) and tr.tag_count("Charging", 1.5) == 1
+      and tr.tag_count("Charging", 1.6) == 0, f"got {kinds(tr, 'Charge')}")
+tr = S.run_trace(world([eff("Guard", "Infinite", at=1.0, remove_at=3.0,
+                            mods=[("Health", "Multiply", -0.5)])]), 5.0)
+check("a removed non-periodic effect's modifier leaves with it",
+      [tr.value_at("Health", t) for t in (0.5, 2.0, 3.0)] == [1000.0, 500.0, 1000.0])
+tr = S.run_trace(world([eff("Dot", "Infinite", at=0.0, period=1.0, remove_at=2.0,
+                            mods=HIT)]), 5.0)
+check("a removal precedes an execution due at the same instant",
+      tr.tick_count("Dot") == 1, f"got {tr.tick_count('Dot')}")
+tr = S.run_trace(world([eff("Buff", "HasDuration", at=0.0, duration=2.0, remove_at=5.0,
+                            mods=[("Health", "Add", 50.0)])]), 6.0)
+check("removing an instance that already expired does nothing",
+      tr.count("remove") == 0 and tr.count("expire") == 1)
+tr = S.run_trace(world([eff("Stun", "HasDuration", at=0.0, duration=4.0, remove_at=1.0,
+                            mods=[("Health", "Add", 1.0)], granted_tags=["Stunned"],
+                            execution_policy="RunInSequence"),
+                        eff("Stun", "HasDuration", at=0.5, duration=4.0,
+                            mods=[("Health", "Add", 1.0)], granted_tags=["Stunned"],
+                            execution_policy="RunInSequence")]), 10.0)
+check("removing the running RunInSequence instance starts the queued one then",
+      kinds(tr, "Stun") == [("apply", 0.0), ("queued", 0.5), ("remove", 1.0),
+                            ("apply", 1.0), ("expire", 5.0)], f"got {kinds(tr, 'Stun')}")
+tr = S.run_trace(world([eff("Stun", "HasDuration", at=0.0, duration=4.0,
+                            granted_tags=["Stunned"], execution_policy="RunInSequence"),
+                        eff("Stun", "HasDuration", at=0.5, duration=4.0, remove_at=1.0,
+                            granted_tags=["Stunned"], execution_policy="RunInSequence")]),
+                 10.0)
+check("removing a queued application takes it out of the queue",
+      kinds(tr, "Stun") == [("apply", 0.0), ("queued", 0.5), ("remove", 1.0),
+                            ("expire", 4.0)] and tr.tag_count("Stunned", 4.0) == 0,
+      f"got {kinds(tr, 'Stun')}")
+tr = S.run_trace(world([eff("Stun", "HasDuration", at=0.0, duration=4.0,
+                            granted_tags=["Stunned"], execution_policy="RunInSequence"),
+                        eff("Stun", "HasDuration", at=0.5, duration=4.0, remove_at=6.0,
+                            granted_tags=["Stunned"], execution_policy="RunInSequence")]),
+                 10.0)
+check("a queued application that has started is removed as a running instance",
+      kinds(tr, "Stun") == [("apply", 0.0), ("queued", 0.5), ("expire", 4.0),
+                            ("apply", 4.0), ("remove", 6.0)]
+      and tr.tag_count("Stunned", 6.0) == 0, f"got {kinds(tr, 'Stun')}")
+tr = S.run_trace(world([eff("Slow", "HasDuration", at=0.0, duration=8.0,
+                            mods=[("Health", "Add", -100.0)],
+                            execution_policy="RunInMerge"),
+                        eff("Slow", "HasDuration", at=1.0, duration=8.0, remove_at=2.0,
+                            mods=[("Health", "Add", -100.0)],
+                            execution_policy="RunInMerge")]), 10.0)
+check("a merged application's handle is the existing instance, so removing it "
+      "removes that instance", tr.value_at("Health", 2.0) == 1000.0
+      and tr.count("expire") == 0, f"got {kinds(tr, 'Slow')}")
+bad_effect("remove_at on an Instant effect is rejected",
+           eff("E", "Instant", mods=HIT, remove_at=1.0), "'E'", "'remove_at' is meaningless")
+bad_effect("remove_at before apply_at is rejected",
+           eff("E", "Infinite", at=2.0, mods=HIT, remove_at=1.0),
+           "'E'", "is before apply_at")
+bad_effect("a non-finite remove_at is rejected",
+           eff("E", "Infinite", mods=HIT, remove_at=INF), "'E'", "remove_at must be finite")
+
+print("== 27. Trace.after_application: the state between two events at one instant ==")
+tr = S.run_trace(world([eff("Chain", "Infinite", at=1.0, mods=[("Health", "Add", 1.0)]),
+                        eff("Combo", "Infinite", at=1.0, mods=[("Health", "Add", 10.0)]),
+                        eff("Drip", "Infinite", at=1.0, period=1.0,
+                            execute_on_application=True, mods=HIT)]), 0.5)
+check("an application the run never reached has no state", tr.after_application(0) is None)
+tr = S.run_trace(world([eff("Chain", "Infinite", at=1.0, mods=[("Health", "Add", 1.0)]),
+                        eff("Combo", "Infinite", at=1.0, mods=[("Health", "Add", 10.0)]),
+                        eff("Drip", "Infinite", at=1.0, period=1.0,
+                            execute_on_application=True, mods=HIT)]), 3.0)
+check("each application's state excludes the later ones at the same instant",
+      [tr.after_application(i).attributes["Health"] for i in range(3)]
+      == [1001.0, 1011.0, 1001.0],
+      f"got {[tr.after_application(i).attributes['Health'] for i in range(3)]}")
+check("...includes its own execution on application, and no later execution",
+      tr.after_application(2).kind == "tick" and tr.after_application(2).time == 1.0)
+check("only application events carry an index",
+      [e.application for e in tr.events] == [0, 1, 2, 2, None, None],
+      f"got {[e.application for e in tr.events]}")
 
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

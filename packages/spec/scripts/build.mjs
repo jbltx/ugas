@@ -117,6 +117,7 @@ writeFileSync(
   `${banner}${[
     jsonImport('manifest', '../../index.json'),
     jsonImport('bundle', '../../schemas/bundle.json'),
+    jsonImport('genreIndex', '../../genres/index.json'),
     ...entityTypes.map((t) => jsonImport(`schema_${t}`, `../../schemas/${t}.json`)),
   ].join('\n')}
 
@@ -124,7 +125,7 @@ export const schemas = Object.freeze({
 ${entityTypes.map((t) => `  ${t}: schema_${t},`).join('\n')}
 });
 
-export { manifest, bundle };
+export { manifest, bundle, genreIndex };
 `,
 );
 writeFileSync(
@@ -153,6 +154,24 @@ export declare const manifest: {
     readonly mediaType: string;
     readonly bytes: number;
     readonly sha256: string;
+  }[];
+};
+
+/** The genre pack index (\`genres/index.json\`), with the published site's paths. */
+export declare const genreIndex: {
+  readonly spec: 'ugas';
+  readonly version: string;
+  readonly packs: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly scope: string | null;
+    readonly signatureMechanic: string | null;
+    readonly specPath: string;
+    readonly entities: readonly {
+      readonly id: string;
+      readonly type: string | null;
+      readonly path: string;
+    }[];
   }[];
 };
 `,
@@ -200,7 +219,7 @@ writeFileSync(path.join(OUT, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n
 cpSync(path.join(PKG, 'README.md'), path.join(OUT, 'README.md'));
 cpSync(path.join(ROOT, 'LICENSE'), path.join(OUT, 'LICENSE'));
 
-for (const required of ['dist/index.js', 'dist/index.d.ts', 'schemas/bundle.json', 'sections/index.json', 'index.json']) {
+for (const required of ['dist/index.js', 'dist/index.d.ts', 'schemas/bundle.json', 'sections/index.json', 'genres/index.json', 'index.json']) {
   if (!existsSync(path.join(OUT, required))) throw new Error(`build is missing ${required}`);
 }
-console.log(`Built ugas ${VERSION} into ${path.relative(ROOT, OUT)}/ (${manifest.resources.length} manifest resources)`);
+console.log(`Built ${pkg.name}@${VERSION} into ${path.relative(ROOT, OUT)}/ (${manifest.resources.length} manifest resources)`);

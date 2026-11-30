@@ -1,9 +1,16 @@
-# Worked example: a "Super" platformer hero standing on the ground after grabbing a mushroom.
-# CurrentValue columns show the result of the active GE_SuperMushroom:
-#   Scale:  base 1.0 x SizeBonuses(1 + 1.0 = 2.0) = 2.0
-#   Health: base 1   + 1 (mushroom)               = 2.0
+# Worked example: a "Super" platformer hero - the configuration (§4.6) of a hero who starts the
+# level already powered up.
+# GE_SuperMushroom is a startup effect, so the Super form (State.PowerUp.Super, Scale) comes from
+# it. The extra hit point of the pickup is an Instant effect (GE_SuperMushroom_Heal) and Instant
+# effects write the Base Value, so it appears here as Health BaseValue 2 rather than as a modifier.
+# CurrentValue is informative and equals the §5.3 pipeline result:
+#   Scale:  base 1.0 x SizeBonuses(1 + 1.0) = 2.0
+#   Health: base 2.0, no modifier           = 2.0 (within [0, MaxHealth 3])
+# OwnedTags lists only what the hero always has. State.Grounded is not here: the physics seam
+# applies GE_Grounded when the hero is on the ground.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
+Name: GC_PlayerCharacter
 OwnerActor:
   ActorID: Hero_Platformer_01
   ActorType: PlayerCharacter
@@ -29,7 +36,7 @@ AttributeSets:
         BaseValue: 3.0
         CurrentValue: 3.0
       - Name: Health
-        BaseValue: 1.0
+        BaseValue: 2.0
         CurrentValue: 2.0
       - Name: Lives
         BaseValue: 3.0
@@ -42,19 +49,11 @@ GrantedAbilities:
     Level: 1
     InputID: GroundPound
 ActiveEffects:
-  - Handle: eff-grounded
-    EffectClass: GE_Grounded
-    Duration: -1
-  - Handle: eff-super-mushroom
-    EffectClass: GE_SuperMushroom
-    Duration: -1
+  - EffectClass: GE_SuperMushroom
 OwnedTags:
   - State.Alive
-  - State.Grounded
-  - State.PowerUp.Super
 ReplicationMode: Mixed
-bIsActive: true
 Metadata:
-  DisplayName: Super Hero (grounded)
-  Description: Worked-example platformer hero showing power-up attribute aggregation on Scale and Health
+  DisplayName: Super Hero
+  Description: Worked-example platformer hero that starts in the Super form (Scale 2, Health 2)
   DebugCategory: action-pack-example

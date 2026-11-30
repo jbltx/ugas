@@ -1,7 +1,12 @@
-# Sprint: hold to run flat-out, draining stamina. Applies the periodic GE_SprintDrain (which grants
-# Athlete.State.Sprinting and burns Stamina every tick) and ends when the input is released - the same
-# hold-then-WaitInputRelease shape as the platformer jump and the racing drift. Blocked while Fatigued,
-# so once the engine's low-stamina threshold has applied GE_Fatigue the athlete cannot keep sprinting.
+# Sprint: hold to run flat-out, draining stamina. Task sequence (core spec 10.7 / 10.8):
+#   1. apply GE_SprintDrain - Infinite + Period, -4 Stamina per 0.5 (first execution on application),
+#      grants Athlete.State.Sprinting
+#   2. wait until EITHER the Sprint input is released OR Athlete.State.Fatigued appears (WaitAny)
+#   3. remove GE_SprintDrain (a cleanup task: it also runs if the ability is cancelled)
+# The drain is Infinite and held by the ability; nothing refreshes it. ActivationBlockedTags are only
+# tested on activation (core spec 8.3), so the WaitTagAdded branch is what stops a sprint in progress
+# when the fatigue seam applies GE_Fatigued. Sprint is a WhileHeld action, so a held trigger starts
+# the next sprint as soon as Athlete.State.Fatigued is gone.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_Sprint
@@ -12,17 +17,24 @@ Tags:
     - State.Alive
   ActivationBlockedTags:
     - Athlete.State.Fatigued
+    - Athlete.State.Tackled
 Tasks:
   - Type: ApplyEffectToOwner
     Params:
       EffectClass: GE_SprintDrain
-  - Type: WaitInputRelease
+  - Type: WaitAny
     Params:
-      InputID: Sprint
+      Tasks:
+        - Type: WaitInputRelease
+          Params:
+            InputID: Sprint
+        - Type: WaitTagAdded
+          Params:
+            Tag: Athlete.State.Fatigued
   - Type: RemoveEffectFromOwner
     Params:
       EffectClass: GE_SprintDrain
 Metadata:
   DisplayName: Sprint
-  Description: Hold to sprint at full speed, draining stamina; cannot sprint while fatigued
+  Description: Hold to sprint at full speed, draining stamina; ends on release or when fatigued
   Icon: ui/icons/sprint.png

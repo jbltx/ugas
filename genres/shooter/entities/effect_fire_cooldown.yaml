@@ -1,6 +1,9 @@
-# Cooldown for GA_Fire: 1 / FireRate seconds per shot (0.1 s at the base 10 rounds/s), pacing
-# automatic fire. A reciprocal is not a linear AttributeBased magnitude, so the duration is a custom
-# calculation that reads the current FireRate: a FireRate upgrade shortens the cooldown.
+# Cooldown for GA_Fire: lasts 1 / FireRate (0.1 at the base 10 rounds per 1.0) and grants
+# Cooldown.Ability.Fire, pacing automatic fire. A reciprocal is not a linear AttributeBased
+# magnitude, so the duration is a custom calculation. ENGINE SEAM (core spec 15.5):
+# MMC_ReciprocalRate returns 1 / (the instigator's FireRate Current Value), evaluated once when the
+# cooldown is applied, so a FireRate upgrade shortens the next cooldown. A runtime that cannot
+# evaluate it fails the application (core spec 9.1) and GA_Fire cannot commit.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_FireCooldown
@@ -8,7 +11,5 @@ DurationPolicy: HasDuration
 Duration:
   Type: CustomCalculation
   CalculatorClass: MMC_ReciprocalRate
-  BackingAttribute: FireRate
-  Source: Source
 GrantedTags:
   - Cooldown.Ability.Fire

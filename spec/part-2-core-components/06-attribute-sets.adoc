@@ -149,12 +149,34 @@ Name: "DerivedStatsSet"
 Dependencies:
   - "CombatAttributeSet"
 Attributes:
-  - Name: "EffectiveHealth"
-    DefaultBaseValue: 0.0
-    Category: Meta
-    DerivedFrom:
-      Expression: "Health * (1 + Defense / 100)"
+  - Name: "MaxHealth"
+    DefaultBaseValue: 100.0
+    Category: Statistic
 ----
+
+There is no expression language for derived Attributes. An Attribute that follows another is
+expressed with the existing pieces: an `Infinite` effect whose modifier is `AttributeBased` (§9.4.2).
+Such a magnitude is live, so the derived Attribute recalculates whenever its source changes.
+
+[source,yaml,subs="+attributes"]
+----
+# MaxHealth = 100 + 10 per point of Vitality (Vitality is declared in CombatAttributeSet)
+$schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
+Name: "GE_Derived_MaxHealth"
+DurationPolicy: Infinite
+Modifiers:
+  - Attribute: "MaxHealth"
+    Operation: Add
+    Magnitude:
+      Type: AttributeBased
+      BackingAttribute: "Vitality"
+      Source: Target
+      Coefficient: 10.0
+----
+
+The effect is applied once, at initialisation (a controller's startup effects, §4.3). A derivation
+that is not linear in one Attribute — a product of two Attributes, a lookup — uses a
+`CustomCalculation` magnitude, whose calculator is an engine seam (§15.5).
 
 Cross-set references are resolved at runtime. Implementations MUST:
 

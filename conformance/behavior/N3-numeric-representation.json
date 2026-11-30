@@ -28,7 +28,7 @@
         },
         "overlays": ["1:0", "1:1"],
         "pending": [1],
-        "trace": ["send:1", "predict:1"]
+        "trace": ["predict:1", "send:1"]
       }
     },
     {
@@ -54,7 +54,7 @@
       "args": {"base": 1e0},
       "expect": {
         "overlays": [],
-        "trace": ["send:1", "predict:1", "cancel:1"]
+        "trace": ["predict:1", "send:1", "cancel:1"]
       }
     },
     {
@@ -85,7 +85,7 @@
         "journal": [],
         "history_frames": 0,
         "watermark": 1,
-        "trace": ["send:1", "predict:1", "cancel:1", "update:1"]
+        "trace": ["predict:1", "send:1", "cancel:1", "update:1"]
       }
     }
   ]

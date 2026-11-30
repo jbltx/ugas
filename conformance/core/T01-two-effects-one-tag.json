@@ -1,0 +1,84 @@
+{
+  "id": "T01-two-effects-one-tag",
+  "series": "T",
+  "title": "Two effects granting one tag: the count is 2 and the tag stays until both end",
+  "spec": [
+    "7.2",
+    "9.7"
+  ],
+  "comment": "Each grant increments the count, each removal decrements it; the tag is present while the count is above zero. Torch ends at 5, Lava at 8.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Torch",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      },
+      {
+        "Name": "Lava",
+        "DurationPolicy": "HasDuration",
+        "Duration": 7,
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Torch"
+    },
+    {
+      "at": 1,
+      "apply": "Lava"
+    }
+  ],
+  "duration": 9,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "tags": {
+        "State.Debuff.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "tags": {
+        "State.Debuff.Burning": 2
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "tags": {
+        "State.Debuff.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 7.9,
+      "tags": {
+        "State.Debuff.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 8,
+      "tags": {
+        "State.Debuff.Burning": 0
+      }
+    }
+  ]
+}

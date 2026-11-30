@@ -1,6 +1,8 @@
 # Invincibility star: a timed power-up that ignores contact damage and boosts run speed.
-# HasDuration so it self-expires; grants Immunity.Contact (consumed by hazard/attack effects).
-# Channel SpeedBonuses: factor = 1 + 0.3 = 1.3x HorizontalSpeed while active.
+# HasDuration so it self-expires after 10; while active it grants Immunity.Contact, which makes
+# every GE_ContactDamage application fail (that effect's ApplicationBlockedTags).
+# The speed modifier is temporary (not periodic). Channel SpeedBonuses: factor = 1 + 0.3 = 1.3x,
+# so HorizontalSpeed is 600 x 1.3 = 780 while active and 600 again after expiry.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_InvincibilityStar

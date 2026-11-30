@@ -5,7 +5,25 @@ type: object
 required:
   - Name
   - Type
+allOf:
+  - if:
+      required:
+        - Type
+      properties:
+        Type:
+          const: Custom
+    then:
+      required:
+        - Params
+      properties:
+        Params:
+          required:
+            - CalculatorClass
+additionalProperties: false
 properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
   Name:
     type: string
     description: Unique identifier for this modifier
@@ -27,6 +45,7 @@ properties:
   Params:
     type: object
     description: Type-specific parameters
+    additionalProperties: false
     properties:
       InnerThreshold:
         type: number
@@ -68,6 +87,7 @@ properties:
         type: array
         items:
           type: object
+          additionalProperties: false
           properties:
             In:
               type: number
@@ -121,6 +141,7 @@ properties:
       slider, invert-Y toggle) in the controls menu.
   Metadata:
     type: object
+    additionalProperties: false
     properties:
       DisplayName:
         type: string

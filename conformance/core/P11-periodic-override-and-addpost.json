@@ -1,0 +1,107 @@
+{
+  "id": "P11-periodic-override-and-addpost",
+  "series": "P",
+  "title": "Periodic executions apply Override and AddPost to the Base Value",
+  "spec": [
+    "5.2",
+    "9.3"
+  ],
+  "comment": "Reset writes Override 50 every 1.0; Trickle writes AddPost +3 every 1.0 and was applied second, so at each instant the Override lands first: t = 1: 50 then 53; a +20 at t = 1.5 gives 73; t = 2: 50 then 53.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Heat",
+        "BaseValue": 80
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Reset",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Heat",
+            "Operation": "Override",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Trickle",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Heat",
+            "Operation": "AddPost",
+            "Magnitude": 3
+          }
+        ]
+      },
+      {
+        "Name": "Spike",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Heat",
+            "Operation": "Add",
+            "Magnitude": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Reset"
+    },
+    {
+      "at": 0,
+      "apply": "Trickle"
+    },
+    {
+      "at": 1.5,
+      "apply": "Spike"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0.5,
+      "base": {
+        "Heat": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Heat": 53
+      }
+    },
+    {
+      "check": "state",
+      "at": 1.5,
+      "base": {
+        "Heat": 73
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Heat": 53
+      },
+      "base": {
+        "Heat": 53
+      }
+    }
+  ]
+}

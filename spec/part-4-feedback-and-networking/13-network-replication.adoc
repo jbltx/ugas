@@ -88,7 +88,7 @@ Attributes track their dirty state:
 function SetBaseValue(attribute: Attribute, newValue: float): void {
   if (attribute.BaseValue !== newValue) {
     attribute.BaseValue = newValue;
-    attribute.bIsDirty = true;
+    attribute.IsDirty = true;
     this.DirtyAttributes.add(attribute);
   }
 }
@@ -146,7 +146,15 @@ predictions overlap.
 [source,typescript]
 ----
 function OnAuthoritativeUpdate(update: PredictionUpdate): void {
-  if (!ValidateEpochOwnerRevisionAndOutcomes(update)) return;
+  // Foreign epoch/owner, or a revision that is not newer: ignore (idempotent, §13.8.6).
+  if (!MatchesEpochAndOwner(update) || !IsNewerRevision(update)) return;
+  // Malformed, partial or dependency-violating outcome set, or an invalid watermark:
+  // resynchronize; never reconcile partially (§13.8.4, §13.8.6).
+  if (!ValidateOutcomesAndWatermark(update)) {
+    DiscardSpeculationAndPresentation();       // back to the last confirmed baseline
+    AwaitResynchronization();                  // update.State is NOT installed; revision, request
+    return;                                    // identities and input allocation are unchanged
+  }
   AcceptTerminalOutcomes(update);              // once; receipt is not resolution
   const suffix = FindCompleteReplaySuffix(update);
   InstallAuthoritativeState(update.State);     // includes unrelated server-originated effects
@@ -160,6 +168,12 @@ function OnAuthoritativeUpdate(update: PredictionUpdate): void {
   }
 }
 ----
+
+An update is handled in one of three ways. One from a foreign epoch or owner, or whose revision
+is not newer, is ignored. One whose outcome set is malformed, partial, or accepts a child of a
+rejected parent, or whose watermark is invalid, MUST trigger resynchronization (§13.8.4, §13.8.6):
+the client discards speculation, keeps its last confirmed baseline, and installs nothing from
+that update. Only a valid update is installed and replayed over.
 
 Replay MUST exclude inputs already incorporated in the checkpoint, rejected attempts and
 all their dependent descendants. Applying a newer update MUST NOT erase unrelated confirmed
@@ -199,57 +213,62 @@ corrections, but cannot change the authoritative gameplay result.
 
 ===== Core requirement
 
-In any networked environment, a call to `ApplyGameplayEffectToTarget` that originates on a client MUST be validated by the server before the effect is executed on authoritative state. Clients MUST NOT be permitted to mutate server-authoritative GC state directly.
+Clients do not send effect applications. The only gameplay request a client sends is an ability activation request (§13.4): its attempt identity and `PredictionKey`, the granted ability it names, and any client-supplied input that ability consumes (for example target data). The server runs the ability on authoritative state and _derives_ every effect application from that execution. It MUST NOT accept an effect class, effect spec, level, magnitude or `SetByCaller` value from a client as the content of an application, and clients MUST NOT be permitted to mutate server-authoritative GC state directly.
 
 ===== Validation pipeline
 
-The server-side validation step MUST check, at minimum:
+Before an effect application derived from a client-originated activation is executed on authoritative state, the server MUST have checked, at minimum:
 
-1. _Instigator authority_ — the instigating GC is owned by the requesting client (or is a server-controlled entity).
-2. _Ability ownership_ — the effect is being applied as part of an ability that the instigator has been granted (i.e., the ability spec exists in the instigator's granted-ability list).
-3. _Target reachability_ — the target GC is a legitimate target for the instigator at the time of application (range, line-of-sight, or game-rule checks as appropriate to the title).
-4. _Effect class whitelist_ — the effect class is one the ability is permitted to apply; implementations SHOULD reject arbitrary `EffectClass` values supplied by the client.
+1. _Instigator authority_ — the instigating GC is owned by the requesting client (or is a server-controlled entity). The owner is bound to the authenticated connection, never read from the payload (§13.8.1).
+2. _Ability ownership_ — the request names an ability that the instigator has been granted (i.e., the ability spec exists in the instigator's granted-ability list).
+3. _Ability is active_ — the application is produced by an activation of that ability which the server itself accepted (§8.3) and which has not ended or been cancelled. A request cannot cause an application outside such an activation.
+4. _Target reachability_ — the target GC is a legitimate target for the instigator at the time of application (range, line-of-sight, or game-rule checks as appropriate to the title; §17.3).
+5. _Effect class_ — the effect is one that the ability's own definition applies. The request carries no effect class, so there is no client-supplied value to trust.
+6. _Server-recomputed magnitudes_ — level, modifier magnitudes, `SetByCaller` values and captured attributes are computed by the server from authoritative state. Values the client computed while predicting are never used.
+7. _Rate_ — the activation passed the cooldown and cost checks on server state (§8.3), and the client's requests stay within the limits the adapter advertises for actions per frame and pending requests (§13.8.2). Requests beyond those limits receive explicit backpressure; they are neither executed nor silently dropped.
 
-If any check fails, the server MUST reject the application and MUST reconcile any prediction the client has already applied locally (via the standard reconciliation path in §13.5).
+If any check fails, the server MUST NOT apply the effect. The client learns the authoritative result — a rejected attempt, or state that does not contain the effect — from the update protocol of §13.8.6 and reconciles any prediction it has already applied locally through §13.5. There is no per-effect reply.
 
 ===== Predicted applications
 
-When a client applies an effect locally as part of a prediction (using a `PredictionKey`), the local application is speculative only. The authoritative application — or its rejection — is determined by the server. Implementations MUST treat predicted effect applications as unconfirmed until the server acknowledges the prediction key. When the predicted effect targets a GC the predicting client does not own, the additional cross-GC rules of §13.8.4 apply.
+When a client applies an effect locally as part of a predicted activation (under that activation's `PredictionKey`), the local application is speculative only. Nothing about it is transmitted: the server reaches its own application, or none, by executing the same activation request. Implementations MUST treat predicted effect applications as unconfirmed until the server resolves the prediction key. When the predicted effect targets a GC the predicting client does not own, the additional cross-GC rules of §13.8.4 apply.
 
 [source,typescript]
 ----
-// Client: speculative application
-const predictionKey = GeneratePredictionKey();
-const specHandle = MakeOutgoingSpec(GE_Damage, level, predictionKey);
-ApplyGameplayEffectToTarget(target.GC, specHandle, predictionKey);
-// For a non-owned target this creates only a presentation overlay (§13.8.4).
+// Client: the activation request is the only thing sent (§13.4). Effects the predicted
+// ability applies locally stay local; for a non-owned target they create only a
+// presentation overlay (§13.8.4).
 
-// Server: receives the RPC, validates, then applies authoritatively
-function Server_ApplyEffect(
-  instigatorGC: GameplayController,
-  targetGC: GameplayController,
-  specHandle: EffectSpecHandle,
-  predictionKey: PredictionKey
-): void {
-  // 1. Validate instigator owns the ability that produced this spec
-  if (!ValidateInstigatorAuthority(instigatorGC, specHandle)) {
-    RejectPrediction(predictionKey);
-    return;
-  }
-  // 2. Validate target is reachable / eligible
-  if (!ValidateTarget(instigatorGC, targetGC, specHandle)) {
-    RejectPrediction(predictionKey);
-    return;
-  }
-  // Authoritative application — triggers replication to all clients
-  ApplyGameplayEffectToTarget(targetGC, specHandle);
-  RecordSubOutcome(predictionKey, Accepted); // publish the complete group result (§13.8.6)
+// Server: validates the request, then executes the ability itself
+function Server_OnActivationRequest(connection: Connection, request: ActivationRequest): void {
+  const instigatorGC = ResolveOwnedGC(connection, request.Key.OwnerGC);   // 1. instigator authority
+  if (!instigatorGC) { RejectOnce(request); return; }
+  if (!WithinRequestLimits(connection)) { ReportBackpressure(request); return; }   // 7. rate
+  const spec = instigatorGC.FindGrantedAbility(request.Handle);           // 2. ability ownership
+  if (!spec) { RejectOnce(request); return; }
+  if (!CanActivateAbility(spec)) { RejectOnce(request); return; }         // 7. cooldown, cost; tags
+  ExecuteAbility(spec, request);   // tasks run on the server; applications go through the function below
 }
+
+// Server: every effect application the executing ability produces
+function Server_ApplyDerivedEffect(
+  activation: AbilityActivation,
+  effectClass: GameplayEffectClass,
+  targetGC: GameplayController
+): void {
+  if (!activation.IsActive) return;                                       // 3. ability is active
+  if (!AbilityDefinitionApplies(activation.Ability, effectClass)) return; // 5. effect class
+  if (!ValidateTarget(activation.InstigatorGC, targetGC, effectClass)) return; // 4. target reachability
+  // 6. Level and magnitudes come from server state, never from the request
+  const specHandle = MakeOutgoingSpec(effectClass, activation.Level);
+  ApplyGameplayEffectToTarget(targetGC, specHandle);   // authoritative; replicates per §13.2
+}
+// The attempt's terminal outcome is published with the complete group result (§13.8.6).
 ----
 
 ===== Authoritative-only effects
 
-Some effects MUST only ever be applied by the server (e.g., spawn effects, death effects, anti-cheat corrections). These effects SHOULD be tagged with `Gameplay.Effect.AuthoritativeOnly` and implementations MUST refuse to apply them on a client even if a prediction key is present.
+Some effects MUST only ever be applied by the server (e.g., spawn effects, death effects, anti-cheat corrections). Such an effect SHOULD be marked by listing `Gameplay.Effect.AuthoritativeOnly` in its `EffectTags`, and implementations MUST refuse to apply an effect whose `EffectTags` contain `Gameplay.Effect.AuthoritativeOnly` on a client, even speculatively under a prediction key.
 
 [[prediction-model]]
 ==== 13.8 Prediction Model (Normative)

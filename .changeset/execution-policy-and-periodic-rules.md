@@ -1,0 +1,5 @@
+---
+'ugas': patch
+---
+
+[Changed] §9.6 and §9.3 pin behaviour that was left to each runtime. Execution policies group instances by (target GC, effect `Name`); the instigator is not part of the key. Optional `MaxInstances` caps the instances under a key, and an application at the cap fails. `RunInMerge` extends the single instance to `max(current end, now + new duration)`, takes level, `SetByCaller` values and context from the latest application, and neither resets the period nor re-fires `ExecuteOnApplication`. A queued `RunInSequence` instance is inert until it runs. The count is called `InstanceCount` everywhere; `RemoveActiveGameplayEffect(handle)` removes one instance and its `stacksToRemove` parameter is gone. Periodic execution *n* is due at exactly application time + *n* × period, an execution due at expiry fires before removal (§9.3 `GE_Poison` is 10 executions, 50 damage), and due executions and expiries are processed in chronological order, executions before expiries at the same instant, ties by application order.

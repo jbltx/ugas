@@ -5,8 +5,8 @@
 # into them - this is what produces idle's exponential big-number growth. The same factor is mirrored
 # onto PrestigeMultiplier for display. Grants Meta.State.Prestiged.
 #
-# NOTE: the reset itself (zeroing Currency / generators / Stage and re-granting GE_PassiveIncome) is
-# engine logic GA_Prestige triggers; this effect only applies the resulting permanent multiplier.
+# NOTE: the reset itself (zeroing Currency / generators / Stage) is engine logic that follows
+# GA_Prestige; this effect only applies the resulting permanent multiplier.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_PrestigeBoost

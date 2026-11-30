@@ -1,29 +1,29 @@
 # Puzzle genre tag taxonomy. ADDITIVE: this registry introduces genre-specific tags only.
 # Every tag the pack's entities use is declared here, so the pack resolves as a standalone entity set.
-# Board states (Matching, Cascading, Stuck) are GRANTED BY EFFECTS, never written directly.
+# Board states and level phases are GRANTED BY durational EFFECTS, never written directly.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
 Tags:
   # --- Board resolution states (granted by scoring effects; gate the swap/cascade loop) ---
   - Tag: Puzzle.State.Matching
-    Description: A match is being scored and cleared this instant; granted by GE_MatchClear
+    Description: A confirmed move is being resolved (from confirmation until the board settles); granted by GE_BoardResolving
     AllowMultiple: false
   - Tag: Puzzle.State.Cascading
-    Description: Tiles are falling and re-matching after a clear; granted by GE_CascadeChain while the chain resolves
+    Description: Tiles are falling and re-matching after a clear; granted by each GE_CascadeChain instance until the board settles
     AllowMultiple: false
   - Tag: Puzzle.State.Stuck
-    Description: No legal swap remains on the board; blocks GA_SwapTiles until the board is shuffled
+    Description: No legal swap remains on the board; granted by GE_BoardStuck (applied by the board), blocks GA_SwapTiles until the board is shuffled
     AllowMultiple: false
 
   # --- Level phase (the lifecycle of a single level; drives win/lose UI and input) ---
   - Tag: Puzzle.Phase.Playing
-    Description: Level is live; player input and the scoring pipeline are active
+    Description: Level is live; player input and the scoring pipeline are active; granted by the startup effect GE_PhasePlaying
     AllowMultiple: false
   - Tag: Puzzle.Phase.Cleared
-    Description: Score reached TargetScore; the level is won
+    Description: Score reached TargetScore; the level is won; granted by GE_PhaseCleared
     AllowMultiple: false
   - Tag: Puzzle.Phase.GameOver
-    Description: Moves (or time) ran out before TargetScore was reached; the level is lost
+    Description: Moves (or time) ran out before TargetScore was reached; the level is lost; granted by GE_PhaseGameOver
     AllowMultiple: false
 
   # --- Tile types (the matchable pieces; Special covers powerup-bearing tiles) ---
@@ -40,7 +40,7 @@ Tags:
     Description: Yellow gem tile
     AllowMultiple: false
   - Tag: Tile.Type.Special
-    Description: A special tile that carries a powerup payload when matched or activated
+    Description: A special tile that carries a powerup payload when matched or activated; on the board GC it means the selected tile is special (GE_SpecialTileSelected)
     AllowMultiple: false
 
   # --- Powerup classification (the kind of board-clear a special tile triggers) ---
@@ -70,6 +70,10 @@ Tags:
     Description: Hint was used recently and cannot be requested again yet
     AllowMultiple: false
 
+  # --- Gameplay events (transient signals sent by the board resolver; never owned by a GC) ---
+  - Tag: Event.Puzzle.BoardSettled
+    Description: Sent to the board when gravity has finished and no further match forms; ends the resolving move ability
+    AllowMultiple: false
   # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
   - Tag: GameplayCue.Puzzle.MatchClear
     Description: Plays the tile-clear burst and score popup

@@ -1,0 +1,21 @@
+# Example: Region-applied damage over time
+# Applied by the arena's LavaPit region while a controller stands in it (§17.4). The Period makes
+# the modifier a periodic execution that writes the Base Value (§9.3); the granted tag lasts as
+# long as the effect does.
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: LavaBurnEffect
+DurationPolicy: Infinite
+Period:
+  Period: 1.0
+  ExecuteOnApplication: true
+Modifiers:
+  - Attribute: Health
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -5.0
+GrantedTags:
+  - State.Debuff.Burning
+EffectTags:
+  - DamageType.Fire

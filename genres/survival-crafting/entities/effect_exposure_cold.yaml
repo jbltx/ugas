@@ -1,10 +1,10 @@
-# Cold exposure: a snow-biome / night area effect that pushes BodyTemperature DOWN, out of the
-# comfort window. INFINITE + PERIOD while the survivor is exposed (applied/removed by the biome's
-# area volume). Each tick it subtracts from BodyTemperature, which is clamped to the survivable
-# [25, 43]. It grants Survival.State.Cold so abilities and cues can react. Insulation (clothing,
-# shelter, a campfire) counters it by adding warmth in the Warmth channel and via Survival.State.Sheltered.
-# Once BodyTemperature sits below the comfort window, the engine keeps Survival.State.Cold applied and
-# the cold becomes a Health drain through GE_Hypothermia.
+# Cold exposure: pushes BodyTemperature DOWN while the survivor stands in a cold region. INFINITE +
+# PERIOD: each execution writes -0.4 to the BodyTemperature Base Value (clamped to [25, 43]). It is
+# applied and removed by a Region that lists it in AppliedEffects (core spec 17.4) - a snow biome
+# volume - not by any ability. It grants Survival.State.Cold for as long as the survivor is exposed,
+# whatever the temperature currently is. GE_Thermoregulation pulls the other way, so the temperature
+# settles at 33 C under exposure and recovers to 37 C after leaving. Being below the 36 C comfort
+# bound is a separate state (Survival.State.Hypothermic), applied by the temperature seam.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_Exposure_Cold

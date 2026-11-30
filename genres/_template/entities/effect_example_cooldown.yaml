@@ -1,0 +1,11 @@
+# Template entity: ability Cooldown effect. A Cooldown MUST be durational and grant a tag under
+# Cooldown.* (§8.3): the ability is on cooldown exactly while the owner has that tag.
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_ExampleCooldown
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 2.0
+GrantedTags:
+  - Cooldown.Ability.Example

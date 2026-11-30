@@ -224,6 +224,51 @@ include::schemas/gameplay_tag.yaml[]
 ----
 
 
+==== Input Action Schema Definition
+
+
+[source,yaml]
+----
+include::schemas/input_action.yaml[]
+----
+
+
+==== Input Action Set Schema Definition
+
+
+[source,yaml]
+----
+include::schemas/input_action_set.yaml[]
+----
+
+
+==== Input Mapping Schema Definition
+
+
+[source,yaml]
+----
+include::schemas/input_mapping.yaml[]
+----
+
+
+==== Input Modifier Schema Definition
+
+
+[source,yaml]
+----
+include::schemas/input_modifier.yaml[]
+----
+
+
+==== Scene Schema Definition
+
+
+[source,yaml]
+----
+include::schemas/scene.yaml[]
+----
+
+
 '''
 
 [appendix]

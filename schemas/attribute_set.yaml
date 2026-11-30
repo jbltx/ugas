@@ -5,7 +5,11 @@ type: object
 required:
   - Name
   - Attributes
+additionalProperties: false
 properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
   Name:
     type: string
     description: Unique set identifier
@@ -20,6 +24,7 @@ properties:
       $ref: "#/$defs/Attribute"
   Metadata:
     type: object
+    additionalProperties: false
     properties:
       DisplayName:
         type: string
@@ -32,6 +37,7 @@ $defs:
     required:
       - Name
       - DefaultBaseValue
+    additionalProperties: false
     properties:
       Name:
         type: string
@@ -45,6 +51,7 @@ $defs:
         default: Statistic
       Clamping:
         type: object
+        additionalProperties: false
         properties:
           Min:
             oneOf:
@@ -60,6 +67,7 @@ $defs:
         default: All
       Metadata:
         type: object
+        additionalProperties: false
         properties:
           DisplayName:
             type: string

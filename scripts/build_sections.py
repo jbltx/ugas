@@ -10,7 +10,9 @@ A *section* is a top-level unit of the spec:
   * each numbered chapter (``## N. Title`` under a ``# Part ...``),
   * each unnumbered appendix (``# Mathematical Notation`` and friends).
 
-``# Part ...`` headings are grouping-only: they never become a file, they only
+``# Part ...`` headings are grouping-only: they never become a file and never
+appear in one (a section stops at the next Part heading, so the heading that
+opens the following Part is not appended to the chapter before it); they only
 set the ``parentId`` of the chapters beneath them. Detection is fence-aware —
 ``#`` lines inside ``` fenced code blocks (YAML comments, embedded schemas) are
 content, never headings.
@@ -84,10 +86,12 @@ def build(spec_path: Path, out_dir: Path) -> dict:
 
     # Locate every section-start heading and the enclosing Part context.
     starts: list[tuple[int, str, str | None]] = []  # (line_idx, title, parent_id)
+    part_lines: list[int] = []
     current_part_id: str | None = None
     for idx, level, title in headings:
         if level == 1 and title.startswith("Part "):
             current_part_id = slugify(title)
+            part_lines.append(idx)
             continue
         if is_section_start(level, title):
             parent = current_part_id if level == 2 else None
@@ -108,6 +112,8 @@ def build(spec_path: Path, out_dir: Path) -> dict:
     index_entries = []
     for seq, (line_idx, title, parent_id) in enumerate(starts, start=1):
         end = starts[seq][0] if seq < len(starts) else len(lines)
+        # A Part heading between this section and the next belongs to neither.
+        end = min([end] + [p for p in part_lines if line_idx < p < end])
         body = "".join(lines[line_idx:end]).rstrip("\n") + "\n"
 
         sid = slugify(strip_number(title))

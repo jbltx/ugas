@@ -1,11 +1,11 @@
-# Shot resolution, applied instantly by GA_Shoot. A shot outcome is not a single subtraction: it
-# couples the shooter's (already fatigue-coupled) ShotPower and ShotAccuracy with the live Stamina
-# reserve and the defender pressure on the shooter, then resolves whether the ball beats the keeper.
-# That multi-attribute, source-vs-target logic can't be a static modifier, so it delegates to a custom
-# Execution (ExecCalc_ShotResolution, spec section 9.5). The calc writes EffectiveShotPower and
-# GoalProbability (both Meta) for telemetry/UI and applies the goal outcome. This is the sports
-# analogue of the shooter pack's ExecCalc_HitResolution - the seam where a genre's signature math
-# plugs into UGAS.
+# Shot resolution, applied instantly by GA_Shoot to the opposing goalkeeper. A shot outcome is not a
+# single subtraction: it couples the shooter's ShotPower and (fatigue-coupled) ShotAccuracy with
+# Stamina, Composure and the defender pressure on the shooter. That multi-attribute, source-vs-target
+# logic can't be a static modifier, so the effect delegates to a custom Execution
+# (ExecCalc_ShotResolution, core spec 9.5). ENGINE SEAM (core spec 15.5): the calculation body is not
+# part of this pack. It captures the shooter's attributes as Source and returns modifiers that write
+# EffectiveShotPower and GoalProbability (both Meta) on the target - the keeper facing the shot. The
+# title reads GoalProbability to decide the goal. A runtime without the calculation applies nothing.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_ShotAttempt

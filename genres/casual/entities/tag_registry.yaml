@@ -1,13 +1,13 @@
 # Casual (idle / incremental) genre tag taxonomy. ADDITIVE: introduces genre-specific tags only.
 # The core lifecycle tag it uses (State.Alive) is declared at the end so the pack resolves as a
 # standalone entity set. Dynamic states are granted by Effects
-# (spec section 7.5), never written directly by abilities.
+# (spec section 9.7), never written directly by abilities.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
 Tags:
   # --- Meta-progression states (granted by Effects; gate the prestige ability) ---
   - Tag: Meta.State.PrestigeReady
-    Description: Lifetime currency has crossed the prestige threshold; granted by engine threshold logic and required by GA_Prestige
+    Description: Lifetime currency has crossed the prestige threshold; granted by GE_PrestigeReady, which the title applies at the threshold; required by GA_Prestige
     AllowMultiple: false
   - Tag: Meta.State.Prestiged
     Description: At least one prestige has been performed this profile; granted by GE_PrestigeBoost
@@ -54,12 +54,12 @@ Tags:
 
   # --- Session state (drives UI and gates energy-cost play) ---
   - Tag: Session.State.OutOfEnergy
-    Description: Energy has reached 0; granted by engine logic so the UI can prompt a refill (GA_Play cannot pay its cost)
+    Description: Energy has reached 0; granted by GE_OutOfEnergy, which the title applies at the threshold, so the UI can prompt a refill (GA_Play cannot pay its cost)
     AllowMultiple: false
 
   # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
   - Tag: State.Alive
-    Description: Entity is alive and active
+    Description: Entity is alive and active; held for the profile's lifetime through the controller's OwnedTags
     AllowMultiple: false
 
   # --- Gameplay cues (cosmetic feedback triggered by Effects) ---

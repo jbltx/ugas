@@ -1,0 +1,26 @@
+# label: valid — a controller snapshot: instance state per §14
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
+Name: GC_Goblin
+OwnerActor:
+  ActorID: goblin-1
+AttributeSets:
+  - Name: VitalsSet
+    Attributes:
+      - Name: Health
+        BaseValue: 42
+        CurrentValue: 42
+ActiveEffects:
+  - Handle: eff-1
+    EffectClass: GE_Stun
+    DurationPolicy: HasDuration
+    RemainingDuration: 1.5
+    ExecutionPolicyState:
+      QueueIndex: 0
+  - Handle: eff-2
+    EffectClass: GE_Poison
+    DurationPolicy: HasDuration
+    RemainingDuration: 4
+    InstanceCount: 2
+    PeriodicState:
+      PeriodElapsed: 0.5
+      ExecutionCount: 6

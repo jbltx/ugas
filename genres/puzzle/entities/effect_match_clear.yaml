@@ -1,18 +1,17 @@
-# Match clear: the payload GA_SwapTiles applies when a swap forms a match. Scoring a match is
-# not a static add - the points are the PRODUCT of four live inputs (tiles cleared x base value
-# x ComboMultiplier x Chain factor), so a single ScalableFloat modifier cannot express it. The
-# effect therefore delegates to a custom Execution, ExecCalc_MatchScore, which reads TilesCleared,
-# BaseMatchValue, ComboMultiplier, and ChainLength, then writes the product into Score (and mirrors
-# it into LastMatchScore for the floating-score popup). This is the puzzle analogue of the shooter's
-# hit-resolution calc - the seam where the genre's signature math plugs into UGAS. Granting
-# Puzzle.State.Matching (instead of mutating a tag directly) keeps state changes on the Effect layer.
-
+# Match clear: the scoring payload, applied once per match formed - by GA_SwapTiles for the
+# player's own match and by the board resolver (engine seam) for each cascade match. Scoring is
+# not a static add: the points are the PRODUCT of three live inputs,
+#     BaseMatchValue x ComboMultiplier x (1 + ChainLength)
+# so a single ScalableFloat modifier cannot express it. The effect therefore delegates to a custom
+# Execution, ExecCalc_MatchScore (engine seam, core spec §9.5), which reads the Current Value of
+# those three attributes, adds the product to Score, and writes the telemetry attributes
+# LastMatchScore (the product) and TilesCleared (the size of the match, which the calculator gets
+# from the board; it is NOT a factor of the score).
+# The effect is Instant, so it grants no tag: Puzzle.State.Matching comes from GE_BoardResolving.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_MatchClear
 DurationPolicy: Instant
 Executions:
   - CalculatorClass: ExecCalc_MatchScore
-GrantedTags:
-  - Puzzle.State.Matching
 GameplayCues:
   - GameplayCue.Puzzle.MatchClear

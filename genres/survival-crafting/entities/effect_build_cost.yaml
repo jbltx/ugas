@@ -1,10 +1,16 @@
-# Cost for GA_Build: spends 10 Materials per placed structure.
+# Cost for GA_Build (Instant, core spec 8.3): spends 10 Materials per placed structure and takes
+# their 10 kg off CarryWeight (1 kg per unit, as in GE_GatherResource and GE_CraftCost).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_BuildCost
 DurationPolicy: Instant
 Modifiers:
   - Attribute: Materials
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -10.0
+  - Attribute: CarryWeight
     Operation: Add
     Magnitude:
       Type: ScalableFloat

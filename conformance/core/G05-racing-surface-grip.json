@@ -1,0 +1,96 @@
+{
+  "id": "G05-racing-surface-grip",
+  "series": "G",
+  "title": "Racing: tyre grip is 1.10 on asphalt and 0.44 in mud",
+  "spec": [
+    "5.3",
+    "9.1"
+  ],
+  "comment": "genres/racing, GC_PlayerVehicle as shipped: GE_Tuning_Sport gives TireGripMultiplier 1.0 x Upgrades(1 + 0.10) = 1.10, MaxSpeed 250 + 20 = 270, EngineTorque 400 + 80 = 480. The timeline stands for the track regions of scene_test_track.yaml applying an effect on entry and removing it on exit: asphalt (no modifier), then a mud patch from t = 2 to 4 (GE_Biome_Mud: -0.6 in the Surface channel, -30 MaxSpeed): 1.0 x (1 - 0.6) x 1.10 = 0.44, 240. Every surface and tuning effect requires the Vehicle tag the controller owns.",
+  "pack": {
+    "name": "racing",
+    "controller": "GC_PlayerVehicle",
+    "attributes": [
+      "TireGripMultiplier",
+      "MaxSpeed",
+      "EngineTorque"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "asphalt",
+      "at": 0,
+      "apply": "GE_Biome_Asphalt",
+      "remove_at": 2,
+      "comment": "Asphalt region: entry at 0, exit at 2."
+    },
+    {
+      "id": "mud",
+      "at": 2,
+      "apply": "GE_Biome_Mud",
+      "remove_at": 4,
+      "comment": "Mud region: entry at 2, exit at 4."
+    },
+    {
+      "at": 4,
+      "apply": "GE_Biome_Asphalt",
+      "comment": "Back on asphalt."
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "application",
+      "id": "asphalt",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "mud",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "TireGripMultiplier": 1.1,
+        "MaxSpeed": 270,
+        "EngineTorque": 480
+      },
+      "base": {
+        "TireGripMultiplier": 1.0,
+        "MaxSpeed": 250
+      },
+      "tags": {
+        "Surface.Asphalt": 1,
+        "Surface.Mud": 0,
+        "Vehicle.Tuned": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "TireGripMultiplier": 0.44,
+        "MaxSpeed": 240,
+        "EngineTorque": 480
+      },
+      "tags": {
+        "Surface.Asphalt": 0,
+        "Surface.Mud": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "TireGripMultiplier": 1.1,
+        "MaxSpeed": 270
+      },
+      "tags": {
+        "Surface.Asphalt": 1,
+        "Surface.Mud": 0
+      }
+    }
+  ]
+}

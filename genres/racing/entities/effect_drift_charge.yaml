@@ -1,12 +1,13 @@
-# Drift charge: while sliding, periodically refill the boost resource.
-# HasDuration + Period demonstrates timed, repeating execution (refreshed each tick GA_Drift holds).
-
+# Drift charge: while GA_Drift is held, refill the boost resource.
+# Infinite + Period: each execution (every 0.5, first one 0.5 after application) writes +10 to the
+# Boost Base Value (core spec §9.3), clamped to MaxBoost - 20 Boost per second of drifting, so 1.5
+# of drift pays for one 25-Boost nitro burst. The effect has no duration of its own: GA_Drift
+# applies it and removes it with RemoveEffectFromOwner when the input is released (or the car spins
+# out), which is what makes it last exactly as long as the drift. Vehicle.State.Drifting comes from
+# the ability's ActivationOwnedTags, not from this effect.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_DriftCharge
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 5.0
+DurationPolicy: Infinite
 Period:
   Period: 0.5
   ExecuteOnApplication: false
@@ -16,5 +17,3 @@ Modifiers:
     Magnitude:
       Type: ScalableFloat
       Value: 10.0
-GrantedTags:
-  - Vehicle.State.Drifting

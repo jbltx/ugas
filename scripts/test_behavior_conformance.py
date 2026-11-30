@@ -10,9 +10,23 @@ from unittest.mock import patch
 
 from jsonschema import ValidationError
 from behavior_model import AsyncActivation, Prediction, RNG
-from run_behavior_conformance import ROOT, json_equal, load, run, run_case
+from run_behavior_conformance import MANIFEST, ROOT, json_equal, load, run, run_case
 
 CORPUS = ROOT / "conformance/behavior"
+SCHEMA = "format.schema.json"
+BASELINE = {"mana": 100, "tags": [], "cooldowns": [], "effects": []}
+ROOT_NODE = [{"sub": 0, "parent": None, "cost": 10}]
+
+
+def write_corpus(directory, cases, manifest=None):
+    """Write a throwaway corpus: {file name: fixture object or raw text}."""
+    root = Path(directory)
+    (root / SCHEMA).write_text((CORPUS / SCHEMA).read_text())
+    for name, case in cases.items():
+        (root / name).write_text(case if isinstance(case, str) else json.dumps(case))
+    listed = sorted(cases) if manifest is None else manifest
+    (root / MANIFEST).write_text("".join(name + "\n" for name in listed))
+    return root
 
 
 class BehaviorConformanceTests(unittest.TestCase):
@@ -20,9 +34,10 @@ class BehaviorConformanceTests(unittest.TestCase):
         observations = run(CORPUS)
         with tempfile.TemporaryDirectory() as directory:
             corpus = Path(directory)
-            (corpus / "format.schema.json").write_text((CORPUS / "format.schema.json").read_text())
+            for name in (SCHEMA, MANIFEST):
+                (corpus / name).write_text((CORPUS / name).read_text())
             for path in sorted(CORPUS.glob("*.json")):
-                if path.name == "format.schema.json":
+                if path.name == SCHEMA:
                     continue
                 case = load(path)
                 # Change input representation only; keep golden observations fixed.
@@ -41,12 +56,10 @@ class BehaviorConformanceTests(unittest.TestCase):
 
     def test_integer_input_normalization_does_not_admit_invalid_types(self):
         with tempfile.TemporaryDirectory() as directory:
-            corpus = Path(directory)
-            (corpus / "format.schema.json").write_text((CORPUS / "format.schema.json").read_text())
-            for value in (True, 55.5, "55"):
+            for value in (True, 55.5, "55", 65535):
                 case = load(CORPUS / "R3-child-stream.json")
                 case["initial"]["sub"] = value
-                (corpus / "case.json").write_text(json.dumps(case))
+                corpus = write_corpus(directory, {"R3-child-stream.json": case})
                 with self.subTest(value=value), self.assertRaises(ValidationError):
                     run(corpus)
 
@@ -188,11 +201,9 @@ class BehaviorConformanceTests(unittest.TestCase):
                          lambda c: c["steps"][0].update(op="strat"),
                          lambda c: c["steps"][0]["args"].update(typo=1)):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
-                root = Path(directory)
-                (root / "format.schema.json").write_text((CORPUS / "format.schema.json").read_text())
                 case = deepcopy(original)
                 mutation(case)
-                (root / "case.json").write_text(json.dumps(case))
+                root = write_corpus(directory, {"A1-success-duplicate.json": case})
                 with self.assertRaises(ValidationError):
                     run(root)
         bad_expectation = deepcopy(original)
@@ -200,21 +211,167 @@ class BehaviorConformanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "misspelled"):
             run_case(bad_expectation)
 
-    def test_duplicate_ids_and_empty_corpus_fail(self):
+    def test_schema_rejects_zero_limits_and_unknown_expectations(self):
+        def edit(name, change):
+            case = load(CORPUS / name)
+            change(case)
+            return name, case
+        cases = [
+            edit("A1-success-duplicate.json", lambda c: c.update(initial={"default_timeout": 0})),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0]["args"].update(timeout=0)),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0]["expect"].update(misspelled=1)),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0]["expect"].update(error="x")),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0]["expect"].update(pending="A")),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0].update(expect={})),
+            edit("A1-success-duplicate.json", lambda c: c["steps"][0].update(error="")),
+            edit("R1-raw-known-answer.json", lambda c: c["steps"][-1]["expect"].update(state=17)),
+            edit("R1-raw-known-answer.json", lambda c: c["steps"][-1]["expect"].update(mana=1)),
+            edit("N1-rejected-cost.json", lambda c: c["steps"][-1]["expect"].update(trace=["sent:1"])),
+            edit("N1-rejected-cost.json", lambda c: c["steps"][-1]["expect"]["state"].pop("mana")),
+        ] + [edit("N1-rejected-cost.json", lambda c, key=key: c.update(initial={key: 0}))
+             for key in ("max_millis", "max_frames", "max_actions", "max_requests")]
+        for name, case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                with self.assertRaises(ValidationError):
+                    run(write_corpus(directory, {name: case}))
+
+    def test_fixture_id_and_empty_corpus_fail(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "format.schema.json").write_text((CORPUS / "format.schema.json").read_text())
             with self.assertRaisesRegex(ValueError, "empty behavior corpus"):
+                run(write_corpus(directory, {}))
+            text = (CORPUS / "A1-success-duplicate.json").read_text()
+            with self.assertRaisesRegex(ValueError, "differs from its file name"):
+                run(write_corpus(directory, {"one.json": text}))
+
+    def test_manifest_pins_the_scenario_set(self):
+        name = "A1-success-duplicate.json"
+        text = (CORPUS / name).read_text()
+        other = (CORPUS / "A3-cancel-wins.json").read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            root = write_corpus(directory, {name: text})
+            (root / "README.md").write_text("support files need no listing")
+            self.assertEqual(list(run(root)), ["A1-success-duplicate"])
+            # A deleted scenario fails even though every remaining file passes.
+            (root / MANIFEST).write_text("A1-success-duplicate.json\nA3-cancel-wins.json\n")
+            with self.assertRaisesRegex(ValueError, "is missing: A3-cancel-wins.json"):
                 run(root)
-            for name in ("one", "two"):
-                (root / f"{name}.json").write_text((CORPUS / "A1-success-duplicate.json").read_text())
-            with self.assertRaisesRegex(ValueError, "duplicate fixture id"):
+            # A scenario saved under another extension is not silently skipped.
+            for stray in ("A3-cancel-wins.jsn", "A3-cancel-wins.json.bak", "A3-cancel-wins.JSON", "nested"):
+                (root / MANIFEST).write_text(name + "\n")
+                path = root / stray
+                path.mkdir() if stray == "nested" else path.write_text(other)
+                with self.subTest(stray=stray), self.assertRaisesRegex(ValueError, "not listed in scenarios.txt: " + stray):
+                    run(root)
+                path.rmdir() if stray == "nested" else path.unlink()
+            # An unlisted .json fixture is not silently run either.
+            (root / "A3-cancel-wins.json").write_text(other)
+            with self.assertRaisesRegex(ValueError, "not listed in scenarios.txt"):
                 run(root)
+            for listing, message in (("A3-cancel-wins.json\nA1-success-duplicate.json\n", "sorted order"),
+                                     (name + "\n" + name + "\n", "sorted order"),
+                                     ("A3-cancel-wins.jsn\n", "not a scenario file name"),
+                                     ("sub/A3-cancel-wins.json\n", "not a scenario file name"),
+                                     (SCHEMA + "\n", "not a scenario file name")):
+                (root / MANIFEST).write_text(listing)
+                with self.subTest(listing=listing), self.assertRaisesRegex(ValueError, message):
+                    run(root)
+            (root / MANIFEST).write_text("# comment\n\n" + "A1-success-duplicate.json\nA3-cancel-wins.json\n")
+            self.assertEqual(len(run(root)), 2)
+            (root / MANIFEST).unlink()
+            with self.assertRaisesRegex(ValueError, "missing scenario manifest"):
+                run(root)
+
+    def test_checked_in_manifest_matches_the_directory(self):
+        listed = [line for line in (CORPUS / MANIFEST).read_text().splitlines()
+                  if line and not line.startswith("#")]
+        on_disk = sorted(path.name for path in CORPUS.glob("*.json") if path.name != SCHEMA)
+        self.assertEqual(listed, on_disk)
+        self.assertEqual(len(run(CORPUS)), len(listed))
+
+    def test_duplicate_json_keys_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "case.json"
+            for text in ('{"a": 1, "a": 2}', '{"x": [{"expect": {"mana": 1}, "expect": {"mana": 2}}]}',
+                         '{"a": {"b": 1, "c": 2, "b": 1}}'):
+                path.write_text(text)
+                with self.subTest(text=text), self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                    load(path)
+            path.write_text('{"a": {"b": 1}, "c": {"b": 1}}')
+            self.assertEqual(load(path), {"a": {"b": 1}, "c": {"b": 1}})
+            path.unlink()
+            # A second `expect` must not quietly replace the first in a real fixture.
+            name = "A1-success-duplicate.json"
+            text = (CORPUS / name).read_text().replace('"expect": {', '"expect": {"mana": 100}, "expect": {', 1)
+            with self.assertRaisesRegex(ValueError, name + ": duplicate JSON key: expect"):
+                run(write_corpus(directory, {name: text}))
+            results = Path(directory) / "results.json"
+            results.write_text('{"A": [], "A": []}')
+            with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                load(results)
+
+    def test_conflicting_error_expectations_fail(self):
+        case = load(CORPUS / "A6-request-budget.json")
+        observations = run_case(case)
+        for error in ("request budget exhausted", "something else", None):
+            conflicted = deepcopy(case)
+            conflicted["steps"][1]["expect"]["error"] = error
+            for external in (None, observations):
+                with self.subTest(error=error, external=external is not None):
+                    with self.assertRaisesRegex(ValueError, r"step 2 \(start\): expect.error conflicts"):
+                        run_case(conflicted) if external is None else run_case(conflicted, external)
+        # The step's own error member is what is compared, in both modes.
+        wrong = deepcopy(case)
+        wrong["steps"][1]["error"] = "another error"
+        with self.assertRaisesRegex(ValueError, "error: expected 'another error'"):
+            run_case(wrong)
+        missing = deepcopy(case)
+        del missing["steps"][1]["error"]
+        with self.assertRaisesRegex(ValueError, "error: expected None"):
+            run_case(missing)
+        with self.assertRaisesRegex(ValueError, "error: expected None"):
+            run_case(missing, observations)
+        unexpected = deepcopy(observations)
+        unexpected[0]["error"] = "boom"
+        with self.assertRaisesRegex(ValueError, r"step 1 \(start\), error"):
+            run_case(case, unexpected)
+        del unexpected[0]["error"]
+        with self.assertRaisesRegex(ValueError, r"step 1 \(start\), error"):
+            run_case(case, unexpected)
+
+    def test_every_step_assertion_is_guarded(self):
+        case = load(CORPUS / "A1-success-duplicate.json")
+        observations = run_case(case)
+        for change, message in (
+                (lambda c: c["steps"][1].update(expect={}), r"step 2 \(resolve\): expect must name"),
+                (lambda c: c["steps"][1].update(expect=[]), r"step 2 \(resolve\): expect must name"),
+                (lambda c: c["steps"][1].update(expect=None), r"step 2 \(resolve\): expect must name"),
+                (lambda c: c["steps"][1]["expect"].update(state={}), r"step 2 \(resolve\): unknown observation field state"),
+                (lambda c: c["steps"][-1].pop("expect"), "final step has no behavioral assertions")):
+            broken = deepcopy(case)
+            change(broken)
+            for external in (None, observations):
+                with self.subTest(message=message, external=external is not None):
+                    with self.assertRaisesRegex(ValueError, message):
+                        run_case(broken) if external is None else run_case(broken, external)
+        # An adapter cannot satisfy an unknown field by echoing it back.
+        echoed = deepcopy(case)
+        echoed["steps"][0]["expect"]["extra"] = 1
+        adapter = deepcopy(observations)
+        adapter[0]["extra"] = 1
+        with self.assertRaisesRegex(ValueError, "unknown observation field extra"):
+            run_case(echoed, adapter)
+        # Additional adapter fields that no fixture checks stay allowed.
+        self.assertEqual(run_case(case, adapter), adapter)
+        # Every checked field must be present on that step, not merely on a later one.
+        partial = deepcopy(observations)
+        del partial[0]["cooldowns"]
+        with self.assertRaisesRegex(ValueError, r"step 1 \(start\), cooldowns"):
+            run_case(case, partial)
 
     def test_nonfinite_json_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "case.json"
-            for value in ("NaN", "Infinity", "1e999"):
+            for value in ("NaN", "Infinity", "-Infinity", "1e999"):
                 path.write_text('{"x":' + value + '}')
                 with self.assertRaisesRegex(ValueError, "non-finite"):
                     load(path)
@@ -236,20 +393,166 @@ class BehaviorConformanceTests(unittest.TestCase):
                 self.assertEqual(len(model.commits), int(order[0] == "success"))
 
     def test_resolving_root_does_not_extend_idle_replay_window(self):
+        # The checkpoint is frame 0, so the idle step of frame 1 stays speculative after the
+        # root resolves: the window still counts from that checkpoint, in frames and in time.
+        for advance, survives in (((0, 14), True), ((0, 15), False), ((248, 1), True), ((249, 1), False)):
+            with self.subTest(advance=advance):
+                model = Prediction()
+                model.submit(1, ROOT_NODE)
+                model.advance(1)
+                model.update(1, BASELINE, [{"base": 1, "accepted": [False]}], resolved_through=1)
+                self.assertEqual(model.observe()["history_frames"], 1)
+                model.advance(advance[0], frames=advance[1])
+                self.assertEqual(model.ready, survives)
+                self.assertEqual(model.state, BASELINE)
+                self.assertEqual(model.trace.count("expired"), int(not survives))
+
+    def test_window_slides_to_the_oldest_remaining_record(self):
+        # §13.8.2: both limits are measured from the oldest speculative frame still retained.
         model = Prediction()
-        model.submit(1, [{"sub": 0, "parent": None, "cost": 10}])
-        model.advance(1)
-        baseline = {"mana": 100, "tags": [], "cooldowns": [], "effects": []}
-        model.update(1, baseline, [{"base": 1, "accepted": [False]}], resolved_through=1)
-        model.advance(0, frames=15)
+        model.submit(1, ROOT_NODE)
+        model.advance(100)
+        model.submit(2, ROOT_NODE)
+        model.advance(100)
+        confirmed = {**BASELINE, "mana": 90}
+        model.update(1, confirmed, [{"base": 1, "accepted": [True]}], resolved_through=1, checkpoint_frame=1)
+        self.assertEqual(model.journal[0]["actions"][0]["since"], (100, 1))
+        model.advance(149, frames=0)  # 349 ms after the first prediction, 249 after the oldest record
+        self.assertTrue(model.ready)
+        self.assertEqual(model.state["mana"], 80)
+        model.advance(1, frames=0)
         self.assertFalse(model.ready)
-        self.assertEqual(model.state, baseline)
+        self.assertEqual(model.state, confirmed)
+        # A checkpoint that retires every record leaves no window to expire.
+        model = Prediction()
+        model.submit(1, ROOT_NODE)
+        model.advance(100)
+        model.update(1, confirmed, [{"base": 1, "accepted": [True]}], resolved_through=1, checkpoint_frame=1)
+        self.assertEqual(model.journal, [])
+        model.advance(1000, frames=0)
+        self.assertTrue(model.ready)
+        model.advance(249, frames=15)
+        self.assertTrue(model.ready)
+        self.assertEqual(model.observe()["history_frames"], 15)
+
+    def test_multi_frame_advance_records_one_step_per_frame(self):
+        model = Prediction(period_ms=10, tick_mana=5)
+        model.submit(1, ROOT_NODE)
+        model.advance(10, frames=4, simulation_ms=40)
+        self.assertEqual([record["frame"] for record in model.journal], [0, 1, 2, 3, 4])
+        self.assertEqual([record["time"] for record in model.journal], [0, 2, 5, 7, 10])
+        ticks = [action for record in model.journal for action in record["actions"] if action["kind"] == "tick"]
+        self.assertEqual([tick["milliseconds"] for tick in ticks], [10, 10, 10, 10])
+        self.assertEqual([tick["since"] for tick in ticks], [(0, 0), (2, 1), (5, 2), (7, 3)])
+        self.assertEqual((model.now, model.frame), (10, 4))
+        self.assertEqual(model.state["period"], {"elapsed": 0, "count": 4})
+        # Fractional totals still sum exactly, and action capacity reopens every frame.
+        model = Prediction(max_actions=1)
+        model.submit(1, ROOT_NODE)
+        model.advance(2.5, frames=2)
+        self.assertEqual(model.now, 2.5)
+        self.assertEqual([record["time"] for record in model.journal], [0, 1.0, 2.5])
+        model.submit(2, ROOT_NODE)
+        self.assertEqual(model.observe()["journal"], [1, 2])
+        # Expiry inside the call stops simulation there; the clock and frame still advance.
+        model = Prediction(period_ms=10, tick_mana=5)
+        model.submit(1, ROOT_NODE)
+        model.advance(200, frames=20, simulation_ms=200)
+        self.assertEqual((model.now, model.frame, model.ready), (200, 20, False))
+        self.assertEqual(model.trace, ["predict:1", "send:1", "expired"])
+        self.assertEqual(model.state, model.baseline)
+
+    def test_negative_time_is_rejected_before_mutation(self):
+        model = Prediction(period_ms=10, tick_mana=5)
+        model.submit(1, ROOT_NODE)
+        before = deepcopy(vars(model))
+        for args in ((-1,), (1, -1), (1, 1, -1), (1, 1, -5)):
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError, "time cannot move backwards"):
+                model.advance(*args)
+            self.assertEqual(vars(model), before)
+        clock = AsyncActivation()
+        with self.assertRaisesRegex(ValueError, "time cannot move backwards"):
+            clock.advance(-1)
+        self.assertEqual(clock.now, 0)
+
+    def test_reconnect_keeps_owner_and_rejects_retired_epochs(self):
+        model = Prediction(owner="hero", epoch=3)
+        model.reconnect(4)
+        self.assertEqual((model.owner, model.epoch, model.ready), ("hero", 4, False))
+        model.update(1, BASELINE, [], owner="player")
+        self.assertEqual(model.revision, 0)
+        model.update(1, BASELINE, [], owner="hero", epoch=4)
+        self.assertEqual((model.revision, model.ready), (1, True))
+        for epoch, message in ((3, "epoch already retired"), (4, "epoch must change")):
+            before = deepcopy(vars(model))
+            with self.subTest(epoch=epoch), self.assertRaisesRegex(ValueError, message):
+                model.reconnect(epoch)
+            self.assertEqual(vars(model), before)
+        model.reconnect(5, owner="other")
+        self.assertEqual((model.owner, model.epoch), ("other", 5))
+        for epoch in (3, 4):
+            with self.assertRaisesRegex(ValueError, "epoch already retired"):
+                model.reconnect(epoch)
+
+    def test_invalid_model_limits_are_rejected(self):
+        for limits in ({"max_millis": 0}, {"max_frames": 0}, {"max_actions": 0}, {"max_requests": 0},
+                       {"max_frames": -1}):
+            with self.subTest(limits=limits), self.assertRaisesRegex(ValueError, "invalid prediction limits"):
+                Prediction(**limits)
+        self.assertEqual(Prediction(max_millis=1, max_frames=1, max_actions=1, max_requests=1).max_frames, 1)
+        for timeout in (0, -1, float("inf"), float("nan")):
+            with self.subTest(timeout=timeout):
+                with self.assertRaisesRegex(ValueError, "invalid default timeout"):
+                    AsyncActivation(default_timeout=timeout)
+                model = AsyncActivation()
+                with self.assertRaisesRegex(ValueError, "invalid timeout"):
+                    model.start("A", timeout=timeout)
+                self.assertEqual(model.attempts, {})
+        self.assertEqual(AsyncActivation(default_timeout=1).default_timeout, 1)
+
+    def test_documented_defaults(self):
+        prediction = Prediction()
+        self.assertEqual((prediction.max_millis, prediction.max_frames, prediction.max_actions,
+                          prediction.max_requests, prediction.epoch, prediction.owner),
+                         (250, 16, 8, 64, 1, "player"))
+        self.assertEqual(prediction.state, BASELINE)
+        self.assertEqual((prediction.period_ms, prediction.tick_mana), (0, 0))
+        activation = AsyncActivation()
+        self.assertEqual((activation.mana, activation.default_timeout, activation.max_requests), (100, 5000, 64))
+        rng = RNG()
+        self.assertEqual((rng.increment, rng.draws), (109, 0))
+        # One millisecond is a valid deadline; a stale outcome for a retired Base stores nothing.
+        activation.start("A", timeout=1)
+        self.assertEqual(activation.attempts["A"]["deadline"], 1)
+        prediction.submit(1, ROOT_NODE)
+        prediction.update(1, BASELINE, [{"base": 1, "accepted": [False]}], resolved_through=1)
+        prediction.update(2, BASELINE, [{"base": 1, "accepted": [True]}], resolved_through=1)
+        self.assertEqual((prediction.terminal, prediction.requests, prediction.revision), ({}, {}, 2))
+
+    def test_base_and_sub_limits(self):
+        model = Prediction(max_requests=1)
+        model.next_base = (1 << 32) - 1
+        model.submit((1 << 32) - 1, ROOT_NODE)
+        self.assertEqual(model.observe()["pending"], [(1 << 32) - 1])
+        model = Prediction()
+        model.next_base = 1 << 32
+        with self.assertRaisesRegex(ValueError, "invalid or exhausted Base"):
+            model.submit(1 << 32, ROOT_NODE)
+        # Sub 65535 is the reserved NONE value; 65534 is the last usable one.
+        group = [{"sub": i, "parent": None if i == 0 else 0, "cost": 0} for i in range(65535)]
+        model = Prediction(max_actions=1 << 16)
+        model.submit(1, group)
+        self.assertEqual(len(model.state["tags"]), 65535)
+        model = Prediction(max_actions=1 << 17)
+        with self.assertRaisesRegex(ValueError, "invalid Sub allocation"):
+            model.submit(1, group + [{"sub": 65535, "parent": 0, "cost": 0}])
+        self.assertEqual(model.requests, {})
 
     def test_retransmission_cannot_change_terminal_outcome(self):
         model = Prediction()
         nodes = [{"sub": 0, "parent": None, "cost": 10}]
         model.submit(1, nodes)
-        baseline = {"mana": 100, "tags": [], "cooldowns": [], "effects": []}
+        baseline = BASELINE
         model.update(1, baseline, [{"base": 1, "accepted": [False]}])
         model.update(2, baseline, [{"base": 1, "accepted": [False]}])
         model.submit(1, nodes)
@@ -313,6 +616,7 @@ class BehaviorConformanceTests(unittest.TestCase):
             self.assertEqual(model.presentation_retired, {f"{base}:0"})
             model.update(2 * base, baseline, [], resolved_through=base)
             self.assertEqual(model.presentation_retired, set())
+            self.assertEqual(model.terminal, {})
             self.assertEqual(model.requests, {})
             self.assertEqual(model.journal, [])
             # A retransmission below the watermark must not revive presentation.
@@ -341,10 +645,16 @@ class BehaviorConformanceTests(unittest.TestCase):
             model.update(2, deepcopy(model.baseline), [], resolved_through=3)
 
     def test_invalid_rng_inputs_and_extreme_ranges(self):
-        with self.assertRaises(ValueError):
-            RNG(seed=str(1 << 64))
-        with self.assertRaises(ValueError):
-            RNG(sub=65535)
+        for seed in (str(1 << 64), "-1", "4.2", "", 42, "0x2a"):
+            with self.subTest(seed=seed), self.assertRaisesRegex(ValueError, "seed"):
+                RNG(seed=seed)
+        for sub in (65535, -1):
+            with self.subTest(sub=sub), self.assertRaisesRegex(ValueError, "out of range"):
+                RNG(sub=sub)
+        self.assertEqual(RNG(seed=str((1 << 64) - 1), sub=65534).increment, 131069)
+        self.assertEqual(RNG(seed="0", sub=0).increment, 1)
+        with self.assertRaisesRegex(ValueError, "unknown RNG operation"):
+            RNG().next("double")
         rng = RNG()
         rng.next("int", -(1 << 31), 1 << 31)
         self.assertEqual(rng.output, [2707161783 - (1 << 31)])

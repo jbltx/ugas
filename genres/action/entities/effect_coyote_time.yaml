@@ -1,0 +1,16 @@
+# Coyote time marker: grants Status.CoyoteTime for the grace window after leaving a ledge.
+# Physics-owned (engine seam, §15.5): applied by the physics subsystem when the hero walks off a
+# ledge without jumping. Its duration is read from the hero's CoyoteTimeDuration attribute at
+# application (0.15 by default); physics removes GE_Grounded when the same window ends, and removes
+# this effect early if the hero jumps. The tag lets other systems (animation, AI, a wall-slide
+# ability) tell real ground from the grace window; GA_Jump itself only needs State.Grounded.
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_CoyoteTime
+DurationPolicy: HasDuration
+Duration:
+  Type: AttributeBased
+  BackingAttribute: CoyoteTimeDuration
+  Source: Target
+GrantedTags:
+  - Status.CoyoteTime

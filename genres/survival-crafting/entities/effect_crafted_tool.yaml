@@ -1,7 +1,8 @@
-# Crafted tool: an INFINITE buff representing an equipped tool (e.g. a backpack/satchel crafted at
-# the bench). Raises MaxCarryWeight so the survivor can haul more before becoming overencumbered, and
-# grants Item.Type.Tool. Applied by GA_Craft when the recipe is a tool; removed when the tool is
-# unequipped or breaks. Swapping tools means swapping which GE_CraftedTool-style effect is active.
+# Crafted tool: an INFINITE, non-periodic buff representing a worn carrying tool (a satchel crafted
+# at the bench). +25 MaxCarryWeight (50 -> 75) as a temporary Current-Value modifier, and grants
+# Item.Type.Tool. Applied by GA_Craft at the end of the craft; GA_Craft is blocked while the
+# survivor already has Item.Type.Tool, so the bonus is not applied twice. Nothing in this pack
+# removes it; a game with tool durability removes the effect when the tool breaks.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_CraftedTool

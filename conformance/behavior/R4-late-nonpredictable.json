@@ -26,9 +26,9 @@
         },
         "journal": [],
         "trace": [
-          "send:1",
           "predict:1",
-          "unwind:1"
+          "unwind:1",
+          "send:1"
         ]
       }
     },

@@ -40,7 +40,7 @@ export function files(filter: FilesFilter = {}): Resource[] {
 /**
  * URL of a packaged file, for reading it from disk in Node:
  * `readFileSync(fileUrl('schemas/bundle.json'))`. In a bundler, import the file through
- * its subpath export instead (`ugas/schemas/bundle.json`).
+ * its subpath export instead (`@ugas/spec/schemas/bundle.json`).
  */
 export function fileUrl(path: string): URL {
   return new URL(`../${path.replace(/^\/+/, '')}`, import.meta.url);

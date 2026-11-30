@@ -1,0 +1,108 @@
+{
+  "id": "X13-application-required-tags",
+  "series": "X",
+  "title": "An application fails unless the target has all ApplicationRequiredTags",
+  "spec": [
+    "9.1"
+  ],
+  "comment": "Overdrive requires Vehicle and State.Alive. The controller owns only Vehicle at t = 1: the application fails and changes nothing - no modifier, no tag. Once State.Alive is held (t = 2) it succeeds. The test is application-time only: Overdrive stays when State.Alive is removed at t = 4.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Torque",
+        "BaseValue": 400
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Alive",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Alive"
+        ]
+      },
+      {
+        "Name": "Overdrive",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Torque",
+            "Operation": "Add",
+            "Magnitude": 80
+          }
+        ],
+        "GrantedTags": [
+          "Vehicle.Overdrive"
+        ],
+        "ApplicationRequiredTags": [
+          "Vehicle",
+          "State.Alive"
+        ]
+      }
+    ],
+    "owned_tags": [
+      "Vehicle"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "early",
+      "at": 1,
+      "apply": "Overdrive"
+    },
+    {
+      "at": 2,
+      "apply": "Alive",
+      "remove_at": 4
+    },
+    {
+      "id": "late",
+      "at": 3,
+      "apply": "Overdrive"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "application",
+      "id": "early",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Torque": 400
+      },
+      "tags": {
+        "Vehicle.Overdrive": 0
+      }
+    },
+    {
+      "check": "application",
+      "id": "late",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Torque": 480
+      },
+      "tags": {
+        "Vehicle.Overdrive": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Torque": 480
+      },
+      "tags": {
+        "State.Alive": 0,
+        "Vehicle.Overdrive": 1
+      }
+    }
+  ]
+}

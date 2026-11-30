@@ -1,0 +1,94 @@
+{
+  "id": "B12-write-to-another-attribute-leaves-base",
+  "series": "B",
+  "title": "A write re-clamps only the attributes it writes",
+  "spec": [
+    "5.2",
+    "5.4"
+  ],
+  "comment": "MaxHealth is lowered to 60 from t = 1 to 4, so Health reads 60 with Base Value 100. An Instant effect that writes Mana at t = 2 must not touch Health's stored Base Value: Health reads 100 again when the debuff expires. Re-clamping every attribute on every write would leave it at 60.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxHealth",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxHealth"
+        }
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 50,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Wither",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Modifiers": [
+          {
+            "Attribute": "MaxHealth",
+            "Operation": "Add",
+            "Magnitude": -40
+          }
+        ]
+      },
+      {
+        "Name": "Drink",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Wither"
+    },
+    {
+      "at": 2,
+      "apply": "Drink"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 60,
+        "Mana": 60
+      },
+      "base": {
+        "Health": 100,
+        "Mana": 60
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      }
+    }
+  ]
+}

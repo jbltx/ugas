@@ -5,6 +5,9 @@
 # Renders docs-site/index.html with the latest version and a dynamically
 # generated version table.  Versions are tracked in docs/versions.json
 # (created automatically on first run by scanning existing v*/ directories).
+# Each version's status comes from the version itself (a pre-release part means
+# "pre-release", otherwise "stable"); `latest` is the newest stable release, or
+# the newest pre-release while there is no stable one.
 #
 # Usage:
 #   ./scripts/build-landing-page.sh <version> <date> <docs-dir> <source-dir>
@@ -30,6 +33,13 @@ if [ ! -f "$TEMPLATE" ]; then
   exit 1
 fi
 
+# The version ends up in file names, HTML and a sed expression.
+VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
+if ! [[ "$VERSION" =~ $VERSION_RE ]]; then
+  echo "Not a version (expected e.g. 1.0.0 or 1.0.0-draft.4, no leading v): ${VERSION}" >&2
+  exit 1
+fi
+
 CHANGELOG_URL="https://github.com/jbltx/ugas/blob/main/CHANGELOG.md"
 
 # ---------------------------------------------------------------------------
@@ -47,27 +57,44 @@ if [ -f "$VERSIONS_FILE" ]; then
   ' "$VERSIONS_FILE" 2>/dev/null || echo "{}")
 fi
 
+# Semantic-version order, newest first. `sort -V` alone ranks a pre-release above
+# its own release (v1.0.0-draft.11 > v1.0.0); `~` sorts before everything in
+# version sort, so swapping the pre-release hyphen for it restores the order.
+VERSIONS=$(
+  {
+    for dir in "${DOCS_DIR}"/v[0-9]*/; do
+      [ -d "$dir" ] && basename "$dir"
+    done
+    # The version being published, even if its directory is not there yet.
+    echo "v${VERSION}"
+  } | sort -u | sed 's/-/~/' | sort -Vr | sed 's/~/-/'
+)
+
+# A version with a pre-release part (1.0.0-draft.4, 1.0.0-rc.1) is a pre-release;
+# anything else is a stable release.
+status_of() {
+  case "${1%%+*}" in
+    *-*) echo "pre-release" ;;
+    *)   echo "stable" ;;
+  esac
+}
+
 ENTRIES="[]"
-for dir in $(ls -d "${DOCS_DIR}"/v*/ 2>/dev/null | sort -Vr); do
-  ver=$(basename "$dir")
+for ver in $VERSIONS; do
   if [ "$ver" = "v${VERSION}" ]; then
     released="$DATE"
   else
     released=$(echo "$DATE_LOOKUP" | jq -r --arg v "$ver" '.[$v] // "—"')
   fi
   ENTRIES=$(echo "$ENTRIES" | jq \
-    --arg v "$ver" --arg r "$released" --arg s "pre-release" --arg c "$CHANGELOG_URL" \
+    --arg v "$ver" --arg r "$released" --arg s "$(status_of "$ver")" --arg c "$CHANGELOG_URL" \
     '. + [{"version": $v, "status": $s, "released": $r, "changelog": $c}]')
 done
 
-# Ensure the version being published is present even if its dir isn't listed yet.
-if ! echo "$ENTRIES" | jq -e --arg v "v${VERSION}" 'any(.[]; .version == $v)' >/dev/null; then
-  ENTRIES=$(echo "$ENTRIES" | jq \
-    --arg v "v${VERSION}" --arg r "$DATE" --arg s "pre-release" --arg c "$CHANGELOG_URL" \
-    '[{"version": $v, "status": $s, "released": $r, "changelog": $c}] + .')
-fi
-
-LATEST=$(echo "$ENTRIES" | jq -r 'if length>0 then .[0].version else "v'"${VERSION}"'" end')
+# `latest` is the newest stable release; while only pre-releases exist, the
+# newest of those. It is not "whatever was published last": republishing an
+# older version must not move it.
+LATEST=$(echo "$ENTRIES" | jq -r '(map(select(.status == "stable")) + .)[0].version')
 jq -n --arg latest "$LATEST" --argjson versions "$ENTRIES" \
   '{latest: $latest, versions: $versions}' > "$VERSIONS_FILE"
 
@@ -75,46 +102,42 @@ jq -n --arg latest "$LATEST" --argjson versions "$ENTRIES" \
 # 2. Generate version-table rows HTML from the regenerated manifest
 # ---------------------------------------------------------------------------
 ROWS_FILE=$(mktemp)
+WORK=$(mktemp)
+trap 'rm -f "$ROWS_FILE" "$WORK"' EXIT
 
-IDX=0
 while IFS= read -r entry; do
   ver=$(echo "$entry" | jq -r '.version')
   date_val=$(echo "$entry" | jq -r '.released')
   status=$(echo "$entry" | jq -r '.status')
-
-  if [ "$IDX" -eq 0 ]; then
-    cat >> "$ROWS_FILE" <<ROWEOF
-      <div class="vrow">
-        <span class="ver"><span class="latest">${ver}</span> ← latest</span>
-        <span class="hide-sm" style="color:var(--ink-faint)">${date_val}</span>
-        <span class="badge pre">${status}</span>
-        <a class="open" href="${ver}/index.html">spec · schemas →</a>
-      </div>
-ROWEOF
-  else
-    cat >> "$ROWS_FILE" <<ROWEOF
-      <div class="vrow">
-        <span class="ver">${ver}</span>
-        <span class="hide-sm" style="color:var(--ink-faint)">${date_val}</span>
-        <span class="badge pre">${status}</span>
-        <a class="open" href="${ver}/index.html">spec · schemas →</a>
-      </div>
-ROWEOF
+  badge="badge"
+  if [ "$status" = "pre-release" ]; then
+    badge="badge pre"
   fi
-  IDX=$((IDX + 1))
+
+  if [ "$ver" = "$LATEST" ]; then
+    ver_cell="<span class=\"latest\">${ver}</span> ← latest"
+  else
+    ver_cell="${ver}"
+  fi
+  cat >> "$ROWS_FILE" <<ROWEOF
+      <div class="vrow">
+        <span class="ver">${ver_cell}</span>
+        <span class="hide-sm" style="color:var(--ink-faint)">${date_val}</span>
+        <span class="${badge}">${status}</span>
+        <a class="open" href="${ver}/index.html">spec · schemas →</a>
+      </div>
+ROWEOF
 done < <(jq -c '.versions[]' "$VERSIONS_FILE")
 
 # ---------------------------------------------------------------------------
-# 4. Render template → output
+# 3. Render template → output
 # ---------------------------------------------------------------------------
-WORK=$(mktemp)
-trap 'rm -f "$ROWS_FILE" "$WORK"' EXIT
-
-sed "s/%%LATEST_VERSION%%/v${VERSION}/g" "$TEMPLATE" > "$WORK"
+# Every "latest" link on the page follows versions.json, not this run's version.
+sed "s/%%LATEST_VERSION%%/${LATEST}/g" "$TEMPLATE" > "$WORK"
 
 awk -v rfile="$ROWS_FILE" '
   /<!-- VERSION_ROWS -->/ { while ((getline line < rfile) > 0) print line; next }
   { print }
 ' "$WORK" > "$OUTPUT"
 
-echo "Built landing page: ${OUTPUT}"
+echo "Built landing page: ${OUTPUT} (latest: ${LATEST})"

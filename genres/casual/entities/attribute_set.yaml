@@ -24,7 +24,7 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Currency / Second
-      Description: Aggregated passive income rate. Generators Add flat income; Prestige and Booster Multiply across separate channels (see spec section 4)
+      Description: Aggregated passive income rate. Generators Add flat income; Prestige and Booster Multiply across separate channels (core spec section 5.3)
       UICategory: Economy
   - Name: PrestigeMultiplier
     DefaultBaseValue: 1.0
@@ -82,7 +82,7 @@ Attributes:
     Category: Meta
     Metadata:
       DisplayName: Lifetime Currency
-      Description: Total currency earned this run; the engine compares it against the prestige threshold to grant Meta.State.PrestigeReady
+      Description: Total currency earned this run; written by title logic; the title compares it against the prestige threshold and applies GE_PrestigeReady
       UICategory: Telemetry
   - Name: OfflineSeconds
     DefaultBaseValue: 0.0

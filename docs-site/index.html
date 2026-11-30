@@ -254,7 +254,8 @@
      SKILLS / LLM
      ============================================================ */
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 50px; }
-  @media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
+  .split--3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 820px) { .split, .split--3 { grid-template-columns: 1fr; } }
   .card {
     background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 28px;
     transition: border-color .2s ease, transform .2s ease;
@@ -382,9 +383,9 @@
       </div>
       <div class="hero-meta">
         <span><b>4</b> core pillars</span>
-        <span><b>6</b> JSON / YAML schemas</span>
-        <span><b>4</b> genre packs</span>
-        <span><b>2</b> agent skills</span>
+        <span><b>11</b> JSON / YAML schemas</span>
+        <span><b>10</b> genre packs</span>
+        <span><b>3</b> agent skills</span>
       </div>
     </div>
 
@@ -473,9 +474,9 @@
   <div class="wrap">
     <span class="sec-tag">Agents &amp; LLM-ready resources</span>
     <h2>Built to be read by models,<br>not just humans.</h2>
-    <p class="sec-lead">Two complementary skills turn the spec into working game definitions, and the whole corpus is published as a single context file an LLM can ingest in one shot.</p>
+    <p class="sec-lead">Three complementary skills turn the spec into working game definitions, and the whole corpus is published as a single context file an LLM can ingest in one shot.</p>
 
-    <div class="split">
+    <div class="split split--3">
       <div class="card reveal">
         <div class="kicker">Skill · whole-game</div>
         <h3><code>gameplay-creator-assistant</code></h3>
@@ -485,6 +486,11 @@
         <div class="kicker">Skill · single-entity</div>
         <h3><code>ugas-schema-author</code></h3>
         <p>Authoring, review, balancing, and simulation for one ability, effect, or attribute at a time. The two compose — the creator delegates each entity's YAML to the author.</p>
+      </div>
+      <div class="card reveal">
+        <div class="kicker">Skill · build-and-verify</div>
+        <h3><code>ugas-harness</code></h3>
+        <p>Closes the loop: author, validate, run in an engine, observe, iterate. Composes the other two and checks the result against runnable scenarios. The run stages need an external engine runtime.</p>
       </div>
     </div>
 
@@ -496,7 +502,7 @@
 
 <span class="c-comment"># every entity is $schema-tagged and validates</span>
 <span class="c-key">$schema</span>: <span class="c-str">".../schemas/gameplay_effect.json"</span>
-<span class="c-key">durationPolicy</span>: <span class="c-str">"Instant"</span>   <span class="c-comment"># permanent Base Value change</span></pre>
+<span class="c-key">DurationPolicy</span>: <span class="c-str">Instant</span>   <span class="c-comment"># permanent Base Value change</span></pre>
     </div>
   </div>
 </section>
@@ -569,7 +575,7 @@
         </div>
         <div class="step">
           <div class="n">2</div>
-          <div><h4>Grab the schemas</h4><p>Validate your data against the six core <code>schemas/*.json</code> — attribute, effect, ability, tag, set, controller.</p></div>
+          <div><h4>Grab the schemas</h4><p>Validate your data against the eleven <code>schemas/*.json</code> — attribute, attribute set, tag, effect, ability, controller, the four input types, and scene — or the single offline <code>schemas/bundle.json</code>.</p></div>
         </div>
         <div class="step">
           <div class="n">3</div>

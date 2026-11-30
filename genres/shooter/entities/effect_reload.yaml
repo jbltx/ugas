@@ -1,7 +1,8 @@
-# Magazine transfer, applied instantly at the end of the reload. The amount moved depends on the
-# live Ammo, MagazineSize, and ReserveAmmo, so it cannot be a static modifier - it runs through a
-# custom Execution that tops the magazine up to MagazineSize and decrements ReserveAmmo by the
-# rounds loaded (capped by what's left in reserve).
+# Magazine transfer, applied instantly at the end of GA_Reload. The amount moved depends on the live
+# Ammo, MagazineSize and ReserveAmmo, so it cannot be a static modifier - it runs through a custom
+# Execution. ENGINE SEAM (core spec 15.5): ExecCalc_MagazineReload computes
+# n = min(MagazineSize - Ammo, ReserveAmmo) and returns Ammo +n and ReserveAmmo -n (n may be 0).
+# Example: Ammo 0, MagazineSize 30, ReserveAmmo 90 -> Ammo 30, ReserveAmmo 60.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_Reload

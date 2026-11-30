@@ -22,7 +22,7 @@ signature abilities, and — above all — a *multiplicative damage pipeline* th
 sane as item counts grow.
 
 It is the practical, copy-and-extend companion to the *ARPG (Diablo-style)* case study in
-link:../../SPEC.adoc[the core specification] (Section 16.3). Where the case study explains the
+link:../../index.html[the core specification] (Section 16.3). Where the case study explains the
 _Damage Bucket_ architecture, this pack ships the matching schema-conformant Attributes, Tags,
 Abilities, and Effects in `entities/`, plus a worked hero in `entities/gameplay_controller.yaml`.
 
@@ -41,10 +41,11 @@ Effects on top of the core Universal Gameplay Ability System specification.
 
 * It MUST NOT redefine, override, or contradict any concept in the core spec.
 * All entities in `entities/` validate against the same `schemas/*.json` as the core.
-* It *reuses* core state tags (`State.Alive`, `State.Combat`, `State.Dead`,
-  `State.Debuff.Stunned`, `State.Buff.Regenerating`) by reference — it never re-declares them.
+* It *reuses* core state tags (`State.Alive`, `State.Dead`, `State.Debuff.Stunned`,
+  `State.Buff.Regenerating`) with their core meaning; each has a source in this pack (the
+  controller's `OwnedTags`, `GE_Dead`, `GE_Stunned`, `GE_Regeneration`).
 * The damage-bucket stacking it relies on is the core modifier `Channel` mechanism
-  (link:../../SPEC.adoc[core spec] §5.3 and §16.3), not a new construct.
+  (link:../../index.html[core spec] §5.3 and §16.3), not a new construct.
 
 [[genre-attributes]]
 == Genre Attributes
@@ -55,11 +56,11 @@ Defined in `entities/attribute_set.yaml` as the `RPGCoreAttributes` set.
 |===
 | Attribute | Category | Role
 
-| `Strength`, `Dexterity`, `Intelligence`, `Vitality` | Statistic | Primary, player-allocated stats that feed everything else.
-| `MaxHealth` / `Health` | Statistic / Resource | `Health` is clamped to `[0, MaxHealth]`; reaching 0 kills the character.
-| `MaxMana` / `Mana` | Statistic / Resource | `Mana` is clamped to `[0, MaxMana]` and spent by ability costs.
+| `Strength`, `Dexterity`, `Intelligence`, `Vitality` | Statistic | Primary, player-allocated stats. `Strength` scales `WeaponDamage` (`GE_MainStat_Strength`); the other three are extension points with no shipped effect.
+| `MaxHealth` / `Health` | Statistic / Resource | `Health` is clamped to `[0, MaxHealth]`; reaching 0 kills the character (an engine seam).
+| `MaxMana` / `Mana` | Statistic / Resource | `Mana` is clamped to `[0, MaxMana]` and spent by ability costs. The pack ships no Mana regeneration.
 | `WeaponDamage` | Statistic | The aggregated outgoing-damage stat targeted by the damage buckets.
-| `Armor`, `CritChance`, `CritDamage` | Statistic | Derived combat stats. `CritChance` is clamped to `[0, 1]`.
+| `Armor`, `CritChance`, `CritDamage` | Statistic | Derived combat stats for a title's own mitigation / crit calculation; the shipped damage effect does not read them. `CritChance` is clamped to `[0, 1]`.
 | `Level`, `Experience` | Meta / Resource | Progression. `Experience` accumulates toward the next `Level`.
 |===
 
@@ -75,7 +76,7 @@ This pack uses three canonical channels, all aggregating onto `WeaponDamage`:
 
 | `MainStat` | Primary-stat scaling (e.g. Strength → +damage) | Additive within
 | `DamageBonuses` | Conditional / item damage bonuses (fire, vs. elites, while healthy …) | Additive within
-| `LegendaryPowers` | Item-set / legendary multipliers | Additive within, multiplied across the others
+| `LegendaryPowers` | Item-set / legendary multipliers (no shipped effect uses it yet) | Additive within, multiplied across the others
 |===
 
 Because channels are part of the core modifier pipeline, the stacking is expressed
@@ -88,7 +89,11 @@ With `Strength = 50` and the Fire Sword equipped:
 * `DamageBonuses` factor: latexmath:[1 + 0.20 = 1.20]
 * Final `WeaponDamage`: latexmath:[10 \times 1.50 \times 1.20 = 18.0]
 
-This is exactly the `CurrentValue` recorded for `WeaponDamage` on the example hero.
+This is exactly the `CurrentValue` recorded for `WeaponDamage` on the example hero, and the amount
+one `GE_BasicAttackDamage` removes from a target's `Health`. Both effects are temporary modifiers:
+unequipping the sword leaves latexmath:[10 \times 1.50 = 15.0], and because the `MainStat`
+magnitude is live (core spec §9.4.2), raising `Strength` to `60` gives
+latexmath:[10 \times 1.60 \times 1.20 = 19.2].
 
 [[genre-tags]]
 == Genre Tags
@@ -98,31 +103,46 @@ Defined in `entities/tag_registry.yaml` (additive only):
 * *Damage types* — `DamageType.Physical|Fire|Cold|Lightning|Poison`.
 * *Ability types* — `Ability.Type.Melee|Ranged|Spell`.
 * *Combat status* — `Status.Vulnerable`, `Status.FightingElite`; immunities
-  `Immunity.Physical`, `Immunity.Fire`.
+  `Immunity.Physical`, `Immunity.Fire`. These are vocabulary: only `Immunity.Physical` is read by a
+  shipped effect, and none is granted by one.
 * *Items* — `Item.Equipped.*`, `Item.Type.*`, `Item.Rarity.Legendary`.
 * *Classes* — `Class.Barbarian|Sorcerer|Rogue`.
+
+There are no team tags: who is hostile to whom is the runtime's team model, queried through
+`Affiliation` (core spec §10.8).
 
 [[genre-abilities]]
 == Genre Abilities
 
 * `entities/ability_basic_attack.yaml` — `GA_BasicAttack`: free single-target weapon strike;
-  plays a montage and applies `GE_BasicAttackDamage` on the hit window.
+  starts a montage, waits `0.25`, and applies `GE_BasicAttackDamage` to the supplied target or the
+  nearest `Hostile` within `2.5`.
 * `entities/ability_whirlwind.yaml` — `GA_Whirlwind`: signature melee AoE. Tagged
   `Ability.Type.Melee` + `DamageType.Physical`, blocked while `State.Dead` /
-  `State.Debuff.Stunned`, applies the damage effect to every target in radius while skipping
-  `Immunity.Physical` targets. Models the `GA_Whirlwind` tag-query example from §16.3.
+  `State.Debuff.Stunned`, costs `15` `Mana` on a `6` cooldown, and after `0.3` applies the damage
+  effect to every `Hostile` within `500`. The data form of the `GA_Whirlwind` tag-query example
+  from §16.3; its immunity test is the damage effect's `ApplicationBlockedTags`.
+
+Both hits are timed by a `WaitDelay` in the task list rather than by an animation event, so the
+abilities resolve the same on a runtime with no animation system.
 
 [[genre-effects]]
 == Genre Effects
 
 * `entities/effect_mainstat_strength.yaml` — `GE_MainStat_Strength`: infinite; `+1%`
-  `WeaponDamage` per point of `Strength` in the `MainStat` channel (`AttributeBased`).
+  `WeaponDamage` per point of the character's own `Strength` in the `MainStat` channel
+  (`AttributeBased`, live).
 * `entities/effect_weapon_firesword.yaml` — `GE_Weapon_FireSword`: infinite equip effect;
   `+20%` `WeaponDamage` in the `DamageBonuses` channel and grants item/element tags.
 * `entities/effect_basic_attack_damage.yaml` — `GE_BasicAttackDamage`: instant; subtracts the
-  source's fully-aggregated `WeaponDamage` from the target's `Health`.
-* `entities/effect_regeneration.yaml` — `GE_Regeneration`: `HasDuration` + `Period`; restores
-  `5` `Health` per second for `5` seconds.
+  source's fully-aggregated `WeaponDamage` from the target's `Health`; refused by targets holding
+  `Immunity.Physical`.
+* `entities/effect_regeneration.yaml` — `GE_Regeneration`: `HasDuration` `5` + `Period` `1`; five
+  executions of `+5` `Health` (`25` in total), written to the Base Value.
+* `entities/effect_whirlwind_cost.yaml`, `entities/effect_whirlwind_cooldown.yaml` — the Instant
+  `-15` `Mana` cost and the `6` cooldown granting `Cooldown.Ability.Whirlwind`.
+* `entities/effect_states.yaml` — `GE_Dead` (infinite, grants `State.Dead`) and `GE_Stunned`
+  (`2`, grants `State.Debuff.Stunned`): the named effects the engine seams apply.
 
 [[using-this-pack]]
 == Using this pack
@@ -133,4 +153,44 @@ Defined in `entities/tag_registry.yaml` (additive only):
   Abilities and Effects.
 . Author new damage modifiers by choosing the right `Channel` — additive bonuses go in
   `DamageBonuses`, set/legendary multipliers in `LegendaryPowers`.
+. Implement the <<engine-seams>> below in your engine.
 . Validate with `python scripts/validate_schema_examples.py` before committing.
+
+[[engine-seams]]
+== Engine seams
+
+Per core spec §15.5, this is everything a runtime must supply in engine or title code before the
+pack plays as described.
+
+[cols="2,2,5",options="header"]
+|===
+| Seam | Identifier in the data | What the runtime must do
+
+| Attribute threshold
+| `Health` → `GE_Dead`
+| When `Health` reaches 0: apply `GE_Dead` to the character and cancel its active abilities. Remove
+  `GE_Dead` on revive.
+
+| Attribute threshold
+| `Experience`, `Level`
+| Decide when accumulated `Experience` raises `Level`, and write both with Instant effects of the
+  title's own. Nothing in the pack reads `Level`.
+
+| Presentation tasks
+| `PlayMontage` (`Anim_BasicAttack`, `Anim_Whirlwind`)
+| Play the swing animations. A runtime without animation completes the task immediately; the hit
+  timing does not depend on it.
+
+| Spatial queries and affiliation
+| `MaxRange`, `Radius`, `Affiliation: Hostile` on both abilities
+| Provide the core spec §17.2 spatial index and a team model in which monsters are `Hostile` to
+  the hero. `GA_BasicAttack` uses a target supplied with the activation when there is one.
+
+| Title logic
+| `GE_Weapon_FireSword`, `GE_Regeneration`, `GE_Stunned`
+| Apply the sword effect on equip and remove it on unequip; apply the regeneration buff and the
+  stun from whatever grants them (a potion, a monster skill).
+|===
+
+The pack uses no execution calculation, magnitude calculator, curve table, custom input modifier,
+extension task, or gameplay event, and no physics-owned effect.

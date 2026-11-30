@@ -4,61 +4,68 @@
   "title": "Ability Definition Schema",
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Appendix B",
   "type": "object",
-  "required": ["Name"],
+  "required": [
+    "Name"
+  ],
+  "additionalProperties": false,
   "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
     "Name": {
       "type": "string",
       "description": "Unique identifier for this ability"
     },
     "Tags": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "AbilityTags": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           },
           "description": "Tags that describe this ability"
-        },
-        "BlockedByTags": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Tags that prevent this ability from running"
         },
         "BlockAbilitiesWithTags": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           },
-          "description": "While this ability is active, block abilities with these tags"
+          "description": "While this ability is active, abilities on the same GC whose AbilityTags match any of these cannot activate (§8.3)"
         },
         "CancelAbilitiesWithTags": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           },
-          "description": "Cancel abilities with these tags when this ability activates"
+          "description": "On Commit, active abilities on the same GC whose AbilityTags match any of these are cancelled (§8.4)"
         },
         "ActivationRequiredTags": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           },
           "description": "Tags required on the GC to activate this ability"
         },
         "ActivationBlockedTags": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           },
-          "description": "Tags that block activation of this ability"
+          "description": "Activation fails if the GC has any of these tags (§8.3)"
         },
         "ActivationOwnedTags": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           },
           "description": "Tags granted to the GC while this ability is active"
         }
@@ -66,11 +73,20 @@
     },
     "Cost": {
       "type": "string",
-      "description": "Reference to cost GameplayEffect"
+      "description": "Name of the Instant GameplayEffect applied as the cost on Commit (§8.3 cost check)"
     },
     "Cooldown": {
       "type": "string",
-      "description": "Reference to cooldown GameplayEffect"
+      "description": "Name of the durational GameplayEffect applied on Commit; the ability is on cooldown while the GC has any tag it grants (§8.3)"
+    },
+    "Instancing": {
+      "type": "string",
+      "enum": [
+        "Single",
+        "Multiple"
+      ],
+      "default": "Single",
+      "description": "Single allows one active or pending attempt per grant; Multiple gives every activation its own attempt state (§8.3)"
     },
     "MaxRange": {
       "type": "number",
@@ -80,6 +96,7 @@
     "AsyncValidation": {
       "type": "object",
       "description": "Optional asynchronous server-side validation for activation (§8.8). When present and Required is true, an activation that passes the synchronous checks enters PendingConfirmation before Commit instead of committing synchronously.",
+      "additionalProperties": false,
       "properties": {
         "Required": {
           "type": "boolean",
@@ -91,8 +108,8 @@
         },
         "TimeoutMs": {
           "type": "number",
-          "description": "Positive server monotonic timeout in milliseconds (§8.8). When omitted the adapter MUST supply a documented finite positive default; expiry fails without commit.",
-          "exclusiveMinimum": 0
+          "exclusiveMinimum": 0,
+          "description": "Positive server monotonic timeout in milliseconds (§8.8). When omitted the adapter MUST supply a documented finite positive default; expiry fails without commit."
         },
         "Predicted": {
           "type": "boolean",
@@ -102,7 +119,9 @@
       "allOf": [
         {
           "if": {
-            "required": ["Predicted"],
+            "required": [
+              "Predicted"
+            ],
             "properties": {
               "Predicted": {
                 "const": true
@@ -110,7 +129,9 @@
             }
           },
           "then": {
-            "required": ["Required"],
+            "required": [
+              "Required"
+            ],
             "properties": {
               "Required": {
                 "const": true
@@ -122,31 +143,14 @@
     },
     "Tasks": {
       "type": "array",
+      "description": "Task sequence run in declaration order after Commit (§10.7). Core task types and their Params are defined in §10.8.",
       "items": {
-        "type": "object",
-        "required": ["Type"],
-        "properties": {
-          "Type": {
-            "type": "string",
-            "description": "Task type identifier"
-          },
-          "Params": {
-            "type": "object",
-            "description": "Task-specific parameters"
-          },
-          "TickInterval": {
-            "type": "number",
-            "description": "Seconds between task ticks; 0 means every frame. Only meaningful for ticking tasks."
-          },
-          "Priority": {
-            "type": "integer",
-            "description": "Tick scheduling priority when the per-frame tick budget is exhausted; higher ticks first."
-          }
-        }
+        "$ref": "#/$defs/Task"
       }
     },
     "Metadata": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "DisplayName": {
           "type": "string"
@@ -158,6 +162,421 @@
           "type": "string"
         }
       }
+    }
+  },
+  "$defs": {
+    "Task": {
+      "type": "object",
+      "description": "One task of an ability's sequence. The core gameplay types (§10.8) have a fixed Params shape, validated below. Presentation types (PlayMontage, PlayMontageAndWait, SpawnProjectile, WaitTargetData, WaitConfirm) and extension types take engine-defined Params.",
+      "required": [
+        "Type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "Type": {
+          "type": "string",
+          "description": "Task type identifier"
+        },
+        "Params": {
+          "type": "object",
+          "description": "Task-specific parameters"
+        },
+        "TickInterval": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Seconds between task ticks; 0 means every frame. Only meaningful for ticking tasks."
+        },
+        "Priority": {
+          "type": "integer",
+          "description": "Tick scheduling priority when the per-frame tick budget is exhausted; higher ticks first."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "Type"
+            ],
+            "properties": {
+              "Type": {
+                "const": "WaitDelay"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "Params"
+            ],
+            "properties": {
+              "Params": {
+                "additionalProperties": false,
+                "required": [
+                  "Duration"
+                ],
+                "properties": {
+                  "Duration": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Tick-time units to wait"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Type"
+            ],
+            "properties": {
+              "Type": {
+                "const": "WaitInputRelease"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "Params"
+            ],
+            "properties": {
+              "Params": {
+                "additionalProperties": false,
+                "required": [
+                  "InputID"
+                ],
+                "properties": {
+                  "InputID": {
+                    "type": "string",
+                    "description": "Name of an Input Action"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Type"
+            ],
+            "properties": {
+              "Type": {
+                "const": "WaitGameplayEvent"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "Params"
+            ],
+            "properties": {
+              "Params": {
+                "additionalProperties": false,
+                "required": [
+                  "EventTag"
+                ],
+                "properties": {
+                  "EventTag": {
+                    "type": "string",
+                    "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Type"
+            ],
+            "properties": {
+              "Type": {
+                "const": "WaitTagAdded"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "Params"
+            ],
+            "properties": {
+              "Params": {
+                "additionalProperties": false,
+                "required": [
+                  "Tag"
+                ],
+                "properties": {
+                  "Tag": {
+                    "type": "string",
+                    "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Type"
+            ],
+            "properties": {
+              "Type": {
+                "const": "WaitTagRemoved"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "Params"
+            ],
+            "properties": {
+              "Params": {
+                "additionalProperties": false,
+                "required": [
+                  "Tag"
+                ],
+                "properties": {
+                  "Tag": {
+                    "type": "string",
+                    "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Type"
+            ],
+            "properties": {
+              "Type": {
+                "const": "ApplyEffectToOwner"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "Params"
+            ],
+            "properties": {
+              "Params": {
+                "additionalProperties": false,
+                "required": [
+                  "EffectClass"
+                ],
+                "properties": {
+                  "EffectClass": {
+                    "type": "string",
+                    "description": "Name of a Gameplay Effect"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Type"
+            ],
+            "properties": {
+              "Type": {
+                "const": "RemoveEffectFromOwner"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "Params"
+            ],
+            "properties": {
+              "Params": {
+                "additionalProperties": false,
+                "required": [
+                  "EffectClass"
+                ],
+                "properties": {
+                  "EffectClass": {
+                    "type": "string",
+                    "description": "Name of a Gameplay Effect"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Type"
+            ],
+            "properties": {
+              "Type": {
+                "const": "ApplyEffectToTarget"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "Params"
+            ],
+            "properties": {
+              "Params": {
+                "additionalProperties": false,
+                "required": [
+                  "EffectClass"
+                ],
+                "properties": {
+                  "EffectClass": {
+                    "type": "string",
+                    "description": "Name of a Gameplay Effect"
+                  },
+                  "MaxRange": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Range limit; falls back to the ability MaxRange, 0 or absent = unbounded"
+                  },
+                  "Affiliation": {
+                    "type": "string",
+                    "enum": [
+                      "Any",
+                      "Allied",
+                      "Hostile",
+                      "Neutral",
+                      "SelfOnly",
+                      "ExcludeSelf"
+                    ],
+                    "default": "ExcludeSelf",
+                    "description": "Relative to the owning GC (§17.2)"
+                  },
+                  "RequireTags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+                    }
+                  },
+                  "ExcludeTags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Type"
+            ],
+            "properties": {
+              "Type": {
+                "const": "ApplyEffectToActorsInRadius"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "Params"
+            ],
+            "properties": {
+              "Params": {
+                "additionalProperties": false,
+                "required": [
+                  "EffectClass",
+                  "Radius"
+                ],
+                "properties": {
+                  "EffectClass": {
+                    "type": "string",
+                    "description": "Name of a Gameplay Effect"
+                  },
+                  "Radius": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "Affiliation": {
+                    "type": "string",
+                    "enum": [
+                      "Any",
+                      "Allied",
+                      "Hostile",
+                      "Neutral",
+                      "SelfOnly",
+                      "ExcludeSelf"
+                    ],
+                    "default": "ExcludeSelf",
+                    "description": "Relative to the owning GC (§17.2)"
+                  },
+                  "RequireTags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+                    }
+                  },
+                  "ExcludeTags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+                    }
+                  },
+                  "MaxTargets": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Cap after ordering by distance then GC identifier; 0 = unbounded"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Type"
+            ],
+            "properties": {
+              "Type": {
+                "const": "WaitAny"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "Params"
+            ],
+            "properties": {
+              "Params": {
+                "additionalProperties": false,
+                "required": [
+                  "Tasks"
+                ],
+                "properties": {
+                  "Tasks": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Children activated together; the first to complete wins and the rest are cancelled",
+                    "items": {
+                      "$ref": "#/$defs/Task"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

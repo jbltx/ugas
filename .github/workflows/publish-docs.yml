@@ -21,33 +21,81 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v6
-        with:
-          path: source
-
-      - name: Checkout docs branch
-        uses: actions/checkout@v6
-        with:
-          ref: docs
-          path: docs
-
-      - name: Resolve version
+      # Runs before any checkout: the version decides which ref is built. The
+      # dispatch input reaches the shell through the environment, never through
+      # workflow-expression interpolation, and must look like a version before
+      # anything uses it.
+      - name: Resolve version and tag
         id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-            RAW_VERSION="${{ github.event.inputs.version }}"
+            RAW_VERSION="${INPUT_VERSION}"
           else
             RAW_VERSION="${GITHUB_REF_NAME}"
           fi
 
           VERSION="${RAW_VERSION#v}"
-          if [ -z "${VERSION}" ]; then
-            echo "Version is empty. Provide a valid release tag or workflow_dispatch input." >&2
+          # [[ =~ ]] matches the whole value; grep would accept any one matching line.
+          VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$'
+          if ! [[ "${VERSION}" =~ ${VERSION_RE} ]]; then
+            echo "::error::Not a version: expected e.g. 1.0.0 or 1.0.0-draft.4 (a leading v is allowed)." >&2
             exit 1
           fi
 
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            # A manual run publishes the requested version from its release tag,
+            # not from whatever ref the run was dispatched on.
+            TAG=""
+            for candidate in "${VERSION}" "v${VERSION}"; do
+              if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${candidate}" --silent 2>/dev/null; then
+                TAG="${candidate}"
+                break
+              fi
+            done
+            if [ -z "${TAG}" ]; then
+              echo "::error::No tag ${VERSION} or v${VERSION} in ${GITHUB_REPOSITORY}; publish the release first." >&2
+              exit 1
+            fi
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Publishing ${VERSION} from tag ${TAG}"
+
+      - name: Checkout source at the version's tag
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: refs/tags/${{ steps.version.outputs.tag }}
+          path: source
+
+      # The landing page and versions.json are shared by every version, so they
+      # are built by this run's scripts, not by the ones the tag shipped with.
+      - name: Checkout tooling
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: tools
+
+      - name: Checkout docs branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: docs
+          path: docs
+
+      - name: Check the tag carries the requested version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          REPO_VERSION="$(jq -r .version source/package.json)"
+          if [ "${VERSION}" != "${REPO_VERSION}" ]; then
+            echo "::error::Tag ${TAG} has package.json version ${REPO_VERSION}, not ${VERSION}." >&2
+            exit 1
+          fi
 
       - name: Resolve version placeholders
         run: |
@@ -123,7 +171,7 @@ jobs:
           cp source/llms-full.txt docs/llms-full.txt
 
       - name: Set up Python for artifacts
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.11"
 
@@ -155,7 +203,7 @@ jobs:
         run: |
           VERSION="${{ steps.version.outputs.version }}"
           DATE="$(date -u +%Y-%m-%d)"
-          bash source/scripts/build-landing-page.sh "${VERSION}" "${DATE}" docs source
+          bash tools/scripts/build-landing-page.sh "${VERSION}" "${DATE}" docs tools
 
       - name: Verify consumer artifacts
         run: |

@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "id": "N1-exact-balance",
+  "description": "A cost equal to the balance is affordable; replay against a corrected lower balance drops the activation and keeps the request.",
+  "model": "prediction",
+  "initial": {
+    "mana": 10
+  },
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 0,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 9,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": []
+      },
+      "expect": {
+        "state": {
+          "mana": 9,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "journal": [],
+        "pending": [
+          1
+        ],
+        "history_frames": 0,
+        "trace": [
+          "predict:1",
+          "send:1",
+          "ineligible:1:0",
+          "update:1"
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 9
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 0,
+          "cooldowns": [
+            "2:0"
+          ],
+          "tags": [
+            "2:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          2
+        ],
+        "pending": [
+          1,
+          2
+        ]
+      }
+    }
+  ]
+}

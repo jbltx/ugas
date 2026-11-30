@@ -5,7 +5,11 @@ type: object
 required:
   - Name
   - DefaultBaseValue
+additionalProperties: false
 properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
   Name:
     type: string
     description: Unique identifier for this attribute
@@ -18,6 +22,7 @@ properties:
     default: Statistic
   Clamping:
     type: object
+    additionalProperties: false
     properties:
       Min:
         oneOf:
@@ -35,6 +40,7 @@ properties:
     default: All
   Metadata:
     type: object
+    additionalProperties: false
     properties:
       DisplayName:
         type: string

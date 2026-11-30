@@ -1,5 +1,12 @@
-# Signature melee AoE: spins, striking every enemy in radius with the basic-attack damage effect.
-# Models the GA_Whirlwind tag-query example from the core spec (section 15.3).
+# Signature melee AoE: spins, striking every hostile in radius with the basic-attack damage effect.
+# The data form of the GA_Whirlwind tag-query example in the core spec (§16.3).
+# Commit applies GE_WhirlwindCost (Instant, -15 Mana) and GE_WhirlwindCooldown (6.0). The cost check
+# needs Mana - 15 >= 0: from the base 50 that is three casts (50 -> 35 -> 20 -> 5), and the fourth is
+# refused. The pack ships no Mana regeneration.
+# PlayMontage is a presentation task; the hit is timed in data by WaitDelay 0.3. Then
+# ApplyEffectToActorsInRadius applies GE_BasicAttackDamage to every Hostile GC within 500 of the
+# owner. Affiliation: Hostile is relative to the owner and excludes the owner and its allies.
+# The immunity check of the §16.3 example is the effect's ApplicationBlockedTags (Immunity.Physical).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: GA_Whirlwind
@@ -7,13 +14,9 @@ Tags:
   AbilityTags:
     - Ability.Type.Melee
     - DamageType.Physical
-  ActivationRequiredTags:
-    - State.Combat
   ActivationBlockedTags:
     - State.Dead
     - State.Debuff.Stunned
-  ActivationOwnedTags:
-    - State.Combat
 Cost: GE_WhirlwindCost
 Cooldown: GE_WhirlwindCooldown
 Tasks:
@@ -21,14 +24,14 @@ Tasks:
     Params:
       MontageToPlay: Anim_Whirlwind
       PlayRate: 1.0
-  - Type: WaitGameplayEvent
+  - Type: WaitDelay
     Params:
-      EventTag: Event.Montage.HitWindow
+      Duration: 0.3
   - Type: ApplyEffectToActorsInRadius
     Params:
-      Radius: 500.0
       EffectClass: GE_BasicAttackDamage
-      IgnoreTargetsWithTag: Immunity.Physical
+      Radius: 500.0
+      Affiliation: Hostile
 Metadata:
   DisplayName: Whirlwind
   Description: Spin in place, striking all nearby enemies for weapon damage

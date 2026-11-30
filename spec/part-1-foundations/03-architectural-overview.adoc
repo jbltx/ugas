@@ -30,7 +30,7 @@ Logic Layer (Abilities)::
   Behavioral definitions. Abilities encapsulate the asynchronous, stateful logic of actions Actors can perform. Abilities coordinate with Tasks for complex, multi-stage execution.
 
 Mutation Layer (Effects)::
-  State change mechanism. Effects are the ONLY authorized mechanism for modifying Attributes or Tags. This restriction ensures all state changes are tracked, predicted, and synchronized. Ability implementations MUST NOT call `Tags.AddTag()`, `Tags.RemoveTag()`, or any equivalent direct tag mutation API. All tag state changes MUST flow through a `GameplayEffect` applied via the GC's effect application pipeline. This is a deliberate departure from UE4 GAS (which permits "loose tags") and is the property that makes replication of tag state tractable.
+  State change mechanism. Effects are the ONLY authorized mechanism for modifying Attributes or Tags. This restriction ensures all state changes are tracked, predicted, and synchronized. Ability implementations MUST NOT call `Tags.AddTag()`, `Tags.RemoveTag()`, or any equivalent direct tag mutation API. All tag state changes MUST flow through a `GameplayEffect` applied via the GC's effect application pipeline. This is a deliberate departure from UE4 GAS (which permits "loose tags") and is the property that makes replication of tag state tractable. The declarative tag fields outside Effects — an ability's `ActivationOwnedTags` (§8.1), a controller's `OwnedTags` (§4.3) and a scene placement's `StartupTags` (§18.2), and a region's `GrantedTags` (§17.4) — are not exceptions: each is defined as a runtime-generated `Infinite` Effect (§9.7), so every tag a GC owns is held by an active Effect.
 
 ==== 3.2 Component Relationships
 

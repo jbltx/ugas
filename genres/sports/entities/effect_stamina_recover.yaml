@@ -1,8 +1,7 @@
-# Stamina recovery: the steady regeneration that opposes sprint/action drain.
-# Infinite + Period, applied for the whole match; it tops Stamina back up between bursts of effort.
-# Blocked while sprinting (ApplicationRequiredTags can't express "not sprinting", so the engine
-# pauses/removes this while Athlete.State.Sprinting is present, mirroring the brief's "+Stamina while
-# not sprinting"). The +Stamina is clamped at MaxStamina by the attribute's Clamping.
+# Stamina recovery: the steady regeneration that opposes sprint and action costs. An always-on
+# INFINITE + PERIOD startup effect: +3 to the Stamina Base Value every 1.0, clamped at MaxStamina.
+# It is never paused or removed - it also runs during a sprint, where GE_SprintDrain's 8 per 1.0
+# outpaces it for a net -5 per 1.0.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_StaminaRecover

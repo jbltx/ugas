@@ -1,6 +1,6 @@
 # Command action set: the default input context for an RTS player issuing orders. Groups the
 # selection, order, production, cast, and camera actions into one set that is active whenever the
-# player is alive and not in a cutscene. Input buffering is enabled with a short window so that
+# GC has State.Alive (both shipped configurations list it in OwnedTags). Input buffering is enabled with a short window so that
 # rapid build/train hotkey sequences register without swallowing repeats.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
@@ -16,8 +16,6 @@ Priority: 0
 ActivationTags:
   RequiredTags:
     - State.Alive
-  BlockedTags:
-    - State.Cutscene
 Exclusive: false
 InputBuffer:
   Enabled: true

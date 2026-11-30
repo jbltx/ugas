@@ -1,0 +1,108 @@
+{
+  "id": "X08-max-instances-rejects-in-parallel",
+  "series": "X",
+  "title": "At MaxInstances a RunInParallel application fails and changes nothing",
+  "spec": [
+    "9.6",
+    "9.1"
+  ],
+  "comment": "MaxInstances 2, Duration 5. Applications at 0 and 1 succeed; the one at 2 fails (two instances are held) and adds no modifier. After the first expires at 5 there is room again: the application at 5.5 succeeds.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Power",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Might",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedTags": [
+          "State.Buff.Might"
+        ],
+        "MaxInstances": 2
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Might"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Might"
+    },
+    {
+      "id": "c",
+      "at": 2,
+      "apply": "Might"
+    },
+    {
+      "id": "d",
+      "at": 5.5,
+      "apply": "Might"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "application",
+      "id": "a",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "c",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "d",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Power": 120
+      },
+      "tags": {
+        "State.Buff.Might": 2
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Power": 110
+      }
+    },
+    {
+      "check": "state",
+      "at": 5.5,
+      "current": {
+        "Power": 120
+      },
+      "tags": {
+        "State.Buff.Might": 2
+      }
+    }
+  ]
+}

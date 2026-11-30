@@ -1,4 +1,4 @@
-# ugas
+# @ugas/spec
 
 The [Universal Gameplay Ability System](https://github.com/jbltx/ugas) specification as an
 npm package: JSON schemas, the pre-chunked spec, genre packs, the conformance corpus,
@@ -23,10 +23,15 @@ import {
   manifest,       // index.json: every packaged file with its kind and sha256
   files,          // files({ kind: 'spec-section' }) -> [{ path: 'sections/05-attributes.md', ... }]
   fileUrl,        // fileUrl('schemas/bundle.json') -> file: URL, for Node
+  genres,         // genres() -> [{ id: 'rpg', specPath: 'genres/rpg/spec.adoc', entities: [{ id, type, path }] }]
   checkReferences,
 } from '@ugas/spec';
 import type { GameplayEffect, Attribute, EntityByType, UgasEntity } from '@ugas/spec';
 ```
+
+`@ugas/spec/references` exports the reference checker alone and `@ugas/spec/types` the entity
+types alone. Both subpaths also resolve under TypeScript's legacy `node10` module
+resolution, which ignores `exports`.
 
 Validate an entity against the bundle with any Draft-07 validator, for example Ajv:
 
@@ -59,12 +64,24 @@ Paths match the published site, `https://ugas.jbltx.com/v<version>/<path>`, and 
 with their sha256 in `index.json`. Import them through the subpath exports, e.g.
 `@ugas/spec/schemas/bundle.json`, `@ugas/spec/sections/05-attributes.md`, `@ugas/spec/genres/index.json`.
 
+`index.json` and `genres/index.json` are the site's own files, so the paths inside them carry
+the site's `v<version>/` directory, which does not exist in the package. `files()` and
+`genres()` return the same listings with package-relative paths:
+
+```ts
+import { readFileSync } from 'node:fs';
+import { fileUrl, genres } from '@ugas/spec';
+
+const rpg = genres().find((pack) => pack.id === 'rpg');
+for (const entity of rpg.entities) readFileSync(fileUrl(entity.path), 'utf8'); // genres/rpg/entities/*.yaml
+```
+
 | Path | What it is |
 |------|------------|
 | `index.json` | Manifest of every file: `id`, `kind`, `path`, `sha256` |
 | `SPEC.md`, `sections/` | The spec in one file, and pre-chunked by section (`sections/index.json`) |
 | `schemas/` | `<type>.json` / `.yaml`, `bundle.json`, `examples/`, `manifest/` meta-schemas |
-| `genres/` | `index.json`, and per pack `spec.adoc` and `entities/*.yaml` |
+| `genres/` | `index.json`, and per pack `spec.adoc` and `entities/*` (`.yaml`, `.yml` or `.json`) |
 | `conformance/` | `valid/` and `invalid/` entity fixtures; `behavior/` runtime contract scenarios and format schema |
 | `rag/` | Retrieval chunks and an intent index |
 

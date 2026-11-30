@@ -109,8 +109,10 @@ interface SpatialQuery {
   tests use the hierarchical semantics of §7 (a `RequireTags` of `Faction.Enemy` matches
   `Faction.Enemy.Elite`). `Affiliation` is resolved relative to the querying GC by the implementation's
   team model.
-. *Self handling.* A query MUST exclude the querying GC's own anchor unless `Affiliation` is `SelfOnly`
-  or otherwise includes self. `ExcludeSelf` is the appropriate default for area effects.
+. *Self handling.* A query MUST exclude the querying GC's own anchor unless `Affiliation` includes
+  self: `Any`, `Allied` and `SelfOnly` do (a GC is allied with itself); `Hostile`, `Neutral` and
+  `ExcludeSelf` do not. `ExcludeSelf` matches every other GC regardless of team and is the appropriate
+  default for area effects.
 . *Determinism.* For a fixed world state and identical inputs, a query MUST return the same set, and
   ordered queries (`Nearest`) MUST return a stable order, with ties broken deterministically (e.g. by
   GC id). This is required for the predicted spatial queries of §17.7.
@@ -122,8 +124,8 @@ interface SpatialQuery {
 [NOTE]
 ====
 The remaining subsections build directly on this contract: range and area effects (§17.3) combine
-`OverlapSphere`/`OverlapCone` with a `MaxRange`; zones (§17.4) are standing region queries that grant
-tags on entry/exit; perception (§17.5) composes `OverlapSphere` with `LineOfSight`; partitioning
+`OverlapSphere`/`OverlapCone` with a `MaxRange`; zones (§17.4) are standing region queries that apply
+effects on entry and remove them on exit; perception (§17.5) composes `OverlapSphere` with `LineOfSight`; partitioning
 (§17.6) is how an engine answers all of the above efficiently; and predicted spatial queries (§17.7)
 rely on the determinism of semantic rule 3.
 ====
@@ -156,10 +158,18 @@ shape, resolved by a single §17.2 query at the moment of application.
 ----
 // Resolve the target set once, then apply to each, honoring the §9.6 execution policy.
 function ApplyAreaEffect(instigator: GC, origin: Vector3, spec: EffectSpec, area: Area): void {
-  const hits = area.Shape === "Cone"
-    ? query.OverlapCone(origin, instigator.Facing, resolve(area.Radius), area.HalfAngleDeg, area.Filter)
-    : query.OverlapSphere(origin, resolve(area.Radius), area.Filter); // Sphere
-  for (const anchor of hits) // set already ordered + capped by MaxTargets
+  // `Area` carries its filter as flat fields; there is no nested `Filter` object.
+  const filter: SpatialFilter = {
+    RequireTags: area.RequireTags,
+    ExcludeTags: area.ExcludeTags,
+    Affiliation: area.Affiliation ?? "ExcludeSelf",
+  };
+  let hits = area.Shape === "Cone"
+    ? query.OverlapCone(origin, instigator.Facing, resolve(area.Radius), area.HalfAngleDeg, filter)
+    : query.OverlapSphere(origin, resolve(area.Radius), filter); // Sphere
+  hits = SortByDistanceThenGcId(hits, origin);              // total order, rule 4
+  if (area.MaxTargets > 0) hits = hits.slice(0, area.MaxTargets);
+  for (const anchor of hits)
     ApplyGameplayEffectToTarget(anchor.Owner, spec);
 }
 ----
@@ -170,19 +180,31 @@ Normative:
   who is in the area then; anchors entering the shape afterwards are not retroactively affected.
 . `Area.Radius` MAY be `AttributeBased` (§9.4.2), so an upgrade or stat can scale the radius — the
   capability genre packs previously lacked (they hard-coded a constant radius in a task parameter).
-. The origin is the application anchor: `EffectContext.WorldOrigin` (§9.9) for a ground-targeted cast,
-  otherwise the instigator's or target's anchor.
+. *Origin.* The origin is chosen by the first rule that applies: (a) `EffectContext.WorldOrigin`
+  (§9.9) when the application supplies one (a ground-targeted cast, a projectile impact); otherwise
+  (b) the anchor of the GC the effect was applied to, when it was applied with
+  `ApplyGameplayEffectToTarget`; otherwise (c) the instigator's anchor. If none of them yields a
+  position the application fails. A `Cone` always takes its direction from the instigator's
+  orientation.
+. *Filter and self-inclusion.* `Area` carries its filter as the flat fields `RequireTags`,
+  `ExcludeTags` and `Affiliation`, which map onto a §17.2 `SpatialFilter`; affiliation is resolved
+  relative to the instigator. The instigator's own anchor is a candidate only when `Affiliation` is
+  `Any`, `Allied` or `SelfOnly`; `ExcludeSelf` (the default), `Hostile` and `Neutral` never include it.
+. *Order and truncation.* The resolved set is ordered by ascending distance from the origin, ties
+  broken by ascending GC identifier (the §17.2 rule 3 tie-break). The effect is applied to targets in
+  that order, and `MaxTargets`, when greater than `0`, keeps the first `MaxTargets` of them. This order
+  is total, so every conforming runtime truncates to the same subset.
 . Each per-target application obeys the effect's execution policy (§9.6) and the §13.7 authorization
-  checks exactly as a single-target application would; `MaxTargets` caps the set after ordering.
+  checks exactly as a single-target application would.
 . Under client-side prediction an area application is predicted only if its query is deterministic
   (§17.2 rule 3, §17.7); otherwise it defers to server authority.
 
 ==== 17.4 Zones and Regions
 
-A *zone* (region) is a standing volume in the world that grants Gameplay Tags to the GCs whose anchor
-is inside it, and removes them on exit. Zones formalise a pattern the specification previously only
-illustrated — the biome effects of §16.2 (mud/asphalt applied by vehicle position) and the
-"zone transition" buff-clearing of §14 — as a first-class, query-driven construct.
+A *zone* (region) is a standing volume in the world that applies Gameplay Effects to the GCs whose
+anchor is inside it, and removes them on exit. Zones formalise a pattern the specification previously
+only illustrated — the biome effects of §16.2 (mud/asphalt applied by vehicle position) — as a
+first-class, query-driven construct.
 
 [source,typescript]
 ----
@@ -201,38 +223,53 @@ struct Region {
   /** Which GCs the region acts on (§17.2 SpatialFilter); empty = all spatial GCs. */
   Filter?: SpatialFilter;
 
-  /** Tags granted to a GC while its anchor is inside the region; removed on exit. */
-  GrantedTags: GameplayTag[];
+  /** Effects (by name) applied to a GC when its anchor enters the region; removed on exit. */
+  AppliedEffects?: string[];
+
+  /**
+   * Tags held by a GC while its anchor is inside the region. Shorthand for one
+   * runtime-generated Infinite effect that grants exactly these tags (§9.7).
+   */
+  GrantedTags?: GameplayTag[];
 }
 ----
 
+A region MUST declare at least one of `AppliedEffects` and `GrantedTags`.
+
 ===== Membership semantics (normative)
 
-A region's occupancy is a standing §17.2 query: the anchors inside `Shape` matching `Filter`.
+A region's occupancy is a standing §17.2 query: the anchors inside `Shape` matching `Filter`. Since a
+region is not a GC, `Filter.Affiliation` has nothing to be relative to; only `RequireTags` and
+`ExcludeTags` are meaningful on a region.
 
-. *Grant on entry, remove on exit.* When a GC's anchor enters a region, the region MUST grant each of
-  its `GrantedTags` to that GC; when the anchor leaves, the region MUST remove them. Grants use the
-  reference-counted tag container of §7.2 — a GC inside two overlapping regions that grant the same tag
-  holds it once per region and keeps it until it leaves both.
-. *Tags, not direct mutation.* A region affects occupants only by granting tags (§3.1: state flows
-  through tags and effects, never direct mutation). Gameplay reacts to those tags — e.g. a
-  `Zone.Hazard.Fire` tag is the `ApplicationRequiredTags` of a burning Effect, or a `Biome.Snow` tag
-  gates a cold-exposure Effect (as in §16.2).
+. *Apply on entry, remove on exit.* When a GC's anchor enters a region, the region MUST apply each
+  of its `AppliedEffects` to that GC, in listed order, then the generated effect for `GrantedTags`.
+  When the anchor leaves, the region MUST remove exactly the instances it applied to that GC —
+  not other instances of the same effects that an ability or another region applied. Tags follow from
+  the reference-counted container of §7.2: a GC inside two overlapping regions that grant the same
+  tag holds it once per region and keeps it until it leaves both.
+. *Effects, not direct mutation.* A region changes its occupants only by applying Effects (§3.1).
+  This is the §16.2 pattern: a mud region lists `GE_Biome_Mud`, whose modifiers and granted tags hold
+  while the vehicle is in the mud and end when it drives out. A region does not "trigger" anything
+  else. There is no general rule by which a tag appearing on a GC applies or removes an unrelated
+  Effect: `ApplicationRequiredTags` is tested once, when something applies the effect (§9.1).
+. *Application details.* Region-applied effects have no instigator; their `EffectContext.WorldOrigin`
+  is the region's `Origin`, and their level is `1`. An application that fails (§9.1) is not retried
+  while the GC stays inside; it is attempted again on the next entry. A `HasDuration` effect may
+  expire while its target is still inside and is likewise not re-applied until re-entry. An `Instant`
+  effect is applied once per entry and has nothing to remove on exit.
 . *Evaluation cadence.* Region membership is re-evaluated on the ambient §10.6 spatial budget
   (50–100 ms is sufficient for entry/exit). An implementation MAY instead use engine trigger-volume
-  callbacks, provided the observable grant/remove semantics match.
-. *Zone transition.* Leaving a region removes its granted tags, which in turn expires any Effect gated
-  on them — the mechanism behind the §14 "clear temporary combat buffs on zone transition".
-. *Persistence.* Region-granted tags are derived from occupancy and MUST NOT be persisted as owned
-  state (§14 treats tags as derived); on load, occupancy is re-evaluated and the correct tags
-  re-granted.
+  callbacks, provided the observable apply/remove semantics match. Membership is occupancy at
+  evaluation time: a GC that stops matching `Filter` while inside is treated as having left.
+. *Persistence.* Region-applied effects and region-granted tags are derived from occupancy and MUST
+  NOT be persisted (§14); on load, occupancy is re-evaluated and the regions re-apply them.
 
 [NOTE]
 ====
 A region is authored world content — the engine typically owns its placement (a trigger volume, a
-tilemap cell, a nav area). This section defines the _membership → tag-grant_ contract; the
-authored/serialized representation of regions (a `RegionDefinition`) is provided by the reference
-implementation alongside the spatial pillar's engine binding (§15 of the roadmap), not mandated here.
+tilemap cell, a nav area). This section defines the _membership → effect_ contract; the portable
+authored representation of regions is the `Regions` array of a Scene (§18.3).
 ====
 
 ==== 17.5 Perception and Awareness
@@ -267,8 +304,8 @@ Perception is a §17.2 query from the observer's anchor:
   `LineOfSight(observerPos, targetPos)` is true.
 . *Awareness as tags.* Perception state MUST be expressed as tags (or an Effect) on the observer, never
   as hidden state — e.g. acquiring a target grants `State.Perceiving` / triggers an aggro Effect; losing
-  it removes the tag. This is the §17.4 zone pattern with the "region" being the observer's own dynamic
-  sense volume.
+  it removes that Effect. This is the §17.4 zone pattern with the "region" being the observer's own
+  dynamic sense volume. Which Effect a title applies on acquisition is title logic (§15.5).
 . *Cadence.* Perception is an ambient acquisition query and MUST honour the §10.6 budget (50–100 ms);
   it is not a per-frame gameplay-critical query unless a title requires it.
 . *No implied symmetry.* A perceiving B does not imply B perceives A; each observer evaluates its own

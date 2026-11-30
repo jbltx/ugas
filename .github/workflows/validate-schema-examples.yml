@@ -1,17 +1,28 @@
 name: Validate schema examples
 
+# Runs on every push and on pull requests. `pull_request` is what covers a PR from
+# a fork, where `push` never fires in this repository, and it tests the merge
+# result rather than the branch head.
 on:
   push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate-schema-examples:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.11"
 
@@ -20,6 +31,36 @@ jobs:
           python -m pip install --upgrade pip
           pip install PyYAML jsonschema
 
+      - name: Check every entity schema against the JSON Schema meta-schema
+        # A schema that is not itself valid draft-07 (a misspelt keyword value, a
+        # `required` that is not an array, `type: strng`) validates nothing, and
+        # the instance checks below would pass against it.
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          import yaml
+          from jsonschema import Draft7Validator
+
+          DRAFT_07 = "http://json-schema.org/draft-07/schema#"
+          failed = False
+          paths = sorted(p for p in pathlib.Path("schemas").iterdir() if p.suffix in {".json", ".yaml", ".yml"})
+          if not paths:
+              sys.exit("no schemas found in schemas/")
+          for p in paths:
+              text = p.read_text(encoding="utf-8")
+              schema = json.loads(text) if p.suffix == ".json" else yaml.safe_load(text)
+              problems = [f"{'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}"
+                          for e in Draft7Validator(Draft7Validator.META_SCHEMA).iter_errors(schema)]
+              if p.suffix == ".json" and schema.get("$schema") != DRAFT_07:
+                  problems.append(f"$schema is {schema.get('$schema')!r}, expected {DRAFT_07!r}")
+              for problem in problems:
+                  failed = True
+                  print(f"::error file={p}::{p}: {problem}")
+              if not problems:
+                  print("schema OK:", p)
+          sys.exit(1 if failed else 0)
+          PY
+
       - name: Validate schema examples
         run: |
           python scripts/validate_schema_examples.py
@@ -27,6 +68,10 @@ jobs:
       - name: Check schema equivalence
         run: |
           python scripts/compare_schema_definitions.py
+
+      - name: Check the skill schema reference is generated from schemas/
+        run: |
+          python scripts/build_skill_schema_reference.py --check
 
       - name: Check version consistency
         run: |
@@ -52,6 +97,11 @@ jobs:
         run: |
           python scripts/run_behavior_conformance.py
           python scripts/test_behavior_conformance.py
+
+      - name: Run core behavioural conformance and runner regressions
+        run: |
+          python scripts/run_core_conformance.py
+          python scripts/test_core_conformance.py
 
       - name: Run simulator regression suite
         # The bundled `ugas-schema-author` simulator's own suite. It ran nowhere in
@@ -90,17 +140,17 @@ jobs:
         working-directory: packages/spec
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
           cache: npm
           cache-dependency-path: packages/spec/package-lock.json
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.11"
 

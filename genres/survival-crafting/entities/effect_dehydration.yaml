@@ -1,8 +1,9 @@
-# Dehydration: the cascading threshold penalty for thirst, mirroring GE_Starvation. The engine
-# applies it (granting Survival.State.Dehydrated) when Thirst reaches 0 and removes it once the
-# survivor drinks. INFINITE + PERIOD, draining Health each tick - faster than starvation, since
-# dehydration kills sooner. When both are active the two drains stack additively on Health (the
-# combined per-tick loss is the sum), which the optional ExecCalc_SurvivalTick can fold into one delta.
+# Dehydration: the threshold penalty for thirst, mirroring GE_Starvation. ENGINE SEAM (core spec
+# 15.5, attribute threshold): the runtime applies this effect when Thirst reaches 0 and removes it
+# when Thirst is above 0 again (after GA_Drink). INFINITE + PERIOD: every 1.0, and once on
+# application, it writes -3 to the Health Base Value - faster than starvation. Grants
+# Survival.State.Dehydrated. When both are active they are two independent periodic effects, so
+# Health loses 2 + 3 = 5 per 1.0.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_Dehydration

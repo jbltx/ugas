@@ -5,7 +5,8 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
 Name: ShooterCombatSet
 Attributes:
-  # --- Survivability (shield absorbs first, then health; both regenerate out of combat) ---
+  # --- Survivability (shield absorbs first, then health; the shield regenerates through
+  #     GE_ShieldRegen, health does not regenerate) ---
   - Name: MaxHealth
     DefaultBaseValue: 100.0
     Category: Statistic
@@ -21,7 +22,7 @@ Attributes:
     ReplicationMode: All
     Metadata:
       DisplayName: Health
-      Description: Hit points; reaching 0 is a down/kill. Damage spills here after Shield is depleted
+      Description: Hit points. Damage spills here after Shield is depleted (ExecCalc_HitResolution). A down/kill at 0 is an engine seam
       UICategory: Survivability
   - Name: MaxShield
     DefaultBaseValue: 50.0
@@ -38,7 +39,7 @@ Attributes:
     ReplicationMode: All
     Metadata:
       DisplayName: Shield
-      Description: Regenerating overshield that absorbs incoming damage before Health
+      Description: Overshield that absorbs incoming damage before Health (ExecCalc_HitResolution); regenerated +5 per 1.0 by the always-on GE_ShieldRegen
       UICategory: Survivability
 
   # --- Movement ---
@@ -56,14 +57,14 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Weapon Damage
-      Description: Fully-aggregated per-shot damage read by GE_BallisticDamage (after all channels resolve)
+      Description: Per-shot damage; its Current Value is read from the shooter by ExecCalc_HitResolution
       UICategory: Weapon
   - Name: FireRate
     DefaultBaseValue: 10.0
     Category: Statistic
     Metadata:
       DisplayName: Fire Rate
-      Description: Rounds per second; the per-shot cooldown (GE_FireCooldown) is 1 / FireRate
+      Description: Rounds per 1.0; the per-shot cooldown (GE_FireCooldown) lasts 1 / FireRate, computed by MMC_ReciprocalRate
       UICategory: Weapon
   - Name: Spread
     DefaultBaseValue: 2.0
@@ -77,7 +78,7 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Headshot Multiplier
-      Description: Damage multiplier applied by the hit-resolution calc when the target is hit on Hitzone.Head
+      Description: Damage multiplier applied by ExecCalc_HitResolution when the hit result carries Hitzone.Head
       UICategory: Weapon
   - Name: EffectiveRange
     DefaultBaseValue: 50.0
@@ -121,23 +122,23 @@ Attributes:
     Category: Statistic
     Metadata:
       DisplayName: Reload Time
-      Description: Seconds to complete a reload; the GA_Reload wait window
+      Description: Time to complete a reload; the Duration of GE_Reloading is read from it
       UICategory: Ammo
 
-  # --- Runtime state (driven each frame by the simulation / hit-resolution calc) ---
+  # --- Outputs of the ExecCalc_HitResolution seam, written on the target of each hit ---
   - Name: DistanceToTarget
     DefaultBaseValue: 0.0
     Category: Meta
     Metadata:
       DisplayName: Distance To Target
-      Description: Live distance in metres to the traced target; compared against EffectiveRange for falloff
+      Description: Distance in metres of the last hit taken (core spec 17.2), written by ExecCalc_HitResolution after comparing it against the shooter's EffectiveRange
       UICategory: Telemetry
   - Name: EffectiveDamage
     DefaultBaseValue: 0.0
     Category: Meta
     Metadata:
       DisplayName: Effective Damage
-      Description: Output of ExecCalc_HitResolution after hitzone multiplier and range falloff; for telemetry/UI
+      Description: Damage of the last hit taken, after hitzone multiplier and range falloff and before shield absorption; written by ExecCalc_HitResolution
       UICategory: Telemetry
 Metadata:
   DisplayName: Shooter Combat Set

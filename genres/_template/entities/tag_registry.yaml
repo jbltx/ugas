@@ -1,32 +1,34 @@
-# Template entity: Gameplay Tag registry
-# Replace with the hierarchical tags this genre pack introduces.
+# Template entity: Gameplay Tag registry (file: tag_registry.yaml).
+# Replace with the hierarchical tags this genre pack introduces. Every tag any entity in the pack
+# names must be declared here, and every state tag needs a source: an effect that grants it, the
+# controller's OwnedTags, or an engine seam that applies a named effect. Say which in Description.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
 Tags:
-  - Tag: State.CanAct
-    Description: Entity is able to act
-    AllowMultiple: false
-
-  - Tag: State.Busy
-    Description: Entity is mid-action
-    AllowMultiple: false
-
-  - Tag: State.Stunned
-    Description: Entity is stunned and cannot act
-    AllowMultiple: false
-
-  - Tag: State.Damaged
-    Description: Entity recently took damage
-    AllowMultiple: false
-
-  - Tag: Ability.Example
-    Description: Example ability classification tag
-    AllowMultiple: true
-
+  # --- Lifecycle and state ---
   - Tag: State.Alive
-    Description: Entity is alive; gates the input action set
+    Description: Entity is alive; controller OwnedTags; gates the input action set
+    AllowMultiple: false
+  - Tag: State.Debuff.Stunned
+    Description: Entity cannot act; granted by GE_ExampleStunned
     AllowMultiple: false
 
-  - Tag: Input.Type.Example
-    Description: Example input action classification tag
+  # --- Ability classification (matched by Cancel/BlockAbilitiesWithTags and input ActionTags) ---
+  - Tag: Ability.Type.Example
+    Description: Example ability classification tag
+    AllowMultiple: false
+
+  # --- Cooldowns (a Cooldown effect must grant a tag under Cooldown.*) ---
+  - Tag: Cooldown.Ability.Example
+    Description: GA_Example is on cooldown; granted by GE_ExampleCooldown
+    AllowMultiple: false
+
+  # --- Effect classification (EffectTags describe an effect; they are never granted to a target) ---
+  - Tag: DamageType.Example
+    Description: Example damage classification; EffectTag of GE_ExampleDamage
+    AllowMultiple: false
+
+  # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
+  - Tag: GameplayCue.Example.Hit
+    Description: Plays hit feedback when GE_ExampleDamage lands
     AllowMultiple: false

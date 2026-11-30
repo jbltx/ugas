@@ -23,11 +23,14 @@
           "properties": {
             "seed": {
               "type": "string",
-              "pattern": "^[0-9]+$"
+              "pattern": "^[0-9]+$",
+              "description": "Unsigned 64-bit Seed as decimal text. Defaults to \"42\"."
             },
             "sub": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 65534,
+              "description": "Stream selector. Defaults to 54."
             }
           },
           "required": [],
@@ -53,24 +56,28 @@
                           "raw",
                           "float",
                           "int"
-                        ]
+                        ],
+                        "description": "Defaults to \"raw\"."
                       },
                       "minimum": {
-                        "type": "integer"
+                        "type": "integer",
+                        "description": "Inclusive lower bound for kind int; defaults to 0."
                       },
                       "maximum": {
-                        "type": "integer"
+                        "type": "integer",
+                        "description": "Exclusive upper bound for kind int; defaults to 1."
                       }
                     },
                     "required": [],
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/rngExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -97,11 +104,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/rngExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -129,11 +137,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/rngExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -155,11 +164,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/rngExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -201,16 +211,19 @@
           "properties": {
             "mana": {
               "type": "number",
-              "minimum": 0
+              "minimum": 0,
+              "description": "Defaults to 100."
             },
             "default_timeout": {
               "type": "number",
-              "minimum": 0
+              "exclusiveMinimum": 0,
+              "description": "Adapter default TimeoutMs. Defaults to 5000."
             },
             "max_requests": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 1024
+              "maximum": 1024,
+              "description": "Retained attempt identities. Defaults to 64."
             }
           },
           "required": [],
@@ -235,15 +248,18 @@
                         "type": "string"
                       },
                       "ability": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Defaults to \"Spell\"."
                       },
                       "cost": {
                         "type": "number",
-                        "minimum": 0
+                        "minimum": 0,
+                        "description": "Defaults to 10."
                       },
                       "timeout": {
                         "type": "number",
-                        "minimum": 0
+                        "exclusiveMinimum": 0,
+                        "description": "TimeoutMs; defaults to the model default_timeout."
                       }
                     },
                     "required": [
@@ -252,11 +268,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/asyncExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -278,7 +295,8 @@
                         "type": "string"
                       },
                       "ok": {
-                        "type": "boolean"
+                        "type": "boolean",
+                        "description": "Validation result; defaults to true."
                       }
                     },
                     "required": [
@@ -287,11 +305,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/asyncExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -319,11 +338,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/asyncExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -346,7 +366,8 @@
                         "minimum": 0
                       },
                       "fire_timers": {
-                        "type": "boolean"
+                        "type": "boolean",
+                        "description": "Defaults to true. False delays timer dispatch."
                       }
                     },
                     "required": [
@@ -355,11 +376,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/asyncExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -395,11 +417,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/asyncExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -420,11 +443,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/asyncExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -466,37 +490,46 @@
           "properties": {
             "mana": {
               "type": "number",
-              "minimum": 0
+              "minimum": 0,
+              "description": "Defaults to 100."
             },
             "max_millis": {
               "type": "number",
-              "minimum": 0
+              "exclusiveMinimum": 0,
+              "description": "MaxPredictionMillis. Defaults to 250."
             },
             "max_frames": {
               "type": "integer",
-              "minimum": 0
+              "exclusiveMinimum": 0,
+              "description": "MaxPredictionFrames. Defaults to 16."
             },
             "max_actions": {
               "type": "integer",
-              "minimum": 0
+              "exclusiveMinimum": 0,
+              "description": "Activation nodes predicted per frame. Defaults to 8."
             },
             "max_requests": {
               "type": "integer",
-              "minimum": 0
+              "exclusiveMinimum": 0,
+              "description": "Unresolved request identities retained. Defaults to 64."
             },
             "epoch": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "description": "Defaults to 1."
             },
             "owner": {
-              "type": "string"
+              "type": "string",
+              "description": "Defaults to \"player\"."
             },
             "period_ms": {
               "type": "number",
-              "minimum": 0
+              "minimum": 0,
+              "description": "Period of the optional periodic Mana effect; 0 (default) disables it."
             },
             "tick_mana": {
-              "type": "number"
+              "type": "number",
+              "description": "Mana added per period. Defaults to 0."
             }
           },
           "required": [],
@@ -576,11 +609,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/predictionExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -600,12 +634,13 @@
                     "properties": {
                       "milliseconds": {
                         "type": "number",
-                        "minimum": 0
+                        "minimum": 0,
+                        "description": "Local monotonic milliseconds elapsed during the call. Measures the prediction window."
                       },
                       "frames": {
                         "type": "integer",
                         "minimum": 0,
-                        "description": "Defaults to 1. Zero advances only the monotonic clock and checks expiry, without changing gameplay, recording a timer step, or resetting action capacity."
+                        "description": "Simulated frames in this call; defaults to 1. Each frame is one step and one journal record; milliseconds and simulation_ms are totals split across them (step i ends at floor(total * i / frames), the last exactly at the total). Zero advances only the monotonic clock and checks expiry, without changing gameplay, recording a step, or resetting action capacity."
                       },
                       "simulation_ms": {
                         "type": "number",
@@ -619,11 +654,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/predictionExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -653,11 +689,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/predictionExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -687,11 +724,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/predictionExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -714,55 +752,7 @@
                         "minimum": 0
                       },
                       "state": {
-                        "type": "object",
-                        "properties": {
-                          "mana": {
-                            "type": "number"
-                          },
-                          "cooldowns": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "tags": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "effects": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "period": {
-                            "type": "object",
-                            "properties": {
-                              "elapsed": {
-                                "type": "number",
-                                "minimum": 0
-                              },
-                              "count": {
-                                "type": "integer",
-                                "minimum": 0
-                              }
-                            },
-                            "required": [
-                              "elapsed",
-                              "count"
-                            ],
-                            "additionalProperties": false
-                          }
-                        },
-                        "required": [
-                          "mana",
-                          "cooldowns",
-                          "tags",
-                          "effects"
-                        ],
-                        "additionalProperties": false
+                        "$ref": "#/definitions/predictionState"
                       },
                       "outcomes": {
                         "type": "array",
@@ -790,7 +780,8 @@
                       },
                       "resolved_through": {
                         "type": "integer",
-                        "minimum": 0
+                        "minimum": 0,
+                        "description": "Contiguous terminal watermark; defaults to 0."
                       },
                       "included": {
                         "type": "array",
@@ -798,21 +789,26 @@
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 4294967295
-                        }
+                        },
+                        "description": "Bases already represented in State; defaults to none."
                       },
                       "complete_history": {
-                        "type": "boolean"
+                        "type": "boolean",
+                        "description": "Defaults to true. False means the replay suffix is unavailable."
                       },
                       "epoch": {
                         "type": "integer",
-                        "minimum": 0
+                        "minimum": 0,
+                        "description": "Defaults to the current epoch."
                       },
                       "owner": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Defaults to the current owner."
                       },
                       "checkpoint_frame": {
                         "type": "integer",
-                        "minimum": 0
+                        "minimum": 0,
+                        "description": "Client frame the State represents; defaults to 0. Recorded steps at or before it are not replayed."
                       }
                     },
                     "required": [
@@ -823,11 +819,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/predictionExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -847,10 +844,12 @@
                     "properties": {
                       "epoch": {
                         "type": "integer",
-                        "minimum": 0
+                        "minimum": 0,
+                        "description": "Must differ from the current epoch and from every retired one."
                       },
                       "owner": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Defaults to the current owner."
                       }
                     },
                     "required": [
@@ -859,11 +858,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/predictionExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -885,11 +885,12 @@
                     "additionalProperties": false
                   },
                   "expect": {
-                    "type": "object",
-                    "minProperties": 1
+                    "$ref": "#/definitions/predictionExpect"
                   },
                   "error": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Exact error the step must fail with. Absent means the step must succeed.",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -910,5 +911,222 @@
       ],
       "additionalProperties": false
     }
-  ]
+  ],
+  "definitions": {
+    "predictionState": {
+      "type": "object",
+      "properties": {
+        "mana": {
+          "type": "number"
+        },
+        "cooldowns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "period": {
+          "type": "object",
+          "properties": {
+            "elapsed": {
+              "type": "number",
+              "minimum": 0
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "elapsed",
+            "count"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "mana",
+        "cooldowns",
+        "tags",
+        "effects"
+      ],
+      "additionalProperties": false
+    },
+    "rngExpect": {
+      "description": "Observation fields an rng step may assert. Arrays compare in order.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "output": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Every value produced so far, in draw order; restore does not truncate it."
+        },
+        "draws": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Raw words consumed by gameplay draws at the current cursor."
+        },
+        "state": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "description": "64-bit generator state as unsigned decimal text."
+        },
+        "increment": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "description": "64-bit stream increment as unsigned decimal text."
+        }
+      }
+    },
+    "asyncExpect": {
+      "description": "Observation fields an async step may assert. Arrays compare in order.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "mana": {
+          "type": "number"
+        },
+        "now": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Monotonic milliseconds."
+        },
+        "commits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Committed attempt IDs in commit order."
+        },
+        "pending": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Pending attempt IDs, sorted ascending."
+        },
+        "active": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Active attempt IDs, sorted ascending."
+        },
+        "terminal": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "Accepted",
+              "Rejected",
+              "Cancelled"
+            ]
+          },
+          "description": "Terminal outcome per attempt ID; key order is irrelevant."
+        },
+        "cooldowns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Abilities on cooldown, sorted ascending."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Attempt IDs whose activation-owned tags are held, sorted ascending."
+        },
+        "trace": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(pending|rejected|accepted|cancelled|ended):"
+          },
+          "description": "Transitions in the order they happened."
+        }
+      }
+    },
+    "predictionExpect": {
+      "description": "Observation fields a prediction step may assert. Arrays compare in order.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/definitions/predictionState"
+        },
+        "overlays": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Live presentation overlays as Base:Sub labels, sorted ascending."
+        },
+        "pending": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "description": "Bases without a terminal outcome, ascending."
+        },
+        "journal": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "description": "Bases of the speculative requests in the replay journal, in journal order."
+        },
+        "history_frames": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Replay journal records (one per simulated frame that holds at least one action)."
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "watermark": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trace": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^((predict|send|authority|unwind|replay|replay-step|cancel|update):[0-9]+|ineligible:[0-9]+:[0-9]+|expired|resync|reconnect)$"
+          },
+          "description": "Events in the order they happened."
+        }
+      }
+    }
+  }
 }

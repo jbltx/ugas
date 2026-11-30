@@ -1,0 +1,5 @@
+# label: invalid — a Custom modifier must name its CalculatorClass
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
+Name: Mod_Custom
+Type: Custom
+Params: {}

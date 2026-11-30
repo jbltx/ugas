@@ -16,6 +16,15 @@
       "args": {
         "milliseconds": 10,
         "fire_timers": false
+      },
+      "expect": {
+        "pending": [
+          "A"
+        ],
+        "terminal": {},
+        "trace": [
+          "pending:A"
+        ]
       }
     },
     {

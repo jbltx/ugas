@@ -1,0 +1,110 @@
+{
+  "id": "G06-action-super-mushroom",
+  "series": "G",
+  "title": "Action: the Super Mushroom's hit point is real - Health 1 -> 2 -> 1 -> 0",
+  "spec": [
+    "5.2",
+    "9.2",
+    "5.4"
+  ],
+  "comment": "genres/action, a small hero: GC_PlayerCharacter without its startup effect and with Health at the set default 1 (the shipped configuration starts already powered up, Health 2). The pickup (title logic) applies GE_SuperMushroom (Infinite: State.PowerUp.Super, Scale x2) and GE_SuperMushroom_Heal (Instant +1 Health). Two contacts (collision seam) apply GE_ContactDamage: 2 -> 1 -> 0. Because the hit point is a Base Value write and not a temporary +1, the hero can reach 0. A further contact leaves Health at its Min 0.",
+  "pack": {
+    "name": "action",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "Health",
+      "MaxHealth",
+      "Scale"
+    ],
+    "base_values": {
+      "Health": 1
+    },
+    "startup_effects": false
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "GE_SuperMushroom",
+      "comment": "Pickup: the Super form."
+    },
+    {
+      "at": 1,
+      "apply": "GE_SuperMushroom_Heal",
+      "comment": "Pickup: the extra hit point."
+    },
+    {
+      "at": 2,
+      "apply": "GE_ContactDamage",
+      "comment": "Collision seam: first contact."
+    },
+    {
+      "at": 3,
+      "apply": "GE_ContactDamage",
+      "comment": "Second contact."
+    },
+    {
+      "at": 4,
+      "apply": "GE_ContactDamage",
+      "comment": "Third contact."
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Health": 1,
+        "Scale": 1
+      },
+      "tags": {
+        "State.PowerUp.Super": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 2,
+        "Scale": 2
+      },
+      "base": {
+        "Health": 2,
+        "Scale": 1
+      },
+      "tags": {
+        "State.PowerUp.Super": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 1
+      },
+      "base": {
+        "Health": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 0
+      },
+      "base": {
+        "Health": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Health": 0
+      },
+      "base": {
+        "Health": 0
+      }
+    }
+  ]
+}

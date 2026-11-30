@@ -1,57 +1,60 @@
 # Survival / Crafting genre tag taxonomy. ADDITIVE: introduces genre-specific tags only.
-# The core lifecycle tags it uses (State.Alive / State.Dead) are declared at the end so the pack
-# resolves as a standalone entity set.
-# Every survival state below is GRANTED BY AN EFFECT, never written directly by an ability.
+# The core lifecycle tag it uses (State.Alive) is declared at the end so the pack resolves as a
+# standalone entity set.
+# Every survival state below is GRANTED BY AN EFFECT; each description names the effect and what
+# applies it (an ability, a region, or an engine seam listed in the pack spec).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
 Tags:
-  # --- Survival states (granted by the cascading threshold effects; gate abilities and cues) ---
+  # --- Survival states (granted by the threshold and exposure effects; gate abilities and cues) ---
   - Tag: Survival.State.Starving
-    Description: Hunger has bottomed out; granted by GE_Starvation, which drains Health each tick
+    Description: Hunger is at 0; granted by GE_Starvation, which the starvation seam applies and which drains Health
     AllowMultiple: false
   - Tag: Survival.State.Dehydrated
-    Description: Thirst has bottomed out; granted by GE_Dehydration, which drains Health each tick
+    Description: Thirst is at 0; granted by GE_Dehydration, which the dehydration seam applies and which drains Health
     AllowMultiple: false
   - Tag: Survival.State.Exhausted
-    Description: Stamina has bottomed out; granted by GE_Exhaustion, blocks sprinting until stamina recovers
+    Description: Stamina hit 0; granted by GE_Exhaustion, which the exhaustion seam applies at 0 and removes at 25. Ends and blocks GA_Sprint
     AllowMultiple: false
   - Tag: Survival.State.Cold
-    Description: Body temperature fell below the comfort window; granted by GE_Exposure_Cold
+    Description: Exposed to cold; granted by GE_Exposure_Cold while a cold region applies it
+    AllowMultiple: false
+  - Tag: Survival.State.Hypothermic
+    Description: Body temperature is below 36 C; granted by GE_Hypothermia, which the temperature seam applies and which drains Health
     AllowMultiple: false
   - Tag: Survival.State.Hot
-    Description: Body temperature rose above the comfort window; granted by GE_Exposure_Heat
+    Description: Exposed to heat; granted by GE_Exposure_Heat while a hot region applies it
     AllowMultiple: false
   - Tag: Survival.State.Overencumbered
-    Description: CarryWeight exceeds MaxCarryWeight; granted by GE_Overencumbered, which slows movement
-    AllowMultiple: false
-  - Tag: Survival.State.Sheltered
-    Description: Inside shelter / near a heat source; suppresses cold exposure and speeds stamina regen
+    Description: CarryWeight exceeds MaxCarryWeight; granted by GE_Overencumbered, which the encumbrance seam applies. Slows movement and blocks GA_Sprint
     AllowMultiple: false
 
-  # --- Activity states (granted by activity effects while a gather/craft wait is in progress) ---
+  # --- Activity states (granted by effects their ability applies and removes) ---
   - Tag: Survival.State.Gathering
-    Description: A harvest is in progress; granted by GE_Gathering for the duration of the gather wait
+    Description: A harvest is in progress; granted by GE_Gathering, applied and removed by GA_Gather
     AllowMultiple: false
   - Tag: Survival.State.Crafting
-    Description: A craft is in progress; granted by GE_Crafting for the duration of the craft wait
+    Description: A craft is in progress; granted by GE_Crafting, applied and removed by GA_Craft
     AllowMultiple: false
   - Tag: Survival.State.Sprinting
-    Description: Sprinting; granted by GE_Sprinting while GA_Sprint is held, draining stamina
+    Description: Sprinting; granted by GE_Sprinting, applied and removed by GA_Sprint
     AllowMultiple: false
 
-  # --- Item / resource classification (carried inventory; gate consume/craft abilities) ---
+  # --- Item classification. Food / Water / Material classify WORLD items (pickups, containers) for
+  #     the title's pickup logic; the survivor's own stock is counted in the Food, Water and Materials
+  #     attributes. Only Item.Type.Tool is ever held by the survivor (granted by GE_CraftedTool) ---
   - Tag: Item.Type.Food
-    Description: Edible item; consumed by GA_ConsumeFood to restore Hunger
+    Description: An edible world item; collecting one applies GE_PickupFood (pickup seam)
     AllowMultiple: true
   - Tag: Item.Type.Water
-    Description: Drinkable item; consumed by GA_Drink to restore Thirst
+    Description: A drinkable world item; collecting one applies GE_PickupWater (pickup seam)
     AllowMultiple: true
   - Tag: Item.Type.Material
-    Description: Raw crafting material gathered from a resource node
+    Description: A raw crafting material item in the world
     AllowMultiple: true
     DevComment: Extension point for typed crafting materials (e.g. Item.Type.Material.Wood, Item.Type.Material.Stone); gate craft recipes on sub-tags when the pack is extended
   - Tag: Item.Type.Tool
-    Description: A crafted tool; equipping it grants a gathering/crafting buff (GE_CraftedTool)
+    Description: Has the crafted carrying tool; granted by GE_CraftedTool (+25 MaxCarryWeight). Blocks GA_Craft
     AllowMultiple: true
 
   # --- Ability classification ---
@@ -71,7 +74,8 @@ Tags:
     Description: Locomotion ability (sprint, climb)
     AllowMultiple: false
 
-  # --- Resource nodes (gather targets; gate GA_Gather and pick the yielded material) ---
+  # --- Resource nodes (tags of gatherable world actors, read by the title's interaction trace
+  #     before it requests GA_Gather; never held by the survivor) ---
   - Tag: Resource.Node.Tree
     Description: A harvestable tree; yields wood
     AllowMultiple: false
@@ -85,26 +89,21 @@ Tags:
     Description: A water source; a fill point for water containers
     AllowMultiple: false
 
-  # --- Biome / environment (granted by area volumes; drive temperature exposure) ---
+  # --- Biomes (granted by a Region's GrantedTags, core spec 17.4, alongside the exposure effect the
+  #     same region lists in AppliedEffects; descriptive only, no ability tests them) ---
   - Tag: Biome.Temperate
-    Description: Mild biome; temperature sits inside the comfort window
+    Description: Mild biome region; applies no exposure effect
     AllowMultiple: false
   - Tag: Biome.Snow
-    Description: Frozen biome; drives GE_Exposure_Cold
+    Description: Frozen biome region; its AppliedEffects list GE_Exposure_Cold
     AllowMultiple: false
   - Tag: Biome.Desert
-    Description: Arid biome; drives GE_Exposure_Heat and faster thirst loss
-    AllowMultiple: false
-  - Tag: Environment.TimeOfDay.Night
-    Description: Night; colder ambient temperature and reduced visibility
+    Description: Arid biome region; its AppliedEffects list GE_Exposure_Heat
     AllowMultiple: false
 
-  # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
+  # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
   - Tag: State.Alive
-    Description: Entity is alive and active
-    AllowMultiple: false
-  - Tag: State.Dead
-    Description: Entity is dead
+    Description: Entity is alive and active; held through the controller's OwnedTags for the GC's lifetime
     AllowMultiple: false
 
   # --- Gameplay cues (cosmetic feedback triggered by Effects) ---

@@ -1,5 +1,8 @@
-# Cost for GA_BuyGenerator: spends Currency on the next generator. This is the base price; the
-# engine scales the price geometrically with the count owned, so the ability is gated on the balance.
+# Cost for GA_BuyGenerator: a flat 50 Currency per generator. The purchase is affordable when
+# Currency - 50 stays at or above the attribute's Min of 0 (core spec §8.3), i.e. from a balance of 50.
+# The price does not scale with the number owned: a cost is adjustable only when its magnitude is
+# derived from an Attribute (§8.5), so a title that wants the usual geometric price curve makes this
+# magnitude AttributeBased on a price attribute it maintains.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_BuyGeneratorCost
