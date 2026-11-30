@@ -1,6 +1,6 @@
 # On-Foot action set: the default input context for a shooter character on the ground.
 # Groups all nine actions (combat, movement, general) into a single set that is active
-# whenever the player is alive and not inside a vehicle or cutscene. Input buffering is
+# whenever the character has State.Alive. Suspending input in a vehicle or cutscene is the title's job. Input buffering is
 # enabled with a tight 0.12 s window (max 2 queued events) so that rapid fire/reload
 # sequences feel responsive without swallowing unintended repeats.
 
@@ -20,9 +20,6 @@ Priority: 0
 ActivationTags:
   RequiredTags:
     - State.Alive
-  BlockedTags:
-    - State.InVehicle
-    - State.Cutscene
 Exclusive: false
 InputBuffer:
   Enabled: true
