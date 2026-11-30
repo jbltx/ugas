@@ -75,6 +75,11 @@ covers how it is published.
 | [schemas/gameplay_effect.yaml](schemas/gameplay_effect.yaml) | Gameplay Effect Schema Definition |
 | [schemas/gameplay_ability.yaml](schemas/gameplay_ability.yaml) | Gameplay Ability Schema Definition |
 | [schemas/gameplay_tag.yaml](schemas/gameplay_tag.yaml) | Gameplay Tag Schema Definition |
+| [schemas/input_action.yaml](schemas/input_action.yaml) | Input Action Schema Definition |
+| [schemas/input_action_set.yaml](schemas/input_action_set.yaml) | Input Action Set Schema Definition |
+| [schemas/input_mapping.yaml](schemas/input_mapping.yaml) | Input Mapping Schema Definition |
+| [schemas/input_modifier.yaml](schemas/input_modifier.yaml) | Input Modifier Schema Definition |
+| [schemas/scene.yaml](schemas/scene.yaml) | Scene Composition Schema Definition |
 
 | Example Path                                   | Description                              |
 |-----------------------------------------------|------------------------------------------|
@@ -132,7 +137,7 @@ Asynchronous, stateful action units with lifecycle: Grant -> TryActivate -> Acti
 4. Grant Abilities to Actors
 5. Apply Effects through Abilities or directly via GC
 
-See [SPEC.adoc](SPEC.adoc) Section 14 for implementation examples.
+See [SPEC.adoc](SPEC.adoc) Section 15 for implementation examples.
 
 ## Case Studies
 
