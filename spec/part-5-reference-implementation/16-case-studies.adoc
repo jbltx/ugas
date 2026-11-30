@@ -206,15 +206,14 @@ Name: "GE_Biome_Asphalt"
 DurationPolicy: Infinite
 ApplicationRequiredTags:
   - "Vehicle"
-Modifiers:
-  - Attribute: "TireGripMultiplier"
-    Operation: Override
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.0
+# No modifier: asphalt is the baseline grip. An Override to 1.0 here would replace
+# the whole computed value (§5.3 step 6) and erase every tuning upgrade.
 GrantedTags:
   - "Surface.Asphalt"
 ----
+
+Each biome is a region of the track (§17.4) that lists its effect under `AppliedEffects`: the effect is
+applied when the vehicle's anchor enters the region and removed when it leaves.
 
 ===== Physics Integration
 
