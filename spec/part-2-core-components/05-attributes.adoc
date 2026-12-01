@@ -80,8 +80,9 @@ according to the operation:
 
 * `Add` / `AddPost` — add the (signed) magnitude to the Base Value.
 * `Override` — set the Base Value to the magnitude.
-* `Multiply` — scale the Base Value by `stem:[(1 + m)]`, the same signed-bonus convention the
-  Current-Value pipeline uses (§5.3): a magnitude of `+1.0` doubles the Base Value, `-0.25` removes 25%.
+* `Multiply` — scale the Base Value by `stem:[\max(0,\ 1 + m)]`, the same signed-bonus convention the
+  Current-Value pipeline uses (§5.3): a magnitude of `+1.0` doubles the Base Value, `-0.25` removes 25%,
+  and a magnitude of `-1` or below removes all of it (the factor is floored at zero, as a channel's is).
   Channel grouping is a Current-Value concept and does not apply to a Base-Value write — each Instant
   `Multiply` scales the Base Value independently, in authored order.
 
@@ -114,7 +115,7 @@ The Current Value stem:[V_{current}] is calculated as:
 
 [stem]
 ++++
-V_{current} = \max\left( V_{min},\ \min\left( V_{max},\ \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \left(1 + \sum_{k \in c} m_k\right) + \sum b_l \right) \right)
+V_{current} = \max\left( V_{min},\ \min\left( V_{max},\ \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \max\left(0,\ 1 + \sum_{k \in c} m_k\right) + \sum b_l \right) \right)
 ++++
 
 Where:
@@ -125,20 +126,21 @@ Where:
 - stem:[b_l] = Post-multiply flat additive modifiers (`AddPost` operations; very rare)
 - stem:[V_{min}], stem:[V_{max}] = clamping constraints
 
-Note that clamping is not mandatory; the simplified form is:
+An active `Override` replaces the bracketed result before clamping (step 6 below). For an Attribute that declares no bounds the clamp is absent and the formula is:
 
 [stem]
 ++++
-V_{current} = \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \left(1 + \sum_{k \in c} m_k\right) + \sum b_l
+V_{current} = \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \max\left(0,\ 1 + \sum_{k \in c} m_k\right) + \sum b_l
 ++++
 
 ===== Channel Aggregation
 
-The channel product stem:[\prod_{c \in C}\!\left(1 + \sum_{k \in c} m_k\right)] is how the "damage bucket" design is expressed at the pipeline level:
+The channel product stem:[\prod_{c \in C}\!\max\left(0,\ 1 + \sum_{k \in c} m_k\right)] is how the "damage bucket" design is expressed at the pipeline level:
 
 - _Same channel → bonuses ADD._ All `Multiply` modifiers sharing a `Channel` value contribute their magnitudes additively. The channel's effective factor is `1 + sum of magnitudes`. Two +20% bonuses in the same channel yield ×1.40, not ×1.44.
 - _Different channels → factors MULTIPLY._ Each channel produces one effective factor; those factors are multiplied together. A ×1.40 channel and a ×1.30 channel yield ×1.82.
 - _No channel → isolated singleton._ A `Multiply` modifier without a `Channel` is in its own implicit channel, so its contribution is `1 + magnitude` — independent of all other modifiers.
+- _A factor is never negative._ A channel's effective factor is `max(0, 1 + sum of magnitudes)`. Penalties that sum past −100% — two −60% slows in one channel — remove the whole value; they MUST NOT turn the factor negative and flip the sign of the result. The floor is applied per channel, before the factors are multiplied, so two channels below zero give `0`, not a positive product.
 
 This is the primary tool for preventing linear power creep: bonuses from the same source category (e.g., "damage bonuses from gear") are additive within a channel, while bonuses from categorically different sources (e.g., "gear bonuses" vs. "legendary powers") are multiplicative across channels.
 
@@ -148,22 +150,27 @@ The order of operations is CRITICAL for deterministic results:
 
 1. Sum all flat additive modifiers (`Add`): `flat = ΣAdd`
 2. Apply flat additions to Base Value: `value = Base + flat`
-3. Group `Multiply` modifiers by `Channel`. For each channel, sum the magnitudes: `channel_factor = 1 + Σm_k`
+3. Group `Multiply` modifiers by `Channel`. For each channel, sum the magnitudes and floor the factor at zero: `channel_factor = max(0, 1 + Σm_k)`
 4. Multiply all channel factors together and apply: `value *= Π channel_factor`
 5. Add sum of all post-multiply flat additive modifiers (`AddPost`): `value += ΣAddPost`
 6. Apply `Override` modifiers (if any, replacing the result) — see conflict resolution below
 7. Apply clamping constraints
+
+Sums and products are taken over the modifiers in _application order_: effects in the order they
+were applied to the GC, each effect's modifiers in authored order, channels in the order of their
+first modifier. Floating-point addition is not associative, so a fixed order is what makes two
+runtimes produce the same bits from the same state.
 
 ===== Override Conflict Resolution
 
 When multiple active Override modifiers target the same Attribute simultaneously, implementations MUST resolve the conflict deterministically using the following ordered rules:
 
 1. _Priority wins_: The Override modifier from the `GameplayEffect` with the highest `Priority` value replaces the result. Lower-priority Overrides are ignored for that Attribute.
-2. _Last-applied wins on tie_: If two or more competing Override modifiers share the same `Priority`, the one from the most recently applied effect wins (LIFO order, determined by application timestamp).
+2. _Last-applied wins on tie_: If two or more competing Override modifiers share the same `Priority`, the one from the most recently applied effect wins. "Most recently applied" is the GC's application order (§9.3 rule 4) — a sequence, not a clock reading: two effects applied at the same instant are still ordered, a `RunInMerge` re-application does not move an instance (§9.6), and the order survives a save and a load (§14.2).
 
 `Priority` defaults to `0`. Effects intended to be overrideable by other effects should use lower priority values (e.g. `-10`); effects that must always dominate should use higher values (e.g. `100`).
 
-> _Example:_ A "Freeze" effect sets `MoveSpeed` Override to `0` at Priority `10`. A "Slow` effect also sets an Override to `50` at Priority `5`. The Freeze wins because `10 > 5`. If a "Root" effect then sets an Override to `0` at Priority `10`, it ties with Freeze — the more recently applied effect's Override is used, but the end result is identical.
+> _Example:_ A "Freeze" effect sets `MoveSpeed` Override to `0` at Priority `10`. A "Slow" effect also sets an Override to `50` at Priority `5`. The Freeze wins because `10 > 5`. If a "Root" effect then sets an Override to `0` at Priority `10`, it ties with Freeze — the more recently applied effect's Override is used, but the end result is identical.
 
 ===== Example Calculation
 

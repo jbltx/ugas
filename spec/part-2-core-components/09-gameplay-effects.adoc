@@ -188,6 +188,26 @@ Let stem:[t_0] be the time the instance became active, stem:[P] its period and s
   modifiers while the effect is active (§5.2).
 . *Removal.* An explicit removal at the same instant as a due execution or expiry is processed after
   applications and before executions: an effect removed at an instant does not execute at it.
+. *Same instant.* The rules above are stated over exact times, and a runtime that keeps time in
+  binary floating point holds neither `0.3` nor `3 × 0.1` exactly. A runtime MUST decide "is this
+  event due" and "are these two events at the same instant" as they are decided over the authored
+  decimal values: `Duration: 0.3` with `Period: 0.1` executes three times, and ten updates of `0.1`
+  reach an event due at `1.0`. Two ways of meeting this conform:
++
+--
+* an exact time representation — integer ticks, rationals or decimals; or
+* a tolerance. Two times stem:[a] and stem:[b] are the same instant when
+  stem:[|a - b| \le \max(\varepsilon_{abs},\ \varepsilon_{rel} \times \max(|a|, |b|))], and an event due at
+  stem:[d] is due at time stem:[t] when stem:[t \ge d] or stem:[t] and stem:[d] are the same
+  instant. For time held in binary64 the reference tolerances are
+  stem:[\varepsilon_{abs} = 5 \times 10^{-11}] and stem:[\varepsilon_{rel} = 10^{-12}]. A runtime
+  whose time is coarser (binary32) MUST document the tolerance it uses.
+--
++
+An execution that is the same instant as its own effect's expiry is _at_ the expiry (rule 2),
+whichever side of it the arithmetic lands on. Data that needs two distinct events closer together
+than a runtime's tolerance is not portable to that runtime; authored durations, periods and delays
+SHOULD be multiples of a step no finer than stem:[10^{-6}].
 
 [source,yaml,subs="+attributes"]
 ----
@@ -240,7 +260,7 @@ The order is fixed by rule 4 above — application order — so the outcome is r
 | `Multiply`
 | Channel-aggregated bonus
 | Step 4
-| Signed bonus: `+0.25` = +25%, `−0.25` = −25%. Modifiers in the same `Channel` add their bonuses; channel effective factors multiply across channels. See §5.3 Channel Aggregation.
+| Signed bonus: `+0.25` = +25%, `−0.25` = −25%. Modifiers in the same `Channel` add their bonuses; channel effective factors multiply across channels and are never negative. See §5.3 Channel Aggregation.
 | `Override`
 | Replace value
 | Step 6
@@ -258,7 +278,7 @@ struct Modifier {
   /**
    * Modification operation.
    * - Add:      Pre-multiply flat additive (pipeline step 2)
-   * - Multiply: Signed bonus, channel-aggregated as (1 + Σm) (pipeline step 4)
+   * - Multiply: Signed bonus, channel-aggregated as max(0, 1 + Σm) (pipeline step 4)
    * - AddPost:  Post-multiply flat additive (pipeline step 5; very rare)
    * - Override: Replace the computed value entirely (pipeline step 6)
    */
@@ -272,7 +292,7 @@ struct Modifier {
    *
    * Semantics (see §5.3 Channel Aggregation for the full formula):
    * - Modifiers with the SAME Channel add their bonuses together before
-   *   the channel's effective factor (1 + sum) is computed.
+   *   the channel's effective factor max(0, 1 + sum) is computed.
    * - Modifiers in DIFFERENT Channels produce independent factors that
    *   multiply against each other.
    * - A modifier with no Channel is in its own implicit singleton channel,

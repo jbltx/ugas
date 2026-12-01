@@ -95,7 +95,7 @@ unsupported rather than as typos.
 ## Operations
 
 - **Add** — flat, applied before the multiply step.
-- **Multiply** — a signed bonus, aggregated per `channel` as `(1 + Σ magnitudes)`: `0.5`
+- **Multiply** — a signed bonus, aggregated per `channel` as `max(0, 1 + Σ magnitudes)`: `0.5`
   is +50%, `-0.5` is −50%. Modifiers sharing a channel add their magnitudes; distinct
   channels multiply; a modifier with no channel is its own singleton.
 - **AddPost** — flat, applied after the multiply step.

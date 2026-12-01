@@ -81,5 +81,19 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - JSON Schema: Draft-07 (the dialect the published UGAS schemas declare in their `$schema`)
 - YAML 1.2 Specification
 
+==== 1.5 Numeric Model
+
+Attribute values, magnitudes and times are real numbers; a runtime represents them in IEEE 754
+floating point or in an exact form. Three rules keep results comparable across runtimes:
+
+- _Values._ Attribute values and magnitudes SHOULD be held in binary64. A runtime that uses
+  binary32 conforms within that format's precision: it reproduces the specified results to the
+  accuracy binary32 allows, and MUST document the tolerance it compares with.
+- _Order._ Where this specification sums or multiplies several contributions, it fixes the order
+  (§5.3), because floating-point arithmetic is not associative.
+- _Time._ Whether an event is due, and whether two events fall on the same instant, is decided as
+  it would be over the authored decimal values, by an exact time representation or a stated
+  tolerance (§9.3 rule 7).
+
 '''
 

@@ -51,7 +51,7 @@ yourself.
 The UGAS modifier pipeline computes CurrentValue as:
 
 ```
-CurrentValue = clamp( (BaseValue + Σ Add) × Π_channels (1 + Σ magnitudes) + Σ AddPost )
+CurrentValue = clamp( (BaseValue + Σ Add) × Π_channels max(0, 1 + Σ magnitudes) + Σ AddPost )
 ```
 
 There is no separate "additive percentage" operation — the only operations are `Add`,
@@ -62,7 +62,7 @@ magnitude `-0.5` (a magnitude of `0.5` would be a +50% bonus).
 Full 7-step pipeline (spec §5.3 Order of Operations):
 1. Sum all flat `Add` magnitudes: `flat = ΣAdd`
 2. Apply to Base Value: `value = Base + flat`
-3. Group `Multiply` modifiers by `Channel`; per channel `factor = 1 + Σ magnitudes`
+3. Group `Multiply` modifiers by `Channel`; per channel `factor = max(0, 1 + Σ magnitudes)`
 4. Multiply all channel factors together: `value *= Π factor`
 5. `AddPost` modifiers (flat, post-multiply — rare): `value += ΣAddPost`
 6. `Override` — replaces the result entirely (highest Priority wins)

@@ -4,7 +4,7 @@
 Simulates how attributes evolve over time under gameplay effects,
 following the UGAS modifier pipeline (spec §5.3):
 
-  CurrentValue = (BaseValue + Σ Add) × Π_channels (1 + Σ magnitudes) + Σ AddPost
+  CurrentValue = (BaseValue + Σ Add) × Π_channels max(0, 1 + Σ magnitudes) + Σ AddPost
   then apply Override, then clamp.
 
 `Multiply` magnitudes are SIGNED BONUSES (+0.25 = +25%, -0.25 = -25%), not raw
@@ -826,9 +826,11 @@ def compute_unclamped(state: AttributeState) -> float:
         key = channel if channel is not None else ("<singleton>", i)
         channel_sums[key] = channel_sums.get(key, 0.0) + magnitude
 
-    # Step 4: multiply all channel factors together
+    # Step 4: multiply all channel factors together. A channel's factor is floored at
+    # zero (§5.3): penalties summing past -100% remove the whole value, they do not
+    # flip its sign.
     for channel_total in channel_sums.values():
-        result *= 1.0 + channel_total
+        result *= max(0.0, 1.0 + channel_total)
 
     # Step 5: AddPost
     result += sum(magnitude for _owner, magnitude in state.add_post_modifiers)
@@ -866,8 +868,9 @@ def apply_instant_modifiers(
             # Spec §5.2: an Instant Multiply scales the Base Value by (1 + magnitude),
             # the same signed-bonus convention the Current-Value pipeline uses. Channel
             # grouping does not apply to a Base-Value write; each Instant Multiply scales
-            # independently in authored order. Magnitude 0 is therefore the identity.
-            state.base_value *= 1.0 + mod.value
+            # independently in authored order. Magnitude 0 is therefore the identity,
+            # and the factor is floored at zero like a channel's (§5.3).
+            state.base_value *= max(0.0, 1.0 + mod.value)
         elif mod.operation == "Override":
             state.base_value = mod.value
         elif mod.operation == "AddPost":

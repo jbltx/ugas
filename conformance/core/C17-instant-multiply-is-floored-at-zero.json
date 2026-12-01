@@ -1,0 +1,50 @@
+{
+  "id": "C17-instant-multiply-is-floored-at-zero",
+  "series": "C",
+  "title": "An Instant Multiply factor is floored at zero",
+  "spec": [
+    "5.2",
+    "5.3"
+  ],
+  "comment": "An Instant Multiply scales the Base Value by max(0, 1 + m). -1.5 gives a factor of 0, so Gold is written to 0; without the floor it would be 100 x -0.5 = -50. Gold declares no bounds, so the result is the floor's and not a clamp's.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Gold",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Ruin",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Gold",
+            "Operation": "Multiply",
+            "Magnitude": -1.5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Ruin"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Gold": 0
+      },
+      "base": {
+        "Gold": 0
+      }
+    }
+  ]
+}

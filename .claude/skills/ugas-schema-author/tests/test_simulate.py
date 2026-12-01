@@ -1959,5 +1959,33 @@ check("only application events carry an index",
       [e.application for e in tr.events] == [0, 1, 2, 2, None, None],
       f"got {[e.application for e in tr.events]}")
 
+print("== 28. A Multiply factor is floored at zero (§5.3) ==")
+# Two -0.6 penalties in one channel sum to -1.2: the factor is max(0, 1 - 1.2) = 0, so
+# the value is 0 and not the sign-flipped 100 x -0.2 = -20.
+rows = run({"attributes": {"Grip": 100.0},
+            "effects": [{"name": "MudA", "apply_at": 0.0, "duration_policy": "Infinite",
+                         "modifiers": [{"attribute": "Grip", "operation": "Multiply",
+                                        "value": -0.6, "channel": "Surface"}]},
+                        {"name": "MudB", "apply_at": 1.0, "duration_policy": "Infinite",
+                         "modifiers": [{"attribute": "Grip", "operation": "Multiply",
+                                        "value": -0.6, "channel": "Surface"}]}]}, duration=2)
+check("one -0.6 penalty leaves 40%", abs(col(rows, 0, "Grip") - 40.0) < 1e-9, f"got {col(rows, 0, 'Grip')}")
+check("two -0.6 penalties in a channel floor the factor at 0, not -0.2",
+      col(rows, 1, "Grip") == 0.0, f"got {col(rows, 1, 'Grip')}")
+# The floor is per channel: a floored channel zeroes the product whatever the others are.
+rows = run({"attributes": {"Grip": 100.0},
+            "effects": [{"name": "Ice", "apply_at": 0.0, "duration_policy": "Infinite",
+                         "modifiers": [{"attribute": "Grip", "operation": "Multiply", "value": -1.5},
+                                       {"attribute": "Grip", "operation": "Multiply", "value": -3.0}]}]},
+           duration=1)
+check("two singleton factors below zero give 0, not their positive product",
+      col(rows, 0, "Grip") == 0.0, f"got {col(rows, 0, 'Grip')}")
+# An Instant Multiply below -1 writes 0 to the Base Value.
+rows = run({"attributes": {"Gold": 100.0},
+            "effects": [{"name": "Ruin", "apply_at": 1.0, "duration_policy": "Instant",
+                         "modifiers": [{"attribute": "Gold", "operation": "Multiply", "value": -1.5}]}]},
+           duration=2)
+check("an Instant Multiply of -1.5 writes 0, not -50", col(rows, 1, "Gold") == 0.0, f"got {col(rows, 1, 'Gold')}")
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

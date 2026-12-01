@@ -1,0 +1,96 @@
+{
+  "id": "C16-channel-factor-is-floored-at-zero",
+  "series": "C",
+  "title": "A channel's factor is floored at zero",
+  "spec": [
+    "5.3"
+  ],
+  "comment": "Two -0.6 penalties in one channel sum to -1.2. The channel factor is max(0, 1 - 1.2) = 0, so Grip is 0. A runtime that does not floor reads 100 x -0.2 = -20, a penalty that reverses the sign of the value. A second, positive channel does not bring the product back: 0 x 1.5 = 0.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Grip",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "MudA",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Grip",
+            "Operation": "Multiply",
+            "Magnitude": -0.6,
+            "Channel": "Surface"
+          }
+        ]
+      },
+      {
+        "Name": "MudB",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Grip",
+            "Operation": "Multiply",
+            "Magnitude": -0.6,
+            "Channel": "Surface"
+          }
+        ]
+      },
+      {
+        "Name": "Tyres",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Grip",
+            "Operation": "Multiply",
+            "Magnitude": 0.5,
+            "Channel": "Tuning"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "MudA"
+    },
+    {
+      "at": 1,
+      "apply": "MudB"
+    },
+    {
+      "at": 2,
+      "apply": "Tyres"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Grip": 40
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Grip": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Grip": 0
+      },
+      "base": {
+        "Grip": 100
+      }
+    }
+  ]
+}

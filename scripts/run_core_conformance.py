@@ -545,7 +545,7 @@ class Reference:
             if operation in ("Add", "AddPost"):
                 value += magnitude
             elif operation == "Multiply":
-                value *= 1.0 + magnitude
+                value *= max(0.0, 1.0 + magnitude)
             else:
                 value = magnitude
             scratch[modifier["Attribute"]] = value

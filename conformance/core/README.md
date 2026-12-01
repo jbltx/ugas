@@ -189,6 +189,10 @@ event names and booleans are compared exactly, and a boolean is never a number.
 A runtime that uses single-precision floats will not meet `1e-9` on every value; it
 should compare with its own documented tolerance and say so.
 
+This tolerance is for _comparing results_. Deciding whether two events fall on the same
+instant is a rule of the specification itself (§9.3 rule 7), which `P04` and `P13`
+exercise: a runtime either keeps time exactly or compares times with a stated tolerance.
+
 ## Consuming the corpus
 
 For each scenario:
@@ -196,7 +200,7 @@ For each scenario:
 1. Build one Gameplay Controller from `world`, or from the pack's entity files as
    described under `pack`.
 2. Apply the timeline and advance the clock to `duration`. Any update step is valid:
-   §9.3 requires the same result for one update of 1.0 as for ten of 0.1.
+   §9.3 requires the same result for one update of 1.0 as for ten of 0.1 (rules 4 and 7).
 3. Evaluate each entry of `expect`.
 
 Compare the results yourself, or write the observations to a file and let the runner
