@@ -158,7 +158,7 @@ interface TagContainer {
 
 [source,typescript]
 ----
-// Container has: State.Debuff.Stunned.Magic, Status.Burning
+// Container has: State.Debuff.Stunned.Magic, State.Debuff.Burning
 
 container.MatchesTag("State.Debuff.Stunned")     // true (parent match)
 container.MatchesTag("State.Debuff.Stunned.Magic") // true (exact match)
@@ -167,9 +167,9 @@ container.MatchesTag("State.Debuff.Stunned.Physical") // false
 container.MatchesTagExact("State.Debuff.Stunned") // false (not exact)
 container.MatchesTagExact("State.Debuff.Stunned.Magic") // true
 
-container.HasAny(["Status.Frozen", "Status.Burning"]) // true
-container.HasAll(["State.Debuff.Stunned.Magic", "Status.Burning"]) // true
-container.HasAll(["Status.Burning", "Status.Frozen"]) // false
+container.HasAny(["State.Debuff.Frozen", "State.Debuff.Burning"]) // true
+container.HasAll(["State.Debuff.Stunned.Magic", "State.Debuff.Burning"]) // true
+container.HasAll(["State.Debuff.Burning", "State.Debuff.Frozen"]) // false
 ----
 
 ==== 7.4 Tag Inheritance and Implicit Tags
@@ -221,7 +221,7 @@ if (actor.isStunned && !actor.isImmune) { ... }
 
 // Use tag queries
 if (actor.Tags.MatchesTag("State.Debuff.Stunned") &&
-    !actor.Tags.MatchesTag("Status.Immune.Stun")) { ... }
+    !actor.Tags.MatchesTag("State.Immune.Stun")) { ... }
 ----
 
 This decouples the "How" of a state (animation, logic freeze) from the "What" of the state (the Tag).
@@ -258,7 +258,7 @@ Tags:
   - Tag: "State.Debuff.Stunned.Physical"
     Description: "Stun caused by physical impact"
 
-  - Tag: "Status.Immune.Stun"
+  - Tag: "State.Immune.Stun"
     Description: "Actor is immune to stun effects"
 ----
 

@@ -1,5 +1,8 @@
 === 15. Implementation Examples
 
+§15.1–§15.4 are informative: worked examples of the rules defined in Parts II–IV, in the same
+illustrative TypeScript-like notation as the rest of this specification. §15.5 is normative.
+
 ==== 15.1 Basic Damage Application
 
 ===== Effect Definition
@@ -37,8 +40,8 @@ function ApplyDamage(target: GameplayController, damage: float): void {
   // 4. Apply to target
   const handle = this.GC.ApplyGameplayEffectToTarget(target, spec);
 
-  // 5. Check success
-  if (handle.IsValid()) {
+  // 5. Check success: an application can fail (§9.1), for example against an immunity
+  if (handle.WasApplied) {
     OnDamageApplied(target, damage);
   }
 }
@@ -62,7 +65,8 @@ class HealthObserver implements IAttributeChangeObserver {
       SpawnDamageNumber(damage, event.Target.GetLocation());
     }
 
-    // Check for death
+    // Check for death. Reacting to a threshold is title logic (§15.5); anything it changes in
+    // response is queued until this dispatch has finished (§5.6).
     if (newValue <= 0) {
       OnDeath(event.CausalEffect);
     }
@@ -90,7 +94,7 @@ Modifiers:
       Type: ScalableFloat
       Value: 0.25  # +25% damage
 GrantedTags:
-  - "Status.Buff.Strength"
+  - "State.Buff.Strength"
 GameplayCues:
   - "GameplayCue.Status.StrengthBuff"
 ----
@@ -112,10 +116,10 @@ class GC_Status_StrengthBuff extends GameplayCueLooping {
     );
 
     // Show buff icon in UI
-    this.BuffIcon = ShowBuffIcon("Icon_Strength", context.Duration);
+    this.BuffIcon = ShowBuffIcon("Icon_Strength", context.RemainingDuration);
 
-    // Play activation sound
-    PlaySound("SFX_BuffActivate");
+    // Play activation sound, unless the buff was already running when this client learned of it
+    if (!context.Resumed) PlaySound("SFX_BuffActivate");
   }
 
   OnRemove(): void {
@@ -128,68 +132,107 @@ class GC_Status_StrengthBuff extends GameplayCueLooping {
 
 ==== 15.3 Ability with Cast Time
 
-[source,yaml]
+A fireball with a cast time and a projectile, authored entirely as data. The runtime commits before
+the first task (§8.4): the cost is paid, the cooldown is running and `State.Casting` is held for
+as long as the ability is active.
+
+[source,yaml,subs="+attributes"]
 ----
-Ability:
-  Name: "GA_Fireball"
-
-  Tags:
-    AbilityTags:
-      - "Ability.Type.Spell"
-      - "Ability.Element.Fire"
-    ActivationOwnedTags:
-      - "State.Casting"
-    ActivationBlockedTags:
-      - "State.Silenced"
-
-  Cost: "GE_Fireball_Cost"
-  Cooldown: "GE_Fireball_Cooldown"
+$schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_ability.json
+Name: "GA_Fireball"
+Tags:
+  AbilityTags:
+    - "Ability.Type.Spell"
+    - "Ability.Element.Fire"
+  ActivationOwnedTags:
+    - "State.Casting"
+  ActivationBlockedTags:
+    - "State.Debuff.Silenced"
+Cost: "GE_Fireball_Cost"
+Cooldown: "GE_Fireball_Cooldown"
+Tasks:
+  - Type: PlayMontage                # presentation: the cast animation
+    Params: { MontageToPlay: "Anim_CastFireball" }
+  - Type: WaitDelay                  # the cast time
+    Params: { Duration: 1.5 }
+  - Type: SpawnProjectile            # presentation: the engine flies the projectile
+    Params: { ProjectileClass: "Projectile_Fireball" }
+  - Type: WaitAny                    # until it hits something, or its lifetime runs out
+    Params:
+      Tasks:
+        - Type: WaitGameplayEvent
+          Params: { EventTag: "Event.Projectile.Hit" }
+        - Type: WaitDelay
+          Params: { Duration: 5.0 }
+  - Type: ApplyEffectToTarget        # the hit: only if the event named a target (§10.8)
+    Params: { EffectClass: "GE_FireballDamage", TargetSource: Event, Affiliation: Hostile }
 ----
 
-===== Task-Based Implementation
+Three things are worth reading off it:
+
+* *The damage is gameplay, the projectile is not.* The engine flies the projectile and reports the
+  hit as a gameplay event that names what was hit (§10.9). The ability applies the damage, to that
+  target, with `TargetSource: Event`. If the lifetime runs out first there is no event and nothing
+  is applied.
+* *The ability stays active until the hit.* The application therefore happens inside the
+  activation the authority accepted, which is what §13.7 requires. An ability that ended at launch
+  and left the damage to the projectile would be applying it from outside any activation.
+* *Interruption is a cancellation.* A stun that should break the cast is title logic that calls
+  `CancelAbilitiesWithTags(["Ability.Type.Spell"])` (§4.5) when the stun lands — or an ability on
+  the same GC with `CancelAbilitiesWithTags` (§8.3). The cost stays spent and the cooldown keeps
+  running (§8.6). To pay only once the cast completes, the ability would declare
+  `CommitTiming: Task` and place `CommitAbility` after the cast-time `WaitDelay` (§8.4).
+
+===== The Same Ability, Code-Defined
+
+A sequence cannot branch. When an ability must do one thing if the cast completes and another if
+it is interrupted — play a fizzle, refund part of the cost — it is code-defined (§8.9): its
+definition declares `CodeDefined: true`, the runtime performs the checks and the commit as before,
+and the implementation below replaces the task sequence.
 
 [source,typescript]
 ----
-class GA_Fireball extends GameplayAbility {
+class GA_Fireball extends GameplayAbility {    // bound to the definition named "GA_Fireball"
   CastTime: float = 1.5;
   ProjectileClass: ProjectileClass;
 
-  ActivateAbility(context: AbilityContext): void {
+  OnActivate(attempt: AbilityAttempt): void {
     // The runtime has already committed (§8.4): the cost is paid, the cooldown
-    // is running and State.Casting is granted before ActivateAbility is called.
-    // An ability never commits itself.
-
-    // 1. Play cast animation
+    // is running and State.Casting is granted before OnActivate is called.
     PlayAnimation("Anim_CastFireball");
 
-    // 2. Wait for cast time
-    const waitTask = WaitDelay(this.CastTime);
-    waitTask.OnComplete.Subscribe(this.OnCastComplete);
-
-    // 3. Listen for interruption (a stun cancels the cast; the cost stays spent, §8.6)
-    const interruptTask = WaitTagAdded("State.Stunned");
-    interruptTask.OnTagFound.Subscribe(this.OnInterrupted);
+    // Wait for the cast time, and listen for a stun: whichever comes first.
+    WaitDelay(attempt, this.CastTime).OnComplete.Subscribe(() => this.OnCastComplete(attempt));
+    WaitTagAdded(attempt, "State.Debuff.Stunned").OnTagFound.Subscribe(() => this.OnInterrupted(attempt));
   }
 
-  OnCastComplete(): void {
-    // Spawn and launch projectile
-    const projectile = SpawnProjectile(
-      this.ProjectileClass,
-      this.GetAvatarLocation(),
-      this.GetAimDirection()
-    );
-    projectile.SetDamageEffect(GE_FireballDamage);
+  OnCastComplete(attempt: AbilityAttempt): void {
+    SpawnProjectile(this.ProjectileClass, this.GetAvatarLocation(), this.GetAimDirection());
 
-    EndAbility(false);
+    // Stay active until the projectile reports its hit: the damage is applied by the
+    // ability, inside the activation (§13.7), not by the projectile after it has ended.
+    WaitGameplayEvent(attempt, "Event.Projectile.Hit").EventReceived.Subscribe((event) => {
+      if (event.Target) {
+        const spec = this.GC.MakeOutgoingSpec(GE_FireballDamage, attempt.Spec.Level, this.GC.MakeEffectContext());
+        this.GC.ApplyGameplayEffectToTarget(event.Target, spec);
+      }
+      EndAbility(attempt, false);
+    });
+    WaitDelay(attempt, 5.0).OnComplete.Subscribe(() => EndAbility(attempt, false));   // a miss
   }
 
-  OnInterrupted(): void {
-    // Play fizzle effect
-    TriggerCue("GameplayCue.Ability.Interrupted");
-    EndAbility(true);
+  OnInterrupted(attempt: AbilityAttempt): void {
+    // Feedback goes through an effect that carries the cue (§12.2); GE_CastFizzle is an
+    // Instant effect with GameplayCues: ["GameplayCue.Ability.Interrupted"].
+    const fizzle = this.GC.MakeOutgoingSpec(GE_CastFizzle, 1, this.GC.MakeEffectContext());
+    this.GC.ApplyGameplayEffectToSelf(fizzle);
+    EndAbility(attempt, true);   // cancelled: the cost stays spent (§8.6)
   }
 }
 ----
+
+Ending the attempt cancels the tasks still waiting (§10.5), so whichever of the two waits loses is
+cleaned up by the runtime.
 
 ==== 15.4 Complex Calculation (Armor Penetration)
 
@@ -242,7 +285,8 @@ class ExecCalc_ArmorPenetration extends ExecutionCalculation {
     // await the SAME authoritative request if discovered later (§13.4).)
     if (context.RNG.NextFloat() < critChance) {
       damage *= critDamage;
-      context.SetTag("Hit.Critical");
+      // A crit the player should see is not a side effect of this calculation (§9.5): the
+      // ability applies a second effect that carries the cue.
     }
 
     // Apply flat damage reduction

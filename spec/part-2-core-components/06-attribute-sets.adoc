@@ -76,6 +76,10 @@ Attributes:
   - Name: "Defense"
     DefaultBaseValue: 5.0
     Category: Statistic
+
+  - Name: "Vitality"
+    DefaultBaseValue: 10.0
+    Category: Statistic
 ----
 
 ===== Movement Attribute Set
@@ -140,18 +144,24 @@ Attributes:
 
 ==== 6.4 Cross-Set Dependencies
 
-Attributes MAY reference Attributes from other registered sets:
+Attributes MAY reference Attributes from other registered sets. A set that does so names the sets
+it needs under `Dependencies`. Here a shield is capped by `MaxHealth`, which `CombatAttributeSet`
+declares; the reference is the bare Attribute name (§5.1), and the new set declares only Attributes
+that no other set has:
 
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/attribute_set.json
-Name: "DerivedStatsSet"
+Name: "DefenseAttributeSet"
 Dependencies:
   - "CombatAttributeSet"
 Attributes:
-  - Name: "MaxHealth"
-    DefaultBaseValue: 100.0
-    Category: Statistic
+  - Name: "Shield"
+    DefaultBaseValue: 0.0
+    Category: Resource
+    Clamping:
+      Min: 0.0
+      Max: "MaxHealth"   # declared in CombatAttributeSet
 ----
 
 There is no expression language for derived Attributes. An Attribute that follows another is
@@ -160,7 +170,7 @@ Such a magnitude is live, so the derived Attribute recalculates whenever its sou
 
 [source,yaml,subs="+attributes"]
 ----
-# MaxHealth = 100 + 10 per point of Vitality (Vitality is declared in CombatAttributeSet)
+# MaxHealth = 100 + 10 per point of Vitality (both declared in CombatAttributeSet, §6.3)
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
 Name: "GE_Derived_MaxHealth"
 DurationPolicy: Infinite

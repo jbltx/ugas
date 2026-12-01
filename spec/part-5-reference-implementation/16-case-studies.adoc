@@ -1,5 +1,10 @@
 === 16. Case Studies
 
+This chapter is informative. Each case study shows how a genre's needs map onto the pillars; the
+code is illustrative, and abilities written as classes are code-defined abilities (§8.9) — their
+data definitions declare `CodeDefined: true`. The genre packs under `genres/` are the complete,
+validated counterparts of these sketches.
+
 ==== 16.1 Platformer (Mario-style)
 
 ===== Movement Attributes
@@ -51,49 +56,42 @@ class GA_Jump extends GameplayAbility {
   // not by this ability — tag ownership follows responsibility.
   private inAirHandle: ActiveEffectHandle;
 
-  ActivateAbility(context: AbilityContext): void {
-    // Check grounded OR coyote time
-    if (!this.Owner.Tags.MatchesTag("State.Grounded") &&
-        !this.Owner.Tags.MatchesTag("Status.CoyoteTime")) {
-      EndAbility(true);
-      return;
-    }
+  OnActivate(attempt: AbilityAttempt): void {
+    // "Grounded OR coyote time" is an either-or, which ActivationRequiredTags (all of) cannot
+    // say; the physics subsystem grants State.CanJump from either, and the definition requires it.
 
     // Grant State.InAir via an Effect — direct tag mutation is prohibited (§3.1).
     // GE_InAir is an Infinite Effect with GrantedTags: ["State.InAir"].
     // The physics subsystem independently removes its GE_Grounded effect
     // when it detects the character is no longer on the ground.
-    const inAirSpec = MakeOutgoingSpec(GE_InAir, 1);
-    this.inAirHandle = ApplyGameplayEffectToSelf(inAirSpec);
+    const context = this.GC.MakeEffectContext();
+    this.inAirHandle = this.GC.ApplyGameplayEffectToSelf(this.GC.MakeOutgoingSpec(GE_InAir, 1, context));
 
-    const jumpVelocity = this.Owner.GetAttribute("JumpVelocity");
-    ApplyImpulse(Vector3.Up * jumpVelocity);
+    const jumpVelocity = this.GC.GetAttributeValue("JumpVelocity");
+    ApplyImpulse(Vector3.Up * jumpVelocity);       // engine seam: the avatar's physics
 
     // Variable height: wait for button release
-    const releaseTask = WaitInputRelease("Jump");
-    releaseTask.OnReleased.Subscribe(this.OnJumpReleased);
+    WaitInputRelease(attempt, "Jump").OnReleased.Subscribe(() => this.OnJumpReleased());
 
     // Wait for landing
-    const landTask = WaitGameplayEvent("Event.Landed");
-    landTask.OnEvent.Subscribe(this.OnLanded);
+    WaitGameplayEvent(attempt, "Event.Landed").EventReceived.Subscribe(() => this.OnLanded(attempt));
   }
 
-  OnJumpReleased(heldDuration: float): void {
+  OnJumpReleased(): void {
     // Short press = cut jump short.
-    // VerticalVelocity is a GAS Attribute kept in sync by the physics Avatar,
-    // so this remains a pure GAS query — no direct physics coupling here.
-    if (this.Owner.GetAttribute("VerticalVelocity") > 0) {
+    // VerticalVelocity is an Attribute kept in sync by the physics Avatar,
+    // so this remains a query on the GC — no direct physics coupling here.
+    if (this.GC.GetAttributeValue("VerticalVelocity") > 0) {
       // Apply gravity multiplier for shorter jump
-      const cutSpec = MakeOutgoingSpec(GE_JumpCut, 1);
-      ApplyGameplayEffectToSelf(cutSpec);
+      this.GC.ApplyGameplayEffectToSelf(this.GC.MakeOutgoingSpec(GE_JumpCut, 1, this.GC.MakeEffectContext()));
     }
   }
 
-  OnLanded(): void {
+  OnLanded(attempt: AbilityAttempt): void {
     // Remove State.InAir by removing the Effect that granted it.
     // The physics subsystem re-applies its GE_Grounded effect on landing.
-    RemoveActiveGameplayEffect(this.inAirHandle);
-    EndAbility(false);
+    this.GC.RemoveActiveGameplayEffect(this.inAirHandle);
+    EndAbility(attempt, false);
   }
 }
 ----
@@ -215,7 +213,15 @@ GrantedTags:
 Each biome is a region of the track (§17.4) that lists its effect under `AppliedEffects`: the effect is
 applied when the vehicle's anchor enters the region and removed when it leaves.
 
+Two `GE_Biome_Mud` patches overlapping would put two `−0.6` penalties on `TireGripMultiplier`. As
+singleton factors that is `0.4 × 0.4`; authored in one `Channel` they would sum to `−1.2` and the
+channel's factor would be floored at `0` (§5.3) — no grip, but never negative grip.
+
 ===== Physics Integration
+
+An Execution Calculation runs when its effect executes (§9.5). Here it belongs to `GE_TractionUpdate`,
+an `Instant` effect the vehicle's physics step applies to itself, so the calculation runs once per
+step and writes the result as a Base Value.
 
 [source,typescript]
 ----
@@ -295,9 +301,10 @@ Modifiers:
     Channel: "DamageBonuses"
 ----
 
-[source,yaml]
+[source,yaml,subs="+attributes"]
 ----
 # GE_Set_LegendaryPower.yaml — set bonus: +50% damage (its own channel)
+$schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
 Name: "GE_Set_LegendaryPower"
 DurationPolicy: Infinite
 Modifiers:
@@ -309,9 +316,10 @@ Modifiers:
     Channel: "LegendaryPowers"
 ----
 
-[source,yaml]
+[source,yaml,subs="+attributes"]
 ----
-# GE_MainStat_Strength.yaml — applied by the attribute system per point of Strength
+# GE_MainStat_Strength.yaml — a startup effect: a live magnitude that follows Strength (§9.4.2)
+$schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
 Name: "GE_MainStat_Strength"
 DurationPolicy: Infinite
 Modifiers:
@@ -325,9 +333,10 @@ Modifiers:
     Channel: "MainStat"
 ----
 
-[source,yaml]
+[source,yaml,subs="+attributes"]
 ----
 # GE_Gem_Ruby.yaml — socketed gem: a second bonus in the same bucket as the sword
+$schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
 Name: "GE_Gem_Ruby"
 DurationPolicy: Infinite
 Modifiers:
@@ -345,20 +354,22 @@ With all four effects active (Strength 50, fire sword, ruby, legendary set):
 - `LegendaryPowers` channel factor: `1 + 0.50` = _×1.50_
 - Final `WeaponDamage` multiplier: `1.50 × 1.35 × 1.50` = _×3.04_
 
-vs. naive unchanelled stacking: `1.50 × 1.20 × 1.15 × 1.50` = _×3.11_ — a modest difference at low item counts that compounds severely at higher counts.
+vs. naive unchannelled stacking: `1.50 × 1.20 × 1.15 × 1.50` = _×3.11_ — a modest difference at low item counts that compounds severely at higher counts.
 
 _Conditional modifiers_ that depend on the *target's* state at hit-time — the Vulnerability bonus, or a passive such as "Elite Hunter: +15% damage vs. elites" — cannot be authored as a modifier on the attacker's `WeaponDamage`: `ApplicationRequiredTags` is tested once, against the GC the effect is applied to, when it is applied (§9.1), so it cannot make an attacker-side bonus follow whichever enemy is being hit. They belong in an `ExecutionCalculation`, but only for the conditional logic — the stacking math is already handled by the pipeline:
 
 [source,typescript]
 ----
 class ExecCalc_ARPGDamage extends ExecutionCalculation {
+  SourceCaptureDefinitions = [{ Attribute: "WeaponDamage", CaptureTime: OnExecution }];
+
   Execute(source, target, context): ModifierResult[] {
     // All bucket stacking is already resolved in WeaponDamage's Current Value.
     const weaponDamage = source.Get("WeaponDamage");
 
     // Only conditional logic needs to live here. Both bonuses are conditions on
     // the target, so they share one additive "vs. target" bucket.
-    const vulnerabilityBonus = target.Tags.MatchesTag("Status.Vulnerable") ? 0.20 : 0.0;
+    const vulnerabilityBonus = target.Tags.MatchesTag("State.Debuff.Vulnerable") ? 0.20 : 0.0;
     // Elite Hunter: the attacker owns the passive's tag; the target is an elite.
     const eliteHunterBonus =
       source.Tags.MatchesTag("Passive.EliteHunter") && target.Tags.MatchesTag("Enemy.Elite") ? 0.15 : 0.0;
@@ -374,80 +385,95 @@ class ExecCalc_ARPGDamage extends ExecutionCalculation {
 
 ===== Combat Tag Queries
 
-[source,typescript]
+A whirlwind hits every enemy around the hero. Who is hit, who is immune and how hard the hit lands
+are three separate questions, and each has its own place in the data — none of them is a loop in
+ability code:
+
+[source,yaml,subs="+attributes"]
 ----
-class GA_Whirlwind extends GameplayAbility {
-  ActivateAbility(context: AbilityContext): void {
-    // This ability tags
-    this.AbilityTags = ["Ability.Type.Melee", "DamageType.Physical"];
-
-    // Find targets in radius
-    const targets = GetActorsInRadius(this.Owner.Location, 500);
-
-    for (const target of targets) {
-      // Check immunities
-      if (target.Tags.MatchesTag("Immunity.Physical")) {
-        // Show immune text
-        SpawnFloatingText(target, "IMMUNE");
-        continue;
-      }
-
-      // Apply damage effect
-      const spec = MakeOutgoingSpec(GE_WhirlwindDamage, this.Level);
-
-      // Check for vulnerability bonus
-      if (target.Tags.MatchesTag("Status.Vulnerable")) {
-        spec.SetByCallerMagnitude("VulnerabilityBonus", 0.2);
-      }
-
-      ApplyGameplayEffectToTarget(target.GC, spec);
-    }
-  }
-}
+$schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_ability.json
+Name: "GA_Whirlwind"
+Tags:
+  AbilityTags:
+    - "Ability.Type.Melee"
+Cost: "GE_Whirlwind_Cost"
+Cooldown: "GE_Whirlwind_Cooldown"
+Tasks:
+  - Type: ApplyEffectToActorsInRadius   # who: every hostile within 5 metres (§10.8, §17.2)
+    Params: { EffectClass: "GE_WhirlwindDamage", Radius: 5.0, Affiliation: Hostile }
+---
+$schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
+Name: "GE_WhirlwindDamage"
+DurationPolicy: Instant
+EffectTags:
+  - "DamageType.Physical"
+ApplicationBlockedTags:               # immunity: the application fails on such a target (§9.1)
+  - "Immunity.Physical"
+Executions:
+  - CalculatorClass: "ExecCalc_ARPGDamage"   # how hard: the calculation above
 ----
 
-===== Procedural Item Effects
+* The *filter* is relative (`Affiliation: Hostile`), so the same ability works for a monster that
+  has it.
+* *Immunity* is `ApplicationBlockedTags` on the damage effect: an immune target's application
+  fails and changes nothing. A state that grants immunity to a whole category would instead carry
+  `BlockEffectsWithTags: ["DamageType.Physical"]` and the damage effects would not need to know
+  about it (§9.1).
+* The *vulnerability bonus* is read by the calculation from the target's tags at the hit. It is
+  not a `SetByCaller` value set for some targets and not others: a magnitude whose key is missing
+  fails the application (§9.4.2), so a key is either supplied on every application or not used.
+
+===== Item Effects
+
+Equipment is effects. Each kind of stat an item can roll is an _authored_ effect whose magnitude is
+supplied when the item is equipped:
+
+[source,yaml,subs="+attributes"]
+----
+$schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
+Name: "GE_Affix_AttackPower"
+DurationPolicy: Infinite
+Modifiers:
+  - Attribute: "AttackPower"
+    Operation: Add
+    Magnitude:
+      Type: SetByCaller
+      DataTag: "Item.Roll"       # the rolled value, supplied on every application
+EffectTags:
+  - "Item.Affix"
+----
 
 [source,typescript]
 ----
 class ItemEquipSystem {
   EquipItem(item: Item): void {
-    // Create infinite effect for item stats
-    const itemEffect = GenerateItemEffect(item);
-
-    // Apply effect
-    const handle = this.GC.ApplyGameplayEffectToSelf(itemEffect);
-
-    // Store handle for unequip
-    this.EquippedItemEffects.set(item.ID, handle);
-
-    // Grant item abilities
-    for (const ability of item.GrantedAbilities) {
-      this.GC.GrantAbility(ability.Class, ability.Level, ability.InputID);
+    const handles: ActiveEffectHandle[] = [];
+    for (const affix of item.Affixes) {
+      // One named, authored effect per affix kind; the roll is its SetByCaller magnitude.
+      const spec = this.GC.MakeOutgoingSpec(affix.EffectClass, item.Level, this.GC.MakeEffectContext());
+      spec.SetByCallerMagnitude("Item.Roll", affix.Roll);
+      handles.push(this.GC.ApplyGameplayEffectToSelf(spec));
     }
+    // The item's own effect grants its tags and abilities for as long as it is equipped (§9.8).
+    const equipped = this.GC.MakeOutgoingSpec(item.EquippedEffect, item.Level, this.GC.MakeEffectContext());
+    handles.push(this.GC.ApplyGameplayEffectToSelf(equipped));
+    this.EquippedItemEffects.set(item.ID, handles);
   }
 
-  GenerateItemEffect(item: Item): EffectSpec {
-    const effect = new GameplayEffect();
-    effect.DurationPolicy = Infinite;
-
-    // Add modifiers for each stat roll
-    for (const stat of item.Stats) {
-      effect.Modifiers.push({
-        Attribute: stat.AttributeName,
-        Operation: stat.Operation,
-        Magnitude: { Type: ScalableFloat, Value: stat.Value }
-      });
+  UnequipItem(item: Item): void {
+    for (const handle of this.EquippedItemEffects.get(item.ID) ?? []) {
+      this.GC.RemoveActiveGameplayEffect(handle);     // modifiers, tags and granted abilities leave with it
     }
-
-    // Add item tag
-    effect.GrantedTags.push(`Item.Equipped.${item.Slot}`);
-    effect.GrantedTags.push(`Item.Type.${item.Type}`);
-
-    return MakeOutgoingSpec(effect, 1, MakeEffectContext());
+    this.EquippedItemEffects.delete(item.ID);
   }
 }
 ----
+
+An effect is never built at runtime from an item's numbers. An effect is a named definition: its
+`Name` is its instance key (§9.6), what a snapshot records and restores it by (§14.3), and what the
+authority checks an application against (§13.7). The _roll_ is data on the application — a
+`SetByCaller` magnitude, saved with the instance — and the abilities an item grants are
+`GrantedAbilities` of its equipped effect, so they are revoked when it is removed.
 
 ==== 16.4 Puzzle (2048-style)
 
@@ -479,10 +505,10 @@ Attributes:
 
 [source,typescript]
 ----
-class GA_GridMove extends GameplayAbility {
+class GA_GridMove extends GameplayAbility {     // code-defined (§8.9): the control flow is a loop over the board
   Direction: Vector2;
 
-  ActivateAbility(context: AbilityContext): void {
+  OnActivate(attempt: AbilityAttempt): void {
     // Task 1: Scan grid
     const cells = ScanOccupiedCells();
 
@@ -503,33 +529,33 @@ class GA_GridMove extends GameplayAbility {
       }
     }
 
-    // Apply movement effects
+    const context = this.GC.MakeEffectContext();
+
+    // Apply movement effects. GE_CellMove overrides GridX and GridY from two SetByCaller
+    // magnitudes, and both are supplied on every application (§9.4.2).
     for (const move of movements) {
-      const moveSpec = MakeOutgoingSpec(GE_CellMove, 1);
-      moveSpec.SetByCallerMagnitude("NewX", move.DestX);
-      moveSpec.SetByCallerMagnitude("NewY", move.DestY);
-      ApplyGameplayEffectToTarget(move.Cell.GC, moveSpec);
+      const moveSpec = this.GC.MakeOutgoingSpec(GE_CellMove, 1, context);
+      moveSpec.SetByCallerMagnitude("Grid.X", move.DestX);
+      moveSpec.SetByCallerMagnitude("Grid.Y", move.DestY);
+      this.GC.ApplyGameplayEffectToTarget(move.Cell.GC, moveSpec);
     }
 
     // Apply merge effects
     for (const merge of merges) {
-      const mergeSpec = MakeOutgoingSpec(GE_CellMerge, 1);
-      ApplyGameplayEffectToTarget(merge.TargetCell.GC, mergeSpec);
+      this.GC.ApplyGameplayEffectToTarget(merge.TargetCell.GC, this.GC.MakeOutgoingSpec(GE_CellMerge, 1, context));
 
       // Mark source for destruction via an Effect — direct tag mutation is prohibited (§3.1).
-      // GE_PendingDestroy is an Infinite Effect with GrantedTags: ["Status.PendingDestroy"].
-      const destroySpec = MakeOutgoingSpec(GE_PendingDestroy, 1);
-      ApplyGameplayEffectToTarget(merge.SourceCell.GC, destroySpec);
+      // GE_PendingDestroy is an Infinite Effect with GrantedTags: ["State.PendingDestroy"].
+      this.GC.ApplyGameplayEffectToTarget(merge.SourceCell.GC, this.GC.MakeOutgoingSpec(GE_PendingDestroy, 1, context));
     }
 
     // Wait for animations
-    const animTask = WaitDelay(0.2);
-    animTask.OnComplete.Subscribe(this.OnMoveComplete);
+    WaitDelay(attempt, 0.2).OnComplete.Subscribe(() => this.OnMoveComplete(attempt));
   }
 
-  OnMoveComplete(): void {
+  OnMoveComplete(attempt: AbilityAttempt): void {
     // Destroy merged sources
-    DestroyTaggedCells("Status.PendingDestroy");
+    DestroyTaggedCells("State.PendingDestroy");
 
     // Spawn new tile
     SpawnRandomTile();
@@ -537,52 +563,43 @@ class GA_GridMove extends GameplayAbility {
     // Check win/lose conditions
     CheckGameState();
 
-    EndAbility(false);
+    EndAbility(attempt, false);
   }
 }
 ----
 
 ===== Undo via Effect Audit Trail
 
-Rather than snapshotting raw cell values, the undo system hooks into the GC Effect application pipeline via `OnBeforeEffectApplied`. Each effect applied during a turn is recorded alongside the pre-apply attribute values it will overwrite. Undoing a turn replays those pre-apply values back through Instant Effects — the undo state is derived entirely from the Effect layer, not from bespoke value captures.
+Rather than snapshotting raw cell values, the undo system listens to what the Effect layer already
+reports. Every Base Value write dispatches `OnAttributeChanged` with the value before and after
+(§5.6), so recording those events during a turn is a complete audit trail of the turn, and undoing
+it is writing the earlier values back — through Effects, like every other state change.
 
 [source,typescript]
 ----
-interface EffectRecord {
+interface ChangeRecord {
   TargetGC: GameplayController;
-  Spec: EffectSpec;
-  /** Attribute values captured immediately before this Effect was applied. */
-  PreApplyValues: Map<string, number>;
+  Attribute: string;
+  /** The Base Value before the change, from the event. */
+  Previous: number;
 }
 
-interface TurnRecord {
-  EffectsApplied: EffectRecord[];
-}
+class UndoSystem implements IAttributeChangeObserver {
+  private TurnHistory: ChangeRecord[][] = [];
+  private CurrentTurn: ChangeRecord[] | null = null;
 
-class UndoSystem {
-  private TurnHistory: TurnRecord[] = [];
-  private CurrentTurn: TurnRecord | null = null;
-
-  /** Called by GA_Move at the start of each player turn. */
+  /** Called by GA_GridMove at the start of each player turn. */
   BeginTurn(): void {
-    this.CurrentTurn = { EffectsApplied: [] };
+    this.CurrentTurn = [];
   }
 
-  /**
-   * Hook registered on each cell GC as OnBeforeEffectApplied.
-   * The GC pipeline calls this immediately before applying an Effect,
-   * giving us a chance to snapshot the attribute values that will change.
-   */
-  OnBeforeEffectApplied(targetGC: GameplayController, spec: EffectSpec): void {
-    if (!this.CurrentTurn) return;
-    const preApplyValues = new Map<string, number>();
-    for (const modifier of spec.EffectClass.Modifiers) {
-      preApplyValues.set(modifier.Attribute, targetGC.GetAttribute(modifier.Attribute));
-    }
-    this.CurrentTurn.EffectsApplied.push({ TargetGC: targetGC, Spec: spec, PreApplyValues: preApplyValues });
+  /** Registered on each cell GC for GridX, GridY and CellValue. */
+  OnAttributeChanged(event: AttributeChangedEvent): void {
+    if (!this.CurrentTurn || event.OldBaseValue === event.NewBaseValue) return;
+    this.CurrentTurn.push({ TargetGC: event.Target, Attribute: event.Attribute, Previous: event.OldBaseValue });
   }
 
-  /** Called by GA_Move after all effects for the turn have been applied. */
+  /** Called by GA_GridMove after all effects for the turn have been applied. */
   CommitTurn(): void {
     if (this.CurrentTurn) {
       this.TurnHistory.push(this.CurrentTurn);
@@ -591,25 +608,28 @@ class UndoSystem {
   }
 
   Undo(): void {
-    if (this.TurnHistory.length === 0) return;
-    const lastTurn = this.TurnHistory.pop()!;
+    const lastTurn = this.TurnHistory.pop();
+    if (!lastTurn) return;
 
-    // Restore pre-apply values in reverse Effect order.
-    // Each restore is itself an Instant Override Effect — undo flows through
-    // the same pipeline as every other state change.
-    for (const record of [...lastTurn.EffectsApplied].reverse()) {
-      const restoreSpec = MakeOutgoingSpec(GE_RestoreValues, 1);
-      for (const [attr, value] of record.PreApplyValues) {
-        restoreSpec.SetByCallerMagnitude(attr, value);
-      }
-      ApplyGameplayEffectToTarget(record.TargetGC, restoreSpec);
+    // Restore in reverse order. Each restore is an Instant Override Effect — undo flows
+    // through the same pipeline as every other state change.
+    for (const record of [...lastTurn].reverse()) {
+      const restore = RESTORE_EFFECT[record.Attribute];   // GE_Restore_GridX, GE_Restore_GridY, GE_Restore_CellValue
+      const spec = record.TargetGC.MakeOutgoingSpec(restore, 1, record.TargetGC.MakeEffectContext());
+      spec.SetByCallerMagnitude("Undo.Value", record.Previous);
+      record.TargetGC.ApplyGameplayEffectToSelf(spec);
     }
   }
 }
 ----
 
-`GE_RestoreValues` is an Instant Effect with one `Override` modifier per restored attribute, driven by `SetByCaller` magnitudes. Every undo operation passes through the standard Effect pipeline: it is observable, replicable, and appears in the Effect audit trail exactly like any other state change.
+There is one restore effect per Attribute — `GE_Restore_CellValue` is an Instant effect with a
+single `Override` modifier on `CellValue` whose magnitude is the `SetByCaller` value `Undo.Value` —
+so every application supplies the one key its effect reads. A single effect overriding all three
+Attributes would need all three keys on every application and would fail whenever a turn changed
+only one of them (§9.4.2). Every undo operation passes through the standard Effect pipeline: it is
+observable, replicable, and appears in the audit trail exactly like any other state change. Tiles
+that were spawned or destroyed during the turn are Gameplay Controllers that came or went, not
+Attribute changes; undoing them is title logic.
 
 '''
-
-
