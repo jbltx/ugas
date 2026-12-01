@@ -20,19 +20,19 @@ Bindings:
     Inputs:
       - Device: Touch
         Input: Touch.Button.Buy
-    bIsRebindable: false
+    IsRebindable: false
 
   - Action: Prestige
     Inputs:
       - Device: Touch
         Input: Touch.Button.Prestige
-    bIsRebindable: false
+    IsRebindable: false
 
   - Action: Play
     Inputs:
       - Device: Touch
         Input: Touch.Button.Play
-    bIsRebindable: false
+    IsRebindable: false
 Metadata:
   DisplayName: Idle - Touch
   Description: Touch bindings for the idle action set; whole-screen tap plus on-screen economy buttons

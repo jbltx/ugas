@@ -92,7 +92,7 @@ properties:
   ReplicationMode:
     type: string
     enum: [None, OwnerOnly, All]
-    default: All
+    description: Who this attribute replicates to (§5.5). Absent - follow the Gameplay Controller's replication mode (§13.2). Present - overrides it for this attribute
   Metadata:
     type: object
     additionalProperties: false
@@ -205,7 +205,7 @@ $defs:
       ReplicationMode:
         type: string
         enum: [None, OwnerOnly, All]
-        default: All
+        description: Who this attribute replicates to (§5.5). Absent - follow the Gameplay Controller's replication mode (§13.2). Present - overrides it for this attribute
       Metadata:
         type: object
         additionalProperties: false
@@ -2017,10 +2017,10 @@ $defs:
         description: >-
           Seconds the input must be held before the binding activates.
           Useful for distinguishing tap (interact) from hold (pick up).
-      bIsRebindable:
+      IsRebindable:
         type: boolean
         default: true
-        description: Whether the player can change this binding in controls settings
+        description: Whether the remapping interface may change this binding; false bindings are refused by RemapBinding (§11.8)
       Tags:
         type: object
         additionalProperties: false
@@ -2165,8 +2165,9 @@ properties:
     type: boolean
     default: false
     description: >-
-      If true, activating this set deactivates all other non-exclusive sets at
-      the same or lower priority. Useful for modal contexts like vehicles or cutscenes.
+      If true, every non-exclusive set at the same or a lower priority is suppressed
+      (treated as inactive) for as long as this set is eligible, and is active again when
+      it is not (§11.3). Useful for modal contexts like vehicles or cutscenes.
   InputBuffer:
     type: object
     description: Per-set input buffering configuration, overrides the global InputBufferConfig
@@ -2179,7 +2180,7 @@ properties:
         type: number
         minimum: 0
         default: 0.15
-        description: Buffer window in seconds
+        description: How long a buffered trigger stays eligible, in tick-time units (§11.7)
       MaxBufferSize:
         type: integer
         minimum: 1

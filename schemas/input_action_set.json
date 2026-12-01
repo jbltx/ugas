@@ -57,7 +57,7 @@
     "Exclusive": {
       "type": "boolean",
       "default": false,
-      "description": "If true, activating this set deactivates all other non-exclusive sets at the same or lower priority. Useful for modal contexts like vehicles or cutscenes."
+      "description": "If true, every non-exclusive set at the same or a lower priority is suppressed (treated as inactive) for as long as this set is eligible, and is active again when it is not (§11.3). Useful for modal contexts like vehicles or cutscenes."
     },
     "InputBuffer": {
       "type": "object",
@@ -72,7 +72,7 @@
           "type": "number",
           "minimum": 0,
           "default": 0.15,
-          "description": "Buffer window in seconds"
+          "description": "How long a buffered trigger stays eligible, in tick-time units (§11.7)"
         },
         "MaxBufferSize": {
           "type": "integer",

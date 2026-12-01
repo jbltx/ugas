@@ -12,13 +12,13 @@ Bindings:
     Inputs:
       - Device: Mouse
         Input: Mouse.LeftButton
-    bIsRebindable: false
+    IsRebindable: false
 
   - Action: AttackMove
     Inputs:
       - Device: Mouse
         Input: Mouse.RightButton
-    bIsRebindable: false
+    IsRebindable: false
 
   - Action: Build
     Inputs:

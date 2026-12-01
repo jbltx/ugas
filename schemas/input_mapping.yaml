@@ -128,10 +128,10 @@ $defs:
         description: >-
           Seconds the input must be held before the binding activates.
           Useful for distinguishing tap (interact) from hold (pick up).
-      bIsRebindable:
+      IsRebindable:
         type: boolean
         default: true
-        description: Whether the player can change this binding in controls settings
+        description: Whether the remapping interface may change this binding; false bindings are refused by RemapBinding (§11.8)
       Tags:
         type: object
         additionalProperties: false

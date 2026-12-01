@@ -24,6 +24,22 @@ flowchart TB
 
 The _Mapping_ entity connects Device Inputs to Actions, applying Modifiers along the way. Action Sets group Actions into switchable contexts driven by Gameplay Tags on the owning GC.
 
+===== Scope (normative)
+
+Two layers are described here, and a runtime owes them different things.
+
+The *action layer* is what the ability system depends on, and every runtime that takes player
+input MUST implement it as specified: Input Actions and their triggers (§11.2), Action Sets and the
+tag rules that activate them (§11.3), buffering (§11.7) and the rule that turns an Action's trigger
+into an ability activation (§11.9).
+
+The *device layer* — Device Inputs, Mappings, Modifiers and remapping (§11.4–§11.6, §11.8) — is an
+optional profile. It is a portable way to author "what button does what", and a runtime that
+consumes `input_mapping` and `input_modifier` data MUST follow those sections. A runtime MAY
+instead produce Action values and triggers from its host engine's own input system and ignore
+mapping data altogether; it conforms as long as the action layer behaves as specified. Nothing in
+the pillars reads a Device Input.
+
 ==== 11.2 Input Actions
 
 An Input Action is a named, semantic input intent — the logical "what", not the physical "how". Actions decouple gameplay logic from hardware: an ability binds to the Action `Fire`, never to `Mouse.LeftButton`.
@@ -36,10 +52,10 @@ Each Action declares a value type and a trigger behavior:
 | Description
 
 | Digital
-| Boolean on/off. Emits Started/Ongoing/Completed trigger events.
+| Boolean on/off.
 
 | Axis1D
-| Single float axis (e.g. throttle, steering). Emits a continuous value each frame while nonzero.
+| Single float axis (e.g. throttle, steering). A continuous value, read each update step.
 
 | Axis2D
 | Two-component vector (e.g. movement direction, camera look).
@@ -54,20 +70,27 @@ Each Action declares a value type and a trigger behavior:
 | Description
 
 | OnPressed
-| Fire once when input goes from zero to nonzero (default).
+| Trigger once when the value goes from zero to nonzero (default).
 
 | OnReleased
-| Fire once when input returns to zero.
+| Trigger once when the value returns to zero.
 
 | WhileHeld
-| Fire every frame while input is nonzero.
+| Trigger at every update step at which the value is nonzero.
 
 | OnTap
-| Fire once on press-then-release within `TapThreshold` seconds.
+| Trigger once on press-then-release within `TapThreshold` seconds.
 
 | OnDoubleTap
-| Fire on two taps within `DoubleTapWindow` seconds.
+| Trigger on two taps within `DoubleTapWindow` seconds.
 |===
+
+An Action therefore has two outputs. Its *value* — a boolean, a float or a vector — is what title
+logic reads for continuous control: movement, steering, camera. Its *trigger* is a discrete
+occurrence, decided from the value by the Trigger Behavior, and it is the only thing the ability
+system consumes (§11.9). An Action is _held_ while its value is nonzero, which is what
+`WaitInputRelease` observes (§10.8). An axis Action triggers like a digital one: `OnPressed` when
+its value leaves zero.
 
 [source,yaml]
 ----
@@ -83,11 +106,11 @@ Metadata:
   Category: Combat
 ----
 
-The `Name` field is the value that `InputID` fields on `GrantedAbilities` (§4) and `WaitInputRelease` tasks (§10.3) resolve to. Implementations MUST use exact string matching between `Action.Name` and `InputID`.
+The `Name` field is the value that `InputID` fields on `GrantedAbilities` (§4) and `WaitInputRelease` tasks (§10.8) resolve to. Implementations MUST use exact string matching between `Action.Name` and `InputID`.
 
 `ConsumeInput` controls whether this action consumes the underlying input event. When `true` (the default), lower-priority actions bound to the same hardware input do not receive the event. When `false`, the event propagates.
 
-`Tags.ActionTags` enable bulk operations. A Gameplay Effect that grants the tag `Input.Blocked.Combat` could suppress all actions tagged `Input.Type.Combat` without listing them individually.
+`Tags.ActionTags` classify Actions for title logic and tooling — a settings screen that groups combat inputs, a tutorial that highlights movement. This specification attaches no behaviour to them. Blocking input by state is done where the state is tested: an Action Set's `BlockedTags` (§11.3) takes a whole context out of play, and an ability's `ActivationBlockedTags` (§8.3) refuses one action.
 
 ==== 11.3 Action Sets
 
@@ -121,10 +144,12 @@ InputBuffer:
 
 Action Sets activate and deactivate based on the owning GC's tag state, evaluated whenever owned tags change:
 
-1. ALL tags in `ActivationTags.RequiredTags` MUST be present on the GC (AND logic).
-2. NONE of the tags in `ActivationTags.BlockedTags` MAY be present (OR logic to block).
-3. Multiple Action Sets MAY be active simultaneously. When two active sets contain the same Action, the set with the highest `Priority` wins for that Action.
-4. When `Exclusive` is `true`, activating this set deactivates all other non-exclusive sets at the same or lower priority. This is appropriate for modal contexts (vehicle controls, cutscenes, menu navigation).
+1. A set is _eligible_ when the GC has ALL tags in `ActivationTags.RequiredTags` (AND logic) and NONE of the tags in `ActivationTags.BlockedTags` (any one of them blocks). Tag tests use `MatchesTag` (§7.3).
+2. While an eligible set with `Exclusive: true` exists, every eligible _non-exclusive_ set at the same or a lower `Priority` is _suppressed_. Suppression is not a state change of its own: the suppressed set is simply not active, and it is active again — with nothing to restore — the moment the exclusive set stops being eligible. This is appropriate for modal contexts (vehicle controls, cutscenes, menu navigation).
+3. A set is _active_ when it is eligible and not suppressed. Several sets MAY be active at once, including several exclusive ones.
+4. An Action is active when at least one active set contains it. When two active sets contain the same Action, the set with the highest `Priority` wins for that Action: its mappings and its buffer configuration apply. On equal `Priority` the set declared first wins.
+
+Activation is a function of the GC's owned tags and nothing else. It is re-evaluated whenever they change, in the same mutation (§5.6), so an effect that grants `State.InVehicle` switches the controls at the instant it is applied.
 
 Which Action Sets are active is derived from the GC's owned tags by the rules above. It is not stored state and is never serialized (§14.2); a runtime SHOULD expose the current list for debugging.
 
@@ -165,7 +190,7 @@ A Device Input is a canonical, engine-agnostic identifier for a physical input o
 | Extension point for VR controllers, flight sticks, steering wheels. Uses `CustomDeviceName` for disambiguation.
 |===
 
-Implementations MUST bridge canonical Device Input identifiers to their engine-specific equivalents at runtime. The canonical naming convention uses hierarchical dot notation: `{Category}.{Identifier}` (e.g. `Key.Space`, `Gamepad.LeftStick.X`).
+A runtime that consumes mappings MUST bridge canonical Device Input identifiers to their engine-specific equivalents. The canonical naming convention uses hierarchical dot notation: `{Category}.{Identifier}` (e.g. `Key.Space`, `Gamepad.LeftStick.X`). This version fixes the device families and the naming pattern, not a closed list of identifiers: the table above gives the names to use for the common inputs, and a binding that names an input the runtime does not know MUST be reported and ignored, never guessed at.
 
 ==== 11.5 Input Mappings
 
@@ -227,7 +252,7 @@ Multiple mapping files MAY target the same Action Set with different platforms, 
 
 ===== Rebinding
 
-Bindings with `bIsRebindable: true` (the default) SHOULD be modifiable at runtime through the remapping interface (see §11.8). Bindings with `bIsRebindable: false` are fixed and MUST NOT appear in the player's controls settings screen.
+Bindings with `IsRebindable: true` (the default) SHOULD be modifiable at runtime through the remapping interface (see §11.8). Bindings with `IsRebindable: false` are fixed: the remapping interface MUST refuse to change them. How a title presents its controls is outside this specification (§1.1); the flag is what a settings screen consults to decide what to offer.
 
 ==== 11.6 Input Modifiers
 
@@ -303,7 +328,9 @@ When `UserConfigurable` is `true`, the runtime SHOULD expose the modifier's para
 
 ==== 11.7 Input Buffering
 
-Input buffering allows players to queue inputs during animations or recovery frames. The buffer configuration is specified per Action Set (see §11.3) or globally:
+Input buffering lets a player press a little early: an input that cannot act yet is remembered for a
+short window and acted on as soon as it can. The buffer configuration is specified per Action Set
+(see §11.3) or globally:
 
 [source,typescript]
 ----
@@ -311,46 +338,59 @@ struct InputBufferConfig {
   /** Enable input buffering */
   Enabled: boolean;
 
-  /** Buffer window in seconds */
+  /** How long a buffered input stays eligible, in tick-time units (§9.2) */
   BufferWindow: float;
 
-  /** Maximum buffered inputs */
+  /** Maximum buffered inputs; when full, the oldest is dropped */
   MaxBufferSize: number;
 }
 ----
 
-When input buffering is enabled:
+===== Semantics (normative)
 
-1. Input arrives during "blocked" state (animation, recovery)
-2. Input is stored in buffer with timestamp
-3. When block ends, buffered inputs are processed in order
-4. Expired inputs (beyond buffer window) are discarded
+. *What is buffered.* When an Action triggers and _every_ activation it caused failed (§11.9), and
+  buffering is enabled for the set that won the Action (§11.3), the trigger is stored with the tick
+  time at which it occurred. A trigger that activated something is not buffered. `WhileHeld`
+  triggers are never buffered: the held input repeats on its own.
+. *Capacity.* The buffer of a GC holds at most `MaxBufferSize` triggers. Storing one more drops
+  the oldest.
+. *Expiry.* A stored trigger is discarded once `BufferWindow` has elapsed since it occurred. The
+  window is measured in tick time, the clock everything else in the GC runs on, so buffering
+  behaves the same under pause, time scale, prediction and replay.
+. *Drain.* The buffer is drained at the end of each update step, and whenever an ability of the GC
+  ends or its owned tags change: stored triggers are retried in the order they occurred, each
+  exactly as §11.9 dispatches a fresh trigger. The first one that activates an ability empties the
+  buffer — one remembered press produces one action, never a queue of them.
+. *Still valid.* A stored trigger MUST only be retried if its Action is still active (§11.3) when
+  the buffer is drained; otherwise it is discarded.
 
 [source,typescript]
 ----
-function ProcessBufferedInputs(actionSet: ActionSet): void {
-  const config = actionSet.InputBuffer ?? this.GlobalBufferConfig;
-  if (!config.Enabled) return;
+function OnActionTriggered(action: ActionName): void {
+  if (DispatchTrigger(action)) return;                 // §11.9: something activated
+  const config = WinningSet(action).InputBuffer ?? this.GlobalBufferConfig;
+  if (!config.Enabled || TriggerBehaviorOf(action) === "WhileHeld") return;
+  this.InputBuffer.push({ ActionName: action, At: TickTime(), Window: config.BufferWindow });
+  while (this.InputBuffer.length > config.MaxBufferSize) this.InputBuffer.shift();   // drop the oldest
+}
 
-  const now = GetCurrentTime();
-
-  // Remove expired inputs
+// End of each update step; also when an ability ends or owned tags change.
+function DrainInputBuffer(): void {
+  const now = TickTime();
   this.InputBuffer = this.InputBuffer.filter(
-    input => now - input.Timestamp < config.BufferWindow
+    input => now - input.At < input.Window && IsActionActive(input.ActionName)
   );
-
-  // Process valid inputs
   for (const input of this.InputBuffer) {
-    if (TryActivateAbilityByInputID(input.ActionName)) {
-      break;  // Successfully activated, stop processing
+    if (DispatchTrigger(input.ActionName)) {           // true when any activation was accepted
+      this.InputBuffer = [];                           // one press, one action
+      return;
     }
   }
-
-  this.InputBuffer.Clear();
 }
 ----
 
-Buffered inputs MUST only be processed if the Action Set that contains their Action is still active when the buffer is drained.
+Typical tuning: fighting games buffer aggressively (a 0.1 window, several inputs); platformers
+moderately (0.15); menus and analog driving controls not at all.
 
 ==== 11.8 Remapping Support
 
@@ -376,8 +416,50 @@ interface IInputMapper {
 }
 ----
 
-Implementations MUST respect the `bIsRebindable` flag on bindings. Only bindings with `bIsRebindable: true` SHOULD be presented in the controls settings UI and accepted by `RemapBinding`.
+`RemapBinding` MUST refuse a binding whose `IsRebindable` is `false`, and MUST leave every other binding unchanged when it refuses.
 
-When a player remaps a binding, the runtime SHOULD check for conflicts (two bindings in the same Action Set using the same Device Input) and either warn the player or swap the conflicting binding.
+When a player remaps a binding, the runtime SHOULD check for conflicts (two bindings in the same Action Set using the same Device Input) and either report the conflict or swap the conflicting binding. Saved remappings are player settings, not gameplay state: they are not part of a snapshot (§14).
+
+[[ability-binding]]
+==== 11.9 Ability Binding
+
+This is the rule that joins the input layer to the ability system. A grant is bound to an Action by
+its `InputID` (§4.5, §8.1), which names the Action exactly (§11.2).
+
+. *Dispatch.* When an Action that is active (§11.3) triggers on a GC, the runtime calls
+  `TryActivateAbility` (§4.5) for _every_ grant of that GC whose `InputID` is the Action's `Name`,
+  in grant order. Every one is attempted — not only the first, and not only until one succeeds —
+  so several abilities can share an input and be told apart by their own activation tags: the
+  three steps of a combo, a context action that is "open" by a door and "mount" by a horse.
+  Abilities that must not fire together say so with `ActivationBlockedTags`,
+  `BlockAbilitiesWithTags` or `CancelAbilitiesWithTags` (§8.3), not by their position in a list.
+. *Inactive Actions.* A trigger of an Action that is in no active Action Set dispatches nothing
+  and is not buffered.
+. *No target.* A dispatched activation names no target. An ability that needs one obtains it from
+  a targeting task or by the nearest-candidate rule (§10.8).
+. *Failures.* A failed activation is reported as usual (§8.3). When every activation a trigger
+  caused has failed, the trigger is offered to the buffer (§11.7).
+. *Held and released.* `WaitInputRelease` completes when the named Action is no longer held
+  (§11.2). An Action that stops being active while held — its set is suppressed, its GC loses a
+  required tag — counts as released at that moment.
+. *Not the only way in.* Dispatch is how _player input_ reaches an ability. A GC without input —
+  an AI-controlled enemy, a turret — is driven by title logic calling `TryActivateAbility`
+  directly, and a grant with no `InputID` is activated only that way.
+. *Networked play.* On a client, a dispatched activation of an owned GC is an activation request
+  (§13.4): the trigger is the client's input, and the authority decides. The authority never
+  receives raw Action values.
+
+[source,typescript]
+----
+// Returns true when at least one activation was accepted.
+function DispatchTrigger(action: ActionName): boolean {
+  if (!IsActionActive(action)) return false;
+  let accepted = false;
+  for (const spec of GC.GrantedAbilities) {              // grant order
+    if (spec.InputID === action) accepted = GC.TryActivateAbility(spec.Handle).Accepted || accepted;
+  }
+  return accepted;
+}
+----
 
 '''

@@ -50,7 +50,7 @@ sequenceDiagram
 | All
 | All
 | All
-| Single-player, debugging
+| Small sessions, spectators, debugging
 |===
 
 Minimal Mode::
@@ -60,9 +60,28 @@ Mixed Mode::
   Full replication to the owning client; minimal replication to others. The standard mode for player characters in multiplayer games.
 
 Full Mode::
-  Complete replication to all clients. Used for single-player games or debugging. Higher bandwidth cost.
+  Complete replication to all clients. Used where every client may inspect every GC — small
+  co-operative sessions, spectating, debugging. Higher bandwidth cost. A single-player or
+  server-only GC does not replicate at all: its mode is `None` (§4.6).
 
+===== What each column means (normative)
+
+. *Effects and Tags* follow the GC's mode. Tags are replicated as their grant counts (§7.2), so a
+  client that receives a GC's tags without its effects still answers tag queries correctly. The
+  rule that every owned tag is held by an active effect (§9.7) is a statement about the authority;
+  on such a client the tags stand on their own.
+. *Attributes* — the column is the default, for Attributes that declare no `ReplicationMode` of
+  their own. An Attribute that declares one is replicated as it says (§5.5). The two never have to
+  be reconciled: the GC's mode decides for the Attributes that are silent, and each Attribute that
+  speaks decides for itself.
+. *Cues* are the notifications of §12.2. They are sent to every client the GC is relevant to in
+  all three modes, because they are how a client that receives no effects still sees them happen.
+. *Owner* is the client bound to the GC's Owner (§4.2). A GC with no owning client has no "owner
+  only" audience, and `Mixed` behaves as `Minimal` for it.
 ==== 13.3 Bandwidth Optimization
+
+This section is informative. It sketches techniques a transport commonly uses; none of them is
+required, and none changes what state a client ends up with.
 
 ===== Delta Compression
 
@@ -120,7 +139,7 @@ function TryActivateAbility_Predicted(handle: AbilitySpecHandle): void {
   if (CanPredict(request)) {
     const before = CaptureState();             // BEFORE cost, tags, tasks, or effects
     RegisterPrediction(request, before);
-    if (!TryActivateAbility_Local(handle, request.Key)) {
+    if (!TryActivateAbility_Local(handle, request.Key).Accepted) {   // ActivationResult, §8.3
       RestorePredictionState(before);          // undo partial speculative work, silently
       RetireLocalSpeculation(request);
     }
@@ -182,6 +201,9 @@ corrections, but cannot change the authoritative gameplay result.
 
 ==== 13.6 Replication Frequency Recommendations
 
+This section is informative. Update rates are a transport and title decision; the figures below are
+starting points, not requirements.
+
 [cols="2,2,1",options="header"]
 |===
 | Actor Type
@@ -193,7 +215,7 @@ corrections, but cannot change the authoritative gameplay result.
 | High frequency for responsive feel
 | Player Character (mobile / high-latency)
 | 20-30 Hz
-| Reduce to manage bandwidth; compensate with aggressive client-side prediction
+| Reduce to manage bandwidth; rely more on client-side prediction
 | Important AI
 | 30-60 Hz
 | Moderate frequency
@@ -205,7 +227,11 @@ corrections, but cannot change the authoritative gameplay result.
 | Event-based only
 |===
 
-> _High-latency guidance:_ On connections with RTT > 150 ms (common on mobile or cross-region play), implementations SHOULD lower the player-character replication rate to 20-30 Hz and increase prediction window depth accordingly. Attribute and Tag state SHOULD be sent at a lower rate than position to prioritise movement responsiveness. Dead-reckoning or interpolation SHOULD be applied on the receiving end.
+On connections with a round trip above 150 ms (common on mobile or cross-region play), lowering the
+player-character rate to 20-30 Hz and widening the prediction window within its limits (§13.8.2) is
+the usual trade. Attribute and tag state can generally be sent less often than whatever carries
+movement. Movement replication itself — interpolation, dead reckoning — is outside this
+specification.
 
 ==== 13.7 Effect Application Authorization
 
@@ -213,7 +239,7 @@ corrections, but cannot change the authoritative gameplay result.
 
 ===== Core requirement
 
-Clients do not send effect applications. The only gameplay request a client sends is an ability activation request (§13.4): its attempt identity and `PredictionKey`, the granted ability it names, and any client-supplied input that ability consumes (for example target data). The server runs the ability on authoritative state and _derives_ every effect application from that execution. It MUST NOT accept an effect class, effect spec, level, magnitude or `SetByCaller` value from a client as the content of an application, and clients MUST NOT be permitted to mutate server-authoritative GC state directly.
+Clients do not send effect applications. The only gameplay request a client sends is an ability activation request (§13.4): its attempt identity and `PredictionKey`, the granted ability it names, and any client-supplied input that ability consumes — the decisions of its targeting tasks (target data, confirm or cancel, §10.7) and the release of a held input. A client does not send gameplay events (§10.9): on the authority they come from the authority's own simulation. The server runs the ability on authoritative state and _derives_ every effect application from that execution. It MUST NOT accept an effect class, effect spec, level, magnitude or `SetByCaller` value from a client as the content of an application, and clients MUST NOT be permitted to mutate server-authoritative GC state directly.
 
 ===== Validation pipeline
 
@@ -221,11 +247,11 @@ Before an effect application derived from a client-originated activation is exec
 
 1. _Instigator authority_ — the instigating GC is owned by the requesting client (or is a server-controlled entity). The owner is bound to the authenticated connection, never read from the payload (§13.8.1).
 2. _Ability ownership_ — the request names an ability that the instigator has been granted (i.e., the ability spec exists in the instigator's granted-ability list).
-3. _Ability is active_ — the application is produced by an activation of that ability which the server itself accepted (§8.3) and which has not ended or been cancelled. A request cannot cause an application outside such an activation.
+3. _Ability is active_ — the application is produced by an activation of that ability which the server itself accepted (§8.3) and which has not ended or been cancelled. A request cannot cause an application outside such an activation. An ability whose consequence arrives late — a projectile's hit — therefore stays active until it has applied it (§10.8, `TargetSource: Event`); it does not end and leave the application to something else.
 4. _Target reachability_ — the target GC is a legitimate target for the instigator at the time of application (range, line-of-sight, or game-rule checks as appropriate to the title; §17.3).
 5. _Effect class_ — the effect is one that the ability's own definition applies. The request carries no effect class, so there is no client-supplied value to trust.
 6. _Server-recomputed magnitudes_ — level, modifier magnitudes, `SetByCaller` values and captured attributes are computed by the server from authoritative state. Values the client computed while predicting are never used.
-7. _Rate_ — the activation passed the cooldown and cost checks on server state (§8.3), and the client's requests stay within the limits the adapter advertises for actions per frame and pending requests (§13.8.2). Requests beyond those limits receive explicit backpressure; they are neither executed nor silently dropped.
+7. _Rate_ — the activation passed the cooldown and cost checks on server state (§8.3; for a deferred commit, again at its `CommitAbility` task, §8.4), and the client's requests stay within the limits the adapter advertises for actions per frame and pending requests (§13.8.2). Requests beyond those limits receive explicit backpressure; they are neither executed nor silently dropped.
 
 If any check fails, the server MUST NOT apply the effect. The client learns the authoritative result — a rejected attempt, or state that does not contain the effect — from the update protocol of §13.8.6 and reconciles any prediction it has already applied locally through §13.5. There is no per-effect reply.
 
@@ -246,22 +272,23 @@ function Server_OnActivationRequest(connection: Connection, request: ActivationR
   if (!WithinRequestLimits(connection)) { ReportBackpressure(request); return; }   // 7. rate
   const spec = instigatorGC.FindGrantedAbility(request.Handle);           // 2. ability ownership
   if (!spec) { RejectOnce(request); return; }
-  if (!CanActivateAbility(spec)) { RejectOnce(request); return; }         // 7. cooldown, cost; tags
-  ExecuteAbility(spec, request);   // tasks run on the server; applications go through the function below
+  if (!CanActivateAbility(spec, request.Target)) { RejectOnce(request); return; }  // 7. cooldown, cost; tags; range
+  ExecuteAbility(spec, request);   // creates the attempt; its tasks run on the server and apply through the function below
 }
 
 // Server: every effect application the executing ability produces
 function Server_ApplyDerivedEffect(
-  activation: AbilityActivation,
+  attempt: AbilityAttempt,                    // §8.1
   effectClass: GameplayEffectClass,
   targetGC: GameplayController
 ): void {
-  if (!activation.IsActive) return;                                       // 3. ability is active
-  if (!AbilityDefinitionApplies(activation.Ability, effectClass)) return; // 5. effect class
-  if (!ValidateTarget(activation.InstigatorGC, targetGC, effectClass)) return; // 4. target reachability
+  const spec = attempt.Spec, instigatorGC = OwnerOf(spec);
+  if (attempt.State !== "Active") return;                                 // 3. ability is active
+  if (!AbilityDefinitionApplies(spec.AbilityClass, effectClass)) return;  // 5. effect class
+  if (!ValidateTarget(instigatorGC, targetGC, effectClass)) return;       // 4. target reachability
   // 6. Level and magnitudes come from server state, never from the request
-  const specHandle = MakeOutgoingSpec(effectClass, activation.Level);
-  ApplyGameplayEffectToTarget(targetGC, specHandle);   // authoritative; replicates per §13.2
+  const specHandle = instigatorGC.MakeOutgoingSpec(effectClass, spec.Level, instigatorGC.MakeEffectContext());
+  instigatorGC.ApplyGameplayEffectToTarget(targetGC, specHandle);   // authoritative; replicates per §13.2
 }
 // The attempt's terminal outcome is published with the complete group result (§13.8.6).
 ----
@@ -361,7 +388,7 @@ checkpoint/undo journal; references to mutable live state are insufficient.
 | Effects | Active and queued effect instances, captured magnitudes, handles, remaining duration,
 periodic phase/count, execution-policy state, and grant provenance (§14.3).
 | Abilities | Grants, active/pending phases, attempt IDs, activation-owned effect handles,
-cooldown/charge state, and resumable task state.
+cooldown state, and resumable task state.
 | Tags | Owned-tag counts and the effect/ability handles responsible for those counts.
 | Replay context | Simulation frame, input sequence, simulation time, RNG state/raw-draw cursors,
 and deterministic scheduler state necessary to resume the above.

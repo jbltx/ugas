@@ -37,7 +37,7 @@ properties:
   ReplicationMode:
     type: string
     enum: [None, OwnerOnly, All]
-    default: All
+    description: Who this attribute replicates to (§5.5). Absent - follow the Gameplay Controller's replication mode (§13.2). Present - overrides it for this attribute
   Metadata:
     type: object
     additionalProperties: false
