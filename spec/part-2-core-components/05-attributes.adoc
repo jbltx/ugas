@@ -49,6 +49,16 @@ enum AttributeCategory {
 }
 ----
 
+===== Attribute identity
+
+An Attribute is identified by its `Name` alone. Every reference to an Attribute — a modifier's
+`Attribute`, a `BackingAttribute`, an attribute-referenced bound, a placement's
+`AttributeOverrides` key — is that bare name; there is no set-qualified form. A `Name` MUST
+therefore be unique across all the Attribute Sets of a data set (the entities a title or a genre
+pack loads together), so that a GC never registers two Attributes with the same name. Two sets
+that declare the same `Name` are an authoring error, and tooling MUST report it rather than let a
+reference resolve to whichever set is found first.
+
 ==== 5.2 Dual-Value Pattern
 
 Every Attribute MUST implement the dual-value pattern consisting of Base Value and Current Value. This distinction is the primary mechanism for handling temporary modifications.
@@ -293,6 +303,10 @@ struct AttributeChangedEvent {
   /** New current value */
   NewValue: float;
 
+  /** Previous and new base value. Equal when only modifiers changed. */
+  OldBaseValue: float;
+  NewBaseValue: float;
+
   /** The effect that caused the change (if any) */
   CausalEffect?: ActiveEffectHandle;
 
@@ -303,6 +317,28 @@ struct AttributeChangedEvent {
   Target: GameplayController;
 }
 ----
+
+===== Dispatch (normative)
+
+. *What fires.* One event is dispatched for an Attribute when its Base Value, its Current Value,
+  or both, differ after a mutation from what they were before it. The two pairs are reported
+  separately because they move independently: a write that an active `Override` or a bound hides
+  changes the Base Value and leaves the Current Value where it was (`OldValue == NewValue`), and
+  adding a modifier does the reverse. A mutation that leaves both values unchanged — a `+0` Add,
+  a heal at full health under a bound — dispatches nothing.
+. *One mutation, one event per Attribute.* A _mutation_ is one application, execution, removal or
+  expiry of one effect instance. All the Attributes it touches — directly, through a moved bound
+  (§5.4), or through a live magnitude (§9.4.2) — are recomputed first, and the events are
+  dispatched afterwards, at most one per Attribute, in the order the Attributes were written and
+  then the order their dependents were recomputed. An observer therefore never reads a GC that is
+  half-way through a mutation.
+. *Re-entrancy.* An observer MAY mutate gameplay state — the canonical case is title logic that
+  applies a death effect when `Health` reaches zero (§15.5). Such a mutation MUST NOT run inside
+  the dispatch that triggered it: it is queued and performed, in request order, once the current
+  mutation's events have all been dispatched. Each queued mutation is a mutation of its own, with
+  its own events.
+. *Not on restore.* Restoring a GC (§14.4) and rolling back a prediction (§13.8.3) set values
+  without dispatching these events.
 
 ===== Subscription Model
 

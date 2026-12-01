@@ -72,8 +72,16 @@ application:
 
 . the target does not have all tags in `ApplicationRequiredTags`;
 . the target has any tag in `ApplicationBlockedTags`;
-. a magnitude cannot be evaluated (§9.4.2: a missing `SetByCaller` key, an unknown Attribute);
+. a magnitude cannot be evaluated (§9.4.2: a missing `SetByCaller` key, a backing Attribute the GC
+  it is read from does not have, a curve or calculator the runtime cannot resolve);
+. applying it would create a dependency cycle between Attributes (§9.4.2);
 . the effect is already at its `MaxInstances` on that target (§9.6).
+
+A modifier whose target `Attribute` the target GC does not have is _skipped_; it does not fail the
+application. The effect's other modifiers, its tags, its ability grants and its cues apply as
+authored. This is what lets one effect be applied to different kinds of target — a burn that
+damages `Health` and scorches `Armor` still burns a target that has no `Armor`. An effect none of
+whose modifiers find their Attribute is still applied.
 
 Tag tests use `MatchesTag` (§7.3). Both tag lists are *application-time* tests only. They are not
 re-evaluated while the effect is active: an effect that was applied stays applied when the target
@@ -366,7 +374,11 @@ When the value is read depends on how the magnitude is used:
   effect's lifetime. The captured value is part of the effect's persisted state (§14.3).
 
 A live magnitude creates a dependency from the modified Attribute to the backing Attribute. These
-dependencies, together with attribute-referenced bounds (§5.4), MUST NOT form a cycle.
+dependencies, together with attribute-referenced bounds (§5.4), MUST NOT form a cycle. Bounds are
+static, so a cycle among them is found when the data is loaded. Live magnitudes come and go with
+effects, so the test is made at application: an application that would close a cycle — on one GC,
+or across two GCs that read each other — MUST fail (§9.1) and change nothing. A runtime MUST NOT
+resolve a cycle by iterating until values settle; the result would depend on the iteration count.
 
 An effect's `Duration` and `Area.Radius` are evaluated once, at application, whatever their type.
 
@@ -442,6 +454,36 @@ _Capture vs Snapshot Semantics_
 
 - `OnApplication`: Attribute value is captured when Effect is first applied
 - `OnExecution`: Attribute value is captured each time Effect executes
+
+_When and how Executions run (normative)_
+
+. *When.* An effect's `Executions` run each time the effect _executes_: once when an `Instant`
+  effect is applied, and at each periodic execution of a durational effect (§9.3). A durational
+  effect with no `Period` never executes, so `Executions` on one is invalid and the schema rejects
+  it.
+. *Order.* At an execution the effect's `Modifiers` are applied first, in authored order (§5.2);
+  then each entry of `Executions` runs, in listed order. A calculation therefore reads the target
+  as the effect's own modifiers have left it.
+. *Inputs.* `source` and `target` hold the Current Values of the declared captures, read from the
+  instigator and from the GC the effect is applied to (`source` reads the target when there is no
+  instigator, as for an `AttributeBased` magnitude, §9.4.2), and give read-only access to each
+  GC's tags (`source.Tags`, `target.Tags`) as they stand at the execution. A capture of an
+  Attribute its GC does not have fails the application (§9.1).
+. *Outputs.* Each returned `ModifierResult` is a Base Value write on the _target_ GC, performed in
+  returned order with the three-step write of §5.2, and attributed to the effect for
+  `OnAttributeChanged` (§5.6). A result naming an Attribute the target does not have is skipped.
+  A calculation changes nothing else: it MUST NOT write to the source, apply effects or touch tags.
+  A consequence for the source — life steal, recoil — is a second effect that title logic or the
+  ability applies.
+
+[source,typescript]
+----
+struct ModifierResult {
+  Attribute: AttributeReference;
+  Operation: ModifierOperation;   // Add | AddPost | Multiply | Override, as an Instant modifier (§5.2)
+  Magnitude: float;
+}
+----
 
 Example: Armor Penetration Calculation
 
@@ -760,6 +802,20 @@ GrantedAbilities:
 
 This pattern enables equipment-based abilities where unequipping the item removes the Effect and consequently the granted Ability.
 
+Normative:
+
+. *When.* The abilities are granted when the effect instance becomes active — at application, or,
+  for an instance queued by `RunInSequence`, when it starts. Each grant is an ordinary Ability Spec
+  with its own handle (§8.1), at the listed `Level` and `InputID`.
+. *Per instance.* Every active instance holds its own grants: two `RunInParallel` instances of an
+  effect grant its abilities twice, as two independent specs. A `RunInMerge` re-application
+  grants nothing new.
+. *Removal.* When the instance ends, each grant it made with `RemoveOnEffectRemoval: true` (the
+  default) is revoked — exactly that grant, not another grant of the same ability the GC holds
+  from elsewhere. Revoking a grant that is active cancels it (§8.6, Ungrant). A grant made with
+  `RemoveOnEffectRemoval: false` outlives the effect: from the moment the instance ends it is a
+  plain grant of the GC, and it is saved as one (§14.2).
+
 ==== 9.9 EffectSpec and EffectContext
 
 ===== EffectSpec Structure
@@ -792,8 +848,11 @@ struct EffectSpec {
 [source,typescript]
 ----
 struct EffectContext {
-  /** GC that created this effect */
-  InstigatorGC: GameplayController;
+  /**
+   * GC that created this effect. Absent when nothing instigated it: an effect a region
+   * applies (§17.4) or a startup effect (§4.3). `Source` then reads the target (§9.4.2).
+   */
+  InstigatorGC?: GameplayController;
 
   /** Actor that caused this effect */
   EffectCauser: Actor;
@@ -829,7 +888,11 @@ Handles provide lightweight references to specs and active effects:
 [source,typescript]
 ----
 struct EffectSpecHandle {
-  /** Shared reference to the spec; the handle is cheap to copy. */
+  /**
+   * Shared reference to the spec; the handle is cheap to copy. A spec is read at
+   * application: applying one spec to several targets creates independent instances, and
+   * changing the spec afterwards does not reach instances already applied.
+   */
   Spec: EffectSpec;
 }
 

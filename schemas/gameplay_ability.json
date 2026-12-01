@@ -77,7 +77,7 @@
     },
     "Cooldown": {
       "type": "string",
-      "description": "Name of the durational GameplayEffect applied on Commit; the ability is on cooldown while the GC has any tag it grants (§8.3)"
+      "description": "Name of the durational GameplayEffect applied on Commit; the ability is on cooldown while the GC has any Cooldown.* tag it grants (§8.3)"
     },
     "Instancing": {
       "type": "string",

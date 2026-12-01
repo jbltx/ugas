@@ -44,6 +44,32 @@
           ]
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "Executions"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "DurationPolicy"
+            ],
+            "properties": {
+              "DurationPolicy": {
+                "const": "Instant"
+              }
+            }
+          },
+          {
+            "required": [
+              "Period"
+            ]
+          }
+        ]
+      }
     }
   ],
   "additionalProperties": false,

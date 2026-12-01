@@ -11,7 +11,7 @@ An Attribute Set is a logical container grouping related Attributes. Attribute S
 
 ==== 6.2 Set Registration with GC
 
-Attribute Sets MUST be registered with an GC before use:
+Attribute Sets MUST be registered with a GC before use:
 
 [source,typescript]
 ----
@@ -28,10 +28,10 @@ GC.RegisterAttributeSet(attributeSet: AttributeSet): void;
 GC.UnregisterAttributeSet(attributeSet: AttributeSet): void;
 
 /**
- * Retrieves a registered attribute set by type.
+ * Retrieves a registered attribute set by its Name.
  * @returns The attribute set, or null if not registered
  */
-GC.GetAttributeSet<T extends AttributeSet>(): T | null;
+GC.GetAttributeSet(name: string): AttributeSet | null;
 ----
 
 ==== 6.3 Modular Design Patterns
@@ -178,11 +178,14 @@ The effect is applied once, at initialisation (a controller's startup effects, �
 that is not linear in one Attribute — a product of two Attributes, a lookup — uses a
 `CustomCalculation` magnitude, whose calculator is an engine seam (§15.5).
 
-Cross-set references are resolved at runtime. Implementations MUST:
+Cross-set references are resolved at runtime, by Attribute name (§5.1): a reference names an
+Attribute, never a set, which is why names are unique across sets. Implementations MUST:
 
 1. Validate all dependencies exist before registration
 2. Ensure proper recalculation order when dependencies change
-3. Prevent circular dependency chains
+3. Reject circular dependency chains: a cycle among attribute-referenced bounds is an authoring
+   error reported when the data is loaded (§5.4), and an effect application that would close a
+   cycle through a live magnitude fails (§9.1, §9.4.2)
 
 ==== 6.5 Schema Definition
 

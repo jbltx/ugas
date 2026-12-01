@@ -164,11 +164,13 @@ ability from a tag change is done by a task that waits on that tag (§10.8) or b
 
 ===== Cooldown check
 
-An ability is _on cooldown_ when it declares a `Cooldown` effect and the owner matches *any* tag in
-that effect's `GrantedTags`. There is no separate cooldown timer: the cooldown lasts exactly as long
-as an active effect grants one of those tags. A Cooldown effect MUST be durational and MUST grant at
-least one tag under the reserved `Cooldown.*` prefix (§7.1). Two abilities whose Cooldown effects
-grant the same tag share a cooldown.
+An ability is _on cooldown_ when it declares a `Cooldown` effect and the owner matches *any* of the
+tags under the reserved `Cooldown.*` prefix (§7.1) in that effect's `GrantedTags`. There is no
+separate cooldown timer: the cooldown lasts exactly as long as an active effect grants one of those
+tags. A Cooldown effect MUST be durational and MUST grant at least one `Cooldown.*` tag. Two
+abilities whose Cooldown effects grant the same `Cooldown.*` tag share a cooldown. Other tags a
+Cooldown effect grants — a `State.*` tag shown while recovering, say — are not part of the test: an
+ability is not put on cooldown because something else grants its owner that state.
 
 ===== Cost check
 
@@ -195,8 +197,8 @@ function CanActivateAbility(spec: AbilitySpec, target?: GameplayController): boo
     if (ability.AbilityTags.HasAny(other.AbilityClass.BlockAbilitiesWithTags)) return false;
   }
 
-  // Cooldown: any tag granted by the Cooldown effect is present
-  if (ability.CooldownEffect && ownerTags.HasAny(ability.CooldownEffect.GrantedTags)) return false;
+  // Cooldown: any Cooldown.* tag granted by the Cooldown effect is present
+  if (ability.CooldownEffect && ownerTags.HasAny(CooldownTags(ability.CooldownEffect.GrantedTags))) return false;
 
   // Cost: unclamped result stays at or above the floor
   if (ability.CostEffect && !CanAffordCost(spec)) return false;

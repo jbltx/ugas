@@ -25,6 +25,18 @@ allOf:
       not:
         required:
           - GrantedTags
+  - if:
+      required:
+        - Executions
+    then:
+      anyOf:
+        - required:
+            - DurationPolicy
+          properties:
+            DurationPolicy:
+              const: Instant
+        - required:
+            - Period
 additionalProperties: false
 properties:
   $schema:

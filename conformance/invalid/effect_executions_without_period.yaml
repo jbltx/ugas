@@ -1,0 +1,6 @@
+# label: invalid — Executions run when an effect executes; a durational effect with no Period never does (§9.5)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_Aura
+DurationPolicy: Infinite
+Executions:
+  - CalculatorClass: ExecCalc_Aura

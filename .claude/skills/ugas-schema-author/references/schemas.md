@@ -457,6 +457,18 @@ allOf:
       not:
         required:
           - GrantedTags
+  - if:
+      required:
+        - Executions
+    then:
+      anyOf:
+        - required:
+            - DurationPolicy
+          properties:
+            DurationPolicy:
+              const: Instant
+        - required:
+            - Period
 additionalProperties: false
 properties:
   $schema:
@@ -878,7 +890,7 @@ properties:
     description: Name of the Instant GameplayEffect applied as the cost on Commit (§8.3 cost check)
   Cooldown:
     type: string
-    description: Name of the durational GameplayEffect applied on Commit; the ability is on cooldown while the GC has any tag it grants (§8.3)
+    description: Name of the durational GameplayEffect applied on Commit; the ability is on cooldown while the GC has any Cooldown.* tag it grants (§8.3)
   Instancing:
     type: string
     enum:
