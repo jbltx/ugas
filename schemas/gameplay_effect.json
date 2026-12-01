@@ -280,9 +280,9 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+        "pattern": "^GameplayCue(\\.[A-Z][a-zA-Z0-9]*)+$"
       },
-      "description": "Visual/audio cues to trigger"
+      "description": "Cue tags, under the reserved GameplayCue. prefix, that this effect notifies clients of - Execute for an Instant application and each periodic execution, Add and Remove while a durational instance runs (§12.2). Never granted to the target"
     },
     "Area": {
       "type": "object",

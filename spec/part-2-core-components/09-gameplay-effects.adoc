@@ -73,7 +73,7 @@ struct GameplayEffect {
    */
   Priority: integer;
 
-  /** Gameplay cue tags */
+  /** Cue tags, under `GameplayCue.`, that this effect notifies clients of (§12.2). Never granted to the target. */
   GameplayCues: Tag[];
 }
 ----
@@ -839,14 +839,15 @@ Current-Value modifier (§9.2) and the Health would return when the effect expir
 When the Effect is applied:
 1. `AddTag` is called for each Granted Tag — grant counts increment
 2. `OnTagChanged` is dispatched _only_ for tags (the granted tag or an ancestor) whose `AllTagCounts` entry transitions `0 → 1` (§7.2)
-3. Gameplay Cues are triggered only on that same `0 → 1` transition
 
 When the Effect is removed (duration expires or manual removal):
 1. `RemoveTag` is called for each Granted Tag — grant counts decrement
 2. `OnTagChanged` is dispatched _only_ for tags whose `AllTagCounts` entry transitions `1 → 0`
-3. Looping Gameplay Cues are stopped only on that same `1 → 0` transition
 
-_Consequence for concurrent Effects:_ if two Effects both grant `State.Debuff.Burning`, the tag's count reaches 2. Removing the first Effect decrements to 1 — no event, no Cue change, the character remains visually on fire. Only removing the second Effect decrements to 0, dispatches `OnTagChanged`, and stops the looping Cue. This is the correct behaviour and falls out automatically from ref-counting.
+Granted tags do not trigger Gameplay Cues. A cue is triggered by the effect's own `GameplayCues`
+list, whose tags are counted separately by the same `0 → 1` / `1 → 0` rule (§12.2).
+
+_Consequence for concurrent Effects:_ if two Effects both grant `State.Debuff.Burning`, the tag's count reaches 2. Removing the first Effect decrements to 1 — no event. Only removing the second Effect decrements to 0 and dispatches `OnTagChanged`. A looping Cue both effects carry behaves the same way: the character remains visually on fire until the second one ends (§12.4). This is the correct behaviour and falls out automatically from ref-counting.
 
 ==== 9.8 Ability Grants
 

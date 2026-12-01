@@ -6,12 +6,13 @@ Gameplay Cues enforce strict separation between Mechanics and Aesthetics. This s
 
 - _Server Optimization_: Headless servers load no visual/audio resources
 - _Client Customization_: Visual settings don't affect gameplay
-- _Network Efficiency_: Cues are not replicated; only trigger tags are
+- _Network Efficiency_: Cue assets and instances are not replicated; only the notifications of §12.2 are sent
 - _Platform Adaptation_: Different platforms can have different cue implementations
 
 ==== 12.2 Cue Trigger Mechanism
 
-Cues are triggered by Tags following the `GameplayCue.*` convention:
+A cue is triggered by an *Effect*, and only by an Effect: the cue tags an effect lists under
+`GameplayCues`. A cue tag MUST be under the reserved `GameplayCue.` prefix (§7.1).
 
 [source,yaml,subs="+attributes"]
 ----
@@ -30,8 +31,71 @@ GameplayCues:
 
 When the Effect is applied:
 1. Server applies the Effect and modifies attributes
-2. `GameplayCue.Impact.Fire` tag is communicated to clients
+2. A cue notification for `GameplayCue.Impact.Fire` is sent to clients
 3. Clients' Cue Managers instantiate the fire impact VFX/SFX
+
+===== Notifications (normative)
+
+A cue tag is not an owned tag. It is never added to the target's tag container, is not matched by
+tag queries (§7.3) and does not dispatch `OnTagChanged`. What the runtime sends for it is one of
+three notifications, decided by what the effect that carries it does:
+
+[cols="2,5",options="header"]
+|===
+| Notification | Sent when
+
+| `Execute`
+| An `Instant` effect carrying the cue is applied; and at each periodic execution of a durational
+  effect carrying it (§9.3), including an execution on application.
+
+| `Add`
+| The number of _running_ instances on the target that carry the cue goes from `0` to `1`.
+
+| `Remove`
+| That number goes from `1` to `0`.
+|===
+
+. *Counting.* The count is per (target GC, cue tag), over every effect that carries the tag —
+  the reference-counting rule of §7.2 applied to cue tags instead of owned tags. A second effect
+  with the same cue sends no `Add`, and the cue stays until the last one ends. Queued instances
+  (§9.6) are inert and are not counted; a `RunInMerge` re-application changes no count and sends
+  nothing.
+. *Burst and looping.* A periodic durational effect therefore sends both kinds: `Add` when it
+  starts, `Execute` at each execution, `Remove` when it ends. A cue implementation handles the
+  notifications that make sense for it (§12.3) and ignores the others — a burning loop ignores
+  `Execute`, a damage-number burst ignores `Add` and `Remove`.
+. *Failed applications.* An application that fails (§9.1) sends nothing.
+. *Not a replay.* `Add` describes a state, `Execute` an event. When a client learns of a cue that
+  is _already_ active — it joins late, the target becomes relevant, or state is restored (§14.4)
+  — it receives `Add` with `Resumed` set (below), and no `Execute` is sent for executions it
+  missed. Rollback and replay under prediction emit no notification a second time (§13.8.3).
+. *Only effects.* Nothing else triggers a cue. An ability that wants feedback at a point of its
+  sequence applies an effect that carries the cue, or uses a presentation task (§10.7); it does not
+  notify the Cue Manager directly.
+
+[source,typescript]
+----
+struct CueContext {
+  /** The GC the cue plays on (its identity, §17.2). */
+  Target: GCIdentity;
+
+  /** The GC that applied the effect, when there is one. */
+  Instigator?: GCIdentity;
+
+  /** Name and level of the effect that triggered the notification. */
+  EffectClass: string;
+  Level: number;
+
+  /** Where it happened, when the application carried a position (EffectContext.WorldOrigin, §9.9). */
+  Location?: Vector3;
+
+  /** For `Add` from a HasDuration effect: the tick time the instance has left. */
+  RemainingDuration?: number;
+
+  /** True when `Add` reports a cue that was already active (late join, relevance, restore). */
+  Resumed: boolean;
+}
+----
 
 ==== 12.3 Cue Types
 
@@ -59,6 +123,7 @@ class GC_Status_Burning extends GameplayCueLooping {
   OnAdd(context: CueContext): void {
     this.ParticleComponent = SpawnLoopingParticle("PS_BurningLoop", context.Target);
     StartLoopingSound("SFX_BurningLoop", context.Target);
+    if (!context.Resumed) PlaySound("SFX_Ignite", context.Target);   // not when the cue was already burning
   }
 
   OnRemove(): void {
@@ -77,7 +142,7 @@ The Cue Manager is a client-side system responsible for:
 3. Instantiating and managing Cue resources
 4. Pooling frequently-used Cues for performance
 
-A looping cue is identified by the pair (target GC, cue tag), not by the handle of the effect that triggered it. Cue tags follow the reference-counting rule of §9.7: the runtime counts, per GC, the active effects that carry a given cue tag, sends `Add` only when that count goes `0 → 1` and `Remove` only when it goes `1 → 0`. Two effects that carry the same looping cue on the same target therefore share one cue instance, which stops when the last of them is removed. A burst cue (`Execute`) has no lifetime and is not tracked.
+A looping cue is identified by the pair (target GC, cue tag), not by the handle of the effect that triggered it: the runtime sends `Add` and `Remove` on the count transitions of §12.2, so two effects that carry the same looping cue on the same target share one cue instance, which stops when the last of them is removed. A burst cue (`Execute`) has no lifetime and is not tracked. A notification whose tag has no registered cue is ignored.
 
 [source,typescript]
 ----
@@ -121,7 +186,7 @@ On headless servers:
 
 1. Cue Manager is NOT instantiated
 2. Cue assets are NOT loaded
-3. Cue trigger tags are still processed for replication
+3. Cue notifications are still produced and sent to clients (§13.2)
 4. Memory footprint is significantly reduced
 
 Implementations SHOULD support a headless mode flag:

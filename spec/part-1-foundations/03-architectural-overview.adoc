@@ -63,7 +63,7 @@ The UGAS execution model follows a deterministic sequence for processing gamepla
 
 5. _Event Dispatch_: OnAttributeChanged events propagate to registered observers.
 
-6. _Cue Triggering_: Tag changes trigger appropriate Gameplay Cues on clients.
+6. _Cue Triggering_: Effects that carry Gameplay Cues notify the clients' Cue Managers (§12.2).
 
 7. _Replication_: State changes are replicated to networked clients according to the configured replication mode.
 

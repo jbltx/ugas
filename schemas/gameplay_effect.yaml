@@ -189,8 +189,8 @@ properties:
     type: array
     items:
       type: string
-      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-    description: Visual/audio cues to trigger
+      pattern: "^GameplayCue(\\.[A-Z][a-zA-Z0-9]*)+$"
+    description: Cue tags, under the reserved GameplayCue. prefix, that this effect notifies clients of - Execute for an Instant application and each periodic execution, Add and Remove while a durational instance runs (§12.2). Never granted to the target
   Area:
     type: object
     description: "Optional area application (§17.3). When present, the effect applies to every anchor matching the filter within the shape (via the §17.2 spatial queries) instead of a single target; the execution policy (§9.6) governs per-target combination."

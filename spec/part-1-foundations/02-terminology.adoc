@@ -49,7 +49,7 @@ EffectContext::
   Runtime context for Effect application, including source Actor, target Actor, hit location, and causal chain information.
 
 Cue::
-  A client-side feedback element (VFX, SFX, camera effects) triggered by Tags or Effects. Cues are purely cosmetic and do not affect gameplay logic.
+  A client-side feedback element (VFX, SFX, camera effects) triggered by the cue tags an Effect carries (§12.2). Cues are purely cosmetic and do not affect gameplay logic.
 
 CueManager::
   Client-side system responsible for instantiating and managing Cue resources.

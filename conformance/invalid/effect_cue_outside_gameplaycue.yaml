@@ -1,0 +1,6 @@
+# label: invalid — a cue tag is under the reserved GameplayCue. prefix (§12.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_FireDamage
+DurationPolicy: Instant
+GameplayCues:
+  - Impact.Fire
