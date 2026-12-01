@@ -1987,5 +1987,54 @@ rows = run({"attributes": {"Gold": 100.0},
            duration=2)
 check("an Instant Multiply of -1.5 writes 0, not -50", col(rows, 1, "Gold") == 0.0, f"got {col(rows, 1, 'Gold')}")
 
+print("== 29. Cap policy, refresh, immunity and dispel by effect tags (§9.1, §9.6) ==")
+def stack_cfg(**extra):
+    return {"attributes": {"Power": 100.0},
+            "effects": [dict({"name": "Fury", "apply_at": float(t), "duration_policy": "HasDuration",
+                              "duration": 4.0, "max_instances": 2,
+                              "modifiers": [{"attribute": "Power", "operation": "Add", "value": 10.0}]},
+                             **extra) for t in (0, 1, 2)]}
+rows = run(stack_cfg(), duration=7)
+check("Reject (default): the third application at the cap adds nothing", col(rows, 2, "Power") == 120.0)
+check("...and the first two end at 4 and 5", (col(rows, 4, "Power"), col(rows, 5, "Power")) == (110.0, 100.0))
+rows = run(stack_cfg(cap_policy="ReplaceOldest"), duration=7)
+check("ReplaceOldest: still two instances after the third application", col(rows, 2, "Power") == 120.0)
+check("...and they are the ones applied at 1 and 2 (ending at 5 and 6)",
+      (col(rows, 4, "Power"), col(rows, 5, "Power"), col(rows, 6, "Power")) == (120.0, 110.0, 100.0),
+      f"got {[col(rows, t, 'Power') for t in (4, 5, 6)]}")
+rows = run(stack_cfg(cap_policy="ReplaceOldest", refresh_instances=True), duration=7)
+check("RefreshInstances: every instance ends with the newest one, at 6",
+      (col(rows, 5, "Power"), col(rows, 6, "Power")) == (120.0, 100.0),
+      f"got {[col(rows, t, 'Power') for t in (5, 6)]}")
+expect_error("an unknown cap_policy is rejected", stack_cfg(cap_policy="Refresh"), "cap_policy", "'Refresh'")
+expect_error("refresh_instances must be a boolean", stack_cfg(refresh_instances=1), "refresh_instances")
+rows = run({"attributes": {"Health": 100.0},
+            "effects": [
+                {"name": "Ward", "apply_at": 1.0, "duration_policy": "HasDuration", "duration": 2.0,
+                 "block_effects_with_tags": ["Damage.Fire"]},
+                {"name": "Burn", "apply_at": 0.0, "duration_policy": "Instant", "effect_tags": ["Damage.Fire.Burn"],
+                 "modifiers": [{"attribute": "Health", "operation": "Add", "value": -10.0}]},
+                {"name": "Burn", "apply_at": 2.0, "duration_policy": "Instant", "effect_tags": ["Damage.Fire.Burn"],
+                 "modifiers": [{"attribute": "Health", "operation": "Add", "value": -10.0}]},
+                {"name": "Chill", "apply_at": 2.0, "duration_policy": "Instant", "effect_tags": ["Damage.Frost"],
+                 "modifiers": [{"attribute": "Health", "operation": "Add", "value": -5.0}]},
+                {"name": "Burn", "apply_at": 4.0, "duration_policy": "Instant", "effect_tags": ["Damage.Fire.Burn"],
+                 "modifiers": [{"attribute": "Health", "operation": "Add", "value": -10.0}]}]}, duration=5)
+check("an effect tagged under a blocked tag is refused while the ward is active; others land",
+      (col(rows, 0, "Health"), col(rows, 2, "Health"), col(rows, 4, "Health")) == (90.0, 85.0, 75.0),
+      f"got {[col(rows, t, 'Health') for t in (0, 2, 4)]}")
+rows = run({"attributes": {"Speed": 100.0, "Health": 50.0},
+            "effects": [
+                {"name": "Slow", "apply_at": 0.0, "duration_policy": "Infinite", "effect_tags": ["Debuff.Slow"],
+                 "modifiers": [{"attribute": "Speed", "operation": "Add", "value": -40.0}]},
+                {"name": "Haste", "apply_at": 0.0, "duration_policy": "Infinite", "effect_tags": ["Buff.Haste"],
+                 "modifiers": [{"attribute": "Speed", "operation": "Add", "value": 20.0}]},
+                {"name": "Cleanse", "apply_at": 1.0, "duration_policy": "Instant",
+                 "remove_effects_with_tags": ["Debuff"],
+                 "modifiers": [{"attribute": "Health", "operation": "Add", "value": 5.0}]}]}, duration=2)
+check("a dispel removes the matching effect, keeps the others, then applies itself",
+      (col(rows, 0, "Speed"), col(rows, 1, "Speed"), col(rows, 1, "Health")) == (80.0, 120.0, 55.0),
+      f"got {(col(rows, 0, 'Speed'), col(rows, 1, 'Speed'), col(rows, 1, 'Health'))}")
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

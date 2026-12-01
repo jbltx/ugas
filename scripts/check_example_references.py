@@ -25,7 +25,8 @@ same directory:
   mapping ActionSet -> input action set, each mapping Bindings[].Action -> a member
   of that set's Actions, Bindings[].Modifiers -> input modifier (§11)
 - every tag any of them uses -> the tag registry (§7): ability Tags.*, task
-  Params *Tag / *Tags, effect GrantedTags, ApplicationRequiredTags,
+  Params *Tag / *Tags, effect GrantedTags, EffectTags, ApplicationRequiredTags,
+  ApplicationBlockedTags, BlockEffectsWithTags, RemoveEffectsWithTags,
   GameplayCues, Area.RequireTags / ExcludeTags and SetByCaller DataTag,
   controller OwnedTags, snapshot StartupTags and SetByCallerMagnitudes keys, scene StartupTags,
   Regions[].GrantedTags and Filter.RequireTags / ExcludeTags, SpawnPoints[].Tags, input ActionTags,
@@ -75,6 +76,8 @@ EFFECT_TAG_FIELDS = (
     "EffectTags",
     "ApplicationRequiredTags",
     "ApplicationBlockedTags",
+    "BlockEffectsWithTags",
+    "RemoveEffectsWithTags",
     "GameplayCues",
 )
 # Every $schema basename the checker knows how to read (the 12 UGAS schemas).

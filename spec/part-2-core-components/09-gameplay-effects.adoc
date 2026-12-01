@@ -40,14 +40,29 @@ struct GameplayEffect {
   /** Application fails if the target has ANY of these tags when it is applied (immunity) */
   ApplicationBlockedTags: Tag[];
 
+  /** While active: effects whose EffectTags match ANY of these cannot be applied to the target. Not permitted on an Instant effect. */
+  BlockEffectsWithTags: Tag[];
+
+  /** On application: active effects on the target whose EffectTags match ANY of these are removed. */
+  RemoveEffectsWithTags: Tag[];
+
   /** Abilities granted while active */
   GrantedAbilities: AbilityGrant[];
 
   /** Execution policy for multiple instances */
   ExecutionPolicy: ExecutionPolicy;
 
-  /** Optional cap on concurrent instances on one target (§9.6). Absent = unbounded. */
+  /** Target (default) or TargetAndInstigator: what the instance key is made of (§9.6). */
+  InstanceScope: InstanceScope;
+
+  /** Optional cap on concurrent instances under one instance key (§9.6). Absent = unbounded. */
   MaxInstances?: integer;
+
+  /** Reject (default) or ReplaceOldest: what an application at the cap does (§9.6). */
+  CapPolicy: CapPolicy;
+
+  /** RunInParallel only: a new instance extends the running ones to its own end time (§9.6). */
+  RefreshInstances: boolean;
 
   /**
    * Override conflict resolution priority.
@@ -72,10 +87,13 @@ application:
 
 . the target does not have all tags in `ApplicationRequiredTags`;
 . the target has any tag in `ApplicationBlockedTags`;
+. an effect active on the target lists, in its `BlockEffectsWithTags`, a tag that matches one of
+  this effect's `EffectTags`;
 . a magnitude cannot be evaluated (§9.4.2: a missing `SetByCaller` key, a backing Attribute the GC
   it is read from does not have, a curve or calculator the runtime cannot resolve);
 . applying it would create a dependency cycle between Attributes (§9.4.2);
-. the effect is already at its `MaxInstances` on that target (§9.6).
+. the effect is already at its `MaxInstances` under its instance key and its `CapPolicy` is
+  `Reject` (§9.6).
 
 A modifier whose target `Attribute` the target GC does not have is _skipped_; it does not fail the
 application. The effect's other modifiers, its tags, its ability grants and its cues apply as
@@ -100,7 +118,30 @@ tags, and they are only ever read from `EffectTags`:
 * `Gameplay.Effect.Persistent` — the effect is kept by the persistence filters of §14.3.2.
 
 Titles MAY define further effect-level tags for their own classification (a damage type, a dispel
-category).
+category). Two fields act on that classification, and they are what keeps an immunity or a cleanse
+from having to name every effect it concerns:
+
+`BlockEffectsWithTags` — target-side immunity::
+  While an effect that lists these tags is active on a target, applying to that target any effect
+  whose `EffectTags` match one of them fails (§9.1 test 3). "Matches" is hierarchical, as between an
+  ability's `AbilityTags` and a `BlockAbilitiesWithTags` list (§8.3): a listed `Damage.Fire` blocks an
+  effect tagged `Damage.Fire.Burn`. The immunity lasts exactly as long as the effect that holds it,
+  and it does not touch effects that were already active when it arrived. A queued instance is
+  inert and blocks nothing. This is the mirror image of `ApplicationBlockedTags`, which lives on the
+  incoming effect and tests the target's _owned_ tags: use that when one effect has a special
+  exception, and `BlockEffectsWithTags` when a state makes its holder immune to a whole category.
+
+`RemoveEffectsWithTags` — dispel::
+  When an effect that lists these tags is applied — and only if the application succeeds — every
+  active or queued instance on the target of _another_ effect whose `EffectTags` match one of them
+  is removed, exactly as by `RemoveActiveGameplayEffect`, in application order, _before_ the
+  applying effect's own modifiers and tags take hold. A cleanse that heals therefore heals a target
+  that is already free of the poison. Instances of the applying effect itself are never removed by
+  it, and runtime-generated effects (§9.7) have no `EffectTags` and cannot be dispelled. The field
+  is valid on an `Instant` effect — a cleanse potion — and acts on every successful application,
+  including a `RunInMerge` re-application.
+
+The same removal is available to title logic as `RemoveActiveEffectsWithTags` (§4.5).
 
 ==== 9.2 Duration Policies
 
@@ -614,18 +655,41 @@ Execution Policies define how multiple instances of the same Effect interact. Th
 
 ===== Instances (normative)
 
-. *Instance key.* The policy groups instances by *(target GC, effect `Name`)*. The instigator is not
-  part of the key: two casters applying the same effect to one target interact under that effect's
-  policy exactly as one caster applying it twice would. Different effects never interact through a
-  policy, even when they grant the same tag.
+. *Instance key.* The policy groups instances by *(target GC, effect `Name`)*. By default
+  (`InstanceScope: Target`) the instigator is not part of the key: two casters applying the same
+  effect to one target interact under that effect's policy exactly as one caster applying it twice
+  would. With `InstanceScope: TargetAndInstigator` the key is *(target GC, effect `Name`,
+  instigator)*: each source's instances are counted, capped, queued and merged on their own, so two
+  casters' bleeds run side by side and neither refreshes or evicts the other's. Applications with
+  no instigator (§9.9) share one key. Different effects never interact through a policy, even when
+  they grant the same tag.
 . *Instance count.* `InstanceCount` is the number of instances currently held under a key —
   running and queued. It is the one name this specification uses for that number: there are no
   "stacks". Each instance has its own handle, and `RemoveActiveGameplayEffect(handle)` removes
   exactly that instance.
-. *Cap.* `MaxInstances` (integer ≥ 1) bounds `InstanceCount`. When a key is at its cap, a further
-  application under `RunInParallel` or `RunInSequence` fails and returns the invalid handle (§9.1).
-  `MaxInstances` has no effect under `RunInMerge`, which never holds more than one instance. An
+. *Cap.* `MaxInstances` (integer ≥ 1) bounds `InstanceCount`. What a further application under
+  `RunInParallel` or `RunInSequence` does when a key is at its cap is the effect's `CapPolicy`:
++
+--
+* `Reject` (the default) — the application fails and returns the invalid handle (§9.1).
+* `ReplaceOldest` — the oldest instance under the key, the first in application order, is removed
+  as by `RemoveActiveGameplayEffect`, and the application then proceeds normally. Under
+  `RunInSequence` the oldest is the running instance, so the next queued one starts and the new
+  application joins the back of the queue.
+--
++
+`MaxInstances` has no effect under `RunInMerge`, which never holds more than one instance. An
   effect without `MaxInstances` is unbounded.
+. *Refresh.* Under `RunInParallel`, an effect with `RefreshInstances: true` treats each new
+  instance as renewing the others: when an application creates an instance, the end time of every
+  instance already running under the key becomes `max(its end, the new instance's end)`. Nothing
+  else about those instances changes — not their level, their magnitudes or their period schedule —
+  and none is ever shortened. Combined with `MaxInstances: N` and `CapPolicy: ReplaceOldest` this is
+  the "builds to N, and every application refreshes the whole stack" pattern: below the cap an
+  application adds an instance and renews the rest, at the cap it replaces the oldest and renews
+  the rest, and the stack falls off together when applications stop. `RefreshInstances` is
+  ignored under the other two policies: a sequence has one running instance, and a merge already
+  extends its single instance.
 . *Instant effects* are never active, so they hold no instance and ignore the policy.
 
 ===== RunInParallel

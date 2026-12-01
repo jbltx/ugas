@@ -126,6 +126,11 @@
         "ApplicationBlockedTags": {"$ref": "#/definitions/tags"},
         "ExecutionPolicy": {"enum": ["RunInParallel", "RunInSequence", "RunInMerge"]},
         "MaxInstances": {"type": "integer", "minimum": 1},
+        "CapPolicy": {"enum": ["Reject", "ReplaceOldest"]},
+        "RefreshInstances": {"type": "boolean"},
+        "EffectTags": {"$ref": "#/definitions/tags"},
+        "BlockEffectsWithTags": {"$ref": "#/definitions/tags"},
+        "RemoveEffectsWithTags": {"$ref": "#/definitions/tags"},
         "Priority": {"type": "integer"}
       },
       "allOf": [

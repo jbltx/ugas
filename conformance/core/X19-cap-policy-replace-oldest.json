@@ -1,0 +1,128 @@
+{
+  "id": "X19-cap-policy-replace-oldest",
+  "series": "X",
+  "title": "With CapPolicy ReplaceOldest an application at the cap removes the oldest instance",
+  "spec": [
+    "9.6"
+  ],
+  "comment": "MaxInstances 2, Duration 10, CapPolicy ReplaceOldest. Applications at 0 and 2 are held. The one at 4 does not fail: the oldest instance (applied at 0) is removed and the new one takes its place, so two instances remain and they now end at 12 and 14. The tag count never leaves 2 -> 1 -> 2 below 1, so no tag event fires.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Power",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Might",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedTags": [
+          "State.Buff.Might"
+        ],
+        "MaxInstances": 2,
+        "CapPolicy": "ReplaceOldest"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Might"
+    },
+    {
+      "id": "b",
+      "at": 2,
+      "apply": "Might"
+    },
+    {
+      "id": "c",
+      "at": 4,
+      "apply": "Might"
+    }
+  ],
+  "duration": 15,
+  "expect": [
+    {
+      "check": "application",
+      "id": "c",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Power": 120
+      },
+      "tags": {
+        "State.Buff.Might": 2
+      }
+    },
+    {
+      "check": "state",
+      "at": 11,
+      "current": {
+        "Power": 120
+      }
+    },
+    {
+      "check": "state",
+      "at": 12,
+      "current": {
+        "Power": 110
+      },
+      "tags": {
+        "State.Buff.Might": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 14,
+      "current": {
+        "Power": 100
+      },
+      "tags": {
+        "State.Buff.Might": 0
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Might",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 4
+        },
+        {
+          "event": "applied",
+          "at": 4
+        },
+        {
+          "event": "expired",
+          "at": 12
+        },
+        {
+          "event": "expired",
+          "at": 14
+        }
+      ]
+    }
+  ]
+}

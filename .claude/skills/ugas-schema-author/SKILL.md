@@ -103,7 +103,10 @@ Rules that the schemas alone do not make obvious:
   (`InstanceCount`, §9.6), not something an effect authors; a snapshot (§14) saves one record
   per instance.
 - **Application can fail (§9.1).** `ApplicationRequiredTags` and `ApplicationBlockedTags` are
-  tested once, at application; an immunity is an `ApplicationBlockedTags` entry.
+  tested once, at application, against the target's owned tags. An immunity to a whole
+  category of effects is `BlockEffectsWithTags` on the effect that holds the immunity, matched
+  against the incoming effect's `EffectTags`; one effect's special exception is an
+  `ApplicationBlockedTags` entry on that effect.
 - **An ability's `Tasks` are its whole behaviour after Commit.** They run in declaration
   order (§10.7); use the core task types of §10.8 and their exact `Params` keys. Anything a
   data file cannot express is an engine seam (§15.5) and must be named, not implied.
@@ -357,6 +360,12 @@ Use these as starting points when the user describes a mechanic:
 - Choose the `ExecutionPolicy` for re-application (§9.6): `RunInMerge` to refresh one
   instance, `RunInParallel` (default) for independent instances that all contribute, with
   `MaxInstances` as the cap
+- "Stacks to N and every application refreshes the stack" is `RunInParallel` +
+  `MaxInstances: N` + `CapPolicy: ReplaceOldest` + `RefreshInstances: true`; add
+  `InstanceScope: TargetAndInstigator` when each source keeps its own stack
+- An immunity to a category is `BlockEffectsWithTags` on the effect that grants the state;
+  a cleanse is `RemoveEffectsWithTags` on the effect that cleanses. Both match the other
+  effects' `EffectTags`, so tag effects by category (`Debuff.Poison`, `Damage.Fire`)
 
 ### Resource cost
 - `Instant` effect with negative `Add` to the resource attribute

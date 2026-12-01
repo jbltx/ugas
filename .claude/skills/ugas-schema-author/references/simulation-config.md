@@ -79,6 +79,11 @@ fifth execution lands — and 10 from `t = 10` on, after all ten executions. Arm
 | `modifiers` | no | List of `attribute`, `operation`, `value`, optional `channel`. |
 | `execution_policy` | no (`RunInParallel`) | How applications of the same `name` interact (§9.6). |
 | `max_instances` | no (unbounded) | Integer `>= 1`: cap on running plus queued instances of this `name`. |
+| `cap_policy` | no (`Reject`) | `Reject` or `ReplaceOldest`: what an application at the cap does (§9.6). |
+| `refresh_instances` | no (`false`) | `RunInParallel` only: a new instance extends the running ones to its own end time (§9.6). Must be a real boolean. |
+| `effect_tags` | no | Tags describing the effect; never granted. What the next two keys, on other effects, match against (§9.1). |
+| `block_effects_with_tags` | no | While an instance is active, an effect whose `effect_tags` match is refused (§9.1). |
+| `remove_effects_with_tags` | no | On a successful application, instances of other effects whose `effect_tags` match are removed first (§9.1). |
 | `granted_tags` | no | Tags held while an instance is active. Not allowed on `Instant` (§9.7). |
 | `priority` | no (0) | Integer. Decides between competing `Override` modifiers (§5.3). |
 | `application_required_tags` | no | The application fails unless every tag is held (§9.1). |
@@ -89,7 +94,7 @@ Every key is lowercase snake_case and the modifier magnitude key is `value`. The
 `GameplayEffect` schema and the genre packs use PascalCase (`DurationPolicy`,
 `Attribute`, `Magnitude`) and a magnitude *object*; copying one in is an error with a
 hint naming the difference. Fields of the full schema that this format does not model
-(`Executions`, `EffectTags`, `GrantedAbilities`, `GameplayCues`, `Area`) are reported as
+(`Executions`, `GrantedAbilities`, `GameplayCues`, `Area`, `InstanceScope`) are reported as
 unsupported rather than as typos.
 
 ## Operations
@@ -190,8 +195,16 @@ same tag. `Instant` effects hold no instance and ignore the policy and the cap.
   infinite). The period schedule is not reset, `execute_on_application` does not fire
   again, and modifiers and tags stay present once.
 - **`max_instances`**: when running plus queued instances of the name have reached the
-  cap, a further `RunInParallel` or `RunInSequence` application fails. It has no effect
+  cap, a further `RunInParallel` or `RunInSequence` application fails — or, with
+  `cap_policy: ReplaceOldest`, removes the oldest instance and proceeds. It has no effect
   under `RunInMerge`.
+- **`refresh_instances`**: under `RunInParallel`, each new instance moves the end of every
+  instance already running under the name to `max(its end, the new end)`. With
+  `max_instances` and `cap_policy: ReplaceOldest` this is "stack to N, every application
+  refreshes the stack".
+
+The simulator has one controller and every application is self-applied, so it models the
+default instance key only; `InstanceScope: TargetAndInstigator` is not expressible here.
 
 `granted_tags` are reference-counted: each active instance holds each of its tags once,
 and a tag stays held until every instance granting it has ended.

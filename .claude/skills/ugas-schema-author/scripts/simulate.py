@@ -130,7 +130,20 @@ class ActiveEffect:
     apply_at: float  # when to apply
     execution_policy: str = "RunInParallel"
     max_instances: Optional[int] = None  # None = unbounded
+    # What an application does at the cap (§9.6): "Reject" fails it, "ReplaceOldest"
+    # removes the oldest instance under the key and then applies.
+    cap_policy: str = "Reject"
+    # RunInParallel only (§9.6): a new instance also brings every running instance
+    # under the key up to its own end time.
+    refresh_instances: bool = False
     granted_tags: List[str] = field(default_factory=list)
+    # Tags describing the effect itself (§9.1); never granted. They are what the two
+    # lists below, on other effects, are matched against.
+    effect_tags: List[str] = field(default_factory=list)
+    # While this effect is active, an effect whose effect_tags match is refused (§9.1).
+    block_effects_with_tags: List[str] = field(default_factory=list)
+    # When this effect is applied, active effects whose effect_tags match are removed (§9.1).
+    remove_effects_with_tags: List[str] = field(default_factory=list)
     # Override conflict resolution (§5.3): highest priority wins, last applied on a tie.
     priority: int = 0
     # Application-time tag tests (§9.1). Not re-evaluated while the effect is active.
@@ -196,6 +209,7 @@ def load_config(path: Path) -> Dict[str, Any]:
 
 VALID_OPERATIONS = ("Add", "AddPost", "Multiply", "Override")
 VALID_DURATION_POLICIES = ("Instant", "HasDuration", "Infinite")
+VALID_CAP_POLICIES = ("Reject", "ReplaceOldest")
 VALID_EXECUTION_POLICIES = ("RunInParallel", "RunInSequence", "RunInMerge")
 
 # Closed key sets. Every mapping this script reads keys out of gets one, and this
@@ -207,7 +221,9 @@ TOP_LEVEL_KEYS = ("attributes", "clamping", "effects", "simulation")
 SIMULATION_KEYS = ("duration", "timestep")
 EFFECT_KEYS = ("name", "duration_policy", "duration", "period",
                "execute_on_application", "apply_at", "modifiers",
-               "execution_policy", "max_instances", "granted_tags", "priority",
+               "execution_policy", "max_instances", "cap_policy", "refresh_instances",
+               "granted_tags", "priority", "effect_tags", "block_effects_with_tags",
+               "remove_effects_with_tags",
                "application_required_tags", "application_blocked_tags", "remove_at")
 MODIFIER_KEYS = ("attribute", "operation", "value", "channel")
 
@@ -215,8 +231,8 @@ MODIFIER_KEYS = ("attribute", "operation", "value", "channel")
 # model, in canonical form. A config adapted from a genre-pack entity file carries
 # them wholesale, so the error should say they are unsupported rather than typos.
 SPEC_ONLY_EFFECT_KEYS = frozenset({
-    "executions", "effecttags", "grantedabilities", "gameplaycues",
-    "area", "$schema",
+    "executions", "grantedabilities", "gameplaycues",
+    "area", "instancescope", "$schema",
 })
 
 
@@ -399,6 +415,18 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 f"effect {name!r}: max_instances must be an integer >= 1 or "
                 f"omitted, got {max_instances!r}"
             )
+        cap_policy = edef.get("cap_policy", "Reject")
+        if cap_policy not in VALID_CAP_POLICIES:
+            raise ConfigError(
+                f"effect {name!r}: cap_policy {cap_policy!r} is not one of "
+                f"{list(VALID_CAP_POLICIES)}"
+            )
+        refresh_instances = edef.get("refresh_instances", False)
+        if not isinstance(refresh_instances, bool):
+            raise ConfigError(
+                f"effect {name!r}: refresh_instances must be true or false, got "
+                f"{refresh_instances!r}"
+            )
         granted_tags = edef.get("granted_tags", [])
         if not isinstance(granted_tags, list) or not all(
             isinstance(tag, str) and tag for tag in granted_tags
@@ -424,7 +452,8 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 f"effect {name!r}: priority must be an integer, got {priority!r}"
             )
         tag_tests = {}
-        for key in ("application_required_tags", "application_blocked_tags"):
+        for key in ("application_required_tags", "application_blocked_tags",
+                    "effect_tags", "block_effects_with_tags", "remove_effects_with_tags"):
             tags = edef.get(key, [])
             if not isinstance(tags, list) or not all(
                 isinstance(tag, str) and tag for tag in tags
@@ -528,7 +557,12 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 apply_at=apply_at,
                 execution_policy=execution_policy,
                 max_instances=max_instances,
+                cap_policy=cap_policy,
+                refresh_instances=refresh_instances,
                 granted_tags=list(granted_tags),
+                effect_tags=tag_tests["effect_tags"],
+                block_effects_with_tags=tag_tests["block_effects_with_tags"],
+                remove_effects_with_tags=tag_tests["remove_effects_with_tags"],
                 priority=priority,
                 application_required_tags=tag_tests["application_required_tags"],
                 application_blocked_tags=tag_tests["application_blocked_tags"],
@@ -1220,6 +1254,15 @@ PHASE_APPLY, PHASE_TICK, PHASE_EXPIRE = 0, 1, 2
 PHASE_REMOVE = 0.5
 
 
+def any_tag_matches(tags: Iterable[str], listed: Iterable[str]) -> bool:
+    """Does any of `tags` match any of `listed`, hierarchically (§7.3)? A listed
+    `Debuff` matches an effect tagged `Debuff.Poison`."""
+    listed = list(listed)
+    return any(
+        tag == entry or tag.startswith(entry + ".") for tag in tags for entry in listed
+    )
+
+
 def matches_tag(tag_counts: Dict[str, int], tag: str) -> bool:
     """§7.3 `MatchesTag`: `tag` itself or any descendant of it is held."""
     prefix = tag + "."
@@ -1354,7 +1397,18 @@ class Engine:
             self._emit(now, "rejected", effect.name)
             return
 
+        # Immunity by effect tags (§9.1): a running effect that blocks effects with
+        # these tags refuses the application. Queued instances are inert and block
+        # nothing.
+        if any(
+            any_tag_matches(effect.effect_tags, inst.definition.block_effects_with_tags)
+            for inst in self.instances
+        ):
+            self._emit(now, "rejected", effect.name)
+            return
+
         if effect.duration_policy == "Instant":
+            self._dispel(effect, now)
             write_base_values(effect.modifiers, self.attributes, self.clamp_rules)
             self._emit(now, "apply", effect.name)
             return
@@ -1368,6 +1422,7 @@ class Engine:
             # end and now + the new duration. Nothing else restarts — the period
             # timer keeps its phase and there is no second on-application
             # execution, modifier set or tag grant.
+            self._dispel(effect, now)
             inst = running[0]
             if inst.expire_at is not None:
                 if effect.duration_policy == "Infinite":
@@ -1385,10 +1440,18 @@ class Engine:
             effect.max_instances is not None
             and len(running) + len(queue) >= effect.max_instances
         ):
-            # At the cap a new application fails outright (RunInParallel and
-            # RunInSequence); it is not queued and replaces nothing.
-            self._emit(now, "rejected", effect.name)
-            return
+            if effect.cap_policy != "ReplaceOldest":
+                # At the cap a new application fails outright (RunInParallel and
+                # RunInSequence); it is not queued and replaces nothing.
+                self._emit(now, "rejected", effect.name)
+                return
+            # ReplaceOldest (§9.6): the oldest instance under the key is removed as
+            # by an explicit removal — under RunInSequence that is the running one,
+            # so the next queued instance starts — and the application proceeds.
+            self._end(running[0], now, now, "remove")
+            running = [i for i in self.instances if i.definition.name == effect.name]
+
+        self._dispel(effect, now)
 
         if effect.execution_policy == "RunInSequence" and running:
             queue.append(effect)
@@ -1397,6 +1460,41 @@ class Engine:
             return
 
         self._start(effect, now)
+        if (
+            effect.refresh_instances
+            and effect.execution_policy == "RunInParallel"
+            and effect.duration_policy == "HasDuration"
+        ):
+            # RefreshInstances (§9.6): the instances already running under the key
+            # are brought up to the new instance's end time; never shortened. Their
+            # period schedules keep their phase.
+            new_end = now + effect.duration
+            for inst in running:
+                if inst.active and inst.expire_at is not None and new_end > inst.expire_at:
+                    inst.expire_at = new_end
+                    self._push(new_end, PHASE_EXPIRE, inst.uid, 0, inst)
+
+    def _dispel(self, effect: ActiveEffect, now: float) -> None:
+        """RemoveEffectsWithTags (§9.1): on a successful application, before the
+        effect itself takes hold, every instance of another effect whose effect tags
+        match is removed — queued instances first, so that ending a running instance
+        does not promote one that is about to be removed as well."""
+        listed = effect.remove_effects_with_tags
+        if not listed:
+            return
+        for name, queue in self.queues.items():
+            if name == effect.name:
+                continue
+            for queued in [q for q in queue if any_tag_matches(q.effect_tags, listed)]:
+                queue.remove(queued)
+                self._emit(now, "remove", name)
+        for inst in list(self.instances):
+            if (
+                inst.active
+                and inst.definition.name != effect.name
+                and any_tag_matches(inst.definition.effect_tags, listed)
+            ):
+                self._end(inst, now, now, "remove")
 
     def _start(self, effect: ActiveEffect, now: float) -> None:
         inst = EffectInstance(

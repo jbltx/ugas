@@ -1,0 +1,6 @@
+# label: invalid — an Instant effect is never active, so it cannot hold an immunity (§9.1)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_Cleanse
+DurationPolicy: Instant
+BlockEffectsWithTags:
+  - Debuff

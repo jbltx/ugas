@@ -1,0 +1,22 @@
+# label: valid — stack to five and refresh: cap policy, refresh, and a per-source instance key (§9.6)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_Bleed
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 6
+Period:
+  Period: 1
+ExecutionPolicy: RunInParallel
+InstanceScope: TargetAndInstigator
+MaxInstances: 5
+CapPolicy: ReplaceOldest
+RefreshInstances: true
+Modifiers:
+  - Attribute: Health
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -2
+EffectTags:
+  - Debuff.Bleed

@@ -1,0 +1,6 @@
+# label: invalid — CapPolicy is Reject or ReplaceOldest (§9.6)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_Bleed
+DurationPolicy: Infinite
+MaxInstances: 5
+CapPolicy: Refresh

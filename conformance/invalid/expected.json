@@ -99,6 +99,10 @@
     "keyword": "additionalProperties",
     "path": "AttributeSets/0/Attributes/0"
   },
+  "effect_bad_cap_policy.yaml": {
+    "keyword": "enum",
+    "path": "CapPolicy"
+  },
   "effect_bad_duration_policy.yaml": {
     "keyword": "enum",
     "path": "DurationPolicy"
@@ -125,6 +129,10 @@
   },
   "effect_has_duration_missing_duration.yaml": {
     "keyword": "required",
+    "path": ""
+  },
+  "effect_instant_block_effects.yaml": {
+    "keyword": "not",
     "path": ""
   },
   "effect_instant_granted_tags.yaml": {

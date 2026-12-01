@@ -458,8 +458,11 @@ allOf:
           const: Instant
     then:
       not:
-        required:
-          - GrantedTags
+        anyOf:
+          - required:
+              - GrantedTags
+          - required:
+              - BlockEffectsWithTags
   - if:
       required:
         - Executions
@@ -514,11 +517,29 @@ properties:
       - RunInSequence
       - RunInMerge
     default: RunInParallel
-    description: How instances of this effect on one target interact; instances are keyed by (target GC, effect Name) (§9.6)
+    description: How instances of this effect on one target interact; instances are keyed by (target GC, effect Name), or per instigator with InstanceScope (§9.6)
+  InstanceScope:
+    type: string
+    enum:
+      - Target
+      - TargetAndInstigator
+    default: Target
+    description: What the instance key is made of. Target - (target GC, effect Name), so every source shares one policy and one cap. TargetAndInstigator - the instigator is part of the key, so each source's instances are counted, queued and merged separately (§9.6)
   MaxInstances:
     type: integer
     minimum: 1
-    description: Cap on concurrent instances (running and queued) on one target. An application at the cap fails. Absent = unbounded; no effect under RunInMerge (§9.6)
+    description: Cap on concurrent instances (running and queued) under one instance key. What an application at the cap does is CapPolicy. Absent = unbounded; no effect under RunInMerge (§9.6)
+  CapPolicy:
+    type: string
+    enum:
+      - Reject
+      - ReplaceOldest
+    default: Reject
+    description: What an application does when the key is at MaxInstances. Reject - it fails. ReplaceOldest - the oldest instance under the key is removed and the application proceeds (§9.6)
+  RefreshInstances:
+    type: boolean
+    default: false
+    description: RunInParallel only. When true, a new instance also extends every running instance under the key to its own end time, never shortening one (§9.6)
   Priority:
     type: integer
     default: 0
@@ -565,6 +586,18 @@ properties:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
     description: Application fails if the target has any of these tags when the effect is applied (immunity, §9.1)
+  BlockEffectsWithTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: While this effect is active on a target, applying to that target any effect whose EffectTags match one of these fails (target-side immunity, §9.1). Not permitted on an Instant effect
+  RemoveEffectsWithTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: When this effect is applied, every active or queued instance on the target of another effect whose EffectTags match one of these is removed first (dispel, §9.1)
   GrantedAbilities:
     type: array
     items:

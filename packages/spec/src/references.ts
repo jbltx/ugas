@@ -54,6 +54,8 @@ const EFFECT_TAG_FIELDS = [
   'EffectTags',
   'ApplicationRequiredTags',
   'ApplicationBlockedTags',
+  'BlockEffectsWithTags',
+  'RemoveEffectsWithTags',
   'GameplayCues',
 ];
 /** Every $schema basename the checker knows how to read (the 12 UGAS schemas). */

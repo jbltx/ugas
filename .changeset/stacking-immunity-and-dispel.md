@@ -1,0 +1,5 @@
+---
+'ugas': patch
+---
+
+[Added] Three optional fields extend the instance model of §9.6 without bringing back "stacks". `CapPolicy: ReplaceOldest` makes an application at `MaxInstances` remove the oldest instance instead of failing; `RefreshInstances: true` makes a new `RunInParallel` instance extend the running ones to its own end time — together they express "builds to N, every application refreshes the whole stack"; `InstanceScope: TargetAndInstigator` puts the instigator in the instance key so each source keeps its own instances. Two more act on `EffectTags` (§9.1): `BlockEffectsWithTags` is target-side immunity — while the effect is active, effects whose `EffectTags` match cannot be applied to its target — and `RemoveEffectsWithTags` is dispel — on application, matching effects on the target are removed first. The GC gains `RemoveActiveEffectsWithTags` (§4.5). Defaults leave existing data unchanged. The reference simulator implements all but the per-instigator key (it has one controller); core scenarios `X19`–`X22` pin cap replacement, refresh, immunity and dispel.

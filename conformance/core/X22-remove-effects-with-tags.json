@@ -1,0 +1,183 @@
+{
+  "id": "X22-remove-effects-with-tags",
+  "series": "X",
+  "title": "Applying an effect with RemoveEffectsWithTags removes the effects it names by tag",
+  "spec": [
+    "9.1"
+  ],
+  "comment": "Dispel: Cleanse removes every effect tagged Debuff when it is applied, then heals 5. Poison (Debuff.Poison, 5 per 1.0) is applied at 0 and executes at 1 and 2 (100 -> 90). Slow (Debuff.Slow) holds -50 Speed. Two Stuns run in sequence: one running, one queued. At t = 2.5 Cleanse removes Poison, Slow and both Stuns, the queued one included, before its own heal is written (90 -> 95). Blessing carries no matching tag and stays. Poison executes twice in all; Speed is back at 100.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      },
+      {
+        "Name": "Speed",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Luck",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Poison",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "GrantedTags": [
+          "State.Debuff.Poisoned"
+        ],
+        "EffectTags": [
+          "Debuff.Poison"
+        ]
+      },
+      {
+        "Name": "Slow",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Add",
+            "Magnitude": -50
+          }
+        ],
+        "EffectTags": [
+          "Debuff.Slow"
+        ]
+      },
+      {
+        "Name": "Stun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "ExecutionPolicy": "RunInSequence",
+        "GrantedTags": [
+          "State.Debuff.Stunned"
+        ],
+        "EffectTags": [
+          "Debuff.Control"
+        ]
+      },
+      {
+        "Name": "Blessing",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Luck",
+            "Operation": "Add",
+            "Magnitude": 1
+          }
+        ],
+        "EffectTags": [
+          "Buff.Holy"
+        ]
+      },
+      {
+        "Name": "Cleanse",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ],
+        "RemoveEffectsWithTags": [
+          "Debuff"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Poison"
+    },
+    {
+      "at": 0,
+      "apply": "Slow"
+    },
+    {
+      "at": 0,
+      "apply": "Blessing"
+    },
+    {
+      "at": 1,
+      "apply": "Stun"
+    },
+    {
+      "at": 1.5,
+      "apply": "Stun"
+    },
+    {
+      "id": "cleanse",
+      "at": 2.5,
+      "apply": "Cleanse"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 90,
+        "Speed": 50
+      },
+      "tags": {
+        "State.Debuff.Poisoned": 1,
+        "State.Debuff.Stunned": 1
+      }
+    },
+    {
+      "check": "application",
+      "id": "cleanse",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 2.5,
+      "current": {
+        "Health": 95,
+        "Speed": 100,
+        "Luck": 1
+      },
+      "tags": {
+        "State.Debuff.Poisoned": 0,
+        "State.Debuff.Stunned": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 8,
+      "current": {
+        "Health": 95,
+        "Speed": 100,
+        "Luck": 1
+      },
+      "tags": {
+        "State.Debuff.Stunned": 0
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Poison",
+      "count": 2
+    }
+  ]
+}

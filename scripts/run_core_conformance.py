@@ -192,9 +192,10 @@ def load_pack(genres: Path, name: str) -> dict:
 CONVERTED_EFFECT_FIELDS = frozenset({
     "Name", "DurationPolicy", "Duration", "Period", "Modifiers", "GrantedTags",
     "ApplicationRequiredTags", "ApplicationBlockedTags", "ExecutionPolicy",
-    "MaxInstances", "Priority",
+    "MaxInstances", "CapPolicy", "RefreshInstances", "Priority",
+    "EffectTags", "BlockEffectsWithTags", "RemoveEffectsWithTags",
 })
-INERT_EFFECT_FIELDS = frozenset({"$schema", "EffectTags", "GameplayCues", "Metadata"})
+INERT_EFFECT_FIELDS = frozenset({"$schema", "GameplayCues", "Metadata"})
 
 
 def scalar_magnitude(magnitude, what: str) -> float:
@@ -370,6 +371,11 @@ def simulator_effect(effect: dict, apply_at: float, remove_at=None) -> dict:
         entry["execute_on_application"] = effect["Period"].get("ExecuteOnApplication", False)
     for neutral, key in (("ExecutionPolicy", "execution_policy"),
                          ("MaxInstances", "max_instances"),
+                         ("CapPolicy", "cap_policy"),
+                         ("RefreshInstances", "refresh_instances"),
+                         ("EffectTags", "effect_tags"),
+                         ("BlockEffectsWithTags", "block_effects_with_tags"),
+                         ("RemoveEffectsWithTags", "remove_effects_with_tags"),
                          ("GrantedTags", "granted_tags"),
                          ("Priority", "priority"),
                          ("ApplicationRequiredTags", "application_required_tags"),
@@ -513,11 +519,16 @@ class Reference:
                                                    expectation.get("until"))}
         if check == "application":
             index = self.index(expectation["id"])
-            first = next((e for e in self.trace.events if e.application == index), None)
-            if first is None:
+            # An application can also remove instances (CapPolicy ReplaceOldest,
+            # RemoveEffectsWithTags) and, by ending a sequence's running instance,
+            # start a queued one. Its own outcome is the last apply / merge / queue /
+            # reject event it produced.
+            outcomes = [e for e in self.trace.events if e.application == index
+                        and e.kind in ("apply", "merge", "queued", "rejected")]
+            if not outcomes:
                 raise CorpusError(f"{self.scenario['id']}: timeline entry "
                                   f"{expectation['id']!r} is never reached")
-            return {"outcome": EVENT_NAMES[first.kind]}
+            return {"outcome": EVENT_NAMES[outcomes[-1].kind]}
         if check == "events":
             return {"sequence": [
                 {"event": EVENT_NAMES[e.kind], "at": e.time}

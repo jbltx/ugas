@@ -124,8 +124,10 @@ active instance contributes its own `+1`.
 |===
 
 Two behaviours follow from the policy and are worth knowing before tuning. A new match does *not*
-refresh the timers of earlier `GE_ComboBuild` instances — a single refreshed instance is
-`RunInMerge`, which holds its modifier once and so could never raise the multiplier above `2`. And
+refresh the timers of earlier `GE_ComboBuild` instances: each match ages out on its own, which is
+the sliding window this pack wants. (A combo that holds as long as the player keeps matching is the
+same effect with `RefreshInstances: true`, core spec §9.6; `RunInMerge` is not it — a merged
+instance holds its modifier once and so could never raise the multiplier above `2`.) And
 the first match of a run scores at `×1`, because `GE_ComboBuild` is applied *after* `GE_MatchClear`.
 
 === Per-match product via ExecutionCalculation

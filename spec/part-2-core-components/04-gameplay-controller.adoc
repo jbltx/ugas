@@ -202,7 +202,15 @@ RemoveActiveGameplayEffect(handle: ActiveEffectHandle): boolean;
 RemoveActiveEffectsByName(effectName: string): number;
 
 /**
- * Number of instances (running and queued) of the named effect on this GC (§9.6).
+ * Removes every active and queued instance on this GC of an effect whose EffectTags
+ * match any of the given tags, hierarchically (§9.1): the removal a dispel performs.
+ * @returns The number of instances removed
+ */
+RemoveActiveEffectsWithTags(tags: Tag[]): number;
+
+/**
+ * Number of instances (running and queued) of the named effect on this GC, across
+ * every instance key (§9.6).
  */
 GetEffectInstanceCount(effectName: string): number;
 ----

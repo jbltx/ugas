@@ -1,0 +1,14 @@
+# label: valid — target-side immunity and dispel by EffectTags (§9.1)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_Purify
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 8
+RemoveEffectsWithTags:
+  - Debuff
+BlockEffectsWithTags:
+  - Debuff.Poison
+  - Debuff.Bleed
+GrantedTags:
+  - State.Buff.Purified

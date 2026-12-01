@@ -24,7 +24,7 @@ renumbered, and its file is `<id>.json`.
 | **C** | Attribute pipeline: `Add`, `Multiply` channels, `AddPost`, `Override` priority and last-applied tie-break, Instant operations on the Base Value (including `Multiply`) | §5.2, §5.3, §9.4.1 |
 | **B** | Clamping and re-clamp: static and attribute-referenced bounds, `Min` wins, the over-cap write (150 → 100 → 70), a bound that drops and returns | §5.2, §5.3, §5.4 |
 | **P** | Periodic execution: execution count, execution at expiry, 60 executions in one second, order of opposing periodics at a bound, a non-periodic modifier reverts while a periodic one does not | §9.2, §9.3 |
-| **X** | Execution policies and application failure: `RunInParallel`, `RunInSequence`, `RunInMerge`, `MaxInstances`, instance handles and explicit removal, `ApplicationRequiredTags` / `ApplicationBlockedTags` | §9.1, §9.6 |
+| **X** | Execution policies and application failure: `RunInParallel`, `RunInSequence`, `RunInMerge`, `MaxInstances`, `CapPolicy`, `RefreshInstances`, instance handles and explicit removal, `ApplicationRequiredTags` / `ApplicationBlockedTags`, immunity and dispel by `EffectTags` | §9.1, §9.6 |
 | **T** | Tag reference counts: several grants of one tag, removal order, parent counts (`AllTagCounts`), owned tags | §7.2, §7.3, §9.7 |
 | **G** | Genre-pack signature mechanics, built from each pack's real entity files | pack specs |
 
@@ -83,12 +83,15 @@ Exactly one of `world` and `pack`.
 - `effects`: Gameplay Effects with the field names of the entity schema — `Name`,
   `DurationPolicy`, `Duration`, `Period` (`Period`, `ExecuteOnApplication`),
   `Modifiers` (`Attribute`, `Operation`, `Magnitude`, `Channel`), `GrantedTags`,
-  `ApplicationRequiredTags`, `ApplicationBlockedTags`, `ExecutionPolicy`,
-  `MaxInstances`, `Priority`. Two simplifications: `Duration` and `Magnitude` are
+  `ApplicationRequiredTags`, `ApplicationBlockedTags`, `EffectTags`,
+  `BlockEffectsWithTags`, `RemoveEffectsWithTags`, `ExecutionPolicy`, `MaxInstances`,
+  `CapPolicy`, `RefreshInstances`, `Priority`. Two simplifications: `Duration` and `Magnitude` are
   plain numbers (what a `ScalableFloat` with a static `Value` resolves to), and nothing
   else of the effect schema is present. Defaults are the specification's:
   `ExecuteOnApplication` false, `ExecutionPolicy` `RunInParallel`, `Priority` 0, no
-  `MaxInstances`.
+  `MaxInstances`, `CapPolicy` `Reject`, `RefreshInstances` false. Every application is
+  self-applied to the one controller, so the instance key is the default one and
+  `InstanceScope` does not appear.
 - `owned_tags`: tags the controller holds for its whole life (a controller's
   `OwnedTags`). Per §9.7 they are one grant from a generated Infinite effect, applied
   first at `t = 0`.

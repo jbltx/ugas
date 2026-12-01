@@ -1,0 +1,172 @@
+{
+  "id": "X21-block-effects-with-tags",
+  "series": "X",
+  "title": "An active effect's BlockEffectsWithTags refuses effects by their EffectTags",
+  "spec": [
+    "9.1"
+  ],
+  "comment": "Target-side immunity: while Ward is active (t = 2 to 5) it blocks every effect tagged Damage.Fire, matched hierarchically (the listed Damage.Fire blocks an effect tagged Damage.Fire.Burn). The fire hit at 1 lands; the fire hit and the burn at 3 fail and change nothing; the frost hit at 3 lands. A hit at exactly 5 is applied before Ward expires (9.3 rule 4) and fails; the one at 6 lands. The blocked effects name nothing: the immunity is declared once, on Ward.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Ward",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "BlockEffectsWithTags": [
+          "Damage.Fire"
+        ]
+      },
+      {
+        "Name": "FireHit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "EffectTags": [
+          "Damage.Fire"
+        ]
+      },
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ],
+        "EffectTags": [
+          "Damage.Fire.Burn"
+        ]
+      },
+      {
+        "Name": "FrostHit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "EffectTags": [
+          "Damage.Frost"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "first",
+      "at": 1,
+      "apply": "FireHit"
+    },
+    {
+      "at": 2,
+      "apply": "Ward"
+    },
+    {
+      "id": "warded",
+      "at": 3,
+      "apply": "FireHit"
+    },
+    {
+      "id": "burn",
+      "at": 3,
+      "apply": "Burn"
+    },
+    {
+      "id": "frost",
+      "at": 3,
+      "apply": "FrostHit"
+    },
+    {
+      "id": "edge",
+      "at": 5,
+      "apply": "FireHit"
+    },
+    {
+      "id": "after",
+      "at": 6,
+      "apply": "FireHit"
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "application",
+      "id": "first",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "warded",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "burn",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "frost",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "edge",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "after",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 85
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 85
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Health": 75
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "count": 0
+    }
+  ]
+}

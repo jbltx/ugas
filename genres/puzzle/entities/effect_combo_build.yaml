@@ -6,8 +6,9 @@
 # its own 2.5 timer, and every active instance contributes its +1. ComboMultiplier is therefore
 # 1 + (matches scored in the last 2.5): a fast run of matches climbs 1 -> 2 -> 3 ..., and each
 # match's contribution drops out 2.5 after it was scored, so the multiplier steps back down to its
-# base of 1 once the player stops matching. A re-application does NOT refresh the older instances
-# (that would be RunInMerge, which holds a single instance and so could never exceed x2).
+# base of 1 once the player stops matching. A re-application does NOT refresh the older instances:
+# that sliding window is the design. (RefreshInstances: true, §9.6, would hold the whole combo
+# while matches keep coming; RunInMerge holds a single instance and so could never exceed x2.)
 # ExecCalc_MatchScore reads the Current Value of ComboMultiplier.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 Name: GE_ComboBuild

@@ -1,0 +1,108 @@
+{
+  "id": "X20-refresh-instances-stack-and-refresh",
+  "series": "X",
+  "title": "RefreshInstances brings every running instance up to the newest end time",
+  "spec": [
+    "9.6"
+  ],
+  "comment": "The 'stack to three, each application refreshes the stack' pattern: RunInParallel, MaxInstances 3, CapPolicy ReplaceOldest, RefreshInstances, Duration 4. Applications at 0, 1 and 2 build +30 and each moves every instance's end to its own (4, 5, then 6). The application at 5 is at the cap: the oldest instance is replaced and all three now end at 9. Without RefreshInstances the three would have ended at 4, 5 and 6. Nothing is applied after 5, so the whole stack ends together at 9.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Power",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Fury",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedTags": [
+          "State.Buff.Fury"
+        ],
+        "MaxInstances": 3,
+        "CapPolicy": "ReplaceOldest",
+        "RefreshInstances": true
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Fury"
+    },
+    {
+      "at": 1,
+      "apply": "Fury"
+    },
+    {
+      "at": 2,
+      "apply": "Fury"
+    },
+    {
+      "id": "cap",
+      "at": 5,
+      "apply": "Fury"
+    }
+  ],
+  "duration": 10,
+  "expect": [
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Power": 130
+      },
+      "tags": {
+        "State.Buff.Fury": 3
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.5,
+      "current": {
+        "Power": 130
+      }
+    },
+    {
+      "check": "application",
+      "id": "cap",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Power": 130
+      },
+      "tags": {
+        "State.Buff.Fury": 3
+      }
+    },
+    {
+      "check": "state",
+      "at": 8.5,
+      "current": {
+        "Power": 130
+      }
+    },
+    {
+      "check": "state",
+      "at": 9,
+      "current": {
+        "Power": 100
+      },
+      "tags": {
+        "State.Buff.Fury": 0
+      }
+    }
+  ]
+}
