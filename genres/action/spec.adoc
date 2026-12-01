@@ -173,7 +173,7 @@ Defined in `entities/tag_registry.yaml` (additive only):
   while active, applies `GE_JumpCut` on release and removes it on landing.
 * `entities/ability_ground_pound.yaml` — `GA_GroundPound`: a slam out of a jump. Requires
   `State.InAir`, blocked while `State.Grounded`; when `State.Grounded` returns it applies
-  `GE_ContactDamage` to every `Hostile` GC within `200` units. Targets holding `Immunity.Contact`
+  `GE_ContactDamage` to every `Hostile` GC within `2` metres. Targets holding `Immunity.Contact`
   are skipped because the effect's own `ApplicationBlockedTags` refuses them.
 
 [[genre-effects]]

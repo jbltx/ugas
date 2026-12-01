@@ -291,6 +291,16 @@ def check(directory: Path) -> list[str]:
         for field in ABILITY_TAG_FIELDS:
             tags(src, f"Tags.{field}", mapping(ability.get("Tags")).get(field))
         task_refs(src, ability.get("Tasks"))
+        # §17.3: the radius task has already chosen the targets, so the effect it applies
+        # must not declare an Area of its own.
+        for task in [t for top in items(ability.get("Tasks")) for t in [mapping(top), *nested_tasks(mapping(top))]]:
+            if task.get("Type") == "ApplyEffectToActorsInRadius":
+                applied = effects_by_name.get(mapping(task.get("Params")).get("EffectClass"))
+                if applied is not None and applied.get("Area") is not None:
+                    errors.append(
+                        f"{src}: Tasks: ApplyEffectToActorsInRadius applies '{applied.get('Name')}', "
+                        f"which declares its own Area (§17.3)"
+                    )
         # §10.8: a removal by Id names an ApplyEffectToOwner task of the same ability, and
         # an Id is used by one such task only.
         flat = [task for top in items(ability.get("Tasks")) for task in [mapping(top), *nested_tasks(mapping(top))]]

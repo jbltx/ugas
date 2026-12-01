@@ -120,7 +120,7 @@ There are no team tags: who is hostile to whom is the runtime's team model, quer
 * `entities/ability_whirlwind.yaml` — `GA_Whirlwind`: signature melee AoE. Tagged
   `Ability.Type.Melee` + `DamageType.Physical`, blocked while `State.Dead` /
   `State.Debuff.Stunned`, costs `15` `Mana` on a `6` cooldown, and after `0.3` applies the damage
-  effect to every `Hostile` within `500`. The data form of the `GA_Whirlwind` tag-query example
+  effect to every `Hostile` within `5` metres. The data form of the `GA_Whirlwind` tag-query example
   from §16.3; its immunity test is the damage effect's `ApplicationBlockedTags`.
 
 Both hits are timed by a `WaitDelay` in the task list rather than by an animation event, so the

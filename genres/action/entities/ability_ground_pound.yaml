@@ -21,7 +21,7 @@ Tasks:
   - Type: ApplyEffectToActorsInRadius
     Params:
       EffectClass: GE_ContactDamage
-      Radius: 200.0
+      Radius: 2.0
       Affiliation: Hostile
 Metadata:
   DisplayName: Ground Pound

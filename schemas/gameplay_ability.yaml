@@ -113,7 +113,7 @@ properties:
   MaxRange:
     type: number
     minimum: 0
-    description: "Maximum targeting range in engine units (§17.3). Absent or 0 means self-targeted / no range gate; a target-requiring activation MUST be within range (§17.2 Distance), validated server-side per §13.7."
+    description: "Maximum targeting range in metres (§17.3). Absent or 0 means self-targeted / no range gate; a target-requiring activation MUST be within range (§17.2 Distance), validated server-side per §13.7."
   AsyncValidation:
     type: object
     description: Optional asynchronous server-side validation for activation (§8.8). When present and Required is true, an activation that passes the synchronous checks enters PendingConfirmation before Commit instead of committing synchronously.
@@ -351,7 +351,7 @@ $defs:
                 MaxRange:
                   type: number
                   minimum: 0
-                  description: Range limit; falls back to the ability MaxRange, 0 or absent = unbounded
+                  description: Range limit in metres; falls back to the ability MaxRange, 0 or absent = unbounded
                 Affiliation:
                   type: string
                   enum:
@@ -363,6 +363,9 @@ $defs:
                     - ExcludeSelf
                   default: ExcludeSelf
                   description: Relative to the owning GC (§17.2)
+                IncludeSelf:
+                  type: boolean
+                  description: Whether the owning GC itself is a candidate; absent = decided by Affiliation (§17.2)
                 RequireTags:
                   type: array
                   items:
@@ -395,6 +398,7 @@ $defs:
                 Radius:
                   type: number
                   exclusiveMinimum: 0
+                  description: Radius in metres around the owner's anchor
                 Affiliation:
                   type: string
                   enum:
@@ -406,6 +410,9 @@ $defs:
                     - ExcludeSelf
                   default: ExcludeSelf
                   description: Relative to the owning GC (§17.2)
+                IncludeSelf:
+                  type: boolean
+                  description: Whether the owning GC itself is a candidate; absent = decided by Affiliation (§17.2)
                 RequireTags:
                   type: array
                   items:
@@ -419,7 +426,7 @@ $defs:
                 MaxTargets:
                   type: integer
                   minimum: 0
-                  description: Cap after ordering by distance then GC identifier; 0 = unbounded
+                  description: Cap after ordering by distance then GC identity; 0 = unbounded
       - if:
           required:
             - Type

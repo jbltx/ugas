@@ -319,6 +319,26 @@ def main() -> int:
             "'RemoveEffectFromOwner' applies or removes an effect before CommitAbility",
         ),
         expect(
+            "the radius task must not apply an effect that declares its own Area",
+            run(attr=ATTRIBUTE, effect=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_Blast
+                DurationPolicy: Instant
+                Area:
+                  Shape: Sphere
+                  Radius: {{Type: ScalableFloat, Value: 3}}
+            """, ability=f"""
+                $schema: {BASE}gameplay_ability.json
+                Name: GA_Nova
+                Tasks:
+                  - Type: ApplyEffectToActorsInRadius
+                    Params: {{EffectClass: GE_Blast, Radius: 5}}
+                  - Type: ApplyEffectToTarget
+                    Params: {{EffectClass: GE_Blast}}
+            """),
+            "ApplyEffectToActorsInRadius applies 'GE_Blast', which declares its own Area",
+        ),
+        expect(
             "a removal by Id names an ApplyEffectToOwner of the same ability; an Id is used once",
             run(attr=ATTRIBUTE, effect=f"""
                 $schema: {BASE}gameplay_effect.json

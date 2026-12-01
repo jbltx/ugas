@@ -218,7 +218,7 @@ serve both teams; team membership is the engine's affiliation model, not a tag.
 | Ability | Requires | Cost / cooldown | Task and payload
 
 | `GA_Pass` | `Athlete.State.HasBall` | `-2` `Stamina` / `0.5`
-| `ApplyEffectToTarget` `GE_PassTarget`, `Affiliation: Allied`, `MaxRange: 40`. The receiver holds `Athlete.State.ReceivingPass` for `2.0`.
+| `ApplyEffectToTarget` `GE_PassTarget`, `Affiliation: Allied`, `IncludeSelf: false`, `MaxRange: 40`. The receiver holds `Athlete.State.ReceivingPass` for `2.0`.
 
 | `GA_Shoot` | `Athlete.State.HasBall` | `-8` `Stamina` / `1.5`
 | `ApplyEffectToTarget` `GE_ShotAttempt`, `Affiliation: Hostile`, `RequireTags: [Role.Goalkeeper]`, `MaxRange: 35`. Runs `ExecCalc_ShotResolution` against the opposing keeper.

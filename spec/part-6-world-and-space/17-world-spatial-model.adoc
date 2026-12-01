@@ -2,12 +2,9 @@
 
 UGAS is otherwise position-agnostic: Attributes, Tags, Effects, and Abilities describe _what_ an
 entity is and _what happens to it_, not _where_ it is. Yet most genres need spatial reasoning — an
-area-of-effect blast, a weapon's range, a perception radius, a capture zone. Until now the
-specification only _gestured_ at space: `EffectContext.WorldOrigin` and `HitResult` (§9.9), the
-`WaitOverlap` / `WaitForTarget` tasks categorised "Spatial" with their tick budgets (§10.3, §10.6),
-the Avatar's "spatial position for targeting" (§4.2), and the "range, line-of-sight" reachability
-check delegated to the title (§13.7). This section makes the spatial model *first-class and
-normative*.
+area-of-effect blast, a weapon's range, a perception radius, a capture zone. This chapter defines
+the spatial model those needs share: where a Gameplay Controller is, the queries that can be asked
+about positions, and how range, areas and regions are built from them.
 
 Like Execution Calculations (§9.5), the spatial model is an *engine seam*: this specification defines
 the _data model_ and the _query contract_; the implementing engine provides the spatial index (uniform
@@ -15,12 +12,24 @@ grid, BVH, physics scene, tilemap, …) that answers the queries. UGAS does not 
 structure — that is the subject of §17.6 — only that the queries defined here are answerable and behave
 as specified.
 
-[NOTE]
-====
-This pillar is appended at §17 (rather than inserted among the Part II pillars) to avoid renumbering
-§4–§16 and the many cross-references to them, including those in the genre packs. It is nonetheless a
-core gameplay concept and is intended to be read alongside the Part II pillars.
-====
+===== Units and coordinate frame (normative)
+
+Authored spatial data is portable only if a number means the same thing everywhere, so the frame is
+fixed here rather than left to each engine:
+
+. *Length.* Every authored length — a `Position`, an `Origin`, `HalfExtents`, a `Radius`, a
+  `MaxRange`, a capsule endpoint — is in *metres*.
+. *Axes.* Positions are `x, y, z` in a right-handed coordinate system with *+Y up* and *+Z
+  forward* (the convention of glTF 2.0). The ground plane is XZ.
+. *Rotation.* A rotation is a unit quaternion `x, y, z, w` in that frame. The identity faces +Z.
+. *Angles.* Authored angles (`HalfAngleDeg`, `FovHalfAngleDeg`) are in degrees.
+. *Binding.* An engine whose native convention differs — centimetres, Z up, a left-handed frame —
+  converts at its binding, in both directions, so that a query over authored data returns what it
+  would in the canonical frame. Authored data MUST NOT be written in an engine's native units.
+
+This fixes spatial quantities only. An Attribute's value is in whatever unit the title gives it —
+a `MoveSpeed` of `600` is the title's business — and a title that feeds an Attribute into a spatial
+field (an `AttributeBased` `Area.Radius`, §17.3) authors that Attribute in metres.
 
 ==== 17.1 Spatial Anchors
 
@@ -32,11 +41,7 @@ spatial queries.
 [source,typescript]
 ----
 struct SpatialAnchor {
-  /**
-   * The world position. The coordinate frame, units, and handedness are engine-defined; this
-   * specification treats positions as opaque points and requires only that the §17.2 queries behave
-   * as specified over them.
-   */
+  /** The world position, in metres, in the canonical frame defined above. */
   Position: Vector3;
 
   /** Optional facing, used by directional queries (cones, forward line-of-sight). Identity if absent. */
@@ -48,12 +53,19 @@ struct SpatialAnchor {
 ----
 
 The Avatar (§4.2) is the canonical source of a GC's anchor: a spatially-present GC's anchor position
-is its Avatar's world position. A GC MAY also expose an anchor without an Avatar — for example a
-ground-targeted area effect anchored at a `WorldOrigin`; `EffectContext.WorldOrigin` (§9.9) is exactly
-the anchor of a positional effect application.
+is its Avatar's world position. A GC MAY also be given an anchor without an Avatar — a placed
+instance takes its `Position` (§18.2). An anchor has no extent: it is a point, and every distance in
+this chapter is measured between points. A title that needs "within reach of a large target" adds
+the target's size to the range it authors or tests.
 
-* A GC's anchor, when it has one, MUST reflect its Avatar's current world position at the time a query
-  is evaluated.
+A position that is not a GC's — the ground point of a targeted cast, a projectile's impact — is not
+an anchor. It reaches the spatial model as `EffectContext.WorldOrigin` (§9.9), the origin of an area
+application (§17.3).
+
+* A GC's anchor, when it has one, MUST reflect its Avatar's world position as of the runtime's most
+  recent spatial update. A gameplay-critical query is evaluated against positions that are current
+  for the step in which it runs; an ambient query MAY run against an index that is up to one
+  spatial update behind (§17.6).
 * An implementation MUST treat a GC with neither an Avatar nor an explicit position as *non-spatial*:
   it is never returned by a spatial query and never participates in range, zone, or perception checks.
 
@@ -79,29 +91,42 @@ struct SpatialFilter {
    */
   Affiliation?: Affiliation;
 
+  /**
+   * Whether the querying GC itself is a candidate. Absent: decided by Affiliation (rule 2).
+   * Present: overrides it, so `Allied` with `IncludeSelf: false` is "my allies, not me".
+   */
+  IncludeSelf?: boolean;
+
   /** Hard cap on the number of results (0 = unbounded), combined with a query's own ordering. */
   MaxResults?: int;
 }
 
+/**
+ * `querier` is the GC a query is made on behalf of: the one `Affiliation` and self handling are
+ * relative to. It is absent for a query nobody makes (a region's occupancy, §17.4), in which
+ * case `Affiliation` and `IncludeSelf` have nothing to refer to and MUST NOT be set.
+ */
 interface SpatialQuery {
-  /** Distance between two anchors (or anchor and point), in engine units. */
+  /** Distance between two positions, in metres. An anchor contributes its Position. */
   Distance(a: SpatialAnchor | Vector3, b: SpatialAnchor | Vector3): float;
 
   /** Anchors whose position lies within `radius` of `center`, matching `filter`. */
-  OverlapSphere(center: Vector3, radius: float, filter: SpatialFilter): SpatialAnchor[];
+  OverlapSphere(center: Vector3, radius: float, filter: SpatialFilter, querier?: GameplayController): SpatialAnchor[];
 
   /** Anchors within an oriented box, a capsule, or a forward cone (directional shapes use Orientation). */
-  OverlapBox(center: Vector3, halfExtents: Vector3, orientation: Quaternion, filter: SpatialFilter): SpatialAnchor[];
-  OverlapCapsule(p0: Vector3, p1: Vector3, radius: float, filter: SpatialFilter): SpatialAnchor[];
-  OverlapCone(apex: Vector3, direction: Vector3, range: float, halfAngleDeg: float, filter: SpatialFilter): SpatialAnchor[];
+  OverlapBox(center: Vector3, halfExtents: Vector3, orientation: Quaternion, filter: SpatialFilter, querier?: GameplayController): SpatialAnchor[];
+  OverlapCapsule(p0: Vector3, p1: Vector3, radius: float, filter: SpatialFilter, querier?: GameplayController): SpatialAnchor[];
+  OverlapCone(apex: Vector3, direction: Vector3, range: float, halfAngleDeg: float, filter: SpatialFilter, querier?: GameplayController): SpatialAnchor[];
 
   /** Whether `b` is visible from `a` with no occluder between them. Occlusion is engine-defined. */
   LineOfSight(a: Vector3, b: Vector3): boolean;
 
   /** The `count` nearest anchors to `center` matching `filter`, ordered nearest-first. */
-  Nearest(center: Vector3, count: int, filter: SpatialFilter): SpatialAnchor[];
+  Nearest(center: Vector3, count: int, filter: SpatialFilter, querier?: GameplayController): SpatialAnchor[];
 }
 ----
+
+A shape's boundary is inside it: an anchor exactly `radius` from `center` is returned.
 
 ===== Query semantics (normative)
 
@@ -112,14 +137,23 @@ interface SpatialQuery {
 . *Self handling.* A query MUST exclude the querying GC's own anchor unless `Affiliation` includes
   self: `Any`, `Allied` and `SelfOnly` do (a GC is allied with itself); `Hostile`, `Neutral` and
   `ExcludeSelf` do not. `ExcludeSelf` matches every other GC regardless of team and is the appropriate
-  default for area effects.
+  default for area effects. `IncludeSelf`, when present, replaces that default for the querier's own
+  anchor and nothing else: `Allied` with `IncludeSelf: false` returns the querier's allies without
+  the querier — a pass to a team-mate, an aura that buffs the party but not its source — and
+  `Hostile` with `IncludeSelf: true` adds the querier to its enemies, for a blast that also burns
+  the caster. `IncludeSelf: false` with `SelfOnly` matches nothing and is an authoring error.
 . *Determinism.* For a fixed world state and identical inputs, a query MUST return the same set, and
-  ordered queries (`Nearest`) MUST return a stable order, with ties broken deterministically (e.g. by
-  GC id). This is required for the predicted spatial queries of §17.7.
+  ordered queries (`Nearest`) MUST return a stable order: ascending distance, ties broken by
+  ascending _GC identity_. A GC's identity is a string that is stable for the GC's life, unique
+  among the GCs alive in the world and the same on every peer that knows the GC — its `InstanceId`
+  where it has one (§18.2), a network identity otherwise. Identities are compared as strings, code
+  point by code point. This is required for the predicted spatial queries of §17.7, and it is what
+  makes "the first `MaxTargets`" the same targets on every runtime.
 . *Non-spatial GCs* (§17.1) are never returned.
-. *Cost.* Queries are not free. Their tick cadence is governed by the §10.6 spatial task budgets
-  (gameplay-critical hit/target detection every frame; ambient/aura acquisition every 50–100 ms).
-  Implementations SHOULD answer queries from a spatial partition (§17.6) rather than scanning all GCs.
+. *Cost.* Queries are not free. Implementations SHOULD answer them from a spatial partition (§17.6)
+  rather than scanning all GCs. How often a _standing_ query is re-evaluated — a region's occupancy
+  (§17.4), a perception sweep (§17.5) — is the runtime's to choose within the rules of those
+  sections; a _one-shot_ query made by a task or an effect application is evaluated when it is made.
 
 [NOTE]
 ====
@@ -137,9 +171,9 @@ model: an ability's *range* and an effect's *area* application.
 
 ===== Targeting range
 
-An ability MAY declare a `MaxRange` (schema §8.7). When it targets another GC, the activation is valid
-only while the target's anchor is within `MaxRange` of the instigator's anchor
-(`SpatialQuery.Distance`, §17.2):
+An ability MAY declare a `MaxRange` (schema §8.7), in metres. When it targets another GC, the
+activation is valid only while the target's anchor is within `MaxRange` of the instigator's anchor
+(`SpatialQuery.Distance`, §17.2); a target exactly at `MaxRange` is in range:
 
 * A range-gated activation whose target is out of range MUST fail activation — it does not commit
   (§8.3). Under prediction the client MAY predict the range check, but the server's reachability
@@ -150,27 +184,29 @@ only while the target's anchor is within `MaxRange` of the instigator's anchor
 
 ===== Area application
 
-By default an effect applies to a single target (`ApplyGameplayEffectToTarget`, §13.7). An effect MAY
+By default an effect applies to a single target (`ApplyGameplayEffectToTarget`, §4.5). An effect MAY
 instead declare an `Area` (schema §9): it is applied to _every_ anchor matching a filter within a
 shape, resolved by a single §17.2 query at the moment of application.
 
 [source,typescript]
 ----
 // Resolve the target set once, then apply to each, honoring the §9.6 execution policy.
-function ApplyAreaEffect(instigator: GC, origin: Vector3, spec: EffectSpec, area: Area): void {
+function ApplyAreaEffect(instigator: GC, origin: Vector3, spec: EffectSpec, area: Area): ActiveEffectHandle[] {
   // `Area` carries its filter as flat fields; there is no nested `Filter` object.
   const filter: SpatialFilter = {
     RequireTags: area.RequireTags,
     ExcludeTags: area.ExcludeTags,
     Affiliation: area.Affiliation ?? "ExcludeSelf",
+    IncludeSelf: area.IncludeSelf,
   };
   let hits = area.Shape === "Cone"
-    ? query.OverlapCone(origin, instigator.Facing, resolve(area.Radius), area.HalfAngleDeg, filter)
-    : query.OverlapSphere(origin, resolve(area.Radius), filter); // Sphere
-  hits = SortByDistanceThenGcId(hits, origin);              // total order, rule 4
+    ? query.OverlapCone(origin, instigator.Facing, resolve(area.Radius), area.HalfAngleDeg, filter, instigator)
+    : query.OverlapSphere(origin, resolve(area.Radius), filter, instigator); // Sphere
+  hits = SortByDistanceThenGcIdentity(hits, origin);        // total order, rule 7 below
   if (area.MaxTargets > 0) hits = hits.slice(0, area.MaxTargets);
-  for (const anchor of hits)
-    ApplyGameplayEffectToTarget(anchor.Owner, spec);
+  // Each hit receives the effect as a single-target application: `Area` is consumed here and is
+  // not evaluated again, so one area application never fans out a second time.
+  return hits.map((anchor) => ApplySingleTarget(anchor.Owner, spec));
 }
 ----
 
@@ -178,20 +214,30 @@ Normative:
 
 . The target set MUST be resolved by a single query at application time — an area effect _snapshots_
   who is in the area then; anchors entering the shape afterwards are not retroactively affected.
-. `Area.Radius` MAY be `AttributeBased` (§9.4.2), so an upgrade or stat can scale the radius — the
-  capability genre packs previously lacked (they hard-coded a constant radius in a task parameter).
+. `Area.Radius` MAY be `AttributeBased` (§9.4.2), so an upgrade or stat can scale the radius. It
+  is evaluated once, at application.
+. *One fan-out.* An area application resolves to a set of single-target applications of the same
+  spec. `Area` is consumed by that resolution: it is not evaluated again for each target, whatever
+  API or task performed the application.
+. *Result.* Applying an effect that declares an `Area` returns one handle per target hit, in
+  application order (invalid for a target whose application failed, §9.1).
+  `ApplyGameplayEffectToTarget(target, spec)` with such an effect performs the area application
+  with `target`'s anchor as origin (rule (b) below) and returns the handle of the instance created
+  on `target` itself, or the invalid handle when `target` was not among those hit.
 . *Origin.* The origin is chosen by the first rule that applies: (a) `EffectContext.WorldOrigin`
-  (§9.9) when the application supplies one (a ground-targeted cast, a projectile impact); otherwise
+  (§9.9) when the application supplies one (a ground-targeted cast, a projectile impact — for
+  `ApplyEffectToTarget` with `TargetSource: Event`, the event's `Origin` when it has one, §10.9); otherwise
   (b) the anchor of the GC the effect was applied to, when it was applied with
   `ApplyGameplayEffectToTarget`; otherwise (c) the instigator's anchor. If none of them yields a
   position the application fails. A `Cone` always takes its direction from the instigator's
   orientation.
 . *Filter and self-inclusion.* `Area` carries its filter as the flat fields `RequireTags`,
-  `ExcludeTags` and `Affiliation`, which map onto a §17.2 `SpatialFilter`; affiliation is resolved
-  relative to the instigator. The instigator's own anchor is a candidate only when `Affiliation` is
-  `Any`, `Allied` or `SelfOnly`; `ExcludeSelf` (the default), `Hostile` and `Neutral` never include it.
+  `ExcludeTags`, `Affiliation` and `IncludeSelf`, which map onto a §17.2 `SpatialFilter`;
+  affiliation is resolved relative to the instigator. Unless `IncludeSelf` says otherwise, the
+  instigator's own anchor is a candidate only when `Affiliation` is `Any`, `Allied` or `SelfOnly`;
+  `ExcludeSelf` (the default), `Hostile` and `Neutral` do not include it (§17.2 rule 2).
 . *Order and truncation.* The resolved set is ordered by ascending distance from the origin, ties
-  broken by ascending GC identifier (the §17.2 rule 3 tie-break). The effect is applied to targets in
+  broken by ascending GC identity (the §17.2 rule 3 tie-break). The effect is applied to targets in
   that order, and `MaxTargets`, when greater than `0`, keeps the first `MaxTargets` of them. This order
   is total, so every conforming runtime truncates to the same subset.
 . Each per-target application obeys the effect's execution policy (§9.6) and the §13.7 authorization
@@ -199,12 +245,23 @@ Normative:
 . Under client-side prediction an area application is predicted only if its query is deterministic
   (§17.2 rule 3, §17.7); otherwise it defers to server authority.
 
+===== Two ways to hit an area
+
+An area of effect can be authored on the effect (`Area`) or on the ability
+(`ApplyEffectToActorsInRadius`, §10.8), and they answer different questions. `Area` makes the
+radius a property of the _effect_: wherever it is applied from — an ability, a region, title
+logic — it spreads, and its radius can follow an Attribute. The task makes the radius a property
+of the _ability_: the same single-target effect can be applied to one target by one ability and to
+a circle of them by another. A data set uses whichever places the number where it belongs, but not
+both at once: an `ApplyEffectToActorsInRadius` task whose `EffectClass` declares an `Area` is an
+authoring error, since the task has already chosen the targets. (`ApplyEffectToTarget` with an
+`Area` effect is valid: the task chooses where the area is centred.)
+
 ==== 17.4 Zones and Regions
 
 A *zone* (region) is a standing volume in the world that applies Gameplay Effects to the GCs whose
-anchor is inside it, and removes them on exit. Zones formalise a pattern the specification previously
-only illustrated — the biome effects of §16.2 (mud/asphalt applied by vehicle position) — as a
-first-class, query-driven construct.
+anchor is inside it, and removes them on exit — the biome effects of §16.2 (mud and asphalt applied
+by vehicle position) are the canonical example.
 
 [source,typescript]
 ----
@@ -220,8 +277,8 @@ struct Region {
   Orientation?: Quaternion;    // Box
   P0?: Vector3; P1?: Vector3;  // Capsule endpoints
 
-  /** Which GCs the region acts on (§17.2 SpatialFilter); empty = all spatial GCs. */
-  Filter?: SpatialFilter;
+  /** Which GCs the region acts on, by their owned tags; absent = all spatial GCs. */
+  Filter?: { RequireTags?: GameplayTag[]; ExcludeTags?: GameplayTag[] };
 
   /** Effects (by name) applied to a GC when its anchor enters the region; removed on exit. */
   AppliedEffects?: string[];
@@ -238,9 +295,11 @@ A region MUST declare at least one of `AppliedEffects` and `GrantedTags`.
 
 ===== Membership semantics (normative)
 
-A region's occupancy is a standing §17.2 query: the anchors inside `Shape` matching `Filter`. Since a
-region is not a GC, `Filter.Affiliation` has nothing to be relative to; only `RequireTags` and
-`ExcludeTags` are meaningful on a region.
+A region's occupancy is a standing §17.2 query: the anchors inside `Shape` matching `Filter`. A
+region is not a GC, so the query has no querier: a region's `Filter` has only `RequireTags` and
+`ExcludeTags`. `Affiliation`, `IncludeSelf` and `MaxResults` are not region fields — nothing is
+"allied" with a volume, and a cap on occupants would leave it undefined which occupant is turned
+away.
 
 . *Apply on entry, remove on exit.* When a GC's anchor enters a region, the region MUST apply each
   of its `AppliedEffects` to that GC, in listed order, then the generated effect for `GrantedTags`.
@@ -258,10 +317,16 @@ region is not a GC, `Filter.Affiliation` has nothing to be relative to; only `Re
   while the GC stays inside; it is attempted again on the next entry. A `HasDuration` effect may
   expire while its target is still inside and is likewise not re-applied until re-entry. An `Instant`
   effect is applied once per entry and has nothing to remove on exit.
-. *Evaluation cadence.* Region membership is re-evaluated on the ambient §10.6 spatial budget
-  (50–100 ms is sufficient for entry/exit). An implementation MAY instead use engine trigger-volume
-  callbacks, provided the observable apply/remove semantics match. Membership is occupancy at
-  evaluation time: a GC that stops matching `Filter` while inside is treated as having left.
+. *Evaluation cadence.* Entry and exit take effect at the update step whose membership evaluation
+  first observes them. A runtime SHOULD evaluate membership at every update step. It MAY evaluate
+  at a coarser, fixed interval, stated in tick time (§9.2) and documented, or use engine
+  trigger-volume callbacks, provided the observable apply/remove semantics match; a runtime that
+  does so trades up to one interval of latency on entry and exit, and data that depends on a
+  region reacting within one step is not portable to it. A wall-clock cadence is not a
+  conforming choice for a turn-based title, whose tick time does not follow the clock. Membership
+  is occupancy at evaluation time: a GC that stops matching `Filter` while inside is treated as
+  having left. Regions are evaluated in the order the composed scene declares them (§18.5), and
+  within a region GCs enter and leave in ascending GC identity (§17.2 rule 3).
 . *Persistence.* Entry is an event, so whether a GC has already entered a region is state, and it
   MUST be persisted: a snapshot records the regions a GC has entered and not left, and every
   durational effect instance a region applied carries that region's name (§14.2, §14.3). On load a
@@ -303,6 +368,11 @@ struct PerceptionConfig {
 }
 ----
 
+`PerceptionConfig` is a runtime structure, not authored data: no schema of this version carries
+it, and a data set that relies on perception lists it among its engine seams (§15.5). What follows
+is what a runtime that offers perception MUST mean by it, so that "perceives" is the same word in
+every title.
+
 ===== Semantics (normative)
 
 Perception is a §17.2 query from the observer's anchor:
@@ -314,8 +384,9 @@ Perception is a §17.2 query from the observer's anchor:
   as hidden state — e.g. acquiring a target grants `State.Perceiving` / triggers an aggro Effect; losing
   it removes that Effect. This is the §17.4 zone pattern with the "region" being the observer's own
   dynamic sense volume. Which Effect a title applies on acquisition is title logic (§15.5).
-. *Cadence.* Perception is an ambient acquisition query and MUST honour the §10.6 budget (50–100 ms);
-  it is not a per-frame gameplay-critical query unless a title requires it.
+. *Cadence.* Perception is a standing query. Like region membership (§17.4) it SHOULD be
+  evaluated at a fixed interval stated in tick time; it does not need to run every step unless a
+  title requires it.
 . *No implied symmetry.* A perceiving B does not imply B perceives A; each observer evaluates its own
   `PerceptionConfig`.
 . *Determinism.* Like all §17.2 queries, perception is deterministic (for §17.7), though it is typically
@@ -323,32 +394,34 @@ Perception is a §17.2 query from the observer's anchor:
 
 ==== 17.6 Spatial Partitioning
 
-§17.2 defines the query contract; this section governs how an implementation answers it at scale. UGAS
-does not mandate a structure, but it bounds the cost.
+§17.2 defines the query contract; this section is about answering it at scale. UGAS does not mandate
+a structure. Only the two requirements below are normative; the rest is guidance.
 
 ===== Requirements
 
+. *Staleness.* A partition MAY be rebuilt or incrementally updated. A _gameplay-critical_ query —
+  one made by an activation check, a task or an effect application (§17.3) — MUST be answered from
+  positions that are current for the step in which it runs. An _ambient_ query — a standing query
+  such as region occupancy or perception — MAY be answered from an index that is up to one spatial
+  update behind. This is the one place the two kinds of query differ, and it is why §17.1 speaks
+  of the "most recent spatial update" rather than of the instant of the query.
+. *Same answers.* Whatever structure answers a query, it returns what a scan of every anchor
+  would: a partition is an optimisation, never a different result (§17.2 rule 3).
+
+===== Guidance
+
 . *Sub-linear queries.* An implementation SHOULD answer `OverlapSphere` / `OverlapCone` / `Nearest` in
   better than O(n) over all GCs — via a spatial partition (uniform or hierarchical grid, BVH, k-d tree)
-  or the host engine's physics broadphase. A full scan is permitted only for small worlds.
-. *Budget alignment.* Query cadence MUST respect the §10.6 spatial tick budgets: hit detection and
-  targeting are gameplay-critical (evaluated the frame they are needed); lingering area effects, auras,
-  and perception are ambient (50–100 ms). The partition exists so the ambient set can be re-queried at
-  that cadence without a per-frame full scan.
-. *Result bounds.* `SpatialFilter.MaxResults` (and `Area.MaxTargets`, `Nearest.count`) bound worst-case
-  result size; an implementation MUST NOT allocate unboundedly per query (the reference implementation
-  aggregates into reusable buffers, as the §5 attribute kernel does).
-. *Staleness.* A partition MAY be rebuilt or incrementally updated; between updates an _ambient_ query
-  MAY reflect positions up to one ambient tick stale, but a gameplay-critical query MUST use current
-  positions.
-
-===== Non-normative guidance
+  or the host engine's physics broadphase. A full scan is reasonable for small worlds.
+. *Cadence.* Standing queries SHOULD be re-evaluated at the cadence their section gives (§17.4,
+  §17.5), which is what a partition makes affordable.
+. *Result bounds.* `SpatialFilter.MaxResults`, `Area.MaxTargets` and the `count` of `Nearest` bound
+  the result size; an implementation SHOULD NOT allocate without bound per query.
 
 For most titles a _uniform grid_ keyed by `floor(position / cellSize)` (with `cellSize` ≈ the largest
-common query radius) gives near-O(1) neighbourhood queries and cheap incremental updates — this is what
-the reference implementation's optional DOTS backend uses (a parallel spatial hash). Large open worlds
-benefit from a hierarchical grid or the engine's broadphase; tile/grid games (§16.4) already _are_ a
-partition — adjacency is a cell-index lookup, not a distance query.
+common query radius) gives near-O(1) neighbourhood queries and cheap incremental updates. Large open
+worlds benefit from a hierarchical grid or the engine's broadphase; tile/grid games (§16.4) already
+_are_ a partition — adjacency is a cell-index lookup, not a distance query.
 
 ==== 17.7 Prediction of Spatial Queries
 
@@ -375,7 +448,3 @@ identically on the predicting client and the authoritative server, or reconcile.
   perception, hidden actors) MUST be marked non-predictable so the dependent activation aborts to server
   authority — the same escape hatch as §9.5 (randomised ExecutionCalculations) and §13.8.2 (prediction
   window).
-
-This closes the World & Spatial Model: §17.1–17.2 define anchors and queries; §17.3 range and area;
-§17.4 zones; §17.5 perception; §17.6 how queries scale; §17.7 how they behave under prediction — the
-whole pillar resting on the single determinism guarantee of §17.2.

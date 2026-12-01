@@ -1,8 +1,10 @@
 # Pass: play the ball to a team-mate. Requires the ball (Athlete.State.HasBall). Costs 2 Stamina
 # (GE_PassCost) and goes on a 0.5 cooldown (GE_PassCooldown). Its one task applies GE_PassTarget to
-# an ALLIED athlete within 40 units - the receiver supplied with the activation request when the
+# an ALLIED athlete within 40 metres - the receiver supplied with the activation request when the
 # player aimed at one, otherwise the nearest (core spec 10.8 target selection). Affiliation is
-# relative to the passer, so the same ability works for either team. The ball's flight, how cleanly
+# relative to the passer, so the same ability works for either team. IncludeSelf: false keeps the
+# passer out of the candidates: Allied alone includes the passer, who is at distance 0 and would be
+# the "nearest team-mate" of an unaimed pass (core spec 17.2 rule 2). The ball's flight, how cleanly
 # it arrives (PassAccuracy) and the transfer of possession are the engine's.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
@@ -23,6 +25,7 @@ Tasks:
       EffectClass: GE_PassTarget
       MaxRange: 40.0
       Affiliation: Allied
+      IncludeSelf: false
 Metadata:
   DisplayName: Pass
   Description: Play the ball to a team-mate; accuracy scales with PassAccuracy

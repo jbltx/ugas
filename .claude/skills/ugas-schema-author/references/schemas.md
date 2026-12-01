@@ -640,7 +640,7 @@ properties:
           - Cone
         description: "Query shape centered at the application origin (EffectContext.WorldOrigin, §9.9)."
       Radius:
-        description: "Sphere radius / cone range, evaluated once at application. May be AttributeBased to scale with an attribute (§9.4.2). A static Value must be positive."
+        description: "Sphere radius / cone range in metres, evaluated once at application. May be AttributeBased to scale with an attribute (§9.4.2). A static Value must be positive."
         allOf:
           - $ref: "#/$defs/MagnitudeDefinition"
           - properties:
@@ -674,6 +674,9 @@ properties:
           - ExcludeSelf
         default: ExcludeSelf
         description: "Affiliation of candidates relative to the applying GC (§17.2)."
+      IncludeSelf:
+        type: boolean
+        description: "Whether the applying GC itself is a candidate; absent = decided by Affiliation (§17.2)."
       MaxTargets:
         type: integer
         minimum: 0
@@ -982,7 +985,7 @@ properties:
   MaxRange:
     type: number
     minimum: 0
-    description: "Maximum targeting range in engine units (§17.3). Absent or 0 means self-targeted / no range gate; a target-requiring activation MUST be within range (§17.2 Distance), validated server-side per §13.7."
+    description: "Maximum targeting range in metres (§17.3). Absent or 0 means self-targeted / no range gate; a target-requiring activation MUST be within range (§17.2 Distance), validated server-side per §13.7."
   AsyncValidation:
     type: object
     description: Optional asynchronous server-side validation for activation (§8.8). When present and Required is true, an activation that passes the synchronous checks enters PendingConfirmation before Commit instead of committing synchronously.
@@ -1220,7 +1223,7 @@ $defs:
                 MaxRange:
                   type: number
                   minimum: 0
-                  description: Range limit; falls back to the ability MaxRange, 0 or absent = unbounded
+                  description: Range limit in metres; falls back to the ability MaxRange, 0 or absent = unbounded
                 Affiliation:
                   type: string
                   enum:
@@ -1232,6 +1235,9 @@ $defs:
                     - ExcludeSelf
                   default: ExcludeSelf
                   description: Relative to the owning GC (§17.2)
+                IncludeSelf:
+                  type: boolean
+                  description: Whether the owning GC itself is a candidate; absent = decided by Affiliation (§17.2)
                 RequireTags:
                   type: array
                   items:
@@ -1264,6 +1270,7 @@ $defs:
                 Radius:
                   type: number
                   exclusiveMinimum: 0
+                  description: Radius in metres around the owner's anchor
                 Affiliation:
                   type: string
                   enum:
@@ -1275,6 +1282,9 @@ $defs:
                     - ExcludeSelf
                   default: ExcludeSelf
                   description: Relative to the owning GC (§17.2)
+                IncludeSelf:
+                  type: boolean
+                  description: Whether the owning GC itself is a candidate; absent = decided by Affiliation (§17.2)
                 RequireTags:
                   type: array
                   items:
@@ -1288,7 +1298,7 @@ $defs:
                 MaxTargets:
                   type: integer
                   minimum: 0
-                  description: Cap after ordering by distance then GC identifier; 0 = unbounded
+                  description: Cap after ordering by distance then GC identity; 0 = unbounded
       - if:
           required:
             - Type
@@ -2267,7 +2277,7 @@ properties:
           description: Stable identity for this instance, unique within the composed scene; the key a snapshot records it under (§14.2)
         Position:
           type: array
-          description: World position as x, y, z
+          description: World position as x, y, z, in metres, +Y up (§17)
           items:
             type: number
           minItems: 3
@@ -2326,7 +2336,7 @@ properties:
             - Capsule
         Origin:
           type: array
-          description: Sphere or box centre, or capsule reference point, as x, y, z
+          description: Sphere or box centre, or capsule reference point, as x, y, z, in metres
           items:
             type: number
           minItems: 3
@@ -2334,10 +2344,10 @@ properties:
         Radius:
           type: number
           exclusiveMinimum: 0
-          description: Sphere or capsule radius
+          description: Sphere or capsule radius, in metres
         HalfExtents:
           type: array
-          description: Box half extents as x, y, z
+          description: Box half extents as x, y, z, in metres
           items:
             type: number
           minItems: 3
@@ -2365,7 +2375,7 @@ properties:
           maxItems: 3
         Filter:
           type: object
-          description: Which GCs the region acts on (§17.2 SpatialFilter); omitted = all spatial GCs
+          description: Which GCs the region acts on, by their owned tags; omitted = all spatial GCs. A region is not a GC, so it has no Affiliation (§17.4)
           additionalProperties: false
           properties:
             RequireTags:
@@ -2380,20 +2390,6 @@ properties:
               items:
                 type: string
                 pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-            Affiliation:
-              type: string
-              enum:
-                - Any
-                - Allied
-                - Hostile
-                - Neutral
-                - SelfOnly
-                - ExcludeSelf
-              description: Affiliation of candidates (§17.2)
-            MaxResults:
-              type: integer
-              minimum: 0
-              description: Cap on occupants (0 = unbounded)
         AppliedEffects:
           type: array
           description: Names of effects applied to a GC on entry and removed on exit (§17.4)
@@ -2446,7 +2442,7 @@ properties:
           description: Spawn point identifier
         Position:
           type: array
-          description: Spawn position as x, y, z
+          description: Spawn position as x, y, z, in metres
           items:
             type: number
           minItems: 3

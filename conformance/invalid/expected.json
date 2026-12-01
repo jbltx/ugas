@@ -195,6 +195,10 @@
     "keyword": "required",
     "path": "Regions/0"
   },
+  "scene_region_filter_affiliation.yaml": {
+    "keyword": "additionalProperties",
+    "path": "Regions/0/Filter"
+  },
   "scene_region_no_effect_or_tags.yaml": {
     "keyword": "required",
     "path": "Regions/0"

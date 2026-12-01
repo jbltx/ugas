@@ -4,7 +4,7 @@
 # Tasks (core spec 10.7 / 10.8):
 #   1. WaitTargetData - a PRESENTATION task: the engine's hitscan trace under the crosshair supplies
 #      the hit target. A runtime without it completes the task immediately.
-#   2. ApplyEffectToTarget GE_BallisticDamage, within 200 units, Affiliation: Hostile. It uses the
+#   2. ApplyEffectToTarget GE_BallisticDamage, within 200 metres, Affiliation: Hostile. It uses the
 #      traced target when one was supplied and passes the filter; otherwise the nearest hostile in
 #      range. With no hostile in range the round is spent and nothing is hit.
 # Affiliation is relative to the shooter, so the same ability works for either team and never hits

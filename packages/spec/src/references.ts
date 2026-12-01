@@ -297,6 +297,21 @@ export function checkReferences(
       tags(src, `Tags.${field}`, get(mapping(get(ability, 'Tags')), field));
     }
     taskRefs(src, get(ability, 'Tasks'));
+    // §17.3: the radius task has already chosen the targets, so the effect it applies
+    // must not declare an Area of its own.
+    for (const task of items(get(ability, 'Tasks')).flatMap((top) => [mapping(top), ...nestedTasks(mapping(top))])) {
+      if (get(task, 'Type') !== 'ApplyEffectToActorsInRadius') continue;
+      const appliedName = get(mapping(get(task, 'Params')), 'EffectClass');
+      const applied = appliedName !== null ? effectsByName.get(appliedName) : undefined;
+      if (applied !== undefined && get(applied, 'Area') !== null) {
+        issues.push({
+          path: src,
+          message:
+            `Tasks: ApplyEffectToActorsInRadius applies '${pyStr(get(applied, 'Name'))}', ` +
+            'which declares its own Area (§17.3)',
+        });
+      }
+    }
     // §10.8: a removal by Id names an ApplyEffectToOwner task of the same ability, and
     // an Id is used by one such task only.
     const flat = items(get(ability, 'Tasks')).flatMap((top) => [mapping(top), ...nestedTasks(mapping(top))]);

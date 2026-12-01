@@ -4,7 +4,7 @@
 # needs Mana - 15 >= 0: from the base 50 that is three casts (50 -> 35 -> 20 -> 5), and the fourth is
 # refused. The pack ships no Mana regeneration.
 # PlayMontage is a presentation task; the hit is timed in data by WaitDelay 0.3. Then
-# ApplyEffectToActorsInRadius applies GE_BasicAttackDamage to every Hostile GC within 500 of the
+# ApplyEffectToActorsInRadius applies GE_BasicAttackDamage to every Hostile GC within 5 metres of the
 # owner. Affiliation: Hostile is relative to the owner and excludes the owner and its allies.
 # The immunity check of the §16.3 example is the effect's ApplicationBlockedTags (Immunity.Physical).
 
@@ -30,7 +30,7 @@ Tasks:
   - Type: ApplyEffectToActorsInRadius
     Params:
       EffectClass: GE_BasicAttackDamage
-      Radius: 500.0
+      Radius: 5.0
       Affiliation: Hostile
 Metadata:
   DisplayName: Whirlwind

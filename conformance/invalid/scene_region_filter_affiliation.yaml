@@ -1,0 +1,13 @@
+# label: invalid — a region is not a GC: its Filter has tags only, no Affiliation (§17.4)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
+Name: Arena
+Placements: []
+Regions:
+  - Name: Corridor
+    Shape: Sphere
+    Origin: [0, 0, 0]
+    Radius: 2
+    Filter:
+      Affiliation: Hostile
+    GrantedTags:
+      - Zone.Corridor

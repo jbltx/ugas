@@ -527,15 +527,15 @@ instigator and the ability as `SourceAbility` (§9.9).
   there is none.
 
 | `ApplyEffectToTarget`
-| `EffectClass` (required), `TargetSource`, `MaxRange`, `Affiliation`, `RequireTags`, `ExcludeTags`
+| `EffectClass` (required), `TargetSource`, `MaxRange`, `Affiliation`, `IncludeSelf`, `RequireTags`, `ExcludeTags`
 | Instantaneous. Applies the effect to one target, selected as described below. If no target is
   selected, nothing is applied and the sequence continues.
 
 | `ApplyEffectToActorsInRadius`
-| `EffectClass` (required), `Radius` (required, number > 0), `Affiliation`, `RequireTags`,
-  `ExcludeTags`, `MaxTargets`
+| `EffectClass` (required), `Radius` (required, metres, > 0), `Affiliation`, `IncludeSelf`,
+  `RequireTags`, `ExcludeTags`, `MaxTargets`
 | Instantaneous. Applies the effect to every GC returned by `OverlapSphere` (§17.2) around the
-  owner's anchor, ordered by distance then GC identifier and truncated to `MaxTargets` when it is
+  owner's anchor, ordered by distance then GC identity and truncated to `MaxTargets` when it is
   greater than `0` (the §17.3 order). An owner without an anchor affects nobody.
 
 | `WaitAny`
@@ -546,8 +546,11 @@ instigator and the ability as `SourceAbility` (§9.9).
 ===== Target selection
 
 `ApplyEffectToTarget` and `ApplyEffectToActorsInRadius` filter candidates with the §17.2
-`SpatialFilter` fields `RequireTags`, `ExcludeTags` and `Affiliation`. `Affiliation` is relative to
-the owning GC and defaults to `ExcludeSelf`. An ability that must only hit enemies says
+`SpatialFilter` fields `RequireTags`, `ExcludeTags`, `Affiliation` and `IncludeSelf`. `Affiliation`
+is relative to the owning GC and defaults to `ExcludeSelf`; `IncludeSelf` overrides whether the
+owner itself is a candidate, so a pass to a team-mate is `Affiliation: Allied` with
+`IncludeSelf: false` (§17.2 rule 2). An `ApplyEffectToActorsInRadius` task MUST NOT name an effect
+that declares its own `Area` (§17.3). An ability that must only hit enemies says
 `Affiliation: Hostile`; it does not test for an absolute tag such as `Team.Hostile`, which would be
 wrong the moment the ability is granted to the other team.
 

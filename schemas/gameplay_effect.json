@@ -301,7 +301,7 @@
           "description": "Query shape centered at the application origin (EffectContext.WorldOrigin, §9.9)."
         },
         "Radius": {
-          "description": "Sphere radius / cone range, evaluated once at application. May be AttributeBased to scale with an attribute (§9.4.2). A static Value must be positive.",
+          "description": "Sphere radius / cone range in metres, evaluated once at application. May be AttributeBased to scale with an attribute (§9.4.2). A static Value must be positive.",
           "allOf": [
             {
               "$ref": "#/$defs/MagnitudeDefinition"
@@ -349,6 +349,10 @@
           ],
           "default": "ExcludeSelf",
           "description": "Affiliation of candidates relative to the applying GC (§17.2)."
+        },
+        "IncludeSelf": {
+          "type": "boolean",
+          "description": "Whether the applying GC itself is a candidate; absent = decided by Affiliation (§17.2)."
         },
         "MaxTargets": {
           "type": "integer",

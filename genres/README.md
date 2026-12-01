@@ -82,6 +82,9 @@ PascalCase segments; cooldown tags live under the reserved `Cooldown.*` prefix.
 - **The controller is a configuration.** `gameplay_controller.yaml` describes what a character is
   created from (core spec §4.6): Base Values, granted abilities, startup effects, and only the tags
   it always owns.
+- **Lengths are metres.** `MaxRange`, `Radius`, positions and extents are in metres, in the
+  canonical frame of core spec §17 (right-handed, +Y up, +Z forward), never in an engine's native
+  units. An attack that reaches two metres is `MaxRange: 2.0`, not `200`.
 - **Engine seams are listed.** Each `spec.adoc` ends with an "Engine seams" section (core spec
   §15.5) naming everything a runtime must implement in engine code — threshold reactions,
   calculators, presentation and extension tasks, gameplay events, physics-owned effects, spatial

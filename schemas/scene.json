@@ -46,7 +46,7 @@
           },
           "Position": {
             "type": "array",
-            "description": "World position as x, y, z",
+            "description": "World position as x, y, z, in metres, +Y up (§17)",
             "items": {
               "type": "number"
             },
@@ -130,7 +130,7 @@
           },
           "Origin": {
             "type": "array",
-            "description": "Sphere or box centre, or capsule reference point, as x, y, z",
+            "description": "Sphere or box centre, or capsule reference point, as x, y, z, in metres",
             "items": {
               "type": "number"
             },
@@ -140,11 +140,11 @@
           "Radius": {
             "type": "number",
             "exclusiveMinimum": 0,
-            "description": "Sphere or capsule radius"
+            "description": "Sphere or capsule radius, in metres"
           },
           "HalfExtents": {
             "type": "array",
-            "description": "Box half extents as x, y, z",
+            "description": "Box half extents as x, y, z, in metres",
             "items": {
               "type": "number"
             },
@@ -180,7 +180,7 @@
           },
           "Filter": {
             "type": "object",
-            "description": "Which GCs the region acts on (§17.2 SpatialFilter); omitted = all spatial GCs",
+            "description": "Which GCs the region acts on, by their owned tags; omitted = all spatial GCs. A region is not a GC, so it has no Affiliation (§17.4)",
             "additionalProperties": false,
             "properties": {
               "RequireTags": {
@@ -198,23 +198,6 @@
                   "type": "string",
                   "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
                 }
-              },
-              "Affiliation": {
-                "type": "string",
-                "enum": [
-                  "Any",
-                  "Allied",
-                  "Hostile",
-                  "Neutral",
-                  "SelfOnly",
-                  "ExcludeSelf"
-                ],
-                "description": "Affiliation of candidates (§17.2)"
-              },
-              "MaxResults": {
-                "type": "integer",
-                "minimum": 0,
-                "description": "Cap on occupants (0 = unbounded)"
               }
             }
           },
@@ -301,7 +284,7 @@
           },
           "Position": {
             "type": "array",
-            "description": "Spawn position as x, y, z",
+            "description": "Spawn position as x, y, z, in metres",
             "items": {
               "type": "number"
             },

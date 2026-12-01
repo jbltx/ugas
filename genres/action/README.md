@@ -46,7 +46,7 @@ The data is complete only together with these engine-side pieces (full table in 
   at `Lives` 0.
 - **Pickups and hazards:** title logic applies `GE_SuperMushroom` + `GE_SuperMushroom_Heal`,
   `GE_InvincibilityStar` and `GE_ContactDamage`.
-- **Spatial queries and affiliation:** `GA_GroundPound` hits `Hostile` GCs within `200` units.
+- **Spatial queries and affiliation:** `GA_GroundPound` hits `Hostile` GCs within `2` metres.
 
 No execution calculation, magnitude calculator, curve, custom input modifier, presentation task,
 extension task, or gameplay event is used.
