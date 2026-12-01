@@ -34,7 +34,9 @@ same directory:
 Also checked: entity names are unique per kind; a controller lists an attribute
 under the set that declares it; an ability's Cost is Instant and its Cooldown is
 durational and grants a Cooldown.* tag (§8.3); a deferred commit has one top-level
-CommitAbility task with no effect applied or removed before it (§8.4); a scene's Extends chain has no
+CommitAbility task with no effect applied or removed before it (§8.4); a task
+Id is unique and a removal by Id names an ApplyEffectToOwner of the same ability
+(§10.8); a scene's Extends chain has no
 cycle, and placement InstanceIds and region Names are unique within the composed
 scene (§18.5); a snapshot's InstanceIds are unique, and when it names its Scene,
 its placed and destroyed instances are placements of that scene (§14.4); a
@@ -286,6 +288,20 @@ def check(directory: Path) -> list[str]:
         for field in ABILITY_TAG_FIELDS:
             tags(src, f"Tags.{field}", mapping(ability.get("Tags")).get(field))
         task_refs(src, ability.get("Tasks"))
+        # §10.8: a removal by Id names an ApplyEffectToOwner task of the same ability, and
+        # an Id is used by one such task only.
+        flat = [task for top in items(ability.get("Tasks")) for task in [mapping(top), *nested_tasks(mapping(top))]]
+        applied_ids: set = set()
+        for task in flat:
+            task_id = mapping(task.get("Params")).get("Id")
+            if task.get("Type") == "ApplyEffectToOwner" and task_id is not None:
+                if task_id in applied_ids:
+                    errors.append(f"{src}: Tasks.Params.Id '{task_id}' is used by more than one ApplyEffectToOwner task")
+                applied_ids.add(task_id)
+        for task in flat:
+            task_id = mapping(task.get("Params")).get("Id")
+            if task.get("Type") == "RemoveEffectFromOwner" and task_id is not None and task_id not in applied_ids:
+                errors.append(f"{src}: Tasks.Params.Id '{task_id}' names no ApplyEffectToOwner task of this ability")
         # §8.4 Deferred Commit: one CommitAbility, at the top level, and nothing that
         # applies or removes an effect before it.
         sequence = [mapping(task) for task in items(ability.get("Tasks"))]

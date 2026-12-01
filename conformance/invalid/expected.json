@@ -19,6 +19,10 @@
     "keyword": "enum",
     "path": "Instancing"
   },
+  "ability_bad_target_source.yaml": {
+    "keyword": "enum",
+    "path": "Tasks/0/Params/TargetSource"
+  },
   "ability_blocked_by_tags.yaml": {
     "keyword": "additionalProperties",
     "path": "Tags"
@@ -38,6 +42,10 @@
   "ability_deferred_commit_missing_task.yaml": {
     "keyword": "contains",
     "path": "Tasks"
+  },
+  "ability_remove_effect_class_and_id.yaml": {
+    "keyword": "oneOf",
+    "path": "Tasks/1/Params"
   },
   "ability_wait_any_child_invalid.yaml": {
     "keyword": "minimum",

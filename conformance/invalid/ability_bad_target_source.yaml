@@ -1,0 +1,8 @@
+# label: invalid — TargetSource is Auto or Event (§10.8)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+Name: GA_Fireball
+Tasks:
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_Fireball_Damage
+      TargetSource: Projectile

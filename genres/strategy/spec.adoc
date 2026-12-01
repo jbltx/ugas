@@ -366,7 +366,7 @@ pack to play as intended.
 | Give units a spatial anchor and provide the team model that decides which GCs are hostile or
   allied to the acting unit (§17.2). No faction tag is involved.
 
-| Presentation task
+| Targeting task
 | `WaitTargetData` (`TargetingMethod: BuildingPlacement`)
 | Let the player place the structure, spawn the site GC (with `Unit.Type.Structure` in its
   `OwnedTags`) and supply it as the target; cancel the ability if the placement is abandoned (the

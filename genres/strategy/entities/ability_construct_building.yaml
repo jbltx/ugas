@@ -5,7 +5,7 @@
 # "enough minerals" tag is needed.
 #
 # Task sequence (§10.7):
-#   1. WaitTargetData      presentation task: the player places the structure; the title spawns the
+#   1. WaitTargetData      targeting task:    the player places the structure; the title spawns the
 #                          site GC and supplies it as the target. Cancelling the placement cancels
 #                          the ability, and a cancelled ability is not refunded (§8.6).
 #   2. ApplyEffectToTarget GE_Constructing on that site: Unit.State.Constructing for 20, which

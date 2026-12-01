@@ -61,7 +61,7 @@ Summarised from the "Engine seams" section of `spec.adoc` (core spec §15.5):
 - **Execution calculation** `ExecCalc_ArmorMitigation`: damage-type × armor-class matrix, then flat armor.
 - **Magnitude calculator** `MMC_ReciprocalRate`: the `1 / AttackSpeed` attack cooldown.
 - **Spatial queries and affiliation**: the team model behind `Affiliation: Hostile` / `Allied`; there are no faction tags.
-- **Presentation task** `WaitTargetData`: building placement; spawns the site and supplies it as the target.
+- **Targeting task** `WaitTargetData`: building placement; spawns the site and supplies it as the target.
 - **Attribute thresholds**: destroy a unit at `Health` 0 and apply `GE_SupplyRelease`; hold `GE_SupplyCapped` while `Supply + 3 > MaxSupply`.
 - **Title logic**: harvesters adding / removing `GE_MineralIncome` instances, spawning trained units, driving `BuildProgress`, routing orders and re-activating `GA_AutoAttack`.
 

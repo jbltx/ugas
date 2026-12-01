@@ -369,6 +369,9 @@ Tags:
   - Tag: Event.Montage.CastPoint
     Description: Cast animation reached the point where the spell is released
     AllowMultiple: false
+  - Tag: Event.Projectile.Hit
+    Description: A projectile hit something; the event names what it hit as its Target
+    AllowMultiple: false
 
   # Gameplay cue tags
   - Tag: GameplayCue.Character.Damage
@@ -998,7 +1001,8 @@ $defs:
     description: >-
       One task of an ability's sequence. The core gameplay types (§10.8) have a fixed Params
       shape, validated below. Presentation types (PlayMontage, PlayMontageAndWait,
-      SpawnProjectile, WaitTargetData, WaitConfirm) and extension types take engine-defined Params.
+      SpawnProjectile), targeting types (WaitTargetData, WaitConfirm) and extension types take
+      engine-defined Params (§10.7).
     required:
       - Type
     additionalProperties: false
@@ -1126,6 +1130,10 @@ $defs:
                 EffectClass:
                   type: string
                   description: Name of a Gameplay Effect
+                Id:
+                  type: string
+                  minLength: 1
+                  description: Names the instance this attempt creates, unique within the ability, so RemoveEffectFromOwner can remove exactly that instance (§10.8)
       - if:
           required:
             - Type
@@ -1138,12 +1146,19 @@ $defs:
           properties:
             Params:
               additionalProperties: false
-              required:
-                - EffectClass
+              oneOf:
+                - required:
+                    - EffectClass
+                - required:
+                    - Id
               properties:
                 EffectClass:
                   type: string
-                  description: Name of a Gameplay Effect
+                  description: Name of a Gameplay Effect; removes every instance of it on the owner, whoever applied it
+                Id:
+                  type: string
+                  minLength: 1
+                  description: Id of an ApplyEffectToOwner task of this ability; removes only the instance this attempt applied (§10.8)
       - if:
           required:
             - Type
@@ -1162,6 +1177,13 @@ $defs:
                 EffectClass:
                   type: string
                   description: Name of a Gameplay Effect
+                TargetSource:
+                  type: string
+                  enum:
+                    - Auto
+                    - Event
+                  default: Auto
+                  description: Auto - the supplied target, else the nearest candidate. Event - the Target of the gameplay event that completed the preceding WaitGameplayEvent, with no fallback (§10.8)
                 MaxRange:
                   type: number
                   minimum: 0
@@ -1272,7 +1294,11 @@ $defs:
 
 ```yaml
 # Example: Fireball Ability
-# Demonstrates an offensive magic ability with tag-based requirements
+# Demonstrates an offensive magic ability with tag-based requirements, and a delayed hit.
+# The projectile is presentation: the engine flies it. The damage is gameplay: the engine reports
+# the hit as a gameplay event naming what was hit (§10.9), and ApplyEffectToTarget applies the
+# damage to that target. If the projectile's lifetime runs out first, nothing is applied. The
+# ability stays active until then, so the damage is applied inside the activation (§13.7).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: FireballAbility
@@ -1303,8 +1329,22 @@ Tasks:
   - Type: SpawnProjectile
     Params:
       ProjectileClass: Projectile_Fireball
-      Speed: 2000.0
-      Gravity: -980.0
+      Speed: 20.0
+      Gravity: -9.8
+  - Type: WaitAny
+    Params:
+      Tasks:
+        - Type: WaitGameplayEvent
+          Params:
+            EventTag: Event.Projectile.Hit
+        - Type: WaitDelay
+          Params:
+            Duration: 5.0
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: SimpleDamageEffect
+      TargetSource: Event
+      Affiliation: Hostile
 Metadata:
   DisplayName: Fireball
   Description: Launch a ball of fire at the target, dealing damage on impact

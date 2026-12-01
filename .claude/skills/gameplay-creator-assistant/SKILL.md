@@ -231,8 +231,13 @@ Use this as the completeness checklist:
      `RemoveEffectFromOwner`: ending an ability removes nothing else, and that cleanup task
      still runs when the ability is cancelled.
    - Target enemies with `Affiliation: Hostile`, not with an absolute team tag.
-   - Presentation tasks (`PlayMontage`, `SpawnProjectile`, `WaitTargetData`, …) are engine
-     seams and never change Attributes or Tags; any other task `Type` is an extension task the
+   - Presentation tasks (`PlayMontage`, `PlayMontageAndWait`, `SpawnProjectile`) and
+     targeting tasks (`WaitTargetData`, `WaitConfirm`) are engine seams and never change
+     Attributes or Tags. A delayed hit is not a presentation concern: wait for the engine's
+     gameplay event and apply the effect with `ApplyEffectToTarget` + `TargetSource: Event`
+     (§10.8, §10.9). To pay only after aiming or charging, use `CommitTiming: Task` with a
+     `CommitAbility` task (§8.4). Remove what the ability applied by task `Id`, not by effect
+     name, when another source may apply the same effect. Any other task `Type` is an extension task the
      engine must implement, or it refuses to grant the ability. Use one only when the core
      vocabulary cannot express the mechanic, and list it as a seam.
 4. **Effects** — costs, cooldowns, buffs/debuffs, damage, and state grants. A durational

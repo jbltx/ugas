@@ -1,0 +1,12 @@
+# label: invalid — RemoveEffectFromOwner removes by EffectClass or by Id, not both (§10.8)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+Name: GA_Block
+Tasks:
+  - Type: ApplyEffectToOwner
+    Params:
+      EffectClass: GE_Guard
+      Id: guard
+  - Type: RemoveEffectFromOwner
+    Params:
+      EffectClass: GE_Guard
+      Id: guard

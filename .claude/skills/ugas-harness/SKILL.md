@@ -134,7 +134,7 @@ What a task sequence means is **normative spec text, not a property of any runti
 - **§10.7** — how an ability's `Tasks` array runs: declaration order, one task at a time, the
   ability ends after the last task, nothing is cleaned up implicitly, and on cancel only the
   remaining cleanup tasks run. It also classifies every task `Type` as core gameplay,
-  presentation, or extension, and says what a runtime must do with each.
+  presentation, targeting, or extension, and says what a runtime must do with each.
 - **§10.8** — the core task vocabulary: every core `Type`, its exact `Params` keys, its
   semantics, and how `ApplyEffectToTarget` / `ApplyEffectToActorsInRadius` select targets.
 
@@ -152,6 +152,10 @@ scenario. Then:
   rewrite the ability to avoid the task.
 - A **presentation** task that does nothing is conformant — §10.7 lets a runtime without it
   complete it immediately — and it must not be where the gameplay consequence lives.
+- A **targeting** task (`WaitTargetData`, `WaitConfirm`) with nobody to ask completes
+  immediately with no target data / as confirmed (§10.7); the following `ApplyEffectToTarget`
+  then falls back to the nearest candidate. Supply the decision from the scenario when the
+  mechanic depends on it.
 - An **extension** task the runtime lacks must make it refuse to grant the ability (§10.7). A
   runtime that grants it and silently skips the task is non-conformant; report that too.
 

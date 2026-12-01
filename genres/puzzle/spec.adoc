@@ -290,7 +290,7 @@ pack to play as intended.
   including when the move caused no cascade. Until it arrives the move ability stays active and
   `Puzzle.State.Matching` blocks input.
 
-| Presentation task
+| Targeting task
 | `WaitConfirm` (`TargetingMethod: AdjacentTilePair`, `SingleTile`)
 | Let the player confirm the second tile / the special tile. Confirm a swap only if it forms a
   match; otherwise call `CancelAbility` (the move is not refunded). A runtime without it completes

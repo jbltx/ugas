@@ -58,7 +58,7 @@ The data is complete only together with these (full table in `spec.adoc`, "Engin
 - **`ExecCalc_HitResolution`** — falloff, headshot multiplier and shield-before-health for
   `GE_BallisticDamage`.
 - **`ExecCalc_MagazineReload`** — the reserve-to-magazine transfer for `GE_Reload`.
-- **`WaitTargetData` (hitscan trace)** — a presentation task supplying the hit target and hitzone;
+- **`WaitTargetData` (hitscan trace)** — a targeting task supplying the hit target and hitzone;
   without it `GA_Fire` hits the nearest hostile within 200.
 - **Spatial queries and affiliation** — range and `Hostile` for `GA_Fire`.
 - **Title logic** — death at `Health` 0, when to request a reload, `GE_SpawnProtection` on spawn,

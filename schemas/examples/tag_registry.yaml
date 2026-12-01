@@ -78,6 +78,9 @@ Tags:
   - Tag: Event.Montage.CastPoint
     Description: Cast animation reached the point where the spell is released
     AllowMultiple: false
+  - Tag: Event.Projectile.Hit
+    Description: A projectile hit something; the event names what it hit as its Target
+    AllowMultiple: false
 
   # Gameplay cue tags
   - Tag: GameplayCue.Character.Damage

@@ -239,7 +239,7 @@
   "$defs": {
     "Task": {
       "type": "object",
-      "description": "One task of an ability's sequence. The core gameplay types (§10.8) have a fixed Params shape, validated below. Presentation types (PlayMontage, PlayMontageAndWait, SpawnProjectile, WaitTargetData, WaitConfirm) and extension types take engine-defined Params.",
+      "description": "One task of an ability's sequence. The core gameplay types (§10.8) have a fixed Params shape, validated below. Presentation types (PlayMontage, PlayMontageAndWait, SpawnProjectile), targeting types (WaitTargetData, WaitConfirm) and extension types take engine-defined Params (§10.7).",
       "required": [
         "Type"
       ],
@@ -445,6 +445,11 @@
                   "EffectClass": {
                     "type": "string",
                     "description": "Name of a Gameplay Effect"
+                  },
+                  "Id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Names the instance this attempt creates, unique within the ability, so RemoveEffectFromOwner can remove exactly that instance (§10.8)"
                   }
                 }
               }
@@ -469,13 +474,27 @@
             "properties": {
               "Params": {
                 "additionalProperties": false,
-                "required": [
-                  "EffectClass"
+                "oneOf": [
+                  {
+                    "required": [
+                      "EffectClass"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "Id"
+                    ]
+                  }
                 ],
                 "properties": {
                   "EffectClass": {
                     "type": "string",
-                    "description": "Name of a Gameplay Effect"
+                    "description": "Name of a Gameplay Effect; removes every instance of it on the owner, whoever applied it"
+                  },
+                  "Id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Id of an ApplyEffectToOwner task of this ability; removes only the instance this attempt applied (§10.8)"
                   }
                 }
               }
@@ -507,6 +526,15 @@
                   "EffectClass": {
                     "type": "string",
                     "description": "Name of a Gameplay Effect"
+                  },
+                  "TargetSource": {
+                    "type": "string",
+                    "enum": [
+                      "Auto",
+                      "Event"
+                    ],
+                    "default": "Auto",
+                    "description": "Auto - the supplied target, else the nearest candidate. Event - the Target of the gameplay event that completed the preceding WaitGameplayEvent, with no fallback (§10.8)"
                   },
                   "MaxRange": {
                     "type": "number",

@@ -52,7 +52,7 @@ Summarised from the "Engine seams" section of `spec.adoc` (core spec §15.5):
 - **Execution calculation** `ExecCalc_MatchScore`: adds `BaseMatchValue × ComboMultiplier × (1 + ChainLength)` to `Score`, writes `LastMatchScore` and `TilesCleared`.
 - **Board resolver** (title logic): finds matches and applies gravity; per cascade applies `GE_CascadeChain`, `GE_MatchClear`, `GE_ComboBuild`, in that order.
 - **Gameplay event** `Event.Puzzle.BoardSettled`: sent once per resolving move when the board is at rest.
-- **Presentation task** `WaitConfirm`: second-tile / special-tile confirmation; cancels the ability for a swap that forms no match.
+- **Targeting task** `WaitConfirm`: second-tile / special-tile confirmation; cancels the ability for a swap that forms no match.
 - **Attribute thresholds**: `Score ≥ TargetScore` → remove `GE_PhasePlaying`, apply `GE_PhaseCleared`; `MovesRemaining` (or `TimeRemaining`) `0` → apply `GE_PhaseGameOver`.
 - **Board-owned state**: `GE_BoardStuck`, `GE_SpecialTileSelected`.
 - **Level clock** for timed modes (drains `TimeRemaining`) and the hint highlight.

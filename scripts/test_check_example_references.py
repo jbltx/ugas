@@ -319,6 +319,30 @@ def main() -> int:
             "'RemoveEffectFromOwner' applies or removes an effect before CommitAbility",
         ),
         expect(
+            "a removal by Id names an ApplyEffectToOwner of the same ability; an Id is used once",
+            run(attr=ATTRIBUTE, effect=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_Guard
+                DurationPolicy: Infinite
+            """, ability=f"""
+                $schema: {BASE}gameplay_ability.json
+                Name: GA_Block
+                Tasks:
+                  - Type: ApplyEffectToOwner
+                    Params: {{EffectClass: GE_Guard, Id: guard}}
+                  - Type: ApplyEffectToOwner
+                    Params: {{EffectClass: GE_Guard, Id: guard}}
+                  - Type: WaitDelay
+                    Params: {{Duration: 1}}
+                  - Type: RemoveEffectFromOwner
+                    Params: {{Id: guard}}
+                  - Type: RemoveEffectFromOwner
+                    Params: {{Id: missing}}
+            """),
+            "Tasks.Params.Id 'guard' is used by more than one ApplyEffectToOwner task",
+            "Tasks.Params.Id 'missing' names no ApplyEffectToOwner task of this ability",
+        ),
+        expect(
             "a well-formed deferred commit is accepted",
             run(attr=ATTRIBUTE, effect=f"""
                 $schema: {BASE}gameplay_effect.json

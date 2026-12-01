@@ -122,6 +122,12 @@ struct AbilityAttempt {
   /** Index into AbilityClass.Tasks of the task currently waiting (§10.7) */
   TaskCursor: number;
 
+  /** The gameplay event that completed the most recent WaitGameplayEvent, if any (§10.8, §10.9) */
+  LastEvent?: GameplayEventData;
+
+  /** Handles of the effect instances this attempt applied under a task `Id` (§10.8) */
+  AppliedById: Map<string, ActiveEffectHandle>;
+
   /**
    * Handle to the auto-generated Infinite Effect that grants ActivationOwnedTags.
    * Set when the tags are granted; cleared when the attempt ends.

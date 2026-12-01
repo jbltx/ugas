@@ -292,8 +292,16 @@ the dependency must be visible rather than implied.
 | `CalculatorClass` on the modifier
 
 | Presentation tasks
-| Montages, projectiles, targeting reticles and confirmation UI (§10.7).
+| Montages and projectile flight (§10.7).
 | `Tasks[].Type`
+
+| Targeting tasks
+| Targeting reticles and confirmation UI, and the player decision they return (§10.7).
+| `Tasks[].Type`
+
+| Code-defined abilities
+| The behaviour of each ability that declares `CodeDefined: true` (§8.9).
+| The ability's `Name`
 
 | Extension tasks
 | The implementation of any task type outside §10.8.
@@ -301,7 +309,8 @@ the dependency must be visible rather than implied.
 
 | Gameplay events
 | Sending the transient events that `WaitGameplayEvent` waits for (a landing, an animation notify, a
-  match-state change).
+  projectile hit, a match-state change), with the `Target` they are about when a task reads it
+  (§10.9).
 | `Params.EventTag`
 
 | Spatial queries and affiliation

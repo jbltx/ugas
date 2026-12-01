@@ -295,6 +295,31 @@ export function checkReferences(
       tags(src, `Tags.${field}`, get(mapping(get(ability, 'Tags')), field));
     }
     taskRefs(src, get(ability, 'Tasks'));
+    // §10.8: a removal by Id names an ApplyEffectToOwner task of the same ability, and
+    // an Id is used by one such task only.
+    const flat = items(get(ability, 'Tasks')).flatMap((top) => [mapping(top), ...nestedTasks(mapping(top))]);
+    const appliedIds = new Set<unknown>();
+    for (const task of flat) {
+      const taskId = get(mapping(get(task, 'Params')), 'Id');
+      if (get(task, 'Type') === 'ApplyEffectToOwner' && taskId !== null) {
+        if (appliedIds.has(taskId)) {
+          issues.push({
+            path: src,
+            message: `Tasks.Params.Id '${pyStr(taskId)}' is used by more than one ApplyEffectToOwner task`,
+          });
+        }
+        appliedIds.add(taskId);
+      }
+    }
+    for (const task of flat) {
+      const taskId = get(mapping(get(task, 'Params')), 'Id');
+      if (get(task, 'Type') === 'RemoveEffectFromOwner' && taskId !== null && !appliedIds.has(taskId)) {
+        issues.push({
+          path: src,
+          message: `Tasks.Params.Id '${pyStr(taskId)}' names no ApplyEffectToOwner task of this ability`,
+        });
+      }
+    }
     // §8.4 Deferred Commit: one CommitAbility, at the top level, and nothing that
     // applies or removes an effect before it.
     const sequence = items(get(ability, 'Tasks')).map(mapping);

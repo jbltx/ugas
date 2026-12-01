@@ -4,10 +4,10 @@
 # 0 moves - no explicit "out of moves" check is needed.
 #
 # Task sequence (§10.7 - tasks run in order, the ability ends after the last one):
-#   1. WaitConfirm            presentation task: the player picks the adjacent second tile. The board
+#   1. WaitConfirm            targeting task:    the player picks the adjacent second tile. The board
 #                             confirms only a swap that forms a match; for any other pick the title
-#                             calls CancelAbility (the move stays spent, §8.6). A runtime without the
-#                             presentation completes the task immediately.
+#                             calls CancelAbility (the move stays spent, §8.6). A runtime with nobody
+#                             to ask completes the task immediately, as confirmed (§10.7).
 #   2. GE_BoardResolving      Infinite; grants Puzzle.State.Matching, which blocks further moves.
 #   3. GE_MatchClear          Instant; ExecCalc_MatchScore banks base x combo x (1 + chain) into Score.
 #   4. GE_ComboBuild          opens / extends the combo: +1 ComboMultiplier for 2.5 (after scoring, so

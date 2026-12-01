@@ -26,33 +26,54 @@ _Tick_ (optional): Some tasks require per-frame updates (see §10.6)
 _Completion_: Trigger condition met; ability execution resumes
 _Cancellation_: Task is aborted (ability cancelled, owner died)
 
-==== 10.3 Predefined Task Categories
+==== 10.3 Task Categories
 
-[cols="2,2,3",options="header"]
+Tasks fall into a few categories by what they wait for. The table names the tasks this
+specification defines in each, with the _class_ that says what a runtime owes them (§10.7), and
+gives examples of tasks a title typically adds as extensions.
+
+[cols="2,2,4,3",options="header"]
 |===
 | Category
 | Trigger
-| Example Tasks
+| Defined tasks (class)
+| Typical extension tasks
 
 | Temporal
 | Timer expiry
-| WaitDelay, WaitGameTime
+| `WaitDelay` (core)
+| —
 | Event-Based
-| Gameplay event
-| WaitGameplayEvent, WaitTagChanged
+| Gameplay event (§10.9)
+| `WaitGameplayEvent` (core)
+| —
 | Input-Based
 | Input state change
-| WaitInputRelease, WaitInputPressed
+| `WaitInputRelease` (core)
+| `WaitInputPressed`
 | State-Based
 | Tag change
-| WaitTagAdded, WaitTagRemoved
+| `WaitTagAdded`, `WaitTagRemoved` (core)
+| `WaitAttributeThreshold`
+| Targeting
+| A player decision
+| `WaitTargetData`, `WaitConfirm` (targeting)
+| —
 | Spatial
 | Collision/overlap
-| WaitOverlap, WaitForTarget
+| —; one-shot queries are `ApplyEffectToTarget` and `ApplyEffectToActorsInRadius` (core)
+| `WaitOverlap`
 | Animation
 | Montage notify
-| WaitAnimationEvent, WaitMontageEnded
+| `PlayMontage`, `PlayMontageAndWait`, `SpawnProjectile` (presentation)
+| `WaitAnimationEvent`
 |===
+
+Only the tasks in the third column have a meaning every runtime shares. A name in the fourth column
+is an _extension_: an ability that uses it is playable only on a runtime that implements it (§10.7).
+
+The class sketches below are illustrative — one way to build a task in an object-oriented runtime.
+The normative behaviour of each core task is its row in §10.8.
 
 ===== WaitDelay
 
@@ -82,17 +103,15 @@ Waits for a gameplay event with a matching tag.
 ----
 class WaitGameplayEvent extends AbilityTask {
   EventTag: Tag;
-  OnlyTriggerOnce: boolean;
 
   OnActivate(): void {
     this.Owner.OnGameplayEvent.Subscribe(this.EventTag, this.OnEvent);
   }
 
-  OnEvent(payload: GameplayEventData): void {
-    this.EventReceived.Broadcast(payload);
-    if (this.OnlyTriggerOnce) {
-      this.EndTask();
-    }
+  OnEvent(event: GameplayEventData): void {
+    this.Attempt.LastEvent = event;       // what a later ApplyEffectToTarget can read (§10.8)
+    this.EventReceived.Broadcast(event);
+    this.EndTask();                       // the core task completes on the first matching event
   }
 }
 ----
@@ -136,7 +155,9 @@ class WaitTagAdded extends AbilityTask {
   }
 
   OnTagChanged(tag: Tag, added: boolean): void {
-    if (added && this.WaitTag.Matches(tag)) {
+    // OnTagChanged fires for the tag itself whenever a descendant makes it present (§7.2),
+    // so waiting on a parent tag needs no hierarchy test here.
+    if (added && tag === this.WaitTag) {
       this.TagFound.Broadcast();
       this.EndTask();
     }
@@ -146,13 +167,18 @@ class WaitTagAdded extends AbilityTask {
 
 ==== 10.4 Custom Task Implementation
 
-Custom tasks MUST:
+A custom (extension) task, however a runtime builds it, MUST:
 
-1. Extend the base AbilityTask class
-2. Implement OnActivate() for setup
-3. Implement cleanup in OnEndTask()
-4. Provide delegate/event outputs for ability continuation
-5. Handle cancellation gracefully
+1. Do its setup when it is activated, and complete immediately if its condition already holds
+2. Release everything it registered — timers, subscriptions, queries — when it ends, whether it
+   completed or was cancelled
+3. Signal completion to the ability exactly once, and never after it has been cancelled
+4. Mutate gameplay state only by applying and removing Effects (§3.1)
+5. Tolerate cancellation at any point after activation
+
+In an object-oriented runtime this is typically a class derived from a base `AbilityTask` with
+`OnActivate` and `OnEndTask` overrides, as below; a data-oriented runtime meets the same five
+requirements with a component and a system.
 
 [source,typescript]
 ----
@@ -197,7 +223,7 @@ class WaitForHealthThreshold extends AbilityTask {
 
 ==== 10.5 Task Ownership and Cleanup
 
-Tasks are owned by the Ability that created them. When an Ability ends:
+Tasks are owned by the activation attempt (§8.1) that started them. When an attempt ends:
 
 1. All active Tasks are cancelled
 2. Task event subscriptions are cleared
@@ -205,27 +231,32 @@ Tasks are owned by the Ability that created them. When an Ability ends:
 
 [source,typescript]
 ----
-function EndAbility(wasCancelled: boolean): void {
-  // Cancel all active tasks
-  for (const task of this.ActiveTasks) {
+// The request an ability's own logic (or the runtime, when the sequence completes) makes.
+function EndAbility(attempt: AbilityAttempt, wasCancelled: boolean): void {
+  if (wasCancelled) { CancelAbility(attempt); return; }   // the cancel path, §8.6
+  if (attempt.State !== "Active") return;
+  attempt.State = "Ending";
+
+  // Cancel all active tasks (a code-defined ability may have several)
+  for (const task of attempt.ActiveTasks) {
     task.Cancel();
   }
-  this.ActiveTasks.Clear();
+  attempt.ActiveTasks.Clear();
 
   // Remove activation-owned tags by removing the Effect that granted them.
-  // This is the normal (non-cancelled) end path; CancelAbility handles the cancel path.
-  const spec = GC.GetAbilitySpec(this.Handle);
-  if (spec?.ActiveOwnedTagsHandle) {
-    GC.RemoveActiveGameplayEffect(spec.ActiveOwnedTagsHandle);
-    spec.ActiveOwnedTagsHandle = undefined;
+  if (attempt.ActiveOwnedTagsHandle) {
+    GC.RemoveActiveGameplayEffect(attempt.ActiveOwnedTagsHandle);
+    attempt.ActiveOwnedTagsHandle = undefined;
   }
 
-  // Continue with ability end logic...
+  attempt.Spec.AbilityClass.OnEnd?.(attempt, false);      // code-defined abilities, §8.9
+  attempt.TerminalOutcome = "Accepted";
+  Remove(attempt.Spec.Attempts, attempt);
 }
 ----
 
-For a data-authored ability the same end path additionally runs any remaining cleanup tasks before
-the owned-tags effect is removed (§10.7, §8.6).
+A data-authored sequence that runs to its end has, by construction, run every one of its cleanup
+tasks. The cancel path runs the ones that remain (§10.7, §8.6).
 
 ==== 10.6 Tick Budgeting and Performance
 
@@ -234,6 +265,12 @@ Most tasks are event-driven and impose no per-frame cost: as described in §10.1
 Ticking tasks scale multiplicatively with both ability complexity and actor count. An ability running five concurrent spatial tasks across 100 simultaneous actors performs 500 physics queries per frame. Without throttling, prioritisation, or visibility into per-task cost, this class of task becomes the dominant performance hazard of the system on large-scale titles, while remaining negligible on small ones.
 
 This section defines RECOMMENDED mechanisms for bounding that cost. The base `AbilityTask` SHOULD expose the controls described below, and the runtime SHOULD honour them when scheduling task ticks. Event-, state-, and input-driven tasks are never ticked and are unaffected.
+
+Throttling and budgets apply to _extension_ tasks. No core task (§10.8) ticks: each completes on a
+timer, an event, a tag change or an input change, or is instantaneous. A runtime MUST NOT defer or
+skip a core task to save time, because that would change what the ability does and when; the
+determinism the core vocabulary promises (§10.7) does not extend to an extension task whose
+evaluation a budget can postpone.
 
 ===== Per-Task Tick Throttling
 
@@ -313,7 +350,8 @@ These metrics SHOULD be surfaced through the host engine's profiler or an equiva
 ==== 10.7 Data-Authored Task Sequences
 
 An ability definition (§8.7) carries a `Tasks` array. It is the complete, portable description of
-what the ability does after Commit (§8.4): a runtime needs no per-ability code to execute it. This
+what the ability does once it is active — after Commit, or, under a deferred commit, around the
+`CommitAbility` task (§8.4): a runtime needs no per-ability code to execute it. This
 section defines how the array runs; §10.8 defines the task types every runtime understands.
 
 ===== Sequence (normative)
@@ -333,7 +371,12 @@ section defines how the array runs; §10.8 defines the task types every runtime 
   it is skipped, except *cleanup tasks*: each remaining cleanup task still runs, in declaration
   order, before the owned-tags effect is removed. `RemoveEffectFromOwner` is the only cleanup task
   in the core vocabulary. A cancelled ability therefore never leaves behind an Effect that its own
-  sequence was going to remove.
+  sequence was going to remove. A cleanup task that removes by `Id` (§10.8) removes only what this
+  attempt applied, so one that runs before its `ApplyEffectToOwner` did is a no-op; one that removes
+  by `EffectClass` removes every instance of that effect on the owner, including instances this
+  attempt never applied.
+. *Capture.* The same rule defines what a save holds for an ability that is active: the state as
+  if it were cancelled now (§14.2).
 . *Per-attempt state.* The position in the sequence (`TaskCursor`, §8.1) belongs to the activation
   attempt. With `Instancing: Multiple` each attempt advances independently.
 . *Time.* Task durations are measured in the runtime's tick time, the same clock as Effect
@@ -342,18 +385,28 @@ section defines how the array runs; §10.8 defines the task types every runtime 
 
 [source,typescript]
 ----
-// Called after Commit, and again whenever the waiting task completes.
+// Called once, when the attempt becomes active, with TaskCursor = 0.
 function AdvanceTasks(attempt: AbilityAttempt): void {
   const tasks = attempt.Spec.AbilityClass.Tasks;
   while (attempt.TaskCursor < tasks.length) {
     const task = Instantiate(tasks[attempt.TaskCursor], attempt);
+    task.OnCompleted = () => OnWaitingTaskCompleted(attempt);
     task.Activate();
-    if (!task.IsCompleted) return;       // waiting: resume here on completion
-    attempt.TaskCursor++;
+    if (!task.IsCompleted) return;       // waiting: OnWaitingTaskCompleted resumes the sequence
+    attempt.TaskCursor++;                // instantaneous, or already satisfied
   }
   EndAbility(attempt, /* wasCancelled */ false);
 }
 
+// The task at TaskCursor was waiting and has now completed: step past it, then continue.
+// Without the increment the loop above would instantiate the same task again.
+function OnWaitingTaskCompleted(attempt: AbilityAttempt): void {
+  if (attempt.State !== "Active") return;   // cancelled meanwhile: nothing resumes
+  attempt.TaskCursor++;
+  AdvanceTasks(attempt);
+}
+
+// TaskCursor is the task that was waiting when the cancel arrived; it is cancelled, not run.
 function RunRemainingCleanupTasks(attempt: AbilityAttempt): void {
   const tasks = attempt.Spec.AbilityClass.Tasks;
   for (let i = attempt.TaskCursor + 1; i < tasks.length; i++) {
@@ -365,9 +418,12 @@ function RunRemainingCleanupTasks(attempt: AbilityAttempt): void {
 ===== Concurrency
 
 A sequence is linear. The one construct for waiting on alternatives is `WaitAny` (§10.8): it
-activates all of its child tasks together, completes when the *first* child completes, and cancels
-the others. When several children complete in the same update step, the first in declaration order
-is the one considered complete. There is no parallel "wait for all" construct and no branching: an
+activates its child tasks in declaration order, completes when the *first* child completes, and
+cancels the others. When several children complete in the same update step, the first in
+declaration order is the one considered complete; a child that completes during its own activation
+wins at once, and the children declared after it are not activated. `WaitAny` does not say which
+child won — the sequence continues the same way whichever did — except in one respect: a gameplay
+event is remembered only when the `WaitGameplayEvent` child is the one that completed (§10.8). There is no parallel "wait for all" construct and no branching: an
 ability whose control flow cannot be written as a sequence with `WaitAny` is implemented in code
 (§10.4) and registered as an extension task or a code-defined ability.
 
@@ -385,11 +441,24 @@ Every task `Type` falls in exactly one class:
   under prediction (§13.8), given the journalled inputs.
 
 | Presentation
-| `PlayMontage`, `PlayMontageAndWait`, `SpawnProjectile`, `WaitTargetData`, `WaitConfirm`
+| `PlayMontage`, `PlayMontageAndWait`, `SpawnProjectile`
 | Engine-bound (§15.5). `Params` are engine-defined. A runtime that does not support one — a
   headless server, a simulator, a test harness — MUST complete it immediately and continue the
-  sequence. A presentation task MUST NOT mutate Attributes or Tags; gameplay consequences are
-  expressed by the core tasks around it.
+  sequence. A presentation task MUST NOT mutate Attributes or Tags, and MUST NOT decide anything
+  the gameplay depends on; gameplay consequences are expressed by the core tasks around it.
+
+| Targeting
+| `WaitTargetData`, `WaitConfirm`
+| Engine-bound (§15.5), with engine-defined `Params`, but not cosmetic: each collects a _player
+  decision_ that is an input to the activation. `WaitTargetData` yields target data — a target GC,
+  a world position, or both — which becomes the attempt's supplied target (§10.8). `WaitConfirm`
+  yields confirm or cancel; cancel cancels the ability (§8.6). The decision is made once, by the
+  owning player: on the authority it arrives with the client's request and is validated there
+  (§13.7), it is never re-derived, and under prediction it is a journalled input (§13.8.5). A
+  runtime with no interface to ask — a headless simulation, a test harness, an AI-driven GC —
+  MUST complete `WaitTargetData` immediately with no target data and `WaitConfirm` immediately as
+  confirmed, unless title logic supplies the decision. A targeting task MUST NOT mutate Attributes
+  or Tags.
 
 | Extension
 | Any other `Type`
@@ -398,8 +467,9 @@ Every task `Type` falls in exactly one class:
   silently skip the task.
 |===
 
-The distinction is deliberate: skipping a presentation task changes how an ability looks, while
-skipping an unknown gameplay task changes what it does.
+The distinction is deliberate: skipping a presentation task changes how an ability looks, a
+targeting task falls back to a defined default when nobody can be asked, and skipping an unknown
+gameplay task changes what the ability does.
 
 [[core-tasks]]
 ==== 10.8 Core Task Vocabulary
@@ -424,9 +494,9 @@ instigator and the ability as `SourceAbility` (§9.9).
 
 | `WaitGameplayEvent`
 | `EventTag` (required)
-| Waits for the next gameplay event delivered to the owner whose tag matches `EventTag`
-  (hierarchically). Events are transient signals sent by title or engine logic (§15.5); one that
-  arrived before the task activated does not count.
+| Waits for the next gameplay event (§10.9) delivered to the owner whose tag matches `EventTag`
+  (hierarchically). An event that arrived before the task activated does not count. On completion
+  the event becomes the attempt's _last event_, replacing any earlier one.
 
 | `WaitTagAdded`
 | `Tag` (required)
@@ -436,18 +506,28 @@ instigator and the ability as `SourceAbility` (§9.9).
 | `Tag` (required)
 | Waits until the owner no longer matches `Tag`. Completes immediately if it does not.
 
+| `CommitAbility`
+| none
+| Instantaneous. Only in an ability with `CommitTiming: Task`, exactly once, at the top level:
+  rechecks cooldown and cost and applies the Cost and Cooldown effects (§8.4 Deferred Commit). If
+  the recheck fails the attempt is cancelled and the sequence stops.
+
 | `ApplyEffectToOwner`
-| `EffectClass` (required)
+| `EffectClass` (required), `Id`
 | Instantaneous. Applies the effect to the owning GC. A failed application (§9.1) does not stop the
-  sequence.
+  sequence. `Id`, when given, names the instance this attempt creates, so that a later
+  `RemoveEffectFromOwner` can remove exactly that one; an `Id` is unique within the ability.
 
 | `RemoveEffectFromOwner`
-| `EffectClass` (required)
-| Instantaneous, *cleanup task*. Removes every active and queued instance of the effect from the
-  owning GC, whoever applied it (the §9.6 instance key). No-op when there is none.
+| exactly one of `EffectClass`, `Id`
+| Instantaneous, *cleanup task*. With `Id`: removes the instance that this attempt's
+  `ApplyEffectToOwner` of that `Id` created, and nothing else — a no-op when that task has not run,
+  its application failed, or the instance has already ended. With `EffectClass`: removes every
+  active and queued instance of the effect from the owning GC, whoever applied it. No-op when
+  there is none.
 
 | `ApplyEffectToTarget`
-| `EffectClass` (required), `MaxRange`, `Affiliation`, `RequireTags`, `ExcludeTags`
+| `EffectClass` (required), `TargetSource`, `MaxRange`, `Affiliation`, `RequireTags`, `ExcludeTags`
 | Instantaneous. Applies the effect to one target, selected as described below. If no target is
   selected, nothing is applied and the sequence continues.
 
@@ -471,7 +551,9 @@ the owning GC and defaults to `ExcludeSelf`. An ability that must only hit enemi
 `Affiliation: Hostile`; it does not test for an absolute tag such as `Team.Hostile`, which would be
 wrong the moment the ability is granted to the other team.
 
-`ApplyEffectToTarget` selects its single target by the first rule that applies:
+`TargetSource` says where `ApplyEffectToTarget` takes its single target from.
+
+`Auto` (the default) selects by the first rule that applies:
 
 . *Supplied target.* If the activation carries target data — from the activation request (§13.7) or
   from a preceding `WaitTargetData` task — that target is used, provided it passes the filter and is
@@ -479,9 +561,81 @@ wrong the moment the ability is granted to the other team.
 . *Nearest candidate.* Otherwise the target is the first result of `Nearest(ownerAnchor, 1, filter)`
   (§17.2) that lies within range.
 
+`Event` takes the `Target` of the attempt's _last event_ — the gameplay event that completed the
+most recent `WaitGameplayEvent` (§10.9) — provided it passes the filter and is within range. There is
+no fallback: when the attempt has no last event, or the event names no target, nothing is applied.
+The last event is cleared when a `WaitAny` that contains a `WaitGameplayEvent` completes through a
+different child, so "the projectile hit something" and "the projectile timed out" lead to an
+application and to none, without a branch:
+
+[source,yaml]
+----
+Tasks:
+  - Type: SpawnProjectile            # presentation: the engine flies the projectile
+    Params: { ProjectileClass: Projectile_Fireball }
+  - Type: WaitAny
+    Params:
+      Tasks:
+        - Type: WaitGameplayEvent    # the engine sends the hit, naming what was hit (§10.9)
+          Params: { EventTag: Event.Projectile.Hit }
+        - Type: WaitDelay            # the projectile's lifetime
+          Params: { Duration: 5.0 }
+  - Type: ApplyEffectToTarget
+    Params: { EffectClass: GE_Fireball_Damage, TargetSource: Event, Affiliation: Hostile }
+----
+
+The ability stays active until the hit or the timeout, which is what keeps the application inside
+the activation that the authority validated (§13.7).
+
 Range is the task's `MaxRange`, falling back to the ability's `MaxRange` (§8.7); when neither is
 set or the value is `0`, range is unbounded. Because rule 2 is a deterministic §17.2 query, an
 ability authored with `ApplyEffectToTarget` behaves the same on a runtime that has no targeting
 presentation at all.
+
+[[gameplay-events]]
+==== 10.9 Gameplay Events
+
+A _gameplay event_ is a transient, tagged signal delivered to one GC. It is how something that
+happens in the engine or in title logic — an animation reaching its cast point, a projectile
+hitting, a landing, a match phase starting — reaches an ability that is waiting for it. An event is
+not state: it is delivered, observed by whatever is waiting at that moment, and gone.
+
+[source,typescript]
+----
+struct GameplayEventData {
+  /** What happened. Matched hierarchically by WaitGameplayEvent (§7.3). */
+  EventTag: Tag;
+
+  /** The GC that caused the event, when there is one. */
+  Instigator?: GameplayController;
+
+  /** The GC the event is about, when there is one: what a projectile hit, who was tackled. */
+  Target?: GameplayController;
+
+  /** A world position the event is about, when there is one: an impact point. */
+  Origin?: Vector3;
+
+  /** A number the sender attaches, when it has one. It is informational: see rule 4. */
+  Magnitude?: float;
+}
+----
+
+Normative:
+
+. *Delivery.* An event is delivered with `SendGameplayEvent` (§4.5) to one GC, on that GC's
+  mutation executor (§8.4), and observed synchronously by the tasks waiting on it, in the order
+  they began waiting. Delivering an event changes no gameplay state by itself (§3.1).
+. *Transient.* An event is not queued for tasks that are not yet waiting, is not saved (§14), and
+  is not replicated as state. A sequence that must not miss something waits on _state_ — a tag —
+  rather than on an event (§16.1).
+. *Who sends.* Events are sent by engine and title logic and are an engine seam (§15.5): a data set
+  lists the event tags it waits for. In a networked game events are sent on the authority. A client
+  never sends a gameplay event to the server; a predicting client MAY deliver one locally to its
+  own predicted attempt, as a journalled external input (§13.8.5).
+. *What an event can carry into gameplay.* Of the payload, only `Target` (and `Origin`, for an
+  area application, §17.3) is consumed by the core vocabulary, through `TargetSource: Event`
+  (§10.8). An event never carries an effect, a level or a magnitude that the runtime applies on
+  the sender's word; `Magnitude` is for presentation and for code-defined abilities running on the
+  authority.
 
 '''

@@ -1,5 +1,9 @@
 # Example: Fireball Ability
-# Demonstrates an offensive magic ability with tag-based requirements
+# Demonstrates an offensive magic ability with tag-based requirements, and a delayed hit.
+# The projectile is presentation: the engine flies it. The damage is gameplay: the engine reports
+# the hit as a gameplay event naming what was hit (§10.9), and ApplyEffectToTarget applies the
+# damage to that target. If the projectile's lifetime runs out first, nothing is applied. The
+# ability stays active until then, so the damage is applied inside the activation (§13.7).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 Name: FireballAbility
@@ -30,8 +34,22 @@ Tasks:
   - Type: SpawnProjectile
     Params:
       ProjectileClass: Projectile_Fireball
-      Speed: 2000.0
-      Gravity: -980.0
+      Speed: 20.0
+      Gravity: -9.8
+  - Type: WaitAny
+    Params:
+      Tasks:
+        - Type: WaitGameplayEvent
+          Params:
+            EventTag: Event.Projectile.Hit
+        - Type: WaitDelay
+          Params:
+            Duration: 5.0
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: SimpleDamageEffect
+      TargetSource: Event
+      Affiliation: Hostile
 Metadata:
   DisplayName: Fireball
   Description: Launch a ball of fire at the target, dealing damage on impact
