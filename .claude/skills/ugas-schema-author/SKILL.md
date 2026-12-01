@@ -4,7 +4,7 @@ description: >
   Author, analyze, and simulate UGAS gameplay entities (Attributes, Attribute Sets,
   Gameplay Effects, Gameplay Abilities, Gameplay Tags, Gameplay Controllers).
   Use this skill whenever the user wants to create, edit, review, or balance gameplay
-  data for the Universal Gameplay Attribute System — even if they describe it in
+  data for the Universal Gameplay Ability System — even if they describe it in
   natural language like "I need a poison DOT effect" or "design a stamina system".
   Also triggers when the user wants to simulate how attributes evolve over time under
   effects, project DPS curves, compare builds, or export/import gameplay data

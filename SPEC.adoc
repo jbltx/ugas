@@ -82,6 +82,8 @@ include::spec/part-6-world-and-space.adoc[]
 
 include::spec/part-7-scene-composition.adoc[]
 
+== Appendices
+
 [appendix]
 === Mathematical Notation
 
@@ -304,8 +306,8 @@ include::schemas/snapshot.yaml[]
 }
 
 @online{unity_gas,
-  author = {{Unity Technologies}},
-  title = {Unity Gameplay Ability System},
+  author = {sjai013},
+  title = {Unity Gameplay Ability System (community project)},
   year = {2024},
   url = {https://github.com/sjai013/unity-gameplay-ability-system},
   urldate = {2026-02-03}
@@ -350,18 +352,10 @@ include::schemas/snapshot.yaml[]
 
 === Document History
 
-[cols="2,1,2,2",options="header"]
-|===
-| Version
-| Date
-| Author
-| Changes
-
-| 1.0
-| February 2026
-| Mickael Bonfill
-| Initial specification
-|===
+This document is revision {revnumber} ({revdate}). The change history of the specification, release
+by release, is `CHANGELOG.md` at the root of the repository; draft releases are numbered
+`1.0.0-draft.N`, and a data file states the release it was authored against in its `$schema` URL
+(Appendix B).
 
 '''
 

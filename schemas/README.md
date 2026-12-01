@@ -25,7 +25,7 @@ All schemas follow standard JSON Schema (Draft 07) and YAML schema conventions:
 
 - **JSON Schemas**: Include `$schema`, `$id`, and `title` metadata
 - **YAML Schemas**: Structured for readability with inline comments
-- **Cross-references**: Use `$ref` for shared definitions within schemas
+- **Cross-references**: `$ref` is used for shared definitions *within* a schema file only; each file stands alone
 
 ## Usage Examples
 
@@ -204,48 +204,59 @@ Tags:
     AllowMultiple: false
 ```
 
-### Gameplay Controller Instance
+### Gameplay Controller Configuration
+
+A controller document is a *configuration*: what a Gameplay Controller is created from. It holds no
+runtime state.
 
 ```json
 {
-  "OwnerActor": {
-    "ActorID": "player_001",
-    "ActorType": "PlayerState"
-  },
-  "AvatarActor": {
-    "ActorID": "character_001",
-    "ActorType": "PlayerCharacter"
-  },
+  "Name": "PlayerCharacter",
+  "OwnerActor": { "ActorType": "PlayerState" },
+  "AvatarActor": { "ActorType": "PlayerCharacter" },
   "AttributeSets": [
     {
       "Name": "VitalAttributes",
       "Attributes": [
-        {
-          "Name": "Health",
-          "BaseValue": 100.0,
-          "CurrentValue": 100.0
-        },
-        {
-          "Name": "MaxHealth",
-          "BaseValue": 100.0,
-          "CurrentValue": 100.0
-        }
+        { "Name": "Health", "BaseValue": 100.0 },
+        { "Name": "MaxHealth", "BaseValue": 100.0 }
       ]
     }
   ],
   "GrantedAbilities": [
-    {
-      "AbilityClass": "FireballAbility",
-      "Level": 1,
-      "InputID": "Ability1",
-      "Handle": "ability_handle_001",
-      "bIsActive": false
-    }
+    { "AbilityClass": "FireballAbility", "Level": 1, "InputID": "Ability1" }
   ],
-  "ActiveEffects": [],
-  "OwnedTags": ["State.Idle"],
-  "ReplicationMode": "Mixed",
-  "bIsActive": true
+  "StartupEffects": [
+    { "EffectClass": "HealthRegenEffect" }
+  ],
+  "OwnedTags": ["State.Alive"],
+  "ReplicationMode": "Mixed"
+}
+```
+
+### Snapshot
+
+The state of running controllers is a separate document, validated by `snapshot.json`
+(spec §14). See `examples/arena_snapshot.yaml` for a save with placed, spawned and destroyed
+instances.
+
+```json
+{
+  "Version": 1,
+  "Instances": [
+    {
+      "InstanceId": "player-1",
+      "Controller": "PlayerCharacter",
+      "AttributeSets": [
+        { "Name": "VitalAttributes", "Attributes": [{ "Name": "Health", "BaseValue": 62.0 }] }
+      ],
+      "GrantedAbilities": [{ "AbilityClass": "FireballAbility", "Level": 1 }],
+      "ActiveEffects": [
+        { "Handle": 1, "EffectClass": "HealthRegenEffect", "DurationPolicy": "Infinite",
+          "PeriodicState": { "PeriodElapsed": 0.4, "ExecutionCount": 12 } }
+      ]
+    }
+  ]
 }
 ```
 
@@ -304,15 +315,15 @@ These schemas are based on the **Universal Gameplay Ability System Specification
 
 ## Notes
 
-1. **Single Source of Truth**: While SPEC.md contains the authoritative specification, these machine-readable schemas enable automated validation and tooling.
+1. **Single Source of Truth**: `SPEC.adoc` is the authoritative specification; these schemas are the single definition of field names, types, defaults and conditional requirements, and the spec reproduces them in Appendix B rather than restating them.
 
 2. **Format Choice**:
    - Use JSON schemas for strict validation in programming contexts
    - Use YAML schemas for human-readable configuration files
 
-3. **Extensions**: Implementations may extend these schemas with additional properties while maintaining backward compatibility with the core specification.
+3. **Closed schemas**: Every object sets `additionalProperties: false`, so an unknown or misspelt field is an error. Title-specific data goes in the places the schemas open for it — `Metadata`, a task's engine-defined `Params` — or in separate files, not in extra properties.
 
-4. **Versioning**: Schema files follow the UGAS specification version. Any breaking changes will result in new schema files with version suffixes.
+4. **Versioning**: Schema files follow the UGAS specification version: each release publishes its schemas under its own versioned URL, which is what a data file's `$schema` names, and the schemas of a release are never modified afterwards. Each pair of twins (`.json` / `.yaml`) is kept identical; CI compares them.
 
 ## License
 

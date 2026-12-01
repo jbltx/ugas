@@ -24,14 +24,14 @@ struct AttributeMetadata {
   /** Unique identifier for this attribute */
   Name: string;
 
+  /** Base Value the attribute starts with */
+  DefaultBaseValue: float;
+
   /** Attribute category */
   Category: AttributeCategory;
 
-  /** Minimum allowed value (optional) */
-  MinValue?: float | AttributeReference;
-
-  /** Maximum allowed value (optional) */
-  MaxValue?: float | AttributeReference;
+  /** Bounds (optional): a number, or the name of another attribute (§5.4) */
+  Clamping?: { Min?: float | AttributeReference; Max?: float | AttributeReference };
 
   /** Replication configuration; absent = follow the GC's replication mode (§13.2) */
   ReplicationMode?: AttributeReplicationMode;
@@ -371,21 +371,10 @@ GC.UnregisterAttributeChangeObserver(
 
 ==== 5.7 Schema Definition
 
-[source,yaml]
-----
-Attribute:
-  Name: string              # Required: Unique identifier
-  DefaultBaseValue: float   # Required: Initial base value
-  Category: enum            # Optional: Resource | Statistic | Meta
-  Clamping:                 # Optional: Value constraints
-    Min: float | string     # Static value or attribute reference
-    Max: float | string     # Static value or attribute reference
-  ReplicationMode: enum     # Optional: None | OwnerOnly | All; absent = follow the GC's mode
-  Metadata:                 # Optional: Additional configuration
-    DisplayName: string     # Human-readable name
-    Description: string     # Tooltip description
-    UICategory: string      # UI grouping
-----
+The normative Attribute schema is `schemas/attribute.json` (YAML twin `schemas/attribute.yaml`),
+reproduced in Appendix B (Complete Schema Reference). This chapter does not keep a second copy: the
+published schema is the single definition of the field names, types and defaults. An Attribute is
+authored either as a document of its own or, more commonly, inline in an Attribute Set (§6.5).
 
 '''
 

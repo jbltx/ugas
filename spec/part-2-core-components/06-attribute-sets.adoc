@@ -199,16 +199,9 @@ Attribute, never a set, which is why names are unique across sets. Implementatio
 
 ==== 6.5 Schema Definition
 
-[source,yaml]
-----
-AttributeSet:
-  Name: string                    # Required: Unique set identifier
-  Dependencies: [string]          # Optional: Required attribute sets
-  Attributes: [Attribute]         # Required: List of attributes
-  Metadata:                       # Optional: Additional configuration
-    DisplayName: string
-    Description: string
-----
+The normative Attribute Set schema is `schemas/attribute_set.json` (YAML twin
+`schemas/attribute_set.yaml`), reproduced in Appendix B. A set has a `Name`, its `Attributes`, and
+optionally the `Dependencies` it needs and display `Metadata`; each Attribute has the fields of §5.7.
 
 '''
 

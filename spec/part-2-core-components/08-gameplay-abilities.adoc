@@ -565,41 +565,25 @@ function CancelAbility(attempt: AbilityAttempt): void {
 
 ==== 8.7 Schema Definition
 
-[source,yaml]
-----
-Ability:
-  Name: string                    # Required: Unique identifier
+The normative Gameplay Ability schema is `schemas/gameplay_ability.json` (YAML twin
+`schemas/gameplay_ability.yaml`), reproduced in Appendix B. It is the single definition of the
+field names, types, defaults and conditional requirements. In outline:
 
-  Tags:
-    AbilityTags: [string]         # Tags describing this ability
-    BlockAbilitiesWithTags: [string]  # Abilities with these tags cannot activate while this is active
-    CancelAbilitiesWithTags: [string] # Active abilities with these tags are cancelled on Commit
-    ActivationRequiredTags: [string]  # Owner tags required for activation
-    ActivationBlockedTags: [string]   # Owner tags that block activation
-    ActivationOwnedTags: [string]     # Granted to the owner while active
+[cols="2,5",options="header"]
+|===
+| Field | Meaning
 
-  Cost: string                    # Instant effect name for cost
-  Cooldown: string                # Durational effect name granting a Cooldown.* tag
-  Instancing: enum                # Single (default) | Multiple
-  CommitTiming: enum              # OnActivation (default) | Task (§8.4 Deferred Commit)
-  CodeDefined: boolean            # Behaviour supplied by code instead of Tasks (§8.9); default false
-  MaxRange: number                # Targeting range (§17.3); absent or 0 = no range gate
-
-  AsyncValidation:                # Optional: async server validation (§8.8)
-    Required: boolean             # If true, route through PendingConfirmation
-    Kind: string                  # AntiCheat | RemoteInventory | Entitlement | Custom
-    TimeoutMs: number             # Positive monotonic ms; omitted uses finite adapter default
-    Predicted: boolean            # If true, client may speculatively Activate (§13.8)
-
-  Tasks:                          # Sequential task definitions (§10.7)
-    - Type: string                # Task type name (§10.8)
-      Params: object              # Task-specific parameters
-
-  Metadata:
-    DisplayName: string
-    Description: string
-    Icon: string
-----
+| `Name` | Required. Unique identifier; what grants, tasks and snapshots refer to.
+| `Tags` | The six tag lists of §8.1: `AbilityTags`, `BlockAbilitiesWithTags`, `CancelAbilitiesWithTags`, `ActivationRequiredTags`, `ActivationBlockedTags`, `ActivationOwnedTags`.
+| `Cost`, `Cooldown` | Names of the Instant cost effect and the durational cooldown effect (§8.3, §8.5).
+| `Instancing` | `Single` (default) or `Multiple` (§8.3).
+| `CommitTiming` | `OnActivation` (default) or `Task` (§8.4 Deferred Commit).
+| `MaxRange` | Targeting range in metres; absent or `0` means no range gate (§17.3).
+| `AsyncValidation` | `Required`, `Kind`, `TimeoutMs`, `Predicted` (§8.8).
+| `Tasks` | The task sequence: `Type`, `Params`, and the optional `TickInterval` and `Priority` (§10.7, §10.8).
+| `CodeDefined` | The behaviour is supplied by code bound to `Name` (§8.9).
+| `Metadata` | `DisplayName`, `Description`, `Icon`.
+|===
 
 '''
 
@@ -607,7 +591,14 @@ Ability:
 ==== 8.8 Asynchronous Validation and Predicted Activation
 
 An activation may require an asynchronous server-side decision (anti-cheat, remote inventory,
-or entitlement). The optional `AsyncValidation` marker selects this path. When `Required`
+or entitlement). The optional `AsyncValidation` marker selects this path.
+
+This section is written tersely. Throughout §8.8, a sentence in the imperative mood addressed to
+the implementation ("Cancel a pending attempt by matching ID…", "Ignore only the current
+attempt…") is a requirement with the force of MUST, and "cannot" / "never" one with the force of
+MUST NOT. The _adapter_ (§2) is the layer that connects the runtime to the remote service.
+
+ When `Required`
 is absent or false, activation retains the synchronous §8.3 → §8.4 path. `Predicted` defaults
 to false; true requires `Required: true`. `Kind` remains an extensible adapter-defined string.
 

@@ -55,7 +55,11 @@ This specification uses the following notational conventions:
 
 ===== Requirement Levels
 
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119.
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174: they carry that meaning only when they appear in capitals. The same words in lower case are ordinary English.
+
+A requirement on "an implementation" or "a runtime" is a requirement on its observable behaviour. This specification describes structures and interfaces in an object-oriented, TypeScript-like notation because it is compact; it does not require a class hierarchy, and a runtime built from entities and systems conforms by behaving the same.
+
+Sections and blocks labelled _informative_, examples, notes and the case studies are not normative. Where an example and a rule disagree, the rule governs.
 
 [cols="2,2",options="header"]
 |===
@@ -77,6 +81,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 ==== 1.4 Normative References
 
 - RFC 2119: Key words for use in RFCs to Indicate Requirement Levels
+- RFC 8174: Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words
 - IEEE 754: Standard for Floating-Point Arithmetic
 - JSON Schema: Draft-07 (the dialect the published UGAS schemas declare in their `$schema`)
 - YAML 1.2 Specification

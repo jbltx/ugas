@@ -27,14 +27,20 @@ Tag::
 TagContainer::
   A collection of Tags associated with an entity. TagContainers support efficient query operations.
 
-TagQuery::
-  A predicate expression evaluated against a TagContainer to determine matches.
+Tag query::
+  One of the operations of §7.3 (`MatchesTag`, `HasAll`, `HasAny`, …) evaluated against a TagContainer. This specification defines no query expression language: a condition over several tags is written as the tag lists of the field that tests them (`ActivationRequiredTags`, `ApplicationBlockedTags`, …).
 
 Ability::
   A self-contained unit of logic defining an action an Actor can perform. Abilities are asynchronous, stateful objects with defined lifecycles.
 
 AbilitySpec::
-  Instance data for a granted Ability, including level, input binding, and runtime parameters.
+  A _grant_ of an Ability to a GC: its level, input binding, handle and runtime parameters. It exists from `GrantAbility` to `RevokeAbility` (§8.1).
+
+AbilityAttempt (attempt)::
+  One activation of a grant, from `TryActivateAbility` until it ends. It owns everything that belongs to that activation: its state, its position in the task sequence, its owned-tags effect (§8.1).
+
+Commit::
+  The point at which an attempt's cost is applied and its cooldown starts (§8.4).
 
 AbilityTask::
   An asynchronous operation within an Ability that pauses execution until a specific trigger condition is met.
@@ -48,6 +54,36 @@ EffectSpec::
 EffectContext::
   Runtime context for Effect application, including source Actor, target Actor, hit location, and causal chain information.
 
+Effect instance::
+  One running or queued application of a `HasDuration` or `Infinite` Effect on a GC, with its own handle, timers and context. An `Instant` Effect has no instance (§9.6).
+
+Instance key::
+  What an Effect's Execution Policy groups instances by: the target GC and the effect `Name`, plus the instigator when the effect says so (§9.6).
+
+Application order::
+  The order in which effect instances were applied to a GC. It decides Override ties (§5.3) and the order of same-instant executions and expiries (§9.3), and is preserved by a snapshot (§14.2).
+
+Execution::
+  Used in three senses, always qualified in this specification. An effect _executes_ when it writes its modifiers to Base Values: once for an `Instant` effect, at each period for a periodic one (a _periodic execution_, §9.3). An _Execution Calculation_ is engine code that runs at an execution (§9.5). An _Execution Policy_ is how instances of one effect interact (§9.6).
+
+Channel::
+  A named group of `Multiply` modifiers whose magnitudes add before the group's factor multiplies with the others (§5.3).
+
+Tick time::
+  The clock a runtime advances its GCs by — seconds for a real-time title, steps for a turn-based one. Durations, periods, delays and buffer windows are measured in it (§9.2).
+
+Mutation::
+  One application, execution, removal or expiry of one effect instance. Notifications are dispatched after the mutation that caused them completes (§5.6). The _GC mutation executor_ is the single logical thread of control on which the mutations of one GC are performed, one at a time (§8.4).
+
+Gameplay event::
+  A transient, tagged signal delivered to a GC, observed by the tasks waiting on it and never stored (§10.9).
+
+Engine seam::
+  A point where this specification stops and names what the engine or title must supply — a calculator, a curve, a presentation or targeting task, a threshold reaction (§15.5).
+
+Adapter::
+  The engine- or transport-specific layer that binds a UGAS runtime to its host: networking, remote validation services, the clock. Where this specification leaves a limit or a default to "the adapter", that layer chooses the value and MUST document it (§8.8, §13.8).
+
 Cue::
   A client-side feedback element (VFX, SFX, camera effects) triggered by the cue tags an Effect carries (§12.2). Cues are purely cosmetic and do not affect gameplay logic.
 
@@ -56,6 +92,27 @@ CueManager::
 
 GC (Gameplay Controller)::
   The central component managing an Actor's Attributes, Tags, Abilities, and Effects. The GC is the authoritative state container for gameplay logic.
+
+Controller configuration::
+  What a GC is created from: its attribute sets, initial grants, startup effects and owned tags (§4.6). One configuration is instantiated many times.
+
+GC identity::
+  A string that identifies one GC for its whole life and is the same on every peer — its `InstanceId` where it has one (§17.2, §18.2).
+
+Snapshot::
+  The saved state of running GCs: one instance record each, in its own schema (§14). A GC is either _fresh_ (created from its configuration) or _restored_ (given its state by a snapshot record), never both (§14.4).
+
+Input Action::
+  A named input intent with a value and a _trigger_; the trigger is what activates the abilities bound to it (§11.2, §11.9). An _Action Set_ is a group of Actions made active by the GC's tags (§11.3).
+
+Spatial anchor::
+  The position, in metres in the canonical frame, at which a GC exists in the world (§17.1).
+
+Region::
+  A standing volume that applies effects to the GCs whose anchor is inside it and removes them on exit (§17.4).
+
+Scene, Placement::
+  A Scene is a loadable description of which GCs exist, where, and in what starting state; a Placement is one of those GCs, identified by its `InstanceId` (§18).
 
 '''
 

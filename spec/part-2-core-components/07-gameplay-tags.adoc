@@ -20,9 +20,16 @@ Examples:
 1. Each segment MUST use PascalCase
 2. Hierarchies SHOULD NOT exceed 5 levels
 3. Leaf tags SHOULD be specific; parent tags SHOULD be categorical
-4. Reserved prefixes:
-   - `GameplayCue.*` - Cue trigger tags
-   - `Cooldown.*` - Cooldown tracking tags
+4. Three prefixes are _reserved_: the runtime gives tags under them a meaning, so data MUST NOT
+   use them for anything else.
+   - `GameplayCue.*` - Cue tags. They appear only in an effect's `GameplayCues` and are never
+     granted (§12.2).
+   - `Cooldown.*` - Cooldown tags. An ability is on cooldown while its owner has one that its
+     Cooldown effect grants (§8.3).
+   - `Gameplay.Effect.*` - Effect-level tags this specification defines, read from `EffectTags`
+     (§9.1).
+5. Three more are _conventional_: nothing in the runtime depends on them, and the examples and
+   genre packs use them consistently.
    - `State.*` - Actor state tags
    - `Ability.*` - Ability classification tags
    - `DamageType.*` - Damage classification tags
@@ -228,14 +235,9 @@ This decouples the "How" of a state (animation, logic freeze) from the "What" of
 
 ==== 7.6 Schema Definition
 
-[source,yaml]
-----
-TagDefinition:
-  Tag: string                     # Full hierarchical tag name
-  Description: string             # Human-readable description
-  AllowMultiple: boolean          # Authoring hint only, see below (default: false)
-  DevComment: string              # Developer notes
-----
+The normative schema of the tag registry is `schemas/gameplay_tag.json` (YAML twin
+`schemas/gameplay_tag.yaml`), reproduced in Appendix B. Each entry has a `Tag`, and optionally a
+`Description`, a `DevComment` and `AllowMultiple`.
 
 `AllowMultiple` is an *authoring hint*: it documents that designers expect several concurrent grants of
 the tag (a stacking debuff counted with `GetTagCount`, say), so that tooling can flag an unexpected
@@ -243,7 +245,9 @@ second source of a tag declared `false`. It MUST NOT change runtime behaviour. E
 reference-counted as described in §7.2 whatever the value, and a runtime MUST NOT reject, coalesce or
 cap grants because of it.
 
-Tag definitions MAY be collected in a tag registry:
+Tag definitions are collected in a tag registry. A data set that uses tags ships one, and every tag
+its entities use is registered in it — the tag itself, or a descendant of it (a parent of a
+registered tag is implicitly registered):
 
 [source,yaml,subs="+attributes"]
 ----

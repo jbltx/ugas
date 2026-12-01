@@ -304,6 +304,15 @@ This section defines the contract used by §13.4–§13.7 and §8.8. An adapter 
 its finite limits, supported replay state and negotiated RNG profile. Unsupported prediction
 falls back to authority; it does not authorize dropping the activation request.
 
+The section is written tersely. Throughout §13.5 and §13.8, a sentence in the imperative mood
+addressed to the implementation ("Capture the owning GC…", "Keep one record per simulated
+step…") is a requirement with the force of MUST, and "never", "cannot" and "do not" carry the
+force of MUST NOT. Terms used here: an _epoch_ is one generation of a client's connection, issued
+by the server; a _group_ is the set of prediction keys that share a `Base` — one independent
+input and the activations it caused; the _journal_ is the client's record of the inputs it has
+simulated since the last confirmed checkpoint; the _watermark_ is the highest input sequence up
+to which every input has a terminal outcome.
+
 [[prediction-keys]]
 ===== 13.8.1 PredictionKey
 
