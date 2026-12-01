@@ -259,6 +259,17 @@ export function checkReferences(
     }
   };
 
+  /** Every task inside a task's Params.Tasks (WaitAny children), depth-first. */
+  const nestedTasks = (task: Dict): Dict[] => {
+    const found: Dict[] = [];
+    for (const raw of items(get(mapping(get(task, 'Params')), 'Tasks'))) {
+      const child = mapping(raw);
+      found.push(child);
+      found.push(...nestedTasks(child));
+    }
+    return found;
+  };
+
   for (const [src, ability] of of('gameplay_ability')) {
     for (const field of ['Cost', 'Cooldown']) {
       if (get(ability, field) !== null) expect(src, field, get(ability, field), 'effect');
@@ -284,6 +295,27 @@ export function checkReferences(
       tags(src, `Tags.${field}`, get(mapping(get(ability, 'Tags')), field));
     }
     taskRefs(src, get(ability, 'Tasks'));
+    // §8.4 Deferred Commit: one CommitAbility, at the top level, and nothing that
+    // applies or removes an effect before it.
+    const sequence = items(get(ability, 'Tasks')).map(mapping);
+    const commits = sequence.flatMap((task, i) => (get(task, 'Type') === 'CommitAbility' ? [i] : []));
+    if (sequence.some((top) => nestedTasks(top).some((task) => get(task, 'Type') === 'CommitAbility'))) {
+      issues.push({
+        path: src,
+        message: 'Tasks: CommitAbility must be at the top level of the sequence, not inside WaitAny (§8.4)',
+      });
+    }
+    if (commits.length > 1) issues.push({ path: src, message: 'Tasks: more than one CommitAbility task (§8.4)' });
+    for (const top of commits.length ? sequence.slice(0, commits[0]) : []) {
+      for (const task of [top, ...nestedTasks(top)]) {
+        if ('EffectClass' in mapping(get(task, 'Params'))) {
+          issues.push({
+            path: src,
+            message: `Tasks: '${pyStr(get(task, 'Type'))}' applies or removes an effect before CommitAbility (§8.4)`,
+          });
+        }
+      }
+    }
   }
 
   const setAttributes = new Map<unknown, Set<unknown>>();

@@ -528,9 +528,12 @@ class Reference:
         raise CorpusError(f"{self.scenario['id']}: unknown check {check!r}")
 
     def affordable(self, cost_name: str, t: float) -> bool:
-        """§8.3 cost check: the Cost effect's modifiers applied to each Base Value,
-        in authored order and without clamping, leave it at or above the
-        attribute's resolved `Min` (0 when it declares none)."""
+        """§8.3 cost check: on a scratch copy, each attribute the Cost effect writes is
+        first re-clamped to its bounds as they resolve now (§5.2 step 1), then the
+        effect's modifiers are applied in authored order with no clamp after them. The
+        cost is affordable when every result is at or above the attribute's resolved
+        `Min` (0 when it declares none) and at or below its resolved `Max` (when it
+        declares one)."""
         cost = next((e for e in self.world["effects"] if e["Name"] == cost_name), None)
         if cost is None:
             raise CorpusError(f"{self.scenario['id']}: unknown cost effect {cost_name!r}")
@@ -538,9 +541,27 @@ class Reference:
             raise CorpusError(f"{self.scenario['id']}: cost effect {cost_name!r} is "
                               f"not Instant (§8.3)")
         current, base = self.trace.values_at(t), self.trace.base_values_at(t)
+
+        def bounds(attribute: str) -> tuple:
+            low, high = (self.clamping[attribute].get(key) for key in ("Min", "Max"))
+            low = current[low] if isinstance(low, str) else low
+            high = current[high] if isinstance(high, str) else high
+            if low is not None and high is not None:
+                high = max(high, low)  # Min wins over Max (§5.4)
+            return low, high
+
         scratch: dict = {}
         for modifier in cost.get("Modifiers", []):
-            value = scratch.get(modifier["Attribute"], base[modifier["Attribute"]])
+            attribute = modifier["Attribute"]
+            if attribute not in scratch:
+                low, high = bounds(attribute)
+                value = base[attribute]
+                if high is not None:
+                    value = min(high, value)
+                if low is not None:
+                    value = max(low, value)
+            else:
+                value = scratch[attribute]
             magnitude, operation = modifier["Magnitude"], modifier["Operation"]
             if operation in ("Add", "AddPost"):
                 value += magnitude
@@ -548,12 +569,12 @@ class Reference:
                 value *= max(0.0, 1.0 + magnitude)
             else:
                 value = magnitude
-            scratch[modifier["Attribute"]] = value
+            scratch[attribute] = value
         for attribute, value in scratch.items():
-            floor = self.clamping[attribute].get("Min", 0.0)
-            if isinstance(floor, str):
-                floor = current[floor]
-            if value < floor:
+            low, high = bounds(attribute)
+            if value < (0.0 if low is None else low):
+                return False
+            if high is not None and value > high:
                 return False
         return True
 

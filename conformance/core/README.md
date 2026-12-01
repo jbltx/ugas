@@ -151,7 +151,7 @@ Each entry of `expect` has a `check`:
 | `executions` | `effect`, `count`, optional `until` | The number of periodic executions of all instances of an effect, including executions on application, due at or before `until` (default: the whole run). |
 | `application` | `id`, `outcome` | What a timeline entry's application did: `applied` (an instance became active, or an Instant effect was applied), `merged`, `queued`, or `rejected` (it failed and changed nothing, §9.1). |
 | `events` | `effect`, `sequence` | Every event of one effect, in order, each `{event, at}`: `applied`, `executed`, `expired`, `removed`, `merged`, `queued`, `rejected`. A queued instance that starts running is `applied` at that moment. |
-| `affordable` | `at`, `cost`, `affordable` | The §8.3 cost check for an Instant cost effect at `at`: its modifiers applied to each Base Value in authored order without clamping leave it at or above the attribute's resolved `Min` (0 when it has none). |
+| `affordable` | `at`, `cost`, `affordable` | The §8.3 cost check for an Instant cost effect at `at`: each attribute it writes is re-clamped to its bounds as the write would (§5.2 step 1), then its modifiers are applied in authored order with no clamp after them; every result is at or above the attribute's resolved `Min` (0 when it has none) and at or below its resolved `Max` (when it has one). |
 
 The three moments of a `state` check:
 

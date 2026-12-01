@@ -23,9 +23,21 @@
     "keyword": "additionalProperties",
     "path": "Tags"
   },
+  "ability_commit_task_without_timing.yaml": {
+    "keyword": "not",
+    "path": "Tasks"
+  },
   "ability_core_task_unknown_param.yaml": {
     "keyword": "additionalProperties",
     "path": "Tasks/0/Params"
+  },
+  "ability_deferred_commit_async.yaml": {
+    "keyword": "const",
+    "path": "AsyncValidation/Required"
+  },
+  "ability_deferred_commit_missing_task.yaml": {
+    "keyword": "contains",
+    "path": "Tasks"
   },
   "ability_wait_any_child_invalid.yaml": {
     "keyword": "minimum",

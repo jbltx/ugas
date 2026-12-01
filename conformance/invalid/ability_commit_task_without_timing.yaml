@@ -1,0 +1,8 @@
+# label: invalid — a CommitAbility task belongs to an ability that declares CommitTiming: Task (§8.4)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+Name: GA_Meteor
+Tasks:
+  - Type: WaitDelay
+    Params:
+      Duration: 1
+  - Type: CommitAbility

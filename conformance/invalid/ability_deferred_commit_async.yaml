@@ -1,0 +1,8 @@
+# label: invalid — a deferred commit does not combine with asynchronous validation (§8.4)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+Name: GA_Meteor
+CommitTiming: Task
+AsyncValidation:
+  Required: true
+Tasks:
+  - Type: CommitAbility

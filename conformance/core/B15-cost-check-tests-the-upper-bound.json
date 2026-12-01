@@ -1,0 +1,91 @@
+{
+  "id": "B15-cost-check-tests-the-upper-bound",
+  "series": "B",
+  "title": "A cost that would exceed an attribute's Max is not affordable",
+  "spec": [
+    "5.4",
+    "8.3"
+  ],
+  "comment": "A cost can fill as well as drain: training a unit costs 3 Supply of a MaxSupply of 10. At Supply 6 it is affordable (9 <= 10). After it is paid, Supply is 9 and a second one is not (12 > 10): the cost check tests the result against Max as well as Min, so a cap is a gate and not a silent clamp. Heat has no Max, so a cost that raises it is always affordable.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxSupply",
+        "BaseValue": 10
+      },
+      {
+        "Name": "Supply",
+        "BaseValue": 6,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxSupply"
+        }
+      },
+      {
+        "Name": "Heat",
+        "BaseValue": 0,
+        "Clamping": {
+          "Min": 0
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "TrainCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Supply",
+            "Operation": "Add",
+            "Magnitude": 3
+          }
+        ]
+      },
+      {
+        "Name": "FireCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Heat",
+            "Operation": "Add",
+            "Magnitude": 40
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "TrainCost"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "affordable",
+      "at": 0,
+      "cost": "TrainCost",
+      "affordable": true
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Supply": 9
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 1,
+      "cost": "TrainCost",
+      "affordable": false
+    },
+    {
+      "check": "affordable",
+      "at": 1,
+      "cost": "FireCost",
+      "affordable": true
+    }
+  ]
+}

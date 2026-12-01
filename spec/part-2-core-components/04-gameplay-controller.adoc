@@ -212,11 +212,12 @@ GetEffectInstanceCount(effectName: string): number;
 [source,typescript]
 ----
 /**
- * Grants an ability to this GC.
+ * Grants an ability to this GC. Each call creates a new grant with its own handle.
  * @param abilityClass - The ability class to grant
  * @param level - Initial ability level
  * @param inputID - Optional input binding
- * @returns Handle to the granted ability spec
+ * @returns Handle to the granted ability spec, or the invalid handle when the grant is
+ *   refused (an unknown extension task or a missing code implementation, §10.7, §8.9)
  */
 GrantAbility(
   abilityClass: GameplayAbilityClass,
@@ -225,12 +226,60 @@ GrantAbility(
 ): AbilitySpecHandle;
 
 /**
+ * Revokes a grant. An attempt of that grant that is active or pending is cancelled
+ * first (§8.6, Ungrant).
+ * @returns True if the handle named a grant of this GC
+ */
+RevokeAbility(handle: AbilitySpecHandle): boolean;
+
+/**
  * Attempts to activate an ability.
  * @param handle - Handle to the ability spec
- * @returns True if activation succeeded
+ * @param target - The GC the activation names as its target, when it has one (§8.3 check 8)
+ * @returns Whether the attempt was accepted and, when it was not, the first check
+ *   that failed (§8.3)
  */
-TryActivateAbility(handle: AbilitySpecHandle): boolean;
+TryActivateAbility(handle: AbilitySpecHandle, target?: GameplayController): ActivationResult;
+
+/**
+ * Cancels every attempt of a grant that is active or pending (§8.6). No-op when there is none.
+ */
+CancelAbility(handle: AbilitySpecHandle): void;
+
+/**
+ * Cancels every active ability on this GC whose AbilityTags match any of the given tags (§8.6).
+ */
+CancelAbilitiesWithTags(tags: Tag[]): void;
 ----
+
+===== Tags, Attributes and Events
+
+[source,typescript]
+----
+/** The GC's owned tags, read-only (§7.2). Tags change only through Effects (§3.1). */
+GetOwnedTags(): TagContainer;
+
+/** Current Value (§5.3) and Base Value (§5.2) of a registered attribute. */
+GetAttributeValue(attribute: AttributeReference): float;
+GetBaseValue(attribute: AttributeReference): float;
+
+/**
+ * Delivers a gameplay event to this GC (§10.9): a transient, tagged signal that tasks
+ * waiting on it observe. It changes no state by itself.
+ */
+SendGameplayEvent(eventTag: Tag, payload?: GameplayEventData): void;
+
+// Notifications. Each is dispatched after the mutation that caused it completes (§5.6).
+OnAttributeChanged: Event<AttributeChangedEvent>;                        // §5.6
+OnTagChanged: Event<{ Tag: Tag; Added: boolean }>;                       // §7.2
+OnEffectApplied: Event<{ Handle: ActiveEffectHandle; Spec: EffectSpec }>;   // an instance became active, or an Instant effect was applied
+OnEffectRemoved: Event<{ Handle: ActiveEffectHandle; Expired: boolean }>;   // an instance ended: expired, or removed
+OnAbilityActivationFailed: Event<{ Spec: AbilitySpec; Failure: ActivationFailure }>;  // §8.3
+OnAbilityEnded: Event<{ Attempt: AbilityAttempt; WasCancelled: boolean }>;            // §8.6
+----
+
+These signatures are the _contract_, not a class layout: a runtime built on entities and systems
+exposes the same operations and notifications in its own idiom (§1.2).
 
 ==== 4.6 Controller Configuration
 

@@ -292,6 +292,51 @@ def main() -> int:
             "Cooldown 'GE_UntaggedCooldown' grants no Cooldown.* tag",
         ),
         expect(
+            "a deferred commit has one top-level CommitAbility and no effect before it",
+            run(attr=ATTRIBUTE, effect=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_Hit
+                DurationPolicy: Instant
+            """, ability=f"""
+                $schema: {BASE}gameplay_ability.json
+                Name: GA_Early
+                CommitTiming: Task
+                Tasks:
+                  - Type: WaitAny
+                    Params:
+                      Tasks:
+                        - Type: ApplyEffectToOwner
+                          Params: {{EffectClass: GE_Hit}}
+                        - Type: CommitAbility
+                  - Type: RemoveEffectFromOwner
+                    Params: {{EffectClass: GE_Hit}}
+                  - Type: CommitAbility
+                  - Type: CommitAbility
+            """),
+            "CommitAbility must be at the top level of the sequence",
+            "more than one CommitAbility task",
+            "'ApplyEffectToOwner' applies or removes an effect before CommitAbility",
+            "'RemoveEffectFromOwner' applies or removes an effect before CommitAbility",
+        ),
+        expect(
+            "a well-formed deferred commit is accepted",
+            run(attr=ATTRIBUTE, effect=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_Hit
+                DurationPolicy: Instant
+            """, ability=f"""
+                $schema: {BASE}gameplay_ability.json
+                Name: GA_Aimed
+                CommitTiming: Task
+                Tasks:
+                  - Type: WaitDelay
+                    Params: {{Duration: 1}}
+                  - Type: CommitAbility
+                  - Type: ApplyEffectToOwner
+                    Params: {{EffectClass: GE_Hit}}
+            """),
+        ),
+        expect(
             "every controller reference is checked, and attributes are set-scoped",
             run(reg=REGISTRY, sets=f"""
                 $schema: {BASE}attribute_set.json

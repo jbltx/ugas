@@ -33,7 +33,8 @@ same directory:
 
 Also checked: entity names are unique per kind; a controller lists an attribute
 under the set that declares it; an ability's Cost is Instant and its Cooldown is
-durational and grants a Cooldown.* tag (§8.3); a scene's Extends chain has no
+durational and grants a Cooldown.* tag (§8.3); a deferred commit has one top-level
+CommitAbility task with no effect applied or removed before it (§8.4); a scene's Extends chain has no
 cycle, and placement InstanceIds and region Names are unique within the composed
 scene (§18.5); a snapshot's InstanceIds are unique, and when it names its Scene,
 its placed and destroyed instances are placements of that scene (§14.4); a
@@ -258,6 +259,15 @@ def check(directory: Path) -> list[str]:
                 elif key.endswith("Tags"):
                     tags(src, f"Tasks.Params.{key}", value)
 
+    def nested_tasks(task: dict) -> list[dict]:
+        """Every task inside a task's Params.Tasks (WaitAny children), depth-first."""
+        found: list[dict] = []
+        for child in items(mapping(task.get("Params")).get("Tasks")):
+            child = mapping(child)
+            found.append(child)
+            found.extend(nested_tasks(child))
+        return found
+
     for src, ability in entities.get("gameplay_ability", []):
         for field in ("Cost", "Cooldown"):
             if ability.get(field) is not None:
@@ -276,6 +286,20 @@ def check(directory: Path) -> list[str]:
         for field in ABILITY_TAG_FIELDS:
             tags(src, f"Tags.{field}", mapping(ability.get("Tags")).get(field))
         task_refs(src, ability.get("Tasks"))
+        # §8.4 Deferred Commit: one CommitAbility, at the top level, and nothing that
+        # applies or removes an effect before it.
+        sequence = [mapping(task) for task in items(ability.get("Tasks"))]
+        commits = [i for i, task in enumerate(sequence) if task.get("Type") == "CommitAbility"]
+        if any(task.get("Type") == "CommitAbility" for top in sequence for task in nested_tasks(top)):
+            errors.append(f"{src}: Tasks: CommitAbility must be at the top level of the sequence, not inside WaitAny (§8.4)")
+        if len(commits) > 1:
+            errors.append(f"{src}: Tasks: more than one CommitAbility task (§8.4)")
+        for top in sequence[:commits[0]] if commits else []:
+            for task in [top, *nested_tasks(top)]:
+                if "EffectClass" in mapping(task.get("Params")):
+                    errors.append(
+                        f"{src}: Tasks: '{task.get('Type')}' applies or removes an effect before CommitAbility (§8.4)"
+                    )
 
     set_attributes = {
         aset.get("Name"): {a.get("Name") for a in items(aset.get("Attributes"))}

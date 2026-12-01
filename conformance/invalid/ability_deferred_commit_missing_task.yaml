@@ -1,0 +1,8 @@
+# label: invalid — CommitTiming: Task needs the CommitAbility task that performs the commit (§8.4)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+Name: GA_Meteor
+CommitTiming: Task
+Tasks:
+  - Type: WaitDelay
+    Params:
+      Duration: 1

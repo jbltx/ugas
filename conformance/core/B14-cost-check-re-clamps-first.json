@@ -1,0 +1,124 @@
+{
+  "id": "B14-cost-check-re-clamps-first",
+  "series": "B",
+  "title": "The cost check starts from the re-clamped Base Value, as the write does",
+  "spec": [
+    "5.2",
+    "8.3"
+  ],
+  "comment": "Mana is left at Base Value 150 when a +50 MaxMana buff expires at t = 2 (Current 100). A 120 cost is not affordable: the write would re-clamp 150 -> 100 before subtracting, and 100 - 120 < 0. A check that reads the stale Base Value sees 150 - 120 = 30 and lets through a cost the caster can only pay 100 of. A 100 cost is affordable.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxMana",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxMana"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Focus",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "MaxMana",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Potion",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "BigCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -120
+          }
+        ]
+      },
+      {
+        "Name": "FullCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -100
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Focus"
+    },
+    {
+      "at": 1,
+      "apply": "Potion"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Mana": 150
+      },
+      "base": {
+        "Mana": 150
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 1,
+      "cost": "BigCost",
+      "affordable": true
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Mana": 100
+      },
+      "base": {
+        "Mana": 150
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 3,
+      "cost": "BigCost",
+      "affordable": false
+    },
+    {
+      "check": "affordable",
+      "at": 3,
+      "cost": "FullCost",
+      "affordable": true
+    }
+  ]
+}

@@ -4,6 +4,40 @@
 type: object
 required:
   - Name
+allOf:
+  # Deferred commit (§8.4): CommitTiming Task needs exactly the CommitAbility task, at the top
+  # level of the sequence, and does not combine with asynchronous validation.
+  - if:
+      required:
+        - CommitTiming
+      properties:
+        CommitTiming:
+          const: Task
+    then:
+      required:
+        - Tasks
+      properties:
+        Tasks:
+          contains:
+            required:
+              - Type
+            properties:
+              Type:
+                const: CommitAbility
+        AsyncValidation:
+          properties:
+            Required:
+              const: false
+    else:
+      properties:
+        Tasks:
+          not:
+            contains:
+              required:
+                - Type
+              properties:
+                Type:
+                  const: CommitAbility
 additionalProperties: false
 properties:
   $schema:
@@ -65,6 +99,17 @@ properties:
       - Multiple
     default: Single
     description: Single allows one active or pending attempt per grant; Multiple gives every activation its own attempt state (§8.3)
+  CommitTiming:
+    type: string
+    enum:
+      - OnActivation
+      - Task
+    default: OnActivation
+    description: When cost and cooldown are applied. OnActivation - by the runtime, before any task runs. Task - at the CommitAbility task of the sequence, so the ability can aim, charge or wait before it pays (§8.4)
+  CodeDefined:
+    type: boolean
+    default: false
+    description: True when the ability's behaviour after activation is supplied by code bound to its Name instead of by Tasks (§8.9). A runtime without that implementation MUST refuse to grant the ability
   MaxRange:
     type: number
     minimum: 0
@@ -356,6 +401,17 @@ $defs:
                   type: integer
                   minimum: 0
                   description: Cap after ordering by distance then GC identifier; 0 = unbounded
+      - if:
+          required:
+            - Type
+          properties:
+            Type:
+              const: CommitAbility
+        then:
+          properties:
+            Params:
+              additionalProperties: false
+              maxProperties: 0
       - if:
           required:
             - Type

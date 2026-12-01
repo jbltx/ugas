@@ -1,0 +1,20 @@
+# label: valid — a deferred commit: aim first, pay at the CommitAbility task (§8.4)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+Name: GA_Meteor
+Tags:
+  AbilityTags:
+    - Ability.Type.Spell
+  ActivationOwnedTags:
+    - State.Targeting
+Cost: GE_Meteor_Cost
+Cooldown: GE_Meteor_Cooldown
+CommitTiming: Task
+Tasks:
+  - Type: WaitTargetData
+    Params:
+      TargetingMethod: GroundReticle
+  - Type: CommitAbility
+  - Type: ApplyEffectToTarget
+    Params:
+      EffectClass: GE_Meteor_Damage
+      Affiliation: Hostile

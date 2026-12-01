@@ -1,0 +1,8 @@
+# label: valid — a code-defined ability: the definition declares that its behaviour is an engine seam (§8.9)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+Name: GA_GridMove
+Tags:
+  AbilityTags:
+    - Ability.Type.Move
+Cost: GE_Move_Cost
+CodeDefined: true
