@@ -99,8 +99,9 @@ Rules that the schemas alone do not make obvious:
   `EffectTags` describe the effect itself and are never added to the target (§9.1).
 - **There are no "stacks".** How repeated applications of the same effect interact is the
   effect's `ExecutionPolicy` — `RunInParallel` (default), `RunInSequence`, `RunInMerge` —
-  optionally capped by `MaxInstances` (§9.6). The number of instances held is
-  `InstanceCount`, a controller *snapshot* field (§4.6), not something an effect authors.
+  optionally capped by `MaxInstances` (§9.6). The number of instances held is a runtime count
+  (`InstanceCount`, §9.6), not something an effect authors; a snapshot (§14) saves one record
+  per instance.
 - **Application can fail (§9.1).** `ApplicationRequiredTags` and `ApplicationBlockedTags` are
   tested once, at application; an immunity is an `ApplicationBlockedTags` entry.
 - **An ability's `Tasks` are its whole behaviour after Commit.** They run in declaration
@@ -112,7 +113,7 @@ Rules that the schemas alone do not make obvious:
 Read `references/schemas.md` for the full schema definitions. Always refer to it when
 generating entity files — never guess at field names or allowed values.
 
-> The schema definitions are **bundled** in `references/schemas.md` — all 11 schemas, generated
+> The schema definitions are **bundled** in `references/schemas.md` — all 12 schemas, generated
 > verbatim from the UGAS repository's `schemas/` (never edit it by hand) — so authoring works
 > fully offline. The `$schema` URL you stamp is a canonical *identifier*, not a runtime fetch.
 > If you need spec prose beyond the schemas (mechanic semantics, section references), read `spec/`
@@ -217,9 +218,9 @@ immediately, then move to the next category:
    `OwnedTags`, and so on. Flag a tag field without it.
 
 4. **Execution policy** — The spec has no stacking; it has execution policies (§9.6).
-   Check that `ExecutionPolicy` and `MaxInstances` in the `gameplay_effect` schema, and
-   `InstanceCount` / `ExecutionPolicyState` in the `gameplay_controller` schema, match
-   §9.6 and §4.6. Flag any spec text, example or pack that still says "stack".
+   Check that `ExecutionPolicy` and `MaxInstances` in the `gameplay_effect` schema match
+   §9.6, and that the `snapshot` schema keeps one `ActiveEffects` record per instance, in
+   application order (§14.3.4). Flag any spec text, example or pack that still says "stack".
 
 5. **Closed schemas** — Every object should set `additionalProperties: false` unless it is
    a name-keyed map or free-form metadata. Flag an object that silently accepts unknown

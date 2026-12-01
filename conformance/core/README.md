@@ -98,7 +98,7 @@ Exactly one of `world` and `pack`.
 - `name`, `controller`: the pack and the `Name` of the controller configuration the
   world is created from. Attributes are those of the attribute sets the controller
   registers, at the set's `DefaultBaseValue` unless the controller gives a `BaseValue`.
-  The controller's `OwnedTags` become `owned_tags`, and its `ActiveEffects` are applied
+  The controller's `OwnedTags` become `owned_tags`, and its `StartupEffects` are applied
   at `t = 0` in declared order, after the owned tags and before the timeline.
 - `attributes` (optional): restrict the world to these attributes. Modifiers on other
   attributes are dropped; effects keep their tags and timing. The restriction must be
@@ -106,7 +106,7 @@ Exactly one of `world` and `pack`.
 - `base_values` (optional): Base Values that differ from the shipped configuration at
   the start of the scenario ("the shield has been knocked down to 20").
 - `startup_effects` (optional, default `true`): `false` skips the controller's
-  `ActiveEffects`.
+  `StartupEffects`.
 
 A consumer converts a pack effect to the neutral shape above. `EffectTags`,
 `GameplayCues` and `Metadata` do not change the attribute or tag state of one

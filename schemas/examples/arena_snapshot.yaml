@@ -1,0 +1,65 @@
+# Example: Snapshot of the running arena (§14)
+# A save of arena_scene.yaml some time into the fight. The scene supplies what does not change
+# (which controllers are placed, the regions, startup tags); the snapshot supplies the state.
+#   - player-1 stands in the LavaPit: the record lists the region and the LavaBurnEffect instance
+#     the region applied, so loading does not treat the player as entering again (§17.4).
+#   - goblin-1 has had its armor permanently sundered; goblin-2 was killed and is listed under Destroyed, so the scene's
+#     placement is not instantiated on load.
+#   - goblin-reinforcement-1 was spawned at runtime: its record is its only source, so it carries
+#     its own pose and startup tags.
+# Base Values are restored verbatim; Current Values and owned tags are recomputed (§14.4).
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json
+Version: 1
+CaptureTimestamp: 1764547200
+Scene: Arena
+Instances:
+  - InstanceId: player-1
+    Controller: PlayerCharacter
+    Position: [1, 0, 9]
+    AttributeSets:
+      - Name: CombatStatsSet
+        Attributes:
+          - Name: AttackPower
+            BaseValue: 15.0
+            CurrentValue: 15.0
+    GrantedAbilities:
+      - AbilityClass: FireballAbility
+        Level: 1
+    Regions:
+      - LavaPit
+    ActiveEffects:
+      - Handle: 3
+        EffectClass: LavaBurnEffect
+        DurationPolicy: Infinite
+        Region: LavaPit
+        PeriodicState:
+          PeriodElapsed: 0.4
+          ExecutionCount: 4
+      - Handle: 4
+        EffectClass: FireballCooldown_5s
+        DurationPolicy: HasDuration
+        RemainingDuration: 2.5
+        InstigatorGC: player-1
+        SourceAbility: FireballAbility
+  - InstanceId: goblin-1
+    Controller: Goblin
+    Position: [4, 0, 5]
+    AttributeSets:
+      - Name: CombatStatsSet
+        Attributes:
+          - Name: Armor
+            BaseValue: 2.0
+  - InstanceId: goblin-reinforcement-1
+    Controller: Goblin
+    Origin: Spawned
+    Position: [-6, 0, 2]
+    StartupTags:
+      - Faction.Enemy
+    AttributeSets:
+      - Name: CombatStatsSet
+        Attributes:
+          - Name: Armor
+            BaseValue: 5.0
+Destroyed:
+  - goblin-2

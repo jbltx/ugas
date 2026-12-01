@@ -12,26 +12,33 @@ same directory:
   AbilityClass -> ability, InputID -> input action
 - ability: Cost / Cooldown and task Params.EffectClass -> effect (§8.5), task
   Params.InputID (WaitInputRelease, WaitInputPressed) -> input action (§10.3)
-- controller: AttributeSets[] Name -> attribute set, Attributes[].Name and
-  CapturedAttributes keys -> attribute, GrantedAbilities[].AbilityClass and
-  ActiveEffects[].SourceAbility -> ability, ActiveEffects[].EffectClass -> effect,
-  InputID -> input action, ActiveActionSets -> input action set (§4, §14)
+- controller: AttributeSets[] Name -> attribute set, Attributes[].Name ->
+  attribute, GrantedAbilities[].AbilityClass -> ability, InputID -> input
+  action, StartupEffects[].EffectClass -> effect (§4)
 - scene: Extends -> scene, StartupEffects -> effect, AttributeOverrides keys
   -> attribute (§18)
+- snapshot: Scene -> scene; per instance Controller -> controller, AttributeSets
+  as for a controller, GrantedAbilities, ActiveEffects[].EffectClass -> effect,
+  SourceAbility -> ability, Region and Regions[] -> a region of a scene,
+  CapturedAttributes keys (after Source. / Target.) -> attribute (§14)
 - input: action set Actions and mapping Bindings[].Action -> input action,
   mapping ActionSet -> input action set, each mapping Bindings[].Action -> a member
   of that set's Actions, Bindings[].Modifiers -> input modifier (§11)
 - every tag any of them uses -> the tag registry (§7): ability Tags.*, task
   Params *Tag / *Tags, effect GrantedTags, ApplicationRequiredTags,
   GameplayCues, Area.RequireTags / ExcludeTags and SetByCaller DataTag,
-  controller OwnedTags and SetByCallerMagnitudes keys, scene StartupTags,
+  controller OwnedTags, snapshot StartupTags and SetByCallerMagnitudes keys, scene StartupTags,
   Regions[].GrantedTags and Filter.RequireTags / ExcludeTags, SpawnPoints[].Tags, input ActionTags,
   ActivationTags and binding RequiredTags
 
 Also checked: entity names are unique per kind; a controller lists an attribute
 under the set that declares it; an ability's Cost is Instant and its Cooldown is
-durational and grants a Cooldown.* tag (§8.3); a document's $schema names one of
-the entity schemas; and every directory argument exists.
+durational and grants a Cooldown.* tag (§8.3); a scene's Extends chain has no
+cycle, and placement InstanceIds and region Names are unique within the composed
+scene (§18.5); a snapshot's InstanceIds are unique, and when it names its Scene,
+its placed and destroyed instances are placements of that scene (§14.4); a
+document's $schema names one of the UGAS schemas; and every directory argument
+exists.
 
 Not checked, because UGAS defines no named entity for them: CalculatorClass,
 Curve, and instance ids such as Handle and InstigatorGC, nor task Params that
@@ -67,7 +74,7 @@ EFFECT_TAG_FIELDS = (
     "ApplicationBlockedTags",
     "GameplayCues",
 )
-# Every $schema basename the checker knows how to read (the 11 entity schemas).
+# Every $schema basename the checker knows how to read (the 12 UGAS schemas).
 KNOWN_SCHEMAS = (
     "attribute",
     "attribute_set",
@@ -76,6 +83,7 @@ KNOWN_SCHEMAS = (
     "gameplay_tag",
     "gameplay_controller",
     "scene",
+    "snapshot",
     "input_action",
     "input_action_set",
     "input_mapping",
@@ -142,6 +150,11 @@ def check(directory: Path) -> list[str]:
         "ability": names("gameplay_ability"),
         "controller": names("gameplay_controller"),
         "scene": names("scene"),
+        "region": {
+            r.get("Name")
+            for _, scene in entities.get("scene", [])
+            for r in items(scene.get("Regions"))
+        },
         "input action": names("input_action"),
         "input action set": names("input_action_set"),
         "input modifier": names("input_modifier"),
@@ -268,8 +281,8 @@ def check(directory: Path) -> list[str]:
         aset.get("Name"): {a.get("Name") for a in items(aset.get("Attributes"))}
         for _, aset in entities.get("attribute_set", [])
     }
-    for src, gc in entities.get("gameplay_controller", []):
-        for aset in items(gc.get("AttributeSets")):
+    def attribute_sets(src: str, values) -> None:
+        for aset in items(values):
             set_name = aset.get("Name")
             expect(src, "AttributeSets.Name", set_name, "attribute set")
             for attr in items(aset.get("Attributes")):
@@ -280,17 +293,41 @@ def check(directory: Path) -> list[str]:
                     errors.append(
                         f"{src}: AttributeSets.Attributes.Name '{attr.get('Name')}' is not in attribute set '{set_name}'"
                     )
+
+    for src, gc in entities.get("gameplay_controller", []):
+        attribute_sets(src, gc.get("AttributeSets"))
         grants(src, "GrantedAbilities", gc.get("GrantedAbilities"))
-        for active in items(gc.get("ActiveEffects")):
-            expect(src, "ActiveEffects.EffectClass", active.get("EffectClass"), "effect")
-            if active.get("SourceAbility") is not None:
-                expect(src, "ActiveEffects.SourceAbility", active["SourceAbility"], "ability")
-            expect_all(src, "ActiveEffects.CapturedAttributes",
-                       list(mapping(active.get("CapturedAttributes"))), "attribute")
-            tags(src, "ActiveEffects.SetByCallerMagnitudes",
-                 list(mapping(active.get("SetByCallerMagnitudes"))))
-        expect_all(src, "ActiveActionSets", gc.get("ActiveActionSets"), "input action set")
+        for startup in items(gc.get("StartupEffects")):
+            expect(src, "StartupEffects.EffectClass", startup.get("EffectClass"), "effect")
         tags(src, "OwnedTags", gc.get("OwnedTags"))
+
+    scenes_by_name = {scene.get("Name"): scene for _, scene in entities.get("scene", [])}
+
+    def composed(scene: dict) -> tuple[list[dict], list | None]:
+        """The scenes a scene composes, parents first, each once (§18.5), and the first
+        Extends cycle met on the way (None when there is none)."""
+        order: list[dict] = []
+        cycle: list | None = None
+        trail: list = []
+
+        def visit(node: dict) -> None:
+            nonlocal cycle
+            name = node.get("Name")
+            if name in trail:
+                if cycle is None:
+                    cycle = trail[trail.index(name):] + [name]
+                return
+            if any(node is seen for seen in order):
+                return
+            trail.append(name)
+            for parent in items(node.get("Extends")):
+                if parent in scenes_by_name:
+                    visit(scenes_by_name[parent])
+            trail.pop()
+            order.append(node)
+
+        visit(scene)
+        return order, cycle
 
     for src, scene in entities.get("scene", []):
         expect_all(src, "Extends", scene.get("Extends"), "scene")
@@ -308,6 +345,67 @@ def check(directory: Path) -> list[str]:
             tags(src, "Regions.Filter.ExcludeTags", region_filter.get("ExcludeTags"))
         for spawn in items(scene.get("SpawnPoints")):
             tags(src, "SpawnPoints.Tags", spawn.get("Tags"))
+        # §18.5: composition is additive, so an Extends cycle, or an InstanceId or region Name
+        # used twice in the composed scene, has no winner.
+        parts, cycle = composed(scene)
+        if cycle is not None:
+            errors.append(f"{src}: Extends forms a cycle: {' -> '.join(str(n) for n in cycle)}")
+        for label, key, field in (("Placements.InstanceId", "Placements", "InstanceId"),
+                                  ("Regions.Name", "Regions", "Name")):
+            seen: dict[object, object] = {}
+            for part in parts:
+                for entry in items(part.get(key)):
+                    value = mapping(entry).get(field)
+                    if value is None:
+                        continue
+                    if value in seen:
+                        errors.append(
+                            f"{src}: {label} '{value}' is used twice in the composed scene "
+                            f"(in '{seen[value]}' and '{part.get('Name')}')"
+                        )
+                    else:
+                        seen[value] = part.get("Name")
+
+    for src, snapshot in entities.get("snapshot", []):
+        scene_name = snapshot.get("Scene")
+        placed: set | None = None
+        if scene_name is not None:
+            expect(src, "Scene", scene_name, "scene")
+            if scene_name in scenes_by_name:
+                placed = {
+                    mapping(placement).get("InstanceId")
+                    for part in composed(scenes_by_name[scene_name])[0]
+                    for placement in items(part.get("Placements"))
+                }
+        duplicates("snapshot instance", [
+            (src, mapping(instance).get("InstanceId")) for instance in items(snapshot.get("Instances"))
+        ])
+        for instance in items(snapshot.get("Instances")):
+            instance_id = instance.get("InstanceId")
+            expect(src, "Instances.Controller", instance.get("Controller"), "controller")
+            # §14.4: a Placed record restores a placement of the scene it was captured from.
+            if placed is not None and instance.get("Origin", "Placed") == "Placed" and instance_id not in placed:
+                errors.append(f"{src}: Instances.InstanceId '{instance_id}' is not a placement of scene '{scene_name}'")
+            attribute_sets(src, instance.get("AttributeSets"))
+            grants(src, "Instances.GrantedAbilities", instance.get("GrantedAbilities"))
+            tags(src, "Instances.StartupTags", instance.get("StartupTags"))
+            expect_all(src, "Instances.Regions", instance.get("Regions"), "region")
+            for active in items(instance.get("ActiveEffects")):
+                expect(src, "ActiveEffects.EffectClass", active.get("EffectClass"), "effect")
+                if active.get("SourceAbility") is not None:
+                    expect(src, "ActiveEffects.SourceAbility", active["SourceAbility"], "ability")
+                if active.get("Region") is not None:
+                    expect(src, "ActiveEffects.Region", active["Region"], "region")
+                # Keys are Source.<Attribute> or Target.<Attribute> (§14.3).
+                expect_all(src, "ActiveEffects.CapturedAttributes",
+                           [str(key).partition(".")[2] for key in mapping(active.get("CapturedAttributes"))],
+                           "attribute")
+                tags(src, "ActiveEffects.SetByCallerMagnitudes",
+                     list(mapping(active.get("SetByCallerMagnitudes"))))
+        if placed is not None:
+            for destroyed in items(snapshot.get("Destroyed")):
+                if destroyed not in placed:
+                    errors.append(f"{src}: Destroyed '{destroyed}' is not a placement of scene '{scene_name}'")
 
     for src, action in entities.get("input_action", []):
         tags(src, "Tags.ActionTags", mapping(action.get("Tags")).get("ActionTags"))

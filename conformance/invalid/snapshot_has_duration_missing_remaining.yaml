@@ -1,0 +1,10 @@
+# label: invalid — a HasDuration record carries its RemainingDuration (§14.3.1)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json
+Version: 1
+Instances:
+  - InstanceId: goblin-1
+    Controller: GC_Goblin
+    ActiveEffects:
+      - Handle: 1
+        EffectClass: GE_Stun
+        DurationPolicy: HasDuration

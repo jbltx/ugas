@@ -1,0 +1,13 @@
+# label: invalid — QueueIndex was removed: a RunInSequence queue is the array order (§14.3.4)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json
+Version: 1
+Instances:
+  - InstanceId: goblin-1
+    Controller: GC_Goblin
+    ActiveEffects:
+      - Handle: 1
+        EffectClass: GE_Stun
+        DurationPolicy: HasDuration
+        RemainingDuration: 1.5
+        ExecutionPolicyState:
+          QueueIndex: 0

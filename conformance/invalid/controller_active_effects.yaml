@@ -1,0 +1,7 @@
+# label: invalid — a configuration lists StartupEffects; ActiveEffects is a snapshot field (§4.6)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
+Name: GC_Goblin
+AttributeSets:
+  - Name: VitalsSet
+ActiveEffects:
+  - EffectClass: GE_Passive_Regen

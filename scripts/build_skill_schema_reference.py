@@ -58,7 +58,7 @@ SCHEMAS: dict[str, tuple[str, str, str, str | None]] = {
     ),
     "gameplay_controller": (
         "Gameplay Controller", "§4",
-        "An actor's configuration (or a snapshot of its running state, §4.6).",
+        "An actor's configuration: what a Gameplay Controller is created from (§4.6).",
         "arena_controllers.yaml",
     ),
     "input_action": (
@@ -85,6 +85,11 @@ SCHEMAS: dict[str, tuple[str, str, str, str | None]] = {
         "Scene", "§18",
         "Controller placements, regions and spawn points composed into a world.",
         "arena_scene.yaml",
+    ),
+    "snapshot": (
+        "Snapshot", "§14",
+        "The saved state of running Gameplay Controllers: base values, active effects, grants, region occupancy.",
+        "arena_snapshot.yaml",
     ),
 }
 

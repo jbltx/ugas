@@ -4,8 +4,8 @@
 #
 # OwnedTags lists only what the survivor ALWAYS has (State.Alive). Every Survival.State.* tag comes
 # from the effect that grants it, applied by an ability, a region or an engine seam (see the pack
-# spec's "Engine seams" section), so none is listed here. Snapshot fields (CurrentValue, Handle,
-# bIsActive) are omitted; attributes not listed keep their DefaultBaseValue from SurvivorVitalsSet.
+# spec's "Engine seams" section), so none is listed here. Attributes not listed keep their
+# DefaultBaseValue from SurvivorVitalsSet.
 #
 # Startup effects, applied in this order at initialisation (their order is also their per-step
 # execution order, core spec 9.3 rule 4):
@@ -19,7 +19,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 Name: GC_PlayerCharacter
 OwnerActor:
-  ActorID: Survivor_01
   ActorType: PlayerCharacter
 AttributeSets:
   - Name: SurvivorVitalsSet
@@ -47,7 +46,7 @@ GrantedAbilities:
   - AbilityClass: GA_Sprint
     Level: 1
     InputID: Sprint
-ActiveEffects:
+StartupEffects:
   - EffectClass: GE_HungerDecay
   - EffectClass: GE_ThirstDecay
   - EffectClass: GE_StaminaRegen

@@ -308,7 +308,6 @@ def main() -> int:
             """, gc=f"""
                 $schema: {BASE}gameplay_controller.json
                 Name: GC_Hero
-                OwnerActor: {{ActorType: Hero}}
                 AttributeSets:
                   - Name: MissingSet
                   - Name: Vitals
@@ -318,21 +317,163 @@ def main() -> int:
                 GrantedAbilities:
                   - AbilityClass: GA_MissingGrant
                     InputID: MissingGrantInput
-                ActiveEffects:
-                  - EffectClass: GE_MissingActive
-                    SourceAbility: GA_MissingSource
-                    CapturedAttributes: {{MissingCaptured: 1}}
-                    SetByCallerMagnitudes: {{Data.MissingCaller: 1}}
-                ActiveActionSets: [MissingActionSet]
+                StartupEffects:
+                  - EffectClass: GE_MissingStartup
                 OwnedTags: [State.MissingOwned]
             """),
             "AttributeSets.Name 'MissingSet'", "AttributeSets.Attributes.Name 'MissingAttr'",
             "'AttackPower' is not in attribute set 'Vitals'",
             "GrantedAbilities.AbilityClass 'GA_MissingGrant'", "GrantedAbilities.InputID 'MissingGrantInput'",
+            "StartupEffects.EffectClass 'GE_MissingStartup'", "OwnedTags tag 'State.MissingOwned'",
+        ),
+        expect(
+            "every snapshot reference is checked",
+            run(attr=ATTRIBUTE, reg=REGISTRY, scene=f"""
+                $schema: {BASE}scene.json
+                Name: Level
+                Placements:
+                  - Controller: GC_Missing
+                    InstanceId: hero-1
+                Regions:
+                  - Name: Mud
+                    Shape: Sphere
+                    Origin: [0, 0, 0]
+                    Radius: 2
+                    GrantedTags: [Faction.Enemy]
+            """, save=f"""
+                $schema: {BASE}snapshot.json
+                Version: 1
+                Scene: Level
+                Instances:
+                  - InstanceId: hero-1
+                    Controller: GC_MissingSaved
+                    AttributeSets:
+                      - Name: MissingSet
+                        Attributes:
+                          - Name: MissingAttr
+                            BaseValue: 1
+                    GrantedAbilities:
+                      - AbilityClass: GA_MissingGrant
+                    Regions: [Mud, MissingRegion]
+                    ActiveEffects:
+                      - Handle: 1
+                        EffectClass: GE_MissingActive
+                        DurationPolicy: Infinite
+                        SourceAbility: GA_MissingSource
+                        Region: MissingEffectRegion
+                        CapturedAttributes: {{Source.MissingCaptured: 1, Target.Health: 2}}
+                        SetByCallerMagnitudes: {{Data.MissingCaller: 1}}
+                  - InstanceId: hero-1
+                    Controller: GC_MissingSaved
+                  - InstanceId: ghost-1
+                    Controller: GC_MissingSaved
+                  - InstanceId: summon-1
+                    Controller: GC_MissingSaved
+                    Origin: Spawned
+                    StartupTags: [State.MissingStartup]
+                Destroyed: [gone-1]
+            """),
+            "snapshot instance 'hero-1' is already defined in", "Instances.Controller 'GC_MissingSaved'",
+            "AttributeSets.Name 'MissingSet'", "AttributeSets.Attributes.Name 'MissingAttr'",
+            "Instances.GrantedAbilities.AbilityClass 'GA_MissingGrant'",
+            "Instances.Regions 'MissingRegion' names no region",
             "ActiveEffects.EffectClass 'GE_MissingActive'", "ActiveEffects.SourceAbility 'GA_MissingSource'",
+            "ActiveEffects.Region 'MissingEffectRegion' names no region",
             "ActiveEffects.CapturedAttributes 'MissingCaptured'",
             "ActiveEffects.SetByCallerMagnitudes tag 'Data.MissingCaller'",
-            "ActiveActionSets 'MissingActionSet'", "OwnedTags tag 'State.MissingOwned'",
+            "Instances.InstanceId 'ghost-1' is not a placement of scene 'Level'",
+            "Instances.StartupTags tag 'State.MissingStartup'",
+            "Destroyed 'gone-1' is not a placement of scene 'Level'",
+        ),
+        expect(
+            "a snapshot that names an unknown scene is reported",
+            run(save=f"""
+                $schema: {BASE}snapshot.json
+                Version: 1
+                Scene: MissingScene
+                Instances: []
+            """),
+            "Scene 'MissingScene' names no scene",
+        ),
+        expect(
+            "an Extends cycle and a reused InstanceId or region Name are reported",
+            run(reg=REGISTRY, scenes=f"""
+                $schema: {BASE}scene.json
+                Name: Base
+                Extends: [Overlay]
+                Placements:
+                  - Controller: GC_Hero
+                    InstanceId: hero-1
+                Regions:
+                  - Name: Mud
+                    Shape: Sphere
+                    Origin: [0, 0, 0]
+                    Radius: 2
+                    GrantedTags: [Faction.Enemy]
+                ---
+                $schema: {BASE}scene.json
+                Name: Overlay
+                Extends: [Base]
+                Placements:
+                  - Controller: GC_Hero
+                    InstanceId: hero-1
+                Regions:
+                  - Name: Mud
+                    Shape: Sphere
+                    Origin: [5, 0, 0]
+                    Radius: 2
+                    GrantedTags: [Faction.Enemy]
+            """, gc=f"""
+                $schema: {BASE}gameplay_controller.json
+                Name: GC_Hero
+                AttributeSets:
+                  - Name: Vitals
+            """, sets=f"""
+                $schema: {BASE}attribute_set.json
+                Name: Vitals
+                Attributes:
+                  - Name: Health
+                    DefaultBaseValue: 100
+            """),
+            "Extends forms a cycle: Base -> Overlay -> Base",
+            "Placements.InstanceId 'hero-1' is used twice in the composed scene",
+            "Regions.Name 'Mud' is used twice in the composed scene",
+        ),
+        expect(
+            "a scene reached through two parents is composed once",
+            run(reg=REGISTRY, scenes=f"""
+                $schema: {BASE}scene.json
+                Name: Shared
+                Placements:
+                  - Controller: GC_Hero
+                    InstanceId: hero-1
+                ---
+                $schema: {BASE}scene.json
+                Name: Left
+                Extends: [Shared]
+                Placements: []
+                ---
+                $schema: {BASE}scene.json
+                Name: Right
+                Extends: [Shared]
+                Placements: []
+                ---
+                $schema: {BASE}scene.json
+                Name: Top
+                Extends: [Left, Right]
+                Placements: []
+            """, gc=f"""
+                $schema: {BASE}gameplay_controller.json
+                Name: GC_Hero
+                AttributeSets:
+                  - Name: Vitals
+            """, sets=f"""
+                $schema: {BASE}attribute_set.json
+                Name: Vitals
+                Attributes:
+                  - Name: Health
+                    DefaultBaseValue: 100
+            """),
         ),
         expect(
             "scene controllers, parents, region effects and filters are checked",
@@ -342,6 +483,7 @@ def main() -> int:
                 Extends: [MissingParent]
                 Placements:
                   - Controller: GC_Missing
+                    InstanceId: missing-1
                 Regions:
                   - Name: Mud
                     Shape: Sphere

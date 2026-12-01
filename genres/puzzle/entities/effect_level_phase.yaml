@@ -1,7 +1,7 @@
 # Level phase: the three mutually exclusive phases of a level, each an Infinite effect that grants
 # its Puzzle.Phase.* tag for as long as it is active. A tag only exists while an effect grants it
 # (core spec §9.7), so a phase change is "remove one effect, apply another".
-#   GE_PhasePlaying   startup effect of the board (gameplay_controller.yaml ActiveEffects).
+#   GE_PhasePlaying   startup effect of the board (gameplay_controller.yaml StartupEffects).
 #   GE_PhaseCleared   applied by the title when the board has settled with Score >= TargetScore.
 #   GE_PhaseGameOver  applied by the title when the board has settled with MovesRemaining 0 (or, in
 #                     timed modes, TimeRemaining 0) and Score < TargetScore.

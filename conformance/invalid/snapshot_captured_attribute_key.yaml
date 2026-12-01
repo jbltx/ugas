@@ -1,0 +1,12 @@
+# label: invalid — CapturedAttributes keys say which GC the value was read from: Source.<Name> or Target.<Name> (§14.3)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json
+Version: 1
+Instances:
+  - InstanceId: goblin-1
+    Controller: GC_Goblin
+    ActiveEffects:
+      - Handle: 1
+        EffectClass: GE_Might
+        DurationPolicy: Infinite
+        CapturedAttributes:
+          Strength: 18

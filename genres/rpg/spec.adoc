@@ -89,7 +89,7 @@ With `Strength = 50` and the Fire Sword equipped:
 * `DamageBonuses` factor: latexmath:[1 + 0.20 = 1.20]
 * Final `WeaponDamage`: latexmath:[10 \times 1.50 \times 1.20 = 18.0]
 
-This is exactly the `CurrentValue` recorded for `WeaponDamage` on the example hero, and the amount
+This is exactly the Current Value noted for `WeaponDamage` on the example hero, and the amount
 one `GE_BasicAttackDamage` removes from a target's `Health`. Both effects are temporary modifiers:
 unequipping the sword leaves latexmath:[10 \times 1.50 = 15.0], and because the `MainStat`
 magnitude is live (core spec §9.4.2), raising `Strength` to `60` gives

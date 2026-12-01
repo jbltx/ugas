@@ -2,16 +2,16 @@
 # Name: GC_<Name>) - what a character is created from (§4.6).
 #   - AttributeSets: the set name and the starting Base Values.
 #   - GrantedAbilities: InputID names an Input Action of the pack.
-#   - ActiveEffects: startup effects; only EffectClass (and Level) belong here.
+#   - StartupEffects: effects applied when a fresh GC is created; EffectClass and optionally Level.
 #   - OwnedTags: only tags the character ALWAYS has. A tag an effect grants is not listed.
-# Snapshot fields (CurrentValue, Handle, bIsActive, ...) are omitted. If you add CurrentValue as a
-# worked example, it must equal the §5.3 pipeline result of the Base Values plus the startup
-# effects. Here the only startup effect is periodic, so it adds no modifier: Current = Base.
+# A configuration holds no runtime state: the state of a running GC is a snapshot (§14), a
+# separate schema. If you note a Current Value in a comment as a worked example, it must equal
+# the §5.3 pipeline result of the Base Values plus the startup effects. Here the only startup
+# effect is periodic, so it adds no modifier: Current = Base.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 Name: GC_ExampleCharacter
 OwnerActor:
-  ActorID: Example_Character_01
   ActorType: PlayerCharacter
 AttributeSets:
   - Name: ExampleAttributes
@@ -28,7 +28,7 @@ GrantedAbilities:
   - AbilityClass: GA_Example
     Level: 1
     InputID: Example
-ActiveEffects:
+StartupEffects:
   - EffectClass: GE_EnergyRegen
 OwnedTags:
   - State.Alive

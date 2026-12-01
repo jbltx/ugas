@@ -1,0 +1,6 @@
+# label: invalid — a placement has an InstanceId: it is the key a snapshot records it under (§18.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
+Name: Arena
+Placements:
+  - Controller: GC_Goblin
+    Position: [0, 0, 0]

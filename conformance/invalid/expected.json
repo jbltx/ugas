@@ -67,17 +67,17 @@
     "keyword": "pattern",
     "path": "$schema"
   },
-  "controller_active_effect_duration.yaml": {
+  "controller_active_effects.yaml": {
     "keyword": "additionalProperties",
-    "path": "ActiveEffects/0"
+    "path": ""
   },
   "controller_missing_name.yaml": {
     "keyword": "required",
     "path": ""
   },
-  "controller_stacks.yaml": {
+  "controller_runtime_state.yaml": {
     "keyword": "additionalProperties",
-    "path": "ActiveEffects/0"
+    "path": "AttributeSets/0/Attributes/0"
   },
   "effect_bad_duration_policy.yaml": {
     "keyword": "enum",
@@ -151,6 +151,10 @@
     "keyword": "required",
     "path": "Params"
   },
+  "scene_placement_missing_instance_id.yaml": {
+    "keyword": "required",
+    "path": "Placements/0"
+  },
   "scene_position_two_items.yaml": {
     "keyword": "minItems",
     "path": "Placements/0/Position"
@@ -174,6 +178,38 @@
   "scene_spawn_point_missing_position.yaml": {
     "keyword": "required",
     "path": "SpawnPoints/0"
+  },
+  "snapshot_captured_attribute_key.yaml": {
+    "keyword": "pattern",
+    "path": "Instances/0/ActiveEffects/0/CapturedAttributes"
+  },
+  "snapshot_effect_duration.yaml": {
+    "keyword": "additionalProperties",
+    "path": "Instances/0/ActiveEffects/0"
+  },
+  "snapshot_effect_queue_index.yaml": {
+    "keyword": "additionalProperties",
+    "path": "Instances/0/ActiveEffects/0"
+  },
+  "snapshot_effect_stacks.yaml": {
+    "keyword": "additionalProperties",
+    "path": "Instances/0/ActiveEffects/0"
+  },
+  "snapshot_has_duration_missing_remaining.yaml": {
+    "keyword": "required",
+    "path": "Instances/0/ActiveEffects/0"
+  },
+  "snapshot_infinite_remaining_duration.yaml": {
+    "keyword": "not",
+    "path": "Instances/0/ActiveEffects/0"
+  },
+  "snapshot_missing_version.yaml": {
+    "keyword": "required",
+    "path": ""
+  },
+  "snapshot_placed_startup_tags.yaml": {
+    "keyword": "not",
+    "path": "Instances/0"
   },
   "tag_registry_missing_tags.yaml": {
     "keyword": "required",

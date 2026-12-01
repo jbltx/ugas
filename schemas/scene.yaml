@@ -25,6 +25,7 @@ properties:
       type: object
       required:
         - Controller
+        - InstanceId
       additionalProperties: false
       properties:
         Controller:
@@ -32,7 +33,7 @@ properties:
           description: Name of the gameplay_controller configuration to instantiate (§18.2)
         InstanceId:
           type: string
-          description: Stable identity for this instance, used as the persistence key
+          description: Stable identity for this instance, unique within the composed scene; the key a snapshot records it under (§14.2)
         Position:
           type: array
           description: World position as x, y, z
@@ -84,7 +85,7 @@ properties:
       properties:
         Name:
           type: string
-          description: Region identifier
+          description: Region identifier, unique within the composed scene; a snapshot records occupancy by it (§17.4)
         Shape:
           type: string
           description: Volume shape (§17.2)

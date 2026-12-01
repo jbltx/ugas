@@ -18,7 +18,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 Name: GC_PlayerProfile
 OwnerActor:
-  ActorID: IdleProfile_01
   ActorType: PlayerProfile
 AttributeSets:
   - Name: IdleEconomySet
@@ -57,7 +56,7 @@ GrantedAbilities:
   - AbilityClass: GA_Boost
     Level: 1
     InputID: Boost
-ActiveEffects:
+StartupEffects:
   - EffectClass: GE_PassiveIncome
   - EffectClass: GE_EnergyRegen
   - EffectClass: GE_Generator_Mine

@@ -243,17 +243,17 @@ Use this as the completeness checklist:
    engine seam), not a static modifier.
 5. **Gameplay Controller** — the actor that ties it together. It is a *configuration*
    (§4.6): a required `Name` (what a scene placement refers to), its `AttributeSets` with Base
-   Values, `GrantedAbilities`, startup effects under `ActiveEffects` (`EffectClass` and
-   optionally `Level` only), and `OwnedTags`. Leave out snapshot fields (`Handle`, `bIsActive`,
-   `RemainingDuration`, `InstanceCount`, …); include a `CurrentValue` only when it is exactly
-   what the pipeline produces from the Base Values and startup effects. Provide at least the
+   Values, `GrantedAbilities`, startup effects under `StartupEffects` (`EffectClass` and
+   optionally `Level` only), and `OwnedTags`. A configuration holds no runtime state: handles,
+   remaining durations and Current Values belong to a `snapshot` (§14), a separate schema you
+   author only when asked for a save file. Provide at least the
    player; add enemies/NPCs when the brief calls for combat targets.
 6. **Engine seams** — the list of what the engine must supply for the data to play (§15.5).
    See *Name the engine seams* below.
 
 Cross-consistency rules (verify before validating):
 - Every ability's `Cost`/`Cooldown`, every task `EffectClass` and every controller
-  `ActiveEffects` entry names an effect that exists in the set.
+  `StartupEffects` entry names an effect that exists in the set.
 - Every effect modifies an attribute defined in an Attribute Set, and every controller
   `AttributeSets` entry names a set that exists.
 - Every tag referenced by an ability/effect/controller is declared in your tag registry.

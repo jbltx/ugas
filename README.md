@@ -80,6 +80,7 @@ covers how it is published.
 | [schemas/input_mapping.yaml](schemas/input_mapping.yaml) | Input Mapping Schema Definition |
 | [schemas/input_modifier.yaml](schemas/input_modifier.yaml) | Input Modifier Schema Definition |
 | [schemas/scene.yaml](schemas/scene.yaml) | Scene Composition Schema Definition |
+| [schemas/snapshot.yaml](schemas/snapshot.yaml) | Snapshot Schema Definition |
 
 | Example Path                                   | Description                              |
 |-----------------------------------------------|------------------------------------------|

@@ -15,7 +15,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 Name: GC_PuzzleBoard
 OwnerActor:
-  ActorID: PuzzleBoard_Level07_01
   ActorType: PuzzleBoard
 AttributeSets:
   - Name: PuzzleBoardSet
@@ -52,7 +51,7 @@ GrantedAbilities:
   - AbilityClass: GA_UseHint
     Level: 1
     InputID: UseHint
-ActiveEffects:
+StartupEffects:
   - EffectClass: GE_PhasePlaying
 ReplicationMode: Full
 Metadata:

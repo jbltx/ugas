@@ -16,7 +16,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 Name: GC_PlayerUnit
 OwnerActor:
-  ActorID: Unit_SiegeTank_01
   ActorType: PlayerUnit
 AttributeSets:
   - Name: UnitStatsSet
@@ -50,7 +49,7 @@ GrantedAbilities:
   - AbilityClass: GA_AreaStrike
     Level: 1
     InputID: CastAbility
-ActiveEffects:
+StartupEffects:
   - EffectClass: GE_WeaponUpgrade
   - EffectClass: GE_WeaponUpgrade
   - EffectClass: GE_ArmorUpgrade

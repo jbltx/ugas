@@ -1,0 +1,9 @@
+# label: invalid — a configuration holds no runtime state; CurrentValue belongs to a snapshot (§4.6, §14.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
+Name: GC_Goblin
+AttributeSets:
+  - Name: VitalsSet
+    Attributes:
+      - Name: Health
+        BaseValue: 60
+        CurrentValue: 42

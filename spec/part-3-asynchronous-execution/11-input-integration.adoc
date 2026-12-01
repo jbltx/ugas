@@ -126,7 +126,7 @@ Action Sets activate and deactivate based on the owning GC's tag state, evaluate
 3. Multiple Action Sets MAY be active simultaneously. When two active sets contain the same Action, the set with the highest `Priority` wins for that Action.
 4. When `Exclusive` is `true`, activating this set deactivates all other non-exclusive sets at the same or lower priority. This is appropriate for modal contexts (vehicle controls, cutscenes, menu navigation).
 
-The runtime SHOULD store the list of currently active Action Set names on the GC's `ActiveActionSets` field for debugging and serialization.
+Which Action Sets are active is derived from the GC's owned tags by the rules above. It is not stored state and is never serialized (§14.2); a runtime SHOULD expose the current list for debugging.
 
 ===== Per-Set Input Buffering
 

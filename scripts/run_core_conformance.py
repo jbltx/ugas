@@ -266,7 +266,7 @@ def pack_world(scenario: dict, genres: Path) -> dict:
 
     startup = []
     if spec.get("startup_effects", True):
-        for active in controller.get("ActiveEffects", []):
+        for active in controller.get("StartupEffects", []):
             if set(active) != {"EffectClass"}:
                 raise CorpusError(f"{where}: startup effect entry {active!r} carries "
                                   f"more than an EffectClass")

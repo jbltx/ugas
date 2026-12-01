@@ -13,7 +13,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 Name: GC_PlayerVehicle
 OwnerActor:
-  ActorID: Vehicle_SportCar_01
   ActorType: PlayerVehicle
 AttributeSets:
   - Name: VehiclePerformanceSet
@@ -39,7 +38,7 @@ GrantedAbilities:
   - AbilityClass: GA_Drift
     Level: 1
     InputID: Drift
-ActiveEffects:
+StartupEffects:
   - EffectClass: GE_Tuning_Sport
 OwnedTags:
   - Vehicle

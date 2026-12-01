@@ -8,7 +8,7 @@ AttributeSets:
     Attributes:
       - Name: Health
         BaseValue: 60
-ActiveEffects:
+StartupEffects:
   - EffectClass: GE_Passive_Regen
 OwnedTags:
   - Faction.Enemy

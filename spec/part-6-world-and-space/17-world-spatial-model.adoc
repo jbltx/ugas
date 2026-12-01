@@ -262,8 +262,16 @@ region is not a GC, `Filter.Affiliation` has nothing to be relative to; only `Re
   (50–100 ms is sufficient for entry/exit). An implementation MAY instead use engine trigger-volume
   callbacks, provided the observable apply/remove semantics match. Membership is occupancy at
   evaluation time: a GC that stops matching `Filter` while inside is treated as having left.
-. *Persistence.* Region-applied effects and region-granted tags are derived from occupancy and MUST
-  NOT be persisted (§14); on load, occupancy is re-evaluated and the regions re-apply them.
+. *Persistence.* Entry is an event, so whether a GC has already entered a region is state, and it
+  MUST be persisted: a snapshot records the regions a GC has entered and not left, and every
+  durational effect instance a region applied carries that region's name (§14.2, §14.3). On load a
+  GC found inside a region it was recorded in has not entered again — nothing is re-applied, an
+  `Instant` entry effect does not fire a second time, and a `HasDuration` effect that had expired
+  stays expired. Only a GC that is not where its record says leaves or enters (§14.4 step 7).
+  Region `GrantedTags` are the exception: their generated effect carries no state and is
+  regenerated from the recorded occupancy (§9.7).
+. *Identity.* A region's `Name` is how a snapshot refers to it. It MUST be unique within the
+  composed scene (§18.5), and renaming a region reads as its occupants having left the old one.
 
 [NOTE]
 ====

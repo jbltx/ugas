@@ -36,6 +36,7 @@ type Kind =
   | 'ability'
   | 'controller'
   | 'scene'
+  | 'region'
   | 'input action'
   | 'input action set'
   | 'input modifier';
@@ -55,7 +56,7 @@ const EFFECT_TAG_FIELDS = [
   'ApplicationBlockedTags',
   'GameplayCues',
 ];
-/** Every $schema basename the checker knows how to read (the 11 entity schemas). */
+/** Every $schema basename the checker knows how to read (the 12 UGAS schemas). */
 const KNOWN_SCHEMAS = new Set<string | null>([
   'attribute',
   'attribute_set',
@@ -64,6 +65,7 @@ const KNOWN_SCHEMAS = new Set<string | null>([
   'gameplay_tag',
   'gameplay_controller',
   'scene',
+  'snapshot',
   'input_action',
   'input_action_set',
   'input_mapping',
@@ -142,6 +144,7 @@ export function checkReferences(
     ability: names('gameplay_ability'),
     controller: names('gameplay_controller'),
     scene: names('scene'),
+    region: new Set(of('scene').flatMap(([, scene]) => items(get(scene, 'Regions')).map((r) => get(r, 'Name')))),
     'input action': names('input_action'),
     'input action set': names('input_action_set'),
     'input modifier': names('input_modifier'),
@@ -287,8 +290,8 @@ export function checkReferences(
   for (const [, aset] of of('attribute_set')) {
     setAttributes.set(get(aset, 'Name'), new Set(items(get(aset, 'Attributes')).map((a) => get(a, 'Name'))));
   }
-  for (const [src, gc] of of('gameplay_controller')) {
-    for (const aset of items(get(gc, 'AttributeSets'))) {
+  const attributeSets = (src: string, values: unknown) => {
+    for (const aset of items(values)) {
       const setName = get(aset, 'Name');
       expect(src, 'AttributeSets.Name', setName, 'attribute set');
       for (const attr of items(get(aset, 'Attributes'))) {
@@ -304,18 +307,45 @@ export function checkReferences(
         }
       }
     }
+  };
+
+  for (const [src, gc] of of('gameplay_controller')) {
+    attributeSets(src, get(gc, 'AttributeSets'));
     grants(src, 'GrantedAbilities', get(gc, 'GrantedAbilities'));
-    for (const active of items(get(gc, 'ActiveEffects'))) {
-      expect(src, 'ActiveEffects.EffectClass', get(active, 'EffectClass'), 'effect');
-      if (get(active, 'SourceAbility') !== null) {
-        expect(src, 'ActiveEffects.SourceAbility', get(active, 'SourceAbility'), 'ability');
-      }
-      expectAll(src, 'ActiveEffects.CapturedAttributes', Object.keys(mapping(get(active, 'CapturedAttributes'))), 'attribute');
-      tags(src, 'ActiveEffects.SetByCallerMagnitudes', Object.keys(mapping(get(active, 'SetByCallerMagnitudes'))));
+    for (const startup of items(get(gc, 'StartupEffects'))) {
+      expect(src, 'StartupEffects.EffectClass', get(startup, 'EffectClass'), 'effect');
     }
-    expectAll(src, 'ActiveActionSets', get(gc, 'ActiveActionSets'), 'input action set');
     tags(src, 'OwnedTags', get(gc, 'OwnedTags'));
   }
+
+  const scenesByName = new Map<unknown, unknown>();
+  for (const [, scene] of of('scene')) scenesByName.set(get(scene, 'Name'), scene);
+
+  /**
+   * The scenes a scene composes, parents first, each once (§18.5), and the first Extends
+   * cycle met on the way (null when there is none).
+   */
+  const composed = (scene: unknown): [unknown[], unknown[] | null] => {
+    const order: unknown[] = [];
+    let cycle: unknown[] | null = null;
+    const trail: unknown[] = [];
+    const visit = (node: unknown) => {
+      const name = get(node, 'Name');
+      if (trail.includes(name)) {
+        if (cycle === null) cycle = [...trail.slice(trail.indexOf(name)), name];
+        return;
+      }
+      if (order.includes(node)) return;
+      trail.push(name);
+      for (const parent of items(get(node, 'Extends'))) {
+        if (scenesByName.has(parent)) visit(scenesByName.get(parent));
+      }
+      trail.pop();
+      order.push(node);
+    };
+    visit(scene);
+    return [order, cycle];
+  };
 
   for (const [src, scene] of of('scene')) {
     expectAll(src, 'Extends', get(scene, 'Extends'), 'scene');
@@ -333,6 +363,96 @@ export function checkReferences(
       tags(src, 'Regions.Filter.ExcludeTags', get(regionFilter, 'ExcludeTags'));
     }
     for (const spawn of items(get(scene, 'SpawnPoints'))) tags(src, 'SpawnPoints.Tags', get(spawn, 'Tags'));
+    // §18.5: composition is additive, so an Extends cycle, or an InstanceId or region Name
+    // used twice in the composed scene, has no winner.
+    const [parts, cycle] = composed(scene);
+    if (cycle !== null) {
+      issues.push({ path: src, message: `Extends forms a cycle: ${cycle.map(pyStr).join(' -> ')}` });
+    }
+    for (const [label, key, field] of [
+      ['Placements.InstanceId', 'Placements', 'InstanceId'],
+      ['Regions.Name', 'Regions', 'Name'],
+    ]) {
+      const seen = new Map<unknown, unknown>();
+      for (const part of parts) {
+        for (const entry of items(get(part, key))) {
+          const value = get(mapping(entry), field);
+          if (value === null) continue;
+          if (seen.has(value)) {
+            issues.push({
+              path: src,
+              message:
+                `${label} '${pyStr(value)}' is used twice in the composed scene ` +
+                `(in '${pyStr(seen.get(value))}' and '${pyStr(get(part, 'Name'))}')`,
+            });
+          } else {
+            seen.set(value, get(part, 'Name'));
+          }
+        }
+      }
+    }
+  }
+
+  for (const [src, snapshot] of of('snapshot')) {
+    const sceneName = get(snapshot, 'Scene');
+    let placed: Set<unknown> | null = null;
+    if (sceneName !== null) {
+      expect(src, 'Scene', sceneName, 'scene');
+      if (scenesByName.has(sceneName)) {
+        placed = new Set();
+        for (const part of composed(scenesByName.get(sceneName))[0]) {
+          for (const placement of items(get(part, 'Placements'))) placed.add(get(mapping(placement), 'InstanceId'));
+        }
+      }
+    }
+    duplicates(
+      'snapshot instance',
+      items(get(snapshot, 'Instances')).map((instance) => [src, get(mapping(instance), 'InstanceId')]),
+    );
+    for (const instance of items(get(snapshot, 'Instances'))) {
+      const instanceId = get(instance, 'InstanceId');
+      expect(src, 'Instances.Controller', get(instance, 'Controller'), 'controller');
+      // §14.4: a Placed record restores a placement of the scene it was captured from.
+      const origin = isDict(instance) && instance.Origin !== undefined ? instance.Origin : 'Placed';
+      if (placed !== null && origin === 'Placed' && !placed.has(instanceId)) {
+        issues.push({
+          path: src,
+          message: `Instances.InstanceId '${pyStr(instanceId)}' is not a placement of scene '${pyStr(sceneName)}'`,
+        });
+      }
+      attributeSets(src, get(instance, 'AttributeSets'));
+      grants(src, 'Instances.GrantedAbilities', get(instance, 'GrantedAbilities'));
+      tags(src, 'Instances.StartupTags', get(instance, 'StartupTags'));
+      expectAll(src, 'Instances.Regions', get(instance, 'Regions'), 'region');
+      for (const active of items(get(instance, 'ActiveEffects'))) {
+        expect(src, 'ActiveEffects.EffectClass', get(active, 'EffectClass'), 'effect');
+        if (get(active, 'SourceAbility') !== null) {
+          expect(src, 'ActiveEffects.SourceAbility', get(active, 'SourceAbility'), 'ability');
+        }
+        if (get(active, 'Region') !== null) expect(src, 'ActiveEffects.Region', get(active, 'Region'), 'region');
+        // Keys are Source.<Attribute> or Target.<Attribute> (§14.3).
+        expectAll(
+          src,
+          'ActiveEffects.CapturedAttributes',
+          Object.keys(mapping(get(active, 'CapturedAttributes'))).map((key) => {
+            const dot = key.indexOf('.');
+            return dot < 0 ? '' : key.slice(dot + 1);
+          }),
+          'attribute',
+        );
+        tags(src, 'ActiveEffects.SetByCallerMagnitudes', Object.keys(mapping(get(active, 'SetByCallerMagnitudes'))));
+      }
+    }
+    if (placed !== null) {
+      for (const destroyed of items(get(snapshot, 'Destroyed'))) {
+        if (!placed.has(destroyed)) {
+          issues.push({
+            path: src,
+            message: `Destroyed '${pyStr(destroyed)}' is not a placement of scene '${pyStr(sceneName)}'`,
+          });
+        }
+      }
+    }
   }
 
   for (const [src, action] of of('input_action')) {

@@ -1,0 +1,37 @@
+# label: valid — a single-controller snapshot: one instance record per §14.2
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json
+Version: 1
+CaptureTimestamp: 1764547200
+Instances:
+  - InstanceId: goblin-1
+    Controller: GC_Goblin
+    AttributeSets:
+      - Name: VitalsSet
+        Attributes:
+          - Name: Health
+            BaseValue: 42
+            CurrentValue: 42
+    GrantedAbilities:
+      - AbilityClass: GA_Bite
+        Level: 2
+        Handle: 1
+    ActiveEffects:
+      # Application order. The two GE_Stun records are one RunInSequence queue: the first is
+      # running, the second is waiting (§14.3.4).
+      - Handle: 1
+        EffectClass: GE_Stun
+        DurationPolicy: HasDuration
+        RemainingDuration: 1.5
+      - Handle: 2
+        EffectClass: GE_Poison
+        DurationPolicy: HasDuration
+        RemainingDuration: 4
+        InstigatorGC: player-1
+        SourceAbility: GA_PoisonDart
+        PeriodicState:
+          PeriodElapsed: 0.5
+          ExecutionCount: 6
+      - Handle: 3
+        EffectClass: GE_Stun
+        DurationPolicy: HasDuration
+        RemainingDuration: 2

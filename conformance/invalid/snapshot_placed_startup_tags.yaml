@@ -1,0 +1,8 @@
+# label: invalid — only a Spawned record carries StartupTags; a placed instance takes them from its placement (§14.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json
+Version: 1
+Instances:
+  - InstanceId: goblin-1
+    Controller: GC_Goblin
+    StartupTags:
+      - Faction.Enemy

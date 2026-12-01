@@ -3,6 +3,7 @@ $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
 Name: MudTrack
 Placements:
   - Controller: GC_Car
+    InstanceId: car-1
     Position: [0, 0, 0]
     Rotation: [0, 0, 0, 1]
 Regions:

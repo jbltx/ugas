@@ -1,6 +1,6 @@
 # Soldier controller CONFIGURATION (core spec 4.6): what a shooter character GC is created from.
 # Every attribute starts at its ShooterCombatSet default (Health 100, Shield 50, Ammo 30,
-# ReserveAmmo 90), so no BaseValue override is listed, and snapshot fields are omitted.
+# ReserveAmmo 90), so no BaseValue override is listed.
 #
 # OwnedTags lists only what the soldier ALWAYS has (State.Alive). Weapon.*, State.Aiming and
 # State.Reloading come from the effects that grant them; which team the soldier is on is the
@@ -16,7 +16,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 Name: GC_PlayerCharacter
 OwnerActor:
-  ActorID: Soldier_FPS_01
   ActorType: PlayerCharacter
 AttributeSets:
   - Name: ShooterCombatSet
@@ -30,7 +29,7 @@ GrantedAbilities:
   - AbilityClass: GA_Aim
     Level: 1
     InputID: Aim
-ActiveEffects:
+StartupEffects:
   - EffectClass: GE_EquipRifle
   - EffectClass: GE_AttachmentBarrel
   - EffectClass: GE_ShieldRegen

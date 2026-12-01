@@ -16,7 +16,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 Name: GC_Commander
 OwnerActor:
-  ActorID: Commander_Player_01
   ActorType: PlayerCommander
 AttributeSets:
   - Name: UnitStatsSet
@@ -36,7 +35,7 @@ GrantedAbilities:
   - AbilityClass: GA_TrainUnit
     Level: 1
     InputID: Train
-ActiveEffects:
+StartupEffects:
   - EffectClass: GE_MineralIncome
   - EffectClass: GE_MineralIncome
 OwnedTags:

@@ -1,0 +1,5 @@
+# label: invalid — a snapshot states its format Version (§14.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json
+Instances:
+  - InstanceId: goblin-1
+    Controller: GC_Goblin

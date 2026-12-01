@@ -1,0 +1,47 @@
+# label: valid — a scene save: placed, spawned and destroyed instances, region occupancy (§14.2, §18.6)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json
+Version: 1
+Scene: Arena
+Instances:
+  - InstanceId: player-1
+    Controller: GC_Player
+    Position: [1.5, 0, 9]
+    Rotation: [0, 0, 0, 1]
+    AttributeSets:
+      - Name: VitalsSet
+        Attributes:
+          - Name: Health
+            BaseValue: 70
+    Regions:
+      - LavaPit
+    ActiveEffects:
+      - Handle: 4
+        EffectClass: GE_LavaBurn
+        DurationPolicy: Infinite
+        Region: LavaPit
+        PeriodOverride: 0.5
+        PeriodicState:
+          PeriodElapsed: 0.25
+          ExecutionCount: 3
+      - Handle: 5
+        EffectClass: GE_Might
+        DurationPolicy: Infinite
+        Level: 3
+        CapturedAttributes:
+          Source.Strength: 18
+        SetByCallerMagnitudes:
+          Data.Bonus: 2.5
+  - InstanceId: wolf-summon-7
+    Controller: GC_Wolf
+    Origin: Spawned
+    Enabled: true
+    Position: [3, 0, 8]
+    StartupTags:
+      - Faction.Player
+    AttributeSets:
+      - Name: VitalsSet
+        Attributes:
+          - Name: Health
+            BaseValue: 30
+Destroyed:
+  - goblin-2

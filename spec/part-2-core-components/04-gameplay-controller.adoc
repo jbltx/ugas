@@ -60,18 +60,26 @@ flowchart LR
 
 ===== Initialization Sequence
 
+A GC that is created _fresh_ — not restored from a snapshot — is initialised in this order:
+
 1. GC is instantiated on Owner Actor
-2. AttributeSets are registered with GC
+2. AttributeSets are registered with GC; each attribute starts at its `DefaultBaseValue`, or at the
+   `BaseValue` the configuration gives for it
 3. Owner and Avatar references are set
-4. Initial Abilities are granted
-5. The configuration's `OwnedTags`, if any, are granted through one runtime-generated `Infinite`
+4. The configuration's `OwnedTags`, if any, are granted through one runtime-generated `Infinite`
    Effect (§9.7) that lasts for the GC's lifetime
-6. Initial Effects are applied
+5. The configuration's `GrantedAbilities` are granted, in listed order
+6. The configuration's `StartupEffects` are applied, in listed order
 7. Replication is configured (if networked)
 
 `OwnedTags` in a controller configuration therefore means "tags this GC always has". They are
 re-created from the configuration every time the GC is initialised and are never part of a saved
 snapshot (§14).
+
+A GC that is _restored_ from a snapshot goes through the same sequence with a different source for
+steps 5 and 6: its grants and its active effects come from its instance record, and the
+configuration's `GrantedAbilities` and `StartupEffects` are not applied a second time (§14.4). A GC
+is either fresh or restored, never both.
 
 ===== Possession Handling
 
@@ -224,33 +232,46 @@ GrantAbility(
 TryActivateAbility(handle: AbilitySpecHandle): boolean;
 ----
 
-==== 4.6 Configuration and Snapshot
+==== 4.6 Controller Configuration
 
-One schema, `gameplay_controller`, describes a GC in two roles, and each field belongs to one of them:
+The `gameplay_controller` schema describes a GC *configuration*: what a GC is created from. This is
+what a genre pack ships and what a scene placement (§18.2) references by `Name`. One configuration
+is instantiated as many times as it is placed or spawned, so it holds nothing that belongs to a
+single instance.
 
-[cols="2,3,4",options="header"]
+[cols="2,5",options="header"]
 |===
-| Role | Fields | Meaning
+| Field | Meaning
 
-| Configuration
-| `Name`, `OwnerActor`, `AvatarActor`, `AttributeSets` (set names and Base Values),
-  `GrantedAbilities` (`AbilityClass`, `Level`, `InputID`), `OwnedTags`, `ReplicationMode`,
-  `Metadata`; and `ActiveEffects` read as _startup effects_
-| What a GC is created from. This is what a genre pack ships and what a scene placement (§18.2)
-  references by `Name`.
+| `Name`
+| Required. Identifies the configuration.
 
-| Snapshot
-| `CurrentValue` on attributes, `Handle` and `bIsActive` on granted abilities, the per-instance
-  state of `ActiveEffects` (`Handle`, `RemainingDuration`, `PeriodicState`, …), `ActiveActionSets`,
-  `bIsActive`
-| The state of a running GC, as captured by §14. Ignored when a GC is created from a configuration.
+| `OwnerActor`, `AvatarActor`
+| The _kind_ of actor on each side of the ownership model (§4.2), as an `ActorType`. Which actor a
+  particular GC belongs to is instance state: an instance is identified by its `InstanceId` (§18.2).
+
+| `AttributeSets`
+| The attribute sets the GC registers, and the Base Values that differ from each attribute's
+  `DefaultBaseValue`.
+
+| `GrantedAbilities`
+| The abilities granted at initialisation (`AbilityClass`, `Level`, `InputID`), in grant order.
+
+| `StartupEffects`
+| The effects applied to a fresh GC at initialisation step 6, in listed order (`EffectClass` and
+  optionally `Level`).
+
+| `OwnedTags`
+| Tags the GC always has (§4.3).
+
+| `ReplicationMode`, `Metadata`
+| Replication strategy (§13.2); display and debugging data.
 |===
 
-`Name` is required and identifies the configuration. In a configuration, an `ActiveEffects` entry
-needs only `EffectClass` (and optionally `Level`): the effect is applied at initialisation step 6.
-An authored configuration SHOULD omit snapshot fields; where it includes `CurrentValue`, the value
-is informative and MUST equal what the pipeline (§5.3) produces from the Base Values and the startup
-effects.
+A configuration holds no runtime state — no Current Values, handles, remaining durations or
+activity flags. The state of a running GC is captured by a separate schema, `snapshot` (§14), and
+the two are combined when a GC is restored (§14.4): the configuration says what the GC _is_, the
+snapshot what state it was _in_.
 
 `ReplicationMode: None` declares a GC that is never replicated — a server-only or single-player GC.
 The replication modes of §13.2 apply only to GCs that replicate; `None` is the absence of one.

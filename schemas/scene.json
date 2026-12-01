@@ -31,7 +31,8 @@
       "items": {
         "type": "object",
         "required": [
-          "Controller"
+          "Controller",
+          "InstanceId"
         ],
         "additionalProperties": false,
         "properties": {
@@ -41,7 +42,7 @@
           },
           "InstanceId": {
             "type": "string",
-            "description": "Stable identity for this instance, used as the persistence key"
+            "description": "Stable identity for this instance, unique within the composed scene; the key a snapshot records it under (§14.2)"
           },
           "Position": {
             "type": "array",
@@ -116,7 +117,7 @@
         "properties": {
           "Name": {
             "type": "string",
-            "description": "Region identifier"
+            "description": "Region identifier, unique within the composed scene; a snapshot records occupancy by it (§17.4)"
           },
           "Shape": {
             "type": "string",

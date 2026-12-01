@@ -36,7 +36,7 @@ struct Placement {
   Controller: string;
 
   /** Stable identity for this instance — the key for persistence (§14) and cross-references. */
-  InstanceId?: string;
+  InstanceId: string;
 
   /** Spawn pose. The Position becomes the instance's spatial anchor (§17.1). */
   Position?: Vector3;
@@ -62,23 +62,37 @@ struct Placement {
 Normative:
 
 . *Instancing.* Loading a Placement MUST create a Gameplay Controller from the named config (§4), fully
-  initialised (its attribute sets, granted abilities, and startup/active effects from the config
-  applied) exactly as if spawned at runtime.
+  initialised (§4.3: its attribute sets, owned tags, granted abilities and startup effects) exactly
+  as if spawned at runtime. This is the _fresh_ path. When the scene is loaded from a snapshot that
+  holds a record for the placement, the instance is _restored_ instead (§14.4), and rules 3 and 4
+  below are replaced by that protocol.
 . *Anchor.* If a `Position` is given, it becomes the instance's spatial anchor (§17.1); the instance is
   registered with the spatial system (§17.2) so queries, areas, zones, and perception see it. A
   Placement without a `Position` is a non-spatial controller (§17.1) — valid for pure logic actors.
-. *Startup state order.* After base initialisation, apply in this order: `AttributeOverrides` (base
-  values, §5) → `StartupTags` (§7) → `StartupEffects` (§9). This mirrors the persistence restore order
-  (§14.4) so a placed instance and a restored instance reach the same state.
+. *Startup state order.* A placement's startup state is folded into the initialisation sequence of
+  §4.3, so a fresh instance has one order: attribute Base Values (the set defaults, then the
+  configuration's, then `AttributeOverrides`) → generated tag effects (`OwnedTags`, then
+  `StartupTags`) → the configuration's granted abilities → startup effects (the configuration's
+  `StartupEffects`, then the placement's). A restored instance follows the same order with its
+  record as the source of the grants and effects (§14.4 step 4), which is what lets a placed
+  instance and a restored one reach the same state.
 . *Startup tags are an effect.* `StartupTags` are granted by one runtime-generated `Infinite` effect
   (§9.7), in addition to the effect generated for the controller configuration's own `OwnedTags`
   (§4.3). Neither is serialized: on restore both are re-created, from the placement and from the
-  configuration, before the saved effects are re-applied.
+  configuration, before the saved effects are re-applied (§14.4 step 4).
+. *Startup effects are ordinary effects.* A placement's `StartupEffects` are applied once, to the
+  fresh instance, at level `1` with no instigator. From then on they are active effects like any
+  other: a durational one is saved in the instance's record, and it is _not_ applied again when
+  the instance is restored.
 . *Controller resolution.* `Controller` MUST equal the `Name` of a controller configuration (§4.6)
   available to the scene. A Placement naming an unknown controller is an authoring error.
-. *Identity.* `InstanceId`, when present, MUST be unique within the loaded world and is the key under
-  which §14 captures and restores this instance. Two Placements with the same `InstanceId` are an
-  authoring error.
+. *Identity.* `InstanceId` is required. It MUST be unique within the composed scene (§18.5) and
+  among the instances alive in the loaded world, and is the key under which §14 captures and
+  restores this instance. Two Placements with the same `InstanceId` are an authoring error.
+. *Enabled.* A placement with `Enabled: false` is instantiated and initialised but dormant: its
+  effects do not advance, its abilities cannot activate, and it is not returned by spatial queries
+  (§17.2) until title logic enables it. Whether an instance is enabled is instance state and is
+  saved with it (§14.2).
 
 ==== 18.3 Scenes
 
@@ -116,8 +130,9 @@ Loading a Scene MUST follow this order so that dependencies are satisfied as eac
 . *Spawn points last.* Register each `SpawnPoint` (§18.4); they instantiate nothing at load.
 
 Unloading a Scene reverses this: despawn placed instances (releasing their spatial registration and
-tags), then tear down regions. An instance's persistable state MAY be captured (§14) before unload so a
-later reload resumes it.
+tags), then tear down regions. The scene's state MAY be captured (§14) before unload so a later
+reload resumes it; capture precedes the despawn, so that region occupancy is recorded while the
+regions still exist.
 
 ==== 18.4 Spawn Points
 
@@ -139,33 +154,52 @@ struct SpawnPoint {
 }
 ----
 
-Selection is a §17.2 concern: "the nearest friendly spawn to the player" or "a random spawn tagged
-`Spawn.Wave.Second`" is an ordinary spatial/tag query over the registered spawn points. The dynamic entity a
-spawn produces is itself a Placement (§18.2) created at runtime rather than at load.
+Selection is title logic over the registered spawn points — "the nearest friendly spawn to the
+player", "a spawn tagged `Spawn.Wave.Second`". A spawn point is not a Gameplay Controller and has no
+anchor, so it is never returned by the §17.2 queries; a title selects among spawn points by their
+`Tags` and `Position` directly, and a random choice draws from the scene's load seed (§18.6).
+
+The dynamic entity a spawn produces is initialised exactly as a Placement is (§18.2), from a
+controller configuration and a pose, and MUST be given an `InstanceId` that is unique among the
+instances alive in the loaded world. It is not part of any scene file, so a snapshot records it in
+full — configuration name, pose and startup tags — as a `Spawned` instance (§14.2).
 
 ==== 18.5 Composition and Streaming
 
 *Composition.* A Scene MAY `Extends` one or more parent scenes; the result is the additive union of
 their placements, regions, and spawn points — a base level plus an encounter overlay, or a shared arena
-plus a mode-specific ruleset. Merge is additive and order-preserving (parents first, in listed order,
-then this scene). An `InstanceId` or region `Name` that collides across composed scenes is an authoring
-error; an implementation MUST report it rather than silently pick a winner.
+plus a mode-specific ruleset. Merge is additive and order-preserving: parents first, depth-first in
+listed order, then this scene. A scene reached by more than one path is included once, at its first
+occurrence, so two overlays that extend the same base level compose without duplicating it. An
+`Extends` chain that leads back to a scene already being composed is a cycle and an authoring
+error. An `InstanceId` or region `Name` that collides across composed scenes is an authoring
+error; an implementation MUST report each of these rather than silently pick a winner.
 
 *Streaming.* Large worlds load and unload scenes as chunks. What is _active_ is governed by the spatial
 partition (§17.6) and the ambient budget (§10.6); what _persists_ across a load/unload cycle is governed
-by §14 — an instance keyed by `InstanceId` resumes its captured state when its chunk reloads. Region-applied effects and
-perception state are derived (§17.4, §17.5): they are re-evaluated on load, never streamed.
+by §14 — an instance keyed by `InstanceId` resumes its captured state when its chunk reloads, including
+the regions it had entered (§17.4). Perception state is derived (§17.5): it is re-evaluated on
+load, never streamed.
 
 ==== 18.6 Determinism and Persistence
 
-Scene load MUST be deterministic: placements instantiate in declaration order (§18.3) and any randomised
-startup draws from the seeded stream of §9.5 / §13.8.1, so a given scene loads identically across
-machines and across a save/reload. This is what lets a replay (§14) or a predicted spawn (§13.8) reach
-the same world state the authoritative load produced.
+Scene load MUST be deterministic: placements instantiate in declaration order (§18.3), and any
+randomised startup draws from a `DeterministicRNG` stream (§9.5.1) seeded from a _load seed_ the
+title supplies, with one child stream per instance derived from its `InstanceId` so that adding a
+placement does not shift the draws of the others. A given scene and load seed therefore load
+identically across machines. Restoring a snapshot draws nothing: the outcome of every startup draw
+is already in the saved state.
 
-Persistence composes directly: a loaded scene's runtime state is the set of per-instance §14 snapshots
-keyed by `InstanceId`. Capturing the scene captures each instance's base values, active effects, and
-granted abilities; restoring re-instantiates the scene, then applies each snapshot. Derived state —
-current values, region-applied effects and tags (§17.4), startup tags (§18.2), perception (§17.5) — is recomputed, never serialised
-(§14.2), so a scene reloaded from a save is indistinguishable from one freshly composed and advanced to
-the same point.
+Persistence composes directly: the runtime state of a loaded scene is one snapshot (§14.2) — an
+instance record per GC, keyed by `InstanceId`, the `InstanceId`s of the placements that have been
+destroyed, and a full record for each instance spawned at runtime. Restoring follows §14.4: the
+scene is composed again, each placement is either restored from its record or — when it has none —
+created fresh, destroyed placements are skipped and spawned instances are re-created. Derived
+state — current values, owned tags, startup tags (§18.2), perception (§17.5) — is recomputed, never
+serialised (§14.2).
+
+A scene restored this way is in the state it was captured in, with two stated exceptions. Ability
+activations that were in progress at capture are not resumed (§14.2). And the position of a
+`DeterministicRNG` stream retained by an effect that outlives its ability (§9.5) is not part of a
+snapshot: after a restore such an effect draws from a stream the runtime re-seeds, so a save and a
+load is not a replay.

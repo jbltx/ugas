@@ -27,7 +27,7 @@ How to read it:
 
 ## Contents
 
-11 schemas:
+12 schemas:
 
 1. [Attribute](#attribute) — `schemas/attribute.yaml` — §5
 2. [Attribute Set](#attribute-set) — `schemas/attribute_set.yaml` — §6
@@ -40,6 +40,7 @@ How to read it:
 9. [Input Mapping](#input-mapping) — `schemas/input_mapping.yaml` — §11
 10. [Input Action Set](#input-action-set) — `schemas/input_action_set.yaml` — §11
 11. [Scene](#scene) — `schemas/scene.yaml` — §18
+12. [Snapshot](#snapshot) — `schemas/snapshot.yaml` — §14
 
 ---
 
@@ -1246,7 +1247,7 @@ Metadata:
 
 ## Gameplay Controller
 
-An actor's configuration (or a snapshot of its running state, §4.6).
+An actor's configuration: what a Gameplay Controller is created from (§4.6).
 
 Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json`. Spec: §4.
 
@@ -1257,12 +1258,11 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.
 # Based on UGAS Specification %%UGAS_VERSION%% - Section 4
 
 type: object
-# One schema serves two roles (§4.6): a controller CONFIGURATION (what a GC is created from)
-# and a SNAPSHOT of a running GC (§14). Field descriptions say which role each field belongs to.
+# A controller CONFIGURATION: what a GC is created from (§4.6). The state of a running GC is
+# captured by the separate `snapshot` schema (§14), never by this one.
 
 required:
   - Name
-  - OwnerActor
   - AttributeSets
 additionalProperties: false
 properties:
@@ -1271,15 +1271,12 @@ properties:
     description: Schema URL this document declares; ignored by runtimes
   Name:
     type: string
-    description: "Config: unique identifier of this controller configuration; scene placements reference it (§18.2)"
+    description: Unique identifier of this controller configuration; scene placements (§18.2) and snapshot instance records (§14.2) reference it
   OwnerActor:
     type: object
-    description: Logical owner of the GC (responsible for lifecycle, network authority, persistence)
+    description: Logical owner of the GC (responsible for lifecycle, network authority, persistence). A configuration names the kind of actor only; an instance is identified by its InstanceId (§18.2)
     additionalProperties: false
     properties:
-      ActorID:
-        type: string
-        description: Unique identifier for the owner actor
       ActorType:
         type: string
         description: Type of the owner actor
@@ -1289,9 +1286,6 @@ properties:
     description: World spatial representation (optional, can be same as Owner)
     additionalProperties: false
     properties:
-      ActorID:
-        type: string
-        description: Unique identifier for the avatar actor
       ActorType:
         type: string
         description: Type of the avatar actor
@@ -1300,6 +1294,8 @@ properties:
     type: array
     items:
       type: object
+      required:
+        - Name
       additionalProperties: false
       properties:
         Name:
@@ -1309,16 +1305,16 @@ properties:
           type: array
           items:
             type: object
+            required:
+              - Name
+              - BaseValue
             additionalProperties: false
             properties:
               Name:
                 type: string
               BaseValue:
                 type: number
-                description: "Config: overrides the attribute's DefaultBaseValue. Snapshot: the persisted Base Value"
-              CurrentValue:
-                type: number
-                description: "Snapshot only, informative: derived by the pipeline (§5.3), never restored"
+                description: Overrides the attribute's DefaultBaseValue
     minItems: 1
     description: Registered attribute containers
 
@@ -1343,17 +1339,10 @@ properties:
           description: >-
             Input binding identifier. References an Action Name from the input
             layer. When the bound Action triggers, the GC calls TryActivateAbility
-            for this grant.
-        Handle:
-          type: string
-          description: "Snapshot only: unique handle for this granted ability instance"
-        bIsActive:
-          type: boolean
-          default: false
-          description: "Snapshot only: whether the ability is currently active"
-    description: All abilities granted to this GC
+            for this grant (§11.9).
+    description: Abilities granted at initialisation, in grant order (§4.3)
 
-  ActiveEffects:
+  StartupEffects:
     type: array
     items:
       type: object
@@ -1361,104 +1350,27 @@ properties:
         - EffectClass
       additionalProperties: false
       properties:
-        Handle:
-          type: string
-          description: "Snapshot only: unique identifier for this effect instance"
         EffectClass:
           type: string
           description: GameplayEffect class reference
-        DurationPolicy:
-          type: string
-          enum: [HasDuration, Infinite]
-          description: Duration policy of the originating effect (§14.3)
-        RemainingDuration:
-          type: number
-          exclusiveMinimum: 0
-          description: >-
-            Snapshot only: remaining duration in tick-time units (§9.2).
-            Present only for HasDuration effects (§14.3.1)
-        InstanceCount:
-          type: integer
-          minimum: 1
-          default: 1
-          description: >-
-            Snapshot only: number of identical instances this record stands
-            for (§9.6, §14.3)
-        ExecutionPolicyState:
-          type: object
-          additionalProperties: false
-          required:
-            - QueueIndex
-          description: "Snapshot only: present for RunInSequence instances (§14.3)"
-          properties:
-            QueueIndex:
-              type: integer
-              minimum: 0
-              description: Position in the sequence queue; 0 is the running instance
         Level:
           type: integer
           minimum: 1
           default: 1
-        InstigatorGC:
-          type: string
-          description: Reference to the GC that caused this effect
-        SourceAbility:
-          type: string
-          description: >-
-            Ability that applied this effect (for provenance tracking,
-            §14.3.2)
-        PeriodicState:
-          type: object
-          description: >-
-            Periodic execution state for effects with Period settings
-            (§14.3.3)
-          additionalProperties: false
-          properties:
-            PeriodElapsed:
-              type: number
-              description: Tick-time elapsed since the last periodic execution
-            ExecutionCount:
-              type: integer
-              minimum: 0
-              description: Total periodic executions fired
-        CapturedAttributes:
-          type: object
-          additionalProperties:
-            type: number
-          description: >-
-            Attribute values captured OnApplication, keyed by attribute
-            name (§14.3)
-        SetByCallerMagnitudes:
-          type: object
-          additionalProperties:
-            type: number
-          description: >-
-            Runtime-provided magnitudes, keyed by data tag (§14.3)
-    description: "Config: startup effects, applied at initialisation; an entry needs only EffectClass and optionally Level (§4.6). Snapshot: the active effect instances (serialization protocol §14)"
-
-  ActiveActionSets:
-    type: array
-    items:
-      type: string
-    description: "Snapshot only: currently active ActionSet names (derived from tag evaluation at runtime)"
+    description: Effects applied to a fresh GC at initialisation, in listed order (§4.3). Not applied to a GC restored from a snapshot (§14.4)
 
   OwnedTags:
     type: array
     items:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-    description: "Config: tags this GC always has, granted through one runtime-generated Infinite effect at initialisation (§4.3). Never part of a snapshot (§14)"
+    description: "Tags this GC always has, granted through one runtime-generated Infinite effect at initialisation (§4.3). Never part of a snapshot (§14)"
 
   ReplicationMode:
     type: string
     enum: [Minimal, Mixed, Full, None]
     default: Mixed
     description: "Replication strategy: Minimal (only cues & tags for AI), Mixed (full to owner, minimal to others for players), Full (complete to all for single-player/spectators), None (the GC does not replicate at all: server-only or single-player; the §13.2 modes do not apply)"
-
-  bIsActive:
-    type: boolean
-    default: true
-    description: "Snapshot only: whether this GC is currently active"
 
   Metadata:
     type: object
@@ -1482,8 +1394,8 @@ properties:
 ```yaml
 # Example: Gameplay Controller configurations (§4.6)
 # The two controllers the arena scene places (arena_scene.yaml references them by Name).
-# These are configurations, not snapshots: no handles, no current values. OwnedTags are tags the
-# controller always has; they are granted through a runtime-generated Infinite effect (§4.3).
+# These are configurations: what each controller is created from. The state of the running arena
+# is a snapshot (arena_snapshot.yaml, §14). OwnedTags are tags the controller always has; they are granted through a runtime-generated Infinite effect (§4.3).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 Name: PlayerCharacter
@@ -2203,6 +2115,7 @@ properties:
       type: object
       required:
         - Controller
+        - InstanceId
       additionalProperties: false
       properties:
         Controller:
@@ -2210,7 +2123,7 @@ properties:
           description: Name of the gameplay_controller configuration to instantiate (§18.2)
         InstanceId:
           type: string
-          description: Stable identity for this instance, used as the persistence key
+          description: Stable identity for this instance, unique within the composed scene; the key a snapshot records it under (§14.2)
         Position:
           type: array
           description: World position as x, y, z
@@ -2262,7 +2175,7 @@ properties:
       properties:
         Name:
           type: string
-          description: Region identifier
+          description: Region identifier, unique within the composed scene; a snapshot records occupancy by it (§17.4)
         Shape:
           type: string
           description: Volume shape (§17.2)
@@ -2459,4 +2372,328 @@ SpawnPoints:
     Position: [0, 0, -8]
     Tags:
       - Spawn.Player
+```
+
+---
+
+## Snapshot
+
+The saved state of running Gameplay Controllers: base values, active effects, grants, region occupancy.
+
+Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json`. Spec: §14.
+
+### Schema (`schemas/snapshot.yaml`)
+
+```yaml
+# Snapshot Schema Definition
+# Based on UGAS Specification %%UGAS_VERSION%% - Section 14
+
+type: object
+# The saved state of one or more running Gameplay Controllers (§14). A snapshot is never a
+# configuration: a GC is created from a `gameplay_controller` configuration and, when a snapshot
+# holds a record for it, takes its state from that record instead of from its startup data (§14.4).
+
+required:
+  - Version
+  - Instances
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
+  Version:
+    type: integer
+    minimum: 1
+    description: Snapshot format version. This specification defines version 1; a loader MUST refuse a version it does not support (§14.2)
+  CaptureTimestamp:
+    type: number
+    description: Title-defined clock reading at capture (wall-clock or game time). Not a duration and not in tick-time units; only the reference point for offline advancement (§14.5)
+  Scene:
+    type: string
+    description: Name of the scene the snapshot was captured from, when it was captured from one (§18.6)
+  Instances:
+    type: array
+    items:
+      $ref: "#/$defs/Instance"
+    description: One record per saved Gameplay Controller. A single-controller save has exactly one
+  Destroyed:
+    type: array
+    uniqueItems: true
+    items:
+      type: string
+    description: InstanceId of every placement of the scene that no longer exists; it is not instantiated on restore (§14.4)
+
+$defs:
+  Instance:
+    type: object
+    required:
+      - InstanceId
+      - Controller
+    additionalProperties: false
+    properties:
+      InstanceId:
+        type: string
+        description: Stable identity of the controller instance; unique within the snapshot. For a placed instance, the placement's InstanceId (§18.2)
+      Controller:
+        type: string
+        description: Name of the gameplay_controller configuration the instance was created from
+      Origin:
+        type: string
+        enum: [Placed, Spawned]
+        default: Placed
+        description: Placed - instantiated by a scene placement. Spawned - created at runtime; the record is its only source (§14.4)
+      Enabled:
+        type: boolean
+        default: true
+        description: Whether the instance is active (§18.2 Enabled)
+      Position:
+        type: array
+        description: World position of the instance's anchor at capture as x, y, z (§17.1)
+        items:
+          type: number
+        minItems: 3
+        maxItems: 3
+      Rotation:
+        type: array
+        description: World rotation at capture as a quaternion x, y, z, w
+        items:
+          type: number
+        minItems: 4
+        maxItems: 4
+      StartupTags:
+        type: array
+        description: Spawned instances only - the tags the instance holds for its lifetime, regenerated on restore as one runtime-generated Infinite effect (§18.2). A placed instance takes them from its placement
+        items:
+          type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+      AttributeSets:
+        type: array
+        description: Base Values, one entry per registered attribute set (§14.2)
+        items:
+          type: object
+          required:
+            - Name
+            - Attributes
+          additionalProperties: false
+          properties:
+            Name:
+              type: string
+              description: AttributeSet identifier
+            Attributes:
+              type: array
+              items:
+                type: object
+                required:
+                  - Name
+                  - BaseValue
+                additionalProperties: false
+                properties:
+                  Name:
+                    type: string
+                  BaseValue:
+                    type: number
+                    description: The stored Base Value at capture, restored verbatim and unclamped (§14.4)
+                  CurrentValue:
+                    type: number
+                    description: Informative copy of the Current Value at capture, for validation only; never restored
+      GrantedAbilities:
+        type: array
+        description: Every ability grant not sourced from an active effect, in grant order (§14.2)
+        items:
+          type: object
+          required:
+            - AbilityClass
+          additionalProperties: false
+          properties:
+            AbilityClass:
+              type: string
+              description: Ability class identifier
+            Level:
+              type: integer
+              default: 1
+              minimum: 1
+              description: Ability level
+            InputID:
+              type: string
+              description: Input Action bound to the grant (§11.2)
+            Handle:
+              type: integer
+              minimum: 1
+              description: Grant handle, preserved across save and load when the runtime exposes one
+      ActiveEffects:
+        type: array
+        description: Every serialized effect instance, running or queued, in application order (§14.3). Never an Instant effect, never a runtime-generated one
+        items:
+          $ref: "#/$defs/ActiveEffectRecord"
+      Regions:
+        type: array
+        uniqueItems: true
+        description: Name of every region the instance had entered and not left at capture (§17.4)
+        items:
+          type: string
+    allOf:
+      - if:
+          required:
+            - Origin
+          properties:
+            Origin:
+              const: Spawned
+        else:
+          not:
+            required:
+              - StartupTags
+
+  ActiveEffectRecord:
+    type: object
+    required:
+      - Handle
+      - EffectClass
+      - DurationPolicy
+    additionalProperties: false
+    properties:
+      Handle:
+        type: integer
+        minimum: 1
+        description: Handle of this instance, unique within its controller (§9.9); preserved across save and load
+      EffectClass:
+        type: string
+        description: Name of the GameplayEffect definition the instance was created from
+      DurationPolicy:
+        type: string
+        enum: [HasDuration, Infinite]
+        description: Duration policy of the originating effect (§14.3)
+      Level:
+        type: integer
+        minimum: 1
+        default: 1
+        description: Effect level at application
+      InstigatorGC:
+        type: string
+        description: InstanceId of the GC that applied the effect, when there is one (§14.3.2)
+      SourceAbility:
+        type: string
+        description: Name of the ability that applied the effect, when there is one (§14.3.2)
+      Region:
+        type: string
+        description: Name of the region that applied the effect, when a region did (§17.4). The region removes exactly these instances on exit
+      RemainingDuration:
+        type: number
+        exclusiveMinimum: 0
+        description: Remaining duration in tick-time units (§14.3.1). Present if and only if DurationPolicy is HasDuration
+      PeriodOverride:
+        type: number
+        exclusiveMinimum: 0
+        description: The period the instance runs at, when its EffectSpec overrode the definition's (§9.9)
+      PeriodicState:
+        type: object
+        description: Periodic execution state. Present if and only if the instance has a period (§14.3.3)
+        required:
+          - PeriodElapsed
+          - ExecutionCount
+        additionalProperties: false
+        properties:
+          PeriodElapsed:
+            type: number
+            minimum: 0
+            description: Tick time elapsed since the last periodic execution, or since the instance started
+          ExecutionCount:
+            type: integer
+            minimum: 0
+            description: Total periodic executions fired
+      CapturedAttributes:
+        type: object
+        propertyNames:
+          pattern: "^(Source|Target)\\.[A-Za-z0-9_]+$"
+        additionalProperties:
+          type: number
+        description: Attribute values the instance holds, keyed Source.<Attribute> or Target.<Attribute> - values captured at application by a Snapshot magnitude, and the last value read by a live magnitude from another GC (§14.3)
+      SetByCallerMagnitudes:
+        type: object
+        additionalProperties:
+          type: number
+        description: Runtime-provided magnitudes, keyed by data tag (§14.3)
+    allOf:
+      - if:
+          required:
+            - DurationPolicy
+          properties:
+            DurationPolicy:
+              const: HasDuration
+        then:
+          required:
+            - RemainingDuration
+        else:
+          not:
+            required:
+              - RemainingDuration
+```
+
+### Example (`schemas/examples/arena_snapshot.yaml`)
+
+```yaml
+# Example: Snapshot of the running arena (§14)
+# A save of arena_scene.yaml some time into the fight. The scene supplies what does not change
+# (which controllers are placed, the regions, startup tags); the snapshot supplies the state.
+#   - player-1 stands in the LavaPit: the record lists the region and the LavaBurnEffect instance
+#     the region applied, so loading does not treat the player as entering again (§17.4).
+#   - goblin-1 has had its armor permanently sundered; goblin-2 was killed and is listed under Destroyed, so the scene's
+#     placement is not instantiated on load.
+#   - goblin-reinforcement-1 was spawned at runtime: its record is its only source, so it carries
+#     its own pose and startup tags.
+# Base Values are restored verbatim; Current Values and owned tags are recomputed (§14.4).
+
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json
+Version: 1
+CaptureTimestamp: 1764547200
+Scene: Arena
+Instances:
+  - InstanceId: player-1
+    Controller: PlayerCharacter
+    Position: [1, 0, 9]
+    AttributeSets:
+      - Name: CombatStatsSet
+        Attributes:
+          - Name: AttackPower
+            BaseValue: 15.0
+            CurrentValue: 15.0
+    GrantedAbilities:
+      - AbilityClass: FireballAbility
+        Level: 1
+    Regions:
+      - LavaPit
+    ActiveEffects:
+      - Handle: 3
+        EffectClass: LavaBurnEffect
+        DurationPolicy: Infinite
+        Region: LavaPit
+        PeriodicState:
+          PeriodElapsed: 0.4
+          ExecutionCount: 4
+      - Handle: 4
+        EffectClass: FireballCooldown_5s
+        DurationPolicy: HasDuration
+        RemainingDuration: 2.5
+        InstigatorGC: player-1
+        SourceAbility: FireballAbility
+  - InstanceId: goblin-1
+    Controller: Goblin
+    Position: [4, 0, 5]
+    AttributeSets:
+      - Name: CombatStatsSet
+        Attributes:
+          - Name: Armor
+            BaseValue: 2.0
+  - InstanceId: goblin-reinforcement-1
+    Controller: Goblin
+    Origin: Spawned
+    Position: [-6, 0, 2]
+    StartupTags:
+      - Faction.Enemy
+    AttributeSets:
+      - Name: CombatStatsSet
+        Attributes:
+          - Name: Armor
+            BaseValue: 5.0
+Destroyed:
+  - goblin-2
 ```

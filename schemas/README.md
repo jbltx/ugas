@@ -6,7 +6,7 @@ This directory contains formal schema definitions for the Universal Gameplay Abi
 
 | Schema | JSON | YAML | Description |
 |--------|------|------|-------------|
-| **Gameplay Controller** | `gameplay_controller.json` | `gameplay_controller.yaml` | Interface schema for the Gameplay Controller (GC), the central hub managing abilities, effects, attributes, and tags |
+| **Gameplay Controller** | `gameplay_controller.json` | `gameplay_controller.yaml` | Schema for a Gameplay Controller (GC) configuration: the attribute sets, granted abilities, startup effects and tags a GC is created from |
 | **Attribute** | `attribute.json` | `attribute.yaml` | Schema for individual attribute definitions with base values, clamping, and replication settings |
 | **Attribute Set** | `attribute_set.json` | `attribute_set.yaml` | Schema for attribute collections that group related attributes |
 | **Gameplay Effect** | `gameplay_effect.json` | `gameplay_effect.yaml` | Schema for effects that modify attributes, grant tags/abilities, with duration and magnitude definitions |
@@ -16,6 +16,8 @@ This directory contains formal schema definitions for the Universal Gameplay Abi
 | **Input Action Set** | `input_action_set.json` | `input_action_set.yaml` | Schema for context-based groups of actions with tag-driven activation |
 | **Input Mapping** | `input_mapping.json` | `input_mapping.yaml` | Schema for bindings between device inputs and actions, with chording, composition, and modifiers |
 | **Input Modifier** | `input_modifier.json` | `input_modifier.yaml` | Schema for reusable input signal processing steps (dead zones, sensitivity, response curves) |
+| **Scene** | `scene.json` | `scene.yaml` | Schema for scene composition: controller placements, regions and spawn points |
+| **Snapshot** | `snapshot.json` | `snapshot.yaml` | Schema for the saved state of running Gameplay Controllers: base values, active effects, grants and region occupancy |
 
 ## Schema Format
 
@@ -296,6 +298,8 @@ These schemas are based on the **Universal Gameplay Ability System Specification
 - **Section 8**: Gameplay Abilities - `gameplay_ability.{json,yaml}`
 - **Section 9**: Gameplay Effects - `gameplay_effect.{json,yaml}`
 - **Section 11**: Input Integration - `input_action.{json,yaml}`, `input_action_set.{json,yaml}`, `input_mapping.{json,yaml}`, `input_modifier.{json,yaml}`
+- **Section 14**: State Persistence - `snapshot.{json,yaml}`
+- **Section 18**: Scene Composition - `scene.{json,yaml}`
 - **Appendix B**: Complete Schema Reference
 
 ## Notes

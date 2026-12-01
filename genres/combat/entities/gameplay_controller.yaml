@@ -19,7 +19,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 Name: GC_PlayerCharacter
 OwnerActor:
-  ActorID: Fighter_Brawler_01
   ActorType: PlayerCharacter
 AttributeSets:
   - Name: FighterCombatSet

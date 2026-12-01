@@ -339,7 +339,9 @@ When the value is read depends on how the magnitude is used:
 * On a durational, non-periodic modifier the magnitude is *live* by default: it is re-evaluated
   whenever the backing Attribute's Current Value changes, and the modified Attribute recalculates.
   This is how a derived Attribute follows its source (§6.4). If the source GC is destroyed, the last
-  value is kept.
+  value is kept. That value is part of the effect's state when the source is another GC: it is
+  saved with the effect (§14.3), so a magnitude whose source no longer exists reads the same after
+  a save and a load.
 * `Snapshot: true` evaluates the magnitude once, when the effect is applied, and keeps it for the
   effect's lifetime. The captured value is part of the effect's persisted state (§14.3).
 
@@ -612,7 +614,9 @@ Use case: Channeled effects, crowd control chains
 
 A queued instance is inert: it contributes no modifiers, grants no tags, executes no periods, and
 its duration does not run down. Its duration, period schedule and `ExecuteOnApplication` execution
-start when it becomes the running instance. Instances run in the order they were applied.
+start when it becomes the running instance. Instances run in the order they were applied. An
+instance's place in the GC's application order (§5.3 Override ties, §9.3 rule 4) is fixed when it
+is applied — when it is enqueued — and does not change when it starts.
 
 _Chaining mechanism:_ The GC owns the queue for each `RunInSequence` instance key. When the active instance's duration expires (or it is manually removed), the GC automatically dequeues and begins the next instance, resetting the duration timer. Ability authors do not manage this transition; applying the same effect class while one is already active is sufficient to enqueue. The `OnEffectApplied` / `OnEffectRemoved` delegates fire for each instance individually, so callers can observe the moment one stun ends and the next begins.
 
@@ -627,7 +631,8 @@ exists under the key does not create a second one. Instead, on the existing inst
 * `Level`, `SetByCaller` magnitudes and the `EffectContext` are replaced by those of the latest
   application, and magnitudes are re-evaluated from them;
 * the periodic schedule is *not* reset, and `ExecuteOnApplication` does not fire again;
-* modifiers and granted tags stay present once; no tag event or cue fires for the merge.
+* modifiers and granted tags stay present once; no tag event or cue fires for the merge;
+* the instance keeps its place in the application order: a merge does not make it "last applied".
 
 The application returns the handle of the existing instance.
 
@@ -809,8 +814,11 @@ struct EffectSpecHandle {
 }
 
 struct ActiveEffectHandle {
-  /** Opaque identifier, unique within the target GC. 0 is the invalid handle. */
-  Handle: number;
+  /**
+   * Opaque positive integer, unique within the target GC and never reused while the GC lives.
+   * 0 is the invalid handle. Handles are saved with the instances they name (§14.3).
+   */
+  Handle: integer;
   /** False when the application failed (the handle is invalid). */
   WasApplied: boolean;
 }

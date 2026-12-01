@@ -165,7 +165,7 @@
           "additionalProperties": {"type": "number"}
         },
         "startup_effects": {
-          "description": "Apply the controller's ActiveEffects at t = 0, in declared order (default true).",
+          "description": "Apply the controller's StartupEffects at t = 0, in declared order (default true).",
           "type": "boolean"
         }
       }

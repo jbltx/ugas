@@ -3,4 +3,5 @@ $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
 Name: Arena
 Placements:
   - Controller: GC_Goblin
+    InstanceId: goblin-1
     Rotation: [0, 90, 0]

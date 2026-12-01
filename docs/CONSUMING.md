@@ -25,7 +25,7 @@ rewriting the site's `v<version>/` prefix.
 | `SPEC.md` | The whole spec in one Markdown file (if you'd rather not chunk). |
 | `genres/index.json` | Every genre pack (10 at this version): `scope`, `signatureMechanic`, `specPath`, and its `entities[]` (`id`, `type`, `path`). |
 | `genres/<pack>/entities/*.yaml` | Copy-and-extend template entities for a genre. |
-| `schemas/<type>.json` / `.yaml` | Per-type JSON Schemas (Draft-07), 11 types: `attribute`, `attribute_set`, `gameplay_tag`, `gameplay_effect`, `gameplay_ability`, `gameplay_controller`, `input_action`, `input_modifier`, `input_mapping`, `input_action_set`, `scene`. They are closed (`additionalProperties: false`): an unknown field is an error. Entity keys are PascalCase (`DurationPolicy`, `GrantedTags`). |
+| `schemas/<type>.json` / `.yaml` | Per-type JSON Schemas (Draft-07), 12 types: `attribute`, `attribute_set`, `gameplay_tag`, `gameplay_effect`, `gameplay_ability`, `gameplay_controller`, `input_action`, `input_modifier`, `input_mapping`, `input_action_set`, `scene`, `snapshot`. They are closed (`additionalProperties: false`): an unknown field is an error. Entity keys are PascalCase (`DurationPolicy`, `GrantedTags`). |
 | `schemas/bundle.json` | All schemas in one self-contained document; validate any entity **offline** against it. |
 | `schemas/manifest/*.schema.json` | Meta-schemas for the manifests above, so you can validate what you vendor. |
 | `conformance/valid/` + `conformance/invalid/` | Labelled corpus to test your loader/validator against. |

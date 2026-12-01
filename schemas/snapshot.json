@@ -1,0 +1,336 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/snapshot.json",
+  "title": "Snapshot Schema Definition",
+  "description": "Based on UGAS Specification %%UGAS_VERSION%% - Section 14",
+  "type": "object",
+  "required": [
+    "Version",
+    "Instances"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
+    "Version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Snapshot format version. This specification defines version 1; a loader MUST refuse a version it does not support (§14.2)"
+    },
+    "CaptureTimestamp": {
+      "type": "number",
+      "description": "Title-defined clock reading at capture (wall-clock or game time). Not a duration and not in tick-time units; only the reference point for offline advancement (§14.5)"
+    },
+    "Scene": {
+      "type": "string",
+      "description": "Name of the scene the snapshot was captured from, when it was captured from one (§18.6)"
+    },
+    "Instances": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Instance"
+      },
+      "description": "One record per saved Gameplay Controller. A single-controller save has exactly one"
+    },
+    "Destroyed": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "InstanceId of every placement of the scene that no longer exists; it is not instantiated on restore (§14.4)"
+    }
+  },
+  "$defs": {
+    "Instance": {
+      "type": "object",
+      "required": [
+        "InstanceId",
+        "Controller"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "InstanceId": {
+          "type": "string",
+          "description": "Stable identity of the controller instance; unique within the snapshot. For a placed instance, the placement's InstanceId (§18.2)"
+        },
+        "Controller": {
+          "type": "string",
+          "description": "Name of the gameplay_controller configuration the instance was created from"
+        },
+        "Origin": {
+          "type": "string",
+          "enum": [
+            "Placed",
+            "Spawned"
+          ],
+          "default": "Placed",
+          "description": "Placed - instantiated by a scene placement. Spawned - created at runtime; the record is its only source (§14.4)"
+        },
+        "Enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the instance is active (§18.2 Enabled)"
+        },
+        "Position": {
+          "type": "array",
+          "description": "World position of the instance's anchor at capture as x, y, z (§17.1)",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "Rotation": {
+          "type": "array",
+          "description": "World rotation at capture as a quaternion x, y, z, w",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "StartupTags": {
+          "type": "array",
+          "description": "Spawned instances only - the tags the instance holds for its lifetime, regenerated on restore as one runtime-generated Infinite effect (§18.2). A placed instance takes them from its placement",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+          }
+        },
+        "AttributeSets": {
+          "type": "array",
+          "description": "Base Values, one entry per registered attribute set (§14.2)",
+          "items": {
+            "type": "object",
+            "required": [
+              "Name",
+              "Attributes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "Name": {
+                "type": "string",
+                "description": "AttributeSet identifier"
+              },
+              "Attributes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "Name",
+                    "BaseValue"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "Name": {
+                      "type": "string"
+                    },
+                    "BaseValue": {
+                      "type": "number",
+                      "description": "The stored Base Value at capture, restored verbatim and unclamped (§14.4)"
+                    },
+                    "CurrentValue": {
+                      "type": "number",
+                      "description": "Informative copy of the Current Value at capture, for validation only; never restored"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "GrantedAbilities": {
+          "type": "array",
+          "description": "Every ability grant not sourced from an active effect, in grant order (§14.2)",
+          "items": {
+            "type": "object",
+            "required": [
+              "AbilityClass"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "AbilityClass": {
+                "type": "string",
+                "description": "Ability class identifier"
+              },
+              "Level": {
+                "type": "integer",
+                "default": 1,
+                "minimum": 1,
+                "description": "Ability level"
+              },
+              "InputID": {
+                "type": "string",
+                "description": "Input Action bound to the grant (§11.2)"
+              },
+              "Handle": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Grant handle, preserved across save and load when the runtime exposes one"
+              }
+            }
+          }
+        },
+        "ActiveEffects": {
+          "type": "array",
+          "description": "Every serialized effect instance, running or queued, in application order (§14.3). Never an Instant effect, never a runtime-generated one",
+          "items": {
+            "$ref": "#/$defs/ActiveEffectRecord"
+          }
+        },
+        "Regions": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Name of every region the instance had entered and not left at capture (§17.4)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "Origin"
+            ],
+            "properties": {
+              "Origin": {
+                "const": "Spawned"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "StartupTags"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ActiveEffectRecord": {
+      "type": "object",
+      "required": [
+        "Handle",
+        "EffectClass",
+        "DurationPolicy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "Handle": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Handle of this instance, unique within its controller (§9.9); preserved across save and load"
+        },
+        "EffectClass": {
+          "type": "string",
+          "description": "Name of the GameplayEffect definition the instance was created from"
+        },
+        "DurationPolicy": {
+          "type": "string",
+          "enum": [
+            "HasDuration",
+            "Infinite"
+          ],
+          "description": "Duration policy of the originating effect (§14.3)"
+        },
+        "Level": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "Effect level at application"
+        },
+        "InstigatorGC": {
+          "type": "string",
+          "description": "InstanceId of the GC that applied the effect, when there is one (§14.3.2)"
+        },
+        "SourceAbility": {
+          "type": "string",
+          "description": "Name of the ability that applied the effect, when there is one (§14.3.2)"
+        },
+        "Region": {
+          "type": "string",
+          "description": "Name of the region that applied the effect, when a region did (§17.4). The region removes exactly these instances on exit"
+        },
+        "RemainingDuration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Remaining duration in tick-time units (§14.3.1). Present if and only if DurationPolicy is HasDuration"
+        },
+        "PeriodOverride": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The period the instance runs at, when its EffectSpec overrode the definition's (§9.9)"
+        },
+        "PeriodicState": {
+          "type": "object",
+          "description": "Periodic execution state. Present if and only if the instance has a period (§14.3.3)",
+          "required": [
+            "PeriodElapsed",
+            "ExecutionCount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "PeriodElapsed": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Tick time elapsed since the last periodic execution, or since the instance started"
+            },
+            "ExecutionCount": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Total periodic executions fired"
+            }
+          }
+        },
+        "CapturedAttributes": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(Source|Target)\\.[A-Za-z0-9_]+$"
+          },
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Attribute values the instance holds, keyed Source.<Attribute> or Target.<Attribute> - values captured at application by a Snapshot magnitude, and the last value read by a live magnitude from another GC (§14.3)"
+        },
+        "SetByCallerMagnitudes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Runtime-provided magnitudes, keyed by data tag (§14.3)"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "DurationPolicy"
+            ],
+            "properties": {
+              "DurationPolicy": {
+                "const": "HasDuration"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "RemainingDuration"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "RemainingDuration"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
