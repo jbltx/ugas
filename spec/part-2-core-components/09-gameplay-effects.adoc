@@ -76,7 +76,12 @@ struct EffectMetadata {
 
 Applying an effect to a target GC either succeeds and returns a valid handle, or fails, returns the
 invalid handle and changes nothing — no modifier, tag, ability grant, cue or event. One thing is not undone: the
-derived seed drawn for the application, when the effect has `Executions` (§9.5 rule 3).
+derived seed drawn for the application, when the effect has `Executions` (§9.5 rule 3). An effect
+that declares an `Area` is the exception: `ApplyGameplayEffectToSelf` and
+`ApplyGameplayEffectToTarget` (§4.5) make an area application of it (§17.3), which has no handle of
+its own. They return the invalid handle though the area application may be made and change its
+targets; `ApplyGameplayEffectInArea` (§4.5) gives its
+result.
 
 An application is made to a GC that exists, in the name of an instigator that exists. When the
 target no longer exists (§4.3), or the instigator the application names no longer exists, no
@@ -95,6 +100,10 @@ application:
   than zero;
 . a live magnitude of the effect would close a dependency cycle (§9.4.2);
 . the effect is already at its `MaxInstances` on that target (§9.6).
+
+An area application (§17.3) is not one application but one per target, and each of them is tested
+as above against its own target. The GC an area application is made to is not tested unless it is
+one of the targets. When an area application is made, and when it is not, is §17.3 rule 1.
 
 Tag tests use `MatchesTag` (§7.3). Both tag lists are *application-time* tests only. They are not
 re-evaluated while the effect is active: an effect that was applied stays applied when the target
@@ -490,7 +499,10 @@ magnitudes stand from the moment it is queued until it ends or is removed from t
 made at application is therefore final: nothing can fail when the instance starts running. A load checks a restored state the same way, once, over all its running and waiting instances (§14.4).
 
 An effect's `Duration` and `Area.Radius` are evaluated once, at application, whatever their type.
-`Snapshot` therefore changes nothing on them. A `Duration` has to come out finite and greater than
+`Snapshot` therefore changes nothing on them. An `Area.Radius` is evaluated once for the whole area
+application, before its query (§17.3 rule 2): `Source: Target` reads the GC the application is made
+to, since its targets are not known yet. Like a `Duration`, it has to come out finite and greater
+than zero; when it does not, the area application is not made. A `Duration` has to come out finite and greater than
 zero: the schema requires it of a static `Value`, and an evaluated one that is not — a backing
 Attribute at `0`, say — fails the application (§9.1) and never yields an instance that ends at once.
 
@@ -645,7 +657,7 @@ Execution Calculations frequently make randomized decisions — a critical-hit r
 --
 * The _controller stream_. Each GC holds one. It is the stream of the Seed the GC is given when it is created, and Sub 0. On a network the authority gives the Seed; in standalone play the host does (rule 5).
 * The _activation stream_. Each attempt that commits holds one. For an attempt with a `PredictionKey` it is the stream of (`Seed`, `Sub`) (§13.8.1). An attempt with no `PredictionKey` (standalone play, an activation the authority starts, a request whose seed is missing, §13.4) takes a derived seed (§9.5.1) from its GC's controller stream at the start of Commit; its stream is the stream of that seed and Sub 0. An attempt that does not commit draws nothing.
-* The _effect stream_. Each application of an effect that has `Executions` is given one: the stream of a derived seed and Sub 0. The applier draws that seed. When a Commit or a task of an activation makes the application, the seed comes from that activation's stream. Every other application (by the host, by a region, by a controller's startup effects) takes it from the target GC's controller stream. The seed is drawn before the application tests of §9.1 and whatever their result: an application that fails, is queued or is merged has drawn its seed. An application to several targets draws one seed per target, in §17.2 order. An effect without `Executions` draws no seed and has no stream. A durational effect with `Executions` and no `Period` never executes, so its calculations never run; its application still draws a seed, and its instance holds a stream. An `AuthoritativeOnly` effect that a predicting client refuses to apply (§13.7) has drawn its seed on that client all the same, since the seed is drawn before every test, so client and authority stay at the same position of the stream.
+* The _effect stream_. Each application of an effect that has `Executions` is given one: the stream of a derived seed and Sub 0. The applier draws that seed. When a Commit or a task of an activation makes the application, the seed comes from that activation's stream. Every other application (by the host, by a region, by a controller's startup effects) takes it from the target GC's controller stream. The seed is drawn before the application tests of §9.1 and whatever their result: an application that fails, is queued or is merged has drawn its seed. An area application (§17.3) draws nothing of its own. Each of its applications draws its seed as any application does, at its turn, in the order of §17.3 rule 5; a target cut by `MaxTargets` has no application and draws nothing. An area application that is not made has made no application and has drawn nothing. An effect without `Executions` draws no seed and has no stream. A durational effect with `Executions` and no `Period` never executes, so its calculations never run; its application still draws a seed, and its instance holds a stream. An `AuthoritativeOnly` effect that a predicting client refuses to apply (§13.7) has drawn its seed on that client all the same, since the seed is drawn before every test, so client and authority stay at the same position of the stream.
 --
 +
 `context.RNG` is the effect stream of the application being executed. A calculation never reads a controller stream or an activation stream: those give derived seeds and nothing else. An Instant effect's stream lives for its one execution. A `HasDuration` or `Infinite` instance holds its stream for as long as it exists, the time it waits in a queue included (§9.6), and every execution it makes continues it. A `RunInMerge` instance keeps the stream of its first application; the seed of a merged application is drawn and unused. Creating a fresh stream for every `Execute()` is forbidden, and so is one stream drawn by two holders.
@@ -1157,7 +1169,12 @@ struct EffectSpecHandle {
 struct ActiveEffectHandle {
   /** A positive integer, never used again in the target GC along the timeline the GC is on (§14.4). 0 is the invalid handle. A runtime-generated effect (§9.7) takes no handle from this sequence and is not addressable by handle. */
   Handle: number;
-  /** False when the application failed (the handle is invalid). */
+  /**
+   * False when the application failed (the handle is invalid). Also false in the handle
+   * `ApplyGameplayEffectToSelf` and `ApplyGameplayEffectToTarget` return for an effect that
+   * declares an `Area`, made or not: an area application has no handle of its own (§17.3 rule 7).
+   * The handle of each of its targets is an ordinary one.
+   */
   WasApplied: boolean;
 }
 ----
