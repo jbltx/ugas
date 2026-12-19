@@ -502,7 +502,7 @@ properties:
     description: Visual/audio cues to trigger
   Area:
     type: object
-    description: "Optional area application (§17.3). When present, the effect applies to every anchor matching the filter within the shape (via the §17.2 spatial queries) instead of a single target; the execution policy (§9.6) governs per-target combination."
+    description: "Optional area application (§17.3). When present, every application of the effect is an area application: the effect is applied to every GC a §17.2 query returns around its origin (a supplied WorldOrigin, otherwise the anchor of the GC it is made to), each as a single-target application. Not allowed on an ability's Cost or Cooldown effect (§8.3) or on an effect a region applies (§17.4)."
     required:
       - Shape
     additionalProperties: false
@@ -512,9 +512,9 @@ properties:
         enum:
           - Sphere
           - Cone
-        description: "Query shape centered at the application origin (EffectContext.WorldOrigin, §9.9)."
+        description: "Query shape at the origin of the area application: EffectContext.WorldOrigin (§9.9) when supplied, otherwise the anchor of the GC the application is made to (§17.3). A Cone points along the instigator's facing (§17.1)."
       Radius:
-        description: "Sphere radius / cone range, evaluated once at application. May be AttributeBased to scale with an attribute (§9.4.2). A static Value must be positive."
+        description: "Sphere radius / cone range, evaluated once per area application, before its query. May be AttributeBased to scale with an attribute (§9.4.2): Source reads the instigator, Target the GC the application is made to. A static Value must be positive; when an evaluated one is not finite and positive, the area application is not made."
         allOf:
           - $ref: "#/$defs/MagnitudeDefinition"
           - properties:
@@ -547,7 +547,7 @@ properties:
           - SelfOnly
           - ExcludeSelf
         default: ExcludeSelf
-        description: "Affiliation of candidates relative to the applying GC (§17.2)."
+        description: "Affiliation of candidates relative to the instigator (§17.2, §17.3)."
       MaxTargets:
         type: integer
         minimum: 0

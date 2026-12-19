@@ -286,6 +286,63 @@ class BehaviorConformanceTests(unittest.TestCase):
             run(CORPUS, failures=[])
         self.assertEqual(seen, [])
 
+    def test_late_nonpredictable_requests_have_one_node(self):
+        """README, model `prediction`: `late_nonpredictable` unwinds the whole request. That
+        matches a runtime that unwinds only the activation and its descendants while every
+        flagged request has a single node."""
+        seen = []
+        submit = Prediction.submit
+        def watching(model, base, nodes, *args, **kwargs):
+            if kwargs.get("late_nonpredictable") and len(nodes) != 1:
+                seen.append(base)
+            return submit(model, base, nodes, *args, **kwargs)
+        with patch.object(Prediction, "submit", watching):
+            run(CORPUS, failures=[])
+        self.assertEqual(seen, [])
+
+    def test_corpus_pins_the_late_nonpredictable_rules(self):
+        """§13.4: each rule on a late non-predictable dependency undone in the model must fail
+        exactly the scenarios listed."""
+        def failing(**patches):
+            failures = []
+            with contextlib.ExitStack() as stack:
+                for method, replacement in patches.items():
+                    stack.enter_context(patch.object(Prediction, method, replacement))
+                run(CORPUS, failures=failures)
+            return [id for id, _ in failures]
+
+        predict, update = Prediction._predict, Prediction.update
+        def unwound(model, request):
+            return request["late_nonpredictable"] and f'unwind:{request["base"]}' in model.trace
+
+        # The unwind discards the speculation of every request.
+        def discarding_predict(model, request):
+            predict(model, request)
+            if unwound(model, request):
+                model._show_baseline()
+                model.journal.clear()
+        # The unwound request stays in the replay journal.
+        def journaling_predict(model, request):
+            predict(model, request)
+            if unwound(model, request):
+                model._record({"kind": "request", "request": request,
+                               "subs": [node["sub"] for node in request["nodes"]]},
+                              (model.now, model.frame))
+        # The unwound request is sent again at an update.
+        def resending_update(model, *args, **kwargs):
+            update(model, *args, **kwargs)
+            for base, request in model.requests.items():
+                if request["late_nonpredictable"] and base not in model.terminal:
+                    model.trace.append(f"send:{base}")
+
+        self.assertEqual(failing(), [])
+        self.assertEqual(failing(_predict=discarding_predict),
+                         ["R4-late-nonpredictable-keeps-other-speculation"])
+        self.assertEqual(failing(_predict=journaling_predict),
+                         ["R4-late-nonpredictable-keeps-other-speculation", "R4-late-nonpredictable"])
+        self.assertEqual(failing(update=resending_update),
+                         ["R4-late-nonpredictable-keeps-other-speculation"])
+
     def test_elapsed_time_is_the_only_tolerant_number(self):
         """README, comparison rules: state.period.elapsed is equal within 1e-9 absolutely or
         relatively; period.count, Mana and every other number stay exact."""
@@ -574,7 +631,8 @@ class BehaviorConformanceTests(unittest.TestCase):
                         model.rolls[f'{request["base"]}:{node["sub"]}'] = [
                             stream.raw() for _ in range(node["draws"])]
         self.assertEqual(failing(_predict=leaky_predict),
-                         ["R4-authority-fallback", "R4-invalid-seed-text", "R4-late-nonpredictable"])
+                         ["R4-authority-fallback", "R4-invalid-seed-text",
+                          "R4-late-nonpredictable-keeps-other-speculation", "R4-late-nonpredictable"])
         # §13.4: an invalid seed is a missing seed. A model that checks the seed's range only when
         # a node draws predicts a request whose seed is out of range and that draws nothing.
         with patch("behavior_model.valid_seed", lambda seed: seed.isdecimal()):
