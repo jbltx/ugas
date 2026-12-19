@@ -1,0 +1,242 @@
+{
+  "id": "E82-an-entry-without-a-position-restores-an-instance-with-no-anchor",
+  "series": "E",
+  "title": "A world load gives each instance the anchor of its entry and none when the entry has no Position: the placement's Position is not read",
+  "spec": [
+    "14.6",
+    "17.1",
+    "17.4",
+    "18.2"
+  ],
+  "comment": "inside is placed at the Swamp's centre: the scene load's evaluation applies Slow, Speed 6, Zone.Swamp. The document loaded at 1 lists inside with its Base Values, no record, no membership and no Position. After the load inside has no effect, no Zone.Swamp and no anchor: the save is the whole word on the anchor, and the placement's Position [10, 0, 0] is not read. The load emits no event: the Slow it replaced has no `removed`. The evaluation at 2 covers the spatial GCs (17.4 rule 5), and inside has no anchor: no entry, Speed 10. The save at 3 lists inside with no Position. At 4 the host reports an anchor at [10, 0, 0] and the evaluation finds an entry: Slow, Speed 6. A runtime that falls back on the placement's Position enters at 2 (Speed 6, an `applied` at 2) and writes a Position at 3.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Slow",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Add",
+            "Magnitude": -4
+          }
+        ],
+        "GrantedTags": [
+          "State.Slowed"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Marsh",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "inside",
+          "Position": [
+            10,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Swamp",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "AppliedEffects": [
+            "Slow"
+          ],
+          "GrantedTags": [
+            "Zone.Swamp"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "id": "adrift",
+      "load": {
+        "Version": 1,
+        "Scene": "Marsh",
+        "Time": 1,
+        "Instances": [
+          {
+            "InstanceId": "inside",
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "inside",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 100
+                    },
+                    {
+                      "Name": "Armor",
+                      "BaseValue": 10
+                    },
+                    {
+                      "Name": "Speed",
+                      "BaseValue": 10
+                    },
+                    {
+                      "Name": "Vigor",
+                      "BaseValue": 12
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [],
+              "GrantedAbilities": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": 2,
+      "evaluate": "regions"
+    },
+    {
+      "at": 3,
+      "save": "after"
+    },
+    {
+      "at": 4,
+      "move": "inside",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 4,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "inside",
+      "at": 0,
+      "current": {
+        "Speed": 6
+      },
+      "tags": {
+        "Zone.Swamp": 1,
+        "State.Slowed": 1
+      }
+    },
+    {
+      "check": "load",
+      "id": "adrift",
+      "outcome": "loaded"
+    },
+    {
+      "check": "state",
+      "controller": "inside",
+      "after": "adrift",
+      "current": {
+        "Speed": 10
+      },
+      "tags": {
+        "Zone.Swamp": 0,
+        "State.Slowed": 0,
+        "Unit": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "inside",
+      "at": 2,
+      "current": {
+        "Speed": 10
+      },
+      "tags": {
+        "Zone.Swamp": 0
+      }
+    },
+    {
+      "check": "saved",
+      "save": "after",
+      "time": 3,
+      "instances": [
+        {
+          "id": "inside",
+          "position": null
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "after",
+      "controller": "inside",
+      "effects": [],
+      "regions": []
+    },
+    {
+      "check": "state",
+      "controller": "inside",
+      "at": 4,
+      "current": {
+        "Speed": 6
+      },
+      "tags": {
+        "Zone.Swamp": 1
+      }
+    },
+    {
+      "check": "events",
+      "controller": "inside",
+      "effect": "Slow",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

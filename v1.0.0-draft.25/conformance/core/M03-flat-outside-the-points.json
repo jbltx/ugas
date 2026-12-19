@@ -1,0 +1,89 @@
+{
+  "id": "M03-flat-outside-the-points",
+  "series": "M",
+  "title": "Below its first point and above its last a curve keeps that point's Out",
+  "spec": [
+    "9.4.2"
+  ],
+  "comment": "The curve runs from (3, 10) to (6, 40). Levels 1 and 2 are below it and give 10, not an extrapolated -10 or 0. Level 9 is above it and gives 40, not 70. 0 -> 10 -> 20 -> 60.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Score",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Gain",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Score",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Curve": "Late"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "Name": "Late",
+        "Points": [
+          {
+            "In": 3,
+            "Out": 10
+          },
+          {
+            "In": 6,
+            "Out": 40
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Gain",
+      "level": 1
+    },
+    {
+      "at": 2,
+      "apply": "Gain",
+      "level": 2
+    },
+    {
+      "at": 3,
+      "apply": "Gain",
+      "level": 9
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Score": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Score": 20
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Score": 60
+      }
+    }
+  ]
+}

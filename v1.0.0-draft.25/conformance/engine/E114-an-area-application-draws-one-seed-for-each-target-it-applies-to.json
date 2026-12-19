@@ -1,0 +1,244 @@
+{
+  "id": "E114-an-area-application-draws-one-seed-for-each-target-it-applies-to",
+  "series": "E",
+  "title": "A host's area application draws one seed for each target it applies to, from that target's controller stream; a target that fails has drawn, a target cut by MaxTargets has not, and the area application itself draws nothing",
+  "spec": [
+    "9.5",
+    "9.5.1",
+    "17.3"
+  ],
+  "comment": "Spark is Instant with one Roll, Health -NextInt(1, 7), refused by a target with State.Shielded, with an Area: a sphere of Radius 10, Affiliation Hostile, MaxTargets 2. Jolt is Instant with the same Roll and no Area. caster (team blue, Seed 1) is at the origin; a (team red, Seed 2, startup tag State.Shielded) at 2, b (team red, Seed 4) at 4, c (team red, Seed 5) at 6. At 1 the host applies Spark to caster in caster's name. Targets in order: a, b; c is cut by MaxTargets. The area application draws nothing of its own. The application to a draws a's first derived seed 1107300198016338820 before its tests, then fails on State.Shielded: the seed is drawn and unused (9.5 rule 3). The application to b draws b's first derived seed 8836346584096858095 and rolls 5: b 95. c has no application: its stream has not moved. At 2 the host applies Jolt to each controller in its own name, which shows where each stream stands. a takes its second derived seed 9071013962080184167, rolling 6: 94 (its first would roll 5). b takes its second, 16415877889248661020, rolling 6: 89. c takes its first, 1107300198701706024, rolling 3: 97 (its second would roll 4). caster takes its first, 16301113450712608565, rolling 3: 97 (its second would roll 5). A runtime that tested a before it drew gives a 95. One that drew for every anchor the query returned, before it cut, gives c 96. One that drew a seed for the area application on the controller it was applied to gives caster 95.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Mage",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "blue",
+        "seed": "1"
+      },
+      {
+        "name": "Alpha",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "red",
+        "seed": "2"
+      },
+      {
+        "name": "Beta",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "red",
+        "seed": "4"
+      },
+      {
+        "name": "Gamma",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "red",
+        "seed": "5"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Spark",
+        "DurationPolicy": "Instant",
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ],
+        "ApplicationBlockedTags": [
+          "State.Shielded"
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 10,
+          "Affiliation": "Hostile",
+          "MaxTargets": 2
+        }
+      },
+      {
+        "Name": "Jolt",
+        "DurationPolicy": "Instant",
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Field",
+      "Placements": [
+        {
+          "Controller": "Mage",
+          "InstanceId": "caster",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Alpha",
+          "InstanceId": "a",
+          "Position": [
+            2,
+            0,
+            0
+          ],
+          "StartupTags": [
+            "State.Shielded"
+          ]
+        },
+        {
+          "Controller": "Beta",
+          "InstanceId": "b",
+          "Position": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Gamma",
+          "InstanceId": "c",
+          "Position": [
+            6,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "spark",
+      "at": 1,
+      "apply": "Spark",
+      "target": "caster"
+    },
+    {
+      "at": 2,
+      "apply": "Jolt",
+      "target": "a"
+    },
+    {
+      "at": 2,
+      "apply": "Jolt",
+      "target": "b"
+    },
+    {
+      "at": 2,
+      "apply": "Jolt",
+      "target": "c"
+    },
+    {
+      "at": 2,
+      "apply": "Jolt",
+      "target": "caster"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "application",
+      "id": "spark",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "a",
+          "outcome": "rejected"
+        },
+        {
+          "controller": "b",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 1,
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 1,
+      "base": {
+        "Health": 95
+      }
+    },
+    {
+      "check": "state",
+      "controller": "c",
+      "at": 1,
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 3,
+      "base": {
+        "Health": 94
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 3,
+      "base": {
+        "Health": 89
+      }
+    },
+    {
+      "check": "state",
+      "controller": "c",
+      "at": 3,
+      "base": {
+        "Health": 97
+      }
+    },
+    {
+      "check": "state",
+      "controller": "caster",
+      "at": 3,
+      "base": {
+        "Health": 97
+      }
+    }
+  ]
+}

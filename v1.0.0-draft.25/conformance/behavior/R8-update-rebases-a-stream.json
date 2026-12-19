@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "id": "R8-update-rebases-a-stream",
+  "description": "State carries the effect stream of a periodic instance on its holder (§13.8.6). After an update the replayed execution draws from the authority's position, not from the count the client kept, and expiry shows the authority's position.",
+  "model": "prediction",
+  "initial": {
+    "period_ms": 10,
+    "tick_mana": 5,
+    "tick_draws": 1
+  },
+  "steps": [
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 20,
+        "frames": 2
+      },
+      "expect": {
+        "state": {
+          "mana": 110,
+          "cooldowns": [],
+          "tags": [],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 2,
+            "stream": {
+              "state": "11128187739024068158",
+              "increment": "1",
+              "draws": 2
+            }
+          }
+        },
+        "history_frames": 2
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "checkpoint_frame": 1,
+        "outcomes": [],
+        "state": {
+          "mana": 105,
+          "cooldowns": [],
+          "tags": [],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 1,
+            "stream": {
+              "state": "121274482631394023",
+              "increment": "1",
+              "draws": 3
+            }
+          }
+        }
+      },
+      "expect": {
+        "state": {
+          "mana": 110,
+          "cooldowns": [],
+          "tags": [],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 2,
+            "stream": {
+              "state": "8960255426813713308",
+              "increment": "1",
+              "draws": 4
+            }
+          }
+        },
+        "history_frames": 1,
+        "trace": [
+          "replay-step:2",
+          "update:1"
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 240,
+        "frames": 0
+      },
+      "expect": {
+        "state": {
+          "mana": 105,
+          "cooldowns": [],
+          "tags": [],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 1,
+            "stream": {
+              "state": "121274482631394023",
+              "increment": "1",
+              "draws": 3
+            }
+          }
+        },
+        "ready": false,
+        "trace": [
+          "replay-step:2",
+          "update:1",
+          "expired"
+        ]
+      }
+    }
+  ]
+}

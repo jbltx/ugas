@@ -1,0 +1,112 @@
+{
+  "id": "S30-a-current-value-that-does-not-come-back-is-refused",
+  "series": "S",
+  "title": "A CurrentValue copy the restored state does not give: the load is refused as value-mismatch",
+  "spec": [
+    "14.4",
+    "14.4.1"
+  ],
+  "comment": "The document has Armor Base Value 12 and one Shield record (+50): the restored Current Value would be 62, and the copy says 99. Step 6 belongs to the check of step 0: nothing changes. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Armor",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield"
+    },
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Armor",
+                "BaseValue": 12,
+                "CurrentValue": 99
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Shield",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 3
+          }
+        ],
+        "GrantedAbilities": []
+      }
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "value-mismatch"
+    },
+    {
+      "check": "state",
+      "after": "bad",
+      "current": {
+        "Armor": 60
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Shield",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

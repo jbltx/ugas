@@ -1,0 +1,78 @@
+{
+  "id": "H11-an-application-at-the-expiry-instant-comes-first",
+  "series": "H",
+  "title": "An application at the instant an instance expires is processed first: both grants are held for that moment",
+  "spec": [
+    "9.3",
+    "9.8"
+  ],
+  "comment": "Rage lasts 5, runs in parallel and grants Roar. a is applied at 0 and expires at 5. b is applied at 5: applications come before expiries at one instant (9.3 rule 4), so right after b both grants are held, a's first. Then a expires and only b's grant is left. b expires at 10.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Rage",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "ExecutionPolicy": "RunInParallel",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Roar"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Rage",
+      "id": "a"
+    },
+    {
+      "at": 5,
+      "apply": "Rage",
+      "id": "b"
+    }
+  ],
+  "duration": 10,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "b",
+      "grants": [
+        {
+          "ability": "Roar",
+          "level": 1,
+          "held_by": "a"
+        },
+        {
+          "ability": "Roar",
+          "level": 1,
+          "held_by": "b"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 5,
+      "grants": [
+        {
+          "ability": "Roar",
+          "level": 1,
+          "held_by": "b"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 10,
+      "grants": []
+    }
+  ]
+}

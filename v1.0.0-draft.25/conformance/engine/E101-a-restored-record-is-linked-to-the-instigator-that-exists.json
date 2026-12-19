@@ -1,0 +1,144 @@
+{
+  "id": "E101-a-restored-record-is-linked-to-the-instigator-that-exists",
+  "series": "E",
+  "title": "A snapshot of one controller names the other controller that instigated its effect and keeps the value it reads; restored, the instance reads that controller live again",
+  "spec": [
+    "4.2",
+    "9.4.2",
+    "14.3.2",
+    "14.4"
+  ],
+  "comment": "E02's bard and ally. At 1 bard applies Anthem (10, Attack + 2 x the instigator's Charisma, live) to ally: 50 + 20 = 70. The save at 2 is of ally alone: its record names bard and keeps Charisma 10 in SourceLastValues, with 9 left. The restore at 2 resolves the name against the GCs that exist: bard exists, so the instance has bard as its instigator and reads it live; the kept value is not used. Inspire at 3 adds 5 to bard's Charisma: Attack follows to 50 + 30 = 80. Anthem expires at 11. A runtime that restores every record of another instigator on its kept value stays at 70.",
+  "world": {
+    "controllers": [
+      {
+        "id": "bard",
+        "attributes": [
+          {
+            "Name": "Charisma",
+            "BaseValue": 10
+          }
+        ]
+      },
+      {
+        "id": "ally",
+        "attributes": [
+          {
+            "Name": "Attack",
+            "BaseValue": 50
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Anthem",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Modifiers": [
+          {
+            "Attribute": "Attack",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Charisma",
+              "Coefficient": 2
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Inspire",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Charisma",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "anthem",
+      "at": 1,
+      "apply": "Anthem",
+      "source": "bard",
+      "target": "ally"
+    },
+    {
+      "at": 2,
+      "save": "s",
+      "controller": "ally"
+    },
+    {
+      "at": 2,
+      "restore": "s",
+      "id": "back"
+    },
+    {
+      "at": 3,
+      "apply": "Inspire",
+      "target": "bard"
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "s",
+      "base": {
+        "Attack": 50
+      },
+      "effects": [
+        {
+          "EffectClass": "Anthem",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "bard",
+          "RemainingDuration": 9,
+          "SourceLastValues": {
+            "Charisma": 10
+          }
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "back",
+      "current": {
+        "Attack": 70
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 3,
+      "current": {
+        "Attack": 80
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 10.5,
+      "current": {
+        "Attack": 80
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 11,
+      "current": {
+        "Attack": 50
+      },
+      "base": {
+        "Attack": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# label: valid — a cone along the instigator's facing (§17.1, §17.3)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.25/schemas/gameplay_effect.json
+Name: GE_FireBreath
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Health
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -15
+Area:
+  Shape: Cone
+  Radius:
+    Type: ScalableFloat
+    Value: 8
+  HalfAngleDeg: 30

@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "id": "N1-identity-reuse",
+  "description": "A Base reused with a different payload is rejected without mutation; an identical retransmission is not a second request.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 20
+          }
+        ]
+      },
+      "error": "request identity reused with different payload",
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1
+        ],
+        "journal": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ],
+        "predictable": false
+      },
+      "error": "request identity reused with different payload",
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          },
+          {
+            "sub": 1,
+            "parent": 0,
+            "cost": 0
+          }
+        ]
+      },
+      "error": "request identity reused with different payload",
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 3,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "error": "invalid or exhausted Base",
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 5
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 85,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1,
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "send:2"
+        ]
+      }
+    }
+  ]
+}

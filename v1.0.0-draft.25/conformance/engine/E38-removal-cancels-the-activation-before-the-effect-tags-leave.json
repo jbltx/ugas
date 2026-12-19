@@ -1,0 +1,378 @@
+{
+  "id": "E38-removal-cancels-the-activation-before-the-effect-tags-leave",
+  "series": "E",
+  "title": "Removing the effect cancels its ability in progress first, runs its cleanup while the effect's tags still stand, and refunds nothing",
+  "spec": [
+    "8.3",
+    "8.6",
+    "9.8",
+    "10.7",
+    "10.8"
+  ],
+  "comment": "The configuration grants Watch; Sword grants Strike. At 2 Strike commits (8.4): Mana 100 - 30 = 70, StrikeCooldown grants Cooldown.Strike until 12, State.Striking; its first task applies Guard, then its WaitAny waits for a delay of 2 (due at 4) or for Item.Sword to leave. At 2.5 Watch waits for State.Guard to leave. At 3 Sword is removed (9.8 rule 4): (a) Strike's attempt is cancelled (8.6): the WaitAny is cancelled, Hit is skipped, the cleanup task removes Guard; State.Guard leaves, so Watch's wait completes at once (10.7 rule 9) and Watch applies Probe, whose ApplicationRequiredTags Item.Sword is still met because Sword's tags have not left yet: Seen.Sword 1; Watch ends; Strike's owned tag goes; (b) the grant is removed; (c) Item.Sword leaves. Strike's wait on Item.Sword was cancelled in (a), so it never completes: Health stays 100. A runtime that removed Sword's tags first would complete that wait and hit (Health 90), and Probe would fail. Nothing is refunded (8.6): Mana 70, and the cooldown keeps running. Sword applied again at 4 makes a new grant, still on cooldown (8.3 check 6): the attempt at 5 is rejected. The cooldown expires at 12. At 12.5 Strike commits again (Mana 40); its delay is due at 14.5, where Hit (Health 90) and the removal of Guard run.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Watch"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Item.Sword"
+        ],
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      },
+      {
+        "Name": "StrikeCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      },
+      {
+        "Name": "StrikeCooldown",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "GrantedTags": [
+          "Cooldown.Strike"
+        ]
+      },
+      {
+        "Name": "Guard",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Guard"
+        ]
+      },
+      {
+        "Name": "Probe",
+        "DurationPolicy": "Infinite",
+        "ApplicationRequiredTags": [
+          "Item.Sword"
+        ],
+        "GrantedTags": [
+          "Seen.Sword"
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Strike",
+        "Cost": "StrikeCost",
+        "Cooldown": "StrikeCooldown",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Striking"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Guard"
+            }
+          },
+          {
+            "Type": "WaitAny",
+            "Params": {
+              "Tasks": [
+                {
+                  "Type": "WaitDelay",
+                  "Params": {
+                    "Duration": 2
+                  }
+                },
+                {
+                  "Type": "WaitTagRemoved",
+                  "Params": {
+                    "Tag": "Item.Sword"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          },
+          {
+            "Type": "RemoveEffectFromOwner",
+            "Params": {
+              "EffectClass": "Guard"
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Watch",
+        "Tasks": [
+          {
+            "Type": "WaitTagRemoved",
+            "Params": {
+              "Tag": "State.Guard"
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Probe"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "s1",
+      "at": 0,
+      "apply": "Sword",
+      "remove_at": 3
+    },
+    {
+      "id": "first",
+      "at": 2,
+      "activate": "Strike"
+    },
+    {
+      "id": "watch",
+      "at": 2.5,
+      "activate": "Watch"
+    },
+    {
+      "id": "s2",
+      "at": 4,
+      "apply": "Sword"
+    },
+    {
+      "id": "on-cooldown",
+      "at": 5,
+      "activate": "Strike"
+    },
+    {
+      "id": "second",
+      "at": 12.5,
+      "activate": "Strike"
+    }
+  ],
+  "duration": 15,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "first",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "first",
+      "current": {
+        "Mana": 70,
+        "Health": 100
+      },
+      "tags": {
+        "Cooldown.Strike": 1,
+        "State.Striking": 1,
+        "State.Guard": 1,
+        "Item.Sword": 1
+      }
+    },
+    {
+      "check": "activation",
+      "id": "watch",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Mana": 70,
+        "Health": 100
+      },
+      "tags": {
+        "Cooldown.Strike": 1,
+        "State.Striking": 0,
+        "State.Guard": 0,
+        "Item.Sword": 0,
+        "Seen.Sword": 1
+      }
+    },
+    {
+      "check": "active",
+      "at": 3,
+      "ability": "Strike",
+      "active": false
+    },
+    {
+      "check": "active",
+      "at": 3,
+      "ability": "Watch",
+      "active": false
+    },
+    {
+      "check": "grants",
+      "at": 3,
+      "grants": [
+        {
+          "ability": "Watch",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "after": "s2",
+      "grants": [
+        {
+          "ability": "Watch",
+          "level": 1
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s2"
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "on-cooldown",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "after": "on-cooldown",
+      "current": {
+        "Mana": 70
+      },
+      "tags": {
+        "Cooldown.Strike": 1,
+        "State.Striking": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 12,
+      "tags": {
+        "Cooldown.Strike": 0
+      }
+    },
+    {
+      "check": "activation",
+      "id": "second",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "second",
+      "current": {
+        "Mana": 40
+      }
+    },
+    {
+      "check": "state",
+      "at": 15,
+      "current": {
+        "Mana": 40,
+        "Health": 90
+      },
+      "tags": {
+        "State.Guard": 0,
+        "State.Striking": 0
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Guard",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 3
+        },
+        {
+          "event": "applied",
+          "at": 12.5
+        },
+        {
+          "event": "removed",
+          "at": 14.5
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Probe",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 3
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Hit",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 14.5
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Sword",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 3
+        },
+        {
+          "event": "applied",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

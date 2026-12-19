@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "R4-invalid-seed-range",
+  "description": "A decimal seed above 2^64-1 is a missing seed (\u00a713.4): the request is not predicted even though nothing draws.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ],
+        "seed": "18446744073709551616"
+      },
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "journal": [],
+        "trace": [
+          "authority:1",
+          "send:1"
+        ],
+        "rolls": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "P03-execution-at-expiry-precedes-removal",
+  "series": "P",
+  "title": "At the same instant an execution precedes the expiry",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "Duration 3, Period 1, applied at t = 2: executions at 3, 4 and 5, then the expiry at 5. With Duration 2.5 the last execution due inside the lifetime is the second (floor(2.5 / 1) = 2) and the effect expires at 4.5 with no execution there.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bleed",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      },
+      {
+        "Name": "Drain",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2.5,
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 2,
+      "apply": "Bleed"
+    },
+    {
+      "at": 2,
+      "apply": "Drain"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "Bleed",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "executed",
+          "at": 5
+        },
+        {
+          "event": "expired",
+          "at": 5
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Drain",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "expired",
+          "at": 4.5
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Health": 97,
+        "Mana": 98
+      }
+    }
+  ]
+}

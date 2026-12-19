@@ -1,0 +1,72 @@
+{
+  "id": "X10-max-instances-has-no-effect-on-merge",
+  "series": "X",
+  "title": "MaxInstances does not reject a RunInMerge re-application",
+  "spec": [
+    "9.6"
+  ],
+  "comment": "RunInMerge never holds more than one instance, so MaxInstances 1 changes nothing: the second application merges and extends the end to 2 + 4 = 6.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Power",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Might",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "ExecutionPolicy": "RunInMerge",
+        "MaxInstances": 1
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Might"
+    },
+    {
+      "id": "b",
+      "at": 2,
+      "apply": "Might"
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "application",
+      "id": "a",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "merged"
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Power": 110
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Power": 100
+      }
+    }
+  ]
+}

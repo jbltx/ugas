@@ -1,0 +1,112 @@
+{
+  "id": "S55-an-advance-is-refused",
+  "series": "S",
+  "title": "An advance by a negative time, or of a document a load refuses, is refused and changes nothing",
+  "spec": [
+    "14.4.1",
+    "14.5"
+  ],
+  "comment": "elapsed is finite and not negative (14.5): an advance by -1, a clock that went backwards, is refused with no reason of 14.4.1, returns no list and changes nothing. A runtime that read a negative gap as no time would answer `advanced` with an empty list. An advance checks the document as a load does: a written document whose record names an effect the world does not have is refused with `unknown-reference`. The controller goes on: Poison executes at 3.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Poison",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Poison",
+      "id": "poison"
+    },
+    {
+      "at": 2.5,
+      "save": "mid"
+    },
+    {
+      "at": 2.5,
+      "advance": "mid",
+      "by": -1,
+      "as": "back",
+      "id": "back"
+    },
+    {
+      "at": 2.5,
+      "advance": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Health",
+                "BaseValue": 100
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "EffectClass": "Ghost",
+            "DurationPolicy": "Infinite",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "Handle": "1"
+          }
+        ],
+        "GrantedAbilities": []
+      },
+      "by": 5,
+      "as": "ghost",
+      "comment": "Ghost is no effect of the world"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "advance",
+      "as": "back",
+      "outcome": "refused"
+    },
+    {
+      "check": "advance",
+      "as": "ghost",
+      "outcome": "refused",
+      "reason": "unknown-reference"
+    },
+    {
+      "check": "state",
+      "after": "back",
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 85
+      }
+    }
+  ]
+}

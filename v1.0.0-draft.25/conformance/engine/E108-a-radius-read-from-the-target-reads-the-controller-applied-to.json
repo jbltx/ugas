@@ -1,0 +1,231 @@
+{
+  "id": "E108-a-radius-read-from-the-target-reads-the-controller-applied-to",
+  "series": "E",
+  "title": "An Area.Radius with Source: Target reads the controller the effect is applied to, once; a radius that evaluates to 0 fails the area application",
+  "spec": [
+    "9.1",
+    "9.4.2",
+    "17.3"
+  ],
+  "comment": "Pulse is Instant, Health -10, with an Area: a sphere, Affiliation Hostile, whose Radius is AttributeBased on Reach with Source: Target. caster (team blue, Reach 2) is at the origin. totem (team red, Reach 6) is at 10; g1 and g2 (team red, Reach 1) are at 15 and 17. dud (team red, Reach overridden to 0) is at 40, g3 (team red) at 41. At 1 caster applies Pulse to totem. The radius is evaluated once, before the query; Target is the controller the application is made to, totem: 6. The origin is totem's anchor. Within 6 of it and Hostile to caster: totem at 0, g1 at 5 (g2 is at 7). totem 90, g1 90, g2 100. At 2 caster applies Pulse to dud: the radius evaluates to 0, which is not greater than zero, so the area application is not made and changes nothing: dud and g3 read 100. A runtime that read the instigator's Reach (2) hits totem alone at 1, and dud and g3 at 2. One that read each candidate's own Reach has no single radius to query with. One that took a radius of 0 as a point hits dud at 2 (the surface of a shape belongs to it, 17.2 rule 6).",
+  "world": {
+    "configurations": [
+      {
+        "name": "Mage",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Reach",
+            "BaseValue": 2
+          }
+        ],
+        "team": "blue"
+      },
+      {
+        "name": "Totem",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Reach",
+            "BaseValue": 6
+          }
+        ],
+        "team": "red"
+      },
+      {
+        "name": "Grunt",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Reach",
+            "BaseValue": 1
+          }
+        ],
+        "team": "red"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Pulse",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": {
+            "Type": "AttributeBased",
+            "BackingAttribute": "Reach",
+            "Source": "Target"
+          },
+          "Affiliation": "Hostile"
+        }
+      }
+    ],
+    "scene": {
+      "Name": "Field",
+      "Placements": [
+        {
+          "Controller": "Mage",
+          "InstanceId": "caster",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Totem",
+          "InstanceId": "totem",
+          "Position": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "g1",
+          "Position": [
+            15,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "g2",
+          "Position": [
+            17,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Totem",
+          "InstanceId": "dud",
+          "Position": [
+            40,
+            0,
+            0
+          ],
+          "AttributeOverrides": {
+            "Reach": 0
+          }
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "g3",
+          "Position": [
+            41,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "wide",
+      "at": 1,
+      "apply": "Pulse",
+      "source": "caster",
+      "target": "totem"
+    },
+    {
+      "id": "none",
+      "at": 2,
+      "apply": "Pulse",
+      "source": "caster",
+      "target": "dud"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "application",
+      "id": "wide",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "totem",
+          "outcome": "applied"
+        },
+        {
+          "controller": "g1",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "application",
+      "id": "none",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "controller": "totem",
+      "at": 3,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "g1",
+      "at": 3,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "g2",
+      "at": 3,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "dud",
+      "at": 3,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "g3",
+      "at": 3,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "events",
+      "controller": "dud",
+      "effect": "Pulse",
+      "sequence": [
+        {
+          "event": "rejected",
+          "at": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "H14-a-title-grant-is-not-held",
+  "series": "H",
+  "title": "Removing a grant title code made removes that grant only; an instance's grant stays",
+  "spec": [
+    "4.5",
+    "8.1",
+    "9.8"
+  ],
+  "comment": "Title code grants Kick at 0. Sword, applied at 1, grants Strike after it. At 2 title code removes Kick with the handle GrantAbility returned (RemoveAbility, 4.5): Kick goes, Strike stays with its instance.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "grant": "Kick",
+      "id": "k",
+      "ungrant_at": 2
+    },
+    {
+      "at": 1,
+      "apply": "Sword",
+      "id": "s"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "k",
+      "grants": [
+        {
+          "ability": "Kick",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 1,
+      "grants": [
+        {
+          "ability": "Kick",
+          "level": 1
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 2,
+      "grants": [
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s"
+        }
+      ]
+    }
+  ]
+}

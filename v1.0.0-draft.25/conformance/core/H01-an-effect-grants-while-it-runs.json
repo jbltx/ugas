@@ -1,0 +1,79 @@
+{
+  "id": "H01-an-effect-grants-while-it-runs",
+  "series": "H",
+  "title": "An instance holds its grant from its application to its removal",
+  "spec": [
+    "9.8"
+  ],
+  "comment": "Sword is Infinite and grants Strike, bound to Special, with no Level. Applied at 1, its instance makes one grant: Strike at level 1, bound to Special, held by s (9.8 rule 1). Removed at 4, the instance takes its grant with it (rule 4).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike",
+            "InputID": "Special"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Sword",
+      "id": "s",
+      "remove_at": 4
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "grants",
+      "before": "s",
+      "grants": []
+    },
+    {
+      "check": "application",
+      "id": "s",
+      "outcome": "applied"
+    },
+    {
+      "check": "grants",
+      "after": "s",
+      "grants": [
+        {
+          "ability": "Strike",
+          "level": 1,
+          "input": "Special",
+          "held_by": "s"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 3.9,
+      "grants": [
+        {
+          "ability": "Strike",
+          "level": 1,
+          "input": "Special",
+          "held_by": "s"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 4,
+      "grants": []
+    }
+  ]
+}

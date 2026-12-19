@@ -1,0 +1,107 @@
+{
+  "id": "H06-a-queued-instance-grants-when-it-starts",
+  "series": "H",
+  "title": "A waiting instance makes no grant; it makes its grants when it starts",
+  "spec": [
+    "9.6",
+    "9.8"
+  ],
+  "comment": "Stance lasts 2, runs in sequence and grants Parry. a runs from 0 to 2; b waits and grants nothing (9.6: a queued instance grants no abilities). Title code grants Kick at 1. When a expires at 2 its grant goes and b starts and makes its grant then, so b's Parry is made after Kick and comes after it in grant order (8.1, 9.8 rule 2). A runtime that granted at queue time would list b's Parry before Kick. b expires at 4.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stance",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ExecutionPolicy": "RunInSequence",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Parry"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Stance",
+      "id": "a"
+    },
+    {
+      "at": 0,
+      "apply": "Stance",
+      "id": "b"
+    },
+    {
+      "at": 1,
+      "grant": "Kick",
+      "id": "k"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "queued"
+    },
+    {
+      "check": "grants",
+      "after": "b",
+      "grants": [
+        {
+          "ability": "Parry",
+          "level": 1,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "after": "k",
+      "grants": [
+        {
+          "ability": "Parry",
+          "level": 1,
+          "held_by": "a"
+        },
+        {
+          "ability": "Kick",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 2,
+      "grants": [
+        {
+          "ability": "Kick",
+          "level": 1
+        },
+        {
+          "ability": "Parry",
+          "level": 1,
+          "held_by": "b"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 4,
+      "grants": [
+        {
+          "ability": "Kick",
+          "level": 1
+        }
+      ]
+    }
+  ]
+}
