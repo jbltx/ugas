@@ -3696,6 +3696,28 @@ check("SourceLastValues and CapturedAttributes are compared by side and key, wit
 check("SourceLastValues left out asserts nothing",
       world_problems(lambda d: d["Instances"][1]["Snapshot"]["ActiveEffects"][0].update(
           {"SourceLastValues": {"Vigor": 12}}), INSTANCE_CHECK) == "")
+# A world save of a scene from a pack found only under the genres root the run was
+# given is checked against that root, not this repository's genres.
+with tempfile.TemporaryDirectory(prefix="ugas-kart-") as tmp:
+    corpus = Path(tmp) / "conformance" / "engine"
+    corpus.mkdir(parents=True)
+    (corpus / "README.md").write_text("A corpus of one scenario.\n", encoding="utf-8")
+    packs = Path(tmp) / "packs"
+    shutil.copytree(GENRES / "racing", packs / "kart")
+    kart = copy.deepcopy(by_id_engine[TRACK])
+    kart["pack"]["name"] = "kart"
+    kart["timeline"].insert(2, {"at": 1, "save": "w"})
+    kart["expect"] = [{"check": "saved", "save": "w", "time": 1,
+                       "instances": [{"id": "player-car", "position": [40, 0, 0]}]}]
+    (corpus / f"{TRACK}.json").write_text(json.dumps(kart), encoding="utf-8")
+    (corpus / "manifest.json").write_text(json.dumps({"scenarios": [TRACK]}), encoding="utf-8")
+    car = {"Version": 1, "OwnerActorID": "player-car", "GrantedAbilities": [],
+           "AttributeSets": [], "ActiveEffects": []}
+    save = {"Version": 1, "Scene": "TestTrack", "Time": 1, "Instances": [
+        {"InstanceId": "player-car", "Position": [40, 0, 0], "Snapshot": car}]}
+    kart_failures = R.run(corpus, packs, {TRACK: [{"document": save}]})["failures"]
+check("a world save of a pack scene is checked against the genres root the run was given",
+      kart_failures == [], f"got {kart_failures!r}")
 MISSED = {"check": "missed", "as": "late", "list": [
     {"owner": "walker", "effect": "Slow", "apply": None, "first_at": 1, "period": 1, "count": 1,
      "on_application": False}]}
@@ -3731,6 +3753,16 @@ check("a trace event of a world save has no controller; an effect event still ne
       not list(R.trace_validator().iter_errors(TRACED))
       and list(R.trace_validator().iter_errors(
           {**TRACED, "events": [{**TRACED["events"][0], "event": "applied", "effect": "E"}]})))
+EMPTY_WORLD = {"Version": 1, "Scene": "Marsh", "Time": 5, "Instances": []}
+check("a world save that lists no instance is well formed",
+      R.world_document_problems(EMPTY_WORLD, WORLD) == [])
+check("after a world restore that lists no instance, a trace's states are empty",
+      not list(R.trace_validator().iter_errors(
+          {**TRACED, "events": [{**TRACED["events"][0], "states": {}}]})))
+check("a one-controller trace still has a state on each event, never empty states",
+      list(R.trace_validator().iter_errors(
+          {"scenario": "x", "duration": 1, "initial": {"current": {}, "base": {}, "tags": {}},
+           "events": [{"at": 1, "event": "applied", "effect": "E", "timeline": 0, "states": {}}]})))
 check("an id has three digits past 99",
       not list(R.Draft7Validator(R.load_json(R.DEFAULT_CORPUS / R.FORMAT_SCHEMA)).iter_errors(
           {**ONE_OF_TWO, "id": "E100-one-of-two"})))
