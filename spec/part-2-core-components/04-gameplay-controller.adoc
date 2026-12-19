@@ -117,7 +117,9 @@ that moment. A title that wants the destruction before the next event of the ins
 call itself.
 
 A call of the runtime that destroys several GCs, such as a scene unload (§18.3), carries the
-destructions out in creation order (§17.2), one whole cleanup after another. When a host tears down
+destructions out in creation order (§17.2), one whole cleanup after another. Such a call is one
+request: made while an operation is open, it takes one place in the order of the requests, and no
+other request is carried out between two of its cleanups. When a host tears down
 several GCs at once without such a call, each teardown is a request at the moment the runtime
 learns of it, and the order of that batch is the host's; a runtime that can see the batch as one
 SHOULD carry it out in creation order.

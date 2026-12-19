@@ -333,7 +333,8 @@ the first grant and is cancelled.
   callbacks, provided the observable apply/remove semantics match. Membership is occupancy at
   evaluation time: a GC that stops matching `Filter` while inside is treated as having left. A member
   that has no anchor is in no occupancy: the next evaluation covers it and it leaves, with the
-  ordinary exit.
+  ordinary exit. A region a scene unload removes (§18.3) is not evaluated: each GC still a member of
+  it leaves it as by an exit, in creation order, the detached instances of the scene included.
 . *An evaluation is one instant.* An evaluation takes place at one instant of the tick-time clock
   and covers every region, every spatial GC of the world, and every member of a region. A runtime that uses trigger callbacks
   processes those of one update as one evaluation. Which instants are evaluation instants is the

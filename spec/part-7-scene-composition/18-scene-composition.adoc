@@ -112,7 +112,11 @@ Normative:
   scene. An instance applies its startup effects to itself: it is their instigator.
 . *Identity.* `InstanceId`, when present, MUST be unique within the loaded world and is the key under
   which §14 captures and restores this instance. Two Placements with the same `InstanceId` are an
-  authoring error.
+  authoring error. A scene load does not instantiate a placement whose `InstanceId` is the identity
+  of a GC that exists in the world, whoever that GC is (a detached instance, §18.3, or a spawned
+  one): an identity names at most one GC of a world (§4.2). That is not an authoring error, and the
+  rest of the scene loads. The placement creates no GC and takes no place in the creation order. The
+  runtime SHOULD tell its host which placements it did not instantiate.
 . *Disabled placements.* A placement with `Enabled: false` is not instantiated when the scene loads:
   it creates no GC, takes no place in the creation order (§17.2), and is never an occupant of a
   region. Its `InstanceId` stays reserved. Instantiating it later is title logic, and follows rule 1
@@ -161,9 +165,63 @@ Loading a Scene MUST follow this order so that dependencies are satisfied as eac
   brings inside its call (§14.6) makes no first evaluation: each restored instance takes its
   memberships from its snapshot (§14.4).
 
-Unloading a Scene reverses this: its placed instances are destroyed as §4.3 says, in creation order
-(§17.2), one whole cleanup after another, then its regions are torn down. An instance's persistable state MAY be captured (§14) before unload so a
-later reload resumes it.
+===== Unload semantics (normative)
+
+Unloading a Scene is a call the title makes. It takes out of the world what loading the Scene put
+there, and nothing else, in this order:
+
+. *Spawn points.* The scene's spawn points are unregistered (§18.4). No selection returns them
+  afterwards.
+. *Placed instances.* Every GC that exists, is the instance of one of the scene's placements and has
+  not been detached from it (below) is destroyed as §4.3 says, in creation order (§17.2), one whole
+  cleanup after another. That is the instance created when the scene loaded, the instance of a
+  disabled placement that title code instantiated later (§18.2 rule 10), and the instance a world
+  load created for an entry that names one of the scene's placements (§14.6 rule 2). The unload
+  destroys no other GC: not one that a spawn or other title code created, not one that a world load
+  created from a `Controller`, not one the host detached, not an instance of another scene, not a
+  GC the host keeps outside the world (§14.6 rule 11). A title that wants those gone destroys them
+  itself.
+. *Regions.* The scene's regions are then removed, in declared order. A GC that is still a member
+  of one of them leaves it as by an exit (§17.4), the members of a region in creation order: the
+  effects the region applied to it are removed, and the tags it granted with them. An instance the
+  unload destroyed left its regions with no exit (§4.3 step 5).
+
+Afterwards the world holds no region or spawn point of the scene, and no GC that is the instance of
+one of its placements except a detached one. An `InstanceId` of the scene that no detached instance
+holds names no GC until the scene is loaded again or a world load creates one (§4.2). The world
+holds no scene from then until a scene load or an accepted world load (§14.6). Unloading a scene
+that is not loaded does nothing and tells nothing.
+
+An unload is carried out between operations, like the destructions it makes (§4.3). Requested
+between operations, it is carried out inside the call, and it is complete when the call returns.
+Requested while an operation is open, it is one request in the queue of destruction requests: the
+call returns at once, and the unload is carried out, whole, when the outermost open operation
+completes, in the order the requests were made. A destruction requested before it is carried out
+before it. One requested after it is carried out after all of it, and does nothing when the unload
+destroyed that GC. One requested while the unload is being carried out, by an end handler of an
+instance it destroys, is carried out after the whole unload. A second unload of the scene
+requested while one is queued does nothing and tells nothing. Until the unload is carried out the
+scene is unchanged.
+
+The unload has no GC event of its own: the events are those of the cleanups (§4.3) and of the
+exits (§17.4) it is made of. Once a deferred unload has completed, and before any later operation,
+the runtime MUST tell its host, once for that unload, that the unload has completed. That is not a
+GC event and not a cue notification, as for a world load (§14.6 rule 5).
+
+*Detaching.* A host MAY detach a placed instance from its scene, so that it lives across the
+scene's unload (a player or a manager placed in a bootstrap scene). The instance keeps its identity
+(§4.2) and is still the instance of its placement. From then on the scene's unload does not destroy
+it: when the unload removes a region it is a member of, it leaves that region as by an exit, as any
+other GC that survives the unload. A world save writes it as it writes any other instance (§14.6
+rule 2): as a placement's entry when the save names its scene, with its `Controller` and `Team`
+otherwise.
+
+The unload captures nothing. A title that wants the state back saves the world (§14.6), or the GCs
+it wants (§14.2), before it unloads. Loading the scene again creates its placements as new, each
+from its configuration (§18.2); the title then restores what it saved (§14.4). A world load made
+into a world that holds no scene is an ordinary world load (§14.6 rule 5): it brings the scene the
+save names, or is refused as made too early by a runtime that needs the scene in place first
+(§14.4).
 
 ==== 18.4 Spawn Points
 
@@ -186,8 +244,10 @@ struct SpawnPoint {
 ----
 
 Selection is a §17.2 concern: "the nearest friendly spawn to the player" or "a random spawn tagged
-`Spawn.Wave.Second`" is an ordinary spatial/tag query over the registered spawn points. The dynamic entity a
-spawn produces is itself a Placement (§18.2) created at runtime rather than at load.
+`Spawn.Wave.Second`" is an ordinary spatial/tag query over the registered spawn points. The GC a
+spawn produces is created as any GC is (§4.3), at runtime rather than at load, and it is the
+instance of no placement: a world save writes it with its `Controller` and `Team` (§14.6 rule 2),
+and unloading the scene does not destroy it (§18.3).
 
 ==== 18.5 Composition and Streaming
 
@@ -199,7 +259,9 @@ error; an implementation MUST report it rather than silently pick a winner.
 
 *Streaming.* Large worlds load and unload scenes as chunks. What is _active_ is governed by the spatial
 partition (§17.6) and the ambient budget (§10.6); what _persists_ across a load/unload cycle is governed
-by §14 — an instance keyed by `InstanceId` resumes its captured state when its chunk reloads. Region memberships and
+by §14: neither the unload nor the reload keeps anything by itself (§18.3). A title saves an
+instance, keyed by its `InstanceId`, before its chunk unloads, and restores it into the instance the
+reload creates. Region memberships and
 region-applied effects are part of an instance's saved state (§14.2). Perception state is derived
 (§17.5): it is re-evaluated on load, never streamed.
 
