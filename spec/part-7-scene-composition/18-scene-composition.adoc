@@ -80,8 +80,12 @@ Normative:
   initialised (its attribute sets, granted abilities, and startup effects from the config
   applied) exactly as if spawned at runtime, with the two additions of rule 3.
 . *Anchor.* If a `Position` is given, it becomes the instance's spatial anchor (§17.1); the instance is
-  registered with the spatial system (§17.2) so queries, areas, zones, and perception see it. A
+  registered with the spatial system (§17.2) so queries, areas, zones, and perception see it. Its
+  `Rotation`, if given, is the anchor's `Orientation`, which gives its facing (§17.1). A
   Placement without a `Position` is a non-spatial controller (§17.1) — valid for pure logic actors.
+  An instance has its anchor, its team and its place in creation order (§17.2) before its first
+  effect is applied, so a startup effect that declares an `Area` (§17.3) has its origin and finds
+  the instances created before it.
 . *Startup state order.* A placement adds to the initialisation sequence of §4.3 at two points.
   `AttributeOverrides` are Base Values, not writes (§5.2): they replace the configuration's Base
   Values as soon as the attribute sets are registered, before any effect is applied, including the
@@ -109,7 +113,8 @@ Normative:
 . *Name resolution.* `Controller` MUST equal the `Name` of a controller configuration (§4.6)
   available to the scene. A Placement naming an unknown controller is an authoring error, and so is a
   `StartupEffects` entry whose `EffectClass`, or region `AppliedEffects` entry (§17.4), names no effect available to the
-  scene. An instance applies its startup effects to itself: it is their instigator.
+  scene. A region `AppliedEffects` entry that names an effect with an `Area` is an authoring error
+  too (§17.3 rule 8). An instance applies its startup effects to itself: it is their instigator.
 . *Identity.* `InstanceId`, when present, MUST be unique within the loaded world and is the key under
   which §14 captures and restores this instance. Two Placements with the same `InstanceId` are an
   authoring error.

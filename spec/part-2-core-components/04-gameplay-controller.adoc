@@ -79,8 +79,11 @@ A GC that a document or a message names has an _identity_: a non-empty string, g
 6. Initial Effects are applied
 7. Replication is configured (if networked)
 
+A GC has its anchor, when it has one, its team and its place in creation order (§17.2) before
+step 6.
+
 A grant the runtime refuses at step 4 — an ability with an extension task the runtime does not
-implement (§10.7), or with a cost or cooldown effect of the wrong kind (§8.3) — does not stop the
+implement (§10.7), or with a cost or cooldown effect that §8.3 does not allow (the wrong duration policy, or an `Area`) — does not stop the
 initialisation. The GC is created without that ability, the runtime reports the ability and the
 reason, and an attempt to activate it fails the Granted check (§8.3 check 1). Everything that does
 not involve the ability behaves as if the configuration had not listed it. The same holds for a
@@ -95,7 +98,8 @@ snapshot (§14).
 When Avatar possession changes:
 
 1. Previous Avatar reference is cleared
-2. Active Effects targeting Avatar location are re-evaluated
+2. Active Effects targeting Avatar location are re-evaluated. An `Area` is not queried again: it is
+   read only when its effect is applied (§17.3 rule 2)
 3. New Avatar reference is set
 4. Avatar-dependent Abilities are re-validated
 
@@ -123,7 +127,9 @@ learns of it, and the order of that batch is the host's; a runtime that can see 
 SHOULD carry it out in creation order.
 
 From the start of the cleanup the GC accepts nothing: an application to it fails (§9.1), a grant
-is refused, an activation fails, and no task selects it (§10.8). The cleanup is, in this order:
+is refused, an activation fails, no task selects it (§10.8), and no area application returns it as a
+target (§17.3). An area application made to it is not an application to it: it is made at a
+supplied `WorldOrigin`, or at its anchor while it has one (§17.3 rule 4). The cleanup is, in this order:
 
 1. Every active attempt is cancelled and every pending attempt is retired, in attempt order
    (§8.6, §8.8.1). Cleanup tasks and end handlers run (§8.6).
@@ -214,7 +220,8 @@ MakeOutgoingSpec(
  * Applies an effect to this GC's owner.
  * @param spec - The effect spec to apply
  * @param predictionKey - Optional prediction key for client-side prediction
- * @returns Handle to the active effect, or invalid handle if application failed
+ * @returns Handle to the active effect, or invalid handle if application failed; always the
+ *   invalid handle for an effect that declares an Area (see below)
  */
 ApplyGameplayEffectToSelf(
   spec: EffectSpecHandle,
@@ -232,13 +239,43 @@ ApplyGameplayEffectToSelf(
  * @param target - The target GC
  * @param spec - The effect spec to apply
  * @param predictionKey - Optional prediction key for client-side prediction
- * @returns Handle to the active effect, or invalid handle if application failed
+ * @returns Handle to the active effect, or invalid handle if application failed; always the
+ *   invalid handle for an effect that declares an Area (see below)
  */
 ApplyGameplayEffectToTarget(
   target: GameplayController,
   spec: EffectSpecHandle,
   predictionKey?: PredictionKey
 ): ActiveEffectHandle;
+----
+
+An effect that declares an `Area` is applied by the same two calls, and each such call is an area
+application (§17.3): `ApplyGameplayEffectToSelf` makes it to this GC, `ApplyGameplayEffectToTarget`
+to `target`. An area application has no handle of its own, so both return the invalid handle for it,
+made or not made. Its result is what `ApplyGameplayEffectInArea` returns:
+
+[source,typescript]
+----
+/** The result of an area application (§17.3). */
+interface AreaApplicationResult {
+  /** False when the area application was not made: it changed nothing, and Targets is empty. */
+  Made: boolean;
+  /** The targets, in the order of §17.3 rule 5, each with the handle its application returned. */
+  Targets: { Target: GameplayController; Handle: ActiveEffectHandle }[];
+}
+
+/**
+ * Makes the area application of an effect that declares an `Area`, to `target`, and returns its
+ * result. It is the same application as `ApplyGameplayEffectToTarget` makes for such an effect.
+ * For an effect with no `Area` it makes one ordinary application to `target`. Its result is
+ * `Made: true` with that one target and the handle the application returned, the invalid handle
+ * when it failed. When §9.1 says no application is made, the result is `Made: false` with no target.
+ */
+ApplyGameplayEffectInArea(
+  target: GameplayController,
+  spec: EffectSpecHandle,
+  predictionKey?: PredictionKey
+): AreaApplicationResult;
 ----
 
 ===== Effect Removal

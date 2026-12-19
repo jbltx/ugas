@@ -33,13 +33,18 @@ spatial queries.
 ----
 struct SpatialAnchor {
   /**
-   * The world position. The coordinate frame, units, and handedness are engine-defined; this
-   * specification treats positions as opaque points and requires only that the §17.2 queries behave
-   * as specified over them.
+   * The world position. Units, the up axis and handedness are not fixed by this specification:
+   * they are those of the data, and a title fixes them. One thing is fixed: +Z is forward (the
+   * facing below).
    */
   Position: Vector3;
 
-  /** Optional facing, used by directional queries (cones, forward line-of-sight). Identity if absent. */
+  /**
+   * Optional orientation, which gives the anchor's facing (below). Identity if absent. A runtime
+   * normalises one that is not of unit length; a zero one is the identity (an anchor's orientation
+   * can come from a host at run time, where there is no data to refuse; a region's box is data,
+   * §17.4).
+   */
   Orientation?: Quaternion;
 
   /** The GC this anchor represents. */
@@ -48,12 +53,21 @@ struct SpatialAnchor {
 ----
 
 The Avatar (§4.2) is the canonical source of a GC's anchor: a spatially-present GC's anchor position
-is its Avatar's world position. A GC MAY also expose an anchor without an Avatar — for example a
-ground-targeted area effect anchored at a `WorldOrigin`; `EffectContext.WorldOrigin` (§9.9) is exactly
-the anchor of a positional effect application.
+is its Avatar's world position. A GC MAY also expose an anchor without an Avatar — for example
+a placement given a `Position` (§18.2). `EffectContext.WorldOrigin` (§9.9) is the
+position of a positional effect application: an area application supplied with one takes it as its
+origin (§17.3).
 
-* A GC's anchor, when it has one, MUST reflect its Avatar's current world position at the time a query
-  is evaluated.
+The _facing_ of an anchor is the vector `[0, 0, 1]` rotated by its `Orientation` (stem:[q v q^{*}],
+as for a region's box, §17.4); with no `Orientation` it is `[0, 0, 1]`. Directional queries read it:
+the cone of an area application (§17.3) and a forward field of view (§17.5). A GC with no anchor has
+no facing. Data, such as a scene (§18), is written in the data's frame, in which an identity
+`Orientation` faces `[0, 0, 1]`. A host converts positions and orientations between its engine's frame and the data's,
+so a placement with no `Rotation` faces `[0, 0, 1]` of the data whatever axis its engine calls
+forward.
+
+* A GC's anchor, when it has one, MUST reflect its Avatar's current world position and orientation at the
+  time a query is evaluated.
 * An implementation MUST treat a GC with neither an Avatar nor an explicit position as *non-spatial*:
   it is never returned by a spatial query and never participates in range, zone, or perception checks.
 
@@ -186,52 +200,126 @@ only while the target's anchor is within `MaxRange` of the instigator's anchor
 
 ===== Area application
 
-By default an effect applies to a single target (`ApplyGameplayEffectToTarget`, §13.7). An effect MAY
-instead declare an `Area` (schema §9): it is applied to _every_ anchor matching a filter within a
-shape, resolved by a single §17.2 query at the moment of application.
+By default an application of an effect is made to one GC and applies the effect to that GC
+(`ApplyGameplayEffectToTarget`, §4.5). An effect MAY instead declare an `Area` (schema §9). Every
+application of such an effect is an _area application_: the GC it is made to gives the place, one
+§17.2 query runs there, and the effect is applied to every GC the query returns. Those GCs are its
+_targets_. The GC the application is made to is a target only when the query returns it.
 
 [source,typescript]
 ----
-// Resolve the target set once, then apply to each, honoring the §9.6 execution policy.
-function ApplyAreaEffect(instigator: GC, origin: Vector3, spec: EffectSpec, area: Area): void {
+// One query, then one ordinary application per target, in order.
+function ApplyAreaEffect(appliedTo: GC, instigator: GC, spec: EffectSpec, area: Area): AreaApplicationResult {
+  const notMade: AreaApplicationResult = { Made: false, Targets: [] };
+  // The GC made to: until its cleanup is complete. The instigator: until step 2 of its cleanup.
+  if (!ExistsOnThisClock(appliedTo) || !NamedAsInstigator(instigator)) return notMade; // rule 1
+  const origin = WorldOriginOf(spec) ?? AnchorOf(appliedTo)?.Position;   // rule 3
+  if (origin == null) return notMade;
+  const facing = area.Shape === "Cone" ? FacingOf(instigator) : null;    // §17.1; none without an anchor
+  if (area.Shape === "Cone" && facing == null) return notMade;
+  const radius = Evaluate(area.Radius, instigator, appliedTo);           // once, last, rule 2
+  if (radius == null || !IsFinite(radius) || radius <= 0) return notMade;
   // `Area` carries its filter as flat fields; there is no nested `Filter` object.
   const filter: SpatialFilter = {
     RequireTags: area.RequireTags,
     ExcludeTags: area.ExcludeTags,
-    Affiliation: area.Affiliation ?? "ExcludeSelf",
+    Affiliation: area.Affiliation ?? "ExcludeSelf",                      // relative to the instigator
   };
-  let hits = area.Shape === "Cone"
-    ? query.OverlapCone(origin, instigator.Facing, resolve(area.Radius), area.HalfAngleDeg, filter)
-    : query.OverlapSphere(origin, resolve(area.Radius), filter); // Sphere
-  hits = SortByDistanceThenCreationOrder(hits, origin);     // total order, rule 4
+  let hits: SpatialAnchor[];
+  if (area.Shape === "Cone") {
+    hits = query.OverlapCone(origin, facing, radius, area.HalfAngleDeg, filter);
+  } else {
+    hits = query.OverlapSphere(origin, radius, filter);
+  }
+  hits = hits.filter(a => !CleanupHasBegun(a.Owner));                    // rule 4
+  hits = SortByDistanceThenCreationOrder(hits, origin);                  // total order, rule 5
   if (area.MaxTargets > 0) hits = hits.slice(0, area.MaxTargets);
-  for (const anchor of hits)
-    ApplyGameplayEffectToTarget(anchor.Owner, spec);
+  const targets: { Target: GC; Handle: ActiveEffectHandle }[] = [];
+  for (const anchor of hits)                                             // each whole before the next
+    targets.push({ Target: anchor.Owner, Handle: ApplyToOne(anchor.Owner, spec, origin) }); // rule 6
+  return { Made: true, Targets: targets };
 }
 ----
 
 Normative:
 
-. The target set MUST be resolved by a single query at application time — an area effect _snapshots_
-  who is in the area then; anchors entering the shape afterwards are not retroactively affected.
-. `Area.Radius` MAY be `AttributeBased` (§9.4.2), so an upgrade or stat can scale the radius — the
-  capability genre packs previously lacked (they hard-coded a constant radius in a task parameter).
-. *Origin.* The origin is chosen by the first rule that applies: (a) `EffectContext.WorldOrigin`
-  (§9.9) when the application supplies one (a ground-targeted cast, a projectile impact); otherwise
-  (b) the anchor of the GC the effect was applied to, when it was applied with
-  `ApplyGameplayEffectToTarget`; otherwise (c) the instigator's anchor. If none of them yields a
-  position the application fails. A `Cone` always takes its direction from the instigator's
-  orientation.
+. *Made or not made.* An area application is _made_ when its origin and its radius are resolved
+  (rules 2 and 3) and its query has run. It is made when the query returns no anchor, and when
+  every one of its targets fails its own application. It is _not made_ when it has no
+  instigator (rule 8): an application made with no instigator named is self-applied and has one
+  (§9.9); when the GC it is made to is destroyed, its cleanup complete
+  (§4.3); when its instigator is destroyed or has reached step 2 of its cleanup, which ends every
+  reference to it (§4.3, §9.9); when the instigator and the GC it is made to are not on one clock
+  (§9.1); when it has no origin; when it is a `Cone` whose instigator has no anchor; and when its
+  radius cannot be evaluated or is not finite and greater than zero. The radius is evaluated last:
+  it is not evaluated for an area application that is not made for another reason. A target on
+  another clock than the instigator's is still a target: its application is not made (§9.1), so it
+  is counted by `MaxTargets`, its handle is invalid and it draws no seed. An area application that is not made leaves nothing: it runs no query,
+  makes no application, takes no handle, draws no seed (§9.5 rule 3) and causes no event and no cue.
+. *One query, one radius.* The target set MUST be resolved by a single query at the moment of the
+  application: an area effect _snapshots_ who is in the area then, and anchors entering the shape
+  afterwards are not affected. `Area` is read when the effect is applied and at no other time: not
+  at a periodic execution, not when a waiting instance starts (§9.6), not at a restore (§14.4), not
+  when an Avatar changes (§4.3). The query of an area application is not ambient: it runs at the
+  application, on current positions (§17.6). `Area.Radius` is evaluated once, before the query (§9.4.2). It MAY
+  be `AttributeBased`, so an upgrade or a stat can scale the radius: `Source: Source` reads the
+  instigator, and `Source: Target` reads the GC the application is made to.
+. *Origin and direction.* The origin is `EffectContext.WorldOrigin` (§9.9) when the application
+  supplies one (a ground-targeted cast, a projectile impact). Otherwise it is the anchor of the GC
+  the application is made to; for a GC that applies the effect to itself, that is its own anchor.
+  When neither gives a position, the area application is not made. Nothing else stands in for the
+  origin: the anchor of the instigator is the origin only when the application is made to the
+  instigator. A `Cone` points along the facing of the instigator's anchor (§17.1), whatever the
+  origin; a `Cone` whose instigator has no anchor is not made. `HalfAngleDeg` is not read for a
+  `Sphere`.
 . *Filter and self-inclusion.* `Area` carries its filter as the flat fields `RequireTags`,
   `ExcludeTags` and `Affiliation`, which map onto a §17.2 `SpatialFilter`; affiliation is resolved
   relative to the instigator. The instigator's own anchor is a candidate only when `Affiliation` is
   `Any`, `Allied` or `SelfOnly`; `ExcludeSelf` (the default), `Hostile` and `Neutral` never include it.
+  The GC the application is made to takes no part beyond rules 1 to 3: it exists and is on the
+  instigator's clock, it gives the origin when none is supplied, and it is what a `Source: Target` radius reads.
+  Unless the query returns it, the effect is not applied to it, its tags are not tested (§9.1) and it
+  holds nothing of the application. When the query returns it, it is a target like any other. A GC
+  whose cleanup has begun (§4.3) is returned to no area application. An area application made to such
+  a GC is made all the same, by rules 1 to 3: it is a query, not an application to that GC. Its
+  anchor gives the origin until step 5 of the cleanup, when it leaves its world (§4.3); with a
+  supplied `WorldOrigin` it needs no anchor. As instigator, such a GC is named until step 2 of its
+  cleanup, which ends every reference to it (§4.3, §9.9): an end handler of step 1 can make an area
+  application to it in its own name and blast around it. From step 2 an area application that
+  names it as instigator is not made (rule 1). One that another GC makes to it is made until step 5
+  takes its anchor, or with a supplied `WorldOrigin` until its cleanup is complete; after that it is
+  not made, even with a supplied `WorldOrigin`.
 . *Order and truncation.* The resolved set is ordered by ascending distance from the origin, ties
-  broken by creation order (§17.2 rule 3). The effect is applied to targets in
-  that order, and `MaxTargets`, when greater than `0`, keeps the first `MaxTargets` of them. This order
-  is total, so every conforming runtime truncates to the same subset.
-. Each per-target application obeys the effect's execution policy (§9.6) and the §13.7 authorization
-  checks exactly as a single-target application would.
+  broken by creation order (§17.2 rule 3). `MaxTargets`, when greater than `0`, keeps the first
+  `MaxTargets` of them. This order is total, so every conforming runtime truncates to the same
+  subset. A target whose application fails is still one of the targets: `MaxTargets` counted it, and
+  no other anchor takes its place.
+. *One application per target.* The effect is applied to each target in that order, each as an
+  application to a single target: with the tests of §9.1, the execution policy (§9.6) and, on a
+  network, the §13.7 checks. Each is made in the name of the area application's instigator, with its
+  spec: the same Level, the same `SetByCaller` values, the same source ability. The `WorldOrigin` of
+  each is the origin of the area application. Such an application applies the effect to its one
+  target; it does not read `Area` again. Each application is complete, with its events dispatched
+  (§9.8 rule 1), before the next begins, and reads its magnitudes at its own turn. One that fails
+  changes nothing on its target (§9.1) and stops no other. On a network the §13.7 checks are made
+  for each target's application, not for the GC the area application is made to. A predicting
+  client that refuses an `AuthoritativeOnly` effect makes the area application, runs its query, and
+  refuses each target's application, which has drawn its seed (§9.5 rule 3).
+. *What is told.* The caller of an area application is given its result by
+  `ApplyGameplayEffectInArea` (§4.5): whether it was made and, when it was, its targets in order,
+  each with the handle its application returned, the invalid handle for one that failed. An area
+  application has no handle of its own: `ApplyGameplayEffectToSelf` and
+  `ApplyGameplayEffectToTarget` return the invalid handle for it, made or not. It has no event and no
+  cue of its own, made or not made: what is observed is what each of its applications does on its
+  target (§9.8, §12.4). Its instigator and the GC it was made to are told nothing else.
+. *Who makes one.* An area application needs an instigator. A region applies its effects with none
+  (§17.4), so a region's `AppliedEffects` entry that names an effect with an `Area` is an authoring
+  error (§18.2). A `Cost` and a `Cooldown` effect are applied to the owner of their ability, so an
+  ability whose `Cost` or `Cooldown` effect declares an `Area` is an authoring error too (§8.3). A
+  startup effect that declares an `Area` is an area application like any other, made by the GC to
+  itself at the point of its initialisation that §4.3 and §18.2 give. Its query returns the GCs that
+  exist at that moment: in a scene, the instances created before it, and itself when the
+  `Affiliation` includes it.
 . Under client-side prediction an area application is predicted only if its query is deterministic
   (§17.2 rule 3, §17.7); otherwise it defers to server authority.
 
@@ -324,7 +412,9 @@ the first grant and is cancelled.
   else. There is no general rule by which a tag appearing on a GC applies or removes an unrelated
   Effect: `ApplicationRequiredTags` is tested once, when something applies the effect (§9.1).
 . *Application details.* Region-applied effects have no instigator; their `EffectContext.WorldOrigin`
-  is the region's `Origin`, and their level is `1`. An application that fails (§9.1) is not retried
+  is the region's `Origin`, and their level is `1`. Having no instigator, a region cannot make an
+  area application (§17.3 rule 8): an `AppliedEffects` entry that names an effect with an `Area` is
+  an authoring error, and the scene is not loaded (§18.2). An application that fails (§9.1) is not retried
   while the GC stays inside; it is attempted again on the next entry. A `HasDuration` effect may
   expire while its target is still inside and is likewise not re-applied until re-entry. An `Instant`
   effect is applied once per entry and has nothing to remove on exit.
@@ -429,8 +519,8 @@ does not mandate a structure, but it bounds the cost.
   better than O(n) over all GCs — via a spatial partition (uniform or hierarchical grid, BVH, k-d tree)
   or the host engine's physics broadphase. A full scan is permitted only for small worlds.
 . *Budget alignment.* Query cadence MUST respect the §10.6 spatial tick budgets: hit detection and
-  targeting are gameplay-critical (evaluated the frame they are needed); lingering area effects, auras,
-  and perception are ambient (50–100 ms). The partition exists so the ambient set can be re-queried at
+  targeting are gameplay-critical (evaluated the frame they are needed); regions (§17.4), auras and
+  perception are ambient (50–100 ms). The partition exists so the ambient set can be re-queried at
   that cadence without a per-frame full scan.
 . *Result bounds.* `SpatialFilter.MaxResults` (and `Area.MaxTargets`, `Nearest.count`) bound worst-case
   result size; an implementation MUST NOT allocate unboundedly per query (the reference implementation
