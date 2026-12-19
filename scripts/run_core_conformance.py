@@ -2216,13 +2216,15 @@ def numbers_equal(actual, expected, rel_tol: float = REL_TOL,
 
 
 def compare(expectation: dict, observed, rel_tol: float = REL_TOL,
-            abs_tol: float = ABS_TOL, sets=None, scenario: dict | None = None) -> list:
+            abs_tol: float = ABS_TOL, sets=None, scenario: dict | None = None,
+            genres: Path | None = None) -> list:
     """Differences between one expectation and its observation (empty = pass).
 
     The tolerances apply to attribute values and event times only; counts,
     outcomes, event names and booleans are always compared exactly. `sets` is the
     names of the Attribute Sets a snapshot of the scenario registers, in order.
-    `scenario` says what kind of document a `saved` check reads (`saved_problems`).
+    `scenario` says what kind of document a `saved` check reads (`saved_problems`),
+    and `genres` where its pack scene is read from.
     """
     if not isinstance(observed, dict):
         return [f"observation must be an object, got {observed!r}"]
@@ -2293,7 +2295,7 @@ def compare(expectation: dict, observed, rel_tol: float = REL_TOL,
                                 f"{observed.get(key)!r}")
     elif check == "saved":
         problems += saved_problems(expectation, observed.get("document"), rel_tol, abs_tol, sets,
-                                   scenario)
+                                   scenario, genres)
     elif check == "advance":
         for key in ("outcome", "reason"):
             if observed.get(key) != expectation.get(key):
@@ -2356,7 +2358,8 @@ def grants_equal(want: list, got) -> bool:
 
 
 def saved_problems(expectation: dict, document, rel_tol: float, abs_tol: float,
-                   sets=None, scenario: dict | None = None) -> list:
+                   sets=None, scenario: dict | None = None,
+                   genres: Path | None = None) -> list:
     """Differences between a `saved` check and the document a runtime wrote.
 
     `scenario` says what the document is. In a scenario with a scene it is a world
@@ -2365,7 +2368,7 @@ def saved_problems(expectation: dict, document, rel_tol: float, abs_tol: float,
     scene it is the snapshot of the controller its `save` names. Otherwise, and
     without `scenario`, it is the snapshot of the one controller."""
     if scenario is not None and has_scene(scenario):
-        problems = world_document_problems(document, scenario)
+        problems = world_document_problems(document, scenario, genres)
         if problems:
             return problems
         if "controller" not in expectation:
@@ -3437,7 +3440,8 @@ def run(corpus: Path = DEFAULT_CORPUS, genres: Path | None = None, results=None,
         for number, (expectation, observed) in enumerate(
                 zip(scenario["expect"], observations), start=1):
             checks += 1
-            for problem in compare(expectation, observed, rel_tol, abs_tol, sets, scenario):
+            for problem in compare(expectation, observed, rel_tol, abs_tol, sets, scenario,
+                                   genres):
                 failures.append(f"{sid}: expect[{number}] ({where_of(expectation)}): "
                                 f"{problem}")
     return {"scenarios": len(scenarios), "checks": checks, "failures": failures, "hint": hint}
