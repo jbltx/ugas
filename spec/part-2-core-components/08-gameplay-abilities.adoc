@@ -273,7 +273,8 @@ begin. Recheck mutable activation requirements immediately before it, excluding 
 current attempt from the pending-conflict check. Check and commit MUST run on the same GC
 mutation executor, without a yield between them. A failed commit MUST leave no partial cost,
 cooldown, or activation-tag effects and MUST NOT enter Active. Speculative client commit
-is reversible through §13.5. Once authoritative commit succeeds:
+is reversible through §13.5. A `Cost` or `Cooldown` effect a predicting client refuses as
+`AuthoritativeOnly` does not fail the speculative commit (§13.7). Once authoritative commit succeeds:
 
 1. Cost Effect is applied (resources consumed)
 2. Cooldown Effect is applied (cooldown tag granted)
@@ -405,7 +406,7 @@ _Attempt order_ is the order in which the attempts of a GC were started. An atte
 passes the checks of §8.3: it commits at once, or it enters `PendingConfirmation` (§8.8.1), and then
 it keeps the place it took when it commits later. Wherever several attempts are ended together they
 are ended in attempt order, each in its own way: an active attempt is cancelled, a pending one is
-retired with outcome `Cancelled` (§8.8.2). A restore and a world load are the exception: they end the active attempts with no event and no task, and drop the pending ones (§8.8.1, §14.4, §14.6).
+retired with outcome `Cancelled` (§8.8.2). A restore and a world load are the exception: they end the active attempts with no event and no task, and drop the pending ones (§8.8.1, §14.4, §14.6). On a predicting client, an attempt stopped by §13.4 rule 5 is ended without its cleanup tasks.
 
 `CancelAbility` names a grant. With `Instancing: Multiple` it cancels every active attempt of that
 grant, in attempt order.

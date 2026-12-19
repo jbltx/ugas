@@ -160,7 +160,8 @@ ID, which is never a `(Base, Sub)` pair of the epoch and never appears in `Outco
 `IncludedBases`.
 
 `CanPredict` includes the window/capacity checks, synchronous activation requirements,
-replayable tasks and external inputs, and the predictability of known calculations, counted by the participation of §9.5 rule 4.
+replayable tasks and external inputs, and the predictability of known calculations, counted by
+the participation of §9.5 rule 4.
 A non-predictable dependency may be found after the root's execution starts: a dependent
 activation is found, before its Commit, to apply an effect that has a `Predictable = false`
 calculation, a predicted activation applies such an effect (§9.5 rule 4), or a predicted activation
@@ -187,18 +188,17 @@ runs a query marked non-predictable (§17.7). The client then acts as follows:
   the stream of (`Seed`, `Sub`).
 . *An activation that is not in the journal.* When the activation is one State gives the client (a
   Base already incorporated whose attempt goes on from State, or an attempt the authority started),
-  rule 1 does not apply and nothing is unwound. The client does not make that application and runs
-  no further task of that attempt, cleanup tasks included. What the attempt did before stands, in
-  the same step too, and the attempt stays as it is until an update's State replaces it. It stops,
+  rule 1 does not apply and nothing is unwound. The client does not make that application or run that query, and
+  runs no further task of that attempt, cleanup tasks included. What the attempt did before stands, in
+  the same step too, and the attempt stays stopped until an update's State replaces it. It stops,
   where an instance State gives goes on without its calculations (§13.8.6), because what the attempt
   does next may depend on the result the client cannot have. The task that makes the find stops
   where it is: when it applies the effect to several GCs, the applications it already made stand
   and it makes no other. No cleanup task of a stopped attempt runs on the client, whoever ends the
   attempt: a local cancel, a cancel by another predicted ability (§8.6) or the destruction of the
   GC. The attempt otherwise ends as any attempt does, and what it owns is removed; the authority
-  runs its cleanup tasks and their result replicates. That an attempt is stopped is client-local:
-  it is no part of State or of a checkpoint, and a replayed step that reaches the find stops the
-  attempt again.
+  runs its cleanup tasks and their result replicates. That an attempt is stopped is client-local
+  and no part of State. It holds through the client's own restores of a checkpoint (§13.8.5).
 
 The same holds for a dependency found during a replay, in an activation it runs again or in a
 replayed step. This is not a window expiry (§13.8.2): the client discards nothing the rules above
@@ -355,7 +355,7 @@ function Server_ApplyDerivedEffect(
 
 ===== Authoritative-only effects
 
-Some effects MUST only ever be applied by the server (e.g., spawn effects, death effects, anti-cheat corrections). Such an effect SHOULD be marked by listing `Gameplay.Effect.AuthoritativeOnly` in its `EffectTags`, and implementations MUST refuse to apply an effect whose `EffectTags` contain `Gameplay.Effect.AuthoritativeOnly` on a client, even speculatively under a prediction key. A client that refuses such an effect has still drawn its seed when the effect has `Executions` (§9.5 rule 3).
+Some effects MUST only ever be applied by the server (e.g., spawn effects, death effects, anti-cheat corrections). Such an effect SHOULD be marked by listing `Gameplay.Effect.AuthoritativeOnly` in its `EffectTags`, and implementations MUST refuse to apply an effect whose `EffectTags` contain `Gameplay.Effect.AuthoritativeOnly` on a client, even speculatively under a prediction key. A `Cost` or `Cooldown` effect refused this way does not fail the speculative Commit (§8.4). A client that refuses such an effect has still drawn its seed when the effect has `Executions` (§9.5 rule 3).
 
 [[prediction-model]]
 ==== 13.8 Prediction Model (Normative)
