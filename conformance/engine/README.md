@@ -186,7 +186,8 @@ check) and the unload of a scene (the `unload` entry): see "An area application"
 "Unloading a scene" in the core README. For an area entry a runtime's driver makes the
 call that returns each target's outcome, and reports `made` with the targets in order
 or `rejected`. For an `unload` it calls the runtime's unload of the scene; for a world
-load after it, a driver whose runtime needs the scene in place loads it first.
+load after it, a driver whose runtime needs the scene in place loads it first, with no
+evaluation of membership, and nothing of that scene load is observed.
 
 `manifest.json` lists every scenario id, and the directory holds exactly those files
 plus this README and the manifest.

@@ -148,7 +148,8 @@ Exactly one of `world` and `pack`.
 
   Each application of an effect with `Executions` draws a derived seed (§9.5.1: two
   raw words of the controller stream, high then low) before the tests of §9.1 and
-  whatever their result: a rejected, queued or merged application has drawn it. The
+  whatever their result: a rejected, queued or merged application has drawn it (an area
+  entry that is not made is the exception: see [An area application](#an-area-application)). The
   instance holds the stream of that seed and Sub 0 for its life, the time it waits in
   a queue included; a merged application's seed is unused, and an Instant
   application's stream lives for its one execution. An effect without `Executions`
@@ -463,8 +464,9 @@ that the rest of the scenario uses.
   `startup_effects` of the single-controller form. Two entries may name the same
   configuration: they are two controllers. A pack entry also has:
   - `position`: the controller's spatial anchor (§17.1) as `[x, y, z]`. A controller
-    without one has no anchor. No controller has an orientation, so a `Cone` is not
-    exercised. An inline placement has `Rotation` (see [An area application](#an-area-application)).
+    without one has no anchor. A pack controller entry has no `Rotation`: its anchor has
+    the identity `Orientation` and faces `[0, 0, 1]` (§17.1). A placement of an inline
+    scene may have one (see [An area application](#an-area-application)).
   - `team`: the controller's `Team` (§17.2), in place of the one its configuration
     names. Two controllers with the same `team` are `Allied`, with different teams
     `Hostile`, and a controller without one is `Neutral` to every other. This is the
@@ -490,7 +492,9 @@ defaults of the entity schema: `Shape` (`Sphere` or `Cone`) and `Radius` are req
 `HalfAngleDeg` (0 to 180) is written with `Cone` and not with `Sphere`; `RequireTags`,
 `ExcludeTags`, `Affiliation` and `MaxTargets` are optional. `Radius` has the three forms
 of a `Duration`: a number greater than 0, a `ScalableFloat` or an `AttributeBased`
-object, whose `Target` reads the controller the effect is applied to. A scenario is
+object, whose `Source: Target` reads the controller the effect is applied to, and
+`Source: Source` the instigator. A pack effect with `Area` is an area application as
+an inline one is, and every rule of this section holds for it. A scenario is
 written so that no expected value depends on a tie between two equal distances, on an
 anchor on the surface of a sphere, or on an anchor within one degree of the surface of
 a cone.
@@ -505,35 +509,50 @@ a cone.
   is the controller the effect is applied to: it gives the origin, its anchor, when the
   entry supplies none, and it is what a `Radius` with `Source: Target` reads. Its
   `source` is the instigator, in whose name each target is hit. The entry may have an
-  `id` and has no `remove_at`: there is no one instance to remove.
+  `id` and has no `remove_at`: there is no one instance to remove. For the same reason
+  no `handle` names it with `held_by`: it creates one instance on each target, and none
+  is the entry's. The runner refuses both.
 - **`origin`** on such an entry, `[x, y, z]`, is the `EffectContext.WorldOrigin` the
   application supplies (§9.9), and the origin of the query. Omitted: none is supplied.
   It is written on an `apply` of an effect with `Area` and on no other entry: nothing
   else in the format reads a `WorldOrigin`.
 - **Its `application` check** is `made`, with `targets`: the controllers the effect was
   applied to, in the order of §17.3 rule 5, each `{"controller", "outcome"}` with what
-  its own application did (`applied`, `merged`, `queued` or `rejected`). Or it is
+  its own application did (`applied`, `merged`, `queued` or `rejected`). Each target is
+  a known controller and is listed once; the runner refuses an unknown one and one
+  listed twice. Or it is
   `rejected`: the area application was not made and changed nothing (§17.3 rule 1).
   `made` names an entry whose effect has `Area`; `applied`, `merged` and `queued` name
   one whose effect has none.
-- **Events.** An area application that is not made has one `rejected` event on the
-  controller the entry's `target` names, as any `apply` that fails has. One that is
-  made has no event of its own: each target's application has its events on that
-  target, and an `events` check of the effect on a controller lists what that
-  controller's own applications did.
+- **Events.** An `apply` entry whose area application is not made has one `rejected`
+  event on the controller its `target` names, as any `apply` entry that fails has: it
+  is the format's record of the entry, not an event of the runtime (§17.3 rule 1). An
+  area application that a task or a startup effect makes and that is not made has no
+  event. One that is made has no event of its own: each target's application has its
+  events on that target, and an `events` check of the effect on a controller lists
+  what that controller's own applications did.
+- **Seeds.** An area application draws nothing itself: an area entry that is
+  `rejected` has drawn no seed, unlike a rejected application of an effect with no
+  `Area`. Each target's application draws its seed at its turn, whatever its outcome,
+  from the stream §9.5 rule 3 names; a controller cut by `MaxTargets` has drawn none.
 - **What a runtime refuses.** A region whose `AppliedEffects` names an effect with
   `Area` makes a scene a runtime refuses to load, and a `Cost` or a `Cooldown` with
-  `Area` an ability it refuses to grant. A scenario writes one only to say so: its only
-  expectation is `{"check": "scene", "loaded": false}`, or it expects the activation of
-  that ability `rejected`. The runner enforces it.
+  `Area` an ability it refuses to grant. A scenario writes one only to say so. For the
+  region, its only expectation is `{"check": "scene", "loaded": false}`. For the
+  ability, no activation of it is expected `activated`, and the scenario states the
+  refused grant with an activation of it expected `rejected` or with a `grants` check
+  that does not list it. The runner enforces both.
 
 A placement of an inline scene may have a `Rotation`, the quaternion `[x, y, z, w]` of
 its anchor's `Orientation` (§17.1, §18.2): where it faces. It needs a
-`Position`, and a scenario with a `Rotation` has no `save`: the format's world saves do
-not write one ([Out of scope](#out-of-scope)).
+`Position`, and a scenario with a `Rotation` has no `save`: no check reads the
+`Rotation` a world save writes ([Out of scope](#out-of-scope)). The two `Rotation` rules
+are checked on a scene written in the scenario, inline or as `pack.scene`. A written
+document of a `load` may hold `Rotation` on an entry; the instance then has that
+orientation, the identity without one, and not its placement's (§14.6).
 
 `Area`, `origin` and `Rotation` are engine parts: the reference adapter refuses an
-`Area`, as it does a pack effect's. Their expected values are derived by hand in each
+`Area`, inline or a pack effect's. Their expected values are derived by hand in each
 scenario's `comment`.
 
 ### An `AttributeBased` magnitude or Duration written inline
@@ -812,25 +831,39 @@ out at once, inside the call. It takes an optional `id` and `comment`, and nothi
 else. It needs a scene, and names it by its `Name`.
 
 - **The unload is the call.** It is processed with the timeline entries of its instant
-  in file order, as a `destroy` is. Its `after` moment is once the whole unload is
-  done. It destroys every controller that is the instance of one of the scene's
-  placements, then removes the scene's regions: a controller that stays and is still a
-  member of one leaves it as by an exit (§17.4).
+  in file order, as a `destroy` is. Its `before` moment is the state it found, and its
+  `after` moment is once the whole unload is done. It destroys every controller that
+  is the instance of one of the scene's placements and exists, then removes the
+  scene's regions: a controller that stays and is still a member of one leaves it as
+  by an exit (§17.4).
 - **Afterwards.** Each controller the unload destroyed is as after a `destroy`: its id
   may be named by checks, which read its final state, and by an `apply` or an
   `activate`, which are then `rejected`. A controller the unload did not destroy (one a
-  world save created from a `Controller`) goes on as before. An `evaluate` is allowed
-  and finds no region.
-- **The writing rules.** At most one `unload` until a `restore` or a `load`. From an
-  `unload` to the next `restore` or `load`, no `move` and no `trigger` names a
-  placement's id, and there is no `save`: a capture is refused then, and the format has
-  no refused save. A `restore` or a `load` after an `unload` is a world load, and
-  afterwards every id names the instance of the loaded world, as after any world load.
-  The runner enforces these rules.
+  world save created from a `Controller`, also under a placement's id, §14.6 rule 2)
+  goes on as before. An `evaluate` is allowed and finds no region.
+- **A second `unload`.** An `unload` of a scene that is not loaded does nothing and has
+  no event, `unloaded` included.
+- **The writing rules.** From an `unload` to the next `restore` or `load` that is
+  accepted, no `move` and no `trigger` names the instance of a placement, and there is
+  no `save`: a capture is refused then, and the format has no refused save. A `load`
+  expected `refused` is not written there either: the format has no refused world load
+  into an unloaded world, since a driver that loads the scene first could not undo it
+  unobserved. A `restore` or an accepted `load` after an `unload` is a world load, and
+  afterwards every id names the instance of the loaded world, as after any world load;
+  an id its document lists with `Controller` names the instance of no placement. The
+  runner enforces these rules.
 - **The driver.** For a `restore` or a `load` after an `unload`, a driver whose
-  runtime needs the scene in place before a world load loads the scene first, then
-  makes the call. The events of that scene load (`applied`, `entered`) are in no
-  trace and no `events` check.
+  runtime needs the scene in place before a world load loads the scene first, with no
+  evaluation of membership, then makes the call. Nothing of that scene load is
+  observed: its events (`applied`, `executed`, `entered`, any other) are in no trace,
+  no `events` check and no `executions` count. The driver makes the unload call and
+  records `unloaded` when the call returns: it is a step of the run, not a
+  notification, and an unload carried out inside its call tells its host nothing
+  (§18.3).
+- **What the format does not write.** A request made from inside an operation has no
+  entry, as for `destroy`: an unload deferred inside an operation, its completion
+  notice, a second unload while one is queued, a world load that drops a queued unload
+  and a detached instance are not written in this format.
 
 An `unload` is an engine part.
 
@@ -1176,12 +1209,21 @@ what a grader keeps, and it means the same thing in every runtime.
   event on the controller it names as target, and an `activate` one `rejected` event
   on the controller that activates, as any application or activation that fails: a
   trace event is a step of the run, not a notification to the host.
-- **Unload.** An `unload` entry has the `destroyed` events of the scene's placed
-  instances, in creation order, each after the events of its own cleanup as for a
-  `destroy`; then the `removed` and `left` events of the exits of the controllers that
-  stay from the regions the unload removed, in the order of an evaluation's exits; then
-  one `unloaded` event, which carries no `controller`, `effect`, `ability` or `region`.
-  Every one of them has the entry's `timeline`.
+- **Unload.** An `unload` entry of a loaded scene has the `destroyed` events of the
+  scene's placed instances that exist, in creation order (after a world load, the
+  order of the document's `Instances`), each after the events of its own cleanup as
+  for a `destroy`; then the `removed` and `left` events of the exits of the
+  controllers that stay from the regions the unload removed, in the order of an
+  evaluation's exits; then one `unloaded` event, which carries no `controller`,
+  `effect`, `ability` or `region`. Every one of them has the entry's `timeline`, and
+  they are contiguous. `unloaded` is the step at which the call returns, not a
+  notification: an unload carried out inside its call tells its host nothing (§18.3).
+  An `unload` of a scene that is not loaded has no event. The runner checks this order
+  in every trace, with no reference run.
+- **Area applications.** An area entry has the events of its targets' applications,
+  in target order, each with the entry's `timeline` and its target as `controller`;
+  one that is not made has the one `rejected` event. The area application has no
+  event of its own.
 - **Region events.** A `move` entry has one `moved` event, with the new `position` in
   its state. An evaluation has, for each entry, the effect events of the region's
   `AppliedEffects` (`applied`, `rejected`, `merged`, `queued`, each with its execution

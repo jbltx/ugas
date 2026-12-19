@@ -1045,7 +1045,7 @@
           "$ref": "#/definitions/id"
         },
         "unload": {
-          "description": "The `Name` of the scenario's scene, which the title unloads at this time (18.3): the request made from outside any operation, carried out at once, processed with the timeline entries of its instant in file order. It destroys the instances of the scene's placements and removes its regions; a controller that is no placement's instance goes on. Afterwards a destroyed id may still be named by checks, which read its final state, and by `apply` and `activate`, which are then rejected. At most one between two world loads. Engine part.",
+          "description": "The `Name` of the scenario's scene, which the title unloads at this time (18.3): the request made from outside any operation, carried out at once, processed with the timeline entries of its instant in file order. It destroys the instances of the scene's placements and removes its regions; a controller that is no placement's instance goes on. Afterwards a destroyed id may still be named by checks, which read its final state, and by `apply` and `activate`, which are then rejected. An `unload` of the scene when it is not loaded (after an `unload` and before the next restore or accepted load, between two accepted world loads) does nothing and has no event. Engine part.",
           "$ref": "#/definitions/name"
         },
         "save": {
