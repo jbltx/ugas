@@ -604,7 +604,7 @@ check("so the engine corpus without --results exits 1, with a summary that count
 
 def echo(scenario):
     """The observations of a runtime that agrees with every expectation."""
-    keys = ("current", "base", "tags", "all_tags", "count", "outcome", "sequence",
+    keys = ("current", "base", "tags", "all_tags", "count", "outcome", "targets", "sequence",
             "affordable", "active", "loaded", "grants", "removed", "reason")
     return [{k: e[k] for k in keys if k in e} for e in scenario["expect"]]
 # A world save or a snapshot is a document a runtime writes, which `echo` cannot make
@@ -2542,7 +2542,7 @@ check("the manifest lists each of them, and the engine README has a row for each
       all(i in ENGINE_MANIFEST and f"| `{i[:3]}` |" in ENGINE_README for i in DESTROY_IDS.values()))
 check("the core README describes the entry and puts it in the order of one instant",
       "### Destroying a controller" in CORE_README
-      and "region evaluations and destructions alike" in CORE_README
+      and "region evaluations, destructions and unloads alike" in CORE_README
       and "`E53` to `E58`" in CORE_README)
 QUEUE, KEPT, GONE = DESTROY_IDS["E53"], DESTROY_IDS["E54"], DESTROY_IDS["E55"]
 CALLS, ORDER = DESTROY_IDS["E56"], DESTROY_IDS["E57"]
@@ -3792,6 +3792,181 @@ check("a pack world knows the effect a document written in an advance names",
       broken(cooling(False)) == [], f"got {broken(cooling(False))[:2]!r}")
 check("and still does when a load names it too",
       broken(cooling(True)) == [], f"got {broken(cooling(True))[:2]!r}")
+
+print("== An area application, a supplied origin, a placement's Rotation and an unload ==")
+# The format writes them in engine scenarios only; the reference refuses them by
+# name. These cases write them into copies of E23 (a scene with one region), E01
+# (several controllers and no scene) and E37 (an ability with a Cost), and check
+# that the corpus loader accepts or refuses each.
+def engine_load_problems(mutate):
+    """The problems `load_corpus` finds in a mutated copy of the engine corpus."""
+    with tempfile.TemporaryDirectory(prefix="ugas-engine-") as tmp:
+        corpus = Path(tmp) / "conformance" / "engine"
+        shutil.copytree(ENGINE, corpus)
+        mutate(corpus)
+        try:
+            R.load_corpus(corpus, GENRES)
+            return []
+        except R.CorpusError as exc:
+            return str(exc).splitlines()
+def loads(label, scenario_id, change):
+    problems = engine_load_problems(edit(scenario_id, change))
+    check(label, problems == [], f"got {problems[:3]!r}")
+def refused(label, scenario_id, change, *needles):
+    problems = engine_load_problems(edit(scenario_id, change))
+    text = "\n".join(problems)
+    check(label, bool(problems) and all(n in text for n in needles), f"got {problems[:3]!r}")
+BLAST = {"Name": "Blast", "DurationPolicy": "Instant",
+         "Modifiers": [{"Attribute": "Health", "Operation": "Add", "Magnitude": -10}],
+         "Area": {"Shape": "Sphere", "Radius": 10, "Affiliation": "Any", "MaxTargets": 2}}
+def with_area(area=None, entry=None, expect=None):
+    """E23 with the effect Blast, one `apply` of it at 4 and a check of that entry."""
+    def change(s):
+        s["world"]["effects"].append({**copy.deepcopy(BLAST), **({"Area": area} if area else {})})
+        s["timeline"].append(entry or {"at": 4, "id": "blast", "apply": "Blast", "source": "walker",
+                                       "target": "walker"})
+        s["expect"].append(expect or {"check": "application", "id": "blast", "outcome": "made",
+                                      "targets": [{"controller": "inside", "outcome": "applied"},
+                                                  {"controller": "walker", "outcome": "applied"}]})
+    return change
+loads("an inline effect declares `Area`, and the check of its entry is `made` with its targets",
+      SWAMP, with_area())
+loads("a cone declares HalfAngleDeg, and a Radius may read an attribute",
+      SWAMP, with_area({"Shape": "Cone", "HalfAngleDeg": 45, "Radius": {
+          "Type": "AttributeBased", "BackingAttribute": "Vigor", "Source": "Target"}}))
+loads("an area entry that is not made is `rejected`",
+      SWAMP, with_area(expect={"check": "application", "id": "blast", "outcome": "rejected"}))
+loads("an `apply` of an effect with `Area` supplies an `origin`",
+      SWAMP, with_area(entry={"at": 4, "id": "blast", "apply": "Blast", "source": "walker",
+                              "target": "walker", "origin": [10, 0, 0]}))
+AREA_SCENE = copy.deepcopy(next(s for s in engine if s["id"] == SWAMP))
+with_area(entry={"at": 4, "id": "blast", "apply": "Blast", "target": "walker", "origin": [0, 0, 0]})(AREA_SCENE)
+check("an inline Area and a supplied origin are engine parts, named",
+      {"an Area written inline", "a supplied `origin`"} <= set(R.engine_parts(AREA_SCENE)),
+      f"got {R.engine_parts(AREA_SCENE)!r}")
+refused("an Area has a Radius", SWAMP, with_area({"Shape": "Sphere"}), "Radius")
+refused("a cone has a HalfAngleDeg", SWAMP, with_area({"Shape": "Cone", "Radius": 5}), "HalfAngleDeg")
+refused("a sphere has none", SWAMP, with_area({"Shape": "Sphere", "Radius": 5, "HalfAngleDeg": 30}),
+        "world/effects/1/Area")
+refused("a Radius written as a number is greater than 0", SWAMP, with_area({"Shape": "Sphere", "Radius": 0}),
+        "world/effects/1/Area/Radius")
+refused("an area entry has no `remove_at`", SWAMP,
+        with_area(entry={"at": 4, "id": "blast", "apply": "Blast", "target": "walker", "remove_at": 5}),
+        "has no `remove_at`: an area application leaves no one instance to remove")
+refused("`origin` is written only on an `apply` of an effect with `Area`", SWAMP,
+        lambda s: s["timeline"][2].update({"origin": [0, 0, 0]}),
+        "`origin` is written on an `apply` of an effect that declares `Area`")
+refused("and on no other entry", SWAMP, lambda s: s["timeline"][1].update({"origin": [0, 0, 0]}),
+        "timeline/1")
+refused("`made` names an entry whose effect has `Area`", SWAMP,
+        lambda s: (s["timeline"][2].update({"id": "slow"}), s["expect"].append(
+            {"check": "application", "id": "slow", "outcome": "made", "targets": []})),
+        "`made` names an `apply` of 'Slow', which declares no `Area`")
+refused("an area entry is not `applied`", SWAMP,
+        with_area(expect={"check": "application", "id": "blast", "outcome": "applied"}),
+        "is `made` or `rejected`, not `applied`")
+refused("`made` lists its targets", SWAMP,
+        with_area(expect={"check": "application", "id": "blast", "outcome": "made"}), "expect/8")
+refused("and no other outcome does", SWAMP,
+        with_area(expect={"check": "application", "id": "blast", "outcome": "rejected", "targets": []}),
+        "expect/8")
+refused("a region that applies an effect with `Area` is a scene a runtime refuses", SWAMP,
+        lambda s: (with_area()(s), s["world"]["scene"]["Regions"][0].update({"AppliedEffects": ["Blast"]})),
+        "region 'Swamp' applies 'Blast', which declares `Area`")
+loads("which a lone `scene` check with `loaded: false` states", SWAMP,
+      lambda s: (s["world"]["effects"].append(copy.deepcopy(BLAST)),
+                 s["world"]["scene"]["Regions"][0].update({"AppliedEffects": ["Blast"]}),
+                 s.update({"timeline": [], "duration": 0, "expect": [{"check": "scene", "loaded": False}]})))
+GRANTED = "E37-a-granted-ability-acts-at-the-level-of-its-grant"
+def area_cost(outcome):
+    def change(s):
+        s["world"]["effects"][1]["Area"] = {"Shape": "Sphere", "Radius": 5}
+        s["expect"] = [e for e in s["expect"] if e["check"] in ("grants", "activation")]
+        s["expect"][1]["outcome"] = outcome
+    return change
+refused("a Cost with `Area` is a grant a runtime refuses", GRANTED, area_cost("activated"),
+        "its Cost 'StrikeCost' declares `Area`")
+loads("which an activation of it expected `rejected` states", GRANTED, area_cost("rejected"))
+
+def rotated(**keys):
+    def change(s):
+        s["world"]["scene"]["Placements"][0].update({"Rotation": [0, 1, 0, 0], **keys})
+    return change
+loads("a placement has a `Rotation`", SWAMP, rotated())
+ROTATED = copy.deepcopy(next(s for s in engine if s["id"] == SWAMP))
+rotated()(ROTATED)
+check("a placement `Rotation` is an engine part, and keeps its scenario out of the round-trip pass",
+      "a placement `Rotation`" in R.engine_parts(ROTATED)
+      and R.round_trip_plan(ROTATED)[2] == R.SKIP_ROTATION, f"got {R.round_trip_plan(ROTATED)!r}")
+refused("a `Rotation` is a quaternion", SWAMP, rotated(Rotation=[0, 1, 0]), "Placements/0/Rotation")
+refused("a `Rotation` needs a `Position`", SWAMP,
+        lambda s: (rotated()(s), s["world"]["scene"]["Placements"][0].pop("Position"),
+                   s["expect"].pop(0)),
+        "placement 'inside' has a `Rotation` and no `Position`")
+refused("a scenario with a `Rotation` has no `save`", SWAMP,
+        lambda s: (rotated()(s), s["timeline"].append({"at": 5, "save": "w"})),
+        "a scenario with a `Rotation` has no `save`")
+
+def unloading(*entries):
+    def change(s):
+        s["duration"] = 9
+        s["timeline"] += [copy.deepcopy(e) for e in entries]
+    return change
+UNLOAD = {"at": 5, "id": "out", "unload": "Marsh"}
+loads("an `unload` names the scenario's scene, and a check may read the moment after it", SWAMP,
+      lambda s: (unloading(UNLOAD)(s), s["expect"].append(
+          {"check": "state", "controller": "walker", "after": "out", "current": {"Speed": 10}})))
+loads("an `apply` may name an instance the unload destroyed, and an `evaluate` finds no region", SWAMP,
+      unloading(UNLOAD, {"at": 6, "apply": "Slow", "target": "walker"}, {"at": 6, "evaluate": "regions"}))
+loads("a world load after an `unload` brings the ids back: they move again, and the scene unloads again",
+      SWAMP, unloading({"at": 5, "save": "w"}, {"at": 6, "unload": "Marsh"}, {"at": 7, "restore": "w"},
+                       {"at": 8, "move": "walker", "to": [0, 0, 0]}, {"at": 8, "evaluate": "regions"},
+                       {"at": 9, "unload": "Marsh"}))
+UNLOADED = copy.deepcopy(next(s for s in engine if s["id"] == SWAMP))
+unloading({"at": 2, "unload": "Marsh"})(UNLOADED)
+UNLOADED["timeline"].sort(key=lambda e: e["at"])
+instants, lost, _ = R.round_trip_plan(UNLOADED)
+check("an `unload` is an engine part, and the round-trip pass inserts no save at or after it",
+      "an `unload` entry" in R.engine_parts(UNLOADED) and instants == [0, 1]
+      and lost == {R.SKIP_UNLOAD: 3}, f"got {instants!r}, {lost!r}")
+refused("an `unload` names the scenario's scene", SWAMP, unloading({"at": 5, "unload": "Field"}),
+        "unloads 'Field', which is not the scenario's scene 'Marsh'")
+refused("an `unload` needs a scene", BOLT,
+        lambda s: s["timeline"].append({"at": s["timeline"][-1]["at"], "unload": "Marsh"}),
+        "an `unload` needs a scene")
+refused("an `unload` is the unload and nothing else", SWAMP,
+        unloading({"at": 5, "unload": "Marsh", "target": "walker"}), "timeline/7")
+refused("one `unload` until a world load", SWAMP, unloading(UNLOAD, {"at": 6, "unload": "Marsh"}),
+        "a second `unload` with no `restore` or `load` between the two")
+refused("no `move` of a placement's id after an `unload`", SWAMP,
+        unloading(UNLOAD, {"at": 6, "move": "walker", "to": [0, 0, 0]}),
+        "a `move` names 'walker', the instance of a placement an `unload` before it destroyed")
+refused("and no `save`: a capture is refused then", SWAMP, unloading(UNLOAD, {"at": 6, "save": "w"}),
+        "a `save` after an `unload` and before the next `restore` or `load`")
+
+# A runtime's observation of a `made` check names its targets in order.
+MADE = {"check": "application", "id": "blast", "outcome": "made",
+        "targets": [{"controller": "a", "outcome": "rejected"}, {"controller": "b", "outcome": "applied"}]}
+check("a `made` observation with the targets in order passes",
+      R.compare(MADE, {"outcome": "made", "targets": copy.deepcopy(MADE["targets"])}) == [])
+check("targets in another order fail",
+      any(p.startswith("targets: expected") for p in R.compare(
+          MADE, {"outcome": "made", "targets": MADE["targets"][::-1]})))
+check("an observation without its targets fails",
+      any(p.startswith("targets: expected") for p in R.compare(MADE, {"outcome": "made"})))
+
+# The trace: `unloaded` is an event of the world, with the entry's index and no controller.
+TRACE_SCHEMA = json.loads((CORPUS / "trace.schema.json").read_text(encoding="utf-8"))
+event_validator = Draft7Validator({"$ref": "#/definitions/event", "definitions": TRACE_SCHEMA["definitions"]})
+UNLOADED_EVENT = {"at": 3, "event": "unloaded", "timeline": 2, "states": {}}
+check("an `unloaded` event carries the entry's index", not list(event_validator.iter_errors(UNLOADED_EVENT)))
+check("and names no controller: it is of the world",
+      bool(list(event_validator.iter_errors({**UNLOADED_EVENT, "controller": "a"}))))
+check("and no region", bool(list(event_validator.iter_errors({**UNLOADED_EVENT, "region": "Aura"}))))
+check("a scene trace's `unloaded` event needs no controller",
+      not list(Draft7Validator(TRACE_SCHEMA).iter_errors(
+          {"scenario": "E0", "duration": 4, "initial_states": {"a": {"current": {}, "base": {}, "tags": {}}},
+           "events": [UNLOADED_EVENT]})))
 
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

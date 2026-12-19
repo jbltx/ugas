@@ -342,7 +342,7 @@ Each entry of `expect` has a `check`:
 |---|---|---|
 | `state` | one of `at` / `after` / `before`; any of `current`, `base`, `tags`, `all_tags` | Current Values (§5.3, clamped), Base Values (§5.2), `ExplicitTagCounts` and `AllTagCounts` (§7.2) of the named attributes and tags. A tag count of `0` asserts the tag is not held. |
 | `executions` | `effect`, `count`, optional `until` | The number of periodic executions of all instances of an effect, including executions on application, due at or before `until` (default: the whole run). An execution due at the instant its effect expires is counted (§9.3 rule 2). |
-| `application` | `id`, `outcome` | What a timeline entry's application did: `applied` (an instance became active, or an Instant effect was applied), `merged`, `queued`, or `rejected` (it failed and changed nothing, §9.1). |
+| `application` | `id`, `outcome`, `targets` with `made` | What a timeline entry's application did: `applied` (an instance became active, or an Instant effect was applied), `merged`, `queued`, or `rejected` (it failed and changed nothing, §9.1). For an entry whose effect declares `Area` (an [engine part](#an-area-application)): `made`, with `targets`, or `rejected`, the area application was not made and changed nothing. |
 | `events` | `effect`, `sequence` | Every event of one effect, in order, each `{event, at}`: `applied`, `executed`, `expired`, `removed`, `merged`, `queued`, `rejected`. A queued instance that starts running is `applied` at that moment. `executed` is a periodic execution: an execution on application follows its `applied` at the same time, and an Instant application is `applied` only. |
 | `affordable` | `at`, `cost`, `affordable` | The §8.3 cost check for an Instant cost effect at `at`: its modifiers applied to each Base Value in authored order without clamping leave it at or above the attribute's resolved `Min` (0 when it has none). |
 | `saved` | `save`, any of `effects`, `base`, `grants`, `stream` | The snapshot a `save` entry wrote (§14.2, §14.3). It must validate against `schemas/gc_snapshot.json` and break no rule of §14.4.1 that needs no game data: a `Handle` used twice, a `LastEffectHandle` below a `Handle`, a running record after a waiting one, `QueueIndex` values of one effect that are not `0 .. n−1`, a waiting record with period progress or `GrantHandles`, `ActivationOrder` on some but not all running records or not ascending, a grant handle used twice (a `GrantedAbilities` `Handle` or a `GrantHandles` entry), a `LastGrantHandle` below a grant handle. Its `GrantedAbilities` is in grant order, ascending `Handle`. Its Attribute Sets are named as under [Saves and restores](#saves-and-restores), in that order. `base` compares `BaseValue`s. `effects` is the whole `ActiveEffects` list, in order; each expected record is compared field by field, and a field it leaves out must be absent from the document, except `Handle` and `ActivationOrder`, which it never writes, and `SourceLastValues`, which it may write (compared within the tolerance, exactly its keys) and which left out asserts nothing. `QueueIndex` is written flat for `ExecutionPolicyState`, and `GrantHandles` is written as a count: how many grants the record holds. `grants` is the whole `GrantedAbilities` list, in order, each compared on `AbilityClass`, `Level` and `InputID` (absent means absent) and not on `Handle`. Each Attribute Set holds exactly the attributes the controller registers. Four keys observe what an advance changes (§14.5): `copies` (whether any `CurrentValue` copy is present), `activation_order` (`true`: every running record carries an `ActivationOrder`; `false`: none does), `capture_timestamp` (the `CaptureTimestamp`, `null` for none) and `last_handles` (an object with `effect` for `LastEffectHandle` and `grant` for `LastGrantHandle`, at least one: an integer is the value the document writes, `null` means the member is absent, a key left out asserts nothing). `stream` is the snapshot's `Stream`, the controller stream (§14.3.6): `{"State": "11128187739024068158", "Draws": 2}`, `State` as decimal text and `Draws` as an integer, both compared exactly (`Profile` and `Increment` are not). Every snapshot has one (§9.5 rule 3, §14.3.6), so `stream` takes no `null`; left out, it asserts nothing. A scenario whose world has no `seed` does not assert it: that Seed is the runtime's choice. A record of `effects` may hold `Stream` in the same shape, the instance's effect stream, or `null`, the record has none (an effect without `Executions`); unlike the other record fields, a `Stream` left out asserts nothing. A `saved` check names a save or an advance's `as`. In a scenario with several controllers the check reads the document it names. For a snapshot of one controller it is as above. For a world save (§14.6) with `controller` it reads that instance's `Snapshot` with the keys above and `regions`: the snapshot's memberships in order, each `{"Region": name, "AppliedEffects": [positions]}`, a position being the index from 0 of the record in `effects` that the membership names. Without `controller` it reads the world save: `time` (`Time`, the world's clock), `instances` (the whole list in order, each `id`, and optional `position` as `[x, y, z]` or `null` for none, `controller` and `team`, which a placement's entry must not have), `order` (the running records of every snapshot in ascending `ActivationOrder`, each `{"controller", "effect"}`), `copies` (a copy in any snapshot) and `capture_timestamp` (the world save's and every snapshot's, the same; `null`: none has one). A world save must validate against `schemas/world_save.json`, name the scenario's scene, list no `InstanceId` twice, hold in each snapshot the `OwnerActorID` of its entry, carry an `ActivationOrder` on every running record and use none twice. An expected record may hold `SourceLastValues` and `CapturedAttributes` (`{"Source": {…}, "Target": {…}}`, each side optional, compared within the tolerance), and has no `InstigatorGC` for a record without one. |
@@ -464,7 +464,7 @@ that the rest of the scenario uses.
   configuration: they are two controllers. A pack entry also has:
   - `position`: the controller's spatial anchor (§17.1) as `[x, y, z]`. A controller
     without one has no anchor. No controller has an orientation, so a `Cone` is not
-    exercised.
+    exercised. An inline placement has `Rotation` (see [An area application](#an-area-application)).
   - `team`: the controller's `Team` (§17.2), in place of the one its configuration
     names. Two controllers with the same `team` are `Allied`, with different teams
     `Hostile`, and a controller without one is `Neutral` to every other. This is the
@@ -483,10 +483,58 @@ that the rest of the scenario uses.
 | `apply` entry | `source` | The instigator. Omitted: the target, so the effect is self-applied. |
 | `state`, `executions`, `events`, `affordable`, `active` | `controller` | The controller observed. Required. `executions` and `events` are those of the effect's instances on that controller. |
 
-An effect with an `Area` is applied to the controllers its query returns, with the
-anchor of the entry's `target` as the origin (§17.3). Such an entry has no `id` and no
-`remove_at`; assert what it did with `state` and `events` on each controller. A
-scenario is written so that no result depends on a tie between two equal distances.
+### An area application
+
+An inline effect of `world.effects` may declare `Area` (§17.3), with the field names and
+defaults of the entity schema: `Shape` (`Sphere` or `Cone`) and `Radius` are required;
+`HalfAngleDeg` (0 to 180) is written with `Cone` and not with `Sphere`; `RequireTags`,
+`ExcludeTags`, `Affiliation` and `MaxTargets` are optional. `Radius` has the three forms
+of a `Duration`: a number greater than 0, a `ScalableFloat` or an `AttributeBased`
+object, whose `Target` reads the controller the effect is applied to. A scenario is
+written so that no expected value depends on a tie between two equal distances, on an
+anchor on the surface of a sphere, or on an anchor within one degree of the surface of
+a cone.
+
+```json
+{"Name": "Blast", "DurationPolicy": "Instant",
+ "Modifiers": [{"Attribute": "Health", "Operation": "Add", "Magnitude": -10}],
+ "Area": {"Shape": "Sphere", "Radius": 10, "Affiliation": "Hostile", "MaxTargets": 3}}
+```
+
+- **An `apply` entry of such an effect is an area application.** The entry's `target`
+  is the controller the effect is applied to: it gives the origin, its anchor, when the
+  entry supplies none, and it is what a `Radius` with `Source: Target` reads. Its
+  `source` is the instigator, in whose name each target is hit. The entry may have an
+  `id` and has no `remove_at`: there is no one instance to remove.
+- **`origin`** on such an entry, `[x, y, z]`, is the `EffectContext.WorldOrigin` the
+  application supplies (§9.9), and the origin of the query. Omitted: none is supplied.
+  It is written on an `apply` of an effect with `Area` and on no other entry: nothing
+  else in the format reads a `WorldOrigin`.
+- **Its `application` check** is `made`, with `targets`: the controllers the effect was
+  applied to, in the order of §17.3 rule 5, each `{"controller", "outcome"}` with what
+  its own application did (`applied`, `merged`, `queued` or `rejected`). Or it is
+  `rejected`: the area application was not made and changed nothing (§17.3 rule 1).
+  `made` names an entry whose effect has `Area`; `applied`, `merged` and `queued` name
+  one whose effect has none.
+- **Events.** An area application that is not made has one `rejected` event on the
+  controller the entry's `target` names, as any `apply` that fails has. One that is
+  made has no event of its own: each target's application has its events on that
+  target, and an `events` check of the effect on a controller lists what that
+  controller's own applications did.
+- **What a runtime refuses.** A region whose `AppliedEffects` names an effect with
+  `Area` makes a scene a runtime refuses to load, and a `Cost` or a `Cooldown` with
+  `Area` an ability it refuses to grant. A scenario writes one only to say so: its only
+  expectation is `{"check": "scene", "loaded": false}`, or it expects the activation of
+  that ability `rejected`. The runner enforces it.
+
+A placement of an inline scene may have a `Rotation`, the quaternion `[x, y, z, w]` of
+its anchor's `Orientation` (§17.1, §18.2): where it faces. It needs a
+`Position`, and a scenario with a `Rotation` has no `save`: the format's world saves do
+not write one ([Out of scope](#out-of-scope)).
+
+`Area`, `origin` and `Rotation` are engine parts: the reference adapter refuses an
+`Area`, as it does a pack effect's. Their expected values are derived by hand in each
+scenario's `comment`.
 
 ### An `AttributeBased` magnitude or Duration written inline
 
@@ -634,11 +682,12 @@ loader. Its placements are the controllers.
   written inline whose `Controller`, `StartupEffects` entries and `AppliedEffects` name the
   pack's entities.
 - **A scene** has `Name`, `Placements` (at least one) and optional `Regions`. A
-  placement has `Controller` and `InstanceId`, and optional `Position`, `Team`,
+  placement has `Controller` and `InstanceId`, and optional `Position`, `Rotation`
+  ([An area application](#an-area-application)), `Team`,
   `StartupTags`, `StartupEffects` (entries of `EffectClass` and optional `Level`, as in
   the scene schema) and `AttributeOverrides`. A region has the fields of
   §17.4, and its `Filter` has only `RequireTags` and `ExcludeTags`. `Extends`,
-  `SpawnPoints`, `Metadata`, `PlayerIndex`, `Rotation` and `Enabled` are not written:
+  `SpawnPoints`, `Metadata`, `PlayerIndex` and `Enabled` are not written:
   the schema refuses them inline, and the runner refuses a pack scene that extends
   another or has a disabled placement.
 - **The placements are the controllers.** The `InstanceId` is the controller's id
@@ -755,6 +804,36 @@ id to nothing afterwards: an `apply` or `activate` that names it is made through
 runtime's calls on the destroyed GC (or, for a runtime that frees the object, through
 whatever stands for it), and their outcomes are observed as for any other entry.
 
+### Unloading a scene
+
+A timeline entry `{"at": 3, "id": "out", "unload": "Camp"}` is the title unloading the
+scenario's scene (§18.3): the request made from outside any operation, so it is carried
+out at once, inside the call. It takes an optional `id` and `comment`, and nothing
+else. It needs a scene, and names it by its `Name`.
+
+- **The unload is the call.** It is processed with the timeline entries of its instant
+  in file order, as a `destroy` is. Its `after` moment is once the whole unload is
+  done. It destroys every controller that is the instance of one of the scene's
+  placements, then removes the scene's regions: a controller that stays and is still a
+  member of one leaves it as by an exit (§17.4).
+- **Afterwards.** Each controller the unload destroyed is as after a `destroy`: its id
+  may be named by checks, which read its final state, and by an `apply` or an
+  `activate`, which are then `rejected`. A controller the unload did not destroy (one a
+  world save created from a `Controller`) goes on as before. An `evaluate` is allowed
+  and finds no region.
+- **The writing rules.** At most one `unload` until a `restore` or a `load`. From an
+  `unload` to the next `restore` or `load`, no `move` and no `trigger` names a
+  placement's id, and there is no `save`: a capture is refused then, and the format has
+  no refused save. A `restore` or a `load` after an `unload` is a world load, and
+  afterwards every id names the instance of the loaded world, as after any world load.
+  The runner enforces these rules.
+- **The driver.** For a `restore` or a `load` after an `unload`, a driver whose
+  runtime needs the scene in place before a world load loads the scene first, then
+  makes the call. The events of that scene load (`applied`, `entered`) are in no
+  trace and no `events` check.
+
+An `unload` is an engine part.
+
 ### World saves
 
 A scenario with a scene saves its world, and a scenario with several controllers and no
@@ -846,7 +925,7 @@ Events due at the same time are processed in this order (§9.3 rules 4 and 6, §
 rule 8):
 
 1. timeline entries, in file order: applications, activations, input triggers,
-   `ungrant` calls, moves, region evaluations and destructions alike;
+   `ungrant` calls, moves, region evaluations, destructions and unloads alike;
 2. explicit removals (`remove_at`) and cancellations (`cancel_at`), in timeline order;
 3. the waits due at that instant, in the order they began waiting, each followed at
    once by the tasks after it, up to the next task that waits;
@@ -963,7 +1042,7 @@ python scripts/run_core_conformance.py --results observed.json
 |---|---|
 | `state` | `{"current": {attribute: number}, "base": {…}, "tags": {tag: integer}, "all_tags": {…}}` — the keys the expectation has, each with at least the names it lists |
 | `executions` | `{"count": integer}` |
-| `application` | `{"outcome": "applied" \| "merged" \| "queued" \| "rejected"}` |
+| `application` | `{"outcome": "applied" \| "merged" \| "queued" \| "rejected"}`; for an area entry `{"outcome": "made", "targets": [{"controller": id, "outcome": …}, …]}`, the targets in order, or `{"outcome": "rejected"}` |
 | `events` | `{"sequence": [{"event": …, "at": number}, …]}` |
 | `affordable` | `{"affordable": boolean}` |
 | `activation` | `{"outcome": "activated" \| "rejected"}` |
@@ -1097,6 +1176,12 @@ what a grader keeps, and it means the same thing in every runtime.
   event on the controller it names as target, and an `activate` one `rejected` event
   on the controller that activates, as any application or activation that fails: a
   trace event is a step of the run, not a notification to the host.
+- **Unload.** An `unload` entry has the `destroyed` events of the scene's placed
+  instances, in creation order, each after the events of its own cleanup as for a
+  `destroy`; then the `removed` and `left` events of the exits of the controllers that
+  stay from the regions the unload removed, in the order of an evaluation's exits; then
+  one `unloaded` event, which carries no `controller`, `effect`, `ability` or `region`.
+  Every one of them has the entry's `timeline`.
 - **Region events.** A `move` entry has one `moved` event, with the new `position` in
   its state. An evaluation has, for each entry, the effect events of the region's
   `AppliedEffects` (`applied`, `rejected`, `merged`, `queued`, each with its execution
@@ -1166,7 +1251,10 @@ the plain run gives. It adds no expected value.
   after the scenario's first `activate` or `trigger` entry (an input trigger attempts
   abilities): a save holds no ability in progress
   (§14.2, as if cancelled at capture), so the continuation rule does not cover an
-  attempt that is active there, and dedicated scenarios pin that case. A scenario left
+  attempt that is active there, and dedicated scenarios pin that case. No insertion is
+  made at an instant at or after an `unload`: a capture is refused until the next world
+  load. A scenario whose scene has a placement `Rotation` is skipped: the format's world
+  saves do not write one. A scenario left
   with no instant is skipped. The runner prints how many scenarios ran, how many
   insertions it made, and how many scenarios and instants it skipped, by reason.
   The reference implementation runs no scenario with engine parts, a scene included:
@@ -1271,7 +1359,7 @@ for the reference implementation, not for the format: see [Engine parts](#engine
   applications out by hand; `../behavior/` covers the activation protocol.
 - **More than one controller.** Instigator and target are the same GC. Targeting,
   affiliation, areas, scenes, regions and `Source` versus `Target` captures are not
-  exercised. Cones, line of sight, continuous motion and scene composition (`Extends`)
+  exercised. Line of sight, continuous motion and scene composition (`Extends`)
   are not written by the format at all.
 - **Engine seams.** Execution Calculations (`ExecCalc_*`), except the conformance
   calculation `Roll` (series D), custom magnitude
