@@ -191,7 +191,14 @@ runs a query marked non-predictable (§17.7). The client then acts as follows:
   no further task of that attempt, cleanup tasks included. What the attempt did before stands, in
   the same step too, and the attempt stays as it is until an update's State replaces it. It stops,
   where an instance State gives goes on without its calculations (§13.8.6), because what the attempt
-  does next may depend on the result the client cannot have.
+  does next may depend on the result the client cannot have. The task that makes the find stops
+  where it is: when it applies the effect to several GCs, the applications it already made stand
+  and it makes no other. No cleanup task of a stopped attempt runs on the client, whoever ends the
+  attempt: a local cancel, a cancel by another predicted ability (§8.6) or the destruction of the
+  GC. The attempt otherwise ends as any attempt does, and what it owns is removed; the authority
+  runs its cleanup tasks and their result replicates. That an attempt is stopped is client-local:
+  it is no part of State or of a checkpoint, and a replayed step that reaches the find stops the
+  attempt again.
 
 The same holds for a dependency found during a replay, in an activation it runs again or in a
 replayed step. This is not a window expiry (§13.8.2): the client discards nothing the rules above
