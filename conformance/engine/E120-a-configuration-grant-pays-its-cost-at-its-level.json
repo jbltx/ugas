@@ -1,0 +1,135 @@
+{
+  "id": "E120-a-configuration-grant-pays-its-cost-at-its-level",
+  "series": "E",
+  "title": "An ability the controller's configuration grants at Level 3 pays its cost at level 3, beside one granted at level 1",
+  "spec": [
+    "4.3",
+    "4.6",
+    "8.1",
+    "8.3",
+    "9.9"
+  ],
+  "comment": "The configuration grants Strike with Level 3 and Jab with no Level, so 1 (4.6); both are granted at creation (4.3 step 4) and both pay ManaCost, -1 x Tier(level). 9.9 Level: an ability's Cost is applied at the level of the grant. At 1 Strike commits: Tier(3) = 30, Mana 100 - 30 = 70. At 2 Jab commits: Tier(1) = 10, Mana 70 - 10 = 60. The curve has a point at every level, so no interpolation is involved. A runtime that applied Strike's cost at level 1 would show Mana 90 after Strike and 80 after Jab. Neither ability has a task, so each has ended when its attempt returns (10.7 rule 3).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "curves": [
+      {
+        "Name": "Tier",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 10
+          },
+          {
+            "In": 2,
+            "Out": 20
+          },
+          {
+            "In": 3,
+            "Out": 30
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "ManaCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Value": -1,
+              "Curve": "Tier"
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Strike",
+        "Cost": "ManaCost"
+      },
+      {
+        "Name": "Jab",
+        "Cost": "ManaCost"
+      }
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Strike",
+        "Level": 3
+      },
+      {
+        "AbilityClass": "Jab"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "strike",
+      "at": 1,
+      "activate": "Strike"
+    },
+    {
+      "id": "jab",
+      "at": 2,
+      "activate": "Jab"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "grants",
+      "at": 0,
+      "grants": [
+        {
+          "ability": "Strike",
+          "level": 3
+        },
+        {
+          "ability": "Jab",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "strike",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "strike",
+      "current": {
+        "Mana": 70
+      },
+      "base": {
+        "Mana": 70
+      }
+    },
+    {
+      "check": "activation",
+      "id": "jab",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "jab",
+      "current": {
+        "Mana": 60
+      },
+      "base": {
+        "Mana": 60
+      }
+    }
+  ]
+}
