@@ -470,8 +470,7 @@ identically on the predicting client and the authoritative server, or reconcile.
   but non-owned GCs change only on server confirmation.
 . *Non-predictable queries.* A query depending on state the client cannot reproduce (server-only
   perception, hidden actors) MUST be marked non-predictable so the dependent activation aborts to server
-  authority — the same escape hatch as §9.5 (randomised ExecutionCalculations) and §13.8.2 (prediction
-  window).
+  authority — the same escape hatch as §9.5 (randomised ExecutionCalculations).
 
 This closes the World & Spatial Model: §17.1–17.2 define anchors and queries; §17.3 range and area;
 §17.4 zones; §17.5 perception; §17.6 how queries scale; §17.7 how they behave under prediction — the

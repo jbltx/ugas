@@ -161,9 +161,33 @@ ID, which is never a `(Base, Sub)` pair of the epoch and never appears in `Outco
 
 `CanPredict` includes the window/capacity checks, synchronous activation requirements,
 replayable tasks and external inputs, and the predictability of known calculations.
-If a non-predictable dependency is discovered after execution starts, the client MUST
-unwind the affected speculation (§13.8.5), retain the same request identity, and await
-its authoritative result. It MUST NOT resubmit a second logical activation.
+A non-predictable dependency may be found after execution starts: a predicted activation applies
+an effect that has a `Predictable = false` calculation (§9.5 rule 4). The client then acts as
+follows:
+
+. *What is unwound.* The client MUST unwind the activation in which the dependency is found and
+  every activation that depends on it. It MAY unwind the other activations of the same request. It
+  MUST NOT discard the speculation of any other request. An activation unwound loses every change it
+  made to the client's GCs, every draw it made (§9.5 rule 3) and every presentation overlay it
+  created (§13.8.4). The cue notifications the unwind sends are those of a rollback (§13.8.5): by
+  the net result.
+. *The request.* The request keeps its Base and its nodes: an unwound activation stays listed with
+  its Sub, as a node that fails a check does. A request not yet sent is sent once, as any request. A
+  request already sent is not sent again, and nothing is sent about the find: a retransmission
+  repeats the same message. The client MUST NOT submit a second logical activation.
+. *Afterwards.* The unwound activations leave the replay journal and are not predicted again: no
+  replay runs them, including a replay from a State that does not yet represent their Base
+  (§13.8.5). Their result reaches the client as the result of any activation it did not predict, by
+  the outcomes of the Base and by replication.
+. *The authority and the other clients* are told nothing, and the authority does nothing different.
+  It runs each node of the request as it runs any node, with the stream of (`Seed`, `Sub`).
+. *An activation the journal no longer holds.* When the activation is one State gives the client (a
+  Base already incorporated whose attempt goes on from State, or an attempt the authority started),
+  nothing is unwound: the client makes no further step of that attempt and takes its progress from a
+  later update.
+
+The same holds for a dependency found while a replay runs an activation again. This is not a window
+expiry (§13.8.2): the client discards nothing the rules above do not name.
 
 [[server-reconciliation]]
 ==== 13.5 Server Reconciliation
@@ -479,8 +503,8 @@ Malformed/partial outcome sets MUST trigger resynchronization, not partial recon
 A client predicting an effect on a GC it does not own MAY create a presentation overlay
 keyed by the prediction identity. It MUST NOT mutate that target's gameplay Attributes/Tags,
 run target gameplay callbacks, or use the overlay to trigger another gameplay prediction.
-Confirm replaces the overlay with replicated presentation; reject, local cancellation, or
-expiry removes it. Repeated results cannot remove or emit presentation twice. Corrections to
+Confirm replaces the overlay with replicated presentation; reject, local cancellation, expiry,
+or the unwind of its activation (§13.4) removes it. Repeated results cannot remove or emit presentation twice. Corrections to
 the target GC arrive by ordinary replication, never the owner's rollback. Effects marked
 `Gameplay.Effect.AuthoritativeOnly` are excluded even from speculative application (§13.7).
 
@@ -522,6 +546,8 @@ block by an active ability, cooldown, cost, range) is ineligible.
 An ineligible activation and its dependent descendants MUST NOT spend resources or grant
 tags/cooldowns; remove their speculation while retaining the original authoritative request.
 Other eligible branches may still replay.
+An activation unwound for a non-predictable dependency found late (§13.4) is ineligible from then
+on, at every replay.
 
 A replay emits no cue notification of its own (§12.4). Every `Execute` caused by a replayed frame is
 dropped, including one the first prediction did not emit. Looping cues follow the net result: once
@@ -604,7 +630,9 @@ replayed Base applies is not in State; the replay draws its seed again from the 
 stream (§9.5 rule 3).
 
 The authority MAY leave a stream out of State (§9.5 rule 4). The client then does not run the
-Execution Calculations of that stream's holder; it takes their results from a later update.
+Execution Calculations of that stream's holder; it takes their results from a later update. The
+same holds, stream or no stream, for a `Predictable = false` calculation of an instance State gives
+the client: the client does not run it.
 
 Outcomes/identities omitted because they precede the
 acknowledged resolved watermark need not be repeated. A fresh checkpoint plus watermark
