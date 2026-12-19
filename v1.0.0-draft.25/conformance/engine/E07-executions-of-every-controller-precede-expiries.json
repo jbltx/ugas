@@ -1,0 +1,127 @@
+{
+  "id": "E07-executions-of-every-controller-precede-expiries",
+  "series": "E",
+  "title": "At one instant an execution on one controller precedes an expiry on another, whichever was created first",
+  "spec": [
+    "9.3",
+    "9.4.2"
+  ],
+  "comment": "Fanfare adds 10 to the bard's Charisma for 2 units of time: 10 + 10 = 20. Song, applied by the bard to the ally, adds the bard's Charisma to the ally's Health once per unit of time, for 3. At 1 it adds 20: 120. At 2 the execution on the ally and the expiry of Fanfare on the bard are due together. Executions come before expiries across controllers, so the execution still reads 20: 140. A runtime that finishes the bard, created first, before it starts the ally reads 10 and reaches 130. At 3 Fanfare is gone and the last execution, due at the expiry of Song, adds 10: 150.",
+  "world": {
+    "controllers": [
+      {
+        "id": "bard",
+        "attributes": [
+          {
+            "Name": "Charisma",
+            "BaseValue": 10
+          }
+        ]
+      },
+      {
+        "id": "ally",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Fanfare",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "Charisma",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "Song",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Charisma",
+              "Coefficient": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Fanfare",
+      "target": "bard"
+    },
+    {
+      "at": 0,
+      "apply": "Song",
+      "source": "bard",
+      "target": "ally"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "bard",
+      "at": 1.5,
+      "current": {
+        "Charisma": 20
+      },
+      "base": {
+        "Charisma": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 1.5,
+      "base": {
+        "Health": 120
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 2.5,
+      "base": {
+        "Health": 140
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bard",
+      "at": 2.5,
+      "current": {
+        "Charisma": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 3.5,
+      "current": {
+        "Health": 150
+      },
+      "base": {
+        "Health": 150
+      }
+    }
+  ]
+}

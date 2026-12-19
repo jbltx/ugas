@@ -1,0 +1,77 @@
+{
+  "id": "H10-entries-are-granted-in-declaration-order",
+  "series": "H",
+  "title": "An instance grants its entries in declaration order, and a grant of an ability already held is a second grant",
+  "spec": [
+    "8.1",
+    "9.8"
+  ],
+  "comment": "The configuration grants Bandage. Kit grants Bandage at Level 1, Splint, then Bandage at Level 2. Applied at 1, it makes three grants in declaration order, after the configuration's (9.8 rule 1). Neither Bandage of Kit is refused or merged with the one the controller holds: four grants (rule 8).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Bandage"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Kit",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Bandage",
+            "Level": 1
+          },
+          {
+            "AbilityClass": "Splint"
+          },
+          {
+            "AbilityClass": "Bandage",
+            "Level": 2
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Kit",
+      "id": "k"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "k",
+      "grants": [
+        {
+          "ability": "Bandage",
+          "level": 1
+        },
+        {
+          "ability": "Bandage",
+          "level": 1,
+          "held_by": "k"
+        },
+        {
+          "ability": "Splint",
+          "level": 1,
+          "held_by": "k"
+        },
+        {
+          "ability": "Bandage",
+          "level": 2,
+          "held_by": "k"
+        }
+      ]
+    }
+  ]
+}

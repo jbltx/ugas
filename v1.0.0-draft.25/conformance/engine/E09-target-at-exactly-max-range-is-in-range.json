@@ -1,0 +1,119 @@
+{
+  "id": "E09-target-at-exactly-max-range-is-in-range",
+  "series": "E",
+  "title": "A supplied target exactly at MaxRange is in range; one just beyond it is not",
+  "spec": [
+    "10.8",
+    "17.2",
+    "17.3"
+  ],
+  "comment": "genres/rpg, three shipped Barbarians: Health 200 and WeaponDamage 10 x 1.5 x 1.2 = 18 each (G10). GA_BasicAttack has no ability MaxRange, so every activation commits; its ApplyEffectToTarget task has MaxRange 2.5, so a supplied target is selected only within 2.5 (10.8 rule 1). `edge` stands at (2.5, 0, 0): its distance to the hero is exactly 2.5, a value every float type holds exactly, and a distance equal to a range is within it (17.2 Boundary). The swing at 1 targets it and lands at 1 + 0.25 = 1.25: 200 - 18 = 182. `beyond` stands at (2.6, 0, 0), out of range: the swing at 1.5 targets it, commits, and at 1.75 selects no target, so its Health stays 200. A supplied target is the only candidate, so `edge` is not hit by that swing either: it stays at 182.",
+  "pack": {
+    "name": "rpg",
+    "controllers": [
+      {
+        "id": "hero",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "team": "heroes"
+      },
+      {
+        "id": "edge",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          2.5,
+          0,
+          0
+        ],
+        "team": "rivals"
+      },
+      {
+        "id": "beyond",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          2.6,
+          0,
+          0
+        ],
+        "team": "rivals"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "at-edge",
+      "at": 1,
+      "activate": "GA_BasicAttack",
+      "controller": "hero",
+      "target": "edge"
+    },
+    {
+      "id": "past-edge",
+      "at": 1.5,
+      "activate": "GA_BasicAttack",
+      "controller": "hero",
+      "target": "beyond"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "at-edge",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "edge",
+      "at": 1.25,
+      "current": {
+        "Health": 182
+      },
+      "base": {
+        "Health": 182
+      }
+    },
+    {
+      "check": "activation",
+      "id": "past-edge",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "beyond",
+      "at": 2,
+      "current": {
+        "Health": 200
+      }
+    },
+    {
+      "check": "state",
+      "controller": "edge",
+      "at": 2,
+      "current": {
+        "Health": 182
+      }
+    },
+    {
+      "check": "events",
+      "controller": "edge",
+      "effect": "GE_BasicAttackDamage",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1.25
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "beyond",
+      "effect": "GE_BasicAttackDamage",
+      "sequence": []
+    }
+  ]
+}

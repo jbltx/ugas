@@ -1,0 +1,148 @@
+{
+  "id": "E21-startup-effects-in-listed-order-at-level-1",
+  "series": "E",
+  "title": "StartupEffects are applied in listed order, at level 1",
+  "spec": [
+    "9.4.2",
+    "9.9",
+    "18.2"
+  ],
+  "comment": "Clerk: Gold 0. Purse is Instant Override 50; Bonus is Instant Add 10; Stipend is Instant Add a ScalableFloat that reads curve Pay (points 1 -> 7, 2 -> 100) with no Value, so 1 x Pay(level). A startup effect is applied at level 1, so Stipend adds Pay(1) = 7 (9.4.2). `a` lists [Purse, Bonus, Stipend]: 0 -> 50 -> 60 -> 67. `b` lists [Bonus, Stipend, Purse]: 0 -> 10 -> 17 -> 50. Base and current agree. Any other order changes a; level 2 would give a 160.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Clerk",
+        "attributes": [
+          {
+            "Name": "Gold",
+            "BaseValue": 0
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Purse",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Gold",
+            "Operation": "Override",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Bonus",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Gold",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "Stipend",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Gold",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Curve": "Pay"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "Name": "Pay",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 7
+          },
+          {
+            "In": 2,
+            "Out": 100
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Office",
+      "Placements": [
+        {
+          "Controller": "Clerk",
+          "InstanceId": "a",
+          "Position": [
+            0,
+            0,
+            0
+          ],
+          "StartupEffects": [
+            {
+              "EffectClass": "Purse"
+            },
+            {
+              "EffectClass": "Bonus"
+            },
+            {
+              "EffectClass": "Stipend"
+            }
+          ]
+        },
+        {
+          "Controller": "Clerk",
+          "InstanceId": "b",
+          "Position": [
+            5,
+            0,
+            0
+          ],
+          "StartupEffects": [
+            {
+              "EffectClass": "Bonus"
+            },
+            {
+              "EffectClass": "Stipend"
+            },
+            {
+              "EffectClass": "Purse"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 0,
+      "current": {
+        "Gold": 67
+      },
+      "base": {
+        "Gold": 67
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 0,
+      "current": {
+        "Gold": 50
+      },
+      "base": {
+        "Gold": 50
+      }
+    }
+  ]
+}

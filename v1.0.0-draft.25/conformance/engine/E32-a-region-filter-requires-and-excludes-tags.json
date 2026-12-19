@@ -1,0 +1,174 @@
+{
+  "id": "E32-a-region-filter-requires-and-excludes-tags",
+  "series": "E",
+  "title": "A region's filter: a hierarchical RequireTags, an ExcludeTags that makes an occupant leave, and matching again",
+  "spec": [
+    "17.2",
+    "17.4"
+  ],
+  "comment": "Lane (sphere [0, 0, 0], r 5) requires Vehicle, excludes State.Ghost and grants Zone.Lane. `car` owns Vehicle.Car, which matches Vehicle hierarchically (17.2 rule 1): at load it is in, Zone.Lane 1. `walker` owns Unit and stands inside the shape at [1, 0, 0]: filtered out, Zone.Lane 0. At 1 the timeline applies Phase (HasDuration 2, State.Ghost) to the car, then evaluates: the car no longer matches and has left (17.4 rule 4), Zone.Lane 0. Phase expires at 3; nothing evaluates then, so Zone.Lane stays 0. The evaluation at 4 finds the car matching again: it enters, Zone.Lane 1.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Car",
+        "attributes": [
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          }
+        ],
+        "owned_tags": [
+          "Vehicle.Car"
+        ]
+      },
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Phase",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "GrantedTags": [
+          "State.Ghost"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Road",
+      "Placements": [
+        {
+          "Controller": "Car",
+          "InstanceId": "car",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Walker",
+          "InstanceId": "walker",
+          "Position": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Lane",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "Filter": {
+            "RequireTags": [
+              "Vehicle"
+            ],
+            "ExcludeTags": [
+              "State.Ghost"
+            ]
+          },
+          "GrantedTags": [
+            "Zone.Lane"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Phase",
+      "target": "car"
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 4,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "car",
+      "at": 0,
+      "tags": {
+        "Zone.Lane": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "at": 0,
+      "tags": {
+        "Zone.Lane": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "car",
+      "at": 1,
+      "tags": {
+        "Zone.Lane": 0,
+        "State.Ghost": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "car",
+      "at": 3,
+      "tags": {
+        "Zone.Lane": 0,
+        "State.Ghost": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "car",
+      "at": 4,
+      "tags": {
+        "Zone.Lane": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "at": 4,
+      "tags": {
+        "Zone.Lane": 0
+      }
+    }
+  ]
+}

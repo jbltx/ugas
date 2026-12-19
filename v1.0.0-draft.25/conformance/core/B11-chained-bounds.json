@@ -1,0 +1,86 @@
+{
+  "id": "B11-chained-bounds",
+  "series": "B",
+  "title": "Bounds may chain: each resolves against a clamped Current Value",
+  "spec": [
+    "5.4"
+  ],
+  "comment": "Shield has Max: Health, Health has Max: MaxHealth. With MaxHealth 100: Health 100, Shield 80. A debuff takes MaxHealth to 50: Health reads 50 and Shield, bounded by Health's clamped Current Value, reads 50. All three recover when the debuff expires.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxHealth",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxHealth"
+        }
+      },
+      {
+        "Name": "Shield",
+        "BaseValue": 80,
+        "Clamping": {
+          "Min": 0,
+          "Max": "Health"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Wither",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "MaxHealth",
+            "Operation": "Multiply",
+            "Magnitude": -0.5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Wither"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Shield": 80,
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MaxHealth": 50,
+        "Health": 50,
+        "Shield": 50
+      },
+      "base": {
+        "Health": 100,
+        "Shield": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "MaxHealth": 100,
+        "Health": 100,
+        "Shield": 80
+      }
+    }
+  ]
+}

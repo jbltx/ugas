@@ -1,0 +1,214 @@
+{
+  "id": "E64-an-effect-on-another-controller-takes-its-seed-from-the-activation",
+  "series": "E",
+  "title": "An effect an activation applies to another controller takes its seed from the activation stream, and the target's controller stream does not move",
+  "spec": [
+    "9.5",
+    "9.5.1",
+    "10.7",
+    "10.8"
+  ],
+  "comment": "Hail is HasDuration 4, Period 1, with one Roll: each execution draws NextInt(1, 7) from the instance's effect stream and adds -1 × the roll to Health's Base Value (9.5). An instance applied at t executes at t+1 to t+4, the last at its expiry instant, before the expiry (9.3). hero has Seed 1, goblin Seed 7. Kit, applied to hero at 0, has no Executions and draws nothing; it grants Hailstorm, whose tasks apply Hail to the target, then to the owner. The activation at 0 is given goblin as its target (no MaxRange, so no distance is measured, 10.8) and the PredictionKey Seed 42, Sub 0. Both applications are made by tasks of the activation, so both seeds come from its stream (9.5 rule 3: the applier draws; a task's application takes it from that activation's stream), in the order the tasks make them. The stream of Seed 42 and Sub 0 gives the derived seeds (9.5.1: two raw words, high then low) 2429506107436103504, then 10757034340091904653. goblin's Hail holds the stream of 2429506107436103504: 1, 1, 1, 6 at 1, 2, 3, 4. hero's Hail holds the stream of 10757034340091904653: 1, 6, 4, 4 at 1, 2, 3, 4, so hero reads 99, 93, 89, 85. goblin's controller stream has not moved: the host's Hail on goblin at 0.5 is an application by the host, which takes its seed from the target's controller stream (9.5 rule 3), its first derived seed 17454036056956194106, rolling 1, 6, 5, 5 at 1.5, 2.5, 3.5, 4.5. goblin: 99 at 1, 98 at 1.5, 97 at 2, 91 at 2.5, 90 at 3, 85 at 3.5, 79 at 4, 74 at 4.5. A runtime that drew the task's seed from goblin's controller stream gives goblin 99, 95, 89, 86, 81, 78, 73, 70 (seeds 17454036056956194106 and 11768885284111535167) and hero 97, 92, 87, 85 (the first derived seed of Seed 1, 16301113450712608565). One that drew both from the owner's controller stream gives hero 95, 94, 88, 83.",
+  "world": {
+    "controllers": [
+      {
+        "id": "hero",
+        "seed": "1",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      },
+      {
+        "id": "goblin",
+        "seed": "7",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Kit",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Hailstorm"
+          }
+        ]
+      },
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Hailstorm",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToTarget",
+            "Params": {
+              "EffectClass": "Hail"
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hail"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Kit",
+      "target": "hero"
+    },
+    {
+      "id": "storm",
+      "at": 0,
+      "activate": "Hailstorm",
+      "controller": "hero",
+      "target": "goblin",
+      "seed": "42"
+    },
+    {
+      "id": "host",
+      "at": 0.5,
+      "apply": "Hail",
+      "target": "goblin"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "storm",
+      "outcome": "activated"
+    },
+    {
+      "check": "application",
+      "id": "host",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "at": 2,
+      "base": {
+        "Health": 93
+      }
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "at": 3,
+      "base": {
+        "Health": 89
+      }
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "at": 4,
+      "base": {
+        "Health": 85
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "at": 1.5,
+      "base": {
+        "Health": 98
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "at": 2,
+      "base": {
+        "Health": 97
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "at": 2.5,
+      "base": {
+        "Health": 91
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "at": 3,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "at": 3.5,
+      "base": {
+        "Health": 85
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "at": 4,
+      "base": {
+        "Health": 79
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "at": 4.5,
+      "base": {
+        "Health": 74
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "D02-two-instances-do-not-share-a-cursor",
+  "series": "D",
+  "title": "Two instances of one effect each hold their own stream: removing one does not move the other",
+  "spec": [
+    "9.5",
+    "9.6"
+  ],
+  "comment": "The controller stream is the stream of Seed 42 and Sub 0. Its derived seeds are 2429506107436103504, 10757034340091904653, 17295817399450435711, then 13026026207152220626; the effect streams of these seeds roll 1, 1, 1, 6, 3 / 1, 6, 4, 4, 6 / 5, 4, 3, 3, 1 / 1, 3, 2, 6, 6 with NextInt(1, 7). Hail a takes the first seed and rolls 1 at 1 and 1 at 2. Hail b takes the second and rolls 1, 6, 4, 4 at 1.5, 2.5, 3.5 and 4.5, whatever a drew and whenever a was removed. One cursor shared by both would give b other words.",
+  "world": {
+    "seed": "42",
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Hail",
+      "id": "a",
+      "remove_at": 2.2
+    },
+    {
+      "at": 0.5,
+      "apply": "Hail",
+      "id": "b"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "at": 1.5,
+      "base": {
+        "Health": 98
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 97
+      }
+    },
+    {
+      "check": "state",
+      "at": 2.5,
+      "base": {
+        "Health": 91
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.5,
+      "base": {
+        "Health": 87
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.5,
+      "base": {
+        "Health": 83
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Hail",
+      "count": 6
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "id": "N8-default-limits",
+  "description": "The default per-frame bound is eight activation nodes; a ninth node in the same frame goes to authority.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          },
+          {
+            "sub": 1,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 2,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 3,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 4,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 5,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 6,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 7,
+            "parent": 0,
+            "cost": 1
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 92,
+          "cooldowns": [
+            "1:0",
+            "1:1",
+            "1:2",
+            "1:3",
+            "1:4",
+            "1:5",
+            "1:6",
+            "1:7"
+          ],
+          "tags": [
+            "1:0",
+            "1:1",
+            "1:2",
+            "1:3",
+            "1:4",
+            "1:5",
+            "1:6",
+            "1:7"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 92,
+          "cooldowns": [
+            "1:0",
+            "1:1",
+            "1:2",
+            "1:3",
+            "1:4",
+            "1:5",
+            "1:6",
+            "1:7"
+          ],
+          "tags": [
+            "1:0",
+            "1:1",
+            "1:2",
+            "1:3",
+            "1:4",
+            "1:5",
+            "1:6",
+            "1:7"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1
+        ],
+        "pending": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 1
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 3,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          },
+          {
+            "sub": 1,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 2,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 3,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 4,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 5,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 6,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 7,
+            "parent": 0,
+            "cost": 1
+          },
+          {
+            "sub": 8,
+            "parent": 0,
+            "cost": 1
+          }
+        ]
+      },
+      "expect": {
+        "journal": [
+          1
+        ],
+        "pending": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 4,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          }
+        ]
+      },
+      "expect": {
+        "journal": [
+          1,
+          4
+        ],
+        "pending": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "authority:2",
+          "send:2",
+          "authority:3",
+          "send:3",
+          "predict:4",
+          "send:4"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "S48-a-restored-grant-keeps-its-handle",
+  "series": "S",
+  "title": "A grant keeps its handle across a restore: the handle given before the save still removes it",
+  "spec": [
+    "8.1",
+    "14.4"
+  ],
+  "comment": "Title code grants Kick at 0 and will remove it at 4 with the handle GrantAbility returned. Sword at 1 grants Strike and is removed at 5. The controller is saved and restored at 2. At 4 the removal names Kick's handle: Kick goes and Strike stays (14.4 step 3: each grant takes its Handle again). A restore that numbered the grants anew would remove another grant, or none.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "grant": "Kick",
+      "id": "k",
+      "ungrant_at": 4
+    },
+    {
+      "at": 1,
+      "apply": "Sword",
+      "id": "s",
+      "remove_at": 5
+    },
+    {
+      "at": 2,
+      "save": "mid"
+    },
+    {
+      "at": 2,
+      "restore": "mid",
+      "id": "load"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "grants": [
+        {
+          "AbilityClass": "Kick",
+          "Level": 1
+        }
+      ],
+      "effects": [
+        {
+          "EffectClass": "Sword",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "GrantHandles": 1
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 3.9,
+      "grants": [
+        {
+          "ability": "Kick",
+          "level": 1
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 4,
+      "grants": [
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 5,
+      "grants": []
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "R6-state-encoding",
+  "description": "64-bit state and increment are unsigned decimal strings; checkpoints restore state and cursor, not the output log.",
+  "model": "rng",
+  "initial": {
+    "seed": "18446744073709551615",
+    "sub": 65534
+  },
+  "steps": [
+    {
+      "op": "observe",
+      "expect": {
+        "output": [],
+        "draws": 0,
+        "state": "9733062152960738121",
+        "increment": "131069"
+      }
+    },
+    {
+      "op": "save",
+      "args": {
+        "name": "start"
+      }
+    },
+    {
+      "op": "next",
+      "expect": {
+        "output": [
+          909107805
+        ],
+        "draws": 1,
+        "state": "8010317392769895122",
+        "increment": "131069"
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "float"
+      },
+      "expect": {
+        "output": [
+          909107805,
+          0.9413934946060181
+        ],
+        "draws": 2,
+        "state": "9108024793014457575"
+      }
+    },
+    {
+      "op": "restore",
+      "args": {
+        "name": "start"
+      },
+      "expect": {
+        "output": [
+          909107805,
+          0.9413934946060181
+        ],
+        "draws": 0,
+        "state": "9733062152960738121",
+        "increment": "131069"
+      }
+    },
+    {
+      "op": "next",
+      "expect": {
+        "output": [
+          909107805,
+          0.9413934946060181,
+          909107805
+        ],
+        "draws": 1,
+        "state": "8010317392769895122"
+      }
+    }
+  ]
+}

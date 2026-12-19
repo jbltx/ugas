@@ -1,0 +1,7 @@
+# label: invalid — a grant lasts as long as its instance; there is no RemoveOnEffectRemoval (§9.8)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.25/schemas/gameplay_effect.json
+Name: GE_FireSword_Equipped
+DurationPolicy: Infinite
+GrantedAbilities:
+  - AbilityClass: GA_FlameStrike
+    RemoveOnEffectRemoval: false

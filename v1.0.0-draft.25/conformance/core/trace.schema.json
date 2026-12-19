@@ -1,0 +1,686 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UGAS run trace",
+  "description": "Every event of one run of a scenario, in processing order, each with the complete state after it. See README.md, 'Run traces'.",
+  "type": "object",
+  "required": [
+    "scenario",
+    "duration",
+    "events"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "scenario": {
+      "description": "The id of the scenario that was run.",
+      "type": "string"
+    },
+    "duration": {
+      "description": "The time the run was advanced to.",
+      "type": "number",
+      "minimum": 0
+    },
+    "initial": {
+      "description": "One controller: its state once created, before its startup effects.",
+      "$ref": "#/definitions/state"
+    },
+    "initial_states": {
+      "description": "Several controllers, or a scene: the state of each once created, before any startup effect. A placement's state has its AttributeOverrides as Base Values, its configuration's owned tags, its `position` and `regions: []`.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/state"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/event"
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "initial"
+      ],
+      "properties": {
+        "events": {
+          "items": {
+            "required": [
+              "state"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "controller"
+                  ]
+                },
+                {
+                  "required": [
+                    "states"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "initial_states"
+      ],
+      "properties": {
+        "events": {
+          "items": {
+            "required": [
+              "states"
+            ],
+            "not": {
+              "required": [
+                "state"
+              ]
+            },
+            "if": {
+              "properties": {
+                "event": {
+                  "enum": [
+                    "saved",
+                    "restored",
+                    "loaded",
+                    "refused",
+                    "advanced",
+                    "unloaded"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "required": [
+                "controller"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "state": {
+      "description": "The complete state of one controller.",
+      "type": "object",
+      "required": [
+        "current",
+        "base",
+        "tags"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "current": {
+          "description": "The Current Value of every registered attribute (5.3, clamped).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "base": {
+          "description": "The Base Value of every registered attribute (5.2).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "tags": {
+          "description": "ExplicitTagCounts (7.2): every tag held, with its count.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "position": {
+          "description": "The controller's anchor (17.1) as x, y, z. Present in every scenario, with a scene or without, when the controller has one; absent when it has none.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "regions": {
+          "description": "In a scenario with a scene: the names of the regions the controller is a member of, in declared order. A region is listed from its `entered` event and no longer from its `left` event.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "grants": {
+          "description": "In a scenario whose world can hold a grant (an inline world with `grants`, an effect with GrantedAbilities or a `grant` entry): every grant of the controller in grant order (8.1). No handle: handle numbers are the runtime's.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ability",
+              "level"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "ability": {
+                "type": "string"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "input": {
+                "type": "string"
+              },
+              "held_by": {
+                "description": "The position, from 0, of the timeline entry whose application created the effect instance that holds the grant (9.8). Null for a grant held by an instance no timeline entry applied (a startup effect's, a region's). Absent for a grant no instance holds.",
+                "type": ["integer", "null"],
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "at",
+        "event"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "description": "The time of the event: a due time, or the time of the call that caused it.",
+          "type": "number",
+          "minimum": 0
+        },
+        "event": {
+          "enum": [
+            "applied",
+            "executed",
+            "expired",
+            "removed",
+            "merged",
+            "queued",
+            "rejected",
+            "activated",
+            "ended",
+            "cancelled",
+            "granted",
+            "ungranted",
+            "moved",
+            "entered",
+            "left",
+            "destroyed",
+            "saved",
+            "restored",
+            "loaded",
+            "refused",
+            "advanced",
+            "unloaded"
+          ]
+        },
+        "effect": {
+          "description": "The Name of the effect, for an effect event.",
+          "type": "string"
+        },
+        "ability": {
+          "description": "The Name of the ability, for an ability event, and for `granted` and `ungranted`: a grant made by a `grant` entry (GrantAbility) and its removal (RemoveAbility). A grant an effect makes or removes has no event of its own (9.8).",
+          "type": "string"
+        },
+        "region": {
+          "description": "The Name of the region, for `entered` and `left`.",
+          "type": "string"
+        },
+        "save": {
+          "description": "The name of the document, a snapshot or a world save, for `saved` (the capture wrote it) and `restored` (the restore read it).",
+          "type": "string"
+        },
+        "load": {
+          "description": "The `id` of the `load` timeline entry, for `loaded` (the document replaced the state) and `refused` (it changed nothing).",
+          "type": "string"
+        },
+        "advance": {
+          "description": "The `as` of the `advance` timeline entry, for `advanced` (the advance returned a document and a list) and `refused` (it returned none and changed nothing, 14.5).",
+          "type": "string"
+        },
+        "reason": {
+          "description": "For `refused`: the reason of 14.4.1 the runtime reported. An advance refused for its elapsed time has none.",
+          "enum": [
+            "unsupported-version",
+            "malformed",
+            "unknown-reference",
+            "content-mismatch",
+            "dependency-cycle",
+            "value-mismatch"
+          ]
+        },
+        "timeline": {
+          "description": "The position, from 0, of the timeline entry that directly caused the event: an application, a grant, an activation, a move, the evaluation an entry or exit belongs to, a destruction (its cleanup's events and `destroyed`), an unload (the events of the cleanups of the instances it destroyed and their `destroyed`, the events of the exits from the regions it removed, and `unloaded`), a save or a restore. Absent for anything that follows later and for the evaluation at load.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "controller": {
+          "description": "Several controllers: the controller the effect is on, that owns the ability, that moved, that entered or left the region, or that was destroyed. For `saved`, `restored`, `loaded`, `refused` and `advanced`: the controller of a snapshot of one controller; absent for a world save, which is of the world. Absent for `unloaded`, which is of the world.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "state": {
+          "description": "One controller: its state after the event.",
+          "$ref": "#/definitions/state"
+        },
+        "states": {
+          "description": "Several controllers: the state of every controller after the event. After a `restored` or `loaded` event of a world save, exactly the instances the document lists, none when it lists none: an instance that is no placement appears there, and an identity the load ended and the document does not list is absent from that event on. A controller that is not created yet (the event is a startup effect of a controller declared before it) has its `initial_states` entry. A destroyed controller, from its `destroyed` event on, has its final state: Base Values as both `current` and `base`, no tags, no grants, no `position`, and `regions: []` in a scene.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/state"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "effect"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "ability"
+                ]
+              },
+              {
+                "required": [
+                  "region"
+                ]
+              },
+              {
+                "required": [
+                  "save"
+                ]
+              },
+              {
+                "required": [
+                  "load"
+                ]
+              },
+              {
+                "required": [
+                  "reason"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "event": {
+              "enum": [
+                "applied",
+                "executed",
+                "expired",
+                "removed",
+                "merged",
+                "queued",
+                "rejected"
+              ]
+            }
+          }
+        },
+        {
+          "required": [
+            "ability"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "effect"
+                ]
+              },
+              {
+                "required": [
+                  "region"
+                ]
+              },
+              {
+                "required": [
+                  "save"
+                ]
+              },
+              {
+                "required": [
+                  "load"
+                ]
+              },
+              {
+                "required": [
+                  "reason"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "event": {
+              "enum": [
+                "activated",
+                "rejected",
+                "ended",
+                "cancelled",
+                "granted",
+                "ungranted"
+              ]
+            }
+          }
+        },
+        {
+          "required": [
+            "region"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "effect"
+                ]
+              },
+              {
+                "required": [
+                  "ability"
+                ]
+              },
+              {
+                "required": [
+                  "save"
+                ]
+              },
+              {
+                "required": [
+                  "load"
+                ]
+              },
+              {
+                "required": [
+                  "reason"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "event": {
+              "enum": [
+                "entered",
+                "left"
+              ]
+            }
+          }
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "effect"
+                ]
+              },
+              {
+                "required": [
+                  "ability"
+                ]
+              },
+              {
+                "required": [
+                  "region"
+                ]
+              },
+              {
+                "required": [
+                  "save"
+                ]
+              },
+              {
+                "required": [
+                  "load"
+                ]
+              },
+              {
+                "required": [
+                  "reason"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "event": {
+              "enum": [
+                "moved",
+                "destroyed"
+              ]
+            }
+          }
+        },
+        {
+          "required": [
+            "save"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "effect"
+                ]
+              },
+              {
+                "required": [
+                  "ability"
+                ]
+              },
+              {
+                "required": [
+                  "region"
+                ]
+              },
+              {
+                "required": [
+                  "load"
+                ]
+              },
+              {
+                "required": [
+                  "reason"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "event": {
+              "enum": [
+                "saved",
+                "restored"
+              ]
+            }
+          }
+        },
+        {
+          "required": [
+            "load",
+            "timeline"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "effect"
+                ]
+              },
+              {
+                "required": [
+                  "ability"
+                ]
+              },
+              {
+                "required": [
+                  "region"
+                ]
+              },
+              {
+                "required": [
+                  "save"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "event": {
+              "enum": [
+                "loaded",
+                "refused"
+              ]
+            }
+          },
+          "if": {
+            "properties": {
+              "event": {
+                "const": "refused"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "reason"
+              ]
+            }
+          }
+        },
+        {
+          "required": [
+            "advance",
+            "timeline"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "effect"
+                ]
+              },
+              {
+                "required": [
+                  "ability"
+                ]
+              },
+              {
+                "required": [
+                  "region"
+                ]
+              },
+              {
+                "required": [
+                  "save"
+                ]
+              },
+              {
+                "required": [
+                  "load"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "event": {
+              "enum": [
+                "advanced",
+                "refused"
+              ]
+            }
+          },
+          "if": {
+            "properties": {
+              "event": {
+                "const": "advanced"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "reason"
+              ]
+            }
+          }
+        },
+        {
+          "description": "The scene an `unload` entry unloaded (18.3): one event, after the events of its destructions and exits.",
+          "required": [
+            "timeline"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "effect"
+                ]
+              },
+              {
+                "required": [
+                  "ability"
+                ]
+              },
+              {
+                "required": [
+                  "region"
+                ]
+              },
+              {
+                "required": [
+                  "save"
+                ]
+              },
+              {
+                "required": [
+                  "load"
+                ]
+              },
+              {
+                "required": [
+                  "advance"
+                ]
+              },
+              {
+                "required": [
+                  "reason"
+                ]
+              },
+              {
+                "required": [
+                  "controller"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "event": {
+              "const": "unloaded"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

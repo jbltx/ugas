@@ -1,0 +1,153 @@
+{
+  "id": "E45-the-next-instance-of-a-sequence-grants-anew",
+  "series": "E",
+  "title": "At a RunInSequence hand-over the running instance's grant goes, cancelling its ability, and the next instance makes a new grant",
+  "spec": [
+    "8.6",
+    "9.6",
+    "9.8"
+  ],
+  "comment": "Stance (HasDuration 2, RunInSequence) grants Parry and is applied twice at 0: a runs, b waits and grants nothing (9.6). Parry is activated at 1 on a's grant (State.Parrying, a wait due at 6). At 2 a expires: its attempt is cancelled, its grant removed, then its tags (9.8 rule 4); then b starts and makes its own grant (9.6, 9.8 rule 2). The hand-over cancels the ability in progress even though b grants the same ability (9.8 rule 2). At 2.5 the activation by name names b's grant and commits; b expires at 4 and cancels it.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stance",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ExecutionPolicy": "RunInSequence",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Parry"
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Parry",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Parrying"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 5
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Stance"
+    },
+    {
+      "id": "b",
+      "at": 0,
+      "apply": "Stance"
+    },
+    {
+      "id": "first",
+      "at": 1,
+      "activate": "Parry"
+    },
+    {
+      "id": "again",
+      "at": 2.5,
+      "activate": "Parry"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "queued"
+    },
+    {
+      "check": "grants",
+      "after": "b",
+      "grants": [
+        {
+          "ability": "Parry",
+          "level": 1,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "first",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "first",
+      "tags": {
+        "State.Parrying": 1
+      }
+    },
+    {
+      "check": "grants",
+      "at": 2,
+      "grants": [
+        {
+          "ability": "Parry",
+          "level": 1,
+          "held_by": "b"
+        }
+      ]
+    },
+    {
+      "check": "active",
+      "at": 2,
+      "ability": "Parry",
+      "active": false
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "tags": {
+        "State.Parrying": 0
+      }
+    },
+    {
+      "check": "activation",
+      "id": "again",
+      "outcome": "activated"
+    },
+    {
+      "check": "active",
+      "at": 3.9,
+      "ability": "Parry",
+      "active": true
+    },
+    {
+      "check": "active",
+      "at": 4,
+      "ability": "Parry",
+      "active": false
+    },
+    {
+      "check": "grants",
+      "at": 4,
+      "grants": []
+    }
+  ]
+}

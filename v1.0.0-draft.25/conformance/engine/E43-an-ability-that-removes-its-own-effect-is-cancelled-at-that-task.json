@@ -1,0 +1,163 @@
+{
+  "id": "E43-an-ability-that-removes-its-own-effect-is-cancelled-at-that-task",
+  "series": "E",
+  "title": "A one-use ability: its task removes the effect that grants it, and the tasks after it are skipped",
+  "spec": [
+    "8.3",
+    "8.6",
+    "9.8",
+    "10.7"
+  ],
+  "comment": "Scroll grants Blast. Blast hits (Health 90), then removes Scroll. That removal ends the instance that holds Blast's grant: Blast is cancelled at that task (9.8 rule 6), so the tasks after it are skipped except cleanup tasks (8.6); the second Hit is not one, and Health stays 90. Then the grant is removed and Item.Scroll leaves (9.8 rule 4). The attempt committed, so it is activated (8.2). At 2 the controller holds no grant of Blast: the activation by name fails the Granted check (8.3).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Scroll",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Item.Scroll"
+        ],
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Blast"
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Blast",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          },
+          {
+            "Type": "RemoveEffectFromOwner",
+            "Params": {
+              "EffectClass": "Scroll"
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "scroll",
+      "at": 0,
+      "apply": "Scroll"
+    },
+    {
+      "id": "use",
+      "at": 1,
+      "activate": "Blast"
+    },
+    {
+      "id": "again",
+      "at": 2,
+      "activate": "Blast"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "grants",
+      "before": "use",
+      "grants": [
+        {
+          "ability": "Blast",
+          "level": 1,
+          "held_by": "scroll"
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "use",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "use",
+      "current": {
+        "Health": 90
+      },
+      "tags": {
+        "Item.Scroll": 0
+      }
+    },
+    {
+      "check": "grants",
+      "after": "use",
+      "grants": []
+    },
+    {
+      "check": "active",
+      "at": 1,
+      "ability": "Blast",
+      "active": false
+    },
+    {
+      "check": "events",
+      "effect": "Scroll",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Hit",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "again",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 90
+      }
+    }
+  ]
+}

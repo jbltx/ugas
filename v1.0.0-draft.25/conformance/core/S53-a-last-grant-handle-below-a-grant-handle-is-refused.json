@@ -1,0 +1,105 @@
+{
+  "id": "S53-a-last-grant-handle-below-a-grant-handle-is-refused",
+  "series": "S",
+  "title": "A LastGrantHandle below a grant handle of the snapshot: the load is refused as malformed",
+  "spec": [
+    "8.1",
+    "14.4.1"
+  ],
+  "comment": "The configuration grants Attack and Sword grants Strike. The document gives Attack the grant handle 1 and Sword's record the grant handle 2, and says LastGrantHandle is 1: the controller would issue 2 again (14.4.1, malformed). The refused load changes nothing.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Attack"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Sword",
+      "id": "s"
+    },
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Mana",
+                "BaseValue": 100
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Sword",
+            "DurationPolicy": "Infinite",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "GrantHandles": [
+              "2"
+            ]
+          }
+        ],
+        "LastEffectHandle": "1",
+        "LastGrantHandle": "1",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Attack",
+            "Level": 1,
+            "Handle": "1"
+          }
+        ]
+      }
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "malformed"
+    },
+    {
+      "check": "grants",
+      "after": "bad",
+      "grants": [
+        {
+          "ability": "Attack",
+          "level": 1
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s"
+        }
+      ]
+    }
+  ]
+}
