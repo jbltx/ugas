@@ -1,0 +1,217 @@
+{
+  "id": "E113-a-task-that-applies-an-area-effect-makes-one-area-application-per-controller",
+  "series": "E",
+  "title": "ApplyEffectToActorsInRadius with an effect that declares an Area makes one area application to each controller the task selects",
+  "spec": [
+    "10.8",
+    "17.3"
+  ],
+  "comment": "Blast is Instant, Health -10, with an Area: a sphere of Radius 3, Affiliation Hostile. caster is on team blue at the origin; r1 to r4 are on team red at 2, 4, 6 and 10. Kit, applied to caster at 0, grants Chain, whose one task is ApplyEffectToActorsInRadius with Blast, Radius 5 and Affiliation Hostile. At 1 caster activates Chain. The task selects the Hostile controllers within 5 of its owner, nearest first: r1 at 2, r2 at 4 (10.8). It makes one application to each, in that order, and each is an area application, because Blast declares an Area. To r1: the origin is r1's anchor; within 3 of it and Hostile to caster: r1 at 0, r2 at 2 (r3 is at 4): r1 90, r2 90. To r2: the origin is r2's anchor; within 3: r2 at 0, then r1 and r3, both at 2, in creation order: r2 80, r1 80, r3 90. No value depends on that tie. r4 and caster read 100. r1 takes Blast twice, r3 once, at 1. A runtime that applied Blast to each selected controller alone, ignoring its Area, gives r1 90, r2 90, r3 100. One that made a single area application around the owner gives r1 90 alone (Radius 3).",
+  "world": {
+    "configurations": [
+      {
+        "name": "Mage",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "blue"
+      },
+      {
+        "name": "Grunt",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "red"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Kit",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Chain"
+          }
+        ]
+      },
+      {
+        "Name": "Blast",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 3,
+          "Affiliation": "Hostile"
+        }
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Chain",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToActorsInRadius",
+            "Params": {
+              "EffectClass": "Blast",
+              "Radius": 5,
+              "Affiliation": "Hostile"
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Field",
+      "Placements": [
+        {
+          "Controller": "Mage",
+          "InstanceId": "caster",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "r1",
+          "Position": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "r2",
+          "Position": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "r3",
+          "Position": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "r4",
+          "Position": [
+            10,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "kit",
+      "at": 0,
+      "apply": "Kit",
+      "target": "caster"
+    },
+    {
+      "id": "chain",
+      "at": 1,
+      "activate": "Chain",
+      "controller": "caster"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "chain",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "r1",
+      "at": 2,
+      "current": {
+        "Health": 80
+      },
+      "base": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "state",
+      "controller": "r2",
+      "at": 2,
+      "current": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "state",
+      "controller": "r3",
+      "at": 2,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "r4",
+      "at": 2,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "caster",
+      "at": 2,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "events",
+      "controller": "r1",
+      "effect": "Blast",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "r3",
+      "effect": "Blast",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        }
+      ]
+    }
+  ]
+}

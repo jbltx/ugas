@@ -553,7 +553,7 @@ orientation, the identity without one, and not its placement's (§14.6).
 
 `Area`, `origin` and `Rotation` are engine parts: the reference adapter refuses an
 `Area`, inline or a pack effect's. Their expected values are derived by hand in each
-scenario's `comment`.
+scenario's `comment` (`../engine/` `E102` to `E116`).
 
 ### An `AttributeBased` magnitude or Duration written inline
 
@@ -865,7 +865,7 @@ else. It needs a scene, and names it by its `Name`.
   notice, a second unload while one is queued, a world load that drops a queued unload
   and a detached instance are not written in this format.
 
-An `unload` is an engine part.
+An `unload` is an engine part (`../engine/` `E117`, `E118`).
 
 ### World saves
 
@@ -1436,7 +1436,7 @@ for the reference implementation, not for the format: see [Engine parts](#engine
 - **Replication and prediction.**
 - **Persistence beyond what the format writes.** A world save is written for a scene
   and one controller of several is saved alone: see [World saves](#world-saves), and
-  `../engine/` `E70` to `E99` (world saves) and `E100`, `E101` (one controller of several). Not
+  `../engine/` `E70` to `E99` and `E118` (world saves) and `E100`, `E101` (one controller of several). Not
   written: a GC the host keeps outside the world (§14.6), a load requested inside an
   operation, a snapshot written in the scenario and loaded into one controller of
   several, `Rotation`, `Extensions`, and Gameplay Cues across a load. Random streams of one

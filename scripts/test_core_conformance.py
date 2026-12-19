@@ -577,7 +577,9 @@ check("the engine scenarios cover every engine part",
                      "a region evaluation", "abilities written inline", "an input trigger",
                      "an `ungrant` entry", "an `ungrant` check", "a `destroy` entry",
                      "a controller `seed`", "a `seed` on an `activate` entry",
-                     "a world save", "a snapshot of one controller among several"},
+                     "a world save", "a snapshot of one controller among several",
+                     "an Area written inline", "a supplied `origin`", "a placement `Rotation`",
+                     "an `unload` entry"},
       f"got {sorted(parts_seen)}")
 by_id_engine = {s["id"]: s for s in engine}
 by_id_all = {**{s["id"]: s for s in scenarios}, **by_id_engine}
@@ -608,13 +610,14 @@ def echo(scenario):
             "affordable", "active", "loaded", "grants", "removed", "reason")
     return [{k: e[k] for k in keys if k in e} for e in scenario["expect"]]
 # A world save or a snapshot is a document a runtime writes, which `echo` cannot make
-# from the expectations: those scenarios (E70 to E101) are left out of the echoed
+# from the expectations: those scenarios (E70 to E101, E117, E118) are left out of the echoed
 # results, and out of what the copies of the engine corpus below report. The
 # observations of a world save are tested on their own (`GOOD_WORLD`).
 SAVING = {s["id"] for s in engine
           if {"a world save", "a snapshot of one controller among several"} & set(R.engine_parts(s))}
-check("the scenarios that write a world save or one controller's snapshot are E70 to E101",
-      sorted(i[:4].rstrip("-") for i in SAVING) == sorted(f"E{n}" for n in range(70, 102)),
+check("the scenarios that write a world save or one controller's snapshot are E70 to E101, E117 and E118",
+      sorted(i[:4].rstrip("-") for i in SAVING)
+      == sorted([f"E{n}" for n in range(70, 102)] + ["E117", "E118"]),
       f"got {sorted(SAVING)}")
 echoed = [s for s in engine if s["id"] not in SAVING]
 agreeing = json.loads(json.dumps({s["id"]: echo(s) for s in echoed}))
@@ -666,8 +669,8 @@ def three_digit_id(first):
     def mutate(corpus):
         source = "E69-a-saved-state-with-a-cycle-is-refused"
         scenario = json.loads((corpus / f"{source}.json").read_text(encoding="utf-8"))
-        scenario["id"] = "E102-a-three-digit-id"
-        (corpus / "E102-a-three-digit-id.json").write_text(json.dumps(scenario), encoding="utf-8")
+        scenario["id"] = "E119-a-three-digit-id"
+        (corpus / "E119-a-three-digit-id.json").write_text(json.dumps(scenario), encoding="utf-8")
         manifest = json.loads((corpus / "manifest.json").read_text(encoding="utf-8"))
         if first:
             manifest["scenarios"].insert(manifest["scenarios"].index(source), scenario["id"])
@@ -677,7 +680,7 @@ def three_digit_id(first):
     return mutate
 after = engine_broken(three_digit_id(False))
 check("a three-digit id after a two-digit one is in order: the corpus loads, and only "
-      "its missing results fail", bool(after) and all(p.startswith("E102-") for p in after),
+      "its missing results fail", bool(after) and all(p.startswith("E119-") for p in after),
       f"got {after[:3]!r}")
 check("a three-digit id before a two-digit one is not",
       any("sorted and unique" in p for p in engine_broken(three_digit_id(True))))
@@ -2245,7 +2248,7 @@ check("every scene scenario with a state check before its first activation and n
       "of its own takes part",
       {i for i in ENGINE_RAN if i in scene_ids}
       == {s["id"] for s in engine if R.has_scene(s) and R.round_trip_plan(s)[2] is None}
-      and len(ENGINE_RAN.keys() & scene_ids) == 18, f"got {sorted(ENGINE_RAN)!r}")
+      and len(ENGINE_RAN.keys() & scene_ids) == 21, f"got {sorted(ENGINE_RAN)!r}")
 check("in a scene scenario the inserted save names no controller and closes its instant",
       all("controller" not in rw["timeline"][i] for i_d, (rw, ins) in ENGINE_RAN.items()
           if i_d in scene_ids for i in ins)
@@ -2264,13 +2267,15 @@ check("a scene scenario that saves, restores, loads or advances already is skipp
 check("the round-trip pass over the engine corpus: counts",
       (len(ENGINE_RT["runs"]), sum(len(i) for _, _, i, _ in ENGINE_RT["runs"]),
        ENGINE_RT["skipped"], ENGINE_RT["skipped_instants"])
-      == (23, 74, {R.SKIP_WORLD: 16, R.SKIP_NO_INSTANT: 27, R.SKIP_PERSISTENCE: 35},
-          {R.SKIP_ABILITY: 47}),
+      == (26, 77, {R.SKIP_WORLD: 16, R.SKIP_NO_INSTANT: 38, R.SKIP_PERSISTENCE: 37,
+                   R.SKIP_ROTATION: 1},
+          {R.SKIP_ABILITY: 48}),
       f"got {len(ENGINE_RT['runs'])} {ENGINE_RT['skipped']!r} {ENGINE_RT['skipped_instants']!r}")
 with tempfile.TemporaryDirectory(prefix="ugas-core-") as tmp:
     derived = Path(tmp)
     written = R.write_round_trip(derived, ENGINE, GENRES)
-    names = sorted(p.stem for p in derived.glob("*.json"))
+    names = sorted((p.stem for p in derived.glob("*.json")),
+                   key=lambda n: (n[0], int(n[1:].split("-")[0])))
     shutil.copy(ENGINE / "README.md", derived / "README.md")
     (derived / "manifest.json").write_text(json.dumps({"scenarios": names}), encoding="utf-8")
     try:
