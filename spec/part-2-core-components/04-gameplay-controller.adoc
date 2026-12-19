@@ -111,7 +111,8 @@ handler, a calculation, or an event or cue handler, it is carried out when the o
 operation completes: the call from outside, or the wait with what it leads to, the periodic
 execution or the expiry being processed. It comes before the next event of the instant (§9.3
 rule 4, §10.7 rule 8). Until then the GC is unchanged. Several requests are carried out in the
-order they were made. A request for a GC that is destroyed, or whose destruction is requested or
+order they were made. While queued requests are being carried out, a request is queued as inside
+an operation: it takes its place after them. A request for a GC that is destroyed, or whose destruction is requested or
 under way, does nothing.
 
 The request is the call made on the runtime. A host that tears down its own object for a GC (an
@@ -121,7 +122,9 @@ that moment. A title that wants the destruction before the next event of the ins
 call itself.
 
 A call of the runtime that destroys several GCs, such as a scene unload (§18.3), carries the
-destructions out in creation order (§17.2), one whole cleanup after another. When a host tears down
+destructions out in creation order (§17.2), one whole cleanup after another. Such a call is one
+request: made while an operation is open, it takes one place in the order of the requests, and no
+other request is carried out between two of its cleanups. When a host tears down
 several GCs at once without such a call, each teardown is a request at the moment the runtime
 learns of it, and the order of that batch is the host's; a runtime that can see the batch as one
 SHOULD carry it out in creation order.
