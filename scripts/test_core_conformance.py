@@ -153,6 +153,18 @@ def wrong_affordable(scenario):
          if e["check"] == "affordable" and e["at"] == 8)["affordable"] = True
 expect_failure("a wrong cost check", edit("G01-strategy-unit-energy", wrong_affordable),
                "affordable: expected True, got False")
+def level_one_cost(scenario):
+    next(e for e in scenario["expect"]
+         if e["check"] == "affordable" and e.get("level") == 5).pop("level")
+expect_failure("a cost check that ignores the grant's level",
+               edit("M15-the-cost-check-reads-the-grants-level", level_one_cost),
+               "affordable: expected False, got True")
+def cost_level_three(scenario):
+    next(e for e in scenario["expect"]
+         if e["check"] == "affordable" and e.get("level") == 5)["level"] = 3
+expect_failure("a cost check at a level between the curve's points",
+               edit("M15-the-cost-check-reads-the-grants-level", cost_level_three),
+               "affordable: expected False, got True")
 def wrong_pack_value(scenario):
     scenario["expect"][0]["current"]["WeaponDamage"] = 15.0
 expect_failure("a wrong value in a genre-pack scenario",

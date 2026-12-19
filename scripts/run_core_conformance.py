@@ -2348,7 +2348,8 @@ class Reference:
                 for e in self.trace.events if e.effect == expectation["effect"]
             ]}
         if check == "affordable":
-            return {"affordable": self.affordable(expectation["cost"], expectation["at"])}
+            return {"affordable": self.affordable(expectation["cost"], expectation["at"],
+                                                  expectation.get("level", 1))}
         if check == "saved":
             if expectation["save"] not in self.saves:
                 raise CorpusError(f"{self.scenario['id']}: save {expectation['save']!r} is "
@@ -2388,10 +2389,11 @@ class Reference:
             return {"list": entries}
         raise CorpusError(f"{self.scenario['id']}: unknown check {check!r}")
 
-    def affordable(self, cost_name: str, t: float) -> bool:
-        """§8.3 cost check: the Cost effect's modifiers applied to each Base Value,
-        in authored order and without clamping, leave it at or above the
-        attribute's resolved `Min` (0 when it declares none)."""
+    def affordable(self, cost_name: str, t: float, level: int = 1) -> bool:
+        """§8.3 cost check: the Cost effect's modifiers, read at `level` (the level
+        of the ability's grant, §9.9), applied to each Base Value in authored order
+        and without clamping, leave it at or above the attribute's resolved `Min`
+        (0 when it declares none)."""
         cost = next((e for e in self.world["effects"] if e["Name"] == cost_name), None)
         if cost is None:
             raise CorpusError(f"{self.scenario['id']}: unknown cost effect {cost_name!r}")
@@ -2402,11 +2404,12 @@ class Reference:
         scratch: dict = {}
         for modifier in cost.get("Modifiers", []):
             value = scratch.get(modifier["Attribute"], base[modifier["Attribute"]])
-            magnitude, operation = modifier["Magnitude"], modifier["Operation"]
-            if is_scalable(magnitude):
-                raise CorpusError(f"{self.scenario['id']}: an `affordable` check gives "
-                                  f"no level, so cost effect {cost_name!r} cannot read "
-                                  f"a curve")
+            operation = modifier["Operation"]
+            try:
+                magnitude = magnitude_at(modifier["Magnitude"], level, self.world["curves"])
+            except UnresolvedCurve as error:
+                raise CorpusError(f"{self.scenario['id']}: cost effect {cost_name!r} reads "
+                                  f"curve {error} that the world does not define") from None
             if operation in ("Add", "AddPost"):
                 value += magnitude
             elif operation == "Multiply":
