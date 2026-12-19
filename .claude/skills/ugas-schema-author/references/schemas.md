@@ -502,7 +502,7 @@ properties:
     description: Visual/audio cues to trigger
   Area:
     type: object
-    description: "Optional area application (§17.3). When present, every application of the effect is an area application: the effect is applied to every GC a §17.2 query returns around the GC it is made to, each as a single-target application. Not allowed on an ability's Cost or Cooldown effect (§8.3) or on an effect a region applies (§17.4)."
+    description: "Optional area application (§17.3). When present, every application of the effect is an area application: the effect is applied to every GC a §17.2 query returns around its origin (a supplied `WorldOrigin`, otherwise the anchor of the GC it is made to), each as a single-target application. Not allowed on an ability's Cost or Cooldown effect (§8.3) or on an effect a region applies (§17.4)."
     required:
       - Shape
     additionalProperties: false

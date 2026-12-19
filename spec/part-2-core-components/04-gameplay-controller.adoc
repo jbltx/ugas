@@ -79,6 +79,9 @@ A GC that a document or a message names has an _identity_: a non-empty string, g
 6. Initial Effects are applied
 7. Replication is configured (if networked)
 
+A GC has its anchor, when it has one, its team and its place in creation order (§17.2) before
+step 6.
+
 A grant the runtime refuses at step 4 — an ability with an extension task the runtime does not
 implement (§10.7), or with a cost or cooldown effect that §8.3 does not allow (the wrong duration policy, or an `Area`) — does not stop the
 initialisation. The GC is created without that ability, the runtime reports the ability and the
@@ -264,8 +267,9 @@ interface AreaApplicationResult {
 /**
  * Makes the area application of an effect that declares an `Area`, to `target`, and returns its
  * result. It is the same application as `ApplyGameplayEffectToTarget` makes for such an effect.
- * For an effect with no `Area` it makes one ordinary application to `target`, and its result has
- * that one target with the handle the application returned.
+ * For an effect with no `Area` it makes one ordinary application to `target`. Its result is
+ * `Made: true` with that one target and the handle the application returned, the invalid handle
+ * when it failed. When §9.1 says no application is made, the result is `Made: false` with no target.
  */
 ApplyGameplayEffectInArea(
   target: GameplayController,

@@ -77,9 +77,10 @@ struct EffectMetadata {
 Applying an effect to a target GC either succeeds and returns a valid handle, or fails, returns the
 invalid handle and changes nothing — no modifier, tag, ability grant, cue or event. One thing is not undone: the
 derived seed drawn for the application, when the effect has `Executions` (§9.5 rule 3). An effect
-that declares an `Area` is the exception: each call that applies it is an area application
-(§17.3), which has no handle of its own. The call returns the invalid handle though the area
-application may be made and change its targets; `ApplyGameplayEffectInArea` (§4.5) gives its
+that declares an `Area` is the exception: `ApplyGameplayEffectToSelf` and
+`ApplyGameplayEffectToTarget` (§4.5) make an area application of it (§17.3), which has no handle of
+its own. They return the invalid handle though the area application may be made and change its
+targets; `ApplyGameplayEffectInArea` (§4.5) gives its
 result.
 
 An application is made to a GC that exists, in the name of an instigator that exists. When the
@@ -1169,8 +1170,10 @@ struct ActiveEffectHandle {
   /** A positive integer, never used again in the target GC along the timeline the GC is on (§14.4). 0 is the invalid handle. A runtime-generated effect (§9.7) takes no handle from this sequence and is not addressable by handle. */
   Handle: number;
   /**
-   * False when the application failed (the handle is invalid). Also false for an effect that
-   * declares an Area, made or not: an area application has no handle (§17.3 rule 7).
+   * False when the application failed (the handle is invalid). Also false in the handle
+   * `ApplyGameplayEffectToSelf` and `ApplyGameplayEffectToTarget` return for an effect that
+   * declares an `Area`, made or not: an area application has no handle of its own (§17.3 rule 7).
+   * The handle of each of its targets is an ordinary one.
    */
   WasApplied: boolean;
 }

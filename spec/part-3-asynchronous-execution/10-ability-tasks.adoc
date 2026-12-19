@@ -278,9 +278,9 @@ Throttling trades responsiveness for cost. The interval SHOULD be chosen per tas
 | Spatial (gameplay-critical)
 | Every frame (0)
 | Hit detection and targeting where a missed frame is player-visible
-| Spatial (ambient / AOE)
+| Spatial (ambient)
 | 50-100 ms
-| Lingering area effects and aura acquisition; sub-frame precision is unnecessary
+| Regions (§17.4), auras and perception; sub-frame precision is unnecessary
 | Temporal
 | Every frame (0)
 | Driven by the timer subsystem; cost is already O(1) per task
