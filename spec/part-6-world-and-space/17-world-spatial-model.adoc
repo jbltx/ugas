@@ -245,8 +245,9 @@ Normative:
 
 . *Made or not made.* An area application is _made_ when its origin and its radius are resolved
   (rules 2 and 3) and its query has run. It is made when the query returns no anchor, and when
-  every one of its targets fails its own application. It is _not made_, tested in this order: when
-  it names no instigator (rule 8); when the GC it is made to is destroyed, its cleanup complete
+  every one of its targets fails its own application. It is _not made_ when it has no
+  instigator (rule 8): an application made with no instigator named is self-applied and has one
+  (§9.9); when the GC it is made to is destroyed, its cleanup complete
   (§4.3); when its instigator is destroyed or has reached step 2 of its cleanup, which ends every
   reference to it (§4.3, §9.9); when the instigator and the GC it is made to are not on one clock
   (§9.1); when it has no origin; when it is a `Cone` whose instigator has no anchor; and when its
@@ -276,7 +277,7 @@ Normative:
   relative to the instigator. The instigator's own anchor is a candidate only when `Affiliation` is
   `Any`, `Allied` or `SelfOnly`; `ExcludeSelf` (the default), `Hostile` and `Neutral` never include it.
   The GC the application is made to takes no part beyond rules 1 to 3: it exists and is on the
-  clock, it gives the origin when none is supplied, and it is what a `Source: Target` radius reads.
+  instigator's clock, it gives the origin when none is supplied, and it is what a `Source: Target` radius reads.
   Unless the query returns it, the effect is not applied to it, its tags are not tested (§9.1) and it
   holds nothing of the application. When the query returns it, it is a target like any other. A GC
   whose cleanup has begun (§4.3) is returned to no area application. An area application made to such
