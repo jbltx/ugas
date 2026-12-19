@@ -249,10 +249,10 @@ order. A cancelled node adds its cooldown and no tag.
 No fixture sets `local_failure` or `late_nonpredictable` on a request with an ineligible node,
 so an adapter may attach the failure to the execution of the last node. The runner's tests
 keep that true.
-`late_nonpredictable` unwinds the whole request. §13.4 requires the unwind of the activation in
-which the dependency is found and of every activation that depends on it, and allows the other
-activations of the same request to be unwound too, so the flag is correct wherever the dependency
-is found. This format cannot write a find in a dependent node that keeps the rest of the request
+`late_nonpredictable` unwinds the whole request, which §13.4 allows wherever the dependency is
+found. No fixture sets it on a request with more than one node, so a runtime that unwinds only the
+activation and its descendants gives the same observations; the runner's tests keep that true.
+This format cannot write a find in a dependent node that keeps the rest of the request
 predicted, nor a find after the request was sent or at a replay.
 
 | Observation | Type and order | Meaning |

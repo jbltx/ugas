@@ -108,7 +108,16 @@
           1,
           2
         ],
-        "rolls": {}
+        "rolls": {},
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "unwind:2",
+          "send:2",
+          "replay:1",
+          "update:1"
+        ]
       }
     },
     {
@@ -157,7 +166,17 @@
           "effects": []
         },
         "journal": [],
-        "pending": []
+        "pending": [],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "unwind:2",
+          "send:2",
+          "replay:1",
+          "update:1",
+          "update:2"
+        ]
       }
     }
   ]
