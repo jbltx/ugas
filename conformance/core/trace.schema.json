@@ -277,9 +277,8 @@
           "$ref": "#/definitions/state"
         },
         "states": {
-          "description": "Several controllers: the state of every controller after the event. After a `restored` or `loaded` event of a world save, exactly the instances the document lists: an instance that is no placement appears there, and an identity the load ended and the document does not list is absent from that event on. A controller that is not created yet (the event is a startup effect of a controller declared before it) has its `initial_states` entry. A destroyed controller, from its `destroyed` event on, has its final state: Base Values as both `current` and `base`, no tags, no grants, no `position`, and `regions: []` in a scene.",
+          "description": "Several controllers: the state of every controller after the event. After a `restored` or `loaded` event of a world save, exactly the instances the document lists, none when it lists none: an instance that is no placement appears there, and an identity the load ended and the document does not list is absent from that event on. A controller that is not created yet (the event is a startup effect of a controller declared before it) has its `initial_states` entry. A destroyed controller, from its `destroyed` event on, has its final state: Base Values as both `current` and `base`, no tags, no grants, no `position`, and `regions: []` in a scene.",
           "type": "object",
-          "minProperties": 1,
           "propertyNames": {
             "pattern": "^[a-z][a-z0-9-]*$"
           },
