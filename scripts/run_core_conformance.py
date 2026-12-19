@@ -95,7 +95,7 @@ SUPPORT_FILES = frozenset({"README.md", "format.schema.json", "manifest.json",
 FORMAT_SCHEMA = "format.schema.json"
 TRACE_SCHEMA = "trace.schema.json"
 # The series the reference implementation runs, and the one it does not.
-SERIES = "CBPXTMGSHD"
+SERIES = "CBPXTMGSHDQ"
 ENGINE_SERIES = "E"
 
 # The name of the generated effect that holds a controller's `OwnedTags` (§9.7).
@@ -1619,9 +1619,9 @@ def load_pack(genres: Path, name: str) -> dict:
 CONVERTED_EFFECT_FIELDS = frozenset({
     "Name", "DurationPolicy", "Duration", "Period", "Modifiers", "GrantedTags",
     "ApplicationRequiredTags", "ApplicationBlockedTags", "ExecutionPolicy",
-    "MaxInstances", "Priority", "GrantedAbilities",
+    "MaxInstances", "Priority", "GrantedAbilities", "GameplayCues",
 })
-INERT_EFFECT_FIELDS = frozenset({"$schema", "EffectTags", "GameplayCues", "Metadata"})
+INERT_EFFECT_FIELDS = frozenset({"$schema", "EffectTags", "Metadata"})
 
 
 def scalar_magnitude(magnitude, what: str):
@@ -1969,8 +1969,11 @@ def simulator_config(scenario: dict, world: dict) -> tuple:
         entries.append(simulator_effect(
             {"Name": OWNED_TAGS_EFFECT, "DurationPolicy": "Infinite",
              "GrantedTags": world["owned_tags"]}, 0.0))
+    cues = {}
     for name, level in zip(world["startup"], world["startup_levels"]):
         levels.append(level)
+        if lookup(name).get("GameplayCues"):
+            cues[len(entries)] = tuple(lookup(name)["GameplayCues"])
         entries.append(simulator_effect(lookup(name), 0.0, None, level, world["curves"]))
 
     indices, positions, seen, title_grants, executions = {}, {}, set(), [], {}
@@ -2000,6 +2003,8 @@ def simulator_config(scenario: dict, world: dict) -> tuple:
         positions[len(entries)] = position
         if "Executions" in lookup(step["apply"]):
             executions[len(entries)] = lookup(step["apply"])["Executions"]
+        if lookup(step["apply"]).get("GameplayCues"):
+            cues[len(entries)] = tuple(lookup(step["apply"])["GameplayCues"])
         levels.append(step.get("level", 1))
         entries.append(simulator_effect(lookup(step["apply"]), step["at"],
                                         step.get("remove_at"), step.get("level", 1),
@@ -2020,7 +2025,7 @@ def simulator_config(scenario: dict, world: dict) -> tuple:
               for g in simulator_grants(world["grants"])]
     return config, indices, {"levels": levels, "generated": generated, "positions": positions,
                              "grants": grants, "title_grants": title_grants,
-                             "executions": executions}
+                             "executions": executions, "cues": cues}
 
 
 # ------------------------------------------------------------------ observations
@@ -2069,7 +2074,7 @@ class Reference:
                                      details["generated"], calls, details["grants"],
                                      details["title_grants"],
                                      None if seed is None else int(seed),
-                                     details["executions"], roll)
+                                     details["executions"], roll, details["cues"])
         except S.ConfigError as exc:
             raise CorpusError(f"{scenario['id']}: the reference implementation "
                               f"rejects the scenario: {exc}") from exc
@@ -2181,8 +2186,10 @@ class Reference:
             raise CorpusError(f"{self.scenario['id']}: a snapshot names unknown effect {name!r}")
         entry = simulator_effect(effects[name], 0.0, None, level, self.world["curves"])
         # Its `Executions` (`Roll`), which the simulator is given by application.
-        return dataclasses.replace(S.parse_effects([entry])[0], level=level, instance_id=-1,
-                                   executions=tuple(effects[name].get("Executions", ())))
+        return dataclasses.replace(
+            S.parse_effects([entry])[0], level=level, instance_id=-1,
+            executions=tuple(effects[name].get("Executions", ())),
+            gameplay_cues=tuple(dict.fromkeys(effects[name].get("GameplayCues", ()))))
 
     def trace_document(self) -> dict:
         """The run as a trace (`trace.schema.json`): every event in processing
@@ -2222,6 +2229,13 @@ class Reference:
                          "timeline": event.call}
                 if event.kind == "refused":
                     entry["reason"] = self.loads[event.save][1]
+            elif event.kind == "cue":
+                # A cue notification (§12.4), right after the event that caused
+                # it, with that event's `timeline`.
+                entry = {"at": event.time, "event": "cue", "effect": event.effect,
+                         "cue": event.cue, "type": event.notify}
+                if event.application in self.positions:
+                    entry["timeline"] = self.positions[event.application]
             elif event.save is not None:
                 entry = {"at": event.time, "event": EVENT_NAMES[event.kind],
                          "save": event.save, "timeline": event.call}
@@ -2345,8 +2359,20 @@ class Reference:
         if check == "events":
             return {"sequence": [
                 {"event": EVENT_NAMES[e.kind], "at": e.time}
-                for e in self.trace.events if e.effect == expectation["effect"]
+                for e in self.trace.events
+                if e.effect == expectation["effect"] and e.kind != "cue"
             ]}
+        if check == "cues":
+            return {"sequence": [
+                {"at": e.time, "cue": e.cue, "type": e.notify, "effect": e.effect}
+                for e in self.trace.events
+                if e.kind == "cue" and expectation.get("cue", e.cue) == e.cue
+            ]}
+        if check == "active_cues":
+            event = self.moment(expectation)
+            listed = [] if event is None else event.active_cues
+            return {"cues": [{"cue": tag, "effect": effect, "level": level}
+                             for tag, effect, level in listed]}
         if check == "affordable":
             return {"affordable": self.affordable(expectation["cost"], expectation["at"],
                                                   expectation.get("level", 1))}
@@ -2490,6 +2516,23 @@ def compare(expectation: dict, observed, rel_tol: float = REL_TOL,
             for g, w in zip(got, want))
         if not same:
             problems.append(f"sequence: expected {want!r}, got {got!r}")
+    elif check == "cues":
+        want, got = expectation["sequence"], observed.get("sequence")
+        same = isinstance(got, list) and len(got) == len(want) and all(
+            isinstance(g, dict) and set(g) == {"at", "cue", "type", "effect"}
+            and (g["cue"], g["type"], g["effect"]) == (w["cue"], w["type"], w["effect"])
+            and numbers_equal(g["at"], w["at"], rel_tol, abs_tol)
+            for g, w in zip(got, want))
+        if not same:
+            problems.append(f"sequence: expected {want!r}, got {got!r}")
+    elif check == "active_cues":
+        want, got = expectation["cues"], observed.get("cues")
+        same = isinstance(got, list) and len(got) == len(want) and all(
+            isinstance(g, dict) and set(g) == {"cue", "effect", "level"}
+            and type(g["level"]) is int and g == w
+            for g, w in zip(got, want))
+        if not same:
+            problems.append(f"cues: expected {want!r}, got {got!r}")
     elif check == "affordable":
         if observed.get("affordable") is not expectation["affordable"]:
             problems.append(f"affordable: expected {expectation['affordable']!r}, got "
@@ -2896,9 +2939,10 @@ def compare_traces(expected: dict, observed: dict, rel_tol: float = REL_TOL,
                  f"{e.get('effect', e.get('save', e.get('load', e.get('advance'))))} "
                  f"at {e['at']:g})")
         if (o["event"], o.get("effect"), o.get("ability"), o.get("save"), o.get("load"),
-                o.get("advance"), o.get("reason")) != (
+                o.get("advance"), o.get("reason"), o.get("cue"), o.get("type")) != (
                     e["event"], e.get("effect"), e.get("ability"), e.get("save"),
-                    e.get("load"), e.get("advance"), e.get("reason")):
+                    e.get("load"), e.get("advance"), e.get("reason"), e.get("cue"),
+                    e.get("type")):
             name = o.get("effect", o.get("ability", o.get("save")))
             problems.append(f"{label}: is {o['event']} {name}")
             # Everything after an event out of place differs too: report the first.

@@ -34,7 +34,7 @@
           },
           "expect": {
             "items": {
-              "if": {"properties": {"check": {"enum": ["state", "executions", "events", "affordable", "active"]}}},
+              "if": {"properties": {"check": {"enum": ["state", "executions", "events", "affordable", "active", "cues", "active_cues"]}}},
               "then": {"required": ["controller"]},
               "else": {"properties": {"check": {"not": {"enum": ["grants", "ungrant"]}}}}
             }
@@ -186,9 +186,9 @@
     "id": {
       "description": "Stable identifier; equals the file name without .json. Two digits, or three past 99.",
       "type": "string",
-      "pattern": "^[CBPXTMGSHDE][0-9]{2,3}-[a-z0-9]+(-[a-z0-9]+)*$"
+      "pattern": "^[CBPXTMGSHDQE][0-9]{2,3}-[a-z0-9]+(-[a-z0-9]+)*$"
     },
-    "series": {"enum": ["C", "B", "P", "X", "T", "M", "G", "S", "H", "D", "E"]},
+    "series": {"enum": ["C", "B", "P", "X", "T", "M", "G", "S", "H", "D", "Q", "E"]},
     "title": {"type": "string", "minLength": 1},
     "spec": {
       "description": "Sections of the specification the scenario pins, e.g. \"5.3\".",
@@ -560,6 +560,11 @@
         "ExecutionPolicy": {"enum": ["RunInParallel", "RunInSequence", "RunInMerge"]},
         "MaxInstances": {"type": "integer", "minimum": 1},
         "Priority": {"type": "integer"},
+        "GameplayCues": {
+          "description": "The cue tags of the effect (12.3), as in the entity schema: a tag may be listed twice and counts once (12.4). Each application, execution and instance sends its notifications: a `cues` and an `active_cues` check observe them.",
+          "type": "array",
+          "items": {"$ref": "#/definitions/tag"}
+        },
         "Area": {
           "description": "An area application (17.3) with the entity schema's field names and defaults: the effect is applied to each controller the query returns, nearest first, each as a single-target application. `Radius` has the three forms of `Duration`. `HalfAngleDeg` is written with `Cone` and not with `Sphere`. Engine part: the reference adapter does not run it.",
           "type": "object",
@@ -1299,6 +1304,64 @@
             "removed": {"type": "boolean"},
             "comment": {"type": "string"}
           }
+        },
+        {
+          "description": "The cue notifications (12.4) of the controller, in order, each `{at, cue, type, effect}`: every one, or those of one cue tag. The list is compared exactly.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["check", "sequence"],
+          "properties": {
+            "check": {"const": "cues"},
+            "controller": {"description": "The controller observed, when there are several.", "$ref": "#/definitions/id"},
+            "cue": {"description": "Only the notifications of this cue tag.", "$ref": "#/definitions/tag"},
+            "sequence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["at", "cue", "type", "effect"],
+                "properties": {
+                  "at": {"type": "number", "minimum": 0},
+                  "cue": {"$ref": "#/definitions/tag"},
+                  "type": {"enum": ["Execute", "Add", "Remove"]},
+                  "effect": {"description": "The Name of the effect of the instance or application that caused it.", "$ref": "#/definitions/name"}
+                }
+              }
+            },
+            "comment": {"type": "string"}
+          }
+        },
+        {
+          "description": "What GetActiveCues (12.4) returns at a moment: one entry per cue tag whose count is at least 1, with the effect Name and Level of the running instance carrying it that became active first, in the order those instances became active.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["check", "cues"],
+          "properties": {
+            "check": {"const": "active_cues"},
+            "controller": {"description": "The controller observed, when there are several.", "$ref": "#/definitions/id"},
+            "at": {"description": "After every event due at or before this time.", "type": "number", "minimum": 0},
+            "after": {"description": "Immediately after this timeline entry was processed.", "type": "string"},
+            "before": {"description": "Immediately before this timeline entry is processed.", "type": "string"},
+            "cues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["cue", "effect", "level"],
+                "properties": {
+                  "cue": {"$ref": "#/definitions/tag"},
+                  "effect": {"$ref": "#/definitions/name"},
+                  "level": {"type": "integer", "minimum": 1}
+                }
+              }
+            },
+            "comment": {"type": "string"}
+          },
+          "oneOf": [
+            {"required": ["at"]},
+            {"required": ["after"]},
+            {"required": ["before"]}
+          ]
         },
         {
           "description": "Whether a controller's grant of an ability has an active attempt at a moment (8.2).",

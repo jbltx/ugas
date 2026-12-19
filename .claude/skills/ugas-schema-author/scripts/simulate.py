@@ -160,6 +160,10 @@ class ActiveEffect:
     # `execute` callback given to `Engine` runs each one. Not a key of the YAML
     # config; a caller passes them to `Engine` by config entry.
     executions: tuple = ()
+    # The effect's GameplayCues (§12.4), in declared order with a tag listed twice
+    # kept once. Not a key of the YAML config either: a caller passes them to
+    # `Engine` by config entry.
+    gameplay_cues: tuple = ()
 
 
 class Stream:
@@ -1459,6 +1463,15 @@ class TraceEvent:
     # its own (§9.8), so a trace for readers leaves them out.
     grants: Optional[List[Grant]] = None
     title: Optional[int] = None
+    # A cue notification (§12.4) is an event of kind `cue` right after the event
+    # that caused it: `effect` is the effect's Name, `cue` the tag and `notify`
+    # one of `Execute`, `Add`, `Remove`.
+    cue: Optional[str] = None
+    notify: Optional[str] = None
+    # `GetActiveCues` after the event: `(tag, effect name, level)` per cue tag
+    # whose count is at least 1, from the running instance that became active
+    # first, in the order those instances became active.
+    active_cues: Optional[List[tuple]] = None
 
 
 class Engine:
@@ -1474,7 +1487,8 @@ class Engine:
                  generated: Iterable[int] = (), grants: Iterable[tuple] = (),
                  seed: Optional[int] = None,
                  executions: Optional[Dict[int, tuple]] = None,
-                 execute: Any = None) -> None:
+                 execute: Any = None,
+                 cues: Optional[Dict[int, tuple]] = None) -> None:
         """`levels[i]` is the Level of config entry `i` (default 1); the entries
         listed in `generated` are runtime-generated effects; `grants` are the
         controller configuration's grants, `(ability, level, input)`, made at
@@ -1487,16 +1501,22 @@ class Engine:
         modifiers it writes to the Base Values. `seed` is the Seed of the
         controller stream: each application of an effect with calculations draws
         a derived seed from it before the tests of §9.1, whatever their result,
-        and the instance holds the stream of that seed (§9.5 rule 3)."""
+        and the instance holds the stream of that seed (§9.5 rule 3).
+
+        `cues[i]` lists the GameplayCues of config entry `i` (§12.4). The engine
+        counts them per tag over its running instances and emits a `cue` event
+        for each notification."""
         self.attributes, self.clamp_rules, self.effects = build_world(config)
         generated = set(generated)
         executions = executions or {}
+        cues = cues or {}
         self.effects = [
             dataclasses.replace(
                 effect,
                 level=levels[effect.instance_id] if levels else 1,
                 generated=effect.instance_id in generated,
                 executions=tuple(executions.get(effect.instance_id, ())),
+                gameplay_cues=tuple(dict.fromkeys(cues.get(effect.instance_id, ()))),
             )
             for effect in self.effects
         ]
@@ -1514,6 +1534,8 @@ class Engine:
         # Applications waiting behind a running RunInSequence instance, per effect.
         self.queues: Dict[str, List[Queued]] = {}
         self.tag_counts: Dict[str, int] = {}
+        # Per cue tag, the running instances that carry it (§12.4 counting).
+        self.cue_counts: Dict[str, int] = {}
         # The handle each application returned, by config entry. This is the
         # caller's memory, not the GC's: a restore leaves it as it is (§14.4).
         self._handles: Dict[int, int] = {}
@@ -1618,7 +1640,54 @@ class Engine:
             event.base_values = self.base_values()
             event.tags = dict(self.tag_counts)
             event.grants = [dataclasses.replace(g) for g in self.grants]
+            event.active_cues = self.active_cues()
         self._out.append(event)
+
+    # ------------------------------------------------------------- cues (§12.4)
+    def active_cues(self) -> List[tuple]:
+        """`GetActiveCues`: one `(tag, effect name, level)` per cue tag whose count
+        is at least 1, from the running instance carrying it that became active
+        first, in the order those instances became active. Two tags of one
+        instance are in the order its effect lists them."""
+        listed: Dict[str, tuple] = {}
+        for inst in self.instances:
+            for tag in inst.definition.gameplay_cues:
+                if tag not in listed:
+                    listed[tag] = (tag, inst.definition.name, inst.definition.level)
+        return list(listed.values())
+
+    def _cue(self, now: float, notify: str, tag: str, effect: str) -> None:
+        self._emit(now, "cue", effect)
+        self._out[-1].cue, self._out[-1].notify = tag, notify
+
+    def _cues_executed(self, effect: ActiveEffect, now: float) -> None:
+        """`Execute` for each cue tag: an Instant application, a periodic execution."""
+        for tag in effect.gameplay_cues:
+            self._cue(now, "Execute", tag, effect.name)
+
+    def _cues_started(self, inst: EffectInstance, now: float) -> None:
+        """An instance became active: `Add` for each tag whose count goes 0 -> 1."""
+        for tag in inst.definition.gameplay_cues:
+            self.cue_counts[tag] = self.cue_counts.get(tag, 0) + 1
+            if self.cue_counts[tag] == 1:
+                self._cue(now, "Add", tag, inst.definition.name)
+
+    def _cues_ended(self, inst: EffectInstance, now: float) -> None:
+        """An instance ended: `Remove` for each tag whose count goes 1 -> 0."""
+        for tag in inst.definition.gameplay_cues:
+            remaining = self.cue_counts[tag] - 1
+            if remaining:
+                self.cue_counts[tag] = remaining
+            else:
+                del self.cue_counts[tag]
+                self._cue(now, "Remove", tag, inst.definition.name)
+
+    def _recount_cues(self) -> None:
+        """The counts of the running instances, sending nothing (a restore)."""
+        self.cue_counts = {}
+        for inst in self.instances:
+            for tag in inst.definition.gameplay_cues:
+                self.cue_counts[tag] = self.cue_counts.get(tag, 0) + 1
 
     # ------------------------------------------------------------ grants (§9.8)
     def _make_grant(self, ability: str, level: int, bound: Optional[str], holder: int) -> int:
@@ -1703,6 +1772,7 @@ class Engine:
             # An Instant effect's stream lives for its one execution.
             self._write_execution(effect, stream)
             self._emit(now, "apply", effect.name)
+            self._cues_executed(effect, now)
             return
 
         # The instance key is (target, effect name); this world has one target.
@@ -1795,6 +1865,7 @@ class Engine:
             # execution on application and its events (§9.8 rule 1).
             self._make_grants(inst)
             self._emit(now, "apply", effect.name)
+            self._cues_started(inst, now)
         else:
             # Periodic durational (§5.2): the effect's `Multiply` modifiers
             # remain Current-Value modifiers for its whole lifetime, while
@@ -1809,6 +1880,8 @@ class Engine:
             )
             self._make_grants(inst)
             self._emit(now, "apply", effect.name)
+            # `Add` comes before the `Execute` of the execution on application.
+            self._cues_started(inst, now)
             # The first execution lands at `start` when the effect executes on
             # application, otherwise one full period later.
             if effect.execute_on_application:
@@ -1824,6 +1897,7 @@ class Engine:
         # Every execution continues the instance's own stream (§9.5 rule 3).
         self._write_execution(inst.definition, inst.stream, periodic=True)
         self._emit(now, "tick", inst.definition.name)
+        self._cues_executed(inst.definition, now)
 
     def _tick(self, inst: EffectInstance, n: int, now: float) -> None:
         # The next execution is always scheduled, even past the current expiry,
@@ -1892,6 +1966,7 @@ class Engine:
                 del self.tag_counts[tag]
         name = inst.definition.name
         self._emit(now, kind, name)
+        self._cues_ended(inst, now)
         # RunInSequence: the next queued application starts the instant this one
         # ends, with a fresh duration and period timer.
         queue = self.queues.get(name)
@@ -2073,6 +2148,9 @@ class Engine:
         self._last_grant_handle = self._restored_last_grant_handle(document)
         for effect in generated:
             self._regenerate(effect, now)
+        # A restore sends no cue notification: the counts are those of the
+        # restored running instances, as if they had been counted all along.
+        self._recount_cues()
 
     def _restore_base_values(self, document: Dict[str, Any]) -> None:
         restored = set()
@@ -2286,17 +2364,18 @@ def run_trace(config: Dict[str, Any], duration: float,
               levels: Optional[List[int]] = None, generated: Iterable[int] = (),
               calls: Iterable[tuple] = (), grants: Iterable[tuple] = (),
               title_grants: Iterable[tuple] = (), seed: Optional[int] = None,
-              executions: Optional[Dict[int, tuple]] = None, execute: Any = None) -> Trace:
+              executions: Optional[Dict[int, tuple]] = None, execute: Any = None,
+              cues: Optional[Dict[int, tuple]] = None) -> Trace:
     """Run a config to `duration` and return every event with the state after it.
 
     `levels`, `generated` and `grants` are passed to `Engine`; `calls` is a list
     of `(time, order, call)` for `Engine.call_at`, `title_grants` a list of
     `(time, order, TitleGrant)` for `Engine.grant_at`. `seed`, `executions` and
-    `execute` are passed to `Engine`. Independent of any sampling step.
+    `execute` are passed to `Engine`, and `cues` too. Independent of any sampling step.
     Does not mutate `config`.
     """
     duration = check_run_parameter("duration", duration, minimum_exclusive=False)
-    engine = Engine(config, levels, generated, grants, seed, executions, execute)
+    engine = Engine(config, levels, generated, grants, seed, executions, execute, cues)
     for time, order, call in calls:
         engine.call_at(time, order, call)
     for time, order, grant in title_grants:

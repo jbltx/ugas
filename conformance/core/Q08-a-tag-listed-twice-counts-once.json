@@ -1,0 +1,66 @@
+{
+  "id": "Q08-a-tag-listed-twice-counts-once",
+  "series": "Q",
+  "title": "A cue tag listed twice in one effect counts once, and an explicit removal sends Remove",
+  "spec": [
+    "12.4"
+  ],
+  "comment": "Aura is Infinite and lists GameplayCue.Glow twice. Applied at 1: the instance counts once, 0 -> 1, one Add. Removed at 3 (remove_at): 1 -> 0, one Remove at 3. Listed twice, it would otherwise count 2 and the removal would leave 1 with no Remove. The cue filter keeps only GameplayCue.Glow.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Aura",
+        "DurationPolicy": "Infinite",
+        "GameplayCues": [
+          "GameplayCue.Glow",
+          "GameplayCue.Glow"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Aura",
+      "remove_at": 3
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "cues",
+      "cue": "GameplayCue.Glow",
+      "sequence": [
+        {
+          "at": 1,
+          "cue": "GameplayCue.Glow",
+          "type": "Add",
+          "effect": "Aura"
+        },
+        {
+          "at": 3,
+          "cue": "GameplayCue.Glow",
+          "type": "Remove",
+          "effect": "Aura"
+        }
+      ]
+    },
+    {
+      "check": "active_cues",
+      "at": 2,
+      "cues": [
+        {
+          "cue": "GameplayCue.Glow",
+          "effect": "Aura",
+          "level": 1
+        }
+      ]
+    }
+  ]
+}
