@@ -107,7 +107,8 @@ handler, a calculation, or an event or cue handler, it is carried out when the o
 operation completes: the call from outside, or the wait with what it leads to, the periodic
 execution or the expiry being processed. It comes before the next event of the instant (§9.3
 rule 4, §10.7 rule 8). Until then the GC is unchanged. Several requests are carried out in the
-order they were made. A request for a GC that is destroyed, or whose destruction is requested or
+order they were made. While queued requests are being carried out, a request is queued as inside
+an operation: it takes its place after them. A request for a GC that is destroyed, or whose destruction is requested or
 under way, does nothing.
 
 The request is the call made on the runtime. A host that tears down its own object for a GC (an
