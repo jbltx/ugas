@@ -21,6 +21,9 @@ A series can be adopted alone, with one exception: the `R4` fixtures use the `pr
 model, so a runtime finishes series R only once it implements that model.
 `R4-authority-fallback` and `R4-late-nonpredictable` show the two fallbacks of §9.5 rule 4
 (prediction declined, prediction unwound) and that neither leaves a draw.
+`R4-late-nonpredictable-keeps-other-speculation` shows that the unwind of one request keeps the
+speculation of another, which is replayed after an update, while the unwound request is never
+replayed and never sent twice (§13.4).
 `R4-invalid-seed-text` and `R4-invalid-seed-range` show §13.4: a seed that is not an unsigned
 64-bit integer declines prediction, whether or not the request draws.
 `R4-replay-restores-stream` and `R4-streams-per-seed-and-sub` show §9.5 rule 3: a predicted
@@ -246,6 +249,11 @@ order. A cancelled node adds its cooldown and no tag.
 No fixture sets `local_failure` or `late_nonpredictable` on a request with an ineligible node,
 so an adapter may attach the failure to the execution of the last node. The runner's tests
 keep that true.
+`late_nonpredictable` unwinds the whole request, which §13.4 allows wherever the dependency is
+found. No fixture sets it on a request with more than one node, so a runtime that unwinds only the
+activation and its descendants gives the same observations; the runner's tests keep that true.
+This format cannot write a find in a dependent node that keeps the rest of the request
+predicted, nor a find after the request was sent or at a replay.
 
 | Observation | Type and order | Meaning |
 |---|---|---|
