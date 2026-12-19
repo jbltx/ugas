@@ -148,6 +148,9 @@ scenario is wrong, and the specification decides which.
 | `E116` | The controller an area application is made to gives the origin and is not tested: it is a target only when the query returns it | §17.3 |
 | `E117` | An unload destroys the instances of the scene's placements in creation order, keeps any other controller, then removes the regions with an exit for each member | §14.6, §17.4, §18.3 |
 | `E118` | A world load into a world whose scene was unloaded brings back the scene's regions and the saved instances | §14.4, §14.6, §18.3 |
+| `E119` | A `Cooldown` whose `Duration` reads a curve lasts as long as the curve gives at the level of a grant a `grant` entry made | §8.3, §9.4.2, §9.9 |
+| `E120` | An ability the configuration grants at `Level` 3 pays its cost at level 3, beside one granted at level 1 | §4.6, §8.3, §9.9 |
+| `E121` | An effect a task applies is applied at the level of a grant a `grant` entry made | §9.9, §10.8 |
 
 `E05`, `E06` and `E28` only tell a runtime apart when the clock is advanced in large
 steps as well as small ones. Run them, like the core corpus, at several step sizes.

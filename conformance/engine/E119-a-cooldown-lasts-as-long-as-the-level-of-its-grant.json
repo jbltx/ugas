@@ -1,0 +1,200 @@
+{
+  "id": "E119-a-cooldown-lasts-as-long-as-the-level-of-its-grant",
+  "series": "E",
+  "title": "A Cooldown whose Duration reads a curve lasts as long as the curve gives at the level of the grant a timeline entry made",
+  "spec": [
+    "8.3",
+    "8.4",
+    "9.4.2",
+    "9.9"
+  ],
+  "comment": "The grant entry at 0.5 grants Dash by title code with level 3 (4.5). 9.9 Level: the Cooldown of an ability is applied at the level of the grant, so DashCooldown lasts DashTime(3) = 5 (9.4.2; the curve has a point at 1 and at 3, no interpolation is involved). At 1 Dash commits: DashCooldown is applied at 1 and grants Cooldown.Dash until 1 + 5 = 6 (8.3: on cooldown exactly while the tag is held), and the task applies Ping, Hits 0 + 1 = 1. At 4 Cooldown.Dash is held: rejected, Hits stays 1. At 6 the cooldown expires; at 6.5 Dash commits again, Hits 2, and the new cooldown lasts until 6.5 + 5 = 11.5. A runtime that applied the cooldown at level 1 would read DashTime(1) = 2: the cooldown would expire at 3, the attempt at 4 would activate (Hits 2) and the tag would be 0 at 5.9.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Hits",
+        "BaseValue": 0
+      }
+    ],
+    "curves": [
+      {
+        "Name": "DashTime",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 2
+          },
+          {
+            "In": 3,
+            "Out": 5
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "DashCooldown",
+        "DurationPolicy": "HasDuration",
+        "Duration": {
+          "Type": "ScalableFloat",
+          "Curve": "DashTime"
+        },
+        "GrantedTags": [
+          "Cooldown.Dash"
+        ]
+      },
+      {
+        "Name": "Ping",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Hits",
+            "Operation": "Add",
+            "Magnitude": 1
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Dash",
+        "Cooldown": "DashCooldown",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Ping"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "g",
+      "at": 0.5,
+      "grant": "Dash",
+      "level": 3
+    },
+    {
+      "id": "first",
+      "at": 1,
+      "activate": "Dash"
+    },
+    {
+      "id": "inside",
+      "at": 4,
+      "activate": "Dash"
+    },
+    {
+      "id": "after",
+      "at": 6.5,
+      "activate": "Dash"
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "g",
+      "grants": [
+        {
+          "ability": "Dash",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "first",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "first",
+      "current": {
+        "Hits": 1
+      },
+      "tags": {
+        "Cooldown.Dash": 1
+      }
+    },
+    {
+      "check": "state",
+      "before": "inside",
+      "current": {
+        "Hits": 1
+      },
+      "tags": {
+        "Cooldown.Dash": 1
+      }
+    },
+    {
+      "check": "activation",
+      "id": "inside",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "after": "inside",
+      "current": {
+        "Hits": 1
+      },
+      "tags": {
+        "Cooldown.Dash": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5.9,
+      "tags": {
+        "Cooldown.Dash": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 6.1,
+      "tags": {
+        "Cooldown.Dash": 0
+      }
+    },
+    {
+      "check": "activation",
+      "id": "after",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "after",
+      "current": {
+        "Hits": 2
+      },
+      "tags": {
+        "Cooldown.Dash": 1
+      }
+    },
+    {
+      "check": "events",
+      "effect": "DashCooldown",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 6
+        },
+        {
+          "event": "applied",
+          "at": 6.5
+        },
+        {
+          "event": "expired",
+          "at": 11.5
+        }
+      ]
+    }
+  ]
+}
