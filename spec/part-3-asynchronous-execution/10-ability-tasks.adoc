@@ -515,6 +515,14 @@ the owning GC and defaults to `ExcludeSelf`. An ability that must only hit enemi
 wrong the moment the ability is granted to the other team. Who is hostile to the owner follows from
 the `Team` of each GC (§17.2).
 
+A task that applies an effect makes one application to each GC it selects. When the effect declares
+an `Area`, each is an area application (§17.3), made to that GC, so its anchor is the origin: the
+task says where, the effect says who around there. `ApplyEffectToOwner` and `ApplyEffectToTarget`
+then make one area application, and `ApplyEffectToActorsInRadius` makes one for each GC it selects,
+so a GC in reach of several of them is hit once by each. An author who wants one blast around the
+owner uses `ApplyEffectToOwner` with an effect that declares an `Area`, or
+`ApplyEffectToActorsInRadius` with an effect that declares none.
+
 `ApplyEffectToTarget` selects its single target by the first rule that applies:
 
 . *Supplied target.* If the activation carries target data — from `TryActivateAbility` (§4.5), from

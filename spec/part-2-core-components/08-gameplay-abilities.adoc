@@ -207,6 +207,10 @@ An ability whose `Cooldown` effect breaks that rule, or whose `Cost` effect is n
 authoring error. A runtime MUST refuse to grant it and report the reason, as it does for an unknown
 task type (§10.7); it MUST NOT grant it and fail at the first Commit.
 
+A `Cost` and a `Cooldown` effect are applied to the owner. An ability whose `Cost` or `Cooldown`
+effect declares an `Area` (§17.3) is an authoring error of the same kind: a runtime MUST refuse to
+grant it and report the reason.
+
 ===== Cost check
 
 A Cost effect MUST be `Instant`. The cost is _affordable_ when, for every Attribute the Cost effect
