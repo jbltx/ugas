@@ -353,7 +353,7 @@
       }
     },
     "placement": {
-      "description": "A placement (18.2) without `PlayerIndex`, `Rotation` and `Enabled`. `InstanceId` is required: it is the controller's id in the rest of the scenario.",
+      "description": "A placement (18.2) without `PlayerIndex` and `Enabled`. `InstanceId` is required: it is the controller's id in the rest of the scenario.",
       "type": "object",
       "additionalProperties": false,
       "required": ["Controller", "InstanceId"],
@@ -361,6 +361,7 @@
         "Controller": {"$ref": "#/definitions/name"},
         "InstanceId": {"$ref": "#/definitions/id"},
         "Position": {"$ref": "#/definitions/vec3"},
+        "Rotation": {"description": "The Orientation of the instance's anchor (17.1, 18.2), x, y, z, w. Needs `Position`. A scenario with a `Rotation` has no `save`. Engine part.", "$ref": "#/definitions/quat"},
         "Team": {"type": "string", "minLength": 1},
         "StartupTags": {"$ref": "#/definitions/tags"},
         "StartupEffects": {
@@ -559,6 +560,33 @@
         "ExecutionPolicy": {"enum": ["RunInParallel", "RunInSequence", "RunInMerge"]},
         "MaxInstances": {"type": "integer", "minimum": 1},
         "Priority": {"type": "integer"},
+        "Area": {
+          "description": "An area application (17.3) with the entity schema's field names and defaults: the effect is applied to each controller the query returns, nearest first, each as a single-target application. `Radius` has the three forms of `Duration`. `HalfAngleDeg` is written with `Cone` and not with `Sphere`. Engine part: the reference adapter does not run it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Shape", "Radius"],
+          "properties": {
+            "Shape": {"enum": ["Sphere", "Cone"]},
+            "Radius": {
+              "type": ["number", "object"],
+              "if": {"type": "object"},
+              "then": {
+                "if": {"required": ["Type"], "properties": {"Type": {"const": "ScalableFloat"}}},
+                "then": {"$ref": "#/definitions/scalable"},
+                "else": {"$ref": "#/definitions/attribute_based"}
+              },
+              "else": {"exclusiveMinimum": 0}
+            },
+            "HalfAngleDeg": {"type": "number", "minimum": 0, "maximum": 180},
+            "RequireTags": {"$ref": "#/definitions/tags"},
+            "ExcludeTags": {"$ref": "#/definitions/tags"},
+            "Affiliation": {"enum": ["Any", "ExcludeSelf", "SelfOnly", "Allied", "Hostile", "Neutral"]},
+            "MaxTargets": {"type": "integer", "minimum": 0}
+          },
+          "if": {"properties": {"Shape": {"const": "Cone"}}},
+          "then": {"required": ["HalfAngleDeg"]},
+          "else": {"not": {"required": ["HalfAngleDeg"]}}
+        },
         "GrantedAbilities": {
           "description": "The abilities a running instance grants (9.8): one grant per entry, in declaration order, each at the entry's Level.",
           "type": "array",
@@ -744,7 +772,7 @@
       "type": "boolean"
     },
     "step": {
-      "description": "One timeline entry: an effect application (`apply`), a grant made by title code (`grant`), an ability activation (`activate`), an Input Action that triggers (`trigger`), a call that removes a grant (`ungrant`), a move (`move`), a region evaluation (`evaluate`), the destruction of a controller (`destroy`), a capture (`save`), a restore (`restore`), a load of a document written in the scenario (`load`) or an offline advance of a document (`advance`).",
+      "description": "One timeline entry: an effect application (`apply`), a grant made by title code (`grant`), an ability activation (`activate`), an Input Action that triggers (`trigger`), a call that removes a grant (`ungrant`), a move (`move`), a region evaluation (`evaluate`), the destruction of a controller (`destroy`), the unload of the scene (`unload`), a capture (`save`), a restore (`restore`), a load of a document written in the scenario (`load`) or an offline advance of a document (`advance`).",
       "type": "object",
       "additionalProperties": false,
       "required": ["at"],
@@ -762,7 +790,7 @@
                 {"required": ["level"]}, {"required": ["remove_at"]}, {"required": ["controller"]}, {"required": ["cancel_at"]},
                 {"required": ["move"]}, {"required": ["to"]}, {"required": ["evaluate"]}, {"required": ["save"]}, {"required": ["restore"]}, {"required": ["load"]},
                 {"required": ["grant"]}, {"required": ["input"]}, {"required": ["ungrant_at"]}, {"required": ["trigger"]}, {"required": ["ungrant"]},
-                {"required": ["handle"]}, {"required": ["destroy"]}
+                {"required": ["handle"]}, {"required": ["destroy"]}, {"required": ["origin"]}, {"required": ["unload"]}
               ]
             }
           }
@@ -776,6 +804,16 @@
           "description": "A `destroy` entry is the destruction and nothing else.",
           "if": {"required": ["destroy"]},
           "then": {"propertyNames": {"enum": ["at", "destroy", "id", "comment"]}}
+        },
+        {
+          "description": "An `unload` entry is the unload and nothing else.",
+          "if": {"required": ["unload"]},
+          "then": {"propertyNames": {"enum": ["at", "unload", "id", "comment"]}}
+        },
+        {
+          "description": "`origin` belongs to an `apply` entry.",
+          "if": {"required": ["origin"]},
+          "then": {"required": ["apply"]}
         }
       ],
       "oneOf": [
@@ -828,6 +866,9 @@
         },
         {
           "required": ["destroy"]
+        },
+        {
+          "required": ["unload"]
         },
         {
           "required": ["save"],
@@ -924,6 +965,10 @@
           "type": "integer",
           "minimum": 1
         },
+        "origin": {
+          "description": "With `apply` of an effect that declares `Area`: the EffectContext.WorldOrigin the application supplies (9.9), x, y, z, which is the origin of the query (17.3). Omitted: none is supplied. Engine part.",
+          "$ref": "#/definitions/vec3"
+        },
         "remove_at": {
           "description": "When the instance this application refers to is removed explicitly (RemoveActiveGameplayEffect).",
           "type": "number",
@@ -998,6 +1043,10 @@
         "destroy": {
           "description": "The controller the title destroys at this time (4.3): the request made from outside any operation, carried out at once, processed with the timeline entries of its instant in file order. Afterwards the id may still be named by checks, which read its final state, and by `apply` (as `target` or `source`) and `activate`, which are then rejected. Several controllers or a scene. Engine part.",
           "$ref": "#/definitions/id"
+        },
+        "unload": {
+          "description": "The `Name` of the scenario's scene, which the title unloads at this time (18.3): the request made from outside any operation, carried out at once, processed with the timeline entries of its instant in file order. It destroys the instances of the scene's placements and removes its regions; a controller that is no placement's instance goes on. Afterwards a destroyed id may still be named by checks, which read its final state, and by `apply` and `activate`, which are then rejected. An `unload` of the scene when it is not loaded (after an `unload` and before the next restore or accepted load, between two accepted world loads) does nothing and has no event. Engine part.",
+          "$ref": "#/definitions/name"
         },
         "save": {
           "description": "Capture once every event due at this instant is processed, as a document of this name: the controller as a snapshot (14.2) with one controller; the world as a WorldSave (14.6) in a scenario with a scene; with several controllers and no scene, the one `controller` names, alone, as a snapshot. It is the last entry of its instant, or is followed by advances and restores only.",
@@ -1161,16 +1210,32 @@
           }
         },
         {
-          "description": "What an `apply` entry's application did.",
+          "description": "What an `apply` entry's application did: `applied`, `merged`, `queued` or `rejected`; for an entry whose effect declares `Area`, `made` with its `targets`, or `rejected`: the area application was not made and changed nothing.",
           "type": "object",
           "additionalProperties": false,
           "required": ["check", "id", "outcome"],
           "properties": {
             "check": {"const": "application"},
             "id": {"type": "string"},
-            "outcome": {"enum": ["applied", "merged", "queued", "rejected"]},
+            "outcome": {"enum": ["applied", "merged", "queued", "rejected", "made"]},
+            "targets": {
+              "description": "With `made`: the targets of an area application (17.3), in the order they were applied to, each with what its application did.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["controller", "outcome"],
+                "properties": {
+                  "controller": {"$ref": "#/definitions/id"},
+                  "outcome": {"enum": ["applied", "merged", "queued", "rejected"]}
+                }
+              }
+            },
             "comment": {"type": "string"}
-          }
+          },
+          "if": {"properties": {"outcome": {"const": "made"}}},
+          "then": {"required": ["targets"]},
+          "else": {"not": {"required": ["targets"]}}
         },
         {
           "description": "Every event of one effect, in order.",

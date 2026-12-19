@@ -337,7 +337,28 @@ def engine_parts(scenario: dict) -> list:
         parts.append("a world save")
     if any("save" in step and "controller" in step for step in scenario["timeline"]):
         parts.append("a snapshot of one controller among several")
+    if area_effects(scenario):
+        parts.append("an Area written inline")
+    if any("origin" in step for step in scenario["timeline"]):
+        parts.append("a supplied `origin`")
+    if any("Rotation" in p for p in inline_placements(scenario)):
+        parts.append("a placement `Rotation`")
+    if any("unload" in step for step in scenario["timeline"]):
+        parts.append("an `unload` entry")
     return parts
+
+
+def area_effects(scenario: dict) -> set:
+    """The names of the inline world's effects that declare `Area` (§17.3). A pack
+    effect's `Area` is refused by the reference adapter, so a pack world has none."""
+    return {e["Name"] for e in scenario.get("world", {}).get("effects", []) if "Area" in e}
+
+
+def inline_placements(scenario: dict) -> list:
+    """The placements of a scene written in the scenario, inline or in `pack.scene`;
+    a pack scene named by its `Name` is the pack's and is not listed."""
+    scene = scenario.get("world", {}).get("scene", scenario.get("pack", {}).get("scene"))
+    return scene.get("Placements", []) if isinstance(scene, dict) else []
 
 
 def article(word: str) -> str:
@@ -447,8 +468,10 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
                 handle = entry.get("InstanceId")
                 if isinstance(handle, str) and handle not in controllers + spawned:
                     spawned.append(handle)
-                    if "Position" in entry:
-                        anchored.add(handle)
+                # Created from its `Controller`, also under a placement's id (§14.6
+                # rule 2): its anchor is the entry's.
+                if isinstance(handle, str) and "Position" in entry:
+                    anchored.add(handle)
         regions = scene.get("Regions", [])
         if index is None:
             world = scenario["world"]
@@ -513,7 +536,8 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
                 problems.append(f"{where}: duplicate timeline id {step['id']!r}")
             kinds[step["id"]] = next(k for k in ("activate", "apply", "move", "evaluate",
                                                  "save", "restore", "load", "advance", "grant",
-                                                 "trigger", "ungrant", "destroy") if k in step)
+                                                 "trigger", "ungrant", "destroy", "unload")
+                                     if k in step)
     for number, step in enumerate(scenario["timeline"], start=1):
         # An activation that names one grant names it by a timeline entry.
         target = step.get("handle", {})
@@ -522,6 +546,9 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
                 problems.append(f"timeline[{number}]: handle {key} {target[key]!r} is not the "
                                 f"id of {article(wanted)} `{wanted}` entry")
     problems += destroy_problems(scenario)
+    problems += unload_problems(scenario, scene, [p.get("InstanceId") for p in placements]
+                                if scene is not None else [])
+    problems += area_problems(scenario, scene, genres)
     problems += ability_problems(scenario, kinds)
     for number, expectation in enumerate(scenario["expect"], start=1):
         where = f"expect[{number}]"
@@ -535,6 +562,12 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
             if key in expectation and expectation[key] not in kinds:
                 problems.append(f"{where}: {key} names unknown timeline id "
                                 f"{expectation[key]!r}")
+        targets = [t.get("controller") for t in expectation.get("targets", [])]
+        for target in targets:
+            known(target, f"{where}: targets")
+        for duplicate in sorted({t for t in targets if targets.count(t) > 1}):
+            problems.append(f"{where}: targets lists controller {duplicate!r} twice: an area "
+                            f"application applies the effect once to each target")
         wanted = {"application": "apply", "activation": "activate",
                   "ungrant": "ungrant"}.get(expectation["check"])
         if wanted and kinds.get(expectation["id"]) != wanted:
@@ -573,6 +606,189 @@ def destroy_problems(scenario: dict) -> list:
                                 f"`destroy` entry before it destroyed")
         if "destroy" in step:
             destroyed.add(step["destroy"])
+    return problems
+
+
+def unload_problems(scenario: dict, scene, placements: list) -> list:
+    """The writing rules of an `unload` entry (README, "Unloading a scene"): the
+    scenario has a scene and the entry names it; from an `unload` to the next
+    `restore` or accepted `load`, no `move` and no `trigger` of a placement's id,
+    since its instance no longer exists, no `save`, since a capture is refused then
+    and the format has no refused save, and no `load` expected `refused`, since the
+    format has no refused world load into an unloaded world. A second `unload` there
+    is allowed: it does nothing. A world load after an `unload` is allowed: from it on
+    every id names the instance of the loaded world, and an id a loaded document
+    lists with `Controller` is the instance of no placement (§14.6 rule 2)."""
+    steps = [(number, step) for number, step in enumerate(scenario["timeline"], start=1)
+             if "unload" in step]
+    if not steps:
+        return []
+    if not has_scene(scenario):
+        return [f"timeline[{number}]: an `unload` needs a scene" for number, _ in steps]
+    problems = []
+    name = scene.get("Name") if isinstance(scene, dict) else None
+    if name is None and isinstance(scenario.get("pack", {}).get("scene"), str):
+        name = scenario["pack"]["scene"]
+    for number, step in steps:
+        if name is not None and step["unload"] != name:
+            problems.append(f"timeline[{number}]: unloads {step['unload']!r}, which is not "
+                            f"the scenario's scene {name!r}")
+    refused = {e["id"] for e in scenario["expect"]
+               if e["check"] == "load" and e.get("outcome") == "refused"}
+    for number, step, unloaded, placed in unload_walk(scenario, placements):
+        where = f"timeline[{number}]"
+        if not unloaded or "unload" in step:
+            continue
+        if "load" in step and step.get("id") in refused:
+            problems.append(f"{where}: a `load` expected `refused` after an `unload` and "
+                            f"before the next accepted world load: the format has no "
+                            f"refused world load into an unloaded world")
+        if "save" in step:
+            problems.append(f"{where}: a `save` after an `unload` and before the next "
+                            f"`restore` or accepted `load`: a capture is refused then")
+        for key, kind in (("move", "move"), ("controller", "trigger")):
+            if key == "controller" and "trigger" not in step:
+                continue
+            if step.get(key) in placed:
+                problems.append(f"{where}: a `{kind}` names {step[key]!r}, the instance of a "
+                                f"placement an `unload` before it destroyed")
+    return problems
+
+
+def unload_walk(scenario: dict, placements: list):
+    """Walk the timeline, yielding `(number, step, unloaded, placed)`: whether the
+    scene is unloaded when the step comes (for an `unload`, before it), and the ids
+    that name the instance of a placement then. A `restore` and an accepted `load`
+    load the scene again; a `load` expected `refused` changes nothing. After a world
+    load, an id its document lists with `Controller` is the instance of no placement
+    (§14.6 rule 2); a restore brings back the placements of the save it restores."""
+    refused = {e["id"] for e in scenario["expect"]
+               if e["check"] == "load" and e.get("outcome") == "refused"}
+    placed, unloaded, kept = set(placements), False, {}
+
+    def displaced(document) -> set:
+        entries = document.get("Instances") if isinstance(document, dict) else None
+        return {e.get("InstanceId") for e in entries if isinstance(e, dict)
+                and isinstance(e.get("Controller"), str)} if isinstance(entries, list) else set()
+    for number, step in enumerate(scenario["timeline"], start=1):
+        yield number, step, unloaded, placed
+        if "save" in step:
+            kept[step["save"]] = placed
+        if "advance" in step and "as" in step:
+            kept[step["as"]] = (set(placements) - displaced(step["advance"])
+                                if isinstance(step["advance"], dict)
+                                else kept.get(step["advance"], placed))
+        if "restore" in step:
+            unloaded, placed = False, kept.get(step["restore"], placed)
+        if "load" in step and step.get("id") not in refused:
+            unloaded = False
+            placed = set(placements) - displaced(step["load"])
+        if "unload" in step:
+            unloaded = True
+
+
+def unloads_of_a_loaded_scene(scenario: dict) -> list:
+    """The positions, from 0, of the `unload` entries that unload a loaded scene; an
+    `unload` of a scene that is not loaded does nothing and has no event."""
+    return [number - 1 for number, step, unloaded, _ in unload_walk(scenario, [])
+            if "unload" in step and not unloaded]
+
+
+def pack_entities(scenario: dict, genres: Path | None, kind: str) -> dict:
+    """`{Name: document}` of one kind of entity of a pack world; empty for an inline
+    world, or for a pack that cannot be read (found and reported elsewhere)."""
+    if "pack" not in scenario:
+        return {}
+    try:
+        return load_pack(genres or ROOT / "genres", scenario["pack"]["name"]).get(kind, {})
+    except CorpusError:
+        return {}
+
+
+def area_problems(scenario: dict, scene=None, genres: Path | None = None) -> list:
+    """The writing rules of an `Area` (an inline effect's or a pack effect's), a
+    supplied `origin`, a placement's `Rotation` and the `application` check of an
+    area entry (README, "An area application"). Empty for a scenario that has none
+    of them."""
+    areas = area_effects(scenario) | {name for name, effect in pack_entities(
+        scenario, genres, "gameplay_effect").items() if "Area" in effect}
+    problems = []
+    timeline = scenario["timeline"]
+    applies = {step["id"]: step["apply"] for step in timeline if "apply" in step and "id" in step}
+    for number, step in enumerate(timeline, start=1):
+        where = f"timeline[{number}]"
+        if "apply" in step and step["apply"] in areas and "remove_at" in step:
+            problems.append(f"{where}: an `apply` of {step['apply']!r}, which declares `Area`, "
+                            f"has no `remove_at`: an area application leaves no one instance "
+                            f"to remove")
+        if "origin" in step and step.get("apply") not in areas:
+            problems.append(f"{where}: `origin` is written on an `apply` of an effect that "
+                            f"declares `Area`: nothing else reads a WorldOrigin")
+        held_by = step.get("handle", {}).get("held_by")
+        if held_by in applies and applies[held_by] in areas:
+            problems.append(f"{where}: handle held_by {held_by!r} names an `apply` of "
+                            f"{applies[held_by]!r}, which declares `Area`: an area application "
+                            f"creates one instance on each target, and none is the entry's")
+    for number, expectation in enumerate(scenario["expect"], start=1):
+        if expectation["check"] != "application" or expectation["id"] not in applies:
+            continue
+        area = applies[expectation["id"]] in areas
+        if expectation["outcome"] == "made" and not area:
+            problems.append(f"expect[{number}]: `made` names an `apply` of "
+                            f"{applies[expectation['id']]!r}, which declares no `Area`")
+        if expectation["outcome"] in ("applied", "merged", "queued") and area:
+            problems.append(f"expect[{number}]: an `apply` of {applies[expectation['id']]!r}, "
+                            f"which declares `Area`, is `made` or `rejected`, not "
+                            f"`{expectation['outcome']}`")
+    # An Area that a region, a Cost or a Cooldown names is an authoring error a
+    # runtime refuses: the scenario says so, with the scene refused, or with the
+    # activation of the ability rejected.
+    if areas:
+        alone = [e["check"] for e in scenario["expect"]] == ["scene"] \
+            and scenario["expect"][0]["loaded"] is False
+        world = scenario.get("world", {})
+        for region in (scene or {}).get("Regions", []) if isinstance(scene, dict) else []:
+            for name in region.get("AppliedEffects", []):
+                if name in areas and not alone:
+                    problems.append(f"region {region.get('Name')!r} applies {name!r}, which "
+                                    f"declares `Area`: the scenario expects the scene "
+                                    f"refused, a `scene` check with `loaded: false`")
+        activated = {step["id"]: step["activate"] for step in timeline
+                     if "activate" in step and "id" in step}
+        outcomes = {}
+        for e in scenario["expect"]:
+            if e["check"] == "activation" and e["id"] in activated:
+                outcomes.setdefault(activated[e["id"]], set()).add(e["outcome"])
+        # A `grants` check that does not list the ability states the refused grant.
+        unlisted = [{g.get("ability") for g in e["grants"]} for e in scenario["expect"]
+                    if e["check"] == "grants"]
+        abilities = world.get("abilities", []) + list(
+            pack_entities(scenario, genres, "gameplay_ability").values())
+        for ability in abilities:
+            name = ability.get("Name")
+            for key in ("Cost", "Cooldown"):
+                if ability.get(key) not in areas or alone:
+                    continue
+                if "activated" in outcomes.get(name, set()):
+                    problems.append(f"ability {name!r}: its {key} {ability[key]!r} declares "
+                                    f"`Area`, so a runtime refuses to grant it, and the "
+                                    f"scenario expects an activation of it `activated`")
+                elif "rejected" not in outcomes.get(name, set()) and \
+                        not any(name not in listed for listed in unlisted):
+                    problems.append(f"ability {name!r}: its {key} {ability[key]!r} declares "
+                                    f"`Area`: the scenario states the refused grant, with an "
+                                    f"activation of it expected `rejected` or a `grants` check "
+                                    f"that does not list it")
+    for placement in inline_placements(scenario):
+        if "Rotation" not in placement:
+            continue
+        if "Position" not in placement:
+            problems.append(f"placement {placement.get('InstanceId')!r} has a `Rotation` and "
+                            f"no `Position`")
+        if any("save" in step for step in timeline):
+            problems.append(f"placement {placement.get('InstanceId')!r} has a `Rotation`, and "
+                            f"a scenario with a `Rotation` has no `save`: the format's world "
+                            f"saves do not write one")
     return problems
 
 
@@ -2260,6 +2476,9 @@ def compare(expectation: dict, observed, rel_tol: float = REL_TOL,
         if observed.get("outcome") != expectation["outcome"]:
             problems.append(f"outcome: expected {expectation['outcome']!r}, got "
                             f"{observed.get('outcome')!r}")
+        elif "targets" in expectation and observed.get("targets") != expectation["targets"]:
+            problems.append(f"targets: expected {expectation['targets']!r}, got "
+                            f"{observed.get('targets')!r}")
     elif check == "events":
         want, got = expectation["sequence"], observed.get("sequence")
         same = isinstance(got, list) and len(got) == len(want) and all(
@@ -2480,9 +2699,11 @@ def inline_sets(scenario: dict, entry: dict):
     for declared in world.get("controllers", []):
         if declared["id"] == handle:
             return [(ATTRIBUTE_SET, [a["Name"] for a in declared["attributes"]])]
+    # An entry with `Controller` is created from it, also when the scene has a
+    # placement of its InstanceId (§14.6 rule 2); one without is that placement.
     name = entry.get("Controller")
     for placement in world.get("scene", {}).get("Placements", []):
-        if placement["InstanceId"] == handle:
+        if name is None and placement["InstanceId"] == handle:
             name = placement["Controller"]
     for configuration in world.get("configurations", []):
         if configuration["name"] == name:
@@ -2689,6 +2910,43 @@ def compare_traces(expected: dict, observed: dict, rel_tol: float = REL_TOL,
     return problems
 
 
+def unload_trace_problems(scenario: dict, trace: dict) -> list:
+    """What breaks the order of an `unload` in a trace that validates (README, "Run
+    traces"), checked with no reference run: the events of an `unload` of a loaded
+    scene are contiguous, no `destroyed` follows a `left`, and the last of them is
+    its one `unloaded`. An `unload` of a scene that is not loaded has no event, and
+    every `unloaded` event is of an `unload` of a loaded scene."""
+    unloads = [number for number, step in enumerate(scenario["timeline"]) if "unload" in step]
+    loaded = unloads_of_a_loaded_scene(scenario) if unloads else []
+    problems = []
+    for number, event in enumerate(trace["events"]):
+        if event["event"] == "unloaded" and event.get("timeline") not in loaded:
+            problems.append(f"events[{number}]: an `unloaded` event has timeline "
+                            f"{event.get('timeline')!r}, which is not an `unload` of a "
+                            f"loaded scene")
+    for k in unloads:
+        positions = [n for n, e in enumerate(trace["events"]) if e.get("timeline") == k]
+        kinds = [trace["events"][n]["event"] for n in positions]
+        if k not in loaded:
+            if positions:
+                problems.append(f"timeline[{k}]: an `unload` of a scene that is not loaded "
+                                f"has no event, and the trace has {len(positions)}")
+            continue
+        if kinds.count("unloaded") != 1:
+            problems.append(f"timeline[{k}]: an `unload` has one `unloaded` event, and the "
+                            f"trace has {kinds.count('unloaded')}")
+        elif kinds[-1] != "unloaded":
+            problems.append(f"timeline[{k}]: the `unloaded` event of an `unload` is the last "
+                            f"of its events, and {kinds[-1]!r} follows it")
+        if positions and positions != list(range(positions[0], positions[-1] + 1)):
+            problems.append(f"timeline[{k}]: the events of an `unload` are contiguous, and "
+                            f"another event comes between them")
+        if "left" in kinds and "destroyed" in kinds[kinds.index("left"):]:
+            problems.append(f"timeline[{k}]: an `unload` destroys the instances before the "
+                            f"exits from its regions, and a `destroyed` follows a `left`")
+    return problems
+
+
 def reference_traces(corpus: Path = DEFAULT_CORPUS, genres: Path | None = None) -> dict:
     """`{scenario id: trace}` for every scenario the reference implementation runs.
     A scenario with engine parts has no reference trace."""
@@ -2742,6 +3000,7 @@ def check_traces(directory: Path, corpus: Path = DEFAULT_CORPUS, genres: Path | 
             failures.append(f"{sid}: trace does not match trace.schema.json at "
                             f"{location}: {first.message}")
             continue
+        failures += [f"{sid}: trace: {p}" for p in unload_trace_problems(scenario, observed)]
         if engine:
             validated += 1
             continue
@@ -2767,6 +3026,8 @@ SKIP_WORLD = "several controllers and no scene: no world save"
 SKIP_NO_INSTANT = "no `state` or `grants` check `at` an instant before its duration"
 SKIP_HARNESS = "an insertion breaks a writing rule of saves and restores"
 SKIP_ABILITY = "an ability may be active (§14.2: a save holds no attempt in progress)"
+SKIP_ROTATION = "a placement `Rotation`: the format's world saves do not write one"
+SKIP_UNLOAD = "after an `unload` and before the next world load (§18.3: a capture is refused)"
 
 
 def round_trip_plan(scenario: dict) -> tuple:
@@ -2780,7 +3041,12 @@ def round_trip_plan(scenario: dict) -> tuple:
     A scenario with a scene takes part: its inserted save names no `controller`, so
     it is a world save and its restore a world load (§14.6). One with several
     controllers and no scene is skipped: it has no world save, and saving its
-    controllers one at a time is no round trip of the world (`E100`)."""
+    controllers one at a time is no round trip of the world (`E100`).
+
+    A scene with a placement `Rotation` is skipped: a world save would write it, and
+    the format's world saves do not. An instant at or after an `unload` takes no
+    insertion: a capture is refused until the next world load, and a scenario that
+    reaches this point has none."""
     world, pack = scenario.get("world", {}), scenario.get("pack", {})
     if ("controllers" in world or "controllers" in pack) and not has_scene(scenario):
         return [], {}, SKIP_WORLD
@@ -2788,13 +3054,19 @@ def round_trip_plan(scenario: dict) -> tuple:
            for k in ("save", "restore", "load", "advance")) \
             or any(e["check"] in ("saved", "load", "advance", "missed") for e in scenario["expect"]):
         return [], {}, SKIP_PERSISTENCE
+    if any("Rotation" in p for p in inline_placements(scenario)):
+        return [], {}, SKIP_ROTATION
     activations = [step["at"] for step in scenario["timeline"]
                    if "activate" in step or "trigger" in step]
+    # Here no world load follows an unload: the scenario has none.
+    unloads = [step["at"] for step in scenario["timeline"] if "unload" in step]
     instants, skipped = [], {}
     for t in sorted({e["at"] for e in scenario["expect"]
                      if e["check"] in ("state", "grants") and "at" in e and e["at"] < scenario["duration"]}):
         if activations and t >= min(activations):
             skipped[SKIP_ABILITY] = skipped.get(SKIP_ABILITY, 0) + 1
+        elif unloads and t >= min(unloads):
+            skipped[SKIP_UNLOAD] = skipped.get(SKIP_UNLOAD, 0) + 1
         else:
             instants.append(t)
     if not instants:

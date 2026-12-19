@@ -180,5 +180,14 @@ seed, the derived seed, its rolls and the values.
 save in a scenario with a scene, and `E100` and `E101` save and restore one controller of several:
 see "World saves" in the core README.
 
+The format also writes an area application (an inline effect's `Area`, an `apply`
+entry's `origin`, a placement's `Rotation` and the `made` outcome of an `application`
+check) and the unload of a scene (the `unload` entry): see "An area application" and
+"Unloading a scene" in the core README. For an area entry a runtime's driver makes the
+call that returns each target's outcome, and reports `made` with the targets in order
+or `rejected`. For an `unload` it calls the runtime's unload of the scene; for a world
+load after it, a driver whose runtime needs the scene in place loads it first, with no
+evaluation of membership, and nothing of that scene load is observed.
+
 `manifest.json` lists every scenario id, and the directory holds exactly those files
 plus this README and the manifest.
