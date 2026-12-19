@@ -1,5 +1,51 @@
 # ugas
 
+## 1.0.0-draft.25
+
+### Patch Changes
+
+- 8bd847c: [Changed] The origin of an area application (§17.3) is the supplied `WorldOrigin`, otherwise the anchor of the GC the application is made to. It no longer falls back on the instigator's anchor: when neither gives a position, the area application is not made.
+
+  [Fixed] An area application is one query and one ordinary application per target (§17.3). It is made or not made, and one that is not made leaves nothing. Each target's application names the area application's instigator, and a target that fails stops no other. A `Cone` points along the instigator's facing, which is `[0, 0, 1]` rotated by its `Orientation` (§17.1). An `Area` on a `Cost` or `Cooldown` effect, or on an effect a region applies, is an authoring error. A startup effect with an `Area` finds the instances created before it, and a task that applies an effect with an `Area` makes one area application per GC it selects.
+
+  [Added] `ApplyGameplayEffectInArea` (§4.5) makes an area application and returns whether it was made and its targets, each with the handle its application returned.
+
+  [Changed] `ApplyGameplayEffectToSelf` and `ApplyGameplayEffectToTarget` return the invalid handle for an effect that declares an `Area`, made or not (§4.5, §9.1).
+
+  [Changed] A scene placement's `Rotation` is its anchor's `Orientation` (§17.1, §18.2).
+
+  [Changed] A runtime normalises an anchor orientation that is not of unit length, and a zero one is the identity (§17.1).
+
+  [Changed] An area application made to a GC in its cleanup is made until step 5 of the cleanup takes its anchor, or with a supplied `WorldOrigin` until the cleanup is complete; its instigator is named until step 2 of its cleanup (§17.3 rule 4).
+
+  **Breaking for authored data:** an ability whose `Cost` or `Cooldown` effect declares an `Area`, and a scene region whose `AppliedEffects` names an effect with an `Area`, are now authoring errors.
+
+- cb757be: [Added] The conformance scenario format writes an area application: an effect with `Area`, inline or a pack's, is applied by an `apply` entry that may supply an `origin` (the `WorldOrigin`), and its `application` check is `made` with its `targets` in order, each a known controller listed once with what its application did, or `rejected` when it is not made.
+
+  [Added] An inline placement may have a `Rotation`, the orientation of its anchor. A scenario with one has no `save`, and the round-trip pass skips it.
+
+  [Added] The `unload` entry unloads the scenario's scene. A second `unload` of a scene that is not loaded does nothing and has no event. The runner enforces its writing rules, the round-trip pass inserts no save at or after an `unload`, and the README says what a driver does for a world load after it.
+
+  [Added] The runner checks the order of an `unload` in every trace, with no reference run: its events are contiguous, the destructions come before the exits, and its one `unloaded` event is the last of them.
+
+  [Changed] The old rule for an entry of an effect with `Area` (it had no `id`) is gone: an area entry may have an `id`, which its `application` check names.
+
+  [Changed] When the runner reads a world save, an entry with `Controller` is created from it, also when the scene has a placement of its `InstanceId` (§14.6 rule 2). A reported world save still writes neither `Controller` nor `Team` on an entry that is a placement.
+
+- 8a4c0af: [Changed] A non-predictable dependency found late (§9.5 rule 4, §13.4) unwinds the activation in which it is found and its dependent descendants; the client may unwind the rest of the request and must not unwind an activation of any other request. The client is left in the state a replay of its journal gives with the unwound activations ineligible. The request is not sent again, the unwound activations must not be predicted again, and the authority is told nothing. This is no longer called a prediction-window expiry. When the activation is not in the journal (an attempt State gives the client), nothing is unwound: the client does not make that application and runs no further task of the attempt. A client runs no calculation of an instance State gives it whose effect has a `Predictable = false` calculation. An effect the client refuses as `AuthoritativeOnly` (§13.7) is not an application of its calculations, so its `Predictable = false` calculations do not stop prediction, and an `AuthoritativeOnly` `Cost` or `Cooldown` does not fail the speculative Commit. A query marked non-predictable (§17.7) can be the late find. No cleanup task of a stopped attempt runs on the client (§8.6, §13.4), and the stop holds through the client's own restores. A new behaviour fixture, `R4-late-nonpredictable-keeps-other-speculation`, pins that another request keeps its speculation.
+- 1dceca1: [Fixed] A scene unload removes what the scene's load created and nothing else (§18.3): its spawn points, the instances of its placements that the host has not detached, then its regions, whose surviving members leave as by an exit. It is one request in the queue of destructions; a deferred unload tells the host once when it has completed, and a world load accepted while it is queued drops it. A scene load does not instantiate a placement whose `InstanceId` an existing GC holds, and tells its host which ones it did not instantiate. Loading a scene that is loaded does nothing. A world capture is refused while the world holds no scene (§14.2).
+
+  [Added] A host may detach a placed instance from its scene, so that the scene's unload does not destroy it (§18.3). Detachment is not saved.
+
+  [Changed] A world save entry with `Controller` is created from it and its `Team`, also when the scene has a placement of its `InstanceId`; that placement is then not instantiated (§14.6 rule 2). A loader no longer ignores `Controller` and `Team` there. A world save does not restore the `StartupTags` effect and `PlayerIndex` of the instance of a placement of another scene than the one it names, detached or not (§14.1).
+
+  [Changed] The GC a spawn produces is the instance of no placement (§18.4); it is no longer itself a Placement.
+
+  [Changed] A streamed chunk does not resume its captured state when it reloads by itself (§18.5): the title saves before the unload and restores into the instances the reload creates.
+
+- 4b11c93: [Fixed] The conformance runner checks a reported world save against the genres root the run was given (`--genres`), not the repository's own, so a valid world save of a scene from a custom pack passes.
+  [Fixed] The trace schema accepts empty `states` after a world save that lists no instance is restored or loaded, as the README requires. A one-controller trace still has a `state` on each event.
+
 ## 1.0.0-draft.24
 
 ### Patch Changes
