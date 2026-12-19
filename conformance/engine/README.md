@@ -131,6 +131,23 @@ scenario is wrong, and the specification decides which.
 | `E99` | An advance of a world save refuses a snapshot that lacks a Base Value for an Attribute its instance registers, which the advance of a lone snapshot does not check | §14.4.1, §14.5, §14.6 |
 | `E100` | A restore of one controller's snapshot into a world that runs ranks its instances after every instance already active there, whatever they were before | §9.3, §14.3.5, §14.4 |
 | `E101` | A snapshot of one controller names the other controller that instigated its effect and keeps the value it reads; restored, the instance reads that controller live again | §4.2, §9.4.2, §14.3.2, §14.4 |
+| `E102` | An area application orders its targets by distance, cuts at MaxTargets, and applies to each in turn; a target that refuses its application stops nothing and the area application is made | §9.1, §17.3 |
+| `E103` | An area application whose query returns nobody, or whose one target refuses it, is made | §17.3 |
+| `E104` | Each application of an area application is made in the name of its instigator: Affiliation and a `Source: Source` magnitude read the instigator, not the controller applied to | §9.4, §17.2, §17.3 |
+| `E105` | Each application of an area application is whole before the next and reads its magnitudes at its own turn | §9.8, §17.3 |
+| `E106` | The origin is the anchor of the controller the effect is applied to, or the supplied WorldOrigin, never the instigator's anchor | §9.9, §17.3 |
+| `E107` | With no anchor of the controller applied to and no supplied WorldOrigin, the area application is not made; a supplied origin needs no anchor | §17.1, §17.2, §17.3 |
+| `E108` | A radius read with `Source: Target` reads the controller the application is made to, once; a radius of 0 is not made | §17.2, §17.3 |
+| `E109` | A placement's startup area effect finds the instances created before it, with its own anchor as origin | §17.3, §18.2, §18.3 |
+| `E110` | An ability whose Cost or Cooldown effect declares an Area is a grant the runtime refuses | §8.3, §9.8, §17.3 |
+| `E111` | A region whose AppliedEffects names an effect with an Area is an authoring error: the scene is not loaded | §17.3, §17.4, §18.2 |
+| `E112` | A cone points where its instigator's anchor faces, rotated as `q v q*`; a cone whose instigator has no anchor is not made | §17.1, §17.3 |
+| `E113` | A task that applies an effect with an Area makes one area application for each controller it selects | §10.8, §17.3 |
+| `E114` | Each application of an area application draws one seed from its target's stream before its tests; the area application itself and a cut target draw none | §9.5, §17.3 |
+| `E115` | Under an activation's PredictionKey an area application draws its seeds in target order, and one that is not made draws none | §9.5, §10.8, §17.3 |
+| `E116` | The controller an area application is made to gives the origin and is not tested: it is a target only when the query returns it | §17.3 |
+| `E117` | An unload destroys the instances of the scene's placements in creation order, keeps any other controller, then removes the regions with an exit for each member | §14.6, §17.4, §18.3 |
+| `E118` | A world load into a world whose scene was unloaded brings back the scene's regions and the saved instances | §14.4, §14.6, §18.3 |
 
 `E05`, `E06` and `E28` only tell a runtime apart when the clock is advanced in large
 steps as well as small ones. Run them, like the core corpus, at several step sizes.
@@ -178,11 +195,12 @@ seed, the derived seed, its rolls and the values.
 `E59`, `E60` and `E69` load a document written in the scenario into one controller,
 `E61` advances one, and `E65` saves one controller. `E70` to `E99` save, load or advance a world
 save in a scenario with a scene, and `E100` and `E101` save and restore one controller of several:
-see "World saves" in the core README.
+see "World saves" in the core README. `E118` saves and loads a world around an unload.
 
 The format also writes an area application (an inline effect's `Area`, an `apply`
 entry's `origin`, a placement's `Rotation` and the `made` outcome of an `application`
-check) and the unload of a scene (the `unload` entry): see "An area application" and
+check) and the unload of a scene (the `unload` entry), used by `E102` to `E116` and by `E117`
+and `E118`: see "An area application" and
 "Unloading a scene" in the core README. For an area entry a runtime's driver makes the
 call that returns each target's outcome, and reports `made` with the targets in order
 or `rejected`. For an `unload` it calls the runtime's unload of the scene; for a world

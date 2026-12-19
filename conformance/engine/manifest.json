@@ -100,6 +100,23 @@
     "E98-the-copies-of-a-world-save-are-checked-once-the-world-is-restored",
     "E99-an-advance-of-a-world-save-checks-each-instance-against-its-configuration",
     "E100-a-snapshot-restored-alone-ranks-after-the-instances-already-active",
-    "E101-a-restored-record-is-linked-to-the-instigator-that-exists"
+    "E101-a-restored-record-is-linked-to-the-instigator-that-exists",
+    "E102-an-area-application-is-made-target-by-target",
+    "E103-an-area-application-with-no-target-is-made",
+    "E104-each-target-is-hit-in-the-name-of-the-instigator",
+    "E105-each-application-is-whole-before-the-next",
+    "E106-the-origin-is-the-controller-the-effect-is-applied-to",
+    "E107-no-anchor-no-area",
+    "E108-a-radius-read-from-the-target-reads-the-controller-applied-to",
+    "E109-a-startup-area-effect-sees-who-exists-then",
+    "E110-a-cost-or-cooldown-with-an-area-refuses-the-grant",
+    "E111-a-region-that-applies-an-area-effect-refuses-the-scene",
+    "E112-a-cone-points-where-the-instigator-faces",
+    "E113-a-task-that-applies-an-area-effect-makes-one-area-application-per-controller",
+    "E114-an-area-application-draws-one-seed-for-each-target-it-applies-to",
+    "E115-an-activation-s-area-application-draws-its-seeds-in-target-order",
+    "E116-the-controller-applied-to-is-not-tested",
+    "E117-an-unload-destroys-the-instances-of-the-scene-s-placements",
+    "E118-a-world-load-brings-back-an-unloaded-scene"
   ]
 }
