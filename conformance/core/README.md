@@ -1440,7 +1440,9 @@ for the reference implementation, not for the format: see [Engine parts](#engine
 - **Levels that come from an ability.** A scenario gives the level of each application
   itself, and an `affordable` check the level of the grant whose cost it checks
   (`M15`). That an activation applies its cost, cooldown and task effects at the level
-  of its grant (§9.9) is not exercised: the reference does not activate abilities.
+  of its grant (§9.9) is not exercised here: the reference does not activate abilities.
+  `../engine/` `E37` (a grant an effect holds) and `E119` to `E121` (a cooldown, a
+  configuration grant and a `grant` entry) pin it.
 - **A periodic effect's `Multiply` in the Current Value.** `P10` pins that a periodic
   execution never writes a `Multiply` to the Base Value; it does not pin how that
   modifier shows in the Current Value while the effect is active.
