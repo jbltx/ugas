@@ -1271,6 +1271,7 @@
             "controller": {"description": "The controller observed, when there are several.", "$ref": "#/definitions/id"},
             "at": {"type": "number", "minimum": 0},
             "cost": {"$ref": "#/definitions/name"},
+            "level": {"description": "The level of the grant whose cost is checked (9.9): the cost effect's magnitudes are read at it. Default 1.", "type": "integer", "minimum": 1},
             "affordable": {"type": "boolean"},
             "comment": {"type": "string"}
           }
