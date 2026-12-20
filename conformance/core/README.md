@@ -1187,7 +1187,9 @@ what a grader keeps, and it means the same thing in every runtime.
   Commit, a save, a restore, a load. The removal a `ReplaceOldest` application makes is one
   of them: the `removed` event of the instance it replaces and the cue events of that removal
   carry the entry's index, and under `RunInSequence` so do the successor's `applied` event and
-  the execution and cue events of its start. It is absent on everything that follows later and on
+  the execution and cue events of its start. So are the removals an application that lists
+  `RemoveEffectsWithTags` makes (§9.1): each `removed` event and the cue events of those removals
+  carry the entry's index. It is absent on everything that follows later and on
   startup effects.
 - **Saves and restores.** A `save` entry has one `saved` event and a `restore` entry
   one `restored` event. Each carries `save`, the snapshot's name, not `effect`, and the
@@ -1259,7 +1261,8 @@ what a grader keeps, and it means the same thing in every runtime.
   in target order, each with the entry's `timeline` and its target as `controller`;
   one that is not made has the one `rejected` event. The area application has no
   event of its own. When a target's effect is `ReplaceOldest` at its cap, the events
-  of the removal that target's application makes have the entry's `timeline` too.
+  of the removal that target's application makes have the entry's `timeline` too, and so do
+  those of the removals its `RemoveEffectsWithTags` makes on that target.
 - **Region events.** A `move` entry has one `moved` event, with the new `position` in
   its state. An evaluation has, for each entry, the effect events of the region's
   `AppliedEffects` (`applied`, `rejected`, `merged`, `queued`, `refreshed`, each with its execution
@@ -1268,7 +1271,8 @@ what a grader keeps, and it means the same thing in every runtime.
   `entered` and `left` carry `region`, not `effect`. `entered` comes even when every
   application was rejected. Their `timeline` is the index of the `evaluate` entry, and
   is absent for the evaluation at load. The events of the removal a `ReplaceOldest`
-  application of the region makes have the same `timeline`. A state's `regions` changes at these events:
+  application of the region makes, and of the removals its `RemoveEffectsWithTags` makes, have
+  the same `timeline`. A state's `regions` changes at these events:
   `entered` is the first event whose state lists the region, so the effect events of the
   entry before it do not list it yet; `left` is the first whose state no longer lists
   it, so the `removed` events of the exit before it still list it.
