@@ -333,7 +333,7 @@ first-class, query-driven construct.
 [source,typescript]
 ----
 struct Region {
-  /** Region identity, for authoring and debugging. */
+  /** Region identity: unique among the regions of its loaded scene (§18.5), and the name a snapshot's `Regions` uses (§14.2). */
   Name: string;
 
   /** The volume, as a §17.2 shape anchored in the world. */
