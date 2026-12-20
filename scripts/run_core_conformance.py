@@ -2527,10 +2527,13 @@ def compare(expectation: dict, observed, rel_tol: float = REL_TOL,
             problems.append(f"sequence: expected {want!r}, got {got!r}")
     elif check == "active_cues":
         want, got = expectation["cues"], observed.get("cues")
+        # §12.4 fixes no order for GetActiveCues: one entry per tag, so sort by tag.
         same = isinstance(got, list) and len(got) == len(want) and all(
             isinstance(g, dict) and set(g) == {"cue", "effect", "level"}
-            and type(g["level"]) is int and g == w
-            for g, w in zip(got, want))
+            and type(g["level"]) is int and isinstance(g["cue"], str) for g in got)
+        if same:
+            by_cue = lambda e: e["cue"]
+            same = sorted(got, key=by_cue) == sorted(want, key=by_cue)
         if not same:
             problems.append(f"cues: expected {want!r}, got {got!r}")
     elif check == "affordable":

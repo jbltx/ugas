@@ -1332,7 +1332,7 @@
           }
         },
         {
-          "description": "What GetActiveCues (12.4) returns at a moment: one entry per cue tag whose count is at least 1, with the effect Name and Level of the running instance carrying it that became active first, in the order those instances became active.",
+          "description": "What GetActiveCues (12.4) returns at a moment: one entry per cue tag whose count is at least 1, with the effect Name and Level of the running instance carrying it that became active first. The entries are compared whatever their order.",
           "type": "object",
           "additionalProperties": false,
           "required": ["check", "cues"],
