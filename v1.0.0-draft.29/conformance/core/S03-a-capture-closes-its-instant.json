@@ -1,0 +1,98 @@
+{
+  "id": "S03-a-capture-closes-its-instant",
+  "series": "S",
+  "title": "A save at the instant of an execution and an expiry comes after both",
+  "spec": [
+    "14.1",
+    "14.2"
+  ],
+  "comment": "Poison lasts 3 and executes at 1, 2 and 3; its third execution and its expiry are due at 3, the instant of the save. The capture processes them first: the snapshot has no record and Health 85. A capture made before the events of its instant would hold the instance, and the restore would bring it back.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Poison",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Poison"
+    },
+    {
+      "at": 3,
+      "save": "end"
+    },
+    {
+      "at": 3,
+      "restore": "end"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "end",
+      "base": {
+        "Health": 85
+      },
+      "effects": []
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "base": {
+        "Health": 85
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Poison",
+      "count": 3
+    },
+    {
+      "check": "events",
+      "effect": "Poison",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 3
+        }
+      ]
+    }
+  ]
+}

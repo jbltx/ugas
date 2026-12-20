@@ -1,0 +1,79 @@
+{
+  "id": "C05-add-before-multiply-addpost-after",
+  "series": "C",
+  "title": "Add is applied before the multiply step, AddPost after it",
+  "spec": [
+    "5.3"
+  ],
+  "comment": "(100 + 20) x (1 + 0.5) + 7 = 187. Applying AddPost before the multiply would give 190.5; applying Add after it would give 177. The order the effects are applied in does not matter: AddPost is applied first here.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Power",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Flat",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 20
+          }
+        ]
+      },
+      {
+        "Name": "Percent",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Multiply",
+            "Magnitude": 0.5
+          }
+        ]
+      },
+      {
+        "Name": "Late",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "AddPost",
+            "Magnitude": 7
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Late"
+    },
+    {
+      "at": 0,
+      "apply": "Percent"
+    },
+    {
+      "at": 0,
+      "apply": "Flat"
+    }
+  ],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Power": 187
+      },
+      "base": {
+        "Power": 100
+      }
+    }
+  ]
+}

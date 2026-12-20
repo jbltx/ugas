@@ -1,0 +1,146 @@
+{
+  "id": "W01-a-hit-puts-out-the-fire",
+  "series": "W",
+  "title": "A hit that lists the burning tag removes the burning instance after its write",
+  "spec": [
+    "9.1",
+    "12.4"
+  ],
+  "comment": "Burning lasts 10 with a Period of 1 and adds -5 Health. FrostHit is Instant, adds -20 Health and lists State.Debuff.Burning. Burning at 0 executes at 1 and 2 (90). FrostHit at 2.5 writes first (70), then removes Burning: a removal, not an expiry, with its cue Remove. No more executions: 70 at 10.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burning",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ],
+        "GameplayCues": [
+          "GameplayCue.Burning"
+        ]
+      },
+      {
+        "Name": "FrostHit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -20
+          }
+        ],
+        "RemoveEffectsWithTags": [
+          "State.Debuff.Burning"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "burn",
+      "at": 0,
+      "apply": "Burning"
+    },
+    {
+      "id": "hit",
+      "at": 2.5,
+      "apply": "FrostHit"
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "application",
+      "id": "hit",
+      "outcome": "applied"
+    },
+    {
+      "check": "events",
+      "effect": "Burning",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 2.5
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "hit",
+      "current": {
+        "Health": 70
+      },
+      "tags": {
+        "State.Debuff.Burning": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "current": {
+        "Health": 70
+      },
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "cues",
+      "sequence": [
+        {
+          "at": 0,
+          "cue": "GameplayCue.Burning",
+          "type": "Add",
+          "effect": "Burning"
+        },
+        {
+          "at": 1,
+          "cue": "GameplayCue.Burning",
+          "type": "Execute",
+          "effect": "Burning"
+        },
+        {
+          "at": 2,
+          "cue": "GameplayCue.Burning",
+          "type": "Execute",
+          "effect": "Burning"
+        },
+        {
+          "at": 2.5,
+          "cue": "GameplayCue.Burning",
+          "type": "Remove",
+          "effect": "Burning"
+        }
+      ]
+    }
+  ]
+}

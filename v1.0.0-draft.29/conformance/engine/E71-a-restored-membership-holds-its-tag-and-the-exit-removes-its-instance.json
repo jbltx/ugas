@@ -1,0 +1,243 @@
+{
+  "id": "E71-a-restored-membership-holds-its-tag-and-the-exit-removes-its-instance",
+  "series": "E",
+  "title": "After a world load a member is still a member: the region's tag is generated again, nothing is applied again, and the exit removes the instance the region applied and no other",
+  "spec": [
+    "14.2",
+    "14.4",
+    "14.6",
+    "17.4"
+  ],
+  "comment": "Slow adds -Drag(level) to Speed: Drag is 4 at level 1 and 1 at level 2. At 0.5 the host applies Slow to walker at level 2: Speed 10 - 1 = 9. At 1 walker enters the Swamp, which applies Slow at level 1 (17.4 rule 3): 9 - 4 = 5, State.Slowed 2, Zone.Swamp 1. The world save at 3 holds the two records in the order they became active, the host's then the region's, and the membership names record 1. The restore at 3 puts both back, generates Zone.Swamp again from the membership and evaluates nothing (14.4 step 4): Speed 5. The evaluation at 4 finds a member inside: no entry, nothing applied (17.4 rule 3). At 5 walker steps out: the region removes the instance it applied, the level-1 one, and only that one: 10 - 1 = 9, State.Slowed 1, Zone.Swamp 0. A runtime that lost the membership applies Slow again at 4 (Speed 1). One that kept the membership and lost which instance it applied removes nothing at 5 (Speed 5), or removes the first Slow it finds, the host's (Speed 6). The load emits no event: Slow has no `applied` at 3.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Slow",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Value": -1,
+              "Curve": "Drag"
+            }
+          }
+        ],
+        "GrantedTags": [
+          "State.Slowed"
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "Name": "Drag",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 4
+          },
+          {
+            "In": 2,
+            "Out": 1
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Marsh",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "walker",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Swamp",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "AppliedEffects": [
+            "Slow"
+          ],
+          "GrantedTags": [
+            "Zone.Swamp"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "own",
+      "at": 0.5,
+      "apply": "Slow",
+      "target": "walker",
+      "level": 2
+    },
+    {
+      "at": 1,
+      "move": "walker",
+      "to": [
+        8,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 3,
+      "save": "w"
+    },
+    {
+      "at": 3,
+      "restore": "w",
+      "id": "back"
+    },
+    {
+      "at": 4,
+      "evaluate": "regions"
+    },
+    {
+      "at": 5,
+      "move": "walker",
+      "to": [
+        20,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 5,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "walker",
+      "base": {
+        "Speed": 10
+      },
+      "effects": [
+        {
+          "EffectClass": "Slow",
+          "DurationPolicy": "Infinite",
+          "Level": 2,
+          "InstigatorGC": "walker"
+        },
+        {
+          "EffectClass": "Slow",
+          "DurationPolicy": "Infinite",
+          "Level": 1
+        }
+      ],
+      "regions": [
+        {
+          "Region": "Swamp",
+          "AppliedEffects": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "after": "back",
+      "current": {
+        "Speed": 5
+      },
+      "tags": {
+        "State.Slowed": 2,
+        "Zone.Swamp": 1,
+        "Unit": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "at": 4,
+      "current": {
+        "Speed": 5
+      },
+      "tags": {
+        "State.Slowed": 2,
+        "Zone.Swamp": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "at": 5,
+      "current": {
+        "Speed": 9
+      },
+      "tags": {
+        "State.Slowed": 1,
+        "Zone.Swamp": 0
+      }
+    },
+    {
+      "check": "events",
+      "controller": "walker",
+      "effect": "Slow",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0.5
+        },
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "M05-one-point-is-a-constant",
+  "series": "M",
+  "title": "A curve with one point has that point's Out at every level",
+  "spec": [
+    "9.4.2"
+  ],
+  "comment": "Flat has the single point (4, 7). Levels 1, 4 and 20 all read 7: 0 -> 7 -> 14 -> 21.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Score",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Gain",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Score",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Curve": "Flat"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "Name": "Flat",
+        "Points": [
+          {
+            "In": 4,
+            "Out": 7
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Gain",
+      "level": 1
+    },
+    {
+      "at": 2,
+      "apply": "Gain",
+      "level": 4
+    },
+    {
+      "at": 3,
+      "apply": "Gain",
+      "level": 20
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Score": 7
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Score": 14
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Score": 21
+      }
+    }
+  ]
+}

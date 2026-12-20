@@ -1,0 +1,85 @@
+{
+  "id": "T03-parent-counts",
+  "series": "T",
+  "title": "AllTagCounts counts a tag for itself and every ancestor",
+  "spec": [
+    "7.2",
+    "7.3"
+  ],
+  "comment": "The example of 7.2: granting State.Debuff.Stunned.Magic makes four AllTagCounts entries 1 (the leaf and three ancestors) while only the leaf is explicitly held. A second, different State.Debuff tag raises State and State.Debuff to 2. When the stun ends they fall back to 1.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "MagicStun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "GrantedTags": [
+          "State.Debuff.Stunned.Magic"
+        ]
+      },
+      {
+        "Name": "Burning",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "MagicStun"
+    },
+    {
+      "at": 2,
+      "apply": "Burning"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "tags": {
+        "State.Debuff.Stunned.Magic": 1,
+        "State.Debuff.Stunned": 0,
+        "State.Debuff": 0,
+        "State": 0
+      },
+      "all_tags": {
+        "State": 1,
+        "State.Debuff": 1,
+        "State.Debuff.Stunned": 1,
+        "State.Debuff.Stunned.Magic": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "all_tags": {
+        "State": 2,
+        "State.Debuff": 2,
+        "State.Debuff.Stunned": 1,
+        "State.Debuff.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "all_tags": {
+        "State": 1,
+        "State.Debuff": 1,
+        "State.Debuff.Stunned": 0,
+        "State.Debuff.Stunned.Magic": 0,
+        "State.Debuff.Burning": 1
+      }
+    }
+  ]
+}

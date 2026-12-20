@@ -1,0 +1,127 @@
+{
+  "id": "S56-an-advance-past-an-expiry-removes-the-copies",
+  "series": "S",
+  "title": "A record that ends in the gap takes every CurrentValue copy with it, and the advanced save loads",
+  "spec": [
+    "14.2",
+    "14.4",
+    "14.5"
+  ],
+  "comment": "Shield adds 20 to Health for 3. The save at 1 holds Shield with 2 left and the copy Health 120. Advanced by 1, Shield has 1 left, no record ended or started, and the copy stays (14.5). Advanced by 5, Shield expired in the gap: the copy 120 is no longer a value of the advanced state, so the advance removes every copy. The restore of that document loads, and Health is 100. An advance that kept the copy would write a document whose load is refused (`value-mismatch`, 14.4 step 6), and Health would stay 120 until 3.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield",
+      "id": "shield"
+    },
+    {
+      "at": 1,
+      "save": "mid"
+    },
+    {
+      "at": 1,
+      "advance": "mid",
+      "by": 1,
+      "as": "early"
+    },
+    {
+      "at": 1,
+      "advance": "mid",
+      "by": 5,
+      "as": "late"
+    },
+    {
+      "at": 1,
+      "restore": "late",
+      "id": "load"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "copies": true,
+      "effects": [
+        {
+          "EffectClass": "Shield",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 2
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "early",
+      "copies": true,
+      "effects": [
+        {
+          "EffectClass": "Shield",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 1
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "copies": false,
+      "base": {
+        "Health": 100
+      },
+      "effects": []
+    },
+    {
+      "check": "missed",
+      "as": "late",
+      "list": []
+    },
+    {
+      "check": "state",
+      "before": "load",
+      "current": {
+        "Health": 120
+      }
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 100
+      }
+    }
+  ]
+}

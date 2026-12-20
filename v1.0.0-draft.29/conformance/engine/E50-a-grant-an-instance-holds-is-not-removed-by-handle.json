@@ -1,0 +1,131 @@
+{
+  "id": "E50-a-grant-an-instance-holds-is-not-removed-by-handle",
+  "series": "E",
+  "title": "RemoveAbility on a grant an effect instance holds returns false and changes nothing, not even the ability in progress",
+  "spec": [
+    "4.5",
+    "8.6",
+    "9.8"
+  ],
+  "comment": "Sword grants Strike. Strike is activated at 0.5: State.Striking, a wait due at 5.5. At 1 title code calls RemoveAbility with the handle of the grant Sword's instance holds: the call returns false and changes nothing (9.8 rule 5, 4.5). The grant stays, and its attempt is not cancelled (8.6 case 5 needs the grant removed). The wait completes at 5.5 and Strike ends; at 6 it activates again.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Strike",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Striking"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 5
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "s",
+      "at": 0,
+      "apply": "Sword"
+    },
+    {
+      "id": "strike",
+      "at": 0.5,
+      "activate": "Strike"
+    },
+    {
+      "id": "drop",
+      "at": 1,
+      "ungrant": "Strike",
+      "handle": {
+        "held_by": "s"
+      }
+    },
+    {
+      "id": "again",
+      "at": 6,
+      "activate": "Strike"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "strike",
+      "outcome": "activated"
+    },
+    {
+      "check": "ungrant",
+      "id": "drop",
+      "removed": false
+    },
+    {
+      "check": "grants",
+      "after": "drop",
+      "grants": [
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "drop",
+      "tags": {
+        "State.Striking": 1
+      }
+    },
+    {
+      "check": "active",
+      "at": 1,
+      "ability": "Strike",
+      "active": true
+    },
+    {
+      "check": "active",
+      "at": 5.4,
+      "ability": "Strike",
+      "active": true
+    },
+    {
+      "check": "active",
+      "at": 5.5,
+      "ability": "Strike",
+      "active": false
+    },
+    {
+      "check": "activation",
+      "id": "again",
+      "outcome": "activated"
+    }
+  ]
+}

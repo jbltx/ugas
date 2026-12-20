@@ -1,0 +1,217 @@
+{
+  "id": "E30-overlapping-regions-hold-a-tag-once-each",
+  "series": "E",
+  "title": "Two overlapping regions each apply their own instance and grant their own tag",
+  "spec": [
+    "7.2",
+    "17.4"
+  ],
+  "comment": "Two spheres of radius 6, A at [0, 0, 0] and B at [8, 0, 0], both apply Burn (Infinite, RunInParallel by default, Armor -2, State.Burning) and grant Zone.Hot. `camper` (Armor 10) is placed at x = 0: inside A only (8 from B), Zone.Hot 1, State.Burning 1, Armor 8. At 1 it steps to x = 4, inside both: each region applies its own instance and its own generated tags effect (17.4 rule 1, 7.2), Zone.Hot 2, Armor 6. At 2 to x = 8: it leaves A (8 > 6) and stays in B, Zone.Hot 1, Armor 8. At 3 to x = 20: outside both, Zone.Hot 0, Armor 10.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": -2
+          }
+        ],
+        "GrantedTags": [
+          "State.Burning"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Embers",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "camper",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "A",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 6,
+          "AppliedEffects": [
+            "Burn"
+          ],
+          "GrantedTags": [
+            "Zone.Hot"
+          ]
+        },
+        {
+          "Name": "B",
+          "Shape": "Sphere",
+          "Origin": [
+            8,
+            0,
+            0
+          ],
+          "Radius": 6,
+          "AppliedEffects": [
+            "Burn"
+          ],
+          "GrantedTags": [
+            "Zone.Hot"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "camper",
+      "to": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "move": "camper",
+      "to": [
+        8,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 2,
+      "evaluate": "regions"
+    },
+    {
+      "at": 3,
+      "move": "camper",
+      "to": [
+        20,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 3,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "camper",
+      "at": 0,
+      "current": {
+        "Armor": 8
+      },
+      "tags": {
+        "Zone.Hot": 1,
+        "State.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "camper",
+      "at": 1,
+      "current": {
+        "Armor": 6
+      },
+      "tags": {
+        "Zone.Hot": 2,
+        "State.Burning": 2
+      }
+    },
+    {
+      "check": "state",
+      "controller": "camper",
+      "at": 2,
+      "current": {
+        "Armor": 8
+      },
+      "tags": {
+        "Zone.Hot": 1,
+        "State.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "camper",
+      "at": 3,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Hot": 0,
+        "State.Burning": 0
+      }
+    },
+    {
+      "check": "events",
+      "controller": "camper",
+      "effect": "Burn",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 3
+        }
+      ]
+    }
+  ]
+}

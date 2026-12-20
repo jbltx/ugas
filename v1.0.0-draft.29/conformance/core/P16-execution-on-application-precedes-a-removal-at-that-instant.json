@@ -1,0 +1,151 @@
+{
+  "id": "P16-execution-on-application-precedes-a-removal-at-that-instant",
+  "series": "P",
+  "title": "An effect applied and removed at one instant has executed once if it executes on application",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "9.3 rules 1 and 6. The execution added by ExecuteOnApplication is part of the application, so it is not one of the scheduled executions a removal at that instant prevents. Burn and Chill are both applied at t = 2 and removed at t = 2. Burn executes on application: one execution, Health 95, and the write is permanent. Chill does not: its first execution would be due at 3, so it never executes and Mana stays 100. Neither holds its tag at the end of the instant, and nothing executes at 3 or 4.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0,
+          "ExecuteOnApplication": true
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "GrantedTags": [
+          "State.Burning"
+        ]
+      },
+      {
+        "Name": "Chill",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0,
+          "ExecuteOnApplication": false
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "GrantedTags": [
+          "State.Chilled"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "burn",
+      "at": 2,
+      "apply": "Burn",
+      "remove_at": 2
+    },
+    {
+      "id": "chill",
+      "at": 2,
+      "apply": "Chill",
+      "remove_at": 2
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "after": "burn",
+      "current": {
+        "Health": 95
+      },
+      "base": {
+        "Health": 95
+      },
+      "tags": {
+        "State.Burning": 1
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Burn",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Chill",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "count": 1
+    },
+    {
+      "check": "executions",
+      "effect": "Chill",
+      "count": 0
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 95,
+        "Mana": 100
+      },
+      "tags": {
+        "State.Burning": 0,
+        "State.Chilled": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 95,
+        "Mana": 100
+      }
+    }
+  ]
+}

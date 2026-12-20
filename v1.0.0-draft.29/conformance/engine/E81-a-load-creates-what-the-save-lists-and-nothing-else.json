@@ -1,0 +1,267 @@
+{
+  "id": "E81-a-load-creates-what-the-save-lists-and-nothing-else",
+  "series": "E",
+  "title": "A world load instantiates no placement the save does not list, creates an entry that is no placement from its Controller and Team, generates the owned and startup tags again, applies no startup effect, and sets the clock to the save's Time",
+  "spec": [
+    "14.2",
+    "14.4",
+    "14.6",
+    "17.2",
+    "18.2"
+  ],
+  "comment": "Soldier has Health 100 and Armor 0, the owned tag Unit, the startup effect Wound (Instant, Health -10) and the team red. The scene places elite, with the startup tag Rank.Elite and the startup effect Plate (Infinite, Armor +5), and recruit. At the scene load each takes Wound: Health 90; elite has Armor 5. The document loaded at 1 has Time 100 and lists summon, which is no placement (Controller Soldier, Team blue, Health 40), then elite (Health 70, no record); it does not list recruit. After the load: summon is created from its configuration, with Unit and no Rank.Elite, and its Base Values are the document's: Health 40, not 90 (no startup effect is applied by a load). elite has Health 70, Unit, and Rank.Elite again (generated from its placement, 14.4 step 4), and Armor 0: Plate has no record, and the load applies no startup effect. recruit is not instantiated. The save at 2 has Time 101 (the clock was set to 100 and one unit passed), summon then elite in the order of the document (17.2), summon with its Controller, its Team and its anchor, elite with its anchor and neither Controller nor Team. A runtime that instantiates the whole scene first and then restores lists recruit; one that applies startup effects at a load gives summon 30 or elite 60; one that keeps its clock writes Time 2.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Soldier",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 0
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ],
+        "startup_effects": [
+          "Wound"
+        ],
+        "team": "red"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Wound",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      },
+      {
+        "Name": "Plate",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Camp",
+      "Placements": [
+        {
+          "Controller": "Soldier",
+          "InstanceId": "elite",
+          "Position": [
+            0,
+            0,
+            0
+          ],
+          "StartupTags": [
+            "Rank.Elite"
+          ],
+          "StartupEffects": [
+            {
+              "EffectClass": "Plate"
+            }
+          ]
+        },
+        {
+          "Controller": "Soldier",
+          "InstanceId": "recruit",
+          "Position": [
+            5,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "id": "game",
+      "load": {
+        "Version": 1,
+        "Scene": "Camp",
+        "Time": 100,
+        "Instances": [
+          {
+            "InstanceId": "summon",
+            "Controller": "Soldier",
+            "Team": "blue",
+            "Position": [
+              1,
+              0,
+              0
+            ],
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "summon",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 40
+                    },
+                    {
+                      "Name": "Armor",
+                      "BaseValue": 0
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [],
+              "GrantedAbilities": []
+            }
+          },
+          {
+            "InstanceId": "elite",
+            "Position": [
+              2,
+              0,
+              0
+            ],
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "elite",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 70
+                    },
+                    {
+                      "Name": "Armor",
+                      "BaseValue": 0
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [],
+              "GrantedAbilities": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": 2,
+      "save": "after"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "elite",
+      "before": "game",
+      "current": {
+        "Health": 90,
+        "Armor": 5
+      },
+      "tags": {
+        "Unit": 1,
+        "Rank.Elite": 1
+      }
+    },
+    {
+      "check": "load",
+      "id": "game",
+      "outcome": "loaded"
+    },
+    {
+      "check": "state",
+      "controller": "summon",
+      "after": "game",
+      "current": {
+        "Health": 40,
+        "Armor": 0
+      },
+      "base": {
+        "Health": 40
+      },
+      "tags": {
+        "Unit": 1,
+        "Rank.Elite": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "elite",
+      "after": "game",
+      "current": {
+        "Health": 70,
+        "Armor": 0
+      },
+      "base": {
+        "Health": 70
+      },
+      "tags": {
+        "Unit": 1,
+        "Rank.Elite": 1
+      }
+    },
+    {
+      "check": "saved",
+      "save": "after",
+      "time": 101,
+      "instances": [
+        {
+          "id": "summon",
+          "controller": "Soldier",
+          "team": "blue",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "elite",
+          "position": [
+            2,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "after",
+      "controller": "summon",
+      "base": {
+        "Health": 40,
+        "Armor": 0
+      },
+      "effects": []
+    },
+    {
+      "check": "saved",
+      "save": "after",
+      "controller": "elite",
+      "base": {
+        "Health": 70,
+        "Armor": 0
+      },
+      "effects": []
+    }
+  ]
+}

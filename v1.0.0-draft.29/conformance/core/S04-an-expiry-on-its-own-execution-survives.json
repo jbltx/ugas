@@ -1,0 +1,110 @@
+{
+  "id": "S04-an-expiry-on-its-own-execution-survives",
+  "series": "S",
+  "title": "When the expiry is the instant of the last execution, the record says so and the execution still comes first",
+  "spec": [
+    "9.3",
+    "14.3.3"
+  ],
+  "comment": "Burn executes at 0.1, 0.2 and 0.3 and expires at 0.3: 3 x 0.1 is not 0.3 in binary, and the two are one instant (P13). At 0.15 one execution is done and 0.05 of the period has elapsed. RemainingDuration is (Period - PeriodElapsed) + 1 x Period, so the restored expiry and third execution are again one instant, and the execution precedes the expiry.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 0.3,
+        "Period": {
+          "Period": 0.1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn"
+    },
+    {
+      "at": 0.15,
+      "save": "mid"
+    },
+    {
+      "at": 0.15,
+      "restore": "mid"
+    }
+  ],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "base": {
+        "Health": 99
+      },
+      "effects": [
+        {
+          "EffectClass": "Burn",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 0.15,
+          "PeriodicState": {
+            "PeriodElapsed": 0.05,
+            "ExecutionCount": 1
+          }
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 0.3,
+      "base": {
+        "Health": 97
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "count": 3
+    },
+    {
+      "check": "events",
+      "effect": "Burn",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 0.1
+        },
+        {
+          "event": "executed",
+          "at": 0.2
+        },
+        {
+          "event": "executed",
+          "at": 0.3
+        },
+        {
+          "event": "expired",
+          "at": 0.3
+        }
+      ]
+    }
+  ]
+}

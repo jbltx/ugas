@@ -1,0 +1,86 @@
+{
+  "id": "G12-rpg-regeneration",
+  "series": "G",
+  "title": "RPG: the regeneration buff restores 25 Health over 5 executions",
+  "spec": [
+    "9.3",
+    "9.2"
+  ],
+  "comment": "genres/rpg, GC_PlayerCharacter wounded to Health 150 (shipped: 200 of 200). GE_Regeneration is HasDuration 5 with Period 1 and no execution on application: executions at t = 1 ... 5, the last one at expiry, +5 each. 150 -> 175, and nothing is taken back when it expires.",
+  "pack": {
+    "name": "rpg",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "Health",
+      "MaxHealth"
+    ],
+    "base_values": {
+      "Health": 150
+    }
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "GE_Regeneration",
+      "comment": "A potion or shrine (title logic)."
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Health": 150
+      },
+      "tags": {
+        "State.Buff.Regenerating": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 155
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.9,
+      "current": {
+        "Health": 170
+      },
+      "tags": {
+        "State.Buff.Regenerating": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 175
+      },
+      "base": {
+        "Health": 175
+      },
+      "tags": {
+        "State.Buff.Regenerating": 0
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_Regeneration",
+      "count": 5
+    },
+    {
+      "check": "state",
+      "at": 7,
+      "current": {
+        "Health": 175
+      },
+      "base": {
+        "Health": 175
+      }
+    }
+  ]
+}

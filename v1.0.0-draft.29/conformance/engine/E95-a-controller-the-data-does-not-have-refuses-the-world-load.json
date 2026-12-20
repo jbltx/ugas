@@ -1,0 +1,223 @@
+{
+  "id": "E95-a-controller-the-data-does-not-have-refuses-the-world-load",
+  "series": "E",
+  "title": "A world save entry that is no placement and names a controller configuration the data does not have is refused as unknown-reference",
+  "spec": [
+    "14.4.1",
+    "14.6"
+  ],
+  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, ActivationOrder 1) and b with Shield (3 left, ActivationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here lists summon, in place of b, with Controller Dragon. summon is no placement, so it is created from its Controller, and the data has no configuration of that name. The load is refused as a whole and changes nothing (14.4.1): a's Shield goes on and expires at 4, and b never has one: Armor 10 at 2, where D would give 60.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Unit",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Yard",
+      "Placements": [
+        {
+          "Controller": "Unit",
+          "InstanceId": "a",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Unit",
+          "InstanceId": "b",
+          "Position": [
+            5,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield",
+      "target": "a"
+    },
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "Version": 1,
+        "Scene": "Yard",
+        "Time": 1,
+        "Instances": [
+          {
+            "InstanceId": "a",
+            "Position": [
+              0,
+              0,
+              0
+            ],
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "a",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 100
+                    },
+                    {
+                      "Name": "Armor",
+                      "BaseValue": 10
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [
+                {
+                  "Handle": "1",
+                  "EffectClass": "Shield",
+                  "DurationPolicy": "HasDuration",
+                  "Level": 1,
+                  "InstigatorGC": "a",
+                  "RemainingDuration": 2,
+                  "ActivationOrder": 1
+                }
+              ],
+              "GrantedAbilities": []
+            }
+          },
+          {
+            "InstanceId": "summon",
+            "Position": [
+              5,
+              0,
+              0
+            ],
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "summon",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 100
+                    },
+                    {
+                      "Name": "Armor",
+                      "BaseValue": 10
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [
+                {
+                  "Handle": "1",
+                  "EffectClass": "Shield",
+                  "DurationPolicy": "HasDuration",
+                  "Level": 1,
+                  "InstigatorGC": "summon",
+                  "RemainingDuration": 3,
+                  "ActivationOrder": 2
+                }
+              ],
+              "GrantedAbilities": []
+            },
+            "Controller": "Dragon"
+          }
+        ]
+      }
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "unknown-reference"
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "after": "bad",
+      "current": {
+        "Armor": 60
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 2,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 3.5,
+      "current": {
+        "Armor": 60
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "controller": "a",
+      "effect": "Shield",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

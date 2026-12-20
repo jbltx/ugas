@@ -1,0 +1,56 @@
+{
+  "id": "E22-an-override-on-an-unregistered-attribute-refuses-the-scene",
+  "series": "E",
+  "title": "An AttributeOverride that names an attribute the controller does not register: the scene is not loaded",
+  "spec": [
+    "18.2"
+  ],
+  "comment": "Grunt registers Health only. The second placement overrides Mana, which Grunt does not register: an authoring error, and the scene is invalid (18.2 rule 4). A scene with an authoring error is not loaded at all (18.2 rule 11): the runtime reports the error and instantiates no placement and no region of it, not even the valid first placement.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Grunt",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Camp",
+      "Placements": [
+        {
+          "Controller": "Grunt",
+          "InstanceId": "first",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "second",
+          "Position": [
+            5,
+            0,
+            0
+          ],
+          "AttributeOverrides": {
+            "Mana": 50
+          }
+        }
+      ]
+    }
+  },
+  "timeline": [],
+  "duration": 0,
+  "expect": [
+    {
+      "check": "scene",
+      "loaded": false
+    }
+  ]
+}
