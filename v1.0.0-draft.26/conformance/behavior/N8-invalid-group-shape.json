@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "id": "N8-invalid-group-shape",
+  "description": "Sub values are allocated in increasing order from a single root; a malformed group is rejected before dispatch and does not consume its Base.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 1,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "error": "invalid Sub allocation",
+      "expect": {
+        "pending": [],
+        "trace": []
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          },
+          {
+            "sub": 0,
+            "parent": 0,
+            "cost": 10
+          }
+        ]
+      },
+      "error": "invalid Sub allocation",
+      "expect": {
+        "pending": [],
+        "trace": []
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          },
+          {
+            "sub": 2,
+            "parent": 0,
+            "cost": 10
+          }
+        ]
+      },
+      "error": "invalid Sub allocation",
+      "expect": {
+        "pending": [],
+        "trace": []
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": 0,
+            "cost": 10
+          }
+        ]
+      },
+      "error": "invalid parent",
+      "expect": {
+        "pending": [],
+        "trace": []
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          },
+          {
+            "sub": 1,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "error": "invalid parent",
+      "expect": {
+        "pending": [],
+        "trace": []
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          },
+          {
+            "sub": 1,
+            "parent": 1,
+            "cost": 10
+          }
+        ]
+      },
+      "error": "invalid parent",
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "pending": [],
+        "trace": []
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          },
+          {
+            "sub": 1,
+            "parent": 0,
+            "cost": 5
+          },
+          {
+            "sub": 2,
+            "parent": 1,
+            "cost": 1
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 84,
+          "cooldowns": [
+            "1:0",
+            "1:1",
+            "1:2"
+          ],
+          "tags": [
+            "1:0",
+            "1:1",
+            "1:2"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1
+        ],
+        "journal": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    }
+  ]
+}

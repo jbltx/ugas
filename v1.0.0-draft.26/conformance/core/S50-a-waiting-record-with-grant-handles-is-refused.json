@@ -1,0 +1,114 @@
+{
+  "id": "S50-a-waiting-record-with-grant-handles-is-refused",
+  "series": "S",
+  "title": "A waiting record that carries GrantHandles: the load is refused as malformed",
+  "spec": [
+    "9.8",
+    "14.3",
+    "14.4.1"
+  ],
+  "comment": "Stance runs in sequence and grants Parry. The document's waiting record carries a grant handle: a waiting instance holds no grant (9.6), and the form says so without game data (14.4.1, malformed). The controller holds a Stance applied at 0; the refused load changes nothing, and it still holds its grant until 2.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stance",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ExecutionPolicy": "RunInSequence",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Parry"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Stance",
+      "id": "a"
+    },
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Mana",
+                "BaseValue": 100
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Stance",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 1,
+            "ExecutionPolicyState": {
+              "QueueIndex": 0
+            },
+            "GrantHandles": [
+              "1"
+            ]
+          },
+          {
+            "Handle": "2",
+            "EffectClass": "Stance",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 2,
+            "ExecutionPolicyState": {
+              "QueueIndex": 1
+            },
+            "GrantHandles": [
+              "2"
+            ]
+          }
+        ],
+        "GrantedAbilities": []
+      }
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "malformed"
+    },
+    {
+      "check": "grants",
+      "after": "bad",
+      "grants": [
+        {
+          "ability": "Parry",
+          "level": 1,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 2,
+      "grants": []
+    }
+  ]
+}

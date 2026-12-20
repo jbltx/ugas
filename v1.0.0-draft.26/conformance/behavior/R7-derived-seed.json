@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "R7-derived-seed",
+  "description": "A derived seed (§9.5.1) is two raw words of a stream, high then low. Both count as draws of the parent; neither is a value drawn.",
+  "model": "rng",
+  "steps": [
+    {
+      "op": "derive",
+      "expect": {
+        "derived": [
+          "11627171325034361865"
+        ],
+        "draws": 2,
+        "output": [],
+        "state": "10030406343644371790"
+      }
+    },
+    {
+      "op": "next",
+      "expect": {
+        "derived": [
+          "11627171325034361865"
+        ],
+        "output": [
+          3122475824
+        ],
+        "draws": 3
+      }
+    }
+  ]
+}

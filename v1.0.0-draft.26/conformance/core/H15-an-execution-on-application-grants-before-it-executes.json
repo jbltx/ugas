@@ -1,0 +1,94 @@
+{
+  "id": "H15-an-execution-on-application-grants-before-it-executes",
+  "series": "H",
+  "title": "A periodic effect that executes on application holds its grant from the application, and its first execution is done after it",
+  "spec": [
+    "9.3",
+    "9.8"
+  ],
+  "comment": "Surge lasts 3, executes every 1 and on application, adds 10 Mana each execution and grants Channel. Applied at 1, the application has two steps: the instance becomes active and grants Channel (the trace's applied event, whose state holds the grant and Mana 100), then the execution on application (executed, Mana 110). A host's notifications of the application come after both (9.8 rule 1). Executions at 1, 2, 3 and 4, the one at 4 before the expiry (9.3 tick at expiry): four, Mana 140. The expiry at 4 takes the grant with it.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Surge",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1,
+          "ExecuteOnApplication": true
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Channel",
+            "InputID": "Special"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Surge",
+      "id": "s"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "s",
+      "grants": [
+        {
+          "ability": "Channel",
+          "level": 1,
+          "input": "Special",
+          "held_by": "s"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "s",
+      "current": {
+        "Mana": 110
+      },
+      "base": {
+        "Mana": 110
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Mana": 140
+      },
+      "base": {
+        "Mana": 140
+      }
+    },
+    {
+      "check": "grants",
+      "at": 4,
+      "grants": []
+    },
+    {
+      "check": "executions",
+      "effect": "Surge",
+      "count": 4
+    }
+  ]
+}

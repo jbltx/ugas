@@ -1,0 +1,157 @@
+{
+  "id": "E03-activation-pays-the-cost-and-starts-the-cooldown",
+  "series": "E",
+  "title": "Racing: nitro is refused before the race and on cooldown, and each activation spends 25 Boost",
+  "spec": [
+    "8.3",
+    "8.4",
+    "10.7"
+  ],
+  "comment": "genres/racing, GC_PlayerVehicle as shipped: Boost 100, and GE_Tuning_Sport at start makes EngineTorque 400 + 80 = 480. GA_NitroBoost requires Vehicle and Race.Phase.Racing. At 0.5 the race has not started: rejected, nothing spent. From 1 the vehicle holds Race.Phase.Racing. At 2 the activation commits: the cost writes Boost to 75, the cooldown grants Cooldown.Ability.Nitro for 3, and the one task applies GE_NitroBoost (EngineTorque 480 + 120 = 600) and completes, so the ability has ended by the time the attempt returns. At 3 the cooldown tag is held: rejected, Boost still 75. Cooldown and boost both end at 5. At 5.5 it activates again: Boost 50.",
+  "pack": {
+    "name": "racing",
+    "controller": "GC_PlayerVehicle"
+  },
+  "timeline": [
+    {
+      "id": "before-the-race",
+      "at": 0.5,
+      "activate": "GA_NitroBoost"
+    },
+    {
+      "at": 1,
+      "apply": "GE_RacePhase_Racing"
+    },
+    {
+      "id": "first",
+      "at": 2,
+      "activate": "GA_NitroBoost"
+    },
+    {
+      "id": "on-cooldown",
+      "at": 3,
+      "activate": "GA_NitroBoost"
+    },
+    {
+      "id": "second",
+      "at": 5.5,
+      "activate": "GA_NitroBoost"
+    }
+  ],
+  "duration": 9,
+  "expect": [
+    {
+      "check": "affordable",
+      "at": 0,
+      "cost": "GE_NitroCost",
+      "affordable": true
+    },
+    {
+      "check": "activation",
+      "id": "before-the-race",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "after": "before-the-race",
+      "current": {
+        "Boost": 100,
+        "EngineTorque": 480
+      },
+      "tags": {
+        "Cooldown.Ability.Nitro": 0,
+        "Vehicle.State.Boosting": 0
+      }
+    },
+    {
+      "check": "activation",
+      "id": "first",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "first",
+      "current": {
+        "Boost": 75,
+        "EngineTorque": 600
+      },
+      "base": {
+        "Boost": 75,
+        "EngineTorque": 400
+      },
+      "tags": {
+        "Cooldown.Ability.Nitro": 1,
+        "Vehicle.State.Boosting": 1
+      }
+    },
+    {
+      "check": "active",
+      "at": 2,
+      "ability": "GA_NitroBoost",
+      "active": false
+    },
+    {
+      "check": "activation",
+      "id": "on-cooldown",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "at": 4.9,
+      "current": {
+        "Boost": 75,
+        "EngineTorque": 600
+      },
+      "tags": {
+        "Cooldown.Ability.Nitro": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5.1,
+      "current": {
+        "Boost": 75,
+        "EngineTorque": 480
+      },
+      "tags": {
+        "Cooldown.Ability.Nitro": 0,
+        "Vehicle.State.Boosting": 0
+      }
+    },
+    {
+      "check": "activation",
+      "id": "second",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "at": 5.5,
+      "current": {
+        "Boost": 50,
+        "EngineTorque": 600
+      }
+    },
+    {
+      "check": "events",
+      "effect": "GE_NitroCooldown",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 5
+        },
+        {
+          "event": "applied",
+          "at": 5.5
+        },
+        {
+          "event": "expired",
+          "at": 8.5
+        }
+      ]
+    }
+  ]
+}

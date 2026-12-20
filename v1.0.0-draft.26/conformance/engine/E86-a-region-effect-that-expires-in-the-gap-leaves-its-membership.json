@@ -1,0 +1,252 @@
+{
+  "id": "E86-a-region-effect-that-expires-in-the-gap-leaves-its-membership",
+  "series": "E",
+  "title": "An advance drops a record that expires in the gap and removes its handle from the membership that names it; the membership stays, and the load does not apply the effect again",
+  "spec": [
+    "14.5",
+    "14.6",
+    "17.4"
+  ],
+  "comment": "E72 with the expiry in the gap. bather enters Spring at 1: Soak runs [1, 3), Armor 15. The world save at 2 holds Soak with 1 left, named by the membership of Spring. Advanced by 2, to Time 4: Soak expired 1 into the gap; the record is dropped and its handle leaves the membership, which stays, with no instance. The restore of the advanced save at 4: bather is a member (Zone.Spring 1) with no Soak, Armor 10; the evaluation at 5 applies nothing. At 6 bather steps out and at 7 back in: Soak runs [7, 9). Live, Soak expired at 3; the restored world agrees with it from 4 on. A runtime that drops the membership with its last instance applies Soak at 5.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Soak",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Baths",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "bather",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Spring",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "AppliedEffects": [
+            "Soak"
+          ],
+          "GrantedTags": [
+            "Zone.Spring"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "bather",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "save": "w"
+    },
+    {
+      "at": 4,
+      "advance": "w",
+      "by": 2,
+      "as": "late"
+    },
+    {
+      "at": 4,
+      "restore": "late",
+      "id": "back"
+    },
+    {
+      "at": 5,
+      "evaluate": "regions"
+    },
+    {
+      "at": 6,
+      "move": "bather",
+      "to": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 6,
+      "evaluate": "regions"
+    },
+    {
+      "at": 7,
+      "move": "bather",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 7,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 10,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "bather",
+      "effects": [
+        {
+          "EffectClass": "Soak",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "RemainingDuration": 1
+        }
+      ],
+      "regions": [
+        {
+          "Region": "Spring",
+          "AppliedEffects": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "check": "advance",
+      "as": "late",
+      "outcome": "advanced"
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "time": 4
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "controller": "bather",
+      "effects": [],
+      "regions": [
+        {
+          "Region": "Spring",
+          "AppliedEffects": []
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "after": "back",
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Spring": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 5,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Spring": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 7,
+      "current": {
+        "Armor": 15
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 9,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "controller": "bather",
+      "effect": "Soak",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 3
+        },
+        {
+          "event": "applied",
+          "at": 7
+        },
+        {
+          "event": "expired",
+          "at": 9
+        }
+      ]
+    }
+  ]
+}

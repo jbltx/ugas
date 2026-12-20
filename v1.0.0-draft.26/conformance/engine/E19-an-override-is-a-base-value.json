@@ -1,0 +1,90 @@
+{
+  "id": "E19-an-override-is-a-base-value",
+  "series": "E",
+  "title": "An AttributeOverride is stored as a Base Value, not written: the first write re-clamps it",
+  "spec": [
+    "5.2",
+    "5.4",
+    "18.2"
+  ],
+  "comment": "Guard: Health 100 with a static Max of 100, no startup effect. `veteran` overrides Health 500. An override is a Base Value, not a write (18.2 rule 3), and an initial Base Value is stored as given (5.2, B15): base 500, current 100 (clamped on read, 5.3). Hit (Instant, Health -30) at 1 is a write, and a write re-clamps first (5.4, B16): 500 -> 100 -> 70, base and current. A runtime that wrote the override would show base 100 at 0.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Guard",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100,
+            "Clamping": {
+              "Min": 0,
+              "Max": 100
+            }
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Gate",
+      "Placements": [
+        {
+          "Controller": "Guard",
+          "InstanceId": "veteran",
+          "Position": [
+            0,
+            0,
+            0
+          ],
+          "AttributeOverrides": {
+            "Health": 500
+          }
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Hit",
+      "target": "veteran"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "veteran",
+      "at": 0,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 500
+      }
+    },
+    {
+      "check": "state",
+      "controller": "veteran",
+      "at": 1,
+      "current": {
+        "Health": 70
+      },
+      "base": {
+        "Health": 70
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "id": "S57-starts-at-one-instant-follow-their-predecessors",
+  "series": "S",
+  "title": "Records that start at one instant of the gap are in the order their predecessors became active, as live",
+  "spec": [
+    "5.3",
+    "9.3",
+    "9.6",
+    "14.3",
+    "14.5"
+  ],
+  "comment": "A (Speed 10, 5) and B (Speed 20, 10) are RunInSequence Overrides of one Priority. At 0: a0, b0, a1, a2, b1. Live, a1 starts at 5 and ranks after b0; at 10 b0 and a1 expire, b0 first (9.3 rule 4), so b1 starts, then a2: a2 is the last instance to become active and its Override wins the tie (5.3), Speed 10. The save at 1 is advanced by 10, to the clock of 11: the same expiries at offset 9, the same starts, records B (9 left) then A (4 left). Ordering the starters by their place in the snapshot (A's queue is first) would give A then B and Speed 20. The live save at 11 has the same records; before and after the restore at 11 Speed is 10, at 15 a2 has expired and it is 20, at 20 b1 too and it is 0.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Speed",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "A",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "ExecutionPolicy": "RunInSequence",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Override",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "B",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "ExecutionPolicy": "RunInSequence",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Override",
+            "Magnitude": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "A",
+      "id": "a0"
+    },
+    {
+      "at": 0,
+      "apply": "B",
+      "id": "b0"
+    },
+    {
+      "at": 0,
+      "apply": "A",
+      "id": "a1"
+    },
+    {
+      "at": 0,
+      "apply": "A",
+      "id": "a2"
+    },
+    {
+      "at": 0,
+      "apply": "B",
+      "id": "b1"
+    },
+    {
+      "at": 1,
+      "save": "mid"
+    },
+    {
+      "at": 11,
+      "save": "live"
+    },
+    {
+      "at": 11,
+      "advance": "mid",
+      "by": 10,
+      "as": "late"
+    },
+    {
+      "at": 11,
+      "restore": "late",
+      "id": "load"
+    }
+  ],
+  "duration": 20,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "effects": [
+        {
+          "EffectClass": "A",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 4,
+          "QueueIndex": 0
+        },
+        {
+          "EffectClass": "B",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 9,
+          "QueueIndex": 0
+        },
+        {
+          "EffectClass": "A",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 5,
+          "QueueIndex": 1
+        },
+        {
+          "EffectClass": "A",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 5,
+          "QueueIndex": 2
+        },
+        {
+          "EffectClass": "B",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 10,
+          "QueueIndex": 1
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "effects": [
+        {
+          "EffectClass": "B",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 9,
+          "QueueIndex": 0
+        },
+        {
+          "EffectClass": "A",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 4,
+          "QueueIndex": 0
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "live",
+      "effects": [
+        {
+          "EffectClass": "B",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 9,
+          "QueueIndex": 0
+        },
+        {
+          "EffectClass": "A",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 4,
+          "QueueIndex": 0
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "before": "load",
+      "current": {
+        "Speed": 10
+      }
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "current": {
+        "Speed": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 15,
+      "current": {
+        "Speed": 20
+      }
+    },
+    {
+      "check": "state",
+      "at": 20,
+      "current": {
+        "Speed": 0
+      }
+    }
+  ]
+}
