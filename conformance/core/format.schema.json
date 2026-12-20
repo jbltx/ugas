@@ -510,6 +510,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["Name", "DurationPolicy"],
+      "dependencies": {"OverflowPolicy": ["MaxInstances"]},
       "properties": {
         "Name": {"$ref": "#/definitions/name"},
         "DurationPolicy": {"enum": ["Instant", "HasDuration", "Infinite"]},
@@ -559,6 +560,10 @@
         "ApplicationBlockedTags": {"$ref": "#/definitions/tags"},
         "ExecutionPolicy": {"enum": ["RunInParallel", "RunInSequence", "RunInMerge"]},
         "MaxInstances": {"type": "integer", "minimum": 1},
+        "OverflowPolicy": {
+          "description": "What an application at `MaxInstances` does (9.6): `Reject` (default), `RefreshDuration` or `ReplaceOldest`. Written with `MaxInstances`.",
+          "enum": ["Reject", "RefreshDuration", "ReplaceOldest"]
+        },
         "Priority": {"type": "integer"},
         "GameplayCues": {
           "description": "The cue tags of the effect (12.3), as in the entity schema: a tag may be listed twice and counts once (12.4). Each application, execution and instance sends its notifications: a `cues` and an `active_cues` check observe them.",
@@ -1223,14 +1228,14 @@
           }
         },
         {
-          "description": "What an `apply` entry's application did: `applied`, `merged`, `queued` or `rejected`; for an entry whose effect declares `Area`, `made` with its `targets`, or `rejected`: the area application was not made and changed nothing.",
+          "description": "What an `apply` entry's application did: `applied`, `merged`, `queued`, `refreshed` or `rejected`; for an entry whose effect declares `Area`, `made` with its `targets`, or `rejected`: the area application was not made and changed nothing.",
           "type": "object",
           "additionalProperties": false,
           "required": ["check", "id", "outcome"],
           "properties": {
             "check": {"const": "application"},
             "id": {"type": "string"},
-            "outcome": {"enum": ["applied", "merged", "queued", "rejected", "made"]},
+            "outcome": {"enum": ["applied", "merged", "queued", "refreshed", "rejected", "made"]},
             "targets": {
               "description": "With `made`: the targets of an area application (17.3), in the order they were applied to, each with what its application did.",
               "type": "array",
@@ -1240,7 +1245,7 @@
                 "required": ["controller", "outcome"],
                 "properties": {
                   "controller": {"$ref": "#/definitions/id"},
-                  "outcome": {"enum": ["applied", "merged", "queued", "rejected"]}
+                  "outcome": {"enum": ["applied", "merged", "queued", "refreshed", "rejected"]}
                 }
               }
             },
@@ -1266,7 +1271,7 @@
                 "additionalProperties": false,
                 "required": ["event", "at"],
                 "properties": {
-                  "event": {"enum": ["applied", "executed", "expired", "removed", "merged", "queued", "rejected"]},
+                  "event": {"enum": ["applied", "executed", "expired", "removed", "merged", "queued", "refreshed", "rejected"]},
                   "at": {"type": "number", "minimum": 0}
                 }
               }

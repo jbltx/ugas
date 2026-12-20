@@ -1872,8 +1872,8 @@ print("== 19. Abilities granted by an effect (9.8), series H and the grant saves
 H = {s["id"][:3]: s["id"] for s in by_series["H"]}
 SG = {s["id"][:3]: s["id"] for s in scenarios if s["id"][:3] in ("S45", "S46", "S47", "S48", "S49",
                                                                 "S50", "S51", "S52", "S53")}
-check("series H has the fifteen scenarios H01 to H15, and the grant saves are S45 to S53",
-      sorted(H) == [f"H{n:02}" for n in range(1, 16)] and len(SG) == 9, f"got {sorted(H)} {sorted(SG)}")
+check("series H has the sixteen scenarios H01 to H16, and the grant saves are S45 to S53",
+      sorted(H) == [f"H{n:02}" for n in range(1, 17)] and len(SG) == 9, f"got {sorted(H)} {sorted(SG)}")
 check("every H scenario checks the grants",
       all(any(e["check"] == "grants" for e in s["expect"]) for s in by_series["H"]))
 granting = [s for s in scenarios if R.has_grants(s)]
@@ -4315,6 +4315,40 @@ check("an `events` check lists no cue notification",
       all(e["event"] != "cue" for e in
           R.Reference(read(CORPUS, "Q05-periodic-add-then-execute"), GENRES).observe(
               {"check": "events", "effect": "Poison", "sequence": []})["sequence"]))
+
+print("== OverflowPolicy at the cap (9.6) ==")
+
+
+def drop_overflow_policy(scenario):
+    for effect in scenario["world"]["effects"]:
+        effect.pop("OverflowPolicy", None)
+
+
+expect_failure("a reference that rejects at the cap fails ReplaceOldest",
+               edit("X24-replace-oldest-in-parallel", drop_overflow_policy), "X24")
+expect_failure("a reference that rejects at the cap fails RefreshDuration",
+               edit("X25-refresh-duration-in-parallel", drop_overflow_policy), "X25")
+
+
+def remove_first(scenario):
+    scenario["expect"][1]["sequence"][4:5] = []
+    scenario["expect"][1]["sequence"].insert(3, {"event": "removed", "at": 3})
+
+
+expect_failure("ReplaceOldest applies before it removes",
+               edit("X24-replace-oldest-in-parallel", remove_first), "X24")
+X25 = read(CORPUS, "X25-refresh-duration-in-parallel")
+X25["world"]["effects"][0].pop("MaxInstances")
+check("the format schema refuses OverflowPolicy without MaxInstances",
+      bool(list(format_validator.iter_errors(X25))))
+for label, edef in (("without max_instances", {}), ("with another value", {"max_instances": 2})):
+    try:
+        R.S.parse_effects([{"name": "Bleed", "duration_policy": "Infinite",
+                            "overflow_policy": "Refresh" if edef else "ReplaceOldest", **edef}])
+        refused = False
+    except R.S.ConfigError as exc:
+        refused = "overflow_policy" in str(exc)
+    check(f"the simulator refuses overflow_policy {label}", refused)
 
 print("== has_tags: a tag held whatever its count ==")
 HAS = {"check": "state", "at": 1, "has_tags": ["State.Burning"]}

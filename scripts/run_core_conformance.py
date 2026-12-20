@@ -124,7 +124,7 @@ UNRESOLVED_CURVE_TAG = "Reference.UnresolvedCurve"
 # Simulator event kind -> the corpus's vocabulary.
 EVENT_NAMES = {
     "apply": "applied", "tick": "executed", "expire": "expired",
-    "remove": "removed", "merge": "merged", "queued": "queued",
+    "remove": "removed", "merge": "merged", "queued": "queued", "refreshed": "refreshed",
     "rejected": "rejected", "save": "saved", "restore": "restored",
     "loaded": "loaded", "refused": "refused", "grant": "granted", "ungrant": "ungranted",
     "advanced": "advanced",
@@ -736,7 +736,7 @@ def area_problems(scenario: dict, scene=None, genres: Path | None = None) -> lis
         if expectation["outcome"] == "made" and not area:
             problems.append(f"expect[{number}]: `made` names an `apply` of "
                             f"{applies[expectation['id']]!r}, which declares no `Area`")
-        if expectation["outcome"] in ("applied", "merged", "queued") and area:
+        if expectation["outcome"] in ("applied", "merged", "queued", "refreshed") and area:
             problems.append(f"expect[{number}]: an `apply` of {applies[expectation['id']]!r}, "
                             f"which declares `Area`, is `made` or `rejected`, not "
                             f"`{expectation['outcome']}`")
@@ -1619,7 +1619,7 @@ def load_pack(genres: Path, name: str) -> dict:
 CONVERTED_EFFECT_FIELDS = frozenset({
     "Name", "DurationPolicy", "Duration", "Period", "Modifiers", "GrantedTags",
     "ApplicationRequiredTags", "ApplicationBlockedTags", "ExecutionPolicy",
-    "MaxInstances", "Priority", "GrantedAbilities", "GameplayCues",
+    "MaxInstances", "OverflowPolicy", "Priority", "GrantedAbilities", "GameplayCues",
 })
 INERT_EFFECT_FIELDS = frozenset({"$schema", "EffectTags", "Metadata"})
 
@@ -1908,6 +1908,7 @@ def simulator_effect(effect: dict, apply_at: float, remove_at=None, level: int =
         entry["execute_on_application"] = effect["Period"].get("ExecuteOnApplication", False)
     for neutral, key in (("ExecutionPolicy", "execution_policy"),
                          ("MaxInstances", "max_instances"),
+                         ("OverflowPolicy", "overflow_policy"),
                          ("GrantedTags", "granted_tags"),
                          ("Priority", "priority"),
                          ("ApplicationRequiredTags", "application_required_tags"),

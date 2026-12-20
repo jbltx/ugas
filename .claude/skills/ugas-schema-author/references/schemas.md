@@ -381,6 +381,12 @@ allOf:
               - GrantedTags
           - required:
               - GrantedAbilities
+  - if:
+      required:
+        - OverflowPolicy
+    then:
+      required:
+        - MaxInstances
 additionalProperties: false
 properties:
   $schema:
@@ -427,7 +433,18 @@ properties:
   MaxInstances:
     type: integer
     minimum: 1
-    description: Cap on concurrent instances (running and queued) on one target. An application at the cap fails. Absent = unbounded; no effect under RunInMerge (§9.6)
+    description: Cap on concurrent instances (running and queued) on one target. What an application at the cap does is OverflowPolicy. Absent = unbounded; no effect under RunInMerge (§9.6)
+  OverflowPolicy:
+    type: string
+    enum:
+      - Reject
+      - RefreshDuration
+      - ReplaceOldest
+    default: Reject
+    description: >-
+      What an application does when the effect is at its MaxInstances on the target (§9.6).
+      Reject - it fails. RefreshDuration - no new instance; every running instance restarts its
+      duration. ReplaceOldest - the new instance is made and the oldest one is removed. Requires MaxInstances.
   Priority:
     type: integer
     default: 0

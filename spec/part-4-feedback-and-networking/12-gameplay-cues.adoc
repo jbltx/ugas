@@ -188,7 +188,7 @@ _Which notification an effect produces._
 
 A cue implementation handles the notifications it has a handler for and ignores the others. A looping-only cue ignores `Execute`. A burst-only cue ignores `Add` and `Remove`.
 
-_Queue and merge._ An instance waiting in a `RunInSequence` queue (§9.6) is not active and counts for no cue. It sends nothing while queued, and nothing if it is removed while queued. When it starts running, it sends `Add` if its start takes the count `0 → 1`. A `RunInMerge` re-application sends nothing (§9.6).
+_Queue and merge._ An instance waiting in a `RunInSequence` queue (§9.6) is not active and counts for no cue. It sends nothing while queued, and nothing if it is removed while queued. When it starts running, it sends `Add` if its start takes the count `0 → 1`. A `RunInMerge` re-application sends nothing (§9.6). A `RefreshDuration` application sends nothing (§9.6).
 
 _Context._ Every notification carries the context of the effect instance that caused it: the application, the periodic execution, or the start of a queued instance. A `Remove` carries the context of the instance whose end took the count to `0`. The instigator is that instance's instigator (§9.9). When the instance has no instigator (a region-applied effect, §17.4), or the instigator GC no longer exists, the notification has no instigator. A `RunInMerge` re-application replaces the instance's `EffectContext` (§9.6), so a notification sent after it, an `Execute` at a later execution or the `Remove`, carries the latest application's context and instigator.
 

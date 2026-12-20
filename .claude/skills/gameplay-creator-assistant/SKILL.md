@@ -242,7 +242,7 @@ Use this as the completeness checklist:
 4. **Effects** — costs, cooldowns, buffs/debuffs, damage, and state grants. A durational
    effect changes a value only while active unless it has a `Period`; periodic executions
    write the Base Value (§9.3). Repeated applications follow the effect's `ExecutionPolicy`,
-   capped by `MaxInstances` (§9.6) — there are no "stacks". Stateful or branching math (reload
+   capped by `MaxInstances` with an `OverflowPolicy` at the cap (§9.6) — there are no "stacks". Stateful or branching math (reload
    transfer, hit resolution) goes through an `Executions` `CalculatorClass` (an `ExecCalc_*`
    engine seam), not a static modifier.
 5. **Gameplay Controller** — the actor that ties it together. It is a *configuration*
