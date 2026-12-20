@@ -897,13 +897,13 @@ properties:
         items:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: While this ability is active, abilities on the same GC whose AbilityTags match any of these cannot activate (§8.3)
+        description: While this ability is active, abilities on the same GC whose AbilityTags match any of these cannot activate; a grant never blocks its own attempts (§8.4)
       CancelAbilitiesWithTags:
         type: array
         items:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: On Commit, active abilities on the same GC whose AbilityTags match any of these are cancelled (§8.4)
+        description: On Commit, active abilities on the same GC whose AbilityTags match any of these are cancelled; a grant never cancels its own attempts (§8.4)
       ActivationRequiredTags:
         type: array
         items:
