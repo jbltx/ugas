@@ -273,7 +273,7 @@ Rationale: absolute timestamps couple serialized state to the clock source. A re
 
 ===== 14.3.2 Provenance
 
-`InstigatorGC` is the stable identity of the instance's instigator (§9.9). It is written whenever the instance has an instigator that exists at capture: the GC's own `OwnerActorID` for a self-applied instance, the other GC's identity otherwise. It is absent in two cases only: the instance has no instigator (a region applied it, §17.4), or its instigator no longer exists. A record without `InstigatorGC` restores an instance with no instigator. A loader MUST NOT read it as self-applied. A title gives a stable identity to every GC that can instigate. A capture that would write a record whose instigator exists but has no `OwnerActorID` is refused and changes nothing (§14.2).
+`InstigatorGC` is the stable identity of the instance's instigator (§9.9). It is written whenever the instance has an instigator that exists at capture: the GC's own `OwnerActorID` for a self-applied instance, the other GC's identity otherwise. It is absent in two cases only: the instance has no instigator (a region applied it, §17.4, or it was applied at the expiry of an instance that had none, §9.2), or its instigator no longer exists. A record without `InstigatorGC` restores an instance with no instigator. A loader MUST NOT read it as self-applied. A title gives a stable identity to every GC that can instigate. A capture that would write a record whose instigator exists but has no `OwnerActorID` is refused and changes nothing (§14.2).
 
 `SourceAbility` is the `Name` of the ability whose Commit or task applied the instance (§8.4, §10.8). It is written whenever there is one. After a `RunInMerge` re-application both fields describe the latest application (§9.6).
 
@@ -475,9 +475,9 @@ Real time can pass between a save and a load (a mobile idle game). A title has t
 
 It can load the save and advance the world by the elapsed time. Every execution and expiry is then made at its time, in the order of §9.3, and every event is emitted (§9.3 rule 3). This is live play (§14.1).
 
-Or it can advance the document before the load. This section defines that. An advance performs no periodic execution: it lists them. The advanced document is the document a capture would write (§14.2) of a world loaded from the document and run for `elapsed` with no call from the host, at the end of that time, with that one difference. No call means no application, no removal, no activation, no input and no region evaluation (§17.4).
+Or it can advance the document before the load. This section defines that. An advance performs no periodic execution and makes no application: it lists them. The advanced document is the document a capture would write (§14.2) of a world loaded from the document and run for `elapsed` with no call from the host, at the end of that time, with those two differences. No call means no application, no removal, no activation, no input and no region evaluation (§17.4).
 
-Executions write Base Values and nothing else (§9.3 rule 5, §9.5), and nothing that starts or ends an instance reads an Attribute after its application (§9.1, §9.4.2). So an advanced document is exact in its structure: its records, their timers, queue positions and order, the handles, the grants and the memberships are those of live play. It is not exact in its values:
+Executions write Base Values and nothing else (§9.3 rule 5, §9.5), and nothing that starts or ends an instance reads an Attribute after its application (§9.1, §9.4.2). So an advanced document is exact in its structure, but for the instances the listed applications would have started and what follows from them: its records, their timers, queue positions and order, the handles, the grants and the memberships are those of live play. It is not exact in its values:
 
 * Base Values are those of the capture. The writes of the listed executions are not made.
 * Current Values are computed from those Base Values at the load, under the instances that remain.
@@ -486,11 +486,11 @@ Executions write Base Values and nothing else (§9.3 rule 5, §9.5), and nothing
 
 Serialized durations are in tick-time units (§14.3.1), so the title first converts the gap between `CaptureTimestamp` and the current clock reading into that unit. That clock is one that goes on between sessions, such as a wall clock: the title gives its reading at the capture and reads it again at the advance. A clock that restarts with the process cannot measure the gap. A turn-based title, whose tick time does not follow the wall clock, normally advances by zero.
 
-An advance reads the game data: `Period`, `ExecuteOnApplication` and `GrantedAbilities`. It is made by the runtime that loads the document, against the data the document is loaded with.
+An advance reads the game data: `Period`, `ExecuteOnApplication`, `GrantedAbilities` and `ExpirationEffects`. It is made by the runtime that loads the document, against the data the document is loaded with.
 
-`elapsed` is finite and not negative. An advance by `0` changes nothing and returns an empty list. An advance by a negative `elapsed`, or by one that is not finite, is refused: it returns no list and changes nothing. A clock that went backwards gives a negative gap. What that means is the title's decision; a title that wants no change passes `0`.
+`elapsed` is finite and not negative. An advance by `0` changes nothing and returns two empty lists. An advance by a negative `elapsed`, or by one that is not finite, is refused: it returns neither list and changes nothing. A clock that went backwards gives a negative gap. What that means is the title's decision; a title that wants no change passes `0`.
 
-An advance checks the document as a load does (§14.4.1), except `value-mismatch` and `dependency-cycle`, which need a restored world. A document that fails is refused with the same reason: the advance returns no list and changes nothing. An advance refuses only what can be checked against the document and the game data. A lone snapshot does not say which GC or world it is for. Its advance does not check that it is of the GC it is restored into, that its Attribute Sets and their Attributes are those that GC registers, that every Attribute that GC registers has a Base Value, or that its regions are regions of the loading world: the load checks them (§14.4.1). A world save names its scene and, for each instance, its controller configuration or its placement (§14.6). Its advance makes those checks as the world load does, with the same reasons: an Attribute Set or an Attribute that the configuration of the instance does not register (`unknown-reference`), an Attribute it registers for which the snapshot has no Base Value (`content-mismatch`), and a `Regions` entry that names a region that is not of the save's scene (`unknown-reference`). That each snapshot is of its instance needs no data: a snapshot whose `OwnerActorID` is not its `InstanceId` is `malformed`.
+An advance checks the document as a load does (§14.4.1), except `value-mismatch` and `dependency-cycle`, which need a restored world. A document that fails is refused with the same reason: the advance returns neither list and changes nothing. An advance refuses only what can be checked against the document and the game data. A lone snapshot does not say which GC or world it is for. Its advance does not check that it is of the GC it is restored into, that its Attribute Sets and their Attributes are those that GC registers, that every Attribute that GC registers has a Base Value, or that its regions are regions of the loading world: the load checks them (§14.4.1). A world save names its scene and, for each instance, its controller configuration or its placement (§14.6). Its advance makes those checks as the world load does, with the same reasons: an Attribute Set or an Attribute that the configuration of the instance does not register (`unknown-reference`), an Attribute it registers for which the snapshot has no Base Value (`content-mismatch`), and a `Regions` entry that names a region that is not of the save's scene (`unknown-reference`). That each snapshot is of its instance needs no data: a snapshot whose `OwnerActorID` is not its `InstanceId` is `malformed`.
 
 An advance compares times as the runtime does in live play (§9.3 rule 7): a time at offset `t` into the gap is compared at the time resolution the runtime has at a clock of `t` for a lone snapshot, whose gap starts at clock `0`, and at a clock of `Time + t` for a world save. A runtime whose resolution does not scale with the clock has one resolution for the whole advance; either way, this is what makes the advance agree with the run it stands for.
 
@@ -507,17 +507,30 @@ struct MissedExecutions {
                                // that started in the gap (§9.6), at its start time
 }
 
+struct MissedExpiration {
+  Owner: string;               // `OwnerActorID` of the snapshot that held the instance
+  Record: ActiveEffectRecord;  // the instance, as its record was in the document before the advance
+  At: number;                  // tick time after capture of its expiry (0 < At <= elapsed)
+  Effects: string[];           // its effect's `ExpirationEffects` (§9.2), in listed order
+}
+
+struct MissedEvents {
+  Executions: MissedExecutions[];
+  Expirations: MissedExpiration[];
+}
+
 /**
  * `document` is a lone GCSnapshot or a WorldSave. `elapsed` is in tick-time units, already converted
  * by the title: finite and not negative. `timestamp` is the title's clock reading for the advanced
  * document, when it gives one. Run before the load.
  * `AtOrBefore` and `SameInstant` compare offsets to the time resolution (§9.3 rule 7).
  */
-function AdvanceOfflineTime(document, elapsed: number, timestamp?: number): MissedExecutions[] {
+function AdvanceOfflineTime(document, elapsed: number, timestamp?: number): MissedEvents {
   if (!IsFinite(elapsed) || elapsed < 0) return Refuse();     // nothing is changed
   CheckDocument(document);                                    // refused as a load refuses it (§14.4.1)
   const missed: MissedExecutions[] = [];
-  if (elapsed === 0) return missed;                           // nothing is changed
+  const expirations: MissedExpiration[] = [];
+  if (elapsed === 0) return { Executions: missed, Expirations: expirations };   // nothing is changed
 
   // Every instance that runs during the gap, in the order it became active (§14.3.5):
   // by ActivationOrder in a world save, in record order in a lone snapshot.
@@ -543,6 +556,10 @@ function AdvanceOfflineTime(document, elapsed: number, timestamp?: number): Miss
         if (x.record.ActivationOrder != null) next.ActivationOrder = nextOrder++;
         GiveGrantHandles(y.snapshot, next);                   // above LastGrantHandle, which moves and is written
         runs.push(y);                                         // it ranks last
+      }
+      const effects = ExpirationEffectsOf(x.record);          // the definition's, in listed order
+      if (effects.length > 0) {                               // listed, not applied (§9.2)
+        expirations.push({ Owner: x.owner, Record: x.saved, At: x.end, Effects: effects });
       }
     }
   }
@@ -586,7 +603,7 @@ function AdvanceOfflineTime(document, elapsed: number, timestamp?: number): Miss
     document.Time += elapsed;
     SetOrRemove(document, "CaptureTimestamp", timestamp);
   }
-  return missed;                                              // in the order the instances became active
+  return { Executions: missed, Expirations: expirations };    // see below for the order of each
 }
 ----
 
@@ -610,11 +627,17 @@ After an advance the records are in the order of §14.3: the running records, th
 
 The advanced document is of a later clock reading than its `CaptureTimestamp`. The caller gives the new reading with the advance. The advance writes it, on a world save and on each of its snapshots, where the host would have given one (§14.2). When the caller gives none, the advance removes `CaptureTimestamp`: a reading left as saved would have the same gap counted again. `Extensions` entries the runtime does not know are left as they are (§14.6).
 
-The list is one list for the document, a world save included. It has one entry per instance that has at least one listed execution, so its size does not grow with the elapsed time: an `Infinite` effect with a `Period` of `1` advanced by thirty days is one entry. The listed executions of an entry are `Count` executions of its instance's schedule (§9.3 rule 1), the first at `FirstAt`, each next one `Period` later. `FirstAt` is a tick time after the capture, as `elapsed` is. For an instance that ran at capture it is `Period − PeriodElapsed`. For one that started at `s` during the gap it is `s` when `OnApplication` is true, and `s + Period` otherwise. `Count` is the number of due times of that schedule that are at or before the end of the instance's run in the gap (its expiry, or `elapsed` when it remains), each compared as an instant (§9.3 rule 7), plus one for an execution on application. It is not a quotient of a time by `Period`. The entries are in the order their instances became active (§9.3 rule 4): the records that ran at capture in their order (§14.3.5), then the records that started, in the order they started. Each entry names its GC in `Owner`: a handle is unique in one GC only (§9.9).
+An advance returns two lists, `Executions` and `Expirations`. Each is one list for the document, a world save included.
 
-What to do with the list is a game-design decision. A title can ignore it and keep the advanced timers, compute its own reward from it, or perform the executions. The specification does not mandate one; implementations SHOULD document their choice.
+The list of executions has one entry per instance that has at least one listed execution, so its size does not grow with the elapsed time: an `Infinite` effect with a `Period` of `1` advanced by thirty days is one entry. The listed executions of an entry are `Count` executions of its instance's schedule (§9.3 rule 1), the first at `FirstAt`, each next one `Period` later. `FirstAt` is a tick time after the capture, as `elapsed` is. For an instance that ran at capture it is `Period − PeriodElapsed`. For one that started at `s` during the gap it is `s` when `OnApplication` is true, and `s + Period` otherwise. `Count` is the number of due times of that schedule that are at or before the end of the instance's run in the gap (its expiry, or `elapsed` when it remains), each compared as an instant (§9.3 rule 7), plus one for an execution on application. It is not a quotient of a time by `Period`. The entries are in the order their instances became active (§9.3 rule 4): the records that ran at capture in their order (§14.3.5), then the records that started, in the order they started. Each entry names its GC in `Owner`: a handle is unique in one GC only (§9.9).
+
+The list of expirations has one entry per record that expired in the gap and whose effect lists at least one name in `ExpirationEffects` (§9.2), a record that started in the gap included. Its `Effects` are those names, in listed order, and `At` is the tick time of the expiry after the capture. The entries are in the order the expiries were processed (§9.3 rule 4): by time, then in the order the instances became active. The advance makes none of these applications, and it does not follow what the instances they would have started would have done: their own expiries, their grants, their executions.
+
+What to do with the lists is a game-design decision. A title can ignore them and keep the advanced timers, compute its own reward from them, or perform the executions and the applications. The specification does not mandate one; implementations SHOULD document their choice.
 
 An implementation that performs them does so after the load: the executions of every entry in ascending time, and those of one instant in the order of the list. Each is one execution (§9.3 rule 5) of the instance its entry's `Record` describes, on the GC `Owner` names. Its magnitudes are evaluated, and its bounds applied, in the state of the loaded world, not in the state the world had at its due time. The result is the Base Values of live play only when no listed execution reads a value that changed during the gap: a magnitude that reads an Attribute at the execution (§9.4.2), a capture `OnExecution` (§9.5), a bound (§5.4). A scheduled execution of an instance that survived is added to its `ExecutionCount` and draws from its stream. An execution of an instance that ended draws from the `Stream` of its `Record`, the executions of one instance in their order. An implementation that performs none leaves every `ExecutionCount` and every `Stream` as the advance left them.
+
+An implementation that performs the applications does so after the load and after the listed executions due at or before `At`: for each entry, each of its `Effects`, in order, applied to the GC `Owner` names, at the `Level` of its `Record`, with its `SetByCallerMagnitudes`, and with the instigator its `InstigatorGC` names when that GC exists, with none otherwise. They are applications made at the load, in the state of the loaded world, not at `At`: their tests (§9.1), their seeds (§9.5 rule 3) and their timers are those of an application made then.
 
 ==== 14.6 World Save
 

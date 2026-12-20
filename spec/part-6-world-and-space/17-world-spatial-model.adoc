@@ -418,6 +418,9 @@ the first grant and is cancelled.
   while the GC stays inside; it is attempted again on the next entry. A `HasDuration` effect may
   expire while its target is still inside and is likewise not re-applied until re-entry. An `Instant`
   effect is applied once per entry and has nothing to remove on exit.
+  A region-applied instance that expires applies its `ExpirationEffects` (§9.2) with no instigator, at
+  level `1`. The instances they start are not instances the region applied: an exit does not remove
+  them, and the membership's `AppliedEffects` does not list them.
 . *Evaluation cadence.* Region membership is re-evaluated on the ambient §10.6 spatial budget
   (50–100 ms is sufficient for entry/exit). An implementation MAY instead use engine trigger-volume
   callbacks, provided the observable apply/remove semantics match. Membership is occupancy at

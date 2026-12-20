@@ -43,6 +43,9 @@ struct GameplayEffect {
   /** Each application removes the target's instances of other effects with these tags (§9.1). Absent = none. */
   RemoveEffectsWithTags?: Tag[];
 
+  /** Effects applied to the target when an instance expires, not when it is removed (§9.2). HasDuration only. */
+  ExpirationEffects?: string[];
+
   /** Abilities granted while active */
   GrantedAbilities: AbilityGrant[];
 
@@ -229,6 +232,46 @@ real-time titles pass seconds; turn-based titles pass one step per turn. This ke
 usable for both without a separate "turns" concept, but the title MUST drive a single, consistent clock.
 ====
 
+===== Expiration effects (normative)
+
+A `HasDuration` effect MAY list `ExpirationEffects`: the names of effects applied to its target when one of its
+instances expires. "When the stun expires, apply a short immunity": `GE_Stun` lists `GE_StunImmunity`, which grants
+the tag `GE_Stun` names in `ApplicationBlockedTags`.
+
+. *Expiry only.* The applications are made when an instance ends because its duration ran out (§9.3). They are not
+  made when it ends by removal: an explicit removal, also one processed at the instant of the expiry (§9.3 rule 6);
+  the removal of §9.6 at the cap; a removal on application (§9.1); a region exit (§17.4); the destruction of its GC
+  (§4.3). An instance removed while it waits in a queue never ran and applies nothing. A `RunInMerge` instance
+  expires once, at its latest end.
+. *When.* The expiry is processed first and is complete: the execution due at it has fired (§9.3 rule 2), the
+  instance is removed with its grants, modifiers and tags, its events and cue notifications are dispatched (§9.8
+  rule 4), and under `RunInSequence` its successor has started (§9.6). Then the effects are applied, in listed
+  order, each application complete before the next. Then the next expiry of the instant is processed. The expiry and
+  its applications are one operation (§14.2).
+. *Each is an ordinary application* to the GC the instance was on, at the instant of the expiry: the tests of §9.1,
+  the execution policy of the applied effect, its own events and cues. An instance it starts became active at that
+  instant and ranks after every instance already active (§9.3 rule 4). One that fails changes nothing and stops no
+  other. An effect listed twice is applied twice. An effect that declares an `Area` is applied as an area
+  application made to that GC (§17.3).
+. *What it carries.* The application is made with what the expired instance held: its `Level`, its `SetByCaller`
+  magnitudes, its instigator and its source ability (§9.9). It supplies no `WorldOrigin`, `EffectCauser`,
+  `SourceObject` or `HitResult`. When the instance has no instigator (a region applied it, §17.4, or its instigator
+  no longer exists, §4.3), the application is made with no instigator, as a region's is: a `Source` read reads the
+  target (§9.4.2), and an area application is not made (§17.3 rule 1).
+. *The seed.* When the applied effect has `Executions`, its seed comes from the target GC's controller stream (§9.5
+  rule 3).
+. *No caller.* The handle of each application is returned to no caller. The host learns of the instance from the
+  application's events, and removes it by its name (§4.5) or by a tag (§9.1).
+. *Chains.* An applied effect may itself list `ExpirationEffects`, and may be the effect that expired. A chain does
+  not loop within an instant: each link is an instance whose `Duration` is greater than zero (§9.1 test 3). Two
+  effects that list each other alternate for as long as nothing removes them.
+. *An unknown name.* An entry that names no effect the runtime has is an authoring error. The runtime reports the
+  effect and the entry, and that entry applies nothing; the effect behaves as if the entry were absent.
+
+The expired instance is gone before anything is applied. So an applied effect that grants a tag the expired one
+granted takes the tag's count from `0` back to `1`: `OnTagChanged` is dispatched twice, removed then added (§7.2), and a cue
+tag the two share sends `Remove`, then `Add` (§12.4).
+
 ==== 9.3 Periodic Execution
 
 Effects with duration (HasDuration or Infinite) MAY execute periodically:
@@ -264,7 +307,8 @@ Let stem:[t_0] be the time the instance became active, stem:[P] its period and s
 . *Order.* Due executions and expiries are processed in ascending order of due time. At the same
   due time, every periodic execution precedes every expiry, and within each group effects are
   processed in the order they were applied to the target — for an instance that waited in a
-  `RunInSequence` queue, the order in which it started running (§9.6). An effect application made at that same
+  `RunInSequence` queue, the order in which it started running (§9.6). The applications an expiry makes
+  (§9.2) are made as part of it, before the next expiry. An effect application made at that same
   instant is processed before both: a re-application landing exactly on a `RunInMerge` instance's
   end extends it, and an Instant write landing exactly on a buff's expiry is still made under the
   buff. An ability task whose wait is due at that instant completes after such applications and
@@ -490,7 +534,8 @@ Magnitude:
 
 `AttributeValue` is the backing Attribute's Current Value. `Source` selects the GC it is read from:
 `Source` (the default) is the instigator, `Target` is the GC the effect is applied to. When the
-effect never had an instigator (a region-applied effect, §17.4), `Source` reads from the target.
+effect never had an instigator (a region-applied effect, §17.4, or one applied at the expiry of an instance that
+has none, §9.2), `Source` reads from the target.
 An instance whose instigator no longer exists does not: its late `Source` reads keep their last
 value (below).
 
@@ -641,7 +686,7 @@ _Capture vs Snapshot Semantics_
 - `OnApplication`: Attribute value is captured when Effect is first applied
 - `OnExecution`: Attribute value is captured each time Effect executes. A `Source` capture of this kind is a late `Source` read: once the instigator no longer exists it returns the last value (§9.4.2)
 
-Whatever its `CaptureTime`, a capture of an Attribute that the side it names does not register fails the application under test 3 of §9.1, and a `Source` capture of an effect that never had an instigator (a region-applied effect, §17.4) reads the target, as a `Source` magnitude does (§9.4.2). A `RunInMerge` merge takes the `OnApplication` captures again, and the instance keeps the stream of its first application (§9.6, rule 3 below).
+Whatever its `CaptureTime`, a capture of an Attribute that the side it names does not register fails the application under test 3 of §9.1, and a `Source` capture of an effect that never had an instigator (a region-applied effect, §17.4, or one applied at the expiry of an instance that has none, §9.2) reads the target, as a `Source` magnitude does (§9.4.2). A `RunInMerge` merge takes the `OnApplication` captures again, and the instance keeps the stream of its first application (§9.6, rule 3 below).
 
 Example: Armor Penetration Calculation
 
@@ -1234,7 +1279,7 @@ struct EffectContext {
 }
 ----
 
-An application made with no instigator named is self-applied: the target GC is its instigator, as for a scene instance's startup effects (§18.2). Only a region-applied effect is applied with no instigator (§17.4); an instance can also lose its instigator later, when that GC no longer exists (§4.3 step 2). When the instigator GC no longer exists, every late `Source` read keeps its last value (§9.4.2; §4.3 step 2 says when) and a cue notification has no instigator (§12.4).
+An application made with no instigator named is self-applied: the target GC is its instigator, as for a scene instance's startup effects (§18.2). Only a region-applied effect (§17.4) and an effect applied at the expiry of an instance that has none (§9.2) are applied with no instigator; an instance can also lose its instigator later, when that GC no longer exists (§4.3 step 2). When the instigator GC no longer exists, every late `Source` read keeps its last value (§9.4.2; §4.3 step 2 says when) and a cue notification has no instigator (§12.4).
 
 ===== Handle Patterns
 

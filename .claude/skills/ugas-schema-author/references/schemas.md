@@ -387,6 +387,13 @@ allOf:
     then:
       required:
         - MaxInstances
+  - if:
+      required:
+        - ExpirationEffects
+    then:
+      properties:
+        DurationPolicy:
+          const: HasDuration
 additionalProperties: false
 properties:
   $schema:
@@ -497,6 +504,11 @@ properties:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
     description: When this effect is applied to a target, every instance on that target of another effect whose GrantedTags or EffectTags match one of these tags (or a descendant) is removed, after the application (§9.1). Absent = none.
+  ExpirationEffects:
+    type: array
+    items:
+      type: string
+    description: Names of effects applied to the target when an instance of this effect expires (§9.2). Not applied when the instance is removed. Only on a HasDuration effect. Absent = none.
   GrantedAbilities:
     type: array
     items:
