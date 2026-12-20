@@ -1,0 +1,90 @@
+{
+  "id": "H16-replace-oldest-hands-the-grant-over",
+  "series": "H",
+  "title": "ReplaceOldest grants for the new instance, then removes the oldest instance's grant",
+  "spec": [
+    "9.6",
+    "9.8"
+  ],
+  "comment": "Armed lasts 5, grants Strike; MaxInstances 1, ReplaceOldest. Applied at 0 (a) and at 2 (b). At 2 the new instance makes its grant, then the instance of a is removed with its grant (9.8 rules 1 and 4): one grant of Strike, held by b, which expires at 7.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Armed",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "MaxInstances": 1,
+        "OverflowPolicy": "ReplaceOldest",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Armed"
+    },
+    {
+      "id": "b",
+      "at": 2,
+      "apply": "Armed"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "applied"
+    },
+    {
+      "check": "grants",
+      "at": 2,
+      "grants": [
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "b"
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Armed",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 7
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 7,
+      "grants": []
+    }
+  ]
+}

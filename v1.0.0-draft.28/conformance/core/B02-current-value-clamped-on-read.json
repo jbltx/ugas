@@ -1,0 +1,65 @@
+{
+  "id": "B02-current-value-clamped-on-read",
+  "series": "B",
+  "title": "A temporary modifier is clamped on read and never rewrites the Base Value",
+  "spec": [
+    "5.3",
+    "5.4"
+  ],
+  "comment": "Base 80, bound [0, 100], temporary +50: the Current Value reads 100 (not 130) and the Base Value stays 80, so it reads 80 again when the modifier ends.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 80,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Fortify",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Fortify"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 80
+      },
+      "base": {
+        "Health": 80
+      }
+    }
+  ]
+}

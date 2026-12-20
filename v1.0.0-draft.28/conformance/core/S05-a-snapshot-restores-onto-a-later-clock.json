@@ -1,0 +1,119 @@
+{
+  "id": "S05-a-snapshot-restores-onto-a-later-clock",
+  "series": "S",
+  "title": "A snapshot restored later resumes from its remaining duration, with no application event",
+  "spec": [
+    "14.3.1",
+    "14.4"
+  ],
+  "comment": "Shield is saved at 1 with 3 left and expires at 4 in the world that went on. Restored at 5, it runs again for 3 and expires at 8. A runtime that saved a deadline instead of a remaining duration would expire it at once. The restore emits no `applied`.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Armor",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield"
+    },
+    {
+      "at": 1,
+      "save": "early"
+    },
+    {
+      "at": 5,
+      "restore": "early",
+      "id": "load"
+    }
+  ],
+  "duration": 9,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "early",
+      "base": {
+        "Armor": 10
+      },
+      "effects": [
+        {
+          "EffectClass": "Shield",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 3
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 4.5,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "before": "load",
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "current": {
+        "Armor": 60
+      }
+    },
+    {
+      "check": "state",
+      "at": 7.5,
+      "current": {
+        "Armor": 60
+      }
+    },
+    {
+      "check": "state",
+      "at": 8,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Shield",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 4
+        },
+        {
+          "event": "expired",
+          "at": 8
+        }
+      ]
+    }
+  ]
+}

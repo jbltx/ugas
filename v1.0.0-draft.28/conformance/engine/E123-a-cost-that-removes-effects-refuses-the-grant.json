@@ -1,0 +1,154 @@
+{
+  "id": "E123-a-cost-that-removes-effects-refuses-the-grant",
+  "series": "E",
+  "title": "An ability whose Cost effect lists RemoveEffectsWithTags is an authoring error: the runtime refuses to grant it",
+  "spec": [
+    "8.3",
+    "9.1",
+    "9.8"
+  ],
+  "comment": "Shape of E110. SpendCharge is Instant, Mana -10, and lists State.Charged; it is Discharge's Cost. A Commit stages its cost and leaves no partial cost when it fails (8.4), and a removal cannot be staged, so the ability is an authoring error (8.3) and the runtime refuses the grant world.grants asks for (4.3): the controller holds only Known. Charged, applied at 0, grants State.Charged. At 1 the activation of Discharge by name fails the Granted check and changes nothing: Mana 100 and State.Charged still held. At 2 Known commits and hits: Health 90. A runtime that granted Discharge and paid its cost at 1 gives Mana 90 and removes Charged.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Charged",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Charged"
+        ]
+      },
+      {
+        "Name": "SpendCharge",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "RemoveEffectsWithTags": [
+          "State.Charged"
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Discharge",
+        "Cost": "SpendCharge"
+      },
+      {
+        "Name": "Known",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          }
+        ]
+      }
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Discharge"
+      },
+      {
+        "AbilityClass": "Known"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "charged",
+      "at": 0,
+      "apply": "Charged"
+    },
+    {
+      "id": "discharge",
+      "at": 1,
+      "activate": "Discharge"
+    },
+    {
+      "id": "known",
+      "at": 2,
+      "activate": "Known"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "charged",
+      "grants": [
+        {
+          "ability": "Known",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "discharge",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "after": "discharge",
+      "current": {
+        "Mana": 100
+      },
+      "tags": {
+        "State.Charged": 1
+      }
+    },
+    {
+      "check": "events",
+      "effect": "SpendCharge",
+      "sequence": []
+    },
+    {
+      "check": "events",
+      "effect": "Charged",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "known",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "known",
+      "current": {
+        "Health": 90
+      }
+    }
+  ]
+}

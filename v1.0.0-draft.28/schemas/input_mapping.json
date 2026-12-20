@@ -1,0 +1,434 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ugas.jbltx.com/v1.0.0-draft.28/schemas/input_mapping.json",
+  "title": "Input Mapping Definition Schema",
+  "description": "Based on UGAS Specification v1.0.0-draft.28 - Section 11",
+  "type": "object",
+  "required": [
+    "ActionSet",
+    "Bindings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
+    "ActionSet": {
+      "type": "string",
+      "description": "The ActionSet this mapping belongs to"
+    },
+    "Platform": {
+      "type": "string",
+      "enum": [
+        "PC",
+        "Console",
+        "Mobile",
+        "VR"
+      ],
+      "description": "Optional platform filter. When set, these bindings only apply on the specified platform. Omit for universal bindings."
+    },
+    "Bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Binding"
+      },
+      "minItems": 1
+    },
+    "Metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "DisplayName": {
+          "type": "string"
+        },
+        "Description": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "DeviceInput": {
+      "type": "object",
+      "required": [
+        "Device",
+        "Input"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "Device": {
+          "type": "string",
+          "enum": [
+            "Keyboard",
+            "Mouse",
+            "Gamepad",
+            "Touch",
+            "Gyro",
+            "Custom"
+          ],
+          "description": "Device family"
+        },
+        "Input": {
+          "type": "string",
+          "description": "Canonical input identifier (§11.4). For Keyboard, Mouse, Gamepad and Gyro it must be a catalogued name; for Touch it follows the Touch. notation; for Custom it is free."
+        },
+        "CustomDeviceName": {
+          "type": "string",
+          "description": "When Device is Custom, the specific hardware identifier (e.g. FlightStick, SteeringWheel)"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "Device"
+            ],
+            "properties": {
+              "Device": {
+                "const": "Keyboard"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "Input": {
+                "$ref": "#/$defs/KeyboardInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Device"
+            ],
+            "properties": {
+              "Device": {
+                "const": "Mouse"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "Input": {
+                "$ref": "#/$defs/MouseInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Device"
+            ],
+            "properties": {
+              "Device": {
+                "const": "Gamepad"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "Input": {
+                "$ref": "#/$defs/GamepadInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Device"
+            ],
+            "properties": {
+              "Device": {
+                "const": "Gyro"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "Input": {
+                "$ref": "#/$defs/GyroInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "Device"
+            ],
+            "properties": {
+              "Device": {
+                "const": "Touch"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "Input": {
+                "pattern": "^Touch\\.[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "KeyboardInput": {
+      "type": "string",
+      "description": "Keyboard inputs (§11.4). A key is named by its position on a US QWERTY layout, not by the character it types.",
+      "enum": [
+        "Key.A",
+        "Key.B",
+        "Key.C",
+        "Key.D",
+        "Key.E",
+        "Key.F",
+        "Key.G",
+        "Key.H",
+        "Key.I",
+        "Key.J",
+        "Key.K",
+        "Key.L",
+        "Key.M",
+        "Key.N",
+        "Key.O",
+        "Key.P",
+        "Key.Q",
+        "Key.R",
+        "Key.S",
+        "Key.T",
+        "Key.U",
+        "Key.V",
+        "Key.W",
+        "Key.X",
+        "Key.Y",
+        "Key.Z",
+        "Key.0",
+        "Key.1",
+        "Key.2",
+        "Key.3",
+        "Key.4",
+        "Key.5",
+        "Key.6",
+        "Key.7",
+        "Key.8",
+        "Key.9",
+        "Key.F1",
+        "Key.F2",
+        "Key.F3",
+        "Key.F4",
+        "Key.F5",
+        "Key.F6",
+        "Key.F7",
+        "Key.F8",
+        "Key.F9",
+        "Key.F10",
+        "Key.F11",
+        "Key.F12",
+        "Key.Space",
+        "Key.Enter",
+        "Key.Escape",
+        "Key.Tab",
+        "Key.Backspace",
+        "Key.Delete",
+        "Key.Insert",
+        "Key.Home",
+        "Key.End",
+        "Key.PageUp",
+        "Key.PageDown",
+        "Key.CapsLock",
+        "Key.LeftShift",
+        "Key.RightShift",
+        "Key.LeftCtrl",
+        "Key.RightCtrl",
+        "Key.LeftAlt",
+        "Key.RightAlt",
+        "Key.LeftMeta",
+        "Key.RightMeta",
+        "Key.UpArrow",
+        "Key.DownArrow",
+        "Key.LeftArrow",
+        "Key.RightArrow",
+        "Key.Minus",
+        "Key.Equals",
+        "Key.LeftBracket",
+        "Key.RightBracket",
+        "Key.Backslash",
+        "Key.Semicolon",
+        "Key.Quote",
+        "Key.Comma",
+        "Key.Period",
+        "Key.Slash",
+        "Key.Backquote",
+        "Key.Numpad0",
+        "Key.Numpad1",
+        "Key.Numpad2",
+        "Key.Numpad3",
+        "Key.Numpad4",
+        "Key.Numpad5",
+        "Key.Numpad6",
+        "Key.Numpad7",
+        "Key.Numpad8",
+        "Key.Numpad9",
+        "Key.NumpadAdd",
+        "Key.NumpadSubtract",
+        "Key.NumpadMultiply",
+        "Key.NumpadDivide",
+        "Key.NumpadDecimal",
+        "Key.NumpadEnter"
+      ]
+    },
+    "MouseInput": {
+      "type": "string",
+      "description": "Mouse inputs (§11.4)",
+      "enum": [
+        "Mouse.LeftButton",
+        "Mouse.RightButton",
+        "Mouse.MiddleButton",
+        "Mouse.BackButton",
+        "Mouse.ForwardButton",
+        "Mouse.Axis",
+        "Mouse.Axis.X",
+        "Mouse.Axis.Y",
+        "Mouse.Scroll"
+      ]
+    },
+    "GamepadInput": {
+      "type": "string",
+      "description": "Gamepad inputs (§11.4)",
+      "enum": [
+        "Gamepad.FaceBottom",
+        "Gamepad.FaceRight",
+        "Gamepad.FaceLeft",
+        "Gamepad.FaceTop",
+        "Gamepad.LeftShoulder",
+        "Gamepad.RightShoulder",
+        "Gamepad.LeftTrigger",
+        "Gamepad.RightTrigger",
+        "Gamepad.LeftStick",
+        "Gamepad.LeftStick.X",
+        "Gamepad.LeftStick.Y",
+        "Gamepad.RightStick",
+        "Gamepad.RightStick.X",
+        "Gamepad.RightStick.Y",
+        "Gamepad.LeftStickPress",
+        "Gamepad.RightStickPress",
+        "Gamepad.DPad.Up",
+        "Gamepad.DPad.Down",
+        "Gamepad.DPad.Left",
+        "Gamepad.DPad.Right",
+        "Gamepad.Start",
+        "Gamepad.Select"
+      ]
+    },
+    "GyroInput": {
+      "type": "string",
+      "description": "Gyro inputs (§11.4)",
+      "enum": [
+        "Gyro.Pitch",
+        "Gyro.Yaw",
+        "Gyro.Roll"
+      ]
+    },
+    "CompositeInputs": {
+      "type": "object",
+      "description": "Composes digital inputs into an axis value: X is Right - Left, Y is Up - Down, Z is Forward - Backward, scaled to length 1 when longer (§11.5). Forward and Backward are for Axis3D actions only; on an Axis2D action they are an authoring error. Used for WASD-to-2D-vector, arrow-keys-to-axis, etc.",
+      "additionalProperties": false,
+      "properties": {
+        "Up": {
+          "$ref": "#/$defs/DeviceInput"
+        },
+        "Down": {
+          "$ref": "#/$defs/DeviceInput"
+        },
+        "Left": {
+          "$ref": "#/$defs/DeviceInput"
+        },
+        "Right": {
+          "$ref": "#/$defs/DeviceInput"
+        },
+        "Forward": {
+          "$ref": "#/$defs/DeviceInput"
+        },
+        "Backward": {
+          "$ref": "#/$defs/DeviceInput"
+        }
+      }
+    },
+    "Binding": {
+      "type": "object",
+      "required": [
+        "Action"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "Inputs"
+          ]
+        },
+        {
+          "required": [
+            "CompositeInputs"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "Action": {
+          "type": "string",
+          "description": "Reference to an Action Name"
+        },
+        "Inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DeviceInput"
+          },
+          "minItems": 1,
+          "description": "Device input(s) for this binding. A single entry is a simple binding. For a Digital action several entries form a chord (all must be active simultaneously); for an Axis2D / Axis3D action they are the value's components in declaration order (§11.5)."
+        },
+        "CompositeInputs": {
+          "$ref": "#/$defs/CompositeInputs"
+        },
+        "Modifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ordered list of Modifier references applied to the raw input value (pipeline order)"
+        },
+        "Priority": {
+          "type": "integer",
+          "default": 0,
+          "description": "When several bindings of the same Action are on, the Action takes the value of the one with the highest Priority, on a tie the first in mapping and declaration order (§11.10); values are never summed. An on binding of an Action with ConsumeInput hides its Device Inputs from the bindings of other Actions with a strictly lower Priority (§11.2)."
+        },
+        "HoldThreshold": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Seconds of tick time the value must stay nonzero, after modifiers and without interruption, before the binding turns on (§11.10). Useful for distinguishing tap (interact) from hold (pick up)."
+        },
+        "bIsRebindable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the player can change this binding in controls settings"
+        },
+        "Tags": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "RequiredTags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+              },
+              "description": "Additional tag requirements beyond the ActionSet's ActivationTags"
+            }
+          }
+        }
+      }
+    }
+  }
+}

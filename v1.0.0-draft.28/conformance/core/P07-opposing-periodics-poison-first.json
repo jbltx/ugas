@@ -1,0 +1,81 @@
+{
+  "id": "P07-opposing-periodics-poison-first",
+  "series": "P",
+  "title": "The same two effects applied in the other order give a different result at the bound",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "Poison applied first: 100 - 30 = 70, then min(100, 70 + 10) = 80. The order is application order, not the order of names or magnitudes.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Regen",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "Poison",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Poison"
+    },
+    {
+      "at": 0,
+      "apply": "Regen"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 80
+      },
+      "base": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 60
+      }
+    }
+  ]
+}

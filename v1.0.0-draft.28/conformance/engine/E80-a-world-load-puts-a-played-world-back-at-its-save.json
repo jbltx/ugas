@@ -1,0 +1,433 @@
+{
+  "id": "E80-a-world-load-puts-a-played-world-back-at-its-save",
+  "series": "E",
+  "title": "A world save restored later, over a world that went on: the clock is set to Time, the anchors and memberships are the save's, a destroyed instance exists again, and every timer resumes from what it had left",
+  "spec": [
+    "4.2",
+    "14.3.1",
+    "14.4",
+    "14.6",
+    "17.4",
+    "18.3"
+  ],
+  "comment": "Scenario time never jumps; the world's clock does. Drip (6, period 1, Health -5) is applied to guard at 0: Health 95 at 1, 90 at 2. bather enters Spring at 1: Soak (HasDuration 4) runs from 1, Armor 15. The world save at 2 has Time 2, bather at [10, 0, 0] and a member of Spring with Soak (3 left), guard with Drip (4 left, two executions, 0 of its period elapsed). The world goes on: at 3 bather steps out and the region removes Soak (Armor 10); at 4 the title destroys guard, before the execution due at 4 (Drip executed at 1, 2 and 3, then `removed`). The restore at 5 sets the world's clock to 2: from here the world's clock is scenario time less 3. bather is at the save's anchor [10, 0, 0], a member of Spring, with Soak and 3 left: Armor 15 until scenario time 8. guard exists again, another GC of that identity (4.2), with Health 90 and Drip with 4 left: it executes 1 later and then every 1, at 6, 7, 8 and 9 (85, 80, 75, 70), and expires at 9. The evaluation at 6 reads the anchors of the save: bather is inside and a member, so nothing changes. The save at 7 has Time 4 (2 + 2), bather at [10, 0, 0], Soak with 1 left, Drip with 2 left and four executions, Health 80, the instances in the order of the save and Drip ranked before Soak as in it. A runtime that kept the position reported before the load ([0, 0, 0]) processes an exit at 6 and removes Soak. One that does not set the clock writes Time 7. One that kept guard destroyed lists one instance at 7.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Soak",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      },
+      {
+        "Name": "Drip",
+        "DurationPolicy": "HasDuration",
+        "Duration": 6,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Baths",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "bather",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Walker",
+          "InstanceId": "guard",
+          "Position": [
+            50,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Spring",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "AppliedEffects": [
+            "Soak"
+          ],
+          "GrantedTags": [
+            "Zone.Spring"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "drip",
+      "at": 0,
+      "apply": "Drip",
+      "target": "guard"
+    },
+    {
+      "at": 1,
+      "move": "bather",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "save": "w"
+    },
+    {
+      "at": 3,
+      "move": "bather",
+      "to": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 3,
+      "evaluate": "regions"
+    },
+    {
+      "id": "d",
+      "at": 4,
+      "destroy": "guard"
+    },
+    {
+      "at": 5,
+      "restore": "w",
+      "id": "back"
+    },
+    {
+      "at": 6,
+      "evaluate": "regions"
+    },
+    {
+      "at": 7,
+      "save": "again"
+    }
+  ],
+  "duration": 10,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "w",
+      "time": 2,
+      "instances": [
+        {
+          "id": "bather",
+          "position": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "guard",
+          "position": [
+            50,
+            0,
+            0
+          ]
+        }
+      ],
+      "order": [
+        {
+          "controller": "guard",
+          "effect": "Drip"
+        },
+        {
+          "controller": "bather",
+          "effect": "Soak"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "before": "back",
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Spring": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "after": "back",
+      "current": {
+        "Armor": 15
+      },
+      "tags": {
+        "Zone.Spring": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "guard",
+      "after": "back",
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      },
+      "tags": {
+        "Unit": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 6,
+      "current": {
+        "Armor": 15
+      },
+      "tags": {
+        "Zone.Spring": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "guard",
+      "at": 6,
+      "base": {
+        "Health": 85
+      }
+    },
+    {
+      "check": "saved",
+      "save": "again",
+      "time": 4,
+      "instances": [
+        {
+          "id": "bather",
+          "position": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "guard",
+          "position": [
+            50,
+            0,
+            0
+          ]
+        }
+      ],
+      "order": [
+        {
+          "controller": "guard",
+          "effect": "Drip"
+        },
+        {
+          "controller": "bather",
+          "effect": "Soak"
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "again",
+      "controller": "guard",
+      "base": {
+        "Health": 80
+      },
+      "effects": [
+        {
+          "EffectClass": "Drip",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "guard",
+          "RemainingDuration": 2,
+          "PeriodicState": {
+            "PeriodElapsed": 0,
+            "ExecutionCount": 4
+          }
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "again",
+      "controller": "bather",
+      "effects": [
+        {
+          "EffectClass": "Soak",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "RemainingDuration": 1
+        }
+      ],
+      "regions": [
+        {
+          "Region": "Spring",
+          "AppliedEffects": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 7.5,
+      "current": {
+        "Armor": 15
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 8,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Spring": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "guard",
+      "at": 9,
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "executions",
+      "controller": "guard",
+      "effect": "Drip",
+      "count": 7
+    },
+    {
+      "check": "events",
+      "controller": "bather",
+      "effect": "Soak",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 8
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "guard",
+      "effect": "Drip",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "removed",
+          "at": 4
+        },
+        {
+          "event": "executed",
+          "at": 6
+        },
+        {
+          "event": "executed",
+          "at": 7
+        },
+        {
+          "event": "executed",
+          "at": 8
+        },
+        {
+          "event": "executed",
+          "at": 9
+        },
+        {
+          "event": "expired",
+          "at": 9
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "E111-a-region-that-applies-an-area-effect-refuses-the-scene",
+  "series": "E",
+  "title": "A region whose AppliedEffects names an effect that declares an Area: the scene is not loaded",
+  "spec": [
+    "17.3",
+    "17.4",
+    "18.2"
+  ],
+  "comment": "Blast is Instant, Health -10, with an Area. The region Mire lists it in AppliedEffects. A region applies its effects with no instigator (17.4 rule 3), and an area application needs one: its Affiliation is relative to the instigator (17.3 rule 4). The entry is an authoring error that can be seen in the data, and a scene with an authoring error is not loaded at all (18.2 rule 11): the runtime reports it and instantiates no placement and no region, not even the valid placement. A runtime that loaded the scene and refused the application when somebody entered reports the scene as loaded.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Grunt",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Blast",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 5
+        }
+      }
+    ],
+    "scene": {
+      "Name": "Marsh",
+      "Placements": [
+        {
+          "Controller": "Grunt",
+          "InstanceId": "first",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Mire",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "AppliedEffects": [
+            "Blast"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [],
+  "duration": 0,
+  "expect": [
+    {
+      "check": "scene",
+      "loaded": false
+    }
+  ]
+}

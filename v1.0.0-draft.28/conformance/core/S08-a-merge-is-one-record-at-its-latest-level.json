@@ -1,0 +1,110 @@
+{
+  "id": "S08-a-merge-is-one-record-at-its-latest-level",
+  "series": "S",
+  "title": "A merged instance is one record at the level of its latest application, and the restore reads the curve there",
+  "spec": [
+    "9.4.2",
+    "9.6",
+    "14.3.4",
+    "14.4"
+  ],
+  "comment": "Haste is applied at level 1 (+10) at 0 and merged at level 3 (+30) at 2, which moves its end to 7. The snapshot at 3 has one record, Level 3, 4 left, and no ExecutionPolicyState. The restore evaluates the curve at level 3: Speed stays 130 until 7.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Speed",
+        "BaseValue": 100
+      }
+    ],
+    "curves": [
+      {
+        "Name": "HasteByLevel",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 10
+          },
+          {
+            "In": 3,
+            "Out": 30
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Haste",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "ExecutionPolicy": "RunInMerge",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Curve": "HasteByLevel"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Haste"
+    },
+    {
+      "at": 2,
+      "apply": "Haste",
+      "level": 3
+    },
+    {
+      "at": 3,
+      "save": "mid"
+    },
+    {
+      "at": 3,
+      "restore": "mid",
+      "id": "load"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "effects": [
+        {
+          "EffectClass": "Haste",
+          "DurationPolicy": "HasDuration",
+          "Level": 3,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 4
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "current": {
+        "Speed": 130
+      }
+    },
+    {
+      "check": "state",
+      "at": 6.5,
+      "current": {
+        "Speed": 130
+      }
+    },
+    {
+      "check": "state",
+      "at": 7,
+      "current": {
+        "Speed": 100
+      }
+    }
+  ]
+}

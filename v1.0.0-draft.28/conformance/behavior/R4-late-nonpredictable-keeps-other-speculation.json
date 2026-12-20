@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "id": "R4-late-nonpredictable-keeps-other-speculation",
+  "description": "A non-predictable dependency found in one request unwinds that request alone: an earlier request stays predicted, is replayed after an update, and the unwound one is never replayed and never sent twice.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10,
+            "draws": 1
+          }
+        ],
+        "late_nonpredictable": true
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1
+        ],
+        "pending": [
+          1,
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "unwind:2",
+          "send:2"
+        ],
+        "rolls": {}
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": []
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1
+        ],
+        "pending": [
+          1,
+          2
+        ],
+        "rolls": {},
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "unwind:2",
+          "send:2",
+          "replay:1",
+          "update:1"
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 2,
+        "state": {
+          "mana": 80,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "resolved_through": 2,
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              true
+            ]
+          },
+          {
+            "base": 2,
+            "accepted": [
+              true
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 80,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "journal": [],
+        "pending": [],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "unwind:2",
+          "send:2",
+          "replay:1",
+          "update:1",
+          "update:2"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "id": "E15-application-that-closes-a-cycle-fails",
+  "series": "E",
+  "title": "An application whose live magnitude would close a dependency cycle fails and changes nothing; the effect already applied keeps following its source",
+  "spec": [
+    "9.1",
+    "9.4.2"
+  ],
+  "comment": "One controller, Strength 10 and Might 0, both without bounds. Derive is Infinite and adds the target's Strength to Might, live: Might depends on Strength. Feedback is Infinite and adds the target's Might to Strength, live: Strength would depend on Might, closing the cycle Might -> Strength -> Might (9.4.2). Train is Instant and adds 5 to Strength. Derive at 0: Might 0 + 10 = 10. Feedback at 1 fails (9.1 test 4) and changes nothing: Strength 10, Might 10. Train at 2: Strength base 10 + 5 = 15, and Derive, still live, gives Might 0 + 15 = 15. Had Feedback applied, Strength would not stay 15.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Strength",
+        "BaseValue": 10
+      },
+      {
+        "Name": "Might",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Derive",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Might",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Strength",
+              "Source": "Target",
+              "Coefficient": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Feedback",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Strength",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Might",
+              "Source": "Target",
+              "Coefficient": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Train",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Strength",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "derive",
+      "at": 0,
+      "apply": "Derive"
+    },
+    {
+      "id": "feedback",
+      "at": 1,
+      "apply": "Feedback"
+    },
+    {
+      "at": 2,
+      "apply": "Train"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "application",
+      "id": "derive",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Strength": 10,
+        "Might": 10
+      }
+    },
+    {
+      "check": "application",
+      "id": "feedback",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Strength": 10,
+        "Might": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Strength": 15,
+        "Might": 15
+      },
+      "base": {
+        "Strength": 15,
+        "Might": 0
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Feedback",
+      "sequence": [
+        {
+          "event": "rejected",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Derive",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        }
+      ]
+    }
+  ]
+}
