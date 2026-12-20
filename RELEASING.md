@@ -10,14 +10,19 @@ workflows:
 - [`publish-docs.yml`](.github/workflows/publish-docs.yml) builds the version tree for
   ugas.jbltx.com and opens the docs PR.
 - [`publish-npm.yml`](.github/workflows/publish-npm.yml) builds [`packages/spec`](packages/spec)
-  from the same sources and **stages** it on npm at that version. A prerelease version
-  (anything with a `-`, like every draft) is staged for the `next` dist-tag; a final version
-  for `latest`. It authenticates with npm trusted publishing (OIDC), so there is no npm
+  from the same sources and publishes it on npm at that version. A prerelease version
+  (anything with a `-`, like every draft) goes out under the `next` dist-tag; a final version
+  under `latest`. It authenticates with npm trusted publishing (OIDC), so there is no npm
   token secret, and npm attaches a provenance statement.
 
-A staged version is not installable until the owner approves it (see below). The trusted
-publisher only allows `npm stage publish`, so the workflow cannot publish directly or move
-dist-tags.
+A version is live on npm as soon as the release is published; there is no approval step. A bad
+version can be deprecated (`npm deprecate @ugas/spec@<version> "<reason>"`) but not reliably
+removed, so publishing the release is the gate. The trusted publisher does not allow
+`npm dist-tag`, so any later dist-tag change, such as pointing `latest` elsewhere, is done by
+hand: `npm dist-tag add @ugas/spec@<version> <tag>`.
+
+If a release's publish fails, fix the cause and re-run the workflow run. It skips a version
+that is already on npm.
 
 The npm version is not stored anywhere new: the build reads the root `package.json`
 version, and the workflow fails if the release tag disagrees with it.
@@ -33,28 +38,6 @@ npm run build       # assembles packages/spec/build/, the directory that gets pu
 npm test
 npm run pack:dry    # lists the tarball
 ```
-
-## Approving a staged version (owner)
-
-The workflow run's summary links the package once the version is staged. Approval needs
-your 2FA; a CI token cannot approve.
-
-1. Open https://www.npmjs.com/settings/jbltx/staged-packages?filterPackage=%40ugas%2Fspec,
-   signed in. The package page does not list staged versions, except as "Validating" in its
-   **Versions** tab.
-2. Wait for npm's automated review to finish. Until it does, the version cannot be approved.
-3. Check the version, dist-tag and contents, then click **Approve** and confirm with 2FA. The
-   version goes live under the dist-tag it was staged with.
-
-From a terminal instead (npm 11.15.0 or later): `npm stage list @ugas/spec`, optionally
-`npm stage download <stage-id>` to inspect the tarball, then `npm stage approve <stage-id>`.
-`npm stage reject <stage-id>` drops a bad one.
-
-The dist-tag is fixed when the version is staged. Any later change, such as pointing
-`latest` elsewhere, is yours to do by hand: `npm dist-tag add @ugas/spec@<version> <tag>`.
-
-If a release's staging fails, fix the cause and re-run the workflow run. It skips a version
-that is already on npm or already staged.
 
 ## One-time npm setup (owner)
 
@@ -73,15 +56,13 @@ once the package exists. So the first version has to be published by hand:
    - Repository: `ugas`
    - Workflow filename: `publish-npm.yml`
    - Environment: leave empty
-   - Allowed actions: staged publishing only. Leave both the `npm publish` and the
-     `npm dist-tag` boxes unchecked.
+   - Allowed actions: tick `npm publish`; leave `npm dist-tag` unticked.
 
-   A new trusted publisher expires if no publish uses it within about two days, and staging
-   then fails with `E401 Unable to authenticate`. Publish a release soon after, or delete the
+   A new trusted publisher expires if no publish uses it within about two days, and the
+   publish then fails with `E401 Unable to authenticate`. Publish a release soon after, or delete the
    expired one and create it again before re-running the workflow.
 
 4. In the same settings, set **Publishing access** to **Require two-factor authentication
    and disallow tokens**. The workflow keeps working: npm documents that this setting only
    blocks traditional tokens, and trusted publishers authenticate with OIDC
-   ([trusted publishers](https://docs.npmjs.com/trusted-publishers/)). Approving a staged
-   version still asks for your 2FA ([staged publishing](https://docs.npmjs.com/staged-publishing/)).
+   ([trusted publishers](https://docs.npmjs.com/trusted-publishers/)).
