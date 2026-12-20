@@ -1,0 +1,73 @@
+{
+  "id": "H03-the-level-is-the-entrys",
+  "series": "H",
+  "title": "A grant's level is its entry's Level, 1 when absent; the instance's level plays no part",
+  "spec": [
+    "9.8",
+    "9.9"
+  ],
+  "comment": "Rage grants Roar with Level 3 and is applied at level 7: the grant is at level 3. Calm grants Hum with no Level and is applied at level 4: the grant is at level 1, not 4 (9.8 rule 3).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Rage",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Roar",
+            "Level": 3
+          }
+        ]
+      },
+      {
+        "Name": "Calm",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Hum"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Rage",
+      "id": "r",
+      "level": 7
+    },
+    {
+      "at": 0,
+      "apply": "Calm",
+      "id": "c",
+      "level": 4
+    }
+  ],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "grants",
+      "at": 1,
+      "grants": [
+        {
+          "ability": "Roar",
+          "level": 3,
+          "held_by": "r"
+        },
+        {
+          "ability": "Hum",
+          "level": 1,
+          "held_by": "c"
+        }
+      ]
+    }
+  ]
+}

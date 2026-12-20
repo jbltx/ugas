@@ -1,0 +1,79 @@
+{
+  "id": "B05-min-wins-over-max",
+  "series": "B",
+  "title": "When a resolved Min exceeds a resolved Max, Min wins",
+  "spec": [
+    "5.3",
+    "5.4"
+  ],
+  "comment": "Charge is bounded by Min: Floor and Max: Ceiling. Floor is raised to 60 while Ceiling is 50: max(60, min(50, 30)) = 60. The Base Value (30) is untouched, so Charge reads 30 again when Floor drops back.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Floor",
+        "BaseValue": 10
+      },
+      {
+        "Name": "Ceiling",
+        "BaseValue": 50
+      },
+      {
+        "Name": "Charge",
+        "BaseValue": 30,
+        "Clamping": {
+          "Min": "Floor",
+          "Max": "Ceiling"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "RaiseFloor",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "Floor",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "RaiseFloor"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Charge": 30
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Charge": 60,
+        "Floor": 60,
+        "Ceiling": 50
+      },
+      "base": {
+        "Charge": 30
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Charge": 30
+      }
+    }
+  ]
+}

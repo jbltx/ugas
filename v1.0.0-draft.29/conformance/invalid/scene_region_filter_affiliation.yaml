@@ -1,0 +1,13 @@
+# label: invalid — a region is not a GC, so its Filter takes only RequireTags and ExcludeTags (§17.4); Affiliation has nothing to be relative to
+$schema: https://ugas.jbltx.com/v1.0.0-draft.29/schemas/scene.json
+Name: Arena
+Placements: []
+Regions:
+  - Name: LavaPit
+    Shape: Sphere
+    Origin: [0, 0, 10]
+    Radius: 4
+    Filter:
+      Affiliation: Hostile
+    AppliedEffects:
+      - GE_Burning

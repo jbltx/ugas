@@ -1,0 +1,19 @@
+# label: valid — a region that applies effects on entry (§17.4)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.29/schemas/scene.json
+Name: MudTrack
+Placements:
+  - Controller: GC_Car
+    PlayerIndex: 0
+    Position: [0, 0, 0]
+    Rotation: [0, 0, 0, 1]
+    Team: Red
+Regions:
+  - Name: MudPatch
+    Shape: Sphere
+    Origin: [10, 0, 0]
+    Radius: 5
+    AppliedEffects:
+      - GE_Biome_Mud
+SpawnPoints:
+  - Name: Grid1
+    Position: [0, 0, -5]

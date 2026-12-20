@@ -1,0 +1,80 @@
+{
+  "id": "Q04-parallel-instances-of-one-effect-add-once",
+  "series": "Q",
+  "title": "Two RunInParallel instances of one effect: one Add, one Remove when the second ends",
+  "spec": [
+    "12.4",
+    "9.6"
+  ],
+  "comment": "Burn lasts 3, RunInParallel (the default), and lists GameplayCue.Fire. Applied at 0 and at 1: two instances, the count goes 0 -> 1 (Add at 0) then 1 -> 2 (nothing). The first expires at 3: 2 -> 1, nothing. The second expires at 1 + 3 = 4: 1 -> 0, Remove at 4.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "GameplayCues": [
+          "GameplayCue.Fire"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn"
+    },
+    {
+      "at": 1,
+      "apply": "Burn"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "Burn",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    },
+    {
+      "check": "cues",
+      "sequence": [
+        {
+          "at": 0,
+          "cue": "GameplayCue.Fire",
+          "type": "Add",
+          "effect": "Burn"
+        },
+        {
+          "at": 4,
+          "cue": "GameplayCue.Fire",
+          "type": "Remove",
+          "effect": "Burn"
+        }
+      ]
+    }
+  ]
+}

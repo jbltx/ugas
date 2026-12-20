@@ -1,0 +1,148 @@
+{
+  "id": "E124-an-expiry-applies-with-the-instigator-it-carries-or-with-none",
+  "series": "E",
+  "title": "An effect applied at an expiry is applied in the name of the expired instance's instigator, and with no instigator once that one no longer exists",
+  "spec": [
+    "4.3",
+    "9.2",
+    "9.4.2",
+    "9.9"
+  ],
+  "comment": "mage has Power 30, dummy Health 100 and Power 5. Bomb lasts 3 and lists Explosion: Instant, Health + Power x -1, Power read from Source. mage applies Bomb to dummy at 0 and at 1. At 3 the first expires and Explosion is applied with the instigator it carried, mage: 100 - 30 = 70. mage is destroyed at 3.5, so the second Bomb has no instigator when it expires at 4. Explosion is then applied with none, as a region's is, and its Source read reads the target (9.2 rule 4, 9.4.2): 70 - 5 = 65. A runtime that did not make the second application leaves 70; one that read mage's last value gives 40.",
+  "world": {
+    "controllers": [
+      {
+        "id": "mage",
+        "attributes": [
+          {
+            "Name": "Power",
+            "BaseValue": 30
+          }
+        ]
+      },
+      {
+        "id": "dummy",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Power",
+            "BaseValue": 5
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bomb",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "ExpirationEffects": [
+          "Explosion"
+        ]
+      },
+      {
+        "Name": "Explosion",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Power",
+              "Source": "Source",
+              "Coefficient": -1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "b1",
+      "at": 0,
+      "apply": "Bomb",
+      "source": "mage",
+      "target": "dummy"
+    },
+    {
+      "id": "b2",
+      "at": 1,
+      "apply": "Bomb",
+      "source": "mage",
+      "target": "dummy"
+    },
+    {
+      "id": "d",
+      "at": 3.5,
+      "destroy": "mage"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "events",
+      "controller": "dummy",
+      "effect": "Bomb",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "dummy",
+      "effect": "Explosion",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 3
+        },
+        {
+          "event": "applied",
+          "at": 4
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "dummy",
+      "at": 3,
+      "current": {
+        "Health": 70
+      },
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "state",
+      "controller": "dummy",
+      "at": 4,
+      "current": {
+        "Health": 65
+      },
+      "base": {
+        "Health": 65
+      }
+    }
+  ]
+}

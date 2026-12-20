@@ -1,0 +1,113 @@
+{
+  "id": "X02-parallel-is-the-default",
+  "series": "X",
+  "title": "An effect without ExecutionPolicy runs in parallel, each instance on its own schedule",
+  "spec": [
+    "9.6",
+    "9.3"
+  ],
+  "comment": "Two instances of a Duration 3, Period 1 poison applied at 0 and 0.5 execute at 1, 2, 3 and at 1.5, 2.5, 3.5: six executions, 30 damage. At t = 2.5 four have run.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Poison",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Poison"
+    },
+    {
+      "at": 0.5,
+      "apply": "Poison"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 2.5,
+      "current": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Poison",
+      "count": 6
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Poison",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 0.5
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 1.5
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 2.5
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 3.5
+        },
+        {
+          "event": "expired",
+          "at": 3.5
+        }
+      ]
+    }
+  ]
+}

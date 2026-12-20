@@ -1,0 +1,100 @@
+{
+  "id": "Q06-a-queued-instance-counts-from-its-start",
+  "series": "Q",
+  "title": "A RunInSequence instance sends nothing while it waits, and Add when it starts only if the count goes 0 -> 1",
+  "spec": [
+    "12.4",
+    "9.6"
+  ],
+  "comment": "Burn lasts 2, RunInSequence, and Lamp lasts 5; both list GameplayCue.Fire. Burn a at 0: Add. Burn b at 1 waits: it counts for nothing and sends nothing. a expires at 2: 1 -> 0, Remove; then b starts at 2: 0 -> 1, Add (12.4, queue and merge). Lamp at 3: 1 -> 2, nothing. Burn c at 3.5 waits behind b. b expires at 4: 2 -> 1, nothing; c starts at 4: 1 -> 2, nothing. c expires at 6: 2 -> 1, nothing. Lamp expires at 3 + 5 = 8: 1 -> 0, Remove from Lamp.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ExecutionPolicy": "RunInSequence",
+        "GameplayCues": [
+          "GameplayCue.Fire"
+        ]
+      },
+      {
+        "Name": "Lamp",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "GameplayCues": [
+          "GameplayCue.Fire"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn",
+      "id": "a"
+    },
+    {
+      "at": 1,
+      "apply": "Burn",
+      "id": "b"
+    },
+    {
+      "at": 3,
+      "apply": "Lamp"
+    },
+    {
+      "at": 3.5,
+      "apply": "Burn",
+      "id": "c"
+    }
+  ],
+  "duration": 10,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "queued"
+    },
+    {
+      "check": "application",
+      "id": "c",
+      "outcome": "queued"
+    },
+    {
+      "check": "cues",
+      "sequence": [
+        {
+          "at": 0,
+          "cue": "GameplayCue.Fire",
+          "type": "Add",
+          "effect": "Burn"
+        },
+        {
+          "at": 2,
+          "cue": "GameplayCue.Fire",
+          "type": "Remove",
+          "effect": "Burn"
+        },
+        {
+          "at": 2,
+          "cue": "GameplayCue.Fire",
+          "type": "Add",
+          "effect": "Burn"
+        },
+        {
+          "at": 8,
+          "cue": "GameplayCue.Fire",
+          "type": "Remove",
+          "effect": "Lamp"
+        }
+      ]
+    }
+  ]
+}

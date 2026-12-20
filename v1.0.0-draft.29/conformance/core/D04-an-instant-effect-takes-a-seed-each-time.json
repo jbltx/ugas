@@ -1,0 +1,126 @@
+{
+  "id": "D04-an-instant-effect-takes-a-seed-each-time",
+  "series": "D",
+  "title": "Each application of an Instant effect takes its own seed, and its stream lives for its one execution",
+  "spec": [
+    "9.5",
+    "9.5.1"
+  ],
+  "comment": "The controller stream is the stream of Seed 42 and Sub 0. Its derived seeds are 2429506107436103504, 10757034340091904653, 17295817399450435711, then 13026026207152220626; the effect streams of these seeds roll 1, 1, 1, 6, 3 / 1, 6, 4, 4, 6 / 5, 4, 3, 3, 1 / 1, 3, 2, 6, 6 with NextInt(1, 7). Bolt at 0, 1 and 2 takes the first three seeds and rolls 1, 1, 5 (the first word of each stream). Hail at 3 takes the fourth and rolls 1, 3, 2, 6. The controller stream has then drawn 8 words, two per application; the format has no check of it.",
+  "world": {
+    "seed": "42",
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bolt",
+        "DurationPolicy": "Instant",
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Bolt",
+      "id": "b1"
+    },
+    {
+      "at": 1,
+      "apply": "Bolt",
+      "id": "b2"
+    },
+    {
+      "at": 2,
+      "apply": "Bolt",
+      "id": "b3"
+    },
+    {
+      "at": 3,
+      "apply": "Hail"
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "state",
+      "after": "b1",
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "after": "b2",
+      "base": {
+        "Health": 98
+      }
+    },
+    {
+      "check": "state",
+      "after": "b3",
+      "base": {
+        "Health": 93
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "base": {
+        "Health": 92
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "base": {
+        "Health": 89
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "base": {
+        "Health": 87
+      }
+    },
+    {
+      "check": "state",
+      "at": 7,
+      "base": {
+        "Health": 81
+      }
+    }
+  ]
+}

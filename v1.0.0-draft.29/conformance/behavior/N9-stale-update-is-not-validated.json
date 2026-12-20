@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "id": "N9-stale-update-is-not-validated",
+  "description": "An update that is stale, or for another epoch, is ignored before it is validated: its invalid content raises no error and forces no resynchronization.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              true
+            ]
+          }
+        ],
+        "resolved_through": 1
+      },
+      "expect": {
+        "revision": 1,
+        "watermark": 1,
+        "journal": []
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 80,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          2
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 0,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 9,
+            "accepted": [
+              true
+            ]
+          }
+        ],
+        "resolved_through": 0
+      },
+      "expect": {
+        "state": {
+          "mana": 80,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "revision": 1,
+        "watermark": 1,
+        "ready": true,
+        "journal": [
+          2
+        ],
+        "pending": [
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "update:1",
+          "predict:2",
+          "send:2"
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 5,
+        "state": {
+          "mana": 0,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 2,
+            "accepted": []
+          }
+        ],
+        "resolved_through": 99,
+        "epoch": 2
+      },
+      "expect": {
+        "state": {
+          "mana": 80,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "revision": 1,
+        "watermark": 1,
+        "ready": true,
+        "journal": [
+          2
+        ],
+        "pending": [
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "update:1",
+          "predict:2",
+          "send:2"
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 2,
+        "state": {
+          "mana": 0,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 9,
+            "accepted": [
+              true
+            ]
+          }
+        ],
+        "resolved_through": 1
+      },
+      "error": "unknown or duplicate outcome group",
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "revision": 1,
+        "watermark": 1,
+        "ready": false,
+        "journal": [],
+        "pending": [
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "update:1",
+          "predict:2",
+          "send:2",
+          "resync"
+        ]
+      }
+    }
+  ]
+}

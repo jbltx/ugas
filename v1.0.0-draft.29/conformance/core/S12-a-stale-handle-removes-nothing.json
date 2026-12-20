@@ -1,0 +1,108 @@
+{
+  "id": "S12-a-stale-handle-removes-nothing",
+  "series": "S",
+  "title": "A restored controller never issues a handle again: a stale handle removes nothing",
+  "spec": [
+    "9.9",
+    "14.2",
+    "14.4"
+  ],
+  "comment": "a is applied at 0 and expires at 1. The snapshot at 2 has no record and LastEffectHandle names a's handle. b is applied at 3 and gets a new handle. The removal at 3.5 is made with a's handle, which no instance has: nothing is removed, and b ends by its own expiry at 4. A restore that started its handles again above the records would give b a's handle, and the removal would take b.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Armor",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 1,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield",
+      "id": "a",
+      "remove_at": 3.5
+    },
+    {
+      "at": 2,
+      "save": "empty"
+    },
+    {
+      "at": 2,
+      "restore": "empty"
+    },
+    {
+      "at": 3,
+      "apply": "Shield",
+      "id": "b"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "empty",
+      "base": {
+        "Armor": 10
+      },
+      "effects": []
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Armor": 60
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.5,
+      "current": {
+        "Armor": 60
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Shield",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

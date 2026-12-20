@@ -1,0 +1,72 @@
+{
+  "id": "Q11-a-cue-check-can-leave-the-effect-out",
+  "series": "Q",
+  "title": "A cue check without effect names: two differently named effects carry one cue",
+  "spec": [
+    "12.4"
+  ],
+  "comment": "Burn (Duration 4) and Scorch (Duration 5) both list GameplayCue.Burning. Burn at 0: Add. Scorch at 1: nothing. Burn expires at 4: nothing. Scorch expires at 6: Remove. The cues entries leave out effect and the active_cues entry gives only cue, so neither depends on how the effects are named.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "GameplayCues": [
+          "GameplayCue.Burning"
+        ]
+      },
+      {
+        "Name": "Scorch",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "GameplayCues": [
+          "GameplayCue.Burning"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn"
+    },
+    {
+      "at": 1,
+      "apply": "Scorch"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "cues",
+      "sequence": [
+        {
+          "at": 0,
+          "cue": "GameplayCue.Burning",
+          "type": "Add"
+        },
+        {
+          "at": 6,
+          "cue": "GameplayCue.Burning",
+          "type": "Remove"
+        }
+      ]
+    },
+    {
+      "check": "active_cues",
+      "at": 5,
+      "cues": [
+        {
+          "cue": "GameplayCue.Burning"
+        }
+      ]
+    }
+  ]
+}

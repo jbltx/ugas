@@ -1,0 +1,65 @@
+{
+  "id": "Q07-a-merge-sends-nothing",
+  "series": "Q",
+  "title": "A RunInMerge re-application sends no notification",
+  "spec": [
+    "12.4",
+    "9.6"
+  ],
+  "comment": "Shield lasts 4, RunInMerge, and lists GameplayCue.Shield. Applied at 0: Add. Applied again at 2: merged into the instance, end = max(4, 2 + 4) = 6, and the merge sends nothing (12.4). The instance expires at 6: Remove. One Add and one Remove.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "ExecutionPolicy": "RunInMerge",
+        "GameplayCues": [
+          "GameplayCue.Shield"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield"
+    },
+    {
+      "at": 2,
+      "apply": "Shield",
+      "id": "b"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "merged"
+    },
+    {
+      "check": "cues",
+      "sequence": [
+        {
+          "at": 0,
+          "cue": "GameplayCue.Shield",
+          "type": "Add",
+          "effect": "Shield"
+        },
+        {
+          "at": 6,
+          "cue": "GameplayCue.Shield",
+          "type": "Remove",
+          "effect": "Shield"
+        }
+      ]
+    }
+  ]
+}

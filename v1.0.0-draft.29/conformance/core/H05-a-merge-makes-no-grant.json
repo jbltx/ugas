@@ -1,0 +1,91 @@
+{
+  "id": "H05-a-merge-makes-no-grant",
+  "series": "H",
+  "title": "A RunInMerge re-application makes no second grant and changes no level",
+  "spec": [
+    "9.6",
+    "9.8"
+  ],
+  "comment": "Bless lasts 4, merges, and grants Smite at its entry's Level 2. Applied at 0 at level 1: one grant, level 2. Applied again at 2 at level 5: merged, end = max(4, 2 + 4) = 6; the instance's Level becomes 5 and the grant is untouched: one grant, level 2, held by the instance a started (9.8 rules 2 and 3). At 6 the instance expires and the grant goes.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bless",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "ExecutionPolicy": "RunInMerge",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Smite",
+            "Level": 2
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Bless",
+      "id": "a"
+    },
+    {
+      "at": 2,
+      "apply": "Bless",
+      "id": "b",
+      "level": 5
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "a",
+      "grants": [
+        {
+          "ability": "Smite",
+          "level": 2,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "merged"
+    },
+    {
+      "check": "grants",
+      "after": "b",
+      "grants": [
+        {
+          "ability": "Smite",
+          "level": 2,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 5.9,
+      "grants": [
+        {
+          "ability": "Smite",
+          "level": 2,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 6,
+      "grants": []
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "id": "S10-base-values-are-restored-unclamped",
+  "series": "S",
+  "title": "A Base Value above its bound is restored as saved, and the first write re-clamps it",
+  "spec": [
+    "5.2",
+    "5.4",
+    "14.4"
+  ],
+  "comment": "B06 with a save and a restore at 2. Vigor raises MaxHealth to 150 and Heal writes Health to 150. The snapshot holds 150. The restore stores it verbatim: clamping it to the bound of the moment, before Vigor's modifier is back, would store 100. At 6 Vigor has expired: Health reads 100 over a Base of 150, and the hit at 7 takes 150 -> 100 -> 70.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxHealth",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxHealth"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Vigor",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "Modifiers": [
+          {
+            "Attribute": "MaxHealth",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Heal",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Vigor"
+    },
+    {
+      "at": 2,
+      "apply": "Heal"
+    },
+    {
+      "at": 2,
+      "save": "healed"
+    },
+    {
+      "at": 2,
+      "restore": "healed",
+      "id": "load"
+    },
+    {
+      "at": 7,
+      "apply": "Hit"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "healed",
+      "base": {
+        "MaxHealth": 100,
+        "Health": 150
+      },
+      "effects": [
+        {
+          "EffectClass": "Vigor",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 4
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "current": {
+        "Health": 150
+      },
+      "base": {
+        "Health": 150
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 150
+      }
+    },
+    {
+      "check": "state",
+      "at": 7,
+      "current": {
+        "Health": 70
+      },
+      "base": {
+        "Health": 70
+      }
+    }
+  ]
+}

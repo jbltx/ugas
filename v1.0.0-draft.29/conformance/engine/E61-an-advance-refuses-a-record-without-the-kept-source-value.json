@@ -1,0 +1,88 @@
+{
+  "id": "E61-an-advance-refuses-a-record-without-the-kept-source-value",
+  "series": "E",
+  "title": "The document of E59 given to an advance: the advance is refused as content-mismatch",
+  "spec": [
+    "9.4.2",
+    "14.3.2",
+    "14.4.1",
+    "14.5"
+  ],
+  "comment": "The check needs only the document and the game data: InstigatorGC is not OwnerActorID, and Anthem reads Charisma by a late Source read, which the record does not keep. An advance checks the document as a load does, so it is refused with the same reason and names no document.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Attack",
+        "BaseValue": 50
+      },
+      {
+        "Name": "Charisma",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Anthem",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Modifiers": [
+          {
+            "Attribute": "Attack",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Charisma",
+              "Coefficient": 2
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "advance": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Attack",
+                "BaseValue": 50
+              },
+              {
+                "Name": "Charisma",
+                "BaseValue": 10
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Anthem",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "bard",
+            "RemainingDuration": 6
+          }
+        ],
+        "GrantedAbilities": []
+      },
+      "by": 5,
+      "as": "late"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "advance",
+      "as": "late",
+      "outcome": "refused",
+      "reason": "content-mismatch"
+    }
+  ]
+}

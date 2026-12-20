@@ -1,0 +1,261 @@
+{
+  "id": "E54-a-live-source-keeps-its-value-after-the-attempts-are-cancelled",
+  "series": "E",
+  "title": "A live Source magnitude keeps the value its destroyed instigator has once its attempts are cancelled, before its own effects are removed",
+  "spec": [
+    "4.3",
+    "8.6",
+    "9.4.2",
+    "9.9",
+    "10.8"
+  ],
+  "comment": "mage has Power 30; ally has Health 50. At 0 Boost (+10 Power, Infinite) is applied to mage and grants it Channel; Aura (Infinite, Health Add, AttributeBased on the instigator's Power, live) is applied to ally with mage as instigator: Health 50 + 40 = 90 (9.4.2). At 1 mage activates Channel: ApplyEffectToOwner Focus (+5 Power), then a wait due at 11: Power 45, ally's Health 95. At 2 mage is destroyed (4.3). Step 1 cancels Channel (8.6): the wait is cancelled and its cleanup task RemoveEffectFromOwner Focus runs (10.7, 10.8): Power 40, and Aura, still live, makes ally's Health 90. Step 2 cuts Aura's magnitude at that value: it keeps 40 and is no longer live (4.3 step 2, 9.4.2). Step 3 removes Boost: mage's Power reads 30, and ally's Health does not move (9.4.2: removing the effects of a GC being destroyed changes no value on another GC). The three candidate values are told apart: at the call 95, at the cut 90, after the effects are removed 80. Aura goes on with no instigator (9.9). mage then reads its Base Values: Power 30, no tag.",
+  "world": {
+    "controllers": [
+      {
+        "id": "mage",
+        "attributes": [
+          {
+            "Name": "Power",
+            "BaseValue": 30
+          }
+        ]
+      },
+      {
+        "id": "ally",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 50
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Boost",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Channel"
+          }
+        ]
+      },
+      {
+        "Name": "Focus",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      },
+      {
+        "Name": "Aura",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Power",
+              "Source": "Source"
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Channel",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Channeling"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Focus"
+            }
+          },
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 10
+            }
+          },
+          {
+            "Type": "RemoveEffectFromOwner",
+            "Params": {
+              "EffectClass": "Focus"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "boost",
+      "at": 0,
+      "apply": "Boost",
+      "target": "mage"
+    },
+    {
+      "id": "aura",
+      "at": 0,
+      "apply": "Aura",
+      "target": "ally",
+      "source": "mage"
+    },
+    {
+      "id": "channel",
+      "at": 1,
+      "activate": "Channel",
+      "controller": "mage"
+    },
+    {
+      "id": "d",
+      "at": 2,
+      "destroy": "mage",
+      "comment": "The title destroys mage while Channel waits."
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "aura",
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "activation",
+      "id": "channel",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "mage",
+      "after": "channel",
+      "current": {
+        "Power": 45
+      },
+      "tags": {
+        "State.Channeling": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "before": "d",
+      "current": {
+        "Health": 95
+      },
+      "base": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "d",
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "state",
+      "controller": "mage",
+      "after": "d",
+      "current": {
+        "Power": 30
+      },
+      "base": {
+        "Power": 30
+      },
+      "tags": {
+        "State.Channeling": 0
+      }
+    },
+    {
+      "check": "active",
+      "controller": "mage",
+      "at": 2,
+      "ability": "Channel",
+      "active": false
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 4,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "events",
+      "controller": "mage",
+      "effect": "Focus",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "mage",
+      "effect": "Boost",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "ally",
+      "effect": "Aura",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "id": "E74-a-region-effect-still-reads-its-target-after-a-load",
+  "series": "E",
+  "title": "A record without InstigatorGC restores an instance with no instigator: its live Source magnitude reads the target, and a later save writes no InstigatorGC again",
+  "spec": [
+    "9.4.2",
+    "14.3.2",
+    "14.4",
+    "17.4"
+  ],
+  "comment": "Kiln applies Glow: Infinite, Armor + the Source's Vigor, live. A region-applied effect has no instigator, so Source reads the target (9.4.2, E29). smith (Armor 10, Vigor 12) enters at 1: Armor 10 + 12 = 22. The world save at 2 writes Glow with no InstigatorGC. After the restore the instance has no instigator and still reads the target, live: 22. Tonic at 3 adds 3 to Vigor's Base Value: 15, and Armor follows to 10 + 15 = 25. The save at 4 writes the record without InstigatorGC again. A runtime that restored the record as an effect whose instigator no longer exists keeps a value and stays at 22; one that restored it as self-applied writes InstigatorGC smith at 4.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Glow",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Vigor",
+              "Source": "Source",
+              "Coefficient": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Tonic",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Vigor",
+            "Operation": "Add",
+            "Magnitude": 3
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Smithy",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "smith",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Kiln",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "AppliedEffects": [
+            "Glow"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "smith",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "save": "w"
+    },
+    {
+      "at": 2,
+      "restore": "w",
+      "id": "back"
+    },
+    {
+      "at": 3,
+      "apply": "Tonic",
+      "target": "smith"
+    },
+    {
+      "at": 4,
+      "save": "after"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "smith",
+      "at": 1,
+      "current": {
+        "Armor": 22
+      }
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "smith",
+      "effects": [
+        {
+          "EffectClass": "Glow",
+          "DurationPolicy": "Infinite",
+          "Level": 1
+        }
+      ],
+      "regions": [
+        {
+          "Region": "Kiln",
+          "AppliedEffects": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "smith",
+      "after": "back",
+      "current": {
+        "Armor": 22,
+        "Vigor": 12
+      }
+    },
+    {
+      "check": "state",
+      "controller": "smith",
+      "at": 3,
+      "current": {
+        "Armor": 25,
+        "Vigor": 15
+      },
+      "base": {
+        "Armor": 10,
+        "Vigor": 15
+      }
+    },
+    {
+      "check": "saved",
+      "save": "after",
+      "controller": "smith",
+      "base": {
+        "Vigor": 15
+      },
+      "effects": [
+        {
+          "EffectClass": "Glow",
+          "DurationPolicy": "Infinite",
+          "Level": 1
+        }
+      ],
+      "regions": [
+        {
+          "Region": "Kiln",
+          "AppliedEffects": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

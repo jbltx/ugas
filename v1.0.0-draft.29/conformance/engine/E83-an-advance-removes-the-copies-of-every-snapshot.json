@@ -1,0 +1,323 @@
+{
+  "id": "E83-an-advance-removes-the-copies-of-every-snapshot",
+  "series": "E",
+  "title": "When a record of a world save ends in the gap, the advance removes every CurrentValue of the document, also from a snapshot whose own records did not change",
+  "spec": [
+    "9.4.2",
+    "14.2",
+    "14.5",
+    "14.6"
+  ],
+  "comment": "The document is a world save at Time 1. bard holds Fanfare (+10 Charisma) with 1 left: Charisma 10, copy 20. ally holds Anthem, by bard, live, with 9 left: Attack 50 + 2 x 20, copy 90. Advanced by 3: Fanfare expires 1 into the gap, so a record of the document ended, and ally's copy 90 is no longer a value of the advanced state (it would be 70): the advance removes every CurrentValue, bard's and ally's (14.5). Time is 4, bard has no record, Anthem has 6 left and its SourceLastValues as saved, Charisma 20. Nothing executes: the list is empty. The same document advanced by 0.5: no record ended or started, the copies are kept; Time 1.5, Fanfare 0.5 left, Anthem 8.5. A runtime that drops the copies of the snapshot whose record ended only leaves ally's 90, and a load of that document is refused as value-mismatch.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Bard",
+        "attributes": [
+          {
+            "Name": "Charisma",
+            "BaseValue": 10
+          }
+        ]
+      },
+      {
+        "name": "Ally",
+        "attributes": [
+          {
+            "Name": "Attack",
+            "BaseValue": 50
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Fanfare",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "Charisma",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "Anthem",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Modifiers": [
+          {
+            "Attribute": "Attack",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Charisma",
+              "Coefficient": 2
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Stage",
+      "Placements": [
+        {
+          "Controller": "Bard",
+          "InstanceId": "bard"
+        },
+        {
+          "Controller": "Ally",
+          "InstanceId": "ally"
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "advance": {
+        "Version": 1,
+        "Scene": "Stage",
+        "Time": 1,
+        "Instances": [
+          {
+            "InstanceId": "bard",
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "bard",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Charisma",
+                      "BaseValue": 10,
+                      "CurrentValue": 20
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [
+                {
+                  "Handle": "1",
+                  "EffectClass": "Fanfare",
+                  "DurationPolicy": "HasDuration",
+                  "Level": 1,
+                  "InstigatorGC": "bard",
+                  "RemainingDuration": 1,
+                  "ActivationOrder": 1
+                }
+              ],
+              "GrantedAbilities": []
+            }
+          },
+          {
+            "InstanceId": "ally",
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "ally",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Attack",
+                      "BaseValue": 50,
+                      "CurrentValue": 90
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [
+                {
+                  "Handle": "1",
+                  "EffectClass": "Anthem",
+                  "DurationPolicy": "HasDuration",
+                  "Level": 1,
+                  "InstigatorGC": "bard",
+                  "RemainingDuration": 9,
+                  "SourceLastValues": {
+                    "Charisma": 20
+                  },
+                  "ActivationOrder": 2
+                }
+              ],
+              "GrantedAbilities": []
+            }
+          }
+        ]
+      },
+      "by": 3,
+      "as": "late"
+    },
+    {
+      "at": 0,
+      "advance": {
+        "Version": 1,
+        "Scene": "Stage",
+        "Time": 1,
+        "Instances": [
+          {
+            "InstanceId": "bard",
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "bard",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Charisma",
+                      "BaseValue": 10,
+                      "CurrentValue": 20
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [
+                {
+                  "Handle": "1",
+                  "EffectClass": "Fanfare",
+                  "DurationPolicy": "HasDuration",
+                  "Level": 1,
+                  "InstigatorGC": "bard",
+                  "RemainingDuration": 1,
+                  "ActivationOrder": 1
+                }
+              ],
+              "GrantedAbilities": []
+            }
+          },
+          {
+            "InstanceId": "ally",
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "ally",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Attack",
+                      "BaseValue": 50,
+                      "CurrentValue": 90
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [
+                {
+                  "Handle": "1",
+                  "EffectClass": "Anthem",
+                  "DurationPolicy": "HasDuration",
+                  "Level": 1,
+                  "InstigatorGC": "bard",
+                  "RemainingDuration": 9,
+                  "SourceLastValues": {
+                    "Charisma": 20
+                  },
+                  "ActivationOrder": 2
+                }
+              ],
+              "GrantedAbilities": []
+            }
+          }
+        ]
+      },
+      "by": 0.5,
+      "as": "soon"
+    }
+  ],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "advance",
+      "as": "late",
+      "outcome": "advanced"
+    },
+    {
+      "check": "missed",
+      "as": "late",
+      "list": []
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "time": 4,
+      "copies": false
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "controller": "bard",
+      "base": {
+        "Charisma": 10
+      },
+      "effects": []
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "controller": "ally",
+      "base": {
+        "Attack": 50
+      },
+      "effects": [
+        {
+          "EffectClass": "Anthem",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "bard",
+          "RemainingDuration": 6,
+          "SourceLastValues": {
+            "Charisma": 20
+          }
+        }
+      ]
+    },
+    {
+      "check": "advance",
+      "as": "soon",
+      "outcome": "advanced"
+    },
+    {
+      "check": "saved",
+      "save": "soon",
+      "time": 1.5,
+      "copies": true
+    },
+    {
+      "check": "saved",
+      "save": "soon",
+      "controller": "bard",
+      "effects": [
+        {
+          "EffectClass": "Fanfare",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "bard",
+          "RemainingDuration": 0.5
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "soon",
+      "controller": "ally",
+      "effects": [
+        {
+          "EffectClass": "Anthem",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "bard",
+          "RemainingDuration": 8.5,
+          "SourceLastValues": {
+            "Charisma": 20
+          }
+        }
+      ]
+    }
+  ]
+}

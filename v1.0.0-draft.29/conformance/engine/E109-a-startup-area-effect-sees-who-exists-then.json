@@ -1,0 +1,132 @@
+{
+  "id": "E109-a-startup-area-effect-sees-who-exists-then",
+  "series": "E",
+  "title": "A startup effect with an Area is an area application the instance makes to itself: it reaches the instances created before it, and itself, and none created after",
+  "spec": [
+    "4.3",
+    "17.2",
+    "17.3",
+    "18.2",
+    "18.3"
+  ],
+  "comment": "Shock is Instant, Health -10, with an Area: a sphere of Radius 5, Affiliation Any. The scene places a at the origin, bomb at 1 with the startup effect Shock, and c at 2, in that order. Placements are instantiated in declaration order (18.3), each fully initialised before the next (18.2 rule 1), and a placement's startup effects are applied at the end of its own initialisation (18.2 rule 3), by the instance to itself (17.3 rule 8). When bomb applies Shock, a exists, bomb has its anchor and its place in creation order, and c does not exist yet. The origin is bomb's anchor. Affiliation Any includes the instigator. Targets by distance: bomb at 0, a at 1. bomb 90, a 90. c is created afterwards and reads 100: an area application is one query at the moment of application (17.3 rule 2). A runtime that instantiated every placement and then ran the startup effects hits c too: 90. One that gave an instance its anchor after its startup effects finds no origin: the application is not made and all three read 100.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Crate",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shock",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 5,
+          "Affiliation": "Any"
+        }
+      }
+    ],
+    "scene": {
+      "Name": "Yard",
+      "Placements": [
+        {
+          "Controller": "Crate",
+          "InstanceId": "a",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Crate",
+          "InstanceId": "bomb",
+          "Position": [
+            1,
+            0,
+            0
+          ],
+          "StartupEffects": [
+            {
+              "EffectClass": "Shock"
+            }
+          ]
+        },
+        {
+          "Controller": "Crate",
+          "InstanceId": "c",
+          "Position": [
+            2,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 1,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bomb",
+      "at": 1,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "c",
+      "at": 1,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "events",
+      "controller": "a",
+      "effect": "Shock",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "c",
+      "effect": "Shock",
+      "sequence": []
+    }
+  ]
+}

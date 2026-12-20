@@ -1,0 +1,42 @@
+# Example: Arena Scene
+# A small combat arena — a player, two enemies, a hazard zone, and a respawn point.
+# PlayerCharacter and Goblin name the controller configurations in arena_controllers.yaml (§18.2).
+# Team puts each instance on a side (§17.2): the goblins are Hostile to the player and Allied with
+# each other. StartupTags classify an instance; they do not decide who is hostile.
+# The lava pit shows both region forms (§17.4): an effect applied on entry and removed on exit,
+# and the GrantedTags shorthand.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.29/schemas/scene.json
+Name: Arena
+Placements:
+  - Controller: PlayerCharacter
+    InstanceId: player-1
+    PlayerIndex: 0  # the first local player's input is routed to this instance (§11.9)
+    Position: [0, 0, 0]
+    Team: Player
+  - Controller: Goblin
+    InstanceId: goblin-1
+    Position: [5, 0, 3]
+    Team: Enemy
+    StartupTags:
+      - Rank.Runt
+    AttributeOverrides:
+      Health: 60
+  - Controller: Goblin
+    InstanceId: goblin-2
+    Position: [-4, 0, 6]
+    Team: Enemy
+Regions:
+  - Name: LavaPit
+    Shape: Sphere
+    Origin: [0, 0, 10]
+    Radius: 4
+    AppliedEffects:
+      - LavaBurnEffect
+    GrantedTags:
+      - Zone.Hazard.Fire
+SpawnPoints:
+  - Name: PlayerRespawn
+    Position: [0, 0, -8]
+    Tags:
+      - Spawn.Player
