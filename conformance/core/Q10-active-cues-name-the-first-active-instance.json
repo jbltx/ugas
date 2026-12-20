@@ -1,11 +1,11 @@
 {
   "id": "Q10-active-cues-name-the-first-active-instance",
   "series": "Q",
-  "title": "GetActiveCues lists each tag once, from the running instance that became active first",
+  "title": "GetActiveCues lists each tag once, from the running instance that became active first, in activation order",
   "spec": [
     "12.4"
   ],
-  "comment": "Burn lasts 6 and lists GameplayCue.Fire; Lamp is Infinite and lists GameplayCue.Glow. Burn A at 0 at level 2, Lamp at 1 at level 3, Burn C at 2 at level 4. At 3: Fire from A (the first active of A and C, level 2) and Glow from Lamp. A expires at 6; C keeps the count of Fire at 1, so no Remove. At 6 Fire comes from C at level 4, and Glow still from Lamp.",
+  "comment": "Burn lasts 6 and lists GameplayCue.Fire; Lamp is Infinite and lists GameplayCue.Glow. Burn A at 0 at level 2, Lamp at 1 at level 3, Burn C at 2 at level 4. At 3: Fire from A (the first active of A and C, level 2), then Glow from Lamp, in the order A and Lamp became active. A expires at 6; C keeps the count of Fire at 1, so no Remove. At 6 Fire comes from C at level 4, and C became active after Lamp: Glow first, then Fire.",
   "world": {
     "attributes": [
       {

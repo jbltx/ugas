@@ -4216,8 +4216,8 @@ ACTIVE = {"check": "active_cues", "at": 3, "cues": [
     {"cue": "GameplayCue.Glow", "effect": "Lamp", "level": 3}]}
 check("an `active_cues` observation with the same list passes",
       R.compare(ACTIVE, {"cues": copy.deepcopy(ACTIVE["cues"])}) == [])
-check("an `active_cues` observation in another order passes",
-      R.compare(ACTIVE, {"cues": copy.deepcopy(ACTIVE["cues"])[::-1]}) == [])
+check("an `active_cues` observation in another order fails",
+      R.compare(ACTIVE, {"cues": ACTIVE["cues"][::-1]}) != [])
 check("an `active_cues` observation with a wrong level fails",
       R.compare(ACTIVE, {"cues": [dict(ACTIVE["cues"][0], level=3), ACTIVE["cues"][1]]}) != [])
 check("an `active_cues` observation with a float level fails",
