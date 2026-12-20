@@ -802,6 +802,8 @@ Execution Policies define how multiple instances of the same Effect interact. Th
   the order they became active, then the waiting ones in the order they were applied. Under
   `RunInParallel` it is the instance that became active first; under `RunInSequence` it is the
   running instance. After a restore it is the first record of the effect (§14.3).
+  An instance whose removal has begun is no longer an instance of its effect (§9.8 rule 6): for an
+  application made from inside its removal it is not counted for the cap and is not the oldest.
 . *`RefreshDuration`.* The application succeeds and creates no instance. Each running instance of
   the key has its end time set to `max(current end, now + D)`, where `D` is the `Duration`
   evaluated for this application (§9.1 test 3). A shorter application never shortens an instance,
