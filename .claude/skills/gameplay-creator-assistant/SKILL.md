@@ -244,7 +244,8 @@ Use this as the completeness checklist:
    write the Base Value (§9.3). Repeated applications follow the effect's `ExecutionPolicy`,
    capped by `MaxInstances` with an `OverflowPolicy` at the cap (§9.6) — there are no "stacks". An effect
    that cleanses or dispels lists `RemoveEffectsWithTags` (§9.1): class removable effects under a shared
-   parent tag (`State.Debuff`) and list the parent. Stateful or branching math (reload
+   parent tag (`State.Debuff`) and list the parent. A follow-up when a timed effect runs out
+   (an immunity after a stun, a bomb that explodes) is its `ExpirationEffects` (§9.2). Stateful or branching math (reload
    transfer, hit resolution) goes through an `Executions` `CalculatorClass` (an `ExecCalc_*`
    engine seam), not a static modifier.
 5. **Gameplay Controller** — the actor that ties it together. It is a *configuration*

@@ -1930,8 +1930,9 @@ def granting_at(kind, holder):
     def wrap(original):
         def emit(self, time, event, effect, save=None):
             if event == kind:
-                definition = next(e for e in self.effects if e.name == effect)
-                for ability, level, bound in definition.granted_abilities:
+                # An effect an expiry applies is no config entry: it grants nothing here.
+                definition = next((e for e in self.effects if e.name == effect), None)
+                for ability, level, bound in definition.granted_abilities if definition else ():
                     self._make_grant(ability, level, bound, holder(self, effect))
             return original(self, time, event, effect, save)
         return emit
@@ -2717,10 +2718,10 @@ for bad in (-1, float("nan"), float("inf"), True, "1"):
         refused = exc.reason
     check(f"an advance by {bad!r} is refused with no reason", refused is None and
           not isinstance(refused, str), f"got {refused!r}")
-same, listed = R.advance_document(doc, 0, {})
-check("an advance by 0 returns the document as it was and an empty list",
-      same == doc and same is not doc and listed == [])
-long_doc, long_list = R.advance_document(
+same, listed, expired = R.advance_document(doc, 0, {})
+check("an advance by 0 returns the document as it was and two empty lists",
+      same == doc and same is not doc and listed == [] and expired == [])
+long_doc, long_list, _ = R.advance_document(
     R.Reference(next(s for s in scenarios if s["id"] == S61), GENRES).saves["mid"], 2592000,
     {"Regen": {"Name": "Regen", "DurationPolicy": "Infinite", "Period": {"Period": 1}}})
 check("thirty days of a period of 1 are one entry", len(long_list) == 1
@@ -4395,6 +4396,44 @@ W01 = read(CORPUS, "W01-a-hit-puts-out-the-fire")
 W01["world"]["effects"][1]["RemoveEffectsWithTags"] = ["state.debuff"]
 check("the format schema refuses a RemoveEffectsWithTags entry that is not a tag",
       bool(list(format_validator.iter_errors(W01))))
+
+print("== Expiration effects (9.2), series F ==")
+F = sorted(s["id"][:3] for s in by_series["F"])
+check("series F has the six scenarios F01 to F06", F == [f"F{n:02}" for n in range(1, 7)], f"got {F}")
+
+
+def drop_expiration(scenario):
+    for effect in scenario["world"]["effects"]:
+        effect.pop("ExpirationEffects", None)
+
+
+expect_failure("a reference that ignores ExpirationEffects fails F01",
+               edit("F01-immune-after-the-stun", drop_expiration), "F01")
+expect_failure("an ExpirationEffects name that is not an effect of the world is refused",
+               edit("F02-expiry-only",
+                    lambda s: s["world"]["effects"][0].update({"ExpirationEffects": ["Nothing"]})),
+               "unknown effect 'Nothing'")
+S77 = "S77-an-advance-lists-the-expiration-effects-and-applies-none"
+failures = with_results(lambda r: observed(r, S77, "missed")["expirations"].clear())
+check("an advance that lists no expiration fails S77",
+      len(failures) == 1 and S77 in failures[0] and "expirations" in failures[0], f"got {failures!r}")
+failures = with_results(lambda r: observed(r, S77, "missed")["expirations"][0].update({"at": 4}))
+check("an expiration listed at the scenario time, not the gap's, fails S77",
+      len(failures) == 1 and "at is 4" in failures[0], f"got {failures!r}")
+check("the advance pass skips a world with ExpirationEffects, by its own reason",
+      R.advance_plan(read(CORPUS, "F04-execution-expiry-then-application"))
+      == ([], {}, R.SKIP_EXPIRATION))
+F01 = read(CORPUS, "F01-immune-after-the-stun")
+F01["world"]["effects"][1]["DurationPolicy"] = "Infinite"
+F01["world"]["effects"][1].pop("Duration")
+F01["world"]["effects"][1]["ExpirationEffects"] = ["Stun"]
+check("the format schema refuses ExpirationEffects on an effect that is not HasDuration",
+      bool(list(format_validator.iter_errors(F01))))
+missed = read(CORPUS, S77)
+check_of(missed, "missed")["report"] = True
+del check_of(missed, "missed")["list"]
+check("the format schema refuses `expirations` with `report`",
+      bool(list(format_validator.iter_errors(missed))))
 
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)
