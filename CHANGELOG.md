@@ -1,5 +1,15 @@
 # ugas
 
+## 1.0.0-draft.29
+
+### Patch Changes
+
+- 2f9843f: [Added] A note in §10.7 on conditional steps: a step taken only in some state is an `Instant` effect with tag tests, ordered lowest level first. Core scenarios `W07` and `W08` pin it.
+- bb8f931: [Fixed] An instance that an expiry applied and that waited in a `RunInSequence` queue now also applies none of its
+  `ExpirationEffects` when it expires at the instant of that expiry, so such a chain ends instead of running forever.
+- 1971310: [Fixed] A load whose snapshot holds a `GrantedAbilities` entry the restoring runtime refuses to grant (§4.3, §8.3) is now refused with `content-mismatch` (§14.4.1).
+- 7e968f0: [Fixed] The authoring skills now say that a grant never blocks or cancels its own attempts, that a `CalculatorClass` must not be invented, how cleanup tasks run on cancel, that a merge keeps the period schedule, that tag segments cannot start with a digit, and how to validate with no network.
+
 ## 1.0.0-draft.28
 
 ### Patch Changes
