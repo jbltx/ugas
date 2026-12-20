@@ -138,8 +138,10 @@ that target.
   (§9.7), which ends with its source; and an instance on another GC.
 . *When.* The removal follows the application. The application is made first and is complete, with its events
   dispatched (§9.8 rule 1): an `Instant` effect has made its write, and a durational effect is active, or queued, or
-  has merged, with its execution on application made. Then the matching instances the target holds at that moment
-  are removed, before anything else of the instant is processed. The application and its removals are one operation
+  has merged, with its execution on application made. What those events run comes first too: a handler of them, and a
+  `WaitTagAdded` or `WaitTagRemoved` the application completes (§10.7) with the tasks after it, with whatever they
+  apply. Then the matching instances the target holds at that moment are removed, before anything else of the instant
+  is processed. The application and its removals are one operation
   (§14.2).
 . *Every successful application.* A merge (§9.6), an application that is queued and one that refreshes at the cap
   remove as an application that starts an instance does. The removal is made when the application is made, not when
@@ -148,8 +150,11 @@ that target.
 . *A failed application removes nothing* (§9.1: it changes nothing). So an immune target keeps its effects.
 . *Order.* The instances are removed together (§9.6 rule 5): the waiting ones first, in the order they were applied,
   then the running ones, in the order they became active, whatever their effects. Every instance of a matching
-  effect is removed, so no waiting instance starts. Each removal is an ordinary one (§9.8 rule 4), with its events
-  and cue notifications. An instance applied while the removal is in progress is not part of it.
+  effect that the target held when the removal began is removed, so none of those waiting instances starts. Each
+  removal is an ordinary one (§9.8 rule 4), with its events and cue notifications. An instance of the set that has
+  already ended when its turn comes, removed by an earlier removal of the set (a cleanup task, say), is skipped: it is
+  not removed twice and sends nothing more. An instance applied while the removal is in progress is not part of it;
+  one that waits behind a removed instance starts as §9.6 says.
 . *A removal is not an expiry.* An instance removed this way ended by removal.
 . *Area.* Each application of an area application (§17.3 rule 6) removes on its own target, at its turn, before the
   next target's application begins. The GC an area application is made to loses nothing unless it is a target.
