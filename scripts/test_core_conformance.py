@@ -4186,15 +4186,20 @@ check("a `cues` check needs its sequence",
       not scenario_valid(lambda s: s["expect"][0].pop("sequence")))
 check("a `cues` entry has one of the three types",
       not scenario_valid(lambda s: s["expect"][0]["sequence"][0].update({"type": "Start"})))
-check("a `cues` entry has its effect",
-      not scenario_valid(lambda s: s["expect"][0]["sequence"][0].pop("effect")))
+check("a `cues` entry may leave its effect out",
+      scenario_valid(lambda s: s["expect"][0]["sequence"][0].pop("effect")))
+check("a `cues` entry has its type",
+      not scenario_valid(lambda s: s["expect"][0]["sequence"][0].pop("type")))
 check("an `active_cues` check names one moment",
       not scenario_valid(lambda s: s["expect"].append(
           {"check": "active_cues", "cues": []})))
-check("an `active_cues` entry has a level",
+check("an `active_cues` entry may give its cue only",
+      scenario_valid(lambda s: s["expect"].append(
+          {"check": "active_cues", "at": 1, "cues": [{"cue": "GameplayCue.Poison"}]})))
+check("an `active_cues` entry has its cue",
       not scenario_valid(lambda s: s["expect"].append(
           {"check": "active_cues", "at": 1,
-           "cues": [{"cue": "GameplayCue.Poison", "effect": "Poison"}]})))
+           "cues": [{"effect": "Poison", "level": 1}]})))
 
 CUES = {"check": "cues", "sequence": [
     {"at": 0, "cue": "GameplayCue.Fire", "type": "Add", "effect": "Burn"},
@@ -4278,6 +4283,51 @@ def latest_level(scenario):
     scenario["expect"][1]["cues"][1]["level"] = 2
 expect_failure("an active cue from an instance that ended fails",
                edit("Q10-active-cues-name-the-first-active-instance", latest_level), "cues: expected")
+
+Q11 = "Q11-a-cue-check-can-leave-the-effect-out"
+check("a cues entry without effect passes whatever the observed effect",
+      broken(edit(Q11, lambda s: None)) == [])
+
+
+def wrong_effect(scenario):
+    cue_seq(scenario)[0]["effect"] = "Scorch"
+expect_failure("a cues entry with a wrong effect still fails", edit(Q11, wrong_effect),
+               "sequence: expected", "'effect': 'Burn'")
+
+
+def right_effect(scenario):
+    cue_seq(scenario)[0]["effect"] = "Burn"
+check("a cues entry with the right effect passes", broken(edit(Q11, right_effect)) == [])
+
+
+def wrong_type(scenario):
+    cue_seq(scenario)[1]["type"] = "Add"
+expect_failure("a cues entry without effect and a wrong type fails", edit(Q11, wrong_type),
+               "sequence: expected")
+
+
+def wrong_at(scenario):
+    cue_seq(scenario)[1]["at"] = 4
+expect_failure("a cues entry without effect and a wrong at fails", edit(Q11, wrong_at),
+               "sequence: expected")
+
+
+def missing_entry(scenario):
+    del cue_seq(scenario)[1]
+expect_failure("a cues sequence missing an entry fails", edit(Q11, missing_entry),
+               "sequence: expected")
+
+
+def wrong_active_effect(scenario):
+    scenario["expect"][1]["cues"][0]["effect"] = "Burn"
+expect_failure("an active_cues entry with a wrong effect still fails",
+               edit(Q11, wrong_active_effect), "cues: expected", "'level': 1")
+
+
+def right_active_level(scenario):
+    scenario["expect"][1]["cues"][0].update(effect="Scorch", level=1)
+check("an active_cues entry with only cue passes, and with the right effect and level too",
+      broken(edit(Q11, right_active_level)) == [])
 
 Q06_TRACE = traces["Q06-a-queued-instance-counts-from-its-start"]
 check("a trace places each cue event right after the event that caused it",
