@@ -228,7 +228,10 @@ Use this as the completeness checklist:
      (§10.7). Use the **core task vocabulary of §10.8** with exactly its `Params` keys
      (`WaitDelay`, `WaitInputRelease`, `WaitGameplayEvent`, `WaitTagAdded`, `WaitTagRemoved`,
      `ApplyEffectToOwner`, `RemoveEffectFromOwner`, `ApplyEffectToTarget`,
-     `ApplyEffectToActorsInRadius`, `WaitAny`) — read that section rather than guessing.
+     `ApplyEffectToActorsInRadius`, `WaitAny`) — read that section rather than guessing. A
+     sequence has no branch: a step taken only in some state is an `Instant` effect whose
+     `ApplicationRequiredTags` / `ApplicationBlockedTags` say when, since a failed application
+     does not stop the sequence (§10.7).
    - An ability that applies an effect it should later take away ends its sequence with
      `RemoveEffectFromOwner`: ending an ability removes nothing else, and that cleanup task
      still runs when the ability is cancelled.

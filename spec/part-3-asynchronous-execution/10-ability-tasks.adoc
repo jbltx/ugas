@@ -400,6 +400,17 @@ is the one considered complete. There is no parallel "wait for all" construct an
 ability whose control flow cannot be written as a sequence with `WaitAny` is implemented in code
 (§10.4) and registered as an extension task or a code-defined ability.
 
+[NOTE]
+====
+A step that is taken only in some state needs no branch. It is an `Instant` effect whose
+`ApplicationRequiredTags` and `ApplicationBlockedTags` say when it applies (§9.1), applied by an
+ordinary task: a failed application does not stop the sequence (§10.8). To remove something only in
+some state, that effect lists `RemoveEffectsWithTags` (§9.1, "Removal on application"). Each such
+step is tested against the state the steps before it left. Steps that exclude one another are
+therefore ordered so that none leaves a state a later one accepts: for levels lost one at a time,
+the step of the lowest level comes first.
+====
+
 A child of `WaitAny` is a task that can wait: a core waiting task, a nested `WaitAny`, a
 presentation task or an extension task. An instantaneous core task (`ApplyEffectToOwner`,
 `RemoveEffectFromOwner`, `ApplyEffectToTarget`, `ApplyEffectToActorsInRadius`) is not a valid child:

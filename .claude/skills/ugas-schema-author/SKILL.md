@@ -395,6 +395,21 @@ Use these as starting points when the user describes a mechanic:
   entry such as `Dispel.Magic`) and list the parent
 - Not on an ability's `Cost` or `Cooldown` effect: the grant is refused (§8.3)
 
+### Conditional step / levels lost one at a time
+- No branch is needed: a step is an `Instant` effect whose tag tests say when it applies; a
+  failed application stops no sequence (§10.7). A hit on small, big (`Form.Big`) or blaster
+  (`Form.Blaster`, sibling tags) is three effects applied in this order:
+  ```yaml
+  - { Name: GE_Hit_LoseLife, DurationPolicy: Instant, ApplicationBlockedTags: [Form],
+      Modifiers: [{ Attribute: Lives, Operation: Add, Magnitude: { Type: ScalableFloat, Value: -1 } }] }
+  - { Name: GE_Hit_LoseBig, DurationPolicy: Instant, ApplicationRequiredTags: [Form.Big],
+      ApplicationBlockedTags: [Form.Blaster], RemoveEffectsWithTags: [Form.Big] }
+  - { Name: GE_Hit_LoseBlaster, DurationPolicy: Instant, ApplicationRequiredTags: [Form.Blaster],
+      RemoveEffectsWithTags: [Form.Blaster] }
+  ```
+- Order: lowest level first. Top-down, each removal lets the next step pass and one hit removes
+  two levels and a life
+
 ### Follow-up at expiry
 - A `HasDuration` effect lists `ExpirationEffects`: effect names applied to its target, in
   order, when an instance expires (§9.2), at the instance's level and with its instigator
