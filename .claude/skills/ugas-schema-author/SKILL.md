@@ -76,7 +76,6 @@ There are three duration policies (spec §9.2):
 - **Instant** — Permanently changes the Base Value. Never "active", so it cannot grant tags:
   `GrantedTags` on an `Instant` effect is invalid and the schema rejects it (§9.7).
 - **HasDuration** — Temporarily modifies Current Value for a set time. Reverts on expiry.
-  Its `ExpirationEffects` are applied when an instance expires, never when it is removed (§9.2).
 - **Infinite** — Modifies Current Value until explicitly removed.
 
 A `HasDuration` or `Infinite` effect can also grant abilities for as long as it runs (§9.8):

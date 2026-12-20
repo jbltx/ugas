@@ -269,8 +269,8 @@ the tag `GE_Stun` names in `ApplicationBlockedTags`.
   effect and the entry, and that entry applies nothing; the effect behaves as if the entry were absent.
 
 The expired instance is gone before anything is applied. So an applied effect that grants a tag the expired one
-granted takes the tag's count from `0` back to `1`: `OnTagChanged` is dispatched twice, removed then added (§7.2), and a cue
-tag the two share sends `Remove`, then `Add` (§12.4).
+granted, when no other instance holds that tag, takes its count from `0` back to `1`: `OnTagChanged` is dispatched
+twice, removed then added (§7.2), and a cue tag the two share sends `Remove`, then `Add` (§12.4).
 
 ==== 9.3 Periodic Execution
 

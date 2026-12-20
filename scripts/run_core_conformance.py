@@ -550,6 +550,14 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
                                 if scene is not None else [])
     problems += area_problems(scenario, scene, genres)
     problems += ability_problems(scenario, kinds)
+    # §9.2: an ExpirationEffects entry names an effect of the world, as a task's
+    # EffectClass does.
+    effect_names = {e["Name"] for e in scenario.get("world", {}).get("effects", [])}
+    for effect in scenario.get("world", {}).get("effects", []):
+        for listed in effect.get("ExpirationEffects", []):
+            if listed not in effect_names:
+                problems.append(f"effect {effect['Name']!r}: ExpirationEffects names unknown "
+                                f"effect {listed!r}")
     for number, expectation in enumerate(scenario["expect"], start=1):
         where = f"expect[{number}]"
         known(expectation.get("controller"), f"{where}: controller")

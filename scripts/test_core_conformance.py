@@ -2280,7 +2280,7 @@ check("a scene scenario that saves, restores, loads or advances already is skipp
 check("the round-trip pass over the engine corpus: counts",
       (len(ENGINE_RT["runs"]), sum(len(i) for _, _, i, _ in ENGINE_RT["runs"]),
        ENGINE_RT["skipped"], ENGINE_RT["skipped_instants"])
-      == (27, 78, {R.SKIP_WORLD: 17, R.SKIP_NO_INSTANT: 41, R.SKIP_PERSISTENCE: 37,
+      == (27, 78, {R.SKIP_WORLD: 18, R.SKIP_NO_INSTANT: 41, R.SKIP_PERSISTENCE: 37,
                    R.SKIP_ROTATION: 1},
           {R.SKIP_ABILITY: 50}),
       f"got {len(ENGINE_RT['runs'])} {ENGINE_RT['skipped']!r} {ENGINE_RT['skipped_instants']!r}")
@@ -2550,9 +2550,11 @@ check("the destruction scenarios are E53 to E58, each with a `destroy` entry",
       sorted(DESTROY_IDS) == [f"E{n}" for n in range(53, 59)]
       and all("a `destroy` entry" in R.engine_parts(by_id[i]) for i in DESTROY_IDS.values()),
       f"got {sorted(DESTROY_IDS)}")
-check("they are the only scenarios that destroy, with E80, which destroys before a world restore",
+check("they are the only scenarios that destroy, with E80, which destroys before a world restore, "
+      "and E124, whose expiry outlives its instigator",
       [s["id"] for s in engine if "a `destroy` entry" in R.engine_parts(s)]
-      == sorted(DESTROY_IDS.values()) + [next(s["id"] for s in engine if s["id"].startswith("E80-"))])
+      == sorted(DESTROY_IDS.values()) + [next(s["id"] for s in engine if s["id"].startswith(p))
+                                         for p in ("E80-", "E124-")])
 ENGINE_MANIFEST = json.loads((ENGINE / "manifest.json").read_text(encoding="utf-8"))["scenarios"]
 ENGINE_README = (ENGINE / "README.md").read_text(encoding="utf-8")
 CORE_README = (CORPUS / "README.md").read_text(encoding="utf-8")
@@ -4413,6 +4415,11 @@ expect_failure("an ExpirationEffects name that is not an effect of the world is 
                edit("F02-expiry-only",
                     lambda s: s["world"]["effects"][0].update({"ExpirationEffects": ["Nothing"]})),
                "unknown effect 'Nothing'")
+expect_engine_failure("an ExpirationEffects name that is not an effect of the world is refused "
+                      "in the engine corpus too",
+                      "E124-an-expiry-applies-with-the-instigator-it-carries-or-with-none",
+                      lambda s: s["world"]["effects"][0].update({"ExpirationEffects": ["Nothing"]}),
+                      "ExpirationEffects names unknown effect 'Nothing'")
 S77 = "S77-an-advance-lists-the-expiration-effects-and-applies-none"
 failures = with_results(lambda r: observed(r, S77, "missed")["expirations"].clear())
 check("an advance that lists no expiration fails S77",
