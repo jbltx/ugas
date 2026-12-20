@@ -4316,5 +4316,23 @@ check("an `events` check lists no cue notification",
           R.Reference(read(CORPUS, "Q05-periodic-add-then-execute"), GENRES).observe(
               {"check": "events", "effect": "Poison", "sequence": []})["sequence"]))
 
+print("== has_tags: a tag held whatever its count ==")
+HAS = {"check": "state", "at": 1, "has_tags": ["State.Burning"]}
+check("has_tags passes with a count of 1", R.compare(HAS, {"all_tags": {"State.Burning": 1}}) == [])
+check("has_tags passes with a count of 2", R.compare(HAS, {"all_tags": {"State.Burning": 2}}) == [])
+T08 = read(CORPUS, "T08-a-tag-held-whatever-its-count")
+PARENT = {"check": "state", "at": 4, "has_tags": ["State"]}
+check("has_tags passes on a parent tag held through its descendant",
+      R.compare(PARENT, R.Reference(T08, GENRES).observe(PARENT)) == [])
+problems = R.compare(HAS, {"all_tags": {"State.Burning": 0}})
+check("has_tags fails when the tag is not held, naming the tag",
+      len(problems) == 1 and "State.Burning" in problems[0], f"got {problems!r}")
+check("has_tags fails on the reference once both effects expired",
+      R.compare({**HAS, "at": 8}, R.Reference(T08, GENRES).observe({**HAS, "at": 8})) != [])
+empty = copy.deepcopy(T08)
+empty["expect"][0]["has_tags"] = []
+check("the format schema refuses an empty has_tags", bool(list(format_validator.iter_errors(empty))))
+check("the format schema accepts T08", not list(format_validator.iter_errors(T08)))
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)
