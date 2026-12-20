@@ -1872,8 +1872,8 @@ print("== 19. Abilities granted by an effect (9.8), series H and the grant saves
 H = {s["id"][:3]: s["id"] for s in by_series["H"]}
 SG = {s["id"][:3]: s["id"] for s in scenarios if s["id"][:3] in ("S45", "S46", "S47", "S48", "S49",
                                                                 "S50", "S51", "S52", "S53")}
-check("series H has the fifteen scenarios H01 to H15, and the grant saves are S45 to S53",
-      sorted(H) == [f"H{n:02}" for n in range(1, 16)] and len(SG) == 9, f"got {sorted(H)} {sorted(SG)}")
+check("series H has the sixteen scenarios H01 to H16, and the grant saves are S45 to S53",
+      sorted(H) == [f"H{n:02}" for n in range(1, 17)] and len(SG) == 9, f"got {sorted(H)} {sorted(SG)}")
 check("every H scenario checks the grants",
       all(any(e["check"] == "grants" for e in s["expect"]) for s in by_series["H"]))
 granting = [s for s in scenarios if R.has_grants(s)]
