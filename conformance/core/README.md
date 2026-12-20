@@ -36,7 +36,7 @@ renumbered, and its file is `<id>.json`.
 | **B** | Clamping and re-clamp: static and attribute-referenced bounds, `Min` wins, the over-cap write (150 → 100 → 70), a bound that drops and returns, an Instant write at the instant a buff expires or is removed | §5.2, §5.3, §5.4, §9.3 |
 | **P** | Periodic execution: execution count, execution at expiry, 60 executions in one second, order of opposing periodics at a bound, a non-periodic modifier reverts while a periodic one does not, a removal at the instant of an execution or expiry, an execution on application that precedes a removal at the same instant | §9.2, §9.3 |
 | **X** | Execution policies and application failure: `RunInParallel`, `RunInSequence`, `RunInMerge`, `MaxInstances`, instance handles and explicit removal, an instance applied and removed at one instant, `ApplicationRequiredTags` / `ApplicationBlockedTags`, `OverflowPolicy` at the cap (`X24` to `X30`) | §9.1, §9.3, §9.6 |
-| **T** | Tag reference counts: several grants of one tag, removal order, parent counts (`AllTagCounts`), owned tags | §7.2, §7.3, §9.7 |
+| **T** | Tag reference counts: several grants of one tag, removal order, parent counts (`AllTagCounts`), owned tags, a tag held whatever its count (`has_tags`) | §7.2, §7.3, §9.7 |
 | **M** | Magnitudes at a level: a curve at, between and outside its points, `Value × Curve`, a `Duration` read from a curve, each instance at its own level, a merge that changes the level, a queued instance, an unresolved or refused curve, a cost check at a grant's level | §8.3, §9.1, §9.4.2, §9.6, §9.9 |
 | **G** | Genre-pack signature mechanics, built from each pack's real entity files; `G17` the grants of a pack controller's configuration, `G18` the grant a startup effect holds (`held_by` null) | pack specs, §4.3, §8.1, §9.8 |
 | **S** | Saves and restores: the snapshot a capture writes (record order, remaining duration, period phase, `ExecutionCount`, queue positions, the level of a merge, no generated effect), a capture that closes its instant, and a restore that executes nothing again, keeps the handles, never issues one twice, stores Base Values verbatim and generates the owned tags again; a load of a document written in the scenario, accepted or refused with each reason one controller can show, a refused load that changes nothing, and the snapshot of a pack world. `S45` to `S53` save grants: the grants no instance holds and the grant handles of each record, a waiting record that holds none, grant order and grant handles kept by a restore, and the load refusals about grant handles. `S54` to `S68` advance a document (§14.5): an advance by 0 and a refused one, the copies an expiry removes, starts at one instant in their predecessors' order, a starter's execution on application, a starter that also expires, executions due at an expiry and at the end of the gap, thirty days in one entry, the order of the list, the `ActivationOrder` of a starter, the clock reading, an advanced save that goes on as live play, the last handles an advance writes, and an advance that does not check the owner a load checks. `S69` to `S76` save random streams (§14.3.6): a restored instance and a restored controller stream that go on where they were, a waiting record that holds its seed with `Draws` 0, a written record's stream installed as written and a document without `Stream` that leaves the controller stream as it was, the load refusals about streams (a record without its `Stream`, a `Stream` on an effect that does not draw, an unknown `Profile`, a `State` above 64 bits), and an advance that lists the executions of a `Roll` effect and leaves every `Stream` as saved | §9.9, §14 |
@@ -346,7 +346,7 @@ Each entry of `expect` has a `check`:
 
 | `check` | Fields | Asserts |
 |---|---|---|
-| `state` | one of `at` / `after` / `before`; any of `current`, `base`, `tags`, `all_tags` | Current Values (§5.3, clamped), Base Values (§5.2), `ExplicitTagCounts` and `AllTagCounts` (§7.2) of the named attributes and tags. A tag count of `0` asserts the tag is not held. |
+| `state` | one of `at` / `after` / `before`; any of `current`, `base`, `tags`, `all_tags`, `has_tags` | Current Values (§5.3, clamped), Base Values (§5.2), `ExplicitTagCounts` and `AllTagCounts` (§7.2) of the named attributes and tags. A tag count of `0` asserts the tag is not held. `has_tags` lists tags that are held whatever their count: each one's `AllTagCounts` entry is at least 1 (`MatchesTag`, §7.3). |
 | `executions` | `effect`, `count`, optional `until` | The number of periodic executions of all instances of an effect, including executions on application, due at or before `until` (default: the whole run). An execution due at the instant its effect expires is counted (§9.3 rule 2). |
 | `application` | `id`, `outcome`, `targets` with `made` | What a timeline entry's application did: `applied` (an instance became active, or an Instant effect was applied), `merged`, `queued`, `refreshed` (it made no instance and moved the ends of the running ones, §9.6), or `rejected` (it failed and changed nothing, §9.1). For an entry whose effect declares `Area` (an [engine part](#an-area-application)): `made`, with `targets`, or `rejected`, the area application was not made and changed nothing. |
 | `events` | `effect`, `sequence` | Every event of one effect, in order, each `{event, at}`: `applied`, `executed`, `expired`, `removed`, `merged`, `queued`, `refreshed`, `rejected`. A queued instance that starts running is `applied` at that moment. `executed` is a periodic execution: an execution on application follows its `applied` at the same time, and an Instant application is `applied` only. A cue notification is not an event of the effect here: the `cues` check observes it. |
@@ -1089,7 +1089,7 @@ python scripts/run_core_conformance.py --results observed.json
 
 | `check` | Observation |
 |---|---|
-| `state` | `{"current": {attribute: number}, "base": {…}, "tags": {tag: integer}, "all_tags": {…}}` — the keys the expectation has, each with at least the names it lists |
+| `state` | `{"current": {attribute: number}, "base": {…}, "tags": {tag: integer}, "all_tags": {…}}` — the keys the expectation has, each with at least the names it lists; for `has_tags`, `all_tags` also carries the `AllTagCounts` entry of each listed tag |
 | `executions` | `{"count": integer}` |
 | `application` | `{"outcome": "applied" \| "merged" \| "queued" \| "refreshed" \| "rejected"}`; for an area entry `{"outcome": "made", "targets": [{"controller": id, "outcome": …}, …]}`, the targets in order, or `{"outcome": "rejected"}` |
 | `events` | `{"sequence": [{"event": …, "at": number}, …]}` |
@@ -1184,7 +1184,10 @@ what a grader keeps, and it means the same thing in every runtime.
   tags show in `initial` and in the state of `activated`.
 - **`timeline`** is the position, from 0, of the timeline entry that directly caused
   the event: an application and its execution on application, an activation and its
-  Commit, a save, a restore, a load. It is absent on everything that follows later and on
+  Commit, a save, a restore, a load. The removal a `ReplaceOldest` application makes is one
+  of them: the `removed` event of the instance it replaces and the cue events of that removal
+  carry the entry's index, and under `RunInSequence` so do the successor's `applied` event and
+  the execution and cue events of its start. It is absent on everything that follows later and on
   startup effects.
 - **Saves and restores.** A `save` entry has one `saved` event and a `restore` entry
   one `restored` event. Each carries `save`, the snapshot's name, not `effect`, and the
@@ -1255,7 +1258,8 @@ what a grader keeps, and it means the same thing in every runtime.
 - **Area applications.** An area entry has the events of its targets' applications,
   in target order, each with the entry's `timeline` and its target as `controller`;
   one that is not made has the one `rejected` event. The area application has no
-  event of its own.
+  event of its own. When a target's effect is `ReplaceOldest` at its cap, the events
+  of the removal that target's application makes have the entry's `timeline` too.
 - **Region events.** A `move` entry has one `moved` event, with the new `position` in
   its state. An evaluation has, for each entry, the effect events of the region's
   `AppliedEffects` (`applied`, `rejected`, `merged`, `queued`, `refreshed`, each with its execution
@@ -1263,7 +1267,8 @@ what a grader keeps, and it means the same thing in every runtime.
   each exit, the `removed` events in the order the region applied them, then `left`.
   `entered` and `left` carry `region`, not `effect`. `entered` comes even when every
   application was rejected. Their `timeline` is the index of the `evaluate` entry, and
-  is absent for the evaluation at load. A state's `regions` changes at these events:
+  is absent for the evaluation at load. The events of the removal a `ReplaceOldest`
+  application of the region makes have the same `timeline`. A state's `regions` changes at these events:
   `entered` is the first event whose state lists the region, so the effect events of the
   entry before it do not list it yet; `left` is the first whose state no longer lists
   it, so the `removed` events of the exit before it still list it.

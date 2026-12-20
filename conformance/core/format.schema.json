@@ -1178,6 +1178,13 @@
             "base": {"description": "Base Values (5.2).", "$ref": "#/definitions/values"},
             "tags": {"description": "ExplicitTagCounts (7.2); 0 = not held.", "$ref": "#/definitions/counts"},
             "all_tags": {"description": "AllTagCounts (7.2): the tag and its descendants.", "$ref": "#/definitions/counts"},
+            "has_tags": {
+              "description": "Tags held, whatever their count: each one's AllTagCounts entry (7.2) is at least 1, the tag itself or a descendant of it is held (MatchesTag, 7.3).",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"$ref": "#/definitions/tag"}
+            },
             "comment": {"type": "string"}
           },
           "oneOf": [
@@ -1189,7 +1196,8 @@
             {"required": ["current"]},
             {"required": ["base"]},
             {"required": ["tags"]},
-            {"required": ["all_tags"]}
+            {"required": ["all_tags"]},
+            {"required": ["has_tags"]}
           ]
         },
         {

@@ -4350,6 +4350,24 @@ for label, edef in (("without max_instances", {}), ("with another value", {"max_
         refused = "overflow_policy" in str(exc)
     check(f"the simulator refuses overflow_policy {label}", refused)
 
+print("== has_tags: a tag held whatever its count ==")
+HAS = {"check": "state", "at": 1, "has_tags": ["State.Burning"]}
+check("has_tags passes with a count of 1", R.compare(HAS, {"all_tags": {"State.Burning": 1}}) == [])
+check("has_tags passes with a count of 2", R.compare(HAS, {"all_tags": {"State.Burning": 2}}) == [])
+T08 = read(CORPUS, "T08-a-tag-held-whatever-its-count")
+PARENT = {"check": "state", "at": 4, "has_tags": ["State"]}
+check("has_tags passes on a parent tag held through its descendant",
+      R.compare(PARENT, R.Reference(T08, GENRES).observe(PARENT)) == [])
+problems = R.compare(HAS, {"all_tags": {"State.Burning": 0}})
+check("has_tags fails when the tag is not held, naming the tag",
+      len(problems) == 1 and "State.Burning" in problems[0], f"got {problems!r}")
+check("has_tags fails on the reference once both effects expired",
+      R.compare({**HAS, "at": 8}, R.Reference(T08, GENRES).observe({**HAS, "at": 8})) != [])
+empty = copy.deepcopy(T08)
+empty["expect"][0]["has_tags"] = []
+check("the format schema refuses an empty has_tags", bool(list(format_validator.iter_errors(empty))))
+check("the format schema accepts T08", not list(format_validator.iter_errors(T08)))
+
 print("== Removal on application (9.1), series W ==")
 W = sorted(s["id"][:3] for s in by_series["W"])
 check("series W has the six scenarios W01 to W06", W == [f"W{n:02}" for n in range(1, 7)], f"got {W}")

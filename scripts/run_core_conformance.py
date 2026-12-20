@@ -2345,6 +2345,9 @@ class Reference:
             for key, source in (("tags", tags), ("all_tags", everything)):
                 if key in expectation:
                     observed[key] = {tag: source.get(tag, 0) for tag in expectation[key]}
+            if "has_tags" in expectation:
+                observed.setdefault("all_tags", {}).update(
+                    {tag: everything.get(tag, 0) for tag in expectation["has_tags"]})
             return observed
         if check == "grants":
             event = self.moment(expectation)
@@ -2494,6 +2497,16 @@ def compare(expectation: dict, observed, rel_tol: float = REL_TOL,
                     else numbers_equal(have, want, rel_tol, abs_tol)
                 if not same:
                     problems.append(f"{key}.{name}: expected {want!r}, got {have!r}")
+        if "has_tags" in expectation:
+            got = observed.get("all_tags")
+            if not isinstance(got, dict):
+                problems.append("has_tags: all_tags missing from the observation")
+            else:
+                for tag in expectation["has_tags"]:
+                    have = got.get(tag)
+                    if type(have) is not int or have < 1:
+                        problems.append(f"has_tags.{tag}: expected the tag held, "
+                                        f"got an AllTagCounts of {have!r}")
     elif check == "grants":
         got = observed.get("grants")
         if not grants_equal(expectation["grants"], got):
