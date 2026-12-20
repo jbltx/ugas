@@ -1,0 +1,216 @@
+{
+  "id": "W07-one-level-per-hit",
+  "series": "W",
+  "title": "A hit costs one level: the lowest level's step comes first",
+  "spec": [
+    "9.1",
+    "10.7"
+  ],
+  "comment": "Big and Blaster are applied at 0: the controller is blaster and big. Each hit applies LoseLife, LoseBig and LoseBlaster, in that order, and each is tested against what the one before it left. At 1: LoseLife is blocked by Form, LoseBig by Form.Blaster, LoseBlaster applies and removes Blaster: big. At 2: LoseLife is blocked by Form, LoseBig applies and removes Big, LoseBlaster lacks Form.Blaster: small. At 3: LoseLife applies, the others lack their required tag: Lives 3 - 1 = 2.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Lives",
+        "BaseValue": 3
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Big",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Form.Big"
+        ]
+      },
+      {
+        "Name": "Blaster",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Form.Blaster"
+        ]
+      },
+      {
+        "Name": "LoseLife",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Lives",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ],
+        "ApplicationBlockedTags": [
+          "Form"
+        ]
+      },
+      {
+        "Name": "LoseBig",
+        "DurationPolicy": "Instant",
+        "ApplicationRequiredTags": [
+          "Form.Big"
+        ],
+        "ApplicationBlockedTags": [
+          "Form.Blaster"
+        ],
+        "RemoveEffectsWithTags": [
+          "Form.Big"
+        ]
+      },
+      {
+        "Name": "LoseBlaster",
+        "DurationPolicy": "Instant",
+        "ApplicationRequiredTags": [
+          "Form.Blaster"
+        ],
+        "RemoveEffectsWithTags": [
+          "Form.Blaster"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Big"
+    },
+    {
+      "at": 0,
+      "apply": "Blaster"
+    },
+    {
+      "at": 1,
+      "apply": "LoseLife"
+    },
+    {
+      "at": 1,
+      "apply": "LoseBig"
+    },
+    {
+      "at": 1,
+      "apply": "LoseBlaster"
+    },
+    {
+      "at": 2,
+      "apply": "LoseLife"
+    },
+    {
+      "at": 2,
+      "apply": "LoseBig"
+    },
+    {
+      "at": 2,
+      "apply": "LoseBlaster"
+    },
+    {
+      "at": 3,
+      "apply": "LoseLife"
+    },
+    {
+      "at": 3,
+      "apply": "LoseBig"
+    },
+    {
+      "at": 3,
+      "apply": "LoseBlaster"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "LoseLife",
+      "sequence": [
+        {
+          "event": "rejected",
+          "at": 1
+        },
+        {
+          "event": "rejected",
+          "at": 2
+        },
+        {
+          "event": "applied",
+          "at": 3
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "LoseBig",
+      "sequence": [
+        {
+          "event": "rejected",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "rejected",
+          "at": 3
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "LoseBlaster",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "rejected",
+          "at": 2
+        },
+        {
+          "event": "rejected",
+          "at": 3
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Blaster",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Big",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Lives": 3
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Lives": 2
+      }
+    }
+  ]
+}

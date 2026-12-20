@@ -4423,7 +4423,7 @@ check("the format schema accepts T08", not list(format_validator.iter_errors(T08
 
 print("== Removal on application (9.1), series W ==")
 W = sorted(s["id"][:3] for s in by_series["W"])
-check("series W has the six scenarios W01 to W06", W == [f"W{n:02}" for n in range(1, 7)], f"got {W}")
+check("series W has the eight scenarios W01 to W08", W == [f"W{n:02}" for n in range(1, 9)], f"got {W}")
 
 
 def drop_removal(scenario):
