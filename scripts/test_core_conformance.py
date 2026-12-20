@@ -681,8 +681,8 @@ def three_digit_id(first):
     def mutate(corpus):
         source = "E69-a-saved-state-with-a-cycle-is-refused"
         scenario = json.loads((corpus / f"{source}.json").read_text(encoding="utf-8"))
-        scenario["id"] = "E122-a-three-digit-id"
-        (corpus / "E122-a-three-digit-id.json").write_text(json.dumps(scenario), encoding="utf-8")
+        scenario["id"] = "E900-a-three-digit-id"
+        (corpus / "E900-a-three-digit-id.json").write_text(json.dumps(scenario), encoding="utf-8")
         manifest = json.loads((corpus / "manifest.json").read_text(encoding="utf-8"))
         if first:
             manifest["scenarios"].insert(manifest["scenarios"].index(source), scenario["id"])
@@ -692,7 +692,7 @@ def three_digit_id(first):
     return mutate
 after = engine_broken(three_digit_id(False))
 check("a three-digit id after a two-digit one is in order: the corpus loads, and only "
-      "its missing results fail", bool(after) and all(p.startswith("E122-") for p in after),
+      "its missing results fail", bool(after) and all(p.startswith("E900-") for p in after),
       f"got {after[:3]!r}")
 check("a three-digit id before a two-digit one is not",
       any("sorted and unique" in p for p in engine_broken(three_digit_id(True))))
@@ -2279,7 +2279,7 @@ check("a scene scenario that saves, restores, loads or advances already is skipp
 check("the round-trip pass over the engine corpus: counts",
       (len(ENGINE_RT["runs"]), sum(len(i) for _, _, i, _ in ENGINE_RT["runs"]),
        ENGINE_RT["skipped"], ENGINE_RT["skipped_instants"])
-      == (27, 78, {R.SKIP_WORLD: 16, R.SKIP_NO_INSTANT: 40, R.SKIP_PERSISTENCE: 37,
+      == (27, 78, {R.SKIP_WORLD: 17, R.SKIP_NO_INSTANT: 41, R.SKIP_PERSISTENCE: 37,
                    R.SKIP_ROTATION: 1},
           {R.SKIP_ABILITY: 50}),
       f"got {len(ENGINE_RT['runs'])} {ENGINE_RT['skipped']!r} {ENGINE_RT['skipped_instants']!r}")
