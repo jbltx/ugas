@@ -278,8 +278,9 @@ and unloading the scene does not destroy it (§18.3).
 *Composition.* A Scene MAY `Extends` one or more parent scenes; the result is the additive union of
 their placements, regions, and spawn points — a base level plus an encounter overlay, or a shared arena
 plus a mode-specific ruleset. Merge is additive and order-preserving (parents first, in listed order,
-then this scene). An `InstanceId` or region `Name` that collides across composed scenes is an authoring
-error; an implementation MUST report it rather than silently pick a winner.
+then this scene). The regions of a scene have distinct `Name`s. An `InstanceId` or region `Name` that
+collides within one scene or across composed scenes is an authoring error; an implementation MUST report
+it rather than silently pick a winner.
 
 *Streaming.* Large worlds load and unload scenes as chunks. What is _active_ is governed by the spatial
 partition (§17.6) and the ambient budget (§10.6); what _persists_ across a load/unload cycle is governed
