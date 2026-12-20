@@ -118,6 +118,12 @@ Rules that the schemas alone do not make obvious:
 - **An ability's `Tasks` are its whole behaviour after Commit.** They run in declaration
   order (§10.7); use the core task types of §10.8 and their exact `Params` keys. Anything a
   data file cannot express is an engine seam (§15.5) and must be named, not implied.
+  A task that removes an effect the ability applied to its owner (`RemoveEffectFromOwner`) is a
+  cleanup task: when the ability is cancelled it still runs, so the effect does not outlive the
+  cancel (§10.7); an effect with no such later task keeps its own duration (§8.6).
+- **A `CalculatorClass` names code the game supplies (§15.5).** The validators cannot check
+  that the class exists, so never invent one: use modifiers unless the brief names a class
+  the runtime has.
 - **The schemas are closed.** A field that is not in `references/schemas.md` fails
   validation; do not invent one to carry an idea the schema has no place for.
 
@@ -348,7 +354,7 @@ When the user wants to export for balancing:
 
 ## Tag naming conventions
 
-Tags follow strict hierarchical PascalCase dot notation. Common roots:
+Tags follow strict hierarchical PascalCase dot notation. Every segment starts with an uppercase letter, never a digit: `Combo.2` is refused, write `Combo.Hit2` or `Combo.Two`. Common roots:
 
 | Root | Purpose | Examples |
 |------|---------|----------|
@@ -384,6 +390,8 @@ Use these as starting points when the user describes a mechanic:
 - Choose the `ExecutionPolicy` for re-application (§9.6): `RunInMerge` to refresh one
   instance, `RunInParallel` (default) for independent instances that all contribute, with
   `MaxInstances` as the cap and `OverflowPolicy` for what an application at the cap does
+- A `RunInMerge` re-application does not reset the periodic schedule, and
+  `ExecuteOnApplication` does not fire again (§9.6)
 
 ### Cleanse / dispel
 - An effect that lists `RemoveEffectsWithTags`: each successful application removes, from

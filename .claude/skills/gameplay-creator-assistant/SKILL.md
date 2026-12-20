@@ -106,6 +106,10 @@ resolve it offline against `schemas/bundle.json` rather than over the network.
    and consistency; it owns *single-entity* correctness.
 5. **Validate** — Run `scripts/validate_dir.py` (bundled with this skill) over the output
    directory and fix every failure before presenting the game.
+   It needs no network when the schemas are local: it finds the installed
+   `node_modules/@ugas/spec/schemas/bundle.json` by itself (or pass `--bundle <file>`), and the
+   `ugas-schema-author` skill's `scripts/validate_dir.py` works the same way, so do not depend on
+   a download, and validate before finishing.
 
 ## Working autonomously (and as a harness building block)
 
