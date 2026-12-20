@@ -1468,8 +1468,8 @@ mutation("a restore that executes on application again fails S02", E, "_restore_
 
 
 def count_on_application(original):
-    def start(self, effect, now, handle, stream=None):
-        original(self, effect, now, handle, stream)
+    def start(self, effect, now, handle, *rest):
+        original(self, effect, now, handle, *rest)
         if effect.period is not None and effect.execute_on_application:
             self.instances[-1].executions += 1
     return start
