@@ -4166,5 +4166,155 @@ check("a scene trace's `unloaded` event needs no controller",
           {"scenario": "E0", "duration": 4, "initial_states": {"a": {"current": {}, "base": {}, "tags": {}}},
            "events": [UNLOADED_EVENT]})))
 
+print("\n== Cue notifications (12.4) ==")
+CUE_FORMAT = Draft7Validator(R.load_json(CORPUS / "format.schema.json"))
+Q05 = read(CORPUS, "Q05-periodic-add-then-execute")
+
+
+def scenario_valid(change):
+    scenario = copy.deepcopy(Q05)
+    change(scenario)
+    return not list(CUE_FORMAT.iter_errors(scenario))
+
+
+check("an inline effect may list GameplayCues, a tag twice included",
+      scenario_valid(lambda s: s["world"]["effects"][0].update(
+          {"GameplayCues": ["GameplayCue.Poison", "GameplayCue.Poison"]})))
+check("a cue tag that is not a tag is refused",
+      not scenario_valid(lambda s: s["world"]["effects"][0].update({"GameplayCues": ["poison"]})))
+check("a `cues` check needs its sequence",
+      not scenario_valid(lambda s: s["expect"][0].pop("sequence")))
+check("a `cues` entry has one of the three types",
+      not scenario_valid(lambda s: s["expect"][0]["sequence"][0].update({"type": "Start"})))
+check("a `cues` entry has its effect",
+      not scenario_valid(lambda s: s["expect"][0]["sequence"][0].pop("effect")))
+check("an `active_cues` check names one moment",
+      not scenario_valid(lambda s: s["expect"].append(
+          {"check": "active_cues", "cues": []})))
+check("an `active_cues` entry has a level",
+      not scenario_valid(lambda s: s["expect"].append(
+          {"check": "active_cues", "at": 1,
+           "cues": [{"cue": "GameplayCue.Poison", "effect": "Poison"}]})))
+
+CUES = {"check": "cues", "sequence": [
+    {"at": 0, "cue": "GameplayCue.Fire", "type": "Add", "effect": "Burn"},
+    {"at": 4, "cue": "GameplayCue.Fire", "type": "Remove", "effect": "Burn"}]}
+check("a `cues` observation with the same notifications passes",
+      R.compare(CUES, {"sequence": copy.deepcopy(CUES["sequence"])}) == [])
+for label, change in (
+        ("another type", lambda q: q[1].update({"type": "Execute"})),
+        ("another effect", lambda q: q[0].update({"effect": "Ignite"})),
+        ("another time", lambda q: q[1].update({"at": 4.5})),
+        ("one more notification", lambda q: q.append(dict(q[0]))),
+        ("another order", lambda q: q.reverse())):
+    seq = copy.deepcopy(CUES["sequence"])
+    change(seq)
+    check(f"a `cues` observation with {label} fails",
+          any(p.startswith("sequence: expected") for p in R.compare(CUES, {"sequence": seq})))
+ACTIVE = {"check": "active_cues", "at": 3, "cues": [
+    {"cue": "GameplayCue.Fire", "effect": "Burn", "level": 2},
+    {"cue": "GameplayCue.Glow", "effect": "Lamp", "level": 3}]}
+check("an `active_cues` observation with the same list passes",
+      R.compare(ACTIVE, {"cues": copy.deepcopy(ACTIVE["cues"])}) == [])
+check("an `active_cues` observation in another order fails",
+      R.compare(ACTIVE, {"cues": ACTIVE["cues"][::-1]}) != [])
+check("an `active_cues` observation with a wrong level fails",
+      R.compare(ACTIVE, {"cues": [dict(ACTIVE["cues"][0], level=3), ACTIVE["cues"][1]]}) != [])
+check("an `active_cues` observation with a float level fails",
+      R.compare(ACTIVE, {"cues": [dict(ACTIVE["cues"][0], level=2.0), ACTIVE["cues"][1]]}) != [])
+
+
+def cue_seq(scenario, n=0):
+    return [e for e in scenario["expect"] if e["check"] == "cues"][n]["sequence"]
+
+
+def second_add(scenario):
+    cue_seq(scenario).insert(1, {"at": 1, "cue": "GameplayCue.Fire", "type": "Add", "effect": "Burn"})
+expect_failure("a second Add from a second instance of one tag fails",
+               edit("Q04-parallel-instances-of-one-effect-add-once", second_add), "sequence: expected")
+
+
+def execute_first(scenario):
+    seq = cue_seq(scenario)
+    seq[0], seq[1] = seq[1], seq[0]
+expect_failure("an Execute before the Add of the execution on application fails",
+               edit("Q05-periodic-add-then-execute", execute_first), "sequence: expected")
+
+
+def queued_add(scenario):
+    cue_seq(scenario).insert(1, {"at": 1, "cue": "GameplayCue.Fire", "type": "Add", "effect": "Burn"})
+expect_failure("a notification from a queued instance fails",
+               edit("Q06-a-queued-instance-counts-from-its-start", queued_add), "sequence: expected")
+
+
+def handoff_notifications(scenario):
+    seq = cue_seq(scenario)
+    seq[3:3] = [{"at": 4, "cue": "GameplayCue.Fire", "type": "Remove", "effect": "Burn"},
+                {"at": 4, "cue": "GameplayCue.Fire", "type": "Add", "effect": "Burn"}]
+expect_failure("a Remove and an Add at a handoff the count does not see fail",
+               edit("Q06-a-queued-instance-counts-from-its-start", handoff_notifications),
+               "sequence: expected")
+
+
+def merge_add(scenario):
+    cue_seq(scenario).insert(1, {"at": 2, "cue": "GameplayCue.Shield", "type": "Add", "effect": "Shield"})
+expect_failure("a notification from a merge fails",
+               edit("Q07-a-merge-sends-nothing", merge_add), "sequence: expected")
+
+
+def doubled(scenario):
+    cue_seq(scenario).insert(1, dict(cue_seq(scenario)[0]))
+expect_failure("a tag listed twice counted twice fails",
+               edit("Q08-a-tag-listed-twice-counts-once", doubled), "sequence: expected")
+
+
+def rejected_execute(scenario):
+    cue_seq(scenario).append({"at": 1, "cue": "GameplayCue.Hit", "type": "Execute", "effect": "Hit"})
+expect_failure("an Execute from a failed application fails",
+               edit("Q09-a-failed-application-sends-nothing", rejected_execute), "sequence: expected")
+
+
+def latest_level(scenario):
+    scenario["expect"][1]["cues"][1]["level"] = 2
+expect_failure("an active cue from an instance that ended fails",
+               edit("Q10-active-cues-name-the-first-active-instance", latest_level), "cues: expected")
+
+Q06_TRACE = traces["Q06-a-queued-instance-counts-from-its-start"]
+check("a trace places each cue event right after the event that caused it",
+      [(e["at"], e["event"], e.get("type")) for e in Q06_TRACE["events"][:6]]
+      == [(0, "applied", None), (0, "cue", "Add"), (1, "queued", None), (2, "expired", None),
+          (2, "cue", "Remove"), (2, "applied", None)]
+      and Q06_TRACE["events"][1]["timeline"] == 0 and "timeline" not in Q06_TRACE["events"][4],
+      f"got {[(e['at'], e['event'], e.get('type')) for e in Q06_TRACE['events'][:6]]}")
+CUE_EVENT = Q06_TRACE["events"][1]
+check("a cue event carries the cue, its type and the effect",
+      {k: CUE_EVENT[k] for k in ("event", "cue", "type", "effect")}
+      == {"event": "cue", "cue": "GameplayCue.Fire", "type": "Add", "effect": "Burn"})
+check("a cue event matches the trace schema", not list(event_validator.iter_errors(CUE_EVENT)))
+for label, change in (("without its type", lambda e: e.pop("type")),
+                      ("without its effect", lambda e: e.pop("effect")),
+                      ("with another type", lambda e: e.update({"type": "Start"})),
+                      ("with an ability", lambda e: e.update({"ability": "GA_X"}))):
+    event = copy.deepcopy(CUE_EVENT)
+    change(event)
+    check(f"the trace schema rejects a cue event {label}", bool(list(event_validator.iter_errors(event))))
+check("the trace schema rejects a cue tag on an effect event",
+      bool(list(event_validator.iter_errors({**Q06_TRACE["events"][0], "cue": "GameplayCue.Fire"}))))
+for label, change in (("type", lambda t: t["events"][1].update({"type": "Execute"})),
+                      ("cue", lambda t: t["events"][1].update({"cue": "GameplayCue.Glow"}))):
+    errors, problems = trace_problems(change, Q06_TRACE)
+    check(f"a trace differs when a cue event has another {label}", not errors and problems != [],
+          f"got {errors} {problems}")
+G14_TRACE = traces["G14-shooter-aim-down-sights"]
+check("a pack effect's GameplayCues is read: its notifications are in the trace",
+      [(e["cue"], e["type"]) for e in G14_TRACE["events"] if e["event"] == "cue"]
+      == [("GameplayCue.Weapon.Equip", "Add"), ("GameplayCue.Weapon.ADS", "Add"),
+          ("GameplayCue.Weapon.ADS", "Remove")],
+      f"got {[(e['cue'], e['type']) for e in G14_TRACE['events'] if e['event'] == 'cue']}")
+check("an `events` check lists no cue notification",
+      all(e["event"] != "cue" for e in
+          R.Reference(read(CORPUS, "Q05-periodic-add-then-execute"), GENRES).observe(
+              {"check": "events", "effect": "Poison", "sequence": []})["sequence"]))
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

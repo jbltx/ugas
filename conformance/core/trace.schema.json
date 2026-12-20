@@ -226,11 +226,12 @@
             "loaded",
             "refused",
             "advanced",
-            "unloaded"
+            "unloaded",
+            "cue"
           ]
         },
         "effect": {
-          "description": "The Name of the effect, for an effect event.",
+          "description": "The Name of the effect, for an effect event and for `cue`: the effect of the instance or application that caused the notification.",
           "type": "string"
         },
         "ability": {
@@ -253,6 +254,18 @@
           "description": "The `as` of the `advance` timeline entry, for `advanced` (the advance returned a document and a list) and `refused` (it returned none and changed nothing, 14.5).",
           "type": "string"
         },
+        "cue": {
+          "description": "For `cue`: the cue tag of the notification, as the effect lists it in GameplayCues (12.4).",
+          "type": "string"
+        },
+        "type": {
+          "description": "For `cue`: the notification (12.4). `Execute` for an Instant application and for each periodic execution, `Add` when the count of active instances carrying the tag goes 0 -> 1, `Remove` when it goes 1 -> 0.",
+          "enum": [
+            "Execute",
+            "Add",
+            "Remove"
+          ]
+        },
         "reason": {
           "description": "For `refused`: the reason of 14.4.1 the runtime reported. An advance refused for its elapsed time has none.",
           "enum": [
@@ -265,7 +278,7 @@
           ]
         },
         "timeline": {
-          "description": "The position, from 0, of the timeline entry that directly caused the event: an application, a grant, an activation, a move, the evaluation an entry or exit belongs to, a destruction (its cleanup's events and `destroyed`), an unload (the events of the cleanups of the instances it destroyed and their `destroyed`, the events of the exits from the regions it removed, and `unloaded`), a save or a restore. Absent for anything that follows later and for the evaluation at load.",
+          "description": "The position, from 0, of the timeline entry that directly caused the event: an application, a grant, an activation, a move, the evaluation an entry or exit belongs to, a destruction (its cleanup's events and `destroyed`), an unload (the events of the cleanups of the instances it destroyed and their `destroyed`, the events of the exits from the regions it removed, and `unloaded`), a save or a restore. A `cue` event has the `timeline` of the event that caused it. Absent for anything that follows later and for the evaluation at load.",
           "type": "integer",
           "minimum": 0
         },
@@ -320,6 +333,16 @@
                 "required": [
                   "reason"
                 ]
+              },
+              {
+                "required": [
+                  "cue"
+                ]
+              },
+              {
+                "required": [
+                  "type"
+                ]
               }
             ]
           },
@@ -367,6 +390,16 @@
                 "required": [
                   "reason"
                 ]
+              },
+              {
+                "required": [
+                  "cue"
+                ]
+              },
+              {
+                "required": [
+                  "type"
+                ]
               }
             ]
           },
@@ -413,6 +446,16 @@
                 "required": [
                   "reason"
                 ]
+              },
+              {
+                "required": [
+                  "cue"
+                ]
+              },
+              {
+                "required": [
+                  "type"
+                ]
               }
             ]
           },
@@ -457,6 +500,16 @@
                 "required": [
                   "reason"
                 ]
+              },
+              {
+                "required": [
+                  "cue"
+                ]
+              },
+              {
+                "required": [
+                  "type"
+                ]
               }
             ]
           },
@@ -499,6 +552,16 @@
                 "required": [
                   "reason"
                 ]
+              },
+              {
+                "required": [
+                  "cue"
+                ]
+              },
+              {
+                "required": [
+                  "type"
+                ]
               }
             ]
           },
@@ -536,6 +599,16 @@
               {
                 "required": [
                   "save"
+                ]
+              },
+              {
+                "required": [
+                  "cue"
+                ]
+              },
+              {
+                "required": [
+                  "type"
                 ]
               }
             ]
@@ -598,6 +671,16 @@
               {
                 "required": [
                   "load"
+                ]
+              },
+              {
+                "required": [
+                  "cue"
+                ]
+              },
+              {
+                "required": [
+                  "type"
                 ]
               }
             ]
@@ -671,12 +754,63 @@
                 "required": [
                   "controller"
                 ]
+              },
+              {
+                "required": [
+                  "cue"
+                ]
+              },
+              {
+                "required": [
+                  "type"
+                ]
               }
             ]
           },
           "properties": {
             "event": {
               "const": "unloaded"
+            }
+          }
+        },
+        {
+          "required": [
+            "effect",
+            "cue",
+            "type"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "ability"
+                ]
+              },
+              {
+                "required": [
+                  "region"
+                ]
+              },
+              {
+                "required": [
+                  "save"
+                ]
+              },
+              {
+                "required": [
+                  "load"
+                ]
+              },
+              {
+                "required": [
+                  "reason"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "event": {
+              "const": "cue"
             }
           }
         }
