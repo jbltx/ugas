@@ -49,6 +49,9 @@ struct GameplayEffect {
   /** Optional cap on concurrent instances on one target (§9.6). Absent = unbounded. */
   MaxInstances?: integer;
 
+  /** What an application at MaxInstances does (§9.6). Defaults to Reject. */
+  OverflowPolicy: OverflowPolicy;
+
   /**
    * Override conflict resolution priority.
    * When multiple active effects apply an Override modifier to the same
@@ -99,7 +102,8 @@ application:
   the `Duration` of a `HasDuration` effect evaluates to a value that is not finite and greater
   than zero;
 . a live magnitude of the effect would close a dependency cycle (§9.4.2);
-. the effect is already at its `MaxInstances` on that target (§9.6).
+. the effect is already at its `MaxInstances` on that target and its `OverflowPolicy` is `Reject`
+  (§9.6).
 
 An area application (§17.3) is not one application but one per target, and each of them is tested
 as above against its own target. The GC an area application is made to is not tested unless it is
@@ -775,10 +779,12 @@ Execution Policies define how multiple instances of the same Effect interact. Th
   running and queued. It is the one name this specification uses for that number: there are no
   "stacks". Each instance has its own handle, and `RemoveActiveGameplayEffect(handle)` removes
   exactly that instance.
-. *Cap.* `MaxInstances` (integer ≥ 1) bounds `InstanceCount`. When a key is at its cap, a further
-  application under `RunInParallel` or `RunInSequence` fails and returns the invalid handle (§9.1).
-  `MaxInstances` has no effect under `RunInMerge`, which never holds more than one instance. An
-  effect without `MaxInstances` is unbounded.
+. *Cap.* `MaxInstances` (integer ≥ 1) bounds `InstanceCount`. A key is _at its cap_ when its
+  `InstanceCount` is at least `MaxInstances`. What a further application does then is the effect's
+  `OverflowPolicy`: `Reject` (the default) fails it (§9.1 test 5); `RefreshDuration` and
+  `ReplaceOldest` are defined under "At the cap" below. `MaxInstances` and `OverflowPolicy` have no
+  effect under `RunInMerge`, which never holds more than one instance. An effect without
+  `MaxInstances` is unbounded.
 . *Instant effects* are never active, so they hold no instance and ignore the policy.
 . *Instances removed together.* When one operation removes several instances of a GC, every
   instance of an effect (`RemoveActiveEffectsByName`, §4.5; `RemoveEffectFromOwner`, §10.8) or every
@@ -786,6 +792,42 @@ Execution Policies define how multiple instances of the same Effect interact. Th
   the running ones, in the order they became active. No waiting instance starts: it makes no grant,
   executes nothing and sends no cue (§12.4). Each removal is otherwise an ordinary one (§9.8 rule 4).
   A destruction removes the generated effects after these, in the order §4.3 gives.
+
+===== At the cap (normative)
+
+. *The tests come first.* An application to a key at its cap is tested as any other, tests 1 to 4
+  of §9.1 in order. One that fails them fails whatever the `OverflowPolicy`: nothing is refreshed
+  and nothing is replaced. Its seed is drawn as for any application (§9.5 rule 3).
+. *The oldest instance* of a key is the first of its instances in this order: the running ones in
+  the order they became active, then the waiting ones in the order they were applied. Under
+  `RunInParallel` it is the instance that became active first; under `RunInSequence` it is the
+  running instance. After a restore it is the first record of the effect (§14.3).
+. *`RefreshDuration`.* The application succeeds and creates no instance. Each running instance of
+  the key has its end time set to `max(current end, now + D)`, where `D` is the `Duration`
+  evaluated for this application (§9.1 test 3). A shorter application never shortens an instance,
+  and an `Infinite` instance stays infinite. Nothing else changes: each instance keeps its `Level`,
+  its `SetByCaller` magnitudes, its `EffectContext`, its captured values, its stream, its periodic
+  schedule (`ExecuteOnApplication` does not fire again), its place wherever effects are ordered, its
+  modifiers, its granted tags and its grants. A waiting instance is not changed: its duration has
+  not begun. No tag event and no cue is sent. The application returns the handle of the oldest
+  instance and takes no number of the handle sequence (§9.9); when the effect has `Executions`, the
+  seed it drew is unused.
+. *`ReplaceOldest`.* The application is made as if the key were below its cap: under
+  `RunInParallel` a new instance becomes active, under `RunInSequence` a new instance is queued,
+  with a new handle, its grants, its execution on application and its events (§9.8 rule 1). Then
+  the instance that was the oldest before the application is removed, as
+  `RemoveActiveGameplayEffect` on its handle removes it (§9.8 rule 4). Under `RunInSequence` that is
+  the running instance, and its successor starts (§9.6). The application and the removal are one
+  operation (§14.2). The application returns the handle of the new instance.
+. *What is observed.* Under `RunInParallel` the new instance holds its granted tags and counts for
+  its cues before the oldest one stops: no tag count and no cue count reaches `0`, so no
+  `OnTagChanged` and no `Remove` or `Add` is sent for the replacement, with `MaxInstances: 1` too. A
+  handler of the application's events reads the key one above its cap. The instance that was
+  replaced ended by removal, not by expiry.
+. *Who holds the handle.* A `RefreshDuration` application refers to the oldest instance, as a merge
+  refers to the merged one: a caller that removes what it applied (§10.7, §17.4) removes that
+  instance. An effect that several callers apply and remove independently SHOULD NOT use
+  `RefreshDuration`.
 
 ===== RunInParallel
 

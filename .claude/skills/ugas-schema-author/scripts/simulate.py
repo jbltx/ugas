@@ -138,6 +138,9 @@ class ActiveEffect:
     apply_at: float  # when to apply
     execution_policy: str = "RunInParallel"
     max_instances: Optional[int] = None  # None = unbounded
+    # What an application at the cap does (§9.6 "At the cap"): Reject,
+    # RefreshDuration or ReplaceOldest.
+    overflow_policy: str = "Reject"
     granted_tags: List[str] = field(default_factory=list)
     # Override conflict resolution (§5.3): highest priority wins, last applied on a tie.
     priority: int = 0
@@ -325,6 +328,7 @@ def load_config(path: Path) -> Dict[str, Any]:
 VALID_OPERATIONS = ("Add", "AddPost", "Multiply", "Override")
 VALID_DURATION_POLICIES = ("Instant", "HasDuration", "Infinite")
 VALID_EXECUTION_POLICIES = ("RunInParallel", "RunInSequence", "RunInMerge")
+VALID_OVERFLOW_POLICIES = ("Reject", "RefreshDuration", "ReplaceOldest")
 
 # Closed key sets. Every mapping this script reads keys out of gets one, and this
 # script validates nothing it does not read — an unknown key would otherwise mean
@@ -335,7 +339,8 @@ TOP_LEVEL_KEYS = ("attributes", "clamping", "effects", "simulation")
 SIMULATION_KEYS = ("duration", "timestep")
 EFFECT_KEYS = ("name", "duration_policy", "duration", "period",
                "execute_on_application", "apply_at", "modifiers",
-               "execution_policy", "max_instances", "granted_tags", "priority",
+               "execution_policy", "max_instances", "overflow_policy",
+               "granted_tags", "priority",
                "application_required_tags", "application_blocked_tags", "remove_at",
                "granted_abilities")
 MODIFIER_KEYS = ("attribute", "operation", "value", "channel")
@@ -531,6 +536,16 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 f"effect {name!r}: max_instances must be an integer >= 1 or "
                 f"omitted, got {max_instances!r}"
             )
+        overflow_policy = edef.get("overflow_policy", "Reject")
+        if overflow_policy not in VALID_OVERFLOW_POLICIES:
+            raise ConfigError(
+                f"effect {name!r}: overflow_policy {overflow_policy!r} is not one "
+                f"of {list(VALID_OVERFLOW_POLICIES)}"
+            )
+        if "overflow_policy" in edef and max_instances is None:
+            raise ConfigError(
+                f"effect {name!r}: overflow_policy needs max_instances"
+            )
         granted_tags = edef.get("granted_tags", [])
         if not isinstance(granted_tags, list) or not all(
             isinstance(tag, str) and tag for tag in granted_tags
@@ -668,6 +683,7 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 apply_at=apply_at,
                 execution_policy=execution_policy,
                 max_instances=max_instances,
+                overflow_policy=overflow_policy,
                 granted_tags=list(granted_tags),
                 priority=priority,
                 application_required_tags=tag_tests["application_required_tags"],
@@ -1437,12 +1453,13 @@ class TraceEvent:
     """One thing that happened, and the world immediately after it.
 
     `kind` is one of `apply`, `tick`, `expire`, `remove`, `merge`, `queued`,
-    `rejected`. The three state mappings are filled only when the engine records
+    `refreshed`, `rejected`. The three state mappings are filled only when the engine records
     snapshots (`run_trace` does; `simulate` samples rows instead).
 
     `application` is the index of the config `effects` entry whose application
-    produced the event — its `apply` / `merge` / `queued` / `rejected`, and the
-    execution on application that follows an `apply`. It is None for everything
+    produced the event — its `apply` / `merge` / `queued` / `refreshed` /
+    `rejected`, the execution on application that follows an `apply`, and the
+    removal of the oldest instance a `ReplaceOldest` application makes. It is None for everything
     that happens later (executions, expiries, removals, a queued instance
     starting).
     """
@@ -1818,14 +1835,35 @@ class Engine:
             self._emit(now, "merge", effect.name)
             return
 
+        oldest = None
         if (
             effect.max_instances is not None
             and len(running) + len(queue) >= effect.max_instances
         ):
-            # At the cap a new application fails outright (RunInParallel and
-            # RunInSequence); it is not queued and replaces nothing.
-            self._emit(now, "rejected", effect.name)
-            return
+            # The oldest instance: the running ones in the order they became
+            # active, then the waiting ones in the order they were applied.
+            oldest = running[0].handle if running else queue[0].handle
+            if effect.overflow_policy == "Reject":
+                # At the cap a Reject application fails outright; it is not
+                # queued and replaces nothing.
+                self._emit(now, "rejected", effect.name)
+                return
+            if effect.overflow_policy == "RefreshDuration":
+                # No new instance: each running instance's end becomes the later
+                # of its end and now + this application's duration. Nothing else
+                # changes, nothing is sent, no handle is taken, and the seed
+                # drawn above is unused. A waiting instance is not changed.
+                if effect.duration_policy == "HasDuration":
+                    for inst in running:
+                        new_end = now + effect.duration
+                        if inst.expire_at is not None and new_end > inst.expire_at:
+                            inst.expire_at = new_end
+                            self._push(new_end, PHASE_EXPIRE, inst.uid, 0, inst)
+                self._handles[effect.instance_id] = oldest
+                self._emit(now, "refreshed", effect.name)
+                return
+            # ReplaceOldest: the application is made as below the cap, then the
+            # instance that was the oldest before it is removed (one operation).
 
         handle = self._issue_handle(effect)
         self._handles[effect.instance_id] = handle
@@ -1833,9 +1871,10 @@ class Engine:
             # A waiting instance keeps the stream it took (§9.5 rule 3).
             queue.append(Queued(effect, handle, stream))
             self._emit(now, "queued", effect.name)
-            return
-
-        self._start(effect, now, handle, stream)
+        else:
+            self._start(effect, now, handle, stream)
+        if oldest is not None:
+            self.remove_handle(oldest, now)
 
     def _start(self, effect: ActiveEffect, now: float, handle: int,
                stream: Optional[Stream] = None) -> None:

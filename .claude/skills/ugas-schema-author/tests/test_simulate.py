@@ -2005,5 +2005,37 @@ check("only application events carry an index",
       [e.application for e in tr.events] == [0, 1, 2, 2, None, None],
       f"got {[e.application for e in tr.events]}")
 
+print("== 28. overflow_policy at max_instances (spec 9.6) ==")
+def capped(times, overflow, cap=2, policy=None, duration=8.0):
+    extra = {"max_instances": cap, "overflow_policy": overflow}
+    if policy:
+        extra["execution_policy"] = policy
+    return world([eff("Fury", "HasDuration", at=t, duration=duration,
+                      mods=[("Power", "Add", 10.0)], granted_tags=["State.Fury"],
+                      **extra) for t in times], {"Power": 0.0})
+
+tr = S.run_trace(capped((0.0, 2.0, 4.0), "ReplaceOldest"), 20.0)
+check("ReplaceOldest applies the new instance, then removes the oldest",
+      kinds(tr) == [("apply", 0.0), ("apply", 2.0), ("apply", 4.0), ("remove", 4.0),
+                    ("expire", 10.0), ("expire", 12.0)], f"got {kinds(tr)}")
+check("...and the tag count never drops below the cap",
+      tr.tag_count("State.Fury", 4.0) == 2 and tr.value_at("Power", 4.0) == 20.0)
+tr = S.run_trace(capped((0.0, 2.0, 4.0), "RefreshDuration"), 20.0)
+check("RefreshDuration makes no instance and moves every running end to now + duration",
+      kinds(tr) == [("apply", 0.0), ("apply", 2.0), ("refreshed", 4.0),
+                    ("expire", 12.0), ("expire", 12.0)], f"got {kinds(tr)}")
+tr = S.run_trace(capped((0.0, 1.0, 2.0), "ReplaceOldest", policy="RunInSequence"), 30.0)
+check("ReplaceOldest under RunInSequence queues, removes the running one, starts the next",
+      kinds(tr)[:5] == [("apply", 0.0), ("queued", 1.0), ("queued", 2.0), ("remove", 2.0),
+                        ("apply", 2.0)], f"got {kinds(tr)}")
+check("Reject is the default: at the cap the application fails",
+      S.run_trace(stacked((0.0, 1.0), cap=1), 5.0).count("rejected") == 1)
+bad_effect("overflow_policy outside its three values rejected",
+           eff("E", "Infinite", mods=MODS, max_instances=1, overflow_policy="Refresh"),
+           "overflow_policy 'Refresh'")
+bad_effect("overflow_policy without max_instances rejected",
+           eff("E", "Infinite", mods=MODS, overflow_policy="ReplaceOldest"),
+           "overflow_policy needs max_instances")
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

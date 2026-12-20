@@ -79,6 +79,7 @@ fifth execution lands — and 10 from `t = 10` on, after all ten executions. Arm
 | `modifiers` | no | List of `attribute`, `operation`, `value`, optional `channel`. |
 | `execution_policy` | no (`RunInParallel`) | How applications of the same `name` interact (§9.6). |
 | `max_instances` | no (unbounded) | Integer `>= 1`: cap on running plus queued instances of this `name`. |
+| `overflow_policy` | no (`Reject`) | What an application at `max_instances` does (§9.6): `Reject`, `RefreshDuration` or `ReplaceOldest`. Needs `max_instances`. |
 | `granted_tags` | no | Tags held while an instance is active. Not allowed on `Instant` (§9.7). |
 | `priority` | no (0) | Integer. Decides between competing `Override` modifiers (§5.3). |
 | `application_required_tags` | no | The application fails unless every tag is held (§9.1). |
@@ -198,8 +199,11 @@ same tag. `Instant` effects hold no instance and ignore the policy and the cap.
   infinite). The period schedule is not reset, `execute_on_application` does not fire
   again, and modifiers and tags stay present once.
 - **`max_instances`**: when running plus queued instances of the name have reached the
-  cap, a further `RunInParallel` or `RunInSequence` application fails. It has no effect
-  under `RunInMerge`.
+  cap, a further `RunInParallel` or `RunInSequence` application does what
+  `overflow_policy` says. `Reject` fails it. `RefreshDuration` makes no instance and moves
+  the end of each running instance to the later of its end and now + `duration`.
+  `ReplaceOldest` makes the new instance, then removes the oldest one (the first running
+  one). It has no effect under `RunInMerge`.
 
 `granted_tags` are reference-counted: each active instance holds each of its tags once,
 and a tag stays held until every instance granting it has ended.
@@ -238,7 +242,8 @@ have events, whole-number times, and the first and last rows; the CSV has every 
 | `remove` | An instance or queue entry was removed by `remove_at`. |
 | `merge` | An application merged into the existing `RunInMerge` instance. |
 | `queued` | An application joined a `RunInSequence` queue. |
-| `rejected` | An application failed: a tag test, or `max_instances`. |
+| `refreshed` | An application at the cap moved the ends of the running instances (`RefreshDuration`). |
+| `rejected` | An application failed: a tag test, or `max_instances` with `Reject`. |
 
 ## Usage
 
@@ -310,7 +315,8 @@ plausible-looking but wrong curve.
   error.
 - **Values out of range** — a `period` that is zero, negative or too small to advance
   the schedule; a negative `duration`; a `timestep` of zero or less; a negative
-  simulation `duration`; a `max_instances` below 1 or not an integer; a non-integer
+  simulation `duration`; a `max_instances` below 1 or not an integer; an `overflow_policy`
+  that is not one of its three values, or without `max_instances`; a non-integer
   `priority`; a `remove_at` before `apply_at`. `--duration` and `--timestep` are checked
   the same way, and an explicit `0` is honoured.
 - **Combinations that mean nothing** — `period`, `granted_tags` or `remove_at` on an

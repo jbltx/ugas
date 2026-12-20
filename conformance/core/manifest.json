@@ -72,6 +72,7 @@
     "H13-the-cap-refuses-the-application-and-the-grant",
     "H14-a-title-grant-is-not-held",
     "H15-an-execution-on-application-grants-before-it-executes",
+    "H16-replace-oldest-hands-the-grant-over",
     "M01-curve-at-a-point",
     "M02-linear-between-two-points",
     "M03-flat-outside-the-points",
@@ -212,6 +213,13 @@
     "X20-queued-instance-executes-in-the-order-it-started",
     "X21-queued-instance-is-last-applied-from-its-start",
     "X22-merge-does-not-make-the-instance-last-applied",
-    "X23-modifier-on-an-unregistered-attribute-is-skipped"
+    "X23-modifier-on-an-unregistered-attribute-is-skipped",
+    "X24-replace-oldest-in-parallel",
+    "X25-refresh-duration-in-parallel",
+    "X26-the-application-tests-come-before-the-cap",
+    "X27-replace-oldest-with-a-cap-of-one-keeps-the-tag-and-the-cue",
+    "X28-replace-oldest-in-sequence",
+    "X29-refresh-duration-keeps-each-periodic-schedule",
+    "X30-a-refreshing-application-refers-to-the-oldest-instance"
   ]
 }

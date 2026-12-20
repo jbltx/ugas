@@ -35,12 +35,12 @@ renumbered, and its file is `<id>.json`.
 | **C** | Attribute pipeline: `Add`, `Multiply` channels, `AddPost`, `Override` priority and last-applied tie-break, Instant operations on the Base Value (including `Multiply`) | §5.2, §5.3, §9.4.1 |
 | **B** | Clamping and re-clamp: static and attribute-referenced bounds, `Min` wins, the over-cap write (150 → 100 → 70), a bound that drops and returns, an Instant write at the instant a buff expires or is removed | §5.2, §5.3, §5.4, §9.3 |
 | **P** | Periodic execution: execution count, execution at expiry, 60 executions in one second, order of opposing periodics at a bound, a non-periodic modifier reverts while a periodic one does not, a removal at the instant of an execution or expiry, an execution on application that precedes a removal at the same instant | §9.2, §9.3 |
-| **X** | Execution policies and application failure: `RunInParallel`, `RunInSequence`, `RunInMerge`, `MaxInstances`, instance handles and explicit removal, an instance applied and removed at one instant, `ApplicationRequiredTags` / `ApplicationBlockedTags` | §9.1, §9.3, §9.6 |
+| **X** | Execution policies and application failure: `RunInParallel`, `RunInSequence`, `RunInMerge`, `MaxInstances`, instance handles and explicit removal, an instance applied and removed at one instant, `ApplicationRequiredTags` / `ApplicationBlockedTags`, `OverflowPolicy` at the cap (`X24` to `X30`) | §9.1, §9.3, §9.6 |
 | **T** | Tag reference counts: several grants of one tag, removal order, parent counts (`AllTagCounts`), owned tags | §7.2, §7.3, §9.7 |
 | **M** | Magnitudes at a level: a curve at, between and outside its points, `Value × Curve`, a `Duration` read from a curve, each instance at its own level, a merge that changes the level, a queued instance, an unresolved or refused curve, a cost check at a grant's level | §8.3, §9.1, §9.4.2, §9.6, §9.9 |
 | **G** | Genre-pack signature mechanics, built from each pack's real entity files; `G17` the grants of a pack controller's configuration, `G18` the grant a startup effect holds (`held_by` null) | pack specs, §4.3, §8.1, §9.8 |
 | **S** | Saves and restores: the snapshot a capture writes (record order, remaining duration, period phase, `ExecutionCount`, queue positions, the level of a merge, no generated effect), a capture that closes its instant, and a restore that executes nothing again, keeps the handles, never issues one twice, stores Base Values verbatim and generates the owned tags again; a load of a document written in the scenario, accepted or refused with each reason one controller can show, a refused load that changes nothing, and the snapshot of a pack world. `S45` to `S53` save grants: the grants no instance holds and the grant handles of each record, a waiting record that holds none, grant order and grant handles kept by a restore, and the load refusals about grant handles. `S54` to `S68` advance a document (§14.5): an advance by 0 and a refused one, the copies an expiry removes, starts at one instant in their predecessors' order, a starter's execution on application, a starter that also expires, executions due at an expiry and at the end of the gap, thirty days in one entry, the order of the list, the `ActivationOrder` of a starter, the clock reading, an advanced save that goes on as live play, the last handles an advance writes, and an advance that does not check the owner a load checks. `S69` to `S76` save random streams (§14.3.6): a restored instance and a restored controller stream that go on where they were, a waiting record that holds its seed with `Draws` 0, a written record's stream installed as written and a document without `Stream` that leaves the controller stream as it was, the load refusals about streams (a record without its `Stream`, a `Stream` on an effect that does not draw, an unknown `Profile`, a `State` above 64 bits), and an advance that lists the executions of a `Roll` effect and leaves every `Stream` as saved | §9.9, §14 |
-| **H** | Abilities granted by an effect: a grant made when an instance becomes active and removed when it ends, the entry's level, one set of grants per running instance under each execution policy, no grant from a waiting, failed or capped application, grant order across configuration, title-code and effect grants, a second grant of an ability already held, the order of one instant, and the grant of an instance that executes on application (`H15`) | §4.5, §8.1, §9.3, §9.6, §9.8 |
+| **H** | Abilities granted by an effect: a grant made when an instance becomes active and removed when it ends, the entry's level, one set of grants per running instance under each execution policy, no grant from a waiting, failed or capped application, a grant handed over by `ReplaceOldest` (`H16`), grant order across configuration, title-code and effect grants, a second grant of an ability already held, the order of one instant, and the grant of an instance that executes on application (`H15`) | §4.5, §8.1, §9.3, §9.6, §9.8 |
 | **D** | Random draws: a controller stream from `world.seed`, a derived seed taken by each application of an effect with `Executions` before the application tests (a rejected, queued or merged application included), one effect stream per instance that every execution continues, one per Instant application, a waiting instance that keeps the seed it took, a merged application whose seed is unused; `D07` and `D08` an execution that writes its `Modifiers`, then its results, in one Base Value write clamped once. A save of a world that draws is series S (`S69` to `S76`), and series D takes part in the round-trip and advance passes | §9.1, §9.5, §9.5.1, §9.6 |
 | **Q** | Gameplay Cue notifications: `Execute` from an Instant application and from every periodic execution (after the `Add` on application), `Add` and `Remove` by the count of active instances that carry a cue tag (two effects, two parallel instances, a tag listed twice), nothing from a waiting, merged or failed application, a queued instance that sends `Add` when it starts only if the count goes 0 → 1, an explicit removal, and `GetActiveCues` (`active_cues`) | §12.4 |
 | **E** | Scenarios that use an [engine part](#engine-parts). Kept in `../engine/`; this corpus holds none. `E62` to `E67` pin the streams of activations and of several controllers, `E68` the clamp order of one Base Value write | §5.2, §8, §9.4.2, §9.5, §10, §17, §18 |
@@ -104,12 +104,12 @@ Exactly one of `world` and `pack`.
   `DurationPolicy`, `Duration`, `Period` (`Period`, `ExecuteOnApplication`),
   `Modifiers` (`Attribute`, `Operation`, `Magnitude`, `Channel`), `GrantedTags`,
   `ApplicationRequiredTags`, `ApplicationBlockedTags`, `ExecutionPolicy`,
-  `MaxInstances`, `Priority`, `GameplayCues` (cue tags, a tag listed twice allowed and
+  `MaxInstances`, `OverflowPolicy`, `Priority`, `GameplayCues` (cue tags, a tag listed twice allowed and
   counted once, §12.4). Two simplifications: a `Duration` or `Magnitude` with a
   static value is a plain number (what a `ScalableFloat` with a static `Value` resolves
   to), and nothing else of the effect schema is present. Defaults are the
   specification's: `ExecuteOnApplication` false, `ExecutionPolicy` `RunInParallel`,
-  `Priority` 0, no `MaxInstances`.
+  `Priority` 0, no `MaxInstances`, `OverflowPolicy` `Reject`.
 
   A `Duration` or `Magnitude` that reads a curve is written as the entity schema writes
   it: `{"Type": "ScalableFloat", "Curve": "<name>"}`, with an optional `Value`. It is
@@ -224,7 +224,7 @@ an instant are applied in file order.
 | `apply` | The effect's `Name`. |
 | `id` | Optional handle that expectations refer to. |
 | `level` | Optional. The `Level` the application is made at (§9.9), which a curve reads. Omitted: `1`. |
-| `remove_at` | Optional. When the instance this application refers to is removed explicitly (`RemoveActiveGameplayEffect(handle)`): the instance it started, the existing instance if it merged, or its queue entry if it is still queued. Nothing happens if the application failed or the instance has already ended. |
+| `remove_at` | Optional. When the instance this application refers to is removed explicitly (`RemoveActiveGameplayEffect(handle)`): the instance it started, the existing instance if it merged, the oldest instance if it refreshed (§9.6), or its queue entry if it is still queued. Nothing happens if the application failed or the instance has already ended. |
 | `comment` | What the entry stands for. |
 
 ### Grants made by title code
@@ -346,8 +346,8 @@ Each entry of `expect` has a `check`:
 |---|---|---|
 | `state` | one of `at` / `after` / `before`; any of `current`, `base`, `tags`, `all_tags` | Current Values (§5.3, clamped), Base Values (§5.2), `ExplicitTagCounts` and `AllTagCounts` (§7.2) of the named attributes and tags. A tag count of `0` asserts the tag is not held. |
 | `executions` | `effect`, `count`, optional `until` | The number of periodic executions of all instances of an effect, including executions on application, due at or before `until` (default: the whole run). An execution due at the instant its effect expires is counted (§9.3 rule 2). |
-| `application` | `id`, `outcome`, `targets` with `made` | What a timeline entry's application did: `applied` (an instance became active, or an Instant effect was applied), `merged`, `queued`, or `rejected` (it failed and changed nothing, §9.1). For an entry whose effect declares `Area` (an [engine part](#an-area-application)): `made`, with `targets`, or `rejected`, the area application was not made and changed nothing. |
-| `events` | `effect`, `sequence` | Every event of one effect, in order, each `{event, at}`: `applied`, `executed`, `expired`, `removed`, `merged`, `queued`, `rejected`. A queued instance that starts running is `applied` at that moment. `executed` is a periodic execution: an execution on application follows its `applied` at the same time, and an Instant application is `applied` only. A cue notification is not an event of the effect here: the `cues` check observes it. |
+| `application` | `id`, `outcome`, `targets` with `made` | What a timeline entry's application did: `applied` (an instance became active, or an Instant effect was applied), `merged`, `queued`, `refreshed` (it made no instance and moved the ends of the running ones, §9.6), or `rejected` (it failed and changed nothing, §9.1). For an entry whose effect declares `Area` (an [engine part](#an-area-application)): `made`, with `targets`, or `rejected`, the area application was not made and changed nothing. |
+| `events` | `effect`, `sequence` | Every event of one effect, in order, each `{event, at}`: `applied`, `executed`, `expired`, `removed`, `merged`, `queued`, `refreshed`, `rejected`. A queued instance that starts running is `applied` at that moment. `executed` is a periodic execution: an execution on application follows its `applied` at the same time, and an Instant application is `applied` only. A cue notification is not an event of the effect here: the `cues` check observes it. |
 | `cues` | `sequence`, optional `cue` | The cue notifications of the controller (§12.4), every one in the order they were sent, or only those of the cue tag `cue`, each `{at, cue, type, effect}`: `type` is `Execute`, `Add` or `Remove`, `effect` the `EffectName` of the instance or application that caused it. The list is compared exactly, as an `events` sequence is. |
 | `active_cues` | one of `at` / `after` / `before`; `cues` | What `GetActiveCues` (§12.4) returns at the moment: one entry per cue tag whose count is at least 1, each `{cue, effect, level}`, the `EffectName` and `Level` of the running instance carrying the tag that became active first, in the order those instances became active. Two tags of one instance are in the order its effect lists them. Compared exactly, in order. |
 | `affordable` | `at`, `cost`, `affordable`, `level` | The §8.3 cost check for an Instant cost effect at `at`: its modifiers, read at `level` (the level of the ability's grant, §9.9; default 1), applied to each Base Value in authored order without clamping leave it at or above the attribute's resolved `Min` (0 when it has none). |
@@ -373,7 +373,8 @@ The three moments of a `state` check:
 - `at: t` — after every event due at or before `t`: applications, executions, expiries
   and removals.
 - `after: id` — immediately after that timeline entry was applied, including its
-  execution on application, and before anything else due at the same instant.
+  execution on application and the removal of the oldest instance a `ReplaceOldest`
+  application makes (§9.6), and before anything else due at the same instant.
 - `before: id` — immediately before that entry is applied, and after everything
   ordered ahead of it at the same instant: at `t = 0` that includes the owned tags and
   the startup effects.
@@ -1085,7 +1086,7 @@ python scripts/run_core_conformance.py --results observed.json
 |---|---|
 | `state` | `{"current": {attribute: number}, "base": {…}, "tags": {tag: integer}, "all_tags": {…}}` — the keys the expectation has, each with at least the names it lists |
 | `executions` | `{"count": integer}` |
-| `application` | `{"outcome": "applied" \| "merged" \| "queued" \| "rejected"}`; for an area entry `{"outcome": "made", "targets": [{"controller": id, "outcome": …}, …]}`, the targets in order, or `{"outcome": "rejected"}` |
+| `application` | `{"outcome": "applied" \| "merged" \| "queued" \| "refreshed" \| "rejected"}`; for an area entry `{"outcome": "made", "targets": [{"controller": id, "outcome": …}, …]}`, the targets in order, or `{"outcome": "rejected"}` |
 | `events` | `{"sequence": [{"event": …, "at": number}, …]}` |
 | `cues` | `{"sequence": [{"at": number, "cue": …, "type": "Execute" \| "Add" \| "Remove", "effect": …}, …]}`, only the expectation's `cue` when it has one |
 | `active_cues` | `{"cues": [{"cue": …, "effect": …, "level": integer}, …]}` |
@@ -1132,8 +1133,8 @@ what a grader keeps, and it means the same thing in every runtime.
   and 6, §10.7 rule 8), and due times are exact, so a trace does not depend on the
   update step: two conforming runtimes produce the same trace.
 - **Effect events** carry `effect` and one of the names of the `events` check:
-  `applied`, `executed`, `expired`, `removed`, `merged`, `queued`, `rejected`. A queued
-  instance that starts running is `applied` at that moment, so every start and every
+  `applied`, `executed`, `expired`, `removed`, `merged`, `queued`, `refreshed`,
+  `rejected`. A queued instance that starts running is `applied` at that moment, so every start and every
   end of an instance is an event. A `rejected` event changes nothing and still carries
   the state.
 - **Ability events** carry `ability` and one of `activated`, `rejected`, `ended`,
@@ -1167,8 +1168,8 @@ what a grader keeps, and it means the same thing in every runtime.
   caused it when that event has one, `controller` when there are several, and the
   state of that event. A periodic application with an execution on application is
   `applied`, the `Add` events, `executed`, the `Execute` events. The tags of one event
-  come in the order its effect lists them. A `rejected`, `queued` or `merged` event has
-  no `cue` event. No `Level`, instigator or `EffectContext` is written. A restore or a
+  come in the order its effect lists them. A `rejected`, `queued`, `merged` or `refreshed`
+  event has no `cue` event. No `Level`, instigator or `EffectContext` is written. A restore or a
   load sends no notification: from it on the counts are those of the instances it
   restored, so a restored instance that ends later sends `Remove` when the count goes
   1 → 0. A trace has `cue` events only when an effect of the world lists

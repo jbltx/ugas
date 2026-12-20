@@ -107,7 +107,8 @@ Rules that the schemas alone do not make obvious:
   `EffectTags` describe the effect itself and are never added to the target (§9.1).
 - **There are no "stacks".** How repeated applications of the same effect interact is the
   effect's `ExecutionPolicy` — `RunInParallel` (default), `RunInSequence`, `RunInMerge` —
-  optionally capped by `MaxInstances` (§9.6). The number of instances held is
+  optionally capped by `MaxInstances`, with `OverflowPolicy` saying what an application at
+  the cap does (§9.6). The number of instances held is
   never authored: a save records each instance on its own (§14.3).
 - **Application can fail (§9.1).** `ApplicationRequiredTags` and `ApplicationBlockedTags` are
   tested once, at application; an immunity is an `ApplicationBlockedTags` entry.
@@ -379,7 +380,7 @@ Use these as starting points when the user describes a mechanic:
 - GrantedTags marking the buff state
 - Choose the `ExecutionPolicy` for re-application (§9.6): `RunInMerge` to refresh one
   instance, `RunInParallel` (default) for independent instances that all contribute, with
-  `MaxInstances` as the cap
+  `MaxInstances` as the cap and `OverflowPolicy` for what an application at the cap does
 
 ### Scaling with level
 - A `curve` document: a `Name` and `Points` of `{In, Out}` in strictly ascending `In` (§9.4.2)

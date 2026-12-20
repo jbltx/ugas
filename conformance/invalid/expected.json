@@ -115,6 +115,10 @@
     "keyword": "enum",
     "path": "Modifiers/0/Operation"
   },
+  "effect_bad_overflow_policy.yaml": {
+    "keyword": "enum",
+    "path": "OverflowPolicy"
+  },
   "effect_bad_tag_pattern.yaml": {
     "keyword": "pattern",
     "path": "GrantedTags/0"
@@ -158,6 +162,10 @@
   "effect_negative_duration.yaml": {
     "keyword": "exclusiveMinimum",
     "path": "Duration/Value"
+  },
+  "effect_overflow_policy_without_max_instances.yaml": {
+    "keyword": "required",
+    "path": ""
   },
   "effect_scalable_float_missing_value_and_curve.yaml": {
     "keyword": "required",

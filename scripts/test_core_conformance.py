@@ -4316,5 +4316,39 @@ check("an `events` check lists no cue notification",
           R.Reference(read(CORPUS, "Q05-periodic-add-then-execute"), GENRES).observe(
               {"check": "events", "effect": "Poison", "sequence": []})["sequence"]))
 
+print("== OverflowPolicy at the cap (9.6) ==")
+
+
+def drop_overflow_policy(scenario):
+    for effect in scenario["world"]["effects"]:
+        effect.pop("OverflowPolicy", None)
+
+
+expect_failure("a reference that rejects at the cap fails ReplaceOldest",
+               edit("X24-replace-oldest-in-parallel", drop_overflow_policy), "X24")
+expect_failure("a reference that rejects at the cap fails RefreshDuration",
+               edit("X25-refresh-duration-in-parallel", drop_overflow_policy), "X25")
+
+
+def remove_first(scenario):
+    scenario["expect"][1]["sequence"][4:5] = []
+    scenario["expect"][1]["sequence"].insert(3, {"event": "removed", "at": 3})
+
+
+expect_failure("ReplaceOldest applies before it removes",
+               edit("X24-replace-oldest-in-parallel", remove_first), "X24")
+X25 = read(CORPUS, "X25-refresh-duration-in-parallel")
+X25["world"]["effects"][0].pop("MaxInstances")
+check("the format schema refuses OverflowPolicy without MaxInstances",
+      bool(list(format_validator.iter_errors(X25))))
+for label, edef in (("without max_instances", {}), ("with another value", {"max_instances": 2})):
+    try:
+        R.S.parse_effects([{"name": "Bleed", "duration_policy": "Infinite",
+                            "overflow_policy": "Refresh" if edef else "ReplaceOldest", **edef}])
+        refused = False
+    except R.S.ConfigError as exc:
+        refused = "overflow_policy" in str(exc)
+    check(f"the simulator refuses overflow_policy {label}", refused)
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

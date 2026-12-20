@@ -1,0 +1,18 @@
+# label: valid — MaxInstances with OverflowPolicy ReplaceOldest (§9.6)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+Name: GE_Bleed
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 6
+ExecutionPolicy: RunInParallel
+MaxInstances: 3
+OverflowPolicy: ReplaceOldest
+Modifiers:
+  - Attribute: Damage
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: 10
+GrantedTags:
+  - State.Bleeding
