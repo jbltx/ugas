@@ -1,0 +1,88 @@
+{
+  "$schema": "https://ugas.jbltx.com/v1.0.0-draft.26/schemas/gc_snapshot.json",
+  "Version": 1,
+  "OwnerActorID": "hero",
+  "AttributeSets": [
+    {
+      "Name": "VitalStatsSet",
+      "Attributes": [
+        {
+          "Name": "Health",
+          "BaseValue": 98
+        }
+      ]
+    }
+  ],
+  "ActiveEffects": [
+    {
+      "Handle": "1",
+      "EffectClass": "GE_Hail",
+      "DurationPolicy": "HasDuration",
+      "Level": 1,
+      "InstigatorGC": "hero",
+      "RemainingDuration": 1.5,
+      "PeriodicState": {
+        "PeriodElapsed": 0.5,
+        "ExecutionCount": 2
+      },
+      "ActivationOrder": 1,
+      "Stream": {
+        "Profile": "ugas-pcg32-v1",
+        "State": "0x5B8B9C3A",
+        "Increment": "1",
+        "Draws": 2
+      }
+    },
+    {
+      "Handle": "2",
+      "EffectClass": "GE_Jinx",
+      "DurationPolicy": "HasDuration",
+      "Level": 1,
+      "InstigatorGC": "hero",
+      "RemainingDuration": 0.5,
+      "PeriodicState": {
+        "PeriodElapsed": 0.5,
+        "ExecutionCount": 0
+      },
+      "ExecutionPolicyState": {
+        "QueueIndex": 0
+      },
+      "ActivationOrder": 2,
+      "Stream": {
+        "Profile": "ugas-pcg32-v1",
+        "State": "10592518344793203959",
+        "Increment": "1",
+        "Draws": 0
+      }
+    },
+    {
+      "Handle": "3",
+      "EffectClass": "GE_Jinx",
+      "DurationPolicy": "HasDuration",
+      "Level": 1,
+      "InstigatorGC": "hero",
+      "RemainingDuration": 4,
+      "PeriodicState": {
+        "PeriodElapsed": 0,
+        "ExecutionCount": 0
+      },
+      "ExecutionPolicyState": {
+        "QueueIndex": 1
+      },
+      "Stream": {
+        "Profile": "ugas-pcg32-v1",
+        "State": "1093394360837150337",
+        "Increment": "1",
+        "Draws": 0
+      }
+    }
+  ],
+  "LastEffectHandle": "3",
+  "GrantedAbilities": [],
+  "Stream": {
+    "Profile": "ugas-pcg32-v1",
+    "State": "10078222240308808746",
+    "Increment": "1",
+    "Draws": 6
+  }
+}

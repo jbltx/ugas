@@ -1,0 +1,107 @@
+{
+  "id": "E60-a-loaded-record-reads-the-kept-source-value",
+  "series": "E",
+  "title": "A record whose instigator no longer exists reads its SourceLastValues entry, and a key its effect does not read is ignored",
+  "spec": [
+    "9.4.2",
+    "14.3.2",
+    "14.4.1"
+  ],
+  "comment": "The same document as E59, with SourceLastValues Charisma 25 and Luck 3. Anthem reads Charisma only, so Luck is ignored and the load is accepted. bard is no GC of the world: the instance is restored with no instigator, and its live magnitude uses the kept 25, not the controller's own Charisma 10. Attack is 50 + 2 x 25 = 100 until Anthem expires at 1 + 6 = 7, then 50.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Attack",
+        "BaseValue": 50
+      },
+      {
+        "Name": "Charisma",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Anthem",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Modifiers": [
+          {
+            "Attribute": "Attack",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Charisma",
+              "Coefficient": 2
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "id": "good",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Attack",
+                "BaseValue": 50
+              },
+              {
+                "Name": "Charisma",
+                "BaseValue": 10
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Anthem",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "bard",
+            "RemainingDuration": 6,
+            "SourceLastValues": {
+              "Charisma": 25,
+              "Luck": 3
+            }
+          }
+        ],
+        "GrantedAbilities": []
+      }
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "load",
+      "id": "good",
+      "outcome": "loaded"
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Attack": 100,
+        "Charisma": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 7.5,
+      "current": {
+        "Attack": 50
+      },
+      "base": {
+        "Attack": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "id": "E01-source-attribute-scales-an-instant",
+  "series": "E",
+  "title": "An Instant reads its magnitude from the instigator, each time it is applied",
+  "spec": [
+    "9.4.2"
+  ],
+  "comment": "Bolt takes Health by the mage's SpellPower. First 100 - 30 = 70. Empower then writes SpellPower to 50, and the next Bolt is evaluated at that application: 70 - 50 = 20. The dummy registers no SpellPower and the mage no Health: Source selects the controller the backing attribute is read from.",
+  "world": {
+    "controllers": [
+      {
+        "id": "mage",
+        "attributes": [
+          {
+            "Name": "SpellPower",
+            "BaseValue": 30
+          }
+        ]
+      },
+      {
+        "id": "dummy",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100,
+            "Clamping": {
+              "Min": 0
+            }
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bolt",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "SpellPower",
+              "Source": "Source",
+              "Coefficient": -1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Empower",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "SpellPower",
+            "Operation": "Add",
+            "Magnitude": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "first",
+      "at": 1,
+      "apply": "Bolt",
+      "source": "mage",
+      "target": "dummy"
+    },
+    {
+      "at": 2,
+      "apply": "Empower",
+      "target": "mage"
+    },
+    {
+      "at": 3,
+      "apply": "Bolt",
+      "source": "mage",
+      "target": "dummy"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "application",
+      "id": "first",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "controller": "dummy",
+      "at": 1,
+      "current": {
+        "Health": 70
+      },
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "state",
+      "controller": "mage",
+      "at": 3,
+      "current": {
+        "SpellPower": 50
+      }
+    },
+    {
+      "check": "state",
+      "controller": "dummy",
+      "at": 3,
+      "current": {
+        "Health": 20
+      },
+      "base": {
+        "Health": 20
+      }
+    },
+    {
+      "check": "events",
+      "controller": "dummy",
+      "effect": "Bolt",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 3
+        }
+      ]
+    }
+  ]
+}

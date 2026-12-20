@@ -1,0 +1,75 @@
+{
+  "author an effect": [
+    "gameplay-effects-effect-structure",
+    "gameplay-effects-modifier-specification-1",
+    "gameplay-effects-modifier-specification-2",
+    "gameplay-effects-modifier-specification-3",
+    "gameplay-effects-execution-calculations-1",
+    "gameplay-effects-execution-calculations-2",
+    "gameplay-effects-execution-calculations-3",
+    "gameplay-effects-execution-calculations-4"
+  ],
+  "modifier pipeline": [
+    "attributes-attribute-data-structure",
+    "attributes-modifier-pipeline"
+  ],
+  "gate an ability on state": [
+    "gameplay-abilities-ability-definition",
+    "gameplay-abilities-activation-requirements-1",
+    "gameplay-abilities-activation-requirements-2",
+    "gameplay-abilities-asynchronous-validation-and-predicted-activation-1",
+    "gameplay-abilities-asynchronous-validation-and-predicted-activation-2",
+    "gameplay-abilities-asynchronous-validation-and-predicted-activation-3"
+  ],
+  "define an attribute": [
+    "attributes-attribute-data-structure",
+    "attributes-clamping-and-bounds"
+  ],
+  "author a gameplay tag": [
+    "gameplay-tags-hierarchical-naming-convention",
+    "gameplay-tags-tag-container"
+  ],
+  "duration and periodic effects": [
+    "gameplay-effects-effect-structure",
+    "gameplay-effects-duration-policies",
+    "gameplay-effects-periodic-execution-1",
+    "gameplay-effects-periodic-execution-2",
+    "gameplay-effects-periodic-execution-3"
+  ],
+  "ability lifecycle": [
+    "gameplay-abilities-ability-definition",
+    "gameplay-abilities-lifecycle-state-machine",
+    "gameplay-abilities-commit-phase"
+  ],
+  "attribute sets": [
+    "attribute-sets-purpose-and-composition"
+  ],
+  "input integration": [
+    "input-integration-command-pattern-overview",
+    "input-integration-input-actions",
+    "input-integration-input-mappings",
+    "input-integration-input-modifiers-1",
+    "input-integration-input-modifiers-2"
+  ],
+  "gameplay cues / feedback": [
+    "gameplay-cues-design-philosophy"
+  ],
+  "networking and replication": [
+    "network-replication-replication-architecture",
+    "network-replication-client-side-prediction-1",
+    "network-replication-client-side-prediction-2",
+    "network-replication-prediction-model-normative-1",
+    "network-replication-prediction-model-normative-2",
+    "network-replication-prediction-model-normative-3",
+    "network-replication-prediction-model-normative-4",
+    "network-replication-server-reconciliation"
+  ],
+  "state persistence": [
+    "state-persistence-overview",
+    "state-persistence-gc-state-snapshot-1",
+    "state-persistence-gc-state-snapshot-2",
+    "state-persistence-restoration-protocol-1",
+    "state-persistence-restoration-protocol-2",
+    "state-persistence-restoration-protocol-3"
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "id": "E14-queued-instance-takes-its-duration-when-it-is-queued",
+  "series": "E",
+  "title": "RunInSequence: a queued instance evaluates its AttributeBased Duration when it is queued, not when it starts",
+  "spec": [
+    "9.4.2",
+    "9.6"
+  ],
+  "comment": "One controller, Focus 2 and Armor 0, both without bounds. Guard queues (RunInSequence), adds 10 to Armor, and has Duration AttributeBased on Target Focus, Coefficient 1: Duration = 1 × Focus + 0. Train is Instant and adds 3 to Focus. Guard a at 0: Duration = 1 × 2 = 2, runs [0, 2), Armor 10. Guard b at 1 is queued and is evaluated then (9.4.2, 'A queued instance is evaluated when it is queued'): Duration = 1 × 2 = 2. Train at 1.5: Focus 2 + 3 = 5; neither Duration changes (evaluated once, 9.4.2). At 2 a expires and b starts; only its clock waited, so it runs [2, 2 + 2) = [2, 4): Armor 10 until 4, then 0. Evaluated at its start instead, it would read Focus 5 and run to 2 + 5 = 7.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Focus",
+        "BaseValue": 2
+      },
+      {
+        "Name": "Armor",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Guard",
+        "DurationPolicy": "HasDuration",
+        "Duration": {
+          "Type": "AttributeBased",
+          "BackingAttribute": "Focus",
+          "Source": "Target",
+          "Coefficient": 1
+        },
+        "ExecutionPolicy": "RunInSequence",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "Train",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Focus",
+            "Operation": "Add",
+            "Magnitude": 3
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Guard"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Guard"
+    },
+    {
+      "at": 1.5,
+      "apply": "Train"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "queued"
+    },
+    {
+      "check": "state",
+      "at": 1.5,
+      "current": {
+        "Focus": 5,
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.5,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Armor": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 7,
+      "current": {
+        "Armor": 0
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Guard",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 2
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

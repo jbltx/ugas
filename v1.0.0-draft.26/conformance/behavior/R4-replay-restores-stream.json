@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "id": "R4-replay-restores-stream",
+  "description": "A replayed activation draws the same words again from the stream of its Seed and Sub; it does not continue the stream. Once authority has incorporated it, no speculative draw is left.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "seed": "42",
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10,
+            "draws": 2
+          }
+        ]
+      },
+      "expect": {
+        "rolls": {
+          "1:0": [
+            565663470,
+            3244226384
+          ]
+        },
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 10
+      },
+      "expect": {
+        "rolls": {
+          "1:0": [
+            565663470,
+            3244226384
+          ]
+        }
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [],
+        "checkpoint_frame": 0
+      },
+      "expect": {
+        "rolls": {
+          "1:0": [
+            565663470,
+            3244226384
+          ]
+        },
+        "journal": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "replay:1",
+          "replay-step:1",
+          "update:1"
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 2,
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              true
+            ]
+          }
+        ],
+        "resolved_through": 1,
+        "checkpoint_frame": 1
+      },
+      "expect": {
+        "rolls": {},
+        "journal": [],
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# label: invalid — a curve point is an object with In and Out, not a pair (§9.4.2)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.26/schemas/curve.json
+Name: DamageCurve
+Points:
+  - [1, 25]
+  - [5, 60]

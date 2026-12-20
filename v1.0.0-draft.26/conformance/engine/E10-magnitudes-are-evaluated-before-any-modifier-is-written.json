@@ -1,0 +1,88 @@
+{
+  "id": "E10-magnitudes-are-evaluated-before-any-modifier-is-written",
+  "series": "E",
+  "title": "Evaluate, then write: a Modifier reads the value from before its own execution",
+  "spec": [
+    "9.4.2"
+  ],
+  "comment": "One controller, Strength 10 and Power 0, both without bounds. Surge is Instant and self-applied, with two Modifiers in this authored order: Strength +5, then Power + Strength (AttributeBased on Target, Coefficient 1). All magnitudes of one execution are evaluated before any Modifier is written (9.4.2), so the Power Modifier reads Strength as it was before the execution, although the Strength Modifier comes first. First Surge at 1: magnitudes 5 and 10; Strength 10 + 5 = 15, Power 0 + 10 = 10 (not 15). Second Surge at 2: magnitudes 5 and 15; Strength 20, Power 10 + 15 = 25 (not 30).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Strength",
+        "BaseValue": 10
+      },
+      {
+        "Name": "Power",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Surge",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Strength",
+            "Operation": "Add",
+            "Magnitude": 5
+          },
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Strength",
+              "Source": "Target",
+              "Coefficient": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "first",
+      "at": 1,
+      "apply": "Surge"
+    },
+    {
+      "id": "second",
+      "at": 2,
+      "apply": "Surge"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "application",
+      "id": "first",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Strength": 15,
+        "Power": 10
+      },
+      "base": {
+        "Strength": 15,
+        "Power": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Strength": 20,
+        "Power": 25
+      },
+      "base": {
+        "Strength": 20,
+        "Power": 25
+      }
+    }
+  ]
+}

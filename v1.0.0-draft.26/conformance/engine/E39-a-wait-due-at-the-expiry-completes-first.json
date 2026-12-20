@@ -1,0 +1,152 @@
+{
+  "id": "E39-a-wait-due-at-the-expiry-completes-first",
+  "series": "E",
+  "title": "A wait of a granted ability due at the instant its effect expires completes first, and the tasks after it run before the expiry",
+  "spec": [
+    "9.3",
+    "9.8",
+    "10.7"
+  ],
+  "comment": "Rage (HasDuration 5, applied at 0) grants Roar and expires at 5. Roar is activated at 3: its WaitDelay of 2 is due at 5 (10.7 rule 7). At 5 the wait completes before the expiries due at that instant (10.7 rule 8, 9.3 rule 4; 9.8: the order of one instant applies to granted abilities with no new rule), so Hit runs (Health 90) and Roar ends with its last task (10.7 rule 3). Then Rage expires: no attempt is left to cancel, the grant goes, then the instance (9.8 rule 4). A runtime that processed the expiry first would cancel Roar and skip Hit: Health 100.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Rage",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Roar"
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Roar",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Roaring"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 2
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "rage",
+      "at": 0,
+      "apply": "Rage"
+    },
+    {
+      "id": "roar",
+      "at": 3,
+      "activate": "Roar"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "roar",
+      "outcome": "activated"
+    },
+    {
+      "check": "active",
+      "at": 4.9,
+      "ability": "Roar",
+      "active": true
+    },
+    {
+      "check": "grants",
+      "at": 4.9,
+      "grants": [
+        {
+          "ability": "Roar",
+          "level": 1,
+          "held_by": "rage"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 90
+      },
+      "tags": {
+        "State.Roaring": 0
+      }
+    },
+    {
+      "check": "active",
+      "at": 5,
+      "ability": "Roar",
+      "active": false
+    },
+    {
+      "check": "grants",
+      "at": 5,
+      "grants": []
+    },
+    {
+      "check": "events",
+      "effect": "Hit",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 5
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Rage",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 5
+        }
+      ]
+    }
+  ]
+}

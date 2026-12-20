@@ -1,0 +1,211 @@
+{
+  "id": "E31-a-merged-region-effect-ends-when-the-first-region-is-left",
+  "series": "E",
+  "title": "Two overlapping regions that list one RunInMerge effect share its instance, which ends when the first is left",
+  "spec": [
+    "9.6",
+    "17.4"
+  ],
+  "comment": "E30's geometry, A at [0, 0, 0] and B at [8, 0, 0], radius 6, both granting Zone.Hot, both applying Scorch (Infinite, RunInMerge, Armor -2). `camper` (Armor 10) starts at x = -20, outside both. At 1, x = 0: A applies Scorch, Armor 8. At 2, x = 4: B's application merges into that instance (9.6), so its application refers to the same one: Armor 8, Zone.Hot 2. At 3, x = 8: leaving A removes the instance A's application refers to, which is the merged one, for both regions (17.4 rule 1): Armor 10 while still in B, Zone.Hot 1. The evaluation at 4 finds it still in B: no new entry, no new application, Armor 10.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Scorch",
+        "DurationPolicy": "Infinite",
+        "ExecutionPolicy": "RunInMerge",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": -2
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Embers",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "camper",
+          "Position": [
+            -20,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "A",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 6,
+          "AppliedEffects": [
+            "Scorch"
+          ],
+          "GrantedTags": [
+            "Zone.Hot"
+          ]
+        },
+        {
+          "Name": "B",
+          "Shape": "Sphere",
+          "Origin": [
+            8,
+            0,
+            0
+          ],
+          "Radius": 6,
+          "AppliedEffects": [
+            "Scorch"
+          ],
+          "GrantedTags": [
+            "Zone.Hot"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "camper",
+      "to": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "move": "camper",
+      "to": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 2,
+      "evaluate": "regions"
+    },
+    {
+      "at": 3,
+      "move": "camper",
+      "to": [
+        8,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 3,
+      "evaluate": "regions"
+    },
+    {
+      "at": 4,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "camper",
+      "at": 1,
+      "current": {
+        "Armor": 8
+      },
+      "tags": {
+        "Zone.Hot": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "camper",
+      "at": 2,
+      "current": {
+        "Armor": 8
+      },
+      "tags": {
+        "Zone.Hot": 2
+      }
+    },
+    {
+      "check": "state",
+      "controller": "camper",
+      "at": 3,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Hot": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "camper",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Hot": 1
+      }
+    },
+    {
+      "check": "events",
+      "controller": "camper",
+      "effect": "Scorch",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "merged",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "id": "E75-a-world-load-ranks-the-instances-of-all-controllers-by-activation-order",
+  "series": "E",
+  "title": "After a world load the executions of one instant run in the order the instances became active, across controllers, not in the order of Instances",
+  "spec": [
+    "9.3",
+    "9.4.2",
+    "14.3.2",
+    "14.3.5",
+    "14.6"
+  ],
+  "comment": "dancer is created first, drummer second. At 0 Crescendo (3, period 1, Tempo +10 at each execution) is applied to drummer, then Sway (3, period 1) to dancer with drummer as instigator: each execution adds drummer's Tempo, read then (9.4.2, as E07's Song). Crescendo became active first. At 1, 2 and 3 both execute, in the order they became active (9.3 rule 4): Crescendo writes Tempo, then Sway reads it. The world save at 0.5 holds that order in ActivationOrder, drummer's record before dancer's, while Instances lists dancer first; Sway's record names drummer and keeps Tempo's Current Value at the capture, 10, in SourceLastValues (14.3.2). After the restore at 0.5: at 1 Tempo 20 then Health 100 + 20 = 120; at 2 Tempo 30, Health 150; at 3 Tempo 40, Health 190, and both expire. A runtime that ranks the restored instances by Instances order, or controller by controller in creation order, runs Sway first: 110, 130, 160. The record's InstigatorGC names an instance listed after its own in Instances: the name is resolved once every instance is created (Part A).",
+  "world": {
+    "configurations": [
+      {
+        "name": "Dancer",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      },
+      {
+        "name": "Drummer",
+        "attributes": [
+          {
+            "Name": "Tempo",
+            "BaseValue": 10
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Crescendo",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Tempo",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "Sway",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Tempo",
+              "Coefficient": 1
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Stage",
+      "Placements": [
+        {
+          "Controller": "Dancer",
+          "InstanceId": "dancer"
+        },
+        {
+          "Controller": "Drummer",
+          "InstanceId": "drummer"
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Crescendo",
+      "target": "drummer"
+    },
+    {
+      "at": 0,
+      "apply": "Sway",
+      "source": "drummer",
+      "target": "dancer"
+    },
+    {
+      "at": 0.5,
+      "save": "w"
+    },
+    {
+      "at": 0.5,
+      "restore": "w",
+      "id": "back"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "w",
+      "time": 0.5,
+      "instances": [
+        {
+          "id": "dancer",
+          "position": null
+        },
+        {
+          "id": "drummer",
+          "position": null
+        }
+      ],
+      "order": [
+        {
+          "controller": "drummer",
+          "effect": "Crescendo"
+        },
+        {
+          "controller": "dancer",
+          "effect": "Sway"
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "dancer",
+      "effects": [
+        {
+          "EffectClass": "Sway",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "drummer",
+          "RemainingDuration": 2.5,
+          "PeriodicState": {
+            "PeriodElapsed": 0.5,
+            "ExecutionCount": 0
+          },
+          "SourceLastValues": {
+            "Tempo": 10
+          }
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "dancer",
+      "at": 1,
+      "base": {
+        "Health": 120
+      }
+    },
+    {
+      "check": "state",
+      "controller": "dancer",
+      "at": 2,
+      "base": {
+        "Health": 150
+      }
+    },
+    {
+      "check": "state",
+      "controller": "dancer",
+      "at": 3,
+      "base": {
+        "Health": 190
+      }
+    },
+    {
+      "check": "state",
+      "controller": "drummer",
+      "at": 3,
+      "base": {
+        "Tempo": 40
+      }
+    }
+  ]
+}

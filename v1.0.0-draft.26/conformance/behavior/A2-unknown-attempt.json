@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "A2-unknown-attempt",
+  "description": "A result or cancellation for an attempt that was never registered is discarded.",
+  "model": "async",
+  "steps": [
+    {
+      "op": "resolve",
+      "args": {
+        "id": "ghost"
+      },
+      "expect": {
+        "pending": [],
+        "terminal": {},
+        "commits": [],
+        "trace": []
+      }
+    },
+    {
+      "op": "cancel",
+      "args": {
+        "id": "ghost"
+      },
+      "expect": {
+        "pending": [],
+        "terminal": {},
+        "trace": []
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "A",
+        "timeout": 1
+      },
+      "expect": {
+        "pending": [
+          "A"
+        ]
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "ghost"
+      },
+      "expect": {
+        "pending": [
+          "A"
+        ],
+        "commits": [],
+        "mana": 100
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 1
+      },
+      "expect": {
+        "pending": [],
+        "terminal": {
+          "A": "Rejected"
+        },
+        "trace": [
+          "pending:A",
+          "rejected:A"
+        ]
+      }
+    }
+  ]
+}

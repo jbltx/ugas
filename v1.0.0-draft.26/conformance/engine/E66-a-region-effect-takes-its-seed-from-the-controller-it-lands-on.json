@@ -1,0 +1,168 @@
+{
+  "id": "E66-a-region-effect-takes-its-seed-from-the-controller-it-lands-on",
+  "series": "E",
+  "title": "A region's application takes its seed from the controller stream of the controller it is applied to",
+  "spec": [
+    "9.5",
+    "9.5.1",
+    "17.4",
+    "18.2"
+  ],
+  "comment": "Hail is HasDuration 4, Period 1, with one Roll: each execution draws NextInt(1, 7) from the instance's effect stream and adds -1 × the roll to Health's Base Value (9.5). An instance applied at t executes at t+1 to t+4, the last at its expiry instant, before the expiry (9.3). Two configurations, Alpha with Seed 42 and Beta with Seed 2429506107436103504: placement a is an Alpha, b a Beta, both inside Squall at the load's evaluation at 0 (18.2 rule 3). A region's application is not made by an activation, so it takes its seed from the target GC's controller stream (9.5 rule 3, 'by a region'): one seed per target, each from its own stream. a's controller stream (42, 0) gives 2429506107436103504: 1, 1, 1, 6 at 1, 2, 3, 4, so 99, 98, 97, 91. b's controller stream (2429506107436103504, 0) gives 16324653828106205616: 5, 5, 5, 1, so 95, 90, 85, 84. The two draws are on two streams, so their order does not matter (9.5 rule 3). A runtime that drew both seeds from one stream in placement order (a's, say) gives b 1, 6, 4, 4: 99, 93, 89, 85; one that drew a region's seeds from a world or region stream gives values of neither Seed.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Alpha",
+        "seed": "42",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      },
+      {
+        "name": "Beta",
+        "seed": "2429506107436103504",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Moor",
+      "Placements": [
+        {
+          "Controller": "Alpha",
+          "InstanceId": "a",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Beta",
+          "InstanceId": "b",
+          "Position": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Squall",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "AppliedEffects": [
+            "Hail"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 2,
+      "base": {
+        "Health": 98
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 3,
+      "base": {
+        "Health": 97
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 4,
+      "base": {
+        "Health": 91
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 1,
+      "base": {
+        "Health": 95
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 2,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 3,
+      "base": {
+        "Health": 85
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 4,
+      "base": {
+        "Health": 84
+      }
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "id": "E107-no-anchor-no-area",
+  "series": "E",
+  "title": "An area application made to a controller with no anchor, with no WorldOrigin, fails and changes nothing; it does not fall back on the instigator's anchor",
+  "spec": [
+    "9.1",
+    "17.1",
+    "17.3"
+  ],
+  "comment": "Blast as in E106. caster is on team blue at the origin. ghost is on team red and has no Position: it is a non-spatial controller (17.1). near is on team red at 2. At 1 caster applies Blast to ghost with no WorldOrigin: ghost has no anchor, so there is no origin and the area application is not made. It changes nothing: near reads 100 and has no event of Blast. At 2 caster applies Blast to ghost and supplies the WorldOrigin [2, 0, 0]: the origin is that point, the application needs no anchor of ghost, and it is made. Within 4 of the point: near at 0 (ghost is non-spatial and no query returns it, 17.2 rule 4). near 90. At 3 ghost applies Blast to itself: no origin, the application is not made. ghost reads 100 throughout. A runtime that fell back on the instigator's anchor at 1 hits near then (2 units from caster): near reads 90 at 1 and 80 at 3.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Mage",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "blue"
+      },
+      {
+        "name": "Grunt",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "red"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Blast",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 4,
+          "Affiliation": "Hostile"
+        }
+      }
+    ],
+    "scene": {
+      "Name": "Field",
+      "Placements": [
+        {
+          "Controller": "Mage",
+          "InstanceId": "caster",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "ghost"
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "near",
+          "Position": [
+            2,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "lost",
+      "at": 1,
+      "apply": "Blast",
+      "source": "caster",
+      "target": "ghost"
+    },
+    {
+      "id": "placed",
+      "at": 2,
+      "apply": "Blast",
+      "source": "caster",
+      "target": "ghost",
+      "origin": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "self",
+      "at": 3,
+      "apply": "Blast",
+      "target": "ghost"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "application",
+      "id": "lost",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "controller": "near",
+      "at": 1,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "application",
+      "id": "placed",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "near",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "application",
+      "id": "self",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "controller": "near",
+      "at": 4,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ghost",
+      "at": 4,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "events",
+      "controller": "near",
+      "effect": "Blast",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        }
+      ]
+    }
+  ]
+}

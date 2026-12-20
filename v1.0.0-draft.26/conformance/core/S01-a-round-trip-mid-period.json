@@ -1,0 +1,155 @@
+{
+  "id": "S01-a-round-trip-mid-period",
+  "series": "S",
+  "title": "A save between two executions keeps the time left and the phase of the next execution",
+  "spec": [
+    "14.3.1",
+    "14.3.3",
+    "14.4"
+  ],
+  "comment": "Poison executes at 1, 2, ... 10 and expires at 10. At 2.5 it has 7.5 left, 0.5 of its period elapsed and two scheduled executions done. After the restore the next execution is due 0.5 later, at 3, and the expiry at 10 is still the instant of the tenth execution, which runs first. A restore that restarted the period would execute at 3.5, and Health at 3 would still be 90.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Poison",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Poison",
+      "id": "poison"
+    },
+    {
+      "at": 2.5,
+      "save": "mid"
+    },
+    {
+      "at": 2.5,
+      "restore": "mid",
+      "id": "load"
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "base": {
+        "Health": 90
+      },
+      "effects": [
+        {
+          "EffectClass": "Poison",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 7.5,
+          "PeriodicState": {
+            "PeriodElapsed": 0.5,
+            "ExecutionCount": 2
+          }
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 85
+      }
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "base": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Poison",
+      "count": 10
+    },
+    {
+      "check": "events",
+      "effect": "Poison",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "executed",
+          "at": 5
+        },
+        {
+          "event": "executed",
+          "at": 6
+        },
+        {
+          "event": "executed",
+          "at": 7
+        },
+        {
+          "event": "executed",
+          "at": 8
+        },
+        {
+          "event": "executed",
+          "at": 9
+        },
+        {
+          "event": "executed",
+          "at": 10
+        },
+        {
+          "event": "expired",
+          "at": 10
+        }
+      ]
+    }
+  ]
+}

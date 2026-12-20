@@ -1,0 +1,102 @@
+{
+  "id": "M13-queued-instance-keeps-its-level",
+  "series": "M",
+  "title": "RunInSequence: a queued instance runs at the level it was applied at",
+  "spec": [
+    "9.4.2",
+    "9.6",
+    "9.9"
+  ],
+  "comment": "Guard queues. The first application, at level 1, adds 10 for 2. The second is made at 1 at level 3 and waits. When it starts at 2 it adds 30, the magnitude of its own level, until 4.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Armor",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Guard",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ExecutionPolicy": "RunInSequence",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Curve": "PowerByLevel"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "Name": "PowerByLevel",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 10
+          },
+          {
+            "In": 3,
+            "Out": 30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Guard",
+      "level": 1
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Guard",
+      "level": 3
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "queued"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Armor": 30
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.5,
+      "current": {
+        "Armor": 30
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Armor": 0
+      }
+    }
+  ]
+}

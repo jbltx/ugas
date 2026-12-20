@@ -1,0 +1,11 @@
+# label: invalid — a configuration holds no saved state; a Current Value belongs in a gc_snapshot (§4.6, §14)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.26/schemas/gameplay_controller.json
+Name: GC_Goblin
+OwnerActor:
+  ActorID: goblin-1
+AttributeSets:
+  - Name: VitalsSet
+    Attributes:
+      - Name: Health
+        BaseValue: 42
+        CurrentValue: 42

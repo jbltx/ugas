@@ -1,0 +1,144 @@
+{
+  "id": "E40-a-removal-at-the-instant-of-the-wait-cancels",
+  "series": "E",
+  "title": "An explicit removal of the granting effect at the instant a wait is due comes first: the ability is cancelled and the tasks after the wait are skipped",
+  "spec": [
+    "8.6",
+    "9.3",
+    "9.8",
+    "10.7"
+  ],
+  "comment": "As E39, with Rage Infinite and removed at 5. Roar's wait is due at 5. An effect removal is a call made from outside the sequence, so it is processed before the wait due at its instant (10.7 rule 8, 9.3 rule 6). The removal cancels Roar first (9.8 rule 4): the waiting task is cancelled and Hit, not a cleanup task, is skipped (8.6, 10.7 rule 5; the second consequence of 10.7 rule 8). Health stays 100, and nothing hits later.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Rage",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Roar"
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Roar",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Roaring"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 2
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "rage",
+      "at": 0,
+      "apply": "Rage",
+      "remove_at": 5
+    },
+    {
+      "id": "roar",
+      "at": 3,
+      "activate": "Roar"
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "roar",
+      "outcome": "activated"
+    },
+    {
+      "check": "active",
+      "at": 4.9,
+      "ability": "Roar",
+      "active": true
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 100
+      },
+      "tags": {
+        "State.Roaring": 0
+      }
+    },
+    {
+      "check": "active",
+      "at": 5,
+      "ability": "Roar",
+      "active": false
+    },
+    {
+      "check": "grants",
+      "at": 5,
+      "grants": []
+    },
+    {
+      "check": "state",
+      "at": 7,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Hit",
+      "sequence": []
+    },
+    {
+      "check": "events",
+      "effect": "Rage",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "id": "E23-a-region-applies-on-entry-and-removes-its-own-instance-on-exit",
+  "series": "E",
+  "title": "A region applies its effects on entry and removes exactly its own instance on exit; it is evaluated at load",
+  "spec": [
+    "17.4",
+    "18.3"
+  ],
+  "comment": "Walker: Speed 10. Swamp is a sphere at [10, 0, 0], radius 5, applying Slow (Infinite, Speed -4, State.Slowed) and granting Zone.Swamp. `inside` is placed at the Swamp's centre, so the evaluation at load (18.3 step 4) applies Slow to it: Speed 6 at 0. `walker` starts at the origin, 10 away. At 1 it steps to [8, 0, 0] and enters: Speed 6, State.Slowed 1, Zone.Swamp 1. At 2 the timeline applies a second Slow to it (RunInParallel, its own instance): Speed 2, State.Slowed 2. At 3 it steps out to [20, 0, 0]: the region removes the instance it applied and only that one (17.4 rule 1): Speed 6, State.Slowed 1, Zone.Swamp 0. At 4 it steps back in to [10, 0, 0]: a new region instance, Speed 2, State.Slowed 2.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Slow",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Add",
+            "Magnitude": -4
+          }
+        ],
+        "GrantedTags": [
+          "State.Slowed"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Marsh",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "inside",
+          "Position": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Walker",
+          "InstanceId": "walker",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Swamp",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "AppliedEffects": [
+            "Slow"
+          ],
+          "GrantedTags": [
+            "Zone.Swamp"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "walker",
+      "to": [
+        8,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "apply": "Slow",
+      "target": "walker"
+    },
+    {
+      "at": 3,
+      "move": "walker",
+      "to": [
+        20,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 3,
+      "evaluate": "regions"
+    },
+    {
+      "at": 4,
+      "move": "walker",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 4,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "inside",
+      "at": 0,
+      "current": {
+        "Speed": 6
+      },
+      "tags": {
+        "State.Slowed": 1,
+        "Zone.Swamp": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "at": 0,
+      "current": {
+        "Speed": 10
+      },
+      "tags": {
+        "Zone.Swamp": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "at": 1,
+      "current": {
+        "Speed": 6
+      },
+      "tags": {
+        "State.Slowed": 1,
+        "Zone.Swamp": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "at": 2,
+      "current": {
+        "Speed": 2
+      },
+      "tags": {
+        "State.Slowed": 2
+      }
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "at": 3,
+      "current": {
+        "Speed": 6
+      },
+      "tags": {
+        "State.Slowed": 1,
+        "Zone.Swamp": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "at": 4,
+      "current": {
+        "Speed": 2
+      },
+      "tags": {
+        "State.Slowed": 2,
+        "Zone.Swamp": 1
+      }
+    },
+    {
+      "check": "events",
+      "controller": "walker",
+      "effect": "Slow",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 3
+        },
+        {
+          "event": "applied",
+          "at": 4
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "inside",
+      "effect": "Slow",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        }
+      ]
+    }
+  ]
+}
