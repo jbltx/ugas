@@ -127,6 +127,14 @@
     "keyword": "required",
     "path": "Area"
   },
+  "effect_expiration_effects_infinite.yaml": {
+    "keyword": "const",
+    "path": "DurationPolicy"
+  },
+  "effect_expiration_effects_instant.yaml": {
+    "keyword": "const",
+    "path": "DurationPolicy"
+  },
   "effect_granted_ability_level_zero.yaml": {
     "keyword": "minimum",
     "path": "GrantedAbilities/0/Level"

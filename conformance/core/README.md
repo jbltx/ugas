@@ -39,11 +39,12 @@ renumbered, and its file is `<id>.json`.
 | **T** | Tag reference counts: several grants of one tag, removal order, parent counts (`AllTagCounts`), owned tags, a tag held whatever its count (`has_tags`) | §7.2, §7.3, §9.7 |
 | **M** | Magnitudes at a level: a curve at, between and outside its points, `Value × Curve`, a `Duration` read from a curve, each instance at its own level, a merge that changes the level, a queued instance, an unresolved or refused curve, a cost check at a grant's level | §8.3, §9.1, §9.4.2, §9.6, §9.9 |
 | **G** | Genre-pack signature mechanics, built from each pack's real entity files; `G17` the grants of a pack controller's configuration, `G18` the grant a startup effect holds (`held_by` null) | pack specs, §4.3, §8.1, §9.8 |
-| **S** | Saves and restores: the snapshot a capture writes (record order, remaining duration, period phase, `ExecutionCount`, queue positions, the level of a merge, no generated effect), a capture that closes its instant, and a restore that executes nothing again, keeps the handles, never issues one twice, stores Base Values verbatim and generates the owned tags again; a load of a document written in the scenario, accepted or refused with each reason one controller can show, a refused load that changes nothing, and the snapshot of a pack world. `S45` to `S53` save grants: the grants no instance holds and the grant handles of each record, a waiting record that holds none, grant order and grant handles kept by a restore, and the load refusals about grant handles. `S54` to `S68` advance a document (§14.5): an advance by 0 and a refused one, the copies an expiry removes, starts at one instant in their predecessors' order, a starter's execution on application, a starter that also expires, executions due at an expiry and at the end of the gap, thirty days in one entry, the order of the list, the `ActivationOrder` of a starter, the clock reading, an advanced save that goes on as live play, the last handles an advance writes, and an advance that does not check the owner a load checks. `S69` to `S76` save random streams (§14.3.6): a restored instance and a restored controller stream that go on where they were, a waiting record that holds its seed with `Draws` 0, a written record's stream installed as written and a document without `Stream` that leaves the controller stream as it was, the load refusals about streams (a record without its `Stream`, a `Stream` on an effect that does not draw, an unknown `Profile`, a `State` above 64 bits), and an advance that lists the executions of a `Roll` effect and leaves every `Stream` as saved | §9.9, §14 |
+| **S** | Saves and restores: the snapshot a capture writes (record order, remaining duration, period phase, `ExecutionCount`, queue positions, the level of a merge, no generated effect), a capture that closes its instant, and a restore that executes nothing again, keeps the handles, never issues one twice, stores Base Values verbatim and generates the owned tags again; a load of a document written in the scenario, accepted or refused with each reason one controller can show, a refused load that changes nothing, and the snapshot of a pack world. `S45` to `S53` save grants: the grants no instance holds and the grant handles of each record, a waiting record that holds none, grant order and grant handles kept by a restore, and the load refusals about grant handles. `S54` to `S68` advance a document (§14.5): an advance by 0 and a refused one, the copies an expiry removes, starts at one instant in their predecessors' order, a starter's execution on application, a starter that also expires, executions due at an expiry and at the end of the gap, thirty days in one entry, the order of the list, the `ActivationOrder` of a starter, the clock reading, an advanced save that goes on as live play, the last handles an advance writes, and an advance that does not check the owner a load checks. `S69` to `S76` save random streams (§14.3.6): a restored instance and a restored controller stream that go on where they were, a waiting record that holds its seed with `Draws` 0, a written record's stream installed as written and a document without `Stream` that leaves the controller stream as it was, the load refusals about streams (a record without its `Stream`, a `Stream` on an effect that does not draw, an unknown `Profile`, a `State` above 64 bits), and an advance that lists the executions of a `Roll` effect and leaves every `Stream` as saved. `S77` advances a record whose effect lists `ExpirationEffects`: the second list names them, and nothing is applied | §9.9, §14 |
 | **H** | Abilities granted by an effect: a grant made when an instance becomes active and removed when it ends, the entry's level, one set of grants per running instance under each execution policy, no grant from a waiting, failed or rejected-at-the-cap application, a grant handed over by `ReplaceOldest` (`H16`), grant order across configuration, title-code and effect grants, a second grant of an ability already held, the order of one instant, and the grant of an instance that executes on application (`H15`) | §4.5, §8.1, §9.3, §9.6, §9.8 |
 | **D** | Random draws: a controller stream from `world.seed`, a derived seed taken by each application of an effect with `Executions` before the application tests (a rejected, queued or merged application included), one effect stream per instance that every execution continues, one per Instant application, a waiting instance that keeps the seed it took, a merged application whose seed is unused; `D07` and `D08` an execution that writes its `Modifiers`, then its results, in one Base Value write clamped once. A save of a world that draws is series S (`S69` to `S76`), and series D takes part in the round-trip and advance passes | §9.1, §9.5, §9.5.1, §9.6 |
 | **Q** | Gameplay Cue notifications: `Execute` from an Instant application and from every periodic execution (after the `Add` on application), `Add` and `Remove` by the count of active instances that carry a cue tag (two effects, two parallel instances, a tag listed twice), nothing from a waiting, merged or failed application, a queued instance that sends `Add` when it starts only if the count goes 0 → 1, an explicit removal, `GetActiveCues` (`active_cues`), and cue checks that leave the effect name out | §12.4 |
 | **W** | Removal on application, with tags: an application that lists `RemoveEffectsWithTags` removes the instances of other effects whose `GrantedTags` or `EffectTags` match (a parent tag included), waiting ones first, after its own write or start; a failed application removes nothing; a generated effect and the applying effect's own instances are left | §9.1, §9.6 |
+| **F** | Follow-up at expiry: an instance that expires applies its effect's `ExpirationEffects`, at its level, in listed order, after the execution due at the expiry and after its successor's start, each tested on its own; an instance removed, also at the instant of its expiry, applies none | §9.2, §9.3 |
 | **E** | Scenarios that use an [engine part](#engine-parts). Kept in `../engine/`; this corpus holds none. `E62` to `E67` pin the streams of activations and of several controllers, `E68` the clamp order of one Base Value write | §5.2, §8, §9.4.2, §9.5, §10, §17, §18 |
 
 `manifest.json` lists every scenario id once, in order: by series letter, then by
@@ -107,7 +108,8 @@ Exactly one of `world` and `pack`.
   `ApplicationRequiredTags`, `ApplicationBlockedTags`, `ExecutionPolicy`,
   `MaxInstances`, `OverflowPolicy`, `Priority`, `GameplayCues` (cue tags, a tag listed twice allowed and
   counted once, §12.4), `EffectTags` (never granted, read only to match a removal) and
-  `RemoveEffectsWithTags` (§9.1). Two simplifications: a `Duration` or `Magnitude` with a
+  `RemoveEffectsWithTags` (§9.1), `ExpirationEffects` (names of `effects` of the world, on a
+  `HasDuration` effect, §9.2). Two simplifications: a `Duration` or `Magnitude` with a
   static value is a plain number (what a `ScalableFloat` with a static `Value` resolves
   to), and nothing else of the effect schema is present. Defaults are the
   specification's: `ExecuteOnApplication` false, `ExecutionPolicy` `RunInParallel`,
@@ -202,7 +204,7 @@ a `grants` check name them. The reference grants them and never runs one: an
 
 A consumer converts a pack effect to the neutral shape above. `Metadata` does not
 change the attribute or tag state of one controller and is ignored. `GameplayCues`,
-`EffectTags` and `RemoveEffectsWithTags` are kept: they are read as an inline
+`EffectTags`, `RemoveEffectsWithTags` and `ExpirationEffects` are kept: they are read as an inline
 effect's are. The reference adapter refuses everything else it cannot
 express — `Executions` (except the conformance calculation `Roll`, which is written
 inline), `Area`, a `SetByCaller` or `CustomCalculation` magnitude —
@@ -354,9 +356,9 @@ Each entry of `expect` has a `check`:
 | `active_cues` | one of `at` / `after` / `before`; `cues` | What `GetActiveCues` (§12.4) returns at the moment: one entry per cue tag whose count is at least 1, each `{cue, effect, level}`, the `EffectName` and `Level` of the running instance carrying the tag that became active first, in the order those instances became active. Two tags of one instance are in the order its effect lists them. Compared exactly, in order. `effect` and `level` are each optional in an expectation entry and not compared when absent. |
 | `affordable` | `at`, `cost`, `affordable`, `level` | The §8.3 cost check for an Instant cost effect at `at`: its modifiers, read at `level` (the level of the ability's grant, §9.9; default 1), applied to each Base Value in authored order without clamping leave it at or above the attribute's resolved `Min` (0 when it has none). |
 | `saved` | `save`, any of `effects`, `base`, `grants`, `stream` | The snapshot a `save` entry wrote (§14.2, §14.3). It must validate against `schemas/gc_snapshot.json` and break no rule of §14.4.1 that needs no game data: a `Handle` used twice, a `LastEffectHandle` below a `Handle`, a running record after a waiting one, `QueueIndex` values of one effect that are not `0 .. n−1`, a waiting record with period progress or `GrantHandles`, `ActivationOrder` on some but not all running records or not ascending, a grant handle used twice (a `GrantedAbilities` `Handle` or a `GrantHandles` entry), a `LastGrantHandle` below a grant handle. Its `GrantedAbilities` is in grant order, ascending `Handle`. Its Attribute Sets are named as under [Saves and restores](#saves-and-restores), in that order. `base` compares `BaseValue`s. `effects` is the whole `ActiveEffects` list, in order; each expected record is compared field by field, and a field it leaves out must be absent from the document, except `Handle` and `ActivationOrder`, which it never writes, and `SourceLastValues`, which it may write (compared within the tolerance, exactly its keys) and which left out asserts nothing. `QueueIndex` is written flat for `ExecutionPolicyState`, and `GrantHandles` is written as a count: how many grants the record holds. `grants` is the whole `GrantedAbilities` list, in order, each compared on `AbilityClass`, `Level` and `InputID` (absent means absent) and not on `Handle`. Each Attribute Set holds exactly the attributes the controller registers. Four keys observe what an advance changes (§14.5): `copies` (whether any `CurrentValue` copy is present), `activation_order` (`true`: every running record carries an `ActivationOrder`; `false`: none does), `capture_timestamp` (the `CaptureTimestamp`, `null` for none) and `last_handles` (an object with `effect` for `LastEffectHandle` and `grant` for `LastGrantHandle`, at least one: an integer is the value the document writes, `null` means the member is absent, a key left out asserts nothing). `stream` is the snapshot's `Stream`, the controller stream (§14.3.6): `{"State": "11128187739024068158", "Draws": 2}`, `State` as decimal text and `Draws` as an integer, both compared exactly (`Profile` and `Increment` are not). Every snapshot has one (§9.5 rule 3, §14.3.6), so `stream` takes no `null`; left out, it asserts nothing. A scenario whose world has no `seed` does not assert it: that Seed is the runtime's choice. A record of `effects` may hold `Stream` in the same shape, the instance's effect stream, or `null`, the record has none (an effect without `Executions`); unlike the other record fields, a `Stream` left out asserts nothing. A `saved` check names a save or an advance's `as`. In a scenario with several controllers the check reads the document it names. For a snapshot of one controller it is as above. For a world save (§14.6) with `controller` it reads that instance's `Snapshot` with the keys above and `regions`: the snapshot's memberships in order, each `{"Region": name, "AppliedEffects": [positions]}`, a position being the index from 0 of the record in `effects` that the membership names. Without `controller` it reads the world save: `time` (`Time`, the world's clock), `instances` (the whole list in order, each `id`, and optional `position` as `[x, y, z]` or `null` for none, `controller` and `team`, which a placement's entry must not have), `order` (the running records of every snapshot in ascending `ActivationOrder`, each `{"controller", "effect"}`), `copies` (a copy in any snapshot) and `capture_timestamp` (the world save's and every snapshot's, the same; `null`: none has one). A world save must validate against `schemas/world_save.json`, name the scenario's scene, list no `InstanceId` twice, hold in each snapshot the `OwnerActorID` of its entry, carry an `ActivationOrder` on every running record and use none twice. An expected record may hold `SourceLastValues` and `CapturedAttributes` (`{"Source": {…}, "Target": {…}}`, each side optional, compared within the tolerance), and has no `InstigatorGC` for a record without one. |
-| `grants` | one of `at` / `after` / `before`; `grants` | Every grant of the controller, in grant order (§8.1): what `GetGrantedAbilities` (§4.5) returns. Each entry has `ability`, `level` and, when the grant has them, `input` (its `InputID`) and `held_by`: the `id` of the timeline entry whose application created the effect instance that holds the grant (§9.8) — the entry that started or queued it, and for a merge the one that started it. A grant held by an instance no timeline entry applied (a startup effect's, or a region's in a scene) has `"held_by": null`: the key is there, with no entry to name. A grant no instance holds (the configuration's, or a `grant` entry's) has no `held_by`. The list is compared exactly, in order. One controller, in an inline world or a pack world. |
+| `grants` | one of `at` / `after` / `before`; `grants` | Every grant of the controller, in grant order (§8.1): what `GetGrantedAbilities` (§4.5) returns. Each entry has `ability`, `level` and, when the grant has them, `input` (its `InputID`) and `held_by`: the `id` of the timeline entry whose application created the effect instance that holds the grant (§9.8) — the entry that started or queued it, and for a merge the one that started it. A grant held by an instance no timeline entry applied (a startup effect's, a region's in a scene, or one an expiry applied, §9.2) has `"held_by": null`: the key is there, with no entry to name. A grant no instance holds (the configuration's, or a `grant` entry's) has no `held_by`. The list is compared exactly, in order. One controller, in an inline world or a pack world. |
 | `advance` | `as`, `outcome`, `reason` when the document was refused, optional `issues_grant_handles` | What an `advance` entry did (§14.5): `advanced`, or `refused` with no list and nothing changed. A refusal of the document has the §14.4.1 reason; a refusal of a negative `by` has none. `issues_grant_handles` asserts whether the advanced document's `LastGrantHandle` is above the greatest grant handle of its source (its `LastGrantHandle`, or its greatest grant handle when it has none): a record that starts in the gap takes grant handles, also when it expires there (`S59`). It reads an absent `LastGrantHandle` as its §14.4 default, the greatest grant handle of the document (0 when none), in both the source and the advanced document. |
-| `missed` | `as`, `list` | The list an advance returned (`MissedExecutions`, §14.5), in order: one entry per instance with at least one listed execution, in the order the instances became active. Each entry is `effect` (the `EffectClass` of its `Record`), `apply` (the `id` of the `apply` entry whose application made the instance, as `held_by` names one; `null` for an instance no timeline entry applied, a startup effect's or a record of a written document), `first_at` (`FirstAt`: tick time after the capture, not scenario time), `period`, `count` (`Count`, the execution on application included) and `on_application`. `first_at` and `period` are compared within the tolerance, the rest exactly. An entry of the timeline whose instance an entry lists has an `id`. In a scenario with a scene each entry also has `owner`, the controller its `Owner` names: the list is one list for the world save, in the order the instances became active across controllers (`E85`). |
+| `missed` | `as`, `list` | The list an advance returned (`MissedExecutions`, §14.5), in order: one entry per instance with at least one listed execution, in the order the instances became active. Each entry is `effect` (the `EffectClass` of its `Record`), `apply` (the `id` of the `apply` entry whose application made the instance, as `held_by` names one; `null` for an instance no timeline entry applied, a startup effect's, one an expiry applied or a record of a written document), `first_at` (`FirstAt`: tick time after the capture, not scenario time), `period`, `count` (`Count`, the execution on application included) and `on_application`. `first_at` and `period` are compared within the tolerance, the rest exactly. An entry of the timeline whose instance an entry lists has an `id`. In a scenario with a scene each entry also has `owner`, the controller its `Owner` names: the list is one list for the world save, in the order the instances became active across controllers (`E85`). Optional `expirations`: the second list (`MissedExpiration`), in the order the expiries were processed, each entry `effect`, `apply` (as above), `at` (`At`, tick time after the capture, compared within the tolerance) and `effects` (its `ExpirationEffects`, in order), and `owner` in a scene; without the key, that list is not compared (`S77`). |
 | `load` | `id`, `outcome`, `reason` when refused | What a `load` entry did: `loaded` (the document replaced the state), or `refused` with the reason of §14.4.1 the runtime reported: `unsupported-version`, `malformed`, `unknown-reference`, `content-mismatch`, `dependency-cycle` or `value-mismatch`. |
 
 An `executions`, `saved` or `missed` check may hold `"report": true` in place of its
@@ -396,7 +398,8 @@ Events due at the same time are processed in this order (§9.3 rules 4 and 6):
 1. effect applications and `grant` entries, in timeline order (at `t = 0`: owned tags, startup effects, then the timeline);
 2. explicit removals (`remove_at`) and grant removals (`ungrant_at`), in timeline order;
 3. periodic executions, in the order their instances became active;
-4. expiries, in the same order;
+4. expiries, in the same order, each followed by the applications of its effect's
+   `ExpirationEffects` (§9.2), after its successor's start and before the next expiry;
 5. saves, advances and restores, in timeline order.
 
 Step 5 is what makes a capture close its instant (§14.2): `S03` saves at the instant of
@@ -413,6 +416,11 @@ application is part of step 1, not step 3: `P16` applies and removes an
 `ExecuteOnApplication` effect at one instant, and it has executed once. The removals
 an application makes with `RemoveEffectsWithTags` (§9.1) are part of step 1 too, right
 after their application and before the next entry of the instant: `W01` to `W06`.
+The applications an expiry makes are part of step 4: they come after the execution due
+at the expiry (`F04`) and after the start of a `RunInSequence` successor (`F06`), and an
+instance they start ranks after every instance already active. No scenario pins that a
+chain makes at most one link in an instant (§9.2): whether two times are the same instant
+depends on a runtime's time resolution, so that case is not portable.
 
 An instance that waited in a `RunInSequence` queue became active when it started
 running, not when it was queued (§9.6). `X20` pins that for steps 3 and 4, and `X21`
@@ -1043,7 +1051,8 @@ For grants an adapter also needs:
 - to read `GetGrantedAbilities` (§4.5) for a `grants` check, and to map each grant an
   instance holds (`SourceEffect`, §8.1) to the timeline entry whose application
   returned that instance's handle: that entry's `id` is `held_by`. A grant held by an
-  instance no timeline entry applied (a startup effect of a pack controller) has
+  instance no timeline entry applied (a startup effect of a pack controller, an
+  instance an expiry applied) has
   `held_by` null, and a grant no instance holds has no `held_by` key: the two must not
   be confused;
 - to give a runtime's abilities for the names an inline world uses: an inline core
@@ -1065,7 +1074,7 @@ For an `advance` entry an adapter also needs:
   refused it) when the advance refused;
 - for a `missed` check, to map each entry's `Record.Handle` to the timeline entry whose
   application returned that handle, as for `held_by`: that entry's `id` is `apply`, and
-  an instance no timeline entry applied is `null`.
+  an instance no timeline entry applied (an instance an expiry applied included) is `null`.
 
 For abilities written inline (`world.abilities`, an engine part) an adapter also needs:
 
@@ -1104,7 +1113,7 @@ python scripts/run_core_conformance.py --results observed.json
 | `grants` | `{"grants": [{"ability": …, "level": integer, "input"?: …, "held_by"?: id \| null}, …]}`, every grant in grant order |
 | `load` | `{"outcome": "loaded"}`, or `{"outcome": "refused", "reason": …}` |
 | `advance` | `{"outcome": "advanced", "issues_grant_handles": boolean}`, or `{"outcome": "refused"}` with `"reason": …` when the document check refused it |
-| `missed` | `{"list": [{"effect": …, "apply": id \| null, "first_at": number, "period": number, "count": integer, "on_application": boolean}, …]}`; in a scene scenario each entry also has `"owner": id` |
+| `missed` | `{"list": [{"effect": …, "apply": id \| null, "first_at": number, "period": number, "count": integer, "on_application": boolean}, …], "expirations": [{"effect": …, "apply": id \| null, "at": number, "effects": [name, …]}, …]}`; in a scene scenario each entry also has `"owner": id` |
 
 Every scenario must be present; a missing, extra or short entry fails.
 
@@ -1153,7 +1162,7 @@ what a grader keeps, and it means the same thing in every runtime.
   `initial` included, has `grants`: the list a `grants` check observes, in grant order,
   except that `held_by` is the timeline position of the holding application, not its
   `id`, so an entry without an `id` can be named, and null, as in a check, for a grant
-  held by an instance no timeline entry applied (a startup effect's). No other trace has the key. A grant
+  held by an instance no timeline entry applied (a startup effect's, one an expiry applied). No other trace has the key. A grant
   an effect makes or removes has no event of its own (§9.8 rule 10): it shows in the
   state of the application's `applied` event and is gone in the state of the
   `expired` or `removed` event. A `grant` entry has one `granted` event and its
@@ -1190,7 +1199,8 @@ what a grader keeps, and it means the same thing in every runtime.
   the execution and cue events of its start. So are the removals an application that lists
   `RemoveEffectsWithTags` makes (§9.1): each `removed` event and the cue events of those removals
   carry the entry's index. It is absent on everything that follows later and on
-  startup effects.
+  startup effects: the events of the applications an expiry makes (`ExpirationEffects`, §9.2),
+  and of the instances they start, have no `timeline`.
 - **Saves and restores.** A `save` entry has one `saved` event and a `restore` entry
   one `restored` event. Each carries `save`, the snapshot's name, not `effect`, and the
   state after it. A restore has no other event: no `applied`, no `executed`. A
@@ -1384,7 +1394,9 @@ second, live, save. It adds no expected value.
   list must hold, effect by effect, as many executions as the live run made in
   `(t1, t2]`.
 - **Which scenarios.** A scenario that already saves, restores, loads or advances is
-  skipped, and so is one with engine parts. Series D takes part: its record `Stream`s
+  skipped, and so is one with engine parts, and one whose world has an effect that lists
+  `ExpirationEffects`: an advance lists those applications and makes none (§14.5), so
+  its records are not those of live play. Series D takes part: its record `Stream`s
   are left out of the comparison (live play draws in the gap, an advance does not), its
   snapshot `Stream` is compared. A `t2` with a call at it is skipped (the
   advance makes no call), and so is `t2 = 0`. A scenario left with no `t2` is skipped.
@@ -1484,7 +1496,11 @@ for the reference implementation, not for the format: see [Engine parts](#engine
   `../engine/` `E37` to `E52`.
 - **The destruction of a controller** (§4.3) needs several controllers, and is an
   engine part: `../engine/` `E53` to `E58`.
-- **Replication and prediction.**
+- **Replication and prediction.** Also not written: that a client applies none of the
+  `ExpirationEffects` of an instance it ends by an expiry (§13.7).
+- **An area follow-up at expiry.** An `ExpirationEffects` entry that declares an `Area`
+  needs an instigator and an anchor (§17.3). The instigator carried, and its loss, are
+  `../engine/` `E124`.
 - **Persistence beyond what the format writes.** A world save is written for a scene
   and one controller of several is saved alone: see [World saves](#world-saves), and
   `../engine/` `E70` to `E99` and `E118` (world saves) and `E100`, `E101` (one controller of several). Not

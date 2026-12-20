@@ -273,6 +273,7 @@ export function checkReferences(
       magnitude(src, 'Modifiers.Magnitude', get(mod, 'Magnitude'));
     }
     grants(src, 'GrantedAbilities', get(effect, 'GrantedAbilities'));
+    expectAll(src, 'ExpirationEffects', get(effect, 'ExpirationEffects'), 'effect');
     for (const field of EFFECT_TAG_FIELDS) tags(src, field, get(effect, field));
     const area = mapping(get(effect, 'Area'));
     magnitude(src, 'Area.Radius', get(area, 'Radius'));

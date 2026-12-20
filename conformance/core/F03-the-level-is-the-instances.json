@@ -1,0 +1,87 @@
+{
+  "id": "F03-the-level-is-the-instances",
+  "series": "F",
+  "title": "An effect applied at an expiry is applied at the level of the expired instance",
+  "spec": [
+    "9.2",
+    "9.4.2",
+    "9.9"
+  ],
+  "comment": "Curve Dmg is 10 at level 1 and 30 at level 3. Explosion adds Dmg(level) x -1 to Health. Bomb at level 3 expires at 3 and applies Explosion at level 3: 100 - 30 = 70. Applied at level 1 it would give 90.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "curves": [
+      {
+        "Name": "Dmg",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 10
+          },
+          {
+            "In": 3,
+            "Out": 30
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bomb",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "ExpirationEffects": [
+          "Explosion"
+        ]
+      },
+      {
+        "Name": "Explosion",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Value": -1,
+              "Curve": "Dmg"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "b",
+      "at": 0,
+      "apply": "Bomb",
+      "level": 3
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "Explosion",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 3
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 70
+      }
+    }
+  ]
+}

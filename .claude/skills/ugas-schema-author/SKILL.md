@@ -395,6 +395,14 @@ Use these as starting points when the user describes a mechanic:
   entry such as `Dispel.Magic`) and list the parent
 - Not on an ability's `Cost` or `Cooldown` effect: the grant is refused (§8.3)
 
+### Follow-up at expiry
+- A `HasDuration` effect lists `ExpirationEffects`: effect names applied to its target, in
+  order, when an instance expires (§9.2), at the instance's level and with its instigator
+- Stun, then a short immunity: `GE_Stun` lists `GE_StunImmunity` in `ExpirationEffects` and
+  `State.Immune.Stun` in `ApplicationBlockedTags`; `GE_StunImmunity` is `HasDuration` and
+  grants `State.Immune.Stun`
+- A removal (cleanse, cap, region exit, destruction) applies nothing: only an expiry does
+
 ### Scaling with level
 - A `curve` document: a `Name` and `Points` of `{In, Out}` in strictly ascending `In` (§9.4.2)
 - The magnitude names it: `Type: ScalableFloat` with `Curve: <Name>`. With a `Value` too the

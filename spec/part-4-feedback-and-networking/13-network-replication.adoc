@@ -314,6 +314,14 @@ This has a cost. Between a predicted application and the State that carries its 
 is not granted on the client: a trigger of its Input Action finds no grant, and nothing is sent. A
 runtime MUST NOT predict the grant to hide this.
 
+Only the authority makes the applications of `ExpirationEffects` (§9.2). A client, predicting or not, that ends an
+instance by an expiry in a simulated step removes it and applies none of its `ExpirationEffects`. The
+instances they start and the writes they make arrive with State (§13.8.6). The reason is that their seeds come from
+the controller stream, which State does not carry and a client never draws from (§9.5 rule 3, §13.8.6), and that
+the client may not hold the instigator. These applications are the authority's own, as a periodic execution is: the
+validation of this section does not apply to them. A predicting client therefore shows the effect that follows an
+expiry when that State arrives.
+
 A predicted removal does remove grants, because their handles are known. When the client's own
 simulation ends an instance that holds grants, by a task or by an expiry in a simulated step, it
 removes those grants and cancels their attempts inside the speculation, in the order §9.8 gives.

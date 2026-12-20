@@ -135,7 +135,7 @@ class ActiveEffect:
     period: Optional[float]  # time between executions, None for non-periodic
     execute_on_application: bool
     modifiers: List[Modifier]
-    apply_at: float  # when to apply
+    apply_at: Optional[float]  # when to apply; None = a definition an expiry applies
     execution_policy: str = "RunInParallel"
     max_instances: Optional[int] = None  # None = unbounded
     # What an application at the cap does (§9.6 "At the cap"): Reject,
@@ -153,6 +153,9 @@ class ActiveEffect:
     # Each successful application removes the instances of other effects whose
     # granted or effect tags match one of these (§9.1 "Removal on application").
     remove_effects_with_tags: List[str] = field(default_factory=list)
+    # Names of the effects applied to the target when an instance of this one
+    # expires, in listed order (§9.2 "Expiration effects"). HasDuration only.
+    expiration_effects: List[str] = field(default_factory=list)
     # When the instance this application created (or merged into) is removed
     # explicitly, e.g. by an ability's cleanup task. None = never.
     remove_at: Optional[float] = None
@@ -283,6 +286,9 @@ class EffectInstance:
     executions: int = 0
     # The instance's effect stream (§9.5 rule 3), when its effect has executions.
     stream: Optional[Stream] = None
+    # The time of the expiry whose ExpirationEffects applied this instance, if
+    # one did (§9.2 "Chains").
+    expiry_applied_at: Optional[float] = None
 
 
 @dataclass
@@ -348,8 +354,8 @@ EFFECT_KEYS = ("name", "duration_policy", "duration", "period",
                "execution_policy", "max_instances", "overflow_policy",
                "granted_tags", "priority",
                "application_required_tags", "application_blocked_tags",
-               "effect_tags", "remove_effects_with_tags", "remove_at",
-               "granted_abilities")
+               "effect_tags", "remove_effects_with_tags", "expiration_effects",
+               "remove_at", "granted_abilities")
 MODIFIER_KEYS = ("attribute", "operation", "value", "channel")
 # One entry of `granted_abilities` (§9.8): the ability's name, the grant's level
 # (1 when absent) and the Input Action bound to it, if any.
@@ -518,7 +524,10 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 f"(use duration_policy Infinite for no expiry)"
             )
         duration = require_number(edef.get("duration", 0.0), "duration", name)
-        apply_at = require_number(edef.get("apply_at", 0.0), "apply_at", name)
+        # `apply_at: null` is a definition only: nothing in the timeline applies
+        # it, and an expiry that lists it does (§9.2).
+        apply_at = (None if "apply_at" in edef and edef["apply_at"] is None
+                    else require_number(edef.get("apply_at", 0.0), "apply_at", name))
         # `bool("false")` is True and `bool(0.0)` is False, so anything but a real
         # boolean here would be read as a flag the author did not write.
         execute_on_application = edef.get("execute_on_application", False)
@@ -597,6 +606,20 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                     f"{tags!r}"
                 )
             tag_tests[key] = list(tags)
+        expiration_effects = edef.get("expiration_effects", [])
+        if not isinstance(expiration_effects, list) or not all(
+            isinstance(entry, str) and entry for entry in expiration_effects
+        ):
+            raise ConfigError(
+                f"effect {name!r}: expiration_effects must be a list of effect "
+                f"names, got {expiration_effects!r}"
+            )
+        if expiration_effects and policy != "HasDuration":
+            raise ConfigError(
+                f"effect {name!r}: expiration_effects is only on a HasDuration "
+                f"effect (an Instant one is never active, an Infinite one never "
+                f"expires, §9.2)"
+            )
         remove_at = edef.get("remove_at")
         if remove_at is not None:
             if policy == "Instant":
@@ -605,6 +628,11 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                     f"effect (it is never active, so there is nothing to remove)"
                 )
             remove_at = require_number(remove_at, "remove_at", name)
+            if apply_at is None:
+                raise ConfigError(
+                    f"effect {name!r}: remove_at needs an apply_at (an entry with "
+                    f"apply_at null is never applied by the timeline)"
+                )
             if remove_at < apply_at:
                 raise ConfigError(
                     f"effect {name!r}: remove_at {remove_at!r} is before apply_at "
@@ -698,6 +726,7 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 application_blocked_tags=tag_tests["application_blocked_tags"],
                 effect_tags=tag_tests["effect_tags"],
                 remove_effects_with_tags=tag_tests["remove_effects_with_tags"],
+                expiration_effects=list(expiration_effects),
                 remove_at=remove_at,
                 granted_abilities=granted_abilities,
             )
@@ -1516,7 +1545,8 @@ class Engine:
                  seed: Optional[int] = None,
                  executions: Optional[Dict[int, tuple]] = None,
                  execute: Any = None,
-                 cues: Optional[Dict[int, tuple]] = None) -> None:
+                 cues: Optional[Dict[int, tuple]] = None,
+                 definition: Any = None) -> None:
         """`levels[i]` is the Level of config entry `i` (default 1); the entries
         listed in `generated` are runtime-generated effects; `grants` are the
         controller configuration's grants, `(ability, level, input)`, made at
@@ -1533,7 +1563,13 @@ class Engine:
 
         `cues[i]` lists the GameplayCues of config entry `i` (§12.4). The engine
         counts them per tag over its running instances and emits a `cue` event
-        for each notification."""
+        for each notification.
+
+        `definition(name, level)` returns the effect an expiry applies (§9.2
+        "Expiration effects"), evaluated at the expired instance's level, with
+        `instance_id` -1 (no config entry applied it). Without it, a name is the
+        first config entry of that `name`, as it is, and a name no entry has is
+        a config error."""
         self.attributes, self.clamp_rules, self.effects = build_world(config)
         generated = set(generated)
         executions = executions or {}
@@ -1586,8 +1622,24 @@ class Engine:
         self._next_uid = 0
         self._processed = 0
         self._out: List[TraceEvent] = []
+        if definition is None:
+            first: Dict[str, ActiveEffect] = {}
+            for effect in self.effects:
+                first.setdefault(effect.name, effect)
+            for effect in self.effects:
+                for listed in effect.expiration_effects:
+                    if listed not in first:
+                        raise ConfigError(
+                            f"effect {effect.name!r}: expiration_effects names "
+                            f"{listed!r}, which no entry of effects has")
+
+            def definition(name: str, level: int) -> ActiveEffect:
+                return dataclasses.replace(first[name], instance_id=-1, apply_at=None,
+                                           remove_at=None, level=level)
+        self._expiration_definition = definition
         for effect in self.effects:
-            self._push(effect.apply_at, PHASE_APPLY, effect.instance_id, 0, effect)
+            if effect.apply_at is not None:
+                self._push(effect.apply_at, PHASE_APPLY, effect.instance_id, 0, effect)
             if effect.remove_at is not None:
                 self._push(
                     effect.remove_at, PHASE_REMOVE, effect.instance_id, 0, effect
@@ -2000,6 +2052,22 @@ class Engine:
         ):
             return
         self._end(inst, inst.expire_at, now, "expire")
+        # Then its ExpirationEffects, in listed order, each an ordinary
+        # application complete before the next, at the instance's level (§9.2).
+        # A removal never gets here: only an expiry applies them. They belong to
+        # no config entry, so their events carry no `application`.
+        # An instance an expiry applied that expires at the instant of that
+        # expiry applies none: a chain makes at most one link in an instant.
+        if inst.expiry_applied_at is not None and same_instant(
+                inst.expiry_applied_at, inst.expire_at):
+            return
+        for name in inst.definition.expiration_effects:
+            applied = self._expiration_definition(name, inst.definition.level)
+            before = {i.uid for i in self.instances}
+            self._apply(applied, now)
+            for started in self.instances:
+                if started.uid not in before and started.definition is applied:
+                    started.expiry_applied_at = now
 
     def _remove(self, effect: ActiveEffect, now: float) -> None:
         """Explicit removal of whatever this application refers to (`remove_at`).
@@ -2446,17 +2514,19 @@ def run_trace(config: Dict[str, Any], duration: float,
               calls: Iterable[tuple] = (), grants: Iterable[tuple] = (),
               title_grants: Iterable[tuple] = (), seed: Optional[int] = None,
               executions: Optional[Dict[int, tuple]] = None, execute: Any = None,
-              cues: Optional[Dict[int, tuple]] = None) -> Trace:
+              cues: Optional[Dict[int, tuple]] = None,
+              definition: Any = None) -> Trace:
     """Run a config to `duration` and return every event with the state after it.
 
     `levels`, `generated` and `grants` are passed to `Engine`; `calls` is a list
     of `(time, order, call)` for `Engine.call_at`, `title_grants` a list of
     `(time, order, TitleGrant)` for `Engine.grant_at`. `seed`, `executions` and
-    `execute` are passed to `Engine`, and `cues` too. Independent of any sampling step.
+    `execute` are passed to `Engine`, and `cues` and `definition` too. Independent of any sampling step.
     Does not mutate `config`.
     """
     duration = check_run_parameter("duration", duration, minimum_exclusive=False)
-    engine = Engine(config, levels, generated, grants, seed, executions, execute, cues)
+    engine = Engine(config, levels, generated, grants, seed, executions, execute, cues,
+                    definition)
     for time, order, call in calls:
         engine.call_at(time, order, call)
     for time, order, grant in title_grants:

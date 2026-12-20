@@ -2064,5 +2064,61 @@ bad_effect("remove_effects_with_tags must be a list of tag names",
            eff("E", "Instant", mods=MODS, remove_effects_with_tags="State"),
            "remove_effects_with_tags must be a list")
 
+print("== 30. expiration_effects applied at an expiry (spec 9.2) ==")
+stun = eff("Stun", "HasDuration", at=0.0, duration=2.0,
+           application_blocked_tags=["State.Immune.Stun"], expiration_effects=["Immunity"])
+immunity = eff("Immunity", "HasDuration", at=None, duration=3.0,
+               granted_tags=["State.Immune.Stun"])
+tr = S.run_trace(world([stun, dict(stun, apply_at=3.0), immunity]), 8.0)
+check("an expiry applies its expiration effect; apply_at null applies nothing by itself",
+      kinds(tr) == [("apply", 0.0), ("expire", 2.0), ("apply", 2.0), ("rejected", 3.0),
+                    ("expire", 5.0)], f"got {kinds(tr)}")
+check("...and the application belongs to no config entry",
+      [e.application for e in tr.events][2] is None and tr.tag_count("State.Immune.Stun", 2.0) == 1)
+bomb = eff("Bomb", "HasDuration", at=0.0, duration=3.0, expiration_effects=["Boom"])
+boom = eff("Boom", "Instant", at=None, mods=[("Health", "Add", -40.0)])
+tr = S.run_trace(world([bomb, dict(bomb, apply_at=1.0, remove_at=4.0), boom],
+                       {"Health": 100.0}), 6.0)
+check("a removal, also at the instant of the expiry, applies nothing",
+      kinds(tr, "Boom") == [("apply", 3.0)] and tr.value_at("Health", 5.0) == 60.0,
+      f"got {kinds(tr)}")
+poison = eff("Poison", "HasDuration", at=0.0, duration=2.0, period=1.0,
+             mods=[("Health", "Add", -5.0)], expiration_effects=["Burst"])
+burst = eff("Burst", "Instant", at=None, mods=[("Health", "Multiply", -0.5)])
+check("the execution due at the expiry fires first, then the expiry, then the application",
+      S.run_trace(world([poison, burst], {"Health": 100.0}), 3.0).value_at("Health", 2.0) == 45.0)
+seq = eff("Seq", "HasDuration", at=0.0, duration=2.0, execution_policy="RunInSequence",
+          granted_tags=["State.Seq"], expiration_effects=["Mark"])
+mark = eff("Mark", "Instant", at=None, mods=[("Count", "Add", 1.0)],
+           application_required_tags=["State.Seq"])
+tr = S.run_trace(world([seq, dict(seq, apply_at=1.0), mark], {"Count": 0.0}), 5.0)
+check("under RunInSequence the successor starts before the application",
+      kinds(tr, "Mark") == [("apply", 2.0), ("rejected", 4.0)], f"got {kinds(tr, 'Mark')}")
+ping = eff("Ping", "HasDuration", at=1000000.0, duration=1e-11, expiration_effects=["Pong"])
+pong = eff("Pong", "HasDuration", at=None, duration=1e-11, expiration_effects=["Ping"])
+tr = expect_within("a chain of durations below the time resolution terminates", 10,
+                   lambda: S.run_trace(world([ping, pong]), 1000002.0))
+check("...and makes one link in the instant: Ping, Pong, and Ping not again",
+      tr is not None and [(e.kind, e.effect) for e in tr.events] == [
+          ("apply", "Ping"), ("expire", "Ping"), ("apply", "Pong"), ("expire", "Pong")],
+      f"got {tr and [(e.kind, e.effect) for e in tr.events]}")
+tr = S.run_trace(world([dict(ping, apply_at=0.0, duration=1.0), dict(pong, duration=1.0)]), 4.5)
+check("two effects of Duration 1 that list each other alternate",
+      [(e.kind, e.effect, e.time) for e in tr.events if e.kind == "apply"] == [
+          ("apply", "Ping", 0.0), ("apply", "Pong", 1.0), ("apply", "Ping", 2.0),
+          ("apply", "Pong", 3.0), ("apply", "Ping", 4.0)],
+      f"got {kinds(tr)}")
+bad_effect("expiration_effects only on a HasDuration effect",
+           eff("E", "Infinite", expiration_effects=["E"]), "only on a HasDuration")
+bad_effect("expiration_effects must be a list of names",
+           eff("E", "HasDuration", duration=1.0, expiration_effects="F"),
+           "expiration_effects must be a list")
+bad_effect("an expiration_effects name no entry has is an error",
+           eff("E", "HasDuration", duration=1.0, expiration_effects=["Missing"]),
+           "'Missing'", "no entry of effects has")
+bad_effect("remove_at on an entry with apply_at null is an error",
+           eff("E", "HasDuration", at=None, duration=1.0, remove_at=1.0),
+           "remove_at needs an apply_at")
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

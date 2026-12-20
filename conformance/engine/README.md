@@ -153,6 +153,7 @@ scenario is wrong, and the specification decides which.
 | `E121` | An effect a task applies is applied at the level of a grant a `grant` entry made | §9.9, §10.8 |
 | `E122` | An effect a task applies to a target removes, by `RemoveEffectsWithTags`, the matching instance of the target and not the caster's | §9.1, §10.8 |
 | `E123` | An ability whose Cost effect lists `RemoveEffectsWithTags` is a grant the runtime refuses | §8.3, §9.1, §9.8 |
+| `E124` | An effect an expiry applies is applied with the expired instance's instigator, and with none once that instigator is destroyed: its `Source` read then reads the target | §4.3, §9.2, §9.4.2, §9.9 |
 
 `E05`, `E06` and `E28` only tell a runtime apart when the clock is advanced in large
 steps as well as small ones. Run them, like the core corpus, at several step sizes.

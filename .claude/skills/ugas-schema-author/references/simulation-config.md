@@ -73,7 +73,7 @@ fifth execution lands — and 10 from `t = 10` on, after all ten executions. Arm
 | `name` | yes | The effect's name. Instances are grouped by it (§9.6 instance key). |
 | `duration_policy` | yes | `Instant`, `HasDuration` or `Infinite`. Never defaulted. |
 | `duration` | for `HasDuration` | Lifetime, `>= 0`. Never defaulted. Unused on the other policies, but still has to be a number if present. |
-| `apply_at` | no (0) | When the effect is applied. |
+| `apply_at` | no (0) | When the effect is applied. `null`: never by the timeline, the entry only defines an effect an `expiration_effects` list names. |
 | `period` | no | Time between executions, `> 0`. Not allowed on `Instant`. |
 | `execute_on_application` | no (`false`) | Adds one execution at the moment the instance starts. Must be a real boolean. |
 | `modifiers` | no | List of `attribute`, `operation`, `value`, optional `channel`. |
@@ -86,6 +86,7 @@ fifth execution lands — and 10 from `t = 10` on, after all ten executions. Arm
 | `application_blocked_tags` | no | The application fails if any tag is held (§9.1). |
 | `effect_tags` | no | Tags that describe the effect (§9.1). Never granted; read only to match `remove_effects_with_tags`. |
 | `remove_effects_with_tags` | no | Each successful application removes the instances of other effects whose `granted_tags` or `effect_tags` match one of these tags or a descendant (§9.1). |
+| `expiration_effects` | no | Names of effects applied to the target, in order, when an instance of this one expires, not when it is removed (§9.2). Only on `HasDuration`. Each name is the first entry of `effects` with that `name`, applied as written there at the expired instance's level; a name no entry has is a config error. |
 | `remove_at` | no | When the instance this application refers to is removed explicitly. Not allowed on `Instant`; must not precede `apply_at`. |
 | `granted_abilities` | no | Abilities a running instance grants (§9.8): a list of `{ability, level, input}`, `level` 1 when absent, `input` optional. One grant per entry, in order, made when the instance starts and removed when it ends; a merge or a waiting instance makes none. Not allowed on `Instant`. The CLI does not print grants; `run_trace` records them on each event. |
 
@@ -149,7 +150,8 @@ the same config gives the same numbers at any timestep, and whatever order the
   1. applications, in config order;
   2. explicit removals (`remove_at`), in config order;
   3. periodic executions, in the order their instances started;
-  4. expiries, in the same order.
+  4. expiries, in the same order, each followed by the applications of its
+     `expiration_effects` (after a `RunInSequence` successor has started).
 
   So an Instant write landing exactly on a buff's expiry is still made under the buff,
   a re-application landing exactly on a `RunInMerge` instance's end extends it, and an
@@ -330,8 +332,10 @@ plausible-looking but wrong curve.
   `priority`; a `remove_at` before `apply_at`. `--duration` and `--timestep` are checked
   the same way, and an explicit `0` is honoured.
 - **Combinations that mean nothing** — `period`, `granted_tags` or `remove_at` on an
-  `Instant` effect.
-- **Bad references** — a modifier or clamp rule naming an undeclared attribute; a bound
+  `Instant` effect; `expiration_effects` on an effect that is not `HasDuration`;
+  `remove_at` on an entry whose `apply_at` is `null`.
+- **Bad references** — a modifier or clamp rule naming an undeclared attribute; an
+  `expiration_effects` name that no entry of `effects` has; a bound
   that is neither a number nor an attribute name; a circular set of bounds (reported
   with the full cycle).
 - **Malformed shapes** — an `effects` or `modifiers` block that is not a list; an

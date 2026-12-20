@@ -95,7 +95,7 @@ SUPPORT_FILES = frozenset({"README.md", "format.schema.json", "manifest.json",
 FORMAT_SCHEMA = "format.schema.json"
 TRACE_SCHEMA = "trace.schema.json"
 # The series the reference implementation runs, and the one it does not.
-SERIES = "CBPXTMGSHDQW"
+SERIES = "CBPXTMGSHDQWF"
 ENGINE_SERIES = "E"
 
 # The name of the generated effect that holds a controller's `OwnedTags` (§9.7).
@@ -550,10 +550,19 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
                                 if scene is not None else [])
     problems += area_problems(scenario, scene, genres)
     problems += ability_problems(scenario, kinds)
+    # §9.2: an ExpirationEffects entry names an effect of the world, as a task's
+    # EffectClass does.
+    effect_names = {e["Name"] for e in scenario.get("world", {}).get("effects", [])}
+    for effect in scenario.get("world", {}).get("effects", []):
+        for listed in effect.get("ExpirationEffects", []):
+            if listed not in effect_names:
+                problems.append(f"effect {effect['Name']!r}: ExpirationEffects names unknown "
+                                f"effect {listed!r}")
     for number, expectation in enumerate(scenario["expect"], start=1):
         where = f"expect[{number}]"
         known(expectation.get("controller"), f"{where}: controller")
-        for entry in expectation.get("list", []) if expectation["check"] == "missed" else []:
+        for entry in (expectation.get("list", []) + expectation.get("expirations", [])
+                      if expectation["check"] == "missed" else []):
             known(entry.get("owner"), f"{where}: owner")
         if expectation.get("at", 0) > scenario["duration"]:
             problems.append(f"{where}: at t={expectation['at']} is past the "
@@ -1359,8 +1368,10 @@ def write_last_handles(document: dict, last_effect: int, last_grant: int) -> Non
 def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
                      check=None) -> tuple:
     """`AdvanceOfflineTime` of §14.5 on a lone snapshot. Returns `(advanced
-    document, list)`; the list holds one `MissedExecutions` per instance with at
-    least one listed execution. `document` is not changed. `definitions` is the
+    document, executions, expirations)`: `executions` holds one `MissedExecutions`
+    per instance with at least one listed execution, `expirations` one
+    `MissedExpiration` per record that expired in the gap and whose effect lists
+    `ExpirationEffects` (§9.2), in the order the expiries were processed. `document` is not changed. `definitions` is the
     world's effects by name; `check(document)` is the check of §14.4.1 without
     `value-mismatch` and `dependency-cycle`, `(reason, detail)` or None. Raises
     AdvanceRefused for an `elapsed` that is negative or not finite, and for a
@@ -1374,7 +1385,7 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
             raise AdvanceRefused(*found)
     doc = copy.deepcopy(document)
     if elapsed == 0:
-        return doc, []
+        return doc, [], []
     owner = doc["OwnerActorID"]
     records = doc["ActiveEffects"]
     runs = [new_run(r, 0.0) for r in records if queue_index(r) == 0]
@@ -1384,6 +1395,7 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
     last_effect = greatest_effect_handle(doc)
     last_grant = greatest_grant_handle(doc)
     changed = False
+    expirations = []
 
     # 1. Expiries and starts, in the order of §9.3 rule 4.
     while True:
@@ -1405,6 +1417,11 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
             if queue:  # the hand-over (§9.6): it starts at x.end
                 waiting.remove(queue[0])
                 pairs.append((x, new_run(queue[0], x.end, started=True)))
+            # Listed, not applied (§14.5): after the hand-over, in expiry order.
+            effects = definitions[x.record["EffectClass"]].get("ExpirationEffects", [])
+            if effects:
+                expirations.append({"Owner": owner, "Record": x.saved, "At": x.end,
+                                    "Effects": list(effects)})
         for x, y in order_starters(pairs, document):
             if "ActivationOrder" in x.record:
                 y.record["ActivationOrder"] = next_order
@@ -1469,7 +1486,7 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
         doc.pop("CaptureTimestamp", None)
     else:
         doc["CaptureTimestamp"] = timestamp
-    return doc, ordered_missed(missed)
+    return doc, ordered_missed(missed), expirations
 
 
 def expected_record(expected: dict) -> dict:
@@ -1620,7 +1637,7 @@ CONVERTED_EFFECT_FIELDS = frozenset({
     "Name", "DurationPolicy", "Duration", "Period", "Modifiers", "GrantedTags",
     "ApplicationRequiredTags", "ApplicationBlockedTags", "ExecutionPolicy",
     "MaxInstances", "OverflowPolicy", "Priority", "GrantedAbilities", "GameplayCues",
-    "EffectTags", "RemoveEffectsWithTags",
+    "EffectTags", "RemoveEffectsWithTags", "ExpirationEffects",
 })
 INERT_EFFECT_FIELDS = frozenset({"$schema", "Metadata"})
 
@@ -1915,7 +1932,8 @@ def simulator_effect(effect: dict, apply_at: float, remove_at=None, level: int =
                          ("ApplicationRequiredTags", "application_required_tags"),
                          ("ApplicationBlockedTags", "application_blocked_tags"),
                          ("EffectTags", "effect_tags"),
-                         ("RemoveEffectsWithTags", "remove_effects_with_tags")):
+                         ("RemoveEffectsWithTags", "remove_effects_with_tags"),
+                         ("ExpirationEffects", "expiration_effects")):
         if neutral in effect:
             entry[key] = effect[neutral]
     if remove_at is not None:
@@ -1940,6 +1958,11 @@ def effect_definitions(scenario: dict, world: dict) -> dict:
             effect = {**effect, "Modifiers": [m for m in effect["Modifiers"]
                                               if m["Attribute"] in registered]}
         by_name[effect["Name"]] = effect
+    for effect in by_name.values():
+        for listed in effect.get("ExpirationEffects", []):
+            if listed not in by_name:
+                raise CorpusError(f"{where}: {effect['Name']} lists unknown effect "
+                                  f"{listed!r} in ExpirationEffects")
     return by_name
 
 
@@ -2078,7 +2101,8 @@ class Reference:
                                      details["generated"], calls, details["grants"],
                                      details["title_grants"],
                                      None if seed is None else int(seed),
-                                     details["executions"], roll, details["cues"])
+                                     details["executions"], roll, details["cues"],
+                                     self.definition)
         except S.ConfigError as exc:
             raise CorpusError(f"{scenario['id']}: the reference implementation "
                               f"rejects the scenario: {exc}") from exc
@@ -2104,7 +2128,7 @@ class Reference:
                 document = json.loads(json.dumps(source if written else self.saves[source]))
                 definitions = effect_definitions(self.scenario, self.world)
                 try:
-                    advanced, missed = advance_document(
+                    advanced, missed, expired = advance_document(
                         document, step["by"], definitions, step.get("timestamp"),
                         lambda d: load_refusal(d, self.world["data_sets"], definitions,
                                                self.world["curves"], self.world["abilities"],
@@ -2129,8 +2153,14 @@ class Reference:
                                    "first_at": entry["FirstAt"], "period": entry["Period"],
                                    "count": entry["Count"],
                                    "on_application": entry["OnApplication"]})
+                expirations = []
+                for entry in expired:
+                    created = None if written else engine.creators.get(int(entry["Record"]["Handle"]))
+                    expirations.append({"effect": entry["Record"]["EffectClass"],
+                                        "position": self.positions.get(created),
+                                        "at": entry["At"], "effects": entry["Effects"]})
                 issues = greatest_grant_handle(advanced) > greatest_grant_handle(document)
-                self.advances[step["as"]] = ("advanced", None, listed, issues)
+                self.advances[step["as"]] = ("advanced", None, (listed, expirations), issues)
                 engine.record_call(now, "advanced", step["as"])
             return advance
 
@@ -2405,21 +2435,24 @@ class Reference:
             if listed is None:
                 raise CorpusError(f"{self.scenario['id']}: a `missed` check names "
                                   f"{expectation['as']!r}, an advance that was refused")
-            entries = []
-            for entry in listed:
-                entry = dict(entry)
-                position = entry.pop("position")
-                if position is None:
-                    entry["apply"] = None
-                else:
-                    step = self.scenario["timeline"][position]
-                    if "id" not in step:
-                        raise CorpusError(f"{self.scenario['id']}: timeline[{position + 1}] "
-                                          f"made an instance a `missed` check lists, and has "
-                                          f"no id to name it by")
-                    entry["apply"] = step["id"]
-                entries.append(entry)
-            return {"list": entries}
+            found = {}
+            for key, entries_of in zip(("list", "expirations"), listed):
+                entries = []
+                for entry in entries_of:
+                    entry = dict(entry)
+                    position = entry.pop("position")
+                    if position is None:
+                        entry["apply"] = None
+                    else:
+                        step = self.scenario["timeline"][position]
+                        if "id" not in step:
+                            raise CorpusError(f"{self.scenario['id']}: timeline[{position + 1}] "
+                                              f"made an instance a `missed` check lists, and "
+                                              f"has no id to name it by")
+                        entry["apply"] = step["id"]
+                    entries.append(entry)
+                found[key] = entries
+            return found
         raise CorpusError(f"{self.scenario['id']}: unknown check {check!r}")
 
     def affordable(self, cost_name: str, t: float, level: int = 1) -> bool:
@@ -2593,29 +2626,34 @@ def compare(expectation: dict, observed, rel_tol: float = REL_TOL,
         problems += reported_missed_problems(observed.get("list"))
     elif check == "missed":
         problems += missed_problems(expectation["list"], observed.get("list"), rel_tol, abs_tol)
+        if "expirations" in expectation:
+            problems += missed_problems(expectation["expirations"], observed.get("expirations"),
+                                        rel_tol, abs_tol, "expirations")
     return problems
 
 
-def missed_problems(want: list, got, rel_tol: float, abs_tol: float) -> list:
+def missed_problems(want: list, got, rel_tol: float, abs_tol: float,
+                    name: str = "list") -> list:
     """Differences between an expected list of an advance (§14.5) and the one a
-    runtime returned: the same entries in the same order, `first_at` and `period`
-    within the tolerance, everything else exactly."""
+    runtime returned: the same entries in the same order, `first_at`, `period` and
+    `at` within the tolerance, everything else exactly. `name` is `list` for the
+    executions, `expirations` for the expirations."""
     if not isinstance(got, list):
-        return [f"list: expected a list, got {got!r}"]
+        return [f"{name}: expected a list, got {got!r}"]
     if len(got) != len(want):
-        return [f"list: expected {len(want)} entr(ies), got {len(got)}: {got!r}"]
+        return [f"{name}: expected {len(want)} entr(ies), got {len(got)}: {got!r}"]
     problems = []
     for number, (w, g) in enumerate(zip(want, got)):
         if not isinstance(g, dict) or set(g) != set(w):
-            problems.append(f"list[{number}]: expected the keys {sorted(w)}, got {g!r}")
+            problems.append(f"{name}[{number}]: expected the keys {sorted(w)}, got {g!r}")
             continue
         for key, value in w.items():
-            if key in ("first_at", "period"):
+            if key in ("first_at", "period", "at"):
                 same = numbers_equal(g[key], value, rel_tol, abs_tol)
             else:
                 same = type(g[key]) is type(value) and g[key] == value
             if not same:
-                problems.append(f"list[{number}] ({w['effect']}): {key} is {g[key]!r}, "
+                problems.append(f"{name}[{number}] ({w['effect']}): {key} is {g[key]!r}, "
                                 f"expected {value!r}")
     return problems
 
@@ -3370,6 +3408,8 @@ SKIP_ENGINE = "engine parts: the reference implementation does not run it"
 SKIP_CALL_AT = "a timeline entry, a removal or a grant removal at the check's instant"
 SKIP_NO_GAP = "no earlier instant: the check is at 0"
 SKIP_NO_PAIR = "no `state` check `at` an instant before its duration with no call at it"
+SKIP_EXPIRATION = ("an effect lists `ExpirationEffects`: an advance lists their applications "
+                   "and makes none (§14.5), so its records are not those of live play")
 # The fields an advanced document does not share with the live capture (§14.5):
 # Base Values and their copies, ExecutionCount, the record streams, and the
 # clock reading. The snapshot's own Stream is kept: an advance draws nothing.
@@ -3388,6 +3428,8 @@ def advance_plan(scenario: dict) -> tuple:
            for k in ("save", "restore", "load", "advance")) \
             or any(e["check"] in ("saved", "load", "advance", "missed") for e in scenario["expect"]):
         return [], {}, SKIP_PERSISTENCE
+    if any(effect.get("ExpirationEffects") for effect in scenario.get("world", {}).get("effects", [])):
+        return [], {}, SKIP_EXPIRATION
     calls = [step["at"] for step in scenario["timeline"]]
     calls += [step[k] for step in scenario["timeline"] for k in ("remove_at", "ungrant_at")
               if k in step]
@@ -3513,8 +3555,8 @@ def run_advance_pass(corpus: Path = DEFAULT_CORPUS, genres: Path | None = None) 
             label = (f"{sid}: advance pass {t1:g} -> {t2:g} "
                      f"({ADVANCE_AS.format(names[t2])} against {names[t2]})")
             try:
-                advanced, missed = advance_document(reference.saves[names[t1]], t2 - t1,
-                                                    definitions, None, check)
+                advanced, missed, _ = advance_document(reference.saves[names[t1]], t2 - t1,
+                                                       definitions, None, check)
             except AdvanceRefused as exc:
                 failures.append(f"{label}: the advance is refused: {exc.detail}")
                 continue

@@ -13,7 +13,7 @@ same directory:
 - effect: Modifiers[].Attribute, and BackingAttribute in any magnitude
   (modifier, Duration, Area.Radius) -> attribute (§9), Curve in any magnitude
   -> curve (§9.4.2); GrantedAbilities[] AbilityClass -> ability, InputID ->
-  input action
+  input action; ExpirationEffects[] -> effect (§9.2)
 - ability: Cost / Cooldown and task Params.EffectClass -> effect (§8.5), task
   Params.InputID (WaitInputRelease, WaitInputPressed) -> input action (§10.3)
 - controller: AttributeSets[] Name -> attribute set, Attributes[].Name ->
@@ -266,6 +266,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
             expect(src, "Modifiers.Attribute", mod.get("Attribute"), "attribute")
             magnitude(src, "Modifiers.Magnitude", mod.get("Magnitude"))
         grants(src, "GrantedAbilities", effect.get("GrantedAbilities"))
+        expect_all(src, "ExpirationEffects", effect.get("ExpirationEffects"), "effect")
         for field in EFFECT_TAG_FIELDS:
             tags(src, field, effect.get(field))
         area = mapping(effect.get("Area"))

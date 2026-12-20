@@ -380,6 +380,22 @@ def main() -> int:
             "RemoveEffectsWithTags tag 'State.MissingRemoved' is not in the tag registry",
         ),
         expect(
+            "every ExpirationEffects entry names an effect of the set (§9.2)",
+            run(attr=ATTRIBUTE, effects=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_Stun
+                DurationPolicy: HasDuration
+                Duration: {{Type: ScalableFloat, Value: 2}}
+                ExpirationEffects: [GE_StunImmunity, GE_Missing]
+                ---
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_StunImmunity
+                DurationPolicy: HasDuration
+                Duration: {{Type: ScalableFloat, Value: 3}}
+            """),
+            "ExpirationEffects 'GE_Missing' names no effect",
+        ),
+        expect(
             "every controller reference is checked, and attributes are set-scoped",
             run(reg=REGISTRY, sets=f"""
                 $schema: {BASE}attribute_set.json
