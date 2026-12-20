@@ -1,0 +1,292 @@
+{
+  "id": "E84-records-that-start-in-the-gap-rank-across-controllers-as-live",
+  "series": "E",
+  "title": "Records of two controllers that start at one instant of the gap rank in the order their predecessors became active, above every record that was running, as the live world ranks them",
+  "spec": [
+    "9.3",
+    "9.6",
+    "14.3.5",
+    "14.5",
+    "14.6"
+  ],
+  "comment": "g1 is created first. March is RunInSequence, 5, Speed +1. At 0: a0 on g2 starts, then b0 on g1 starts, then b1 on g1 and a1 on g2 are queued. At 0.5 Ward (Infinite) is applied to g1. Order of activation: a0, b0, Ward. The world save at 1 ranks them so: g2's March, g1's March, g1's Ward. Advanced by 6, to Time 7: a0 and b0 both expire 4 into the gap, and a1 and b1 start at that instant, in the order of the instances they follow: a1 (after a0) then b1 (after b0), not in the order of Instances, which lists g1 first. They rank above every record of the document as given, so after Ward: g1's Ward, g2's March, g1's March. Each has 5 - 2 = 3 left. In g1's snapshot the record that started is behind the one that ran: Ward, then March. The live world gives the same: at 5 the expiries are processed in activation order, a0 then b0, each followed at once by its successor's start (9.6), so a1 became active before b1 and both after Ward; the live save at 7 has the same order and Time. After the restore of the advanced save at 7, Speed is 1 on each until both expire at 10. No effect is periodic: the list is empty. A runtime that advances snapshot by snapshot in Instances order ranks g1's March before g2's.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Unit",
+        "attributes": [
+          {
+            "Name": "Speed",
+            "BaseValue": 0
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "March",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "ExecutionPolicy": "RunInSequence",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Add",
+            "Magnitude": 1
+          }
+        ]
+      },
+      {
+        "Name": "Ward",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Warded"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Field",
+      "Placements": [
+        {
+          "Controller": "Unit",
+          "InstanceId": "g1"
+        },
+        {
+          "Controller": "Unit",
+          "InstanceId": "g2"
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "a0",
+      "at": 0,
+      "apply": "March",
+      "target": "g2"
+    },
+    {
+      "id": "b0",
+      "at": 0,
+      "apply": "March",
+      "target": "g1"
+    },
+    {
+      "id": "b1",
+      "at": 0,
+      "apply": "March",
+      "target": "g1"
+    },
+    {
+      "id": "a1",
+      "at": 0,
+      "apply": "March",
+      "target": "g2"
+    },
+    {
+      "id": "ward",
+      "at": 0.5,
+      "apply": "Ward",
+      "target": "g1"
+    },
+    {
+      "at": 1,
+      "save": "w"
+    },
+    {
+      "at": 7,
+      "save": "live"
+    },
+    {
+      "at": 7,
+      "advance": "w",
+      "by": 6,
+      "as": "late"
+    },
+    {
+      "at": 7,
+      "restore": "late",
+      "id": "back"
+    }
+  ],
+  "duration": 11,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b1",
+      "outcome": "queued"
+    },
+    {
+      "check": "application",
+      "id": "a1",
+      "outcome": "queued"
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "time": 1,
+      "order": [
+        {
+          "controller": "g2",
+          "effect": "March"
+        },
+        {
+          "controller": "g1",
+          "effect": "March"
+        },
+        {
+          "controller": "g1",
+          "effect": "Ward"
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "g1",
+      "effects": [
+        {
+          "EffectClass": "March",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "g1",
+          "RemainingDuration": 4,
+          "QueueIndex": 0
+        },
+        {
+          "EffectClass": "Ward",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "g1"
+        },
+        {
+          "EffectClass": "March",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "g1",
+          "RemainingDuration": 5,
+          "QueueIndex": 1
+        }
+      ]
+    },
+    {
+      "check": "advance",
+      "as": "late",
+      "outcome": "advanced"
+    },
+    {
+      "check": "missed",
+      "as": "late",
+      "list": []
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "time": 7,
+      "order": [
+        {
+          "controller": "g1",
+          "effect": "Ward"
+        },
+        {
+          "controller": "g2",
+          "effect": "March"
+        },
+        {
+          "controller": "g1",
+          "effect": "March"
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "controller": "g1",
+      "effects": [
+        {
+          "EffectClass": "Ward",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "g1"
+        },
+        {
+          "EffectClass": "March",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "g1",
+          "RemainingDuration": 3,
+          "QueueIndex": 0
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "controller": "g2",
+      "effects": [
+        {
+          "EffectClass": "March",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "g2",
+          "RemainingDuration": 3,
+          "QueueIndex": 0
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "live",
+      "time": 7,
+      "order": [
+        {
+          "controller": "g1",
+          "effect": "Ward"
+        },
+        {
+          "controller": "g2",
+          "effect": "March"
+        },
+        {
+          "controller": "g1",
+          "effect": "March"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "g1",
+      "after": "back",
+      "current": {
+        "Speed": 1
+      },
+      "tags": {
+        "State.Warded": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "g2",
+      "after": "back",
+      "current": {
+        "Speed": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "g1",
+      "at": 10,
+      "current": {
+        "Speed": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "g2",
+      "at": 10,
+      "current": {
+        "Speed": 0
+      }
+    }
+  ]
+}

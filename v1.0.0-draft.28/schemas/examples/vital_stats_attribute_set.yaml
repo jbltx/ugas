@@ -1,0 +1,30 @@
+# Example: Vital statistics
+# Registered by every combatant in the arena. Health is bounded by MaxHealth, so a
+# MaxHealth buff raises the cap and its expiry lowers it again (§5.4).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.28/schemas/attribute_set.json
+Name: VitalStatsSet
+Attributes:
+  - Name: MaxHealth
+    DefaultBaseValue: 100.0
+    Category: Statistic
+    ReplicationMode: All
+    Metadata:
+      DisplayName: Maximum Health
+      Description: Upper bound for the character's Health
+      UICategory: Vital Stats
+  - Name: Health
+    DefaultBaseValue: 100.0
+    Category: Resource
+    Clamping:
+      Min: 0
+      Max: MaxHealth  # Reference to the MaxHealth attribute
+    ReplicationMode: All
+    Metadata:
+      DisplayName: Health Points
+      Description: Character's current life force
+      UICategory: Vital Stats
+      Icon: ui/icons/health.png
+Metadata:
+  DisplayName: Vital Stats
+  Description: Health and its upper bound

@@ -1,0 +1,324 @@
+{
+  "id": "E112-a-cone-points-where-the-instigator-faces",
+  "series": "E",
+  "title": "A Cone points along the instigator's facing: its Orientation applied to [0, 0, 1], which is [0, 0, 1] with no Rotation; an instigator with no anchor has no facing",
+  "spec": [
+    "17.1",
+    "17.2",
+    "17.3",
+    "18.2"
+  ],
+  "comment": "Breath is Instant, Health -10, with an Area: a cone of Radius 10 and HalfAngleDeg 45, Affiliation Hostile. Three drakes on team blue stand 100 units apart, each with prey on team red 5 units away along the axes; no cone reaches another group. No target is within 1 degree of a cone's surface: each is on the axis (0 degrees) or at 90 or 180 degrees from it. d0 at the origin has no Rotation: identity, facing [0, 0, 1]. Its prey: f0 at [0, 0, 5], s0 at [5, 0, 0], k0 at [0, 0, -5], u0 at [0, 5, 0]. At 1 d0 applies Breath to itself: f0 is on the axis, the others at 90, 180 and 90 degrees: f0 90. d1 at [100, 0, 0] has Rotation [0, 1, 0, 0] (x, y, z, w: half a turn about Y), which takes [0, 0, 1] to [0, 0, -1]. At 2 it applies Breath to itself: k1 at [100, 0, -5] is on the axis, f1 at [100, 0, 5] behind: k1 90. d2 at [200, 0, 0] has Rotation [0, 0.7071067811865476, 0, 0.7071067811865476] (a quarter turn about Y), and q v q* takes [0, 0, 1] to [1, 0, 0]. At 3 it applies Breath to itself: r2 at [205, 0, 0] is on the axis, l2 at [195, 0, 0] behind, f2 at [200, 0, 5] at 90 degrees: r2 90. At 4 ghost, a drake with no Position, applies Breath to f0: the origin is f0's anchor, and the cone has no direction, since its instigator has no anchor: the application is not made and f0 stays at 90. A runtime whose forward axis is +X hits s0 at 1; +Y, u0; -Z, k0. One that rotated by q* v q hits l2 at 3. One that gave an absent anchor the identity facing hits f0 at 4, which stands at the apex, inside the cone, and is Hostile to ghost: f0 80.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Drake",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "blue"
+      },
+      {
+        "name": "Prey",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "red"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Breath",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "Area": {
+          "Shape": "Cone",
+          "Radius": 10,
+          "HalfAngleDeg": 45,
+          "Affiliation": "Hostile"
+        }
+      }
+    ],
+    "scene": {
+      "Name": "Plain",
+      "Placements": [
+        {
+          "Controller": "Drake",
+          "InstanceId": "d0",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Prey",
+          "InstanceId": "f0",
+          "Position": [
+            0,
+            0,
+            5
+          ]
+        },
+        {
+          "Controller": "Prey",
+          "InstanceId": "s0",
+          "Position": [
+            5,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Prey",
+          "InstanceId": "k0",
+          "Position": [
+            0,
+            0,
+            -5
+          ]
+        },
+        {
+          "Controller": "Prey",
+          "InstanceId": "u0",
+          "Position": [
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "Controller": "Drake",
+          "InstanceId": "d1",
+          "Position": [
+            100,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Prey",
+          "InstanceId": "f1",
+          "Position": [
+            100,
+            0,
+            5
+          ]
+        },
+        {
+          "Controller": "Prey",
+          "InstanceId": "k1",
+          "Position": [
+            100,
+            0,
+            -5
+          ]
+        },
+        {
+          "Controller": "Drake",
+          "InstanceId": "d2",
+          "Position": [
+            200,
+            0,
+            0
+          ],
+          "Rotation": [
+            0,
+            0.7071067811865476,
+            0,
+            0.7071067811865476
+          ]
+        },
+        {
+          "Controller": "Prey",
+          "InstanceId": "r2",
+          "Position": [
+            205,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Prey",
+          "InstanceId": "l2",
+          "Position": [
+            195,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Prey",
+          "InstanceId": "f2",
+          "Position": [
+            200,
+            0,
+            5
+          ]
+        },
+        {
+          "Controller": "Drake",
+          "InstanceId": "ghost"
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "ahead",
+      "at": 1,
+      "apply": "Breath",
+      "target": "d0"
+    },
+    {
+      "id": "behind",
+      "at": 2,
+      "apply": "Breath",
+      "target": "d1"
+    },
+    {
+      "id": "right",
+      "at": 3,
+      "apply": "Breath",
+      "target": "d2"
+    },
+    {
+      "id": "blind",
+      "at": 4,
+      "apply": "Breath",
+      "source": "ghost",
+      "target": "f0"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "application",
+      "id": "ahead",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "f0",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "application",
+      "id": "behind",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "k1",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "application",
+      "id": "right",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "r2",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "application",
+      "id": "blind",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "controller": "f0",
+      "at": 5,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "s0",
+      "at": 5,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "k0",
+      "at": 5,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "u0",
+      "at": 5,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "k1",
+      "at": 5,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "f1",
+      "at": 5,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "r2",
+      "at": 5,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "l2",
+      "at": 5,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "f2",
+      "at": 5,
+      "current": {
+        "Health": 100
+      }
+    }
+  ]
+}

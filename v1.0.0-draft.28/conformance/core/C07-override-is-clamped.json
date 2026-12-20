@@ -1,0 +1,91 @@
+{
+  "id": "C07-override-is-clamped",
+  "series": "C",
+  "title": "Clamping (step 7) applies after an Override (step 6)",
+  "spec": [
+    "5.3"
+  ],
+  "comment": "An Override of 500 on an attribute bounded to [0, 200] reads 200; an Override of -5 reads 0.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Speed",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 200
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Haste",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Override",
+            "Magnitude": 500
+          }
+        ]
+      },
+      {
+        "Name": "Reverse",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Override",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Haste",
+      "remove_at": 2
+    },
+    {
+      "at": 3,
+      "apply": "Reverse",
+      "remove_at": 4
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Speed": 200
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Speed": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Speed": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Speed": 100
+      },
+      "base": {
+        "Speed": 100
+      }
+    }
+  ]
+}

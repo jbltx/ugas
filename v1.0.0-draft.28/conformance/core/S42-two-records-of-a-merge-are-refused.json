@@ -1,0 +1,132 @@
+{
+  "id": "S42-two-records-of-a-merge-are-refused",
+  "series": "S",
+  "title": "Two records of one RunInMerge effect: the load is refused as content-mismatch",
+  "spec": [
+    "14.3.4",
+    "14.4.1"
+  ],
+  "comment": "Haste is RunInMerge, a single logical instance; the document has two records of it. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Armor",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Haste",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "ExecutionPolicy": "RunInMerge",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield"
+    },
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Armor",
+                "BaseValue": 10
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Haste",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 3
+          },
+          {
+            "Handle": "2",
+            "EffectClass": "Haste",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 2
+          }
+        ],
+        "GrantedAbilities": []
+      }
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "content-mismatch"
+    },
+    {
+      "check": "state",
+      "after": "bad",
+      "current": {
+        "Armor": 60
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Shield",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

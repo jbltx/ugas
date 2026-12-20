@@ -1,0 +1,6 @@
+# label: invalid — every RemoveEffectsWithTags entry is a tag (§9.1)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.28/schemas/gameplay_effect.json
+Name: GE_Cleanse
+DurationPolicy: Instant
+RemoveEffectsWithTags:
+  - state.debuff

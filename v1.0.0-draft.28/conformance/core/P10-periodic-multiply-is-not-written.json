@@ -1,0 +1,73 @@
+{
+  "id": "P10-periodic-multiply-is-not-written",
+  "series": "P",
+  "title": "A periodic execution never writes a Multiply to the Base Value",
+  "spec": [
+    "5.2",
+    "9.3"
+  ],
+  "comment": "A periodic effect with Add -5 and Multiply +0.5: executions apply Add / AddPost / Override only (9.3 rule 5). After two executions the Base Value is 90 - a compounding Multiply would give (100 - 5) x 1.5 = 142.5 and then 206.25. Only Base Values are asserted: this scenario does not pin how the Multiply shows in the Current Value while the effect is active.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Fever",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          },
+          {
+            "Attribute": "Health",
+            "Operation": "Multiply",
+            "Magnitude": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Fever"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 95
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      }
+    }
+  ]
+}

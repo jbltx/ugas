@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "R7-seeds-in-draw-order",
+  "description": "A stream gives its derived seeds in draw order (§9.5 rule 3), and a restored stream gives the same next seed again.",
+  "model": "rng",
+  "initial": {
+    "seed": "42",
+    "sub": 0
+  },
+  "steps": [
+    {
+      "op": "derive",
+      "expect": {
+        "derived": [
+          "2429506107436103504"
+        ],
+        "draws": 2,
+        "state": "11128187739024068158"
+      }
+    },
+    {
+      "op": "save",
+      "args": {
+        "name": "after-one"
+      }
+    },
+    {
+      "op": "derive",
+      "expect": {
+        "derived": [
+          "2429506107436103504",
+          "10757034340091904653"
+        ],
+        "draws": 4,
+        "state": "8960255426813713308"
+      }
+    },
+    {
+      "op": "restore",
+      "args": {
+        "name": "after-one"
+      },
+      "expect": {
+        "draws": 2,
+        "state": "11128187739024068158"
+      }
+    },
+    {
+      "op": "derive",
+      "expect": {
+        "derived": [
+          "2429506107436103504",
+          "10757034340091904653",
+          "10757034340091904653"
+        ],
+        "draws": 4,
+        "state": "8960255426813713308"
+      }
+    },
+    {
+      "op": "derive",
+      "expect": {
+        "derived": [
+          "2429506107436103504",
+          "10757034340091904653",
+          "10757034340091904653",
+          "17295817399450435711"
+        ],
+        "draws": 6,
+        "state": "10078222240308808746"
+      }
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "id": "E37-a-granted-ability-acts-at-the-level-of-its-grant",
+  "series": "E",
+  "title": "An ability an effect grants pays its cost and applies its task effects at its entry's Level, not at the effect's level",
+  "spec": [
+    "8.3",
+    "9.8",
+    "9.9",
+    "10.8"
+  ],
+  "comment": "Sword's entry grants Strike with Level 3, and Sword is applied at level 2. 9.8 rule 3: the level of a grant is its entry's Level; the Level of the effect instance plays no part. 9.9 Level: an effect an ability applies is applied at the level of the grant, its Cost and every effect one of its tasks applies (10.8). So the cost reads Tier(3) = 30 and Smite reads Tier(3) = 30: Mana 100 - 30 = 70, Health 100 - 30 = 70. The curve has a point at every level, so no interpolation is involved: the effect's level 2 would give 80 and 80, a level of 1 would give 90 and 90. Smite is instantaneous and is the last task, so Strike has ended when the attempt returns (10.7 rule 3).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "curves": [
+      {
+        "Name": "Tier",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 10
+          },
+          {
+            "In": 2,
+            "Out": 20
+          },
+          {
+            "In": 3,
+            "Out": 30
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Item.Sword"
+        ],
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike",
+            "Level": 3
+          }
+        ]
+      },
+      {
+        "Name": "StrikeCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Value": -1,
+              "Curve": "Tier"
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Smite",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Value": -1,
+              "Curve": "Tier"
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Strike",
+        "Cost": "StrikeCost",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Smite"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "s",
+      "at": 1,
+      "apply": "Sword",
+      "level": 2
+    },
+    {
+      "id": "strike",
+      "at": 2,
+      "activate": "Strike"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "s",
+      "grants": [
+        {
+          "ability": "Strike",
+          "level": 3,
+          "held_by": "s"
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "strike",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "strike",
+      "current": {
+        "Mana": 70,
+        "Health": 70
+      },
+      "base": {
+        "Mana": 70,
+        "Health": 70
+      }
+    },
+    {
+      "check": "active",
+      "at": 2,
+      "ability": "Strike",
+      "active": false
+    }
+  ]
+}

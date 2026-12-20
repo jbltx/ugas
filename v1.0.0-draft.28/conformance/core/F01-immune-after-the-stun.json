@@ -1,0 +1,127 @@
+{
+  "id": "F01-immune-after-the-stun",
+  "series": "F",
+  "title": "A stun that expires applies its immunity, and the immunity refuses the next stun",
+  "spec": [
+    "9.1",
+    "9.2",
+    "9.3"
+  ],
+  "comment": "Stun lasts 2, is blocked by State.Immune.Stun and lists StunImmunity in ExpirationEffects. StunImmunity lasts 3 and grants State.Immune.Stun. Stun at 0 expires at 2, then StunImmunity is applied (9.2 rule 2) and lasts to 5. Stun at 3 is rejected by it. Stun at 6 is applied, expires at 8 and applies StunImmunity again, to 11.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ApplicationBlockedTags": [
+          "State.Immune.Stun"
+        ],
+        "ExpirationEffects": [
+          "StunImmunity"
+        ]
+      },
+      {
+        "Name": "StunImmunity",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "GrantedTags": [
+          "State.Immune.Stun"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "s1",
+      "at": 0,
+      "apply": "Stun"
+    },
+    {
+      "id": "s2",
+      "at": 3,
+      "apply": "Stun"
+    },
+    {
+      "id": "s3",
+      "at": 6,
+      "apply": "Stun"
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "application",
+      "id": "s2",
+      "outcome": "rejected"
+    },
+    {
+      "check": "events",
+      "effect": "Stun",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 2
+        },
+        {
+          "event": "rejected",
+          "at": 3
+        },
+        {
+          "event": "applied",
+          "at": 6
+        },
+        {
+          "event": "expired",
+          "at": 8
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "StunImmunity",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 5
+        },
+        {
+          "event": "applied",
+          "at": 8
+        },
+        {
+          "event": "expired",
+          "at": 11
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "tags": {
+        "State.Immune.Stun": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "tags": {
+        "State.Immune.Stun": 0
+      }
+    }
+  ]
+}

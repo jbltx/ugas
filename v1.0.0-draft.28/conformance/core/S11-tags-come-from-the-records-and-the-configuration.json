@@ -1,0 +1,103 @@
+{
+  "id": "S11-tags-come-from-the-records-and-the-configuration",
+  "series": "S",
+  "title": "Tags are rebuilt from the records and the owned tags, which are generated again once and never saved",
+  "spec": [
+    "7.2",
+    "9.7",
+    "14.2",
+    "14.4"
+  ],
+  "comment": "The controller owns State.Alive; two Burning instances each grant State.Debuff.Burning. The snapshot has no tag field and two records: the owned-tags effect is generated, not saved. After the restore State.Alive is held once and Burning twice; they end at 4 and 5.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "owned_tags": [
+      "State.Alive"
+    ],
+    "effects": [
+      {
+        "Name": "Burning",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burning"
+    },
+    {
+      "at": 1,
+      "apply": "Burning"
+    },
+    {
+      "at": 2,
+      "save": "mid"
+    },
+    {
+      "at": 2,
+      "restore": "mid",
+      "id": "load"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "effects": [
+        {
+          "EffectClass": "Burning",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 2
+        },
+        {
+          "EffectClass": "Burning",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 3
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "tags": {
+        "State.Debuff.Burning": 2,
+        "State.Alive": 1
+      },
+      "all_tags": {
+        "State.Debuff": 2,
+        "State": 3
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "tags": {
+        "State.Debuff.Burning": 1,
+        "State.Alive": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "tags": {
+        "State.Debuff.Burning": 0,
+        "State.Alive": 1
+      }
+    }
+  ]
+}

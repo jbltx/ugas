@@ -1,0 +1,311 @@
+{
+  "id": "E78-a-world-save-holds-each-controllers-streams-and-a-load-continues-them",
+  "series": "E",
+  "title": "A world save holds every stream in the snapshot of its holder, and after the load each effect and each controller draws the word it would have drawn",
+  "spec": [
+    "9.5",
+    "9.5.1",
+    "14.1",
+    "14.3.6",
+    "14.4",
+    "14.6"
+  ],
+  "comment": "E66's Moor: a is an Alpha (Seed 42), b a Beta (Seed 2429506107436103504), both inside Squall at the load's evaluation, which applies Hail to each with a seed from its own controller stream (9.5 rule 3): a's Hail has the stream of 2429506107436103504 (1, 1, 1, 6) and b's of 16324653828106205616 (5, 5, 5, 1). At 1 and 2: a 99, 98; b 95, 90. The world save at 2.5 holds, in a's snapshot, the controller stream after one derived seed (State 11128187739024068158, Draws 2) and the Hail record with its stream after two rolls (State 6594675440590357916, Draws 2); in b's, State 6594675440590357916, Draws 2, and the record's State 8043887976848067452, Draws 2. b's controller stream is the stream of a's first derived seed, so it has the state a's effect stream has after two words. After the restore the two Hails go on: a 97 at 3 and 91 at 4; b 85 and 84. At 5 the host applies Hail to each: each takes the second derived seed of its own restored controller stream, 10757034340091904653 (1, 6, 4, 4) for a: 90, 84, 80, 76 at 6 to 9; 18081411143084358323 (2, 3, 5, 6) for b: 82, 79, 74, 68. A runtime that restored one controller's stream into the other, or started the controller streams again, gives a the rolls 1, 1, 1, 6 again (90, 89, 88, 82).",
+  "world": {
+    "configurations": [
+      {
+        "name": "Alpha",
+        "seed": "42",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      },
+      {
+        "name": "Beta",
+        "seed": "2429506107436103504",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Moor",
+      "Placements": [
+        {
+          "Controller": "Alpha",
+          "InstanceId": "a",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Beta",
+          "InstanceId": "b",
+          "Position": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Squall",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "AppliedEffects": [
+            "Hail"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 2.5,
+      "save": "w"
+    },
+    {
+      "at": 2.5,
+      "restore": "w",
+      "id": "back"
+    },
+    {
+      "id": "late-a",
+      "at": 5,
+      "apply": "Hail",
+      "target": "a"
+    },
+    {
+      "id": "late-b",
+      "at": 5,
+      "apply": "Hail",
+      "target": "b"
+    }
+  ],
+  "duration": 10,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "w",
+      "time": 2.5,
+      "order": [
+        {
+          "controller": "a",
+          "effect": "Hail"
+        },
+        {
+          "controller": "b",
+          "effect": "Hail"
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "a",
+      "base": {
+        "Health": 98
+      },
+      "stream": {
+        "State": "11128187739024068158",
+        "Draws": 2
+      },
+      "effects": [
+        {
+          "EffectClass": "Hail",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "RemainingDuration": 1.5,
+          "PeriodicState": {
+            "PeriodElapsed": 0.5,
+            "ExecutionCount": 2
+          },
+          "Stream": {
+            "State": "6594675440590357916",
+            "Draws": 2
+          }
+        }
+      ],
+      "regions": [
+        {
+          "Region": "Squall",
+          "AppliedEffects": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "b",
+      "base": {
+        "Health": 90
+      },
+      "stream": {
+        "State": "6594675440590357916",
+        "Draws": 2
+      },
+      "effects": [
+        {
+          "EffectClass": "Hail",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "RemainingDuration": 1.5,
+          "PeriodicState": {
+            "PeriodElapsed": 0.5,
+            "ExecutionCount": 2
+          },
+          "Stream": {
+            "State": "8043887976848067452",
+            "Draws": 2
+          }
+        }
+      ],
+      "regions": [
+        {
+          "Region": "Squall",
+          "AppliedEffects": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 3,
+      "base": {
+        "Health": 97
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 4,
+      "base": {
+        "Health": 91
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 3,
+      "base": {
+        "Health": 85
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 4,
+      "base": {
+        "Health": 84
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 6,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 7,
+      "base": {
+        "Health": 84
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 8,
+      "base": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 9,
+      "base": {
+        "Health": 76
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 6,
+      "base": {
+        "Health": 82
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 7,
+      "base": {
+        "Health": 79
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 8,
+      "base": {
+        "Health": 74
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 9,
+      "base": {
+        "Health": 68
+      }
+    }
+  ]
+}

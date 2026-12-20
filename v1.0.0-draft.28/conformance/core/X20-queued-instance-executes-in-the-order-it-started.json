@@ -1,0 +1,95 @@
+{
+  "id": "X20-queued-instance-executes-in-the-order-it-started",
+  "series": "X",
+  "title": "Among executions at one instant, a queued instance is ordered by when it started running",
+  "spec": [
+    "9.3",
+    "9.6"
+  ],
+  "comment": "Mend (+50, Period 1, Duration 2, RunInSequence) is applied twice at t = 0: the second waits. Bleed (-30, Period 1) is applied at t = 1, after the second Mend was applied and before it starts at t = 2. At t = 2 the first Mend then Bleed execute: min(100, 100 + 50) - 30 = 70. At t = 3 Bleed became active before the second Mend did, so it executes first: 70 - 30 = 40, then 40 + 50 = 90. Ordered by application the second Mend would go first: min(100, 70 + 50) - 30 = 70. At t = 4: 90 - 30 = 60, then min(100, 60 + 50) = 100.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Mend",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Period": {
+          "Period": 1.0
+        },
+        "ExecutionPolicy": "RunInSequence",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Bleed",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Mend"
+    },
+    {
+      "at": 0,
+      "apply": "Mend"
+    },
+    {
+      "at": 1,
+      "apply": "Bleed"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Health": 100
+      }
+    }
+  ]
+}

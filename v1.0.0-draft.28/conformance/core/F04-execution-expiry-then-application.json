@@ -1,0 +1,101 @@
+{
+  "id": "F04-execution-expiry-then-application",
+  "series": "F",
+  "title": "The execution due at the expiry fires, the instance expires, then the expiration effect is applied",
+  "spec": [
+    "9.2",
+    "9.3"
+  ],
+  "comment": "Poison lasts 2 with a Period of 1, adds -5 Health per execution and lists Burst, an Instant Multiply of -0.5 on Health. Poison at 0 executes at 1 (95) and at 2 (90), expires at 2, then Burst halves the Base Value: 45. Had Burst come before the last execution, Health would be 42.5.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Poison",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "ExpirationEffects": [
+          "Burst"
+        ]
+      },
+      {
+        "Name": "Burst",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Multiply",
+            "Magnitude": -0.5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "p",
+      "at": 0,
+      "apply": "Poison"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "Poison",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Burst",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 45
+      },
+      "base": {
+        "Health": 45
+      }
+    }
+  ]
+}

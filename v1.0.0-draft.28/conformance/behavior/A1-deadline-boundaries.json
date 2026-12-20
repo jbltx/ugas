@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "id": "A1-deadline-boundaries",
+  "description": "Success one millisecond before the deadline commits; the adapter default timeout applies when none is given.",
+  "model": "async",
+  "initial": {
+    "default_timeout": 20
+  },
+  "steps": [
+    {
+      "op": "start",
+      "args": {
+        "id": "A",
+        "timeout": 10
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 9
+      },
+      "expect": {
+        "pending": [
+          "A"
+        ],
+        "now": 9
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "commits": [
+          "A"
+        ],
+        "mana": 90
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B",
+        "ability": "Two"
+      },
+      "expect": {
+        "pending": [
+          "B"
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 19
+      },
+      "expect": {
+        "pending": [
+          "B"
+        ],
+        "now": 28
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 1
+      },
+      "expect": {
+        "pending": [],
+        "now": 29,
+        "mana": 90,
+        "commits": [
+          "A"
+        ],
+        "terminal": {
+          "A": "Accepted",
+          "B": "Rejected"
+        },
+        "trace": [
+          "pending:A",
+          "accepted:A",
+          "pending:B",
+          "rejected:B"
+        ]
+      }
+    }
+  ]
+}

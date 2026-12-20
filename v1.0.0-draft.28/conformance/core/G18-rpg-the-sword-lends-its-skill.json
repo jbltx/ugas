@@ -1,0 +1,124 @@
+{
+  "id": "G18-rpg-the-sword-lends-its-skill",
+  "series": "G",
+  "title": "RPG: the Fire Sword grants GA_FlameStrike at its entry's level for as long as its instance runs",
+  "spec": [
+    "4.3",
+    "8.1",
+    "9.8"
+  ],
+  "comment": "genres/rpg, GC_PlayerCharacter with its startup effects, kept to WeaponDamage and Strength (G10). At 0 the configuration's two grants come first (4.3 step 4), then the startup GE_Weapon_FireSword's grant of GA_FlameStrike at its entry's Level 2 on Ability2 (9.8 rule 3), held by an instance no timeline entry applied: held_by null. WeaponDamage is 10 x 1.5 x 1.2 = 18.0 (G10). The equipment system equips a second Fire Sword at 1 ('offhand'): its own instance holds its own grant, last in grant order (8.1), held_by 'offhand', and DamageBonuses adds 0.20 again: 10 x 1.5 x 1.4 = 21.0. Unequipping it at 3 removes the instance and its grant with it (9.8 rule 4): the grants and WeaponDamage 18.0 of 0 are back. The format names no entry to remove a startup effect's instance, so the sword the timeline equips is the one that comes and goes.",
+  "pack": {
+    "name": "rpg",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "WeaponDamage",
+      "Strength"
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "id": "offhand",
+      "apply": "GE_Weapon_FireSword",
+      "remove_at": 3,
+      "comment": "Equipment system: equip at 1, unequip at 3."
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "grants",
+      "at": 0,
+      "grants": [
+        {
+          "ability": "GA_BasicAttack",
+          "level": 1,
+          "input": "BasicAttack"
+        },
+        {
+          "ability": "GA_Whirlwind",
+          "level": 5,
+          "input": "Ability1"
+        },
+        {
+          "ability": "GA_FlameStrike",
+          "level": 2,
+          "input": "Ability2",
+          "held_by": null
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "WeaponDamage": 18.0
+      }
+    },
+    {
+      "check": "grants",
+      "after": "offhand",
+      "grants": [
+        {
+          "ability": "GA_BasicAttack",
+          "level": 1,
+          "input": "BasicAttack"
+        },
+        {
+          "ability": "GA_Whirlwind",
+          "level": 5,
+          "input": "Ability1"
+        },
+        {
+          "ability": "GA_FlameStrike",
+          "level": 2,
+          "input": "Ability2",
+          "held_by": null
+        },
+        {
+          "ability": "GA_FlameStrike",
+          "level": 2,
+          "input": "Ability2",
+          "held_by": "offhand"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "WeaponDamage": 21.0
+      }
+    },
+    {
+      "check": "grants",
+      "at": 3,
+      "grants": [
+        {
+          "ability": "GA_BasicAttack",
+          "level": 1,
+          "input": "BasicAttack"
+        },
+        {
+          "ability": "GA_Whirlwind",
+          "level": 5,
+          "input": "Ability1"
+        },
+        {
+          "ability": "GA_FlameStrike",
+          "level": 2,
+          "input": "Ability2",
+          "held_by": null
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "WeaponDamage": 18.0
+      }
+    }
+  ]
+}

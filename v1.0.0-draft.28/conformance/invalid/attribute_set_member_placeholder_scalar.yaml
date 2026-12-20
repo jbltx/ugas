@@ -1,0 +1,6 @@
+# label: invalid — an attribute's DefaultBaseValue is a placeholder token, not a number
+$schema: https://ugas.jbltx.com/v1.0.0-draft.28/schemas/attribute_set.json
+Name: CoreStats
+Attributes:
+  - Name: Health
+    DefaultBaseValue: float

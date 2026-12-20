@@ -1,0 +1,135 @@
+{
+  "id": "P14-removal-at-an-execution-instant-prevents-it",
+  "series": "P",
+  "title": "An effect removed at the instant of an execution does not execute at it",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "9.3 rule 6: an explicit removal is processed before the executions of its instant. Bleed and Drain both execute every 1.0 from t = 0. Bleed is removed at exactly t = 3, so its third execution never happens: 2 executions, Health 98. Drain is removed at t = 3.5, after its third execution: Mana 97. Processing the execution first would leave Health at 97.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bleed",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      },
+      {
+        "Name": "Drain",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Bleed",
+      "remove_at": 3
+    },
+    {
+      "at": 0,
+      "apply": "Drain",
+      "remove_at": 3.5
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "Bleed",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 3
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Drain",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "removed",
+          "at": 3.5
+        }
+      ]
+    },
+    {
+      "check": "executions",
+      "effect": "Bleed",
+      "count": 2
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 98,
+        "Mana": 97
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 98,
+        "Mana": 97
+      }
+    }
+  ]
+}

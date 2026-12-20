@@ -1,0 +1,320 @@
+{
+  "id": "E117-an-unload-destroys-the-instances-of-the-scene-s-placements",
+  "series": "E",
+  "title": "Unloading a scene destroys the instances of its placements and no other controller; a controller that stays leaves the scene's regions as by an exit, and the regions are gone",
+  "spec": [
+    "4.3",
+    "14.6",
+    "17.4",
+    "18.3"
+  ],
+  "comment": "Soldier has Health 100, Armor 0 and the owned tag Unit. Bless is Infinite, Armor +5; Wound is Instant, Health -10. The scene Camp places a at the origin and b at 1, and has the region Aura (a sphere of Radius 5 at the origin) that applies Bless and grants Zone.Aura. The document loaded at 1 lists a, b, then summon, which is no placement of Camp: it has a Controller and stands at 2 (14.6 rule 2). After the load the world holds the three, in that order, with no effect and no membership, since their snapshots have none. At 2 the regions are evaluated: each is inside Aura and enters: Armor 5, Zone.Aura 1. At 3 Camp is unloaded. The instances of its placements, a and b, are destroyed in creation order. summon is the instance of no placement: it is not destroyed. Then the regions are removed: summon is still a member of Aura and leaves it as by an exit: Bless is removed and Zone.Aura with it. After the unload summon reads Armor 0, Zone.Aura 0, and still holds Unit. At 4 Wound applied to summon is applied (Health 90), and Wound applied to a is rejected: a no longer exists. At 5 an evaluation finds no region. a reads its final state: no tag, Health 100, Armor 0. A runtime that destroyed every controller of the world rejects the application to summon and reads Unit 0 on it. One that removed the regions without an exit leaves summon with Armor 5 and Zone.Aura 1.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Soldier",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 0
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bless",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      },
+      {
+        "Name": "Wound",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Camp",
+      "Placements": [
+        {
+          "Controller": "Soldier",
+          "InstanceId": "a",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Soldier",
+          "InstanceId": "b",
+          "Position": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Aura",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "AppliedEffects": [
+            "Bless"
+          ],
+          "GrantedTags": [
+            "Zone.Aura"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "id": "game",
+      "load": {
+        "Version": 1,
+        "Scene": "Camp",
+        "Time": 1,
+        "Instances": [
+          {
+            "InstanceId": "a",
+            "Position": [
+              0,
+              0,
+              0
+            ],
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "a",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 100
+                    },
+                    {
+                      "Name": "Armor",
+                      "BaseValue": 0
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [],
+              "GrantedAbilities": []
+            }
+          },
+          {
+            "InstanceId": "b",
+            "Position": [
+              1,
+              0,
+              0
+            ],
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "b",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 100
+                    },
+                    {
+                      "Name": "Armor",
+                      "BaseValue": 0
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [],
+              "GrantedAbilities": []
+            }
+          },
+          {
+            "InstanceId": "summon",
+            "Controller": "Soldier",
+            "Position": [
+              2,
+              0,
+              0
+            ],
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "summon",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 100
+                    },
+                    {
+                      "Name": "Armor",
+                      "BaseValue": 0
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [],
+              "GrantedAbilities": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": 2,
+      "evaluate": "regions"
+    },
+    {
+      "at": 3,
+      "id": "out",
+      "unload": "Camp"
+    },
+    {
+      "at": 4,
+      "id": "alive",
+      "apply": "Wound",
+      "target": "summon"
+    },
+    {
+      "at": 4,
+      "id": "gone",
+      "apply": "Wound",
+      "target": "a"
+    },
+    {
+      "at": 5,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "load",
+      "id": "game",
+      "outcome": "loaded"
+    },
+    {
+      "check": "state",
+      "controller": "summon",
+      "at": 2,
+      "current": {
+        "Armor": 5
+      },
+      "tags": {
+        "Zone.Aura": 1,
+        "Unit": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "summon",
+      "after": "out",
+      "current": {
+        "Armor": 0,
+        "Health": 100
+      },
+      "tags": {
+        "Zone.Aura": 0,
+        "Unit": 1
+      }
+    },
+    {
+      "check": "application",
+      "id": "alive",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "gone",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "controller": "summon",
+      "at": 6,
+      "current": {
+        "Health": 90,
+        "Armor": 0
+      },
+      "tags": {
+        "Zone.Aura": 0,
+        "Unit": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 6,
+      "current": {
+        "Health": 100,
+        "Armor": 0
+      },
+      "tags": {
+        "Zone.Aura": 0,
+        "Unit": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 6,
+      "current": {
+        "Health": 100,
+        "Armor": 0
+      },
+      "tags": {
+        "Zone.Aura": 0,
+        "Unit": 0
+      }
+    },
+    {
+      "check": "events",
+      "controller": "summon",
+      "effect": "Bless",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 3
+        }
+      ]
+    }
+  ]
+}

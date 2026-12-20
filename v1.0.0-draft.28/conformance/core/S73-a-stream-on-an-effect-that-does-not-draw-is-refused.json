@@ -1,0 +1,132 @@
+{
+  "id": "S73-a-stream-on-an-effect-that-does-not-draw-is-refused",
+  "series": "S",
+  "title": "A record of an effect without Executions that has a Stream: the load is refused as content-mismatch",
+  "spec": [
+    "14.3.6",
+    "14.4.1"
+  ],
+  "comment": "Controller stream: Seed 42, Sub 0. Its derived seeds are 2429506107436103504, 10757034340091904653, 17295817399450435711, then 13026026207152220626; the effect streams of these seeds roll 1, 1, 1, 6 / 1, 6, 4, 4 / 5, 4, 3, 3 / 1, 3, 2, 6 with NextInt(1, 7), one raw word a roll. A derived seed is two raw words. The written record is of Poison, which has Modifiers and no Executions, and carries a Stream. Hail a applied at 0 runs when the load is attempted at 0.5. A refused load changes nothing: Hail goes on with its own stream, rolling 1, 1 at 1 and 2.",
+  "world": {
+    "seed": "42",
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Poison",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Hail",
+      "id": "a"
+    },
+    {
+      "at": 0.5,
+      "id": "written",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Health",
+                "BaseValue": 98
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "4",
+            "EffectClass": "Poison",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 1.5,
+            "PeriodicState": {
+              "PeriodElapsed": 0.5,
+              "ExecutionCount": 2
+            },
+            "Stream": {
+              "Profile": "ugas-pcg32-v1",
+              "State": "6594675440590357916",
+              "Increment": "1",
+              "Draws": 2
+            }
+          }
+        ],
+        "LastEffectHandle": "4",
+        "GrantedAbilities": []
+      }
+    }
+  ],
+  "duration": 2.5,
+  "expect": [
+    {
+      "check": "load",
+      "id": "written",
+      "outcome": "refused",
+      "reason": "content-mismatch"
+    },
+    {
+      "check": "state",
+      "after": "written",
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 98
+      }
+    }
+  ]
+}

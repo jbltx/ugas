@@ -1,0 +1,286 @@
+{
+  "id": "E77-a-world-save-holds-the-whole-world-as-if-its-abilities-were-cancelled",
+  "series": "E",
+  "title": "A world capture computes the state as if every active attempt had been cancelled, for the whole world: a value another controller keeps of the caster is of that state, and the captured world goes on",
+  "spec": [
+    "8.6",
+    "9.4.2",
+    "14.2",
+    "14.3.2",
+    "14.4",
+    "14.6"
+  ],
+  "comment": "E54's world in a scene. mage has Power 30. At 0 Boost (+10 Power, Infinite, grants Channel) is applied to mage, and Aura (Infinite, Health + the instigator's Power, live) to ally by mage: Health 50 + 40 = 90. At 1 mage activates Channel: ApplyEffectToOwner Focus (+5 Power), then a wait due at 11, then RemoveEffectFromOwner Focus: Power 45, ally's Health 95, State.Channeling. The world save at 2 holds the state as if Channel had been cancelled at 2 (14.2): no State.Channeling effect and no Focus, the effect its cleanup task removes; Boost stays, with its grant. mage's Power in that state is 40, so the value ally's Aura keeps of it, SourceLastValues, is 40, not the 45 it reads at that moment (14.6 rule 1). The capture changes nothing: just before the restore ally still reads 95 and Channel is active. The restore at 2 gives that state: Power 40, no State.Channeling, Channel not active, ally's Health 90; the attempt ends with no event and its wait never completes (14.4): Focus has no `removed`. The grant is restored inactive: at 4 Channel activates again, Power 45, ally's Health 95. A runtime that captures each controller on its own writes 45 for ally's kept value; one that cancels the ability for real at the capture shows Health 90 before the restore and a `removed` of Focus.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Mage",
+        "attributes": [
+          {
+            "Name": "Power",
+            "BaseValue": 30
+          }
+        ]
+      },
+      {
+        "name": "Ally",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 50
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Boost",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Channel"
+          }
+        ]
+      },
+      {
+        "Name": "Focus",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      },
+      {
+        "Name": "Aura",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Power",
+              "Source": "Source"
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Channel",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Channeling"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Focus"
+            }
+          },
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 10
+            }
+          },
+          {
+            "Type": "RemoveEffectFromOwner",
+            "Params": {
+              "EffectClass": "Focus"
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Tower",
+      "Placements": [
+        {
+          "Controller": "Mage",
+          "InstanceId": "mage"
+        },
+        {
+          "Controller": "Ally",
+          "InstanceId": "ally"
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "boost",
+      "at": 0,
+      "apply": "Boost",
+      "target": "mage"
+    },
+    {
+      "id": "aura",
+      "at": 0,
+      "apply": "Aura",
+      "target": "ally",
+      "source": "mage"
+    },
+    {
+      "id": "channel",
+      "at": 1,
+      "activate": "Channel",
+      "controller": "mage"
+    },
+    {
+      "at": 2,
+      "save": "w"
+    },
+    {
+      "at": 2,
+      "restore": "w",
+      "id": "back"
+    },
+    {
+      "id": "again",
+      "at": 4,
+      "activate": "Channel",
+      "controller": "mage"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "channel",
+      "outcome": "activated"
+    },
+    {
+      "check": "active",
+      "controller": "mage",
+      "at": 1.5,
+      "ability": "Channel",
+      "active": true
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "mage",
+      "base": {
+        "Power": 30
+      },
+      "effects": [
+        {
+          "EffectClass": "Boost",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "mage",
+          "GrantHandles": 1
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "ally",
+      "effects": [
+        {
+          "EffectClass": "Aura",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "mage",
+          "SourceLastValues": {
+            "Power": 40
+          }
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "before": "back",
+      "current": {
+        "Health": 95
+      }
+    },
+    {
+      "check": "state",
+      "controller": "mage",
+      "before": "back",
+      "current": {
+        "Power": 45
+      },
+      "tags": {
+        "State.Channeling": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "mage",
+      "after": "back",
+      "current": {
+        "Power": 40
+      },
+      "base": {
+        "Power": 30
+      },
+      "tags": {
+        "State.Channeling": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "back",
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "active",
+      "controller": "mage",
+      "at": 2,
+      "ability": "Channel",
+      "active": false
+    },
+    {
+      "check": "activation",
+      "id": "again",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 5,
+      "current": {
+        "Health": 95
+      }
+    },
+    {
+      "check": "events",
+      "controller": "mage",
+      "effect": "Focus",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

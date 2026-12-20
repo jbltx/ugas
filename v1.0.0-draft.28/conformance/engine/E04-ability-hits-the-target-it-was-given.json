@@ -1,0 +1,153 @@
+{
+  "id": "E04-ability-hits-the-target-it-was-given",
+  "series": "E",
+  "title": "RPG: a basic attack waits, then takes the attacker's WeaponDamage from the target's Health",
+  "spec": [
+    "4.5",
+    "8.3",
+    "9.4.2",
+    "10.7",
+    "10.8",
+    "17.3"
+  ],
+  "comment": "genres/rpg, two shipped Barbarians two units apart, on opposite teams: Health 200 and WeaponDamage 10 x 1.5 x 1.2 = 18 each (G10). GA_BasicAttack waits 0.25, then applies GE_BasicAttackDamage to a Hostile target within 2.5: Health -= the attacker's WeaponDamage. The swing at 1 is active until its wait is due at 1.25, so the attempt at 1.1 is rejected (Instancing: Single) and hits nobody. The hit lands at 1.25 whatever the update step (10.7 rule 7): 200 - 18 = 182. The swing at 1.5 lands at 1.75: 164. The attacker loses nothing.",
+  "pack": {
+    "name": "rpg",
+    "controllers": [
+      {
+        "id": "hero",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "team": "heroes"
+      },
+      {
+        "id": "rival",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          2,
+          0,
+          0
+        ],
+        "team": "rivals"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "swing",
+      "at": 1,
+      "activate": "GA_BasicAttack",
+      "controller": "hero",
+      "target": "rival"
+    },
+    {
+      "id": "too-soon",
+      "at": 1.1,
+      "activate": "GA_BasicAttack",
+      "controller": "hero",
+      "target": "rival"
+    },
+    {
+      "id": "again",
+      "at": 1.5,
+      "activate": "GA_BasicAttack",
+      "controller": "hero",
+      "target": "rival"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "hero",
+      "at": 0,
+      "current": {
+        "WeaponDamage": 18,
+        "Health": 200
+      }
+    },
+    {
+      "check": "activation",
+      "id": "swing",
+      "outcome": "activated"
+    },
+    {
+      "check": "active",
+      "controller": "hero",
+      "at": 1.1,
+      "ability": "GA_BasicAttack",
+      "active": true
+    },
+    {
+      "check": "activation",
+      "id": "too-soon",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "controller": "rival",
+      "at": 1.2,
+      "current": {
+        "Health": 200
+      }
+    },
+    {
+      "check": "state",
+      "controller": "rival",
+      "at": 1.25,
+      "current": {
+        "Health": 182
+      },
+      "base": {
+        "Health": 182
+      }
+    },
+    {
+      "check": "active",
+      "controller": "hero",
+      "at": 1.3,
+      "ability": "GA_BasicAttack",
+      "active": false
+    },
+    {
+      "check": "activation",
+      "id": "again",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "rival",
+      "at": 1.75,
+      "current": {
+        "Health": 164
+      }
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "at": 1.75,
+      "current": {
+        "Health": 200
+      }
+    },
+    {
+      "check": "events",
+      "controller": "rival",
+      "effect": "GE_BasicAttackDamage",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1.25
+        },
+        {
+          "event": "applied",
+          "at": 1.75
+        }
+      ]
+    }
+  ]
+}

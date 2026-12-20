@@ -1,0 +1,154 @@
+{
+  "id": "E103-an-area-application-with-no-target-is-made",
+  "series": "E",
+  "title": "An area application whose query returns nobody, or whose every target fails, is made all the same",
+  "spec": [
+    "9.1",
+    "17.3"
+  ],
+  "comment": "Blast as in E102, without MaxTargets. caster is on team blue at the origin; g is on team red at 20 units, with the startup tag State.Shielded. At 1 caster applies Blast to itself: the query returns nobody (g is at 20, the Radius is 10). The area application is made, with no target: nothing failed, there was nobody to apply to. At 2 g moves to 5 units. At 3 caster applies Blast again: the query returns g, whose application fails on State.Shielded (9.1 test 2). The area application is made, with one target, rejected. g reads 100 throughout. Neither application leaves an event of Blast on caster. A runtime that reports an empty or wholly refused area application as rejected fails the two application checks and nothing else, which is why they are the point of the scenario.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Mage",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "blue"
+      },
+      {
+        "name": "Grunt",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "red"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Blast",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "ApplicationBlockedTags": [
+          "State.Shielded"
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 10,
+          "Affiliation": "Hostile"
+        }
+      }
+    ],
+    "scene": {
+      "Name": "Field",
+      "Placements": [
+        {
+          "Controller": "Mage",
+          "InstanceId": "caster",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "g",
+          "Position": [
+            20,
+            0,
+            0
+          ],
+          "StartupTags": [
+            "State.Shielded"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "empty",
+      "at": 1,
+      "apply": "Blast",
+      "source": "caster",
+      "target": "caster"
+    },
+    {
+      "at": 2,
+      "move": "g",
+      "to": [
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "refused",
+      "at": 3,
+      "apply": "Blast",
+      "source": "caster",
+      "target": "caster"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "application",
+      "id": "empty",
+      "outcome": "made",
+      "targets": []
+    },
+    {
+      "check": "application",
+      "id": "refused",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "g",
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "g",
+      "at": 4,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "events",
+      "controller": "caster",
+      "effect": "Blast",
+      "sequence": []
+    },
+    {
+      "check": "events",
+      "controller": "g",
+      "effect": "Blast",
+      "sequence": [
+        {
+          "event": "rejected",
+          "at": 3
+        }
+      ]
+    }
+  ]
+}

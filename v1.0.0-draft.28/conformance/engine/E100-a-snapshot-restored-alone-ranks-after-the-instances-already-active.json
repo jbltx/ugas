@@ -1,0 +1,147 @@
+{
+  "id": "E100-a-snapshot-restored-alone-ranks-after-the-instances-already-active",
+  "series": "E",
+  "title": "A restore of one controller's snapshot into a world that runs ranks its instances after every instance already active there, whatever they were before",
+  "spec": [
+    "9.3",
+    "14.3.5",
+    "14.4"
+  ],
+  "comment": "E75's effects with two controllers and no scene. Crescendo on drummer became active before Sway on dancer. The save at 0.5 is of drummer alone: a snapshot, with Crescendo (2.5 left, 0.5 of its period elapsed). The restore at 0.5 replaces drummer's state from it. The restored Crescendo now ranks after Sway, which was already active in the world (14.3.5). Sway is on dancer and was not touched: its instigator is still drummer, the same GC, and it still reads it. At 1 Sway executes first and reads Tempo 10: Health 110; then Crescendo: Tempo 20. At 2: 130, Tempo 30. At 3: 160, Tempo 40. Without the restore the values are E75's: 120, 150, 190. This is why the round-trip pass does not save the controllers of such a world one by one.",
+  "world": {
+    "controllers": [
+      {
+        "id": "dancer",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      },
+      {
+        "id": "drummer",
+        "attributes": [
+          {
+            "Name": "Tempo",
+            "BaseValue": 10
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Crescendo",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Tempo",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "Sway",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Tempo",
+              "Coefficient": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Crescendo",
+      "target": "drummer"
+    },
+    {
+      "at": 0,
+      "apply": "Sway",
+      "source": "drummer",
+      "target": "dancer"
+    },
+    {
+      "at": 0.5,
+      "save": "d",
+      "controller": "drummer"
+    },
+    {
+      "at": 0.5,
+      "restore": "d",
+      "id": "back"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "d",
+      "base": {
+        "Tempo": 10
+      },
+      "effects": [
+        {
+          "EffectClass": "Crescendo",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "drummer",
+          "RemainingDuration": 2.5,
+          "PeriodicState": {
+            "PeriodElapsed": 0.5,
+            "ExecutionCount": 0
+          }
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "dancer",
+      "at": 1,
+      "base": {
+        "Health": 110
+      }
+    },
+    {
+      "check": "state",
+      "controller": "dancer",
+      "at": 2,
+      "base": {
+        "Health": 130
+      }
+    },
+    {
+      "check": "state",
+      "controller": "dancer",
+      "at": 3,
+      "base": {
+        "Health": 160
+      }
+    },
+    {
+      "check": "state",
+      "controller": "drummer",
+      "at": 3,
+      "base": {
+        "Tempo": 40
+      }
+    }
+  ]
+}

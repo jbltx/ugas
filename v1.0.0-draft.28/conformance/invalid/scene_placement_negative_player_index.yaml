@@ -1,0 +1,6 @@
+# label: invalid — a PlayerIndex is numbered from 0 (§11.9)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.28/schemas/scene.json
+Name: Arena
+Placements:
+  - Controller: Goblin
+    PlayerIndex: -1

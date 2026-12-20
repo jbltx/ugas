@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "id": "A4-cooldown-reject-at-start",
+  "description": "A cooldown left by a committed activation rejects the next attempt at start, after the activation has ended.",
+  "model": "async",
+  "steps": [
+    {
+      "op": "start",
+      "args": {
+        "id": "A",
+        "cost": 100
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "mana": 0,
+        "active": [
+          "A"
+        ],
+        "cooldowns": [
+          "Spell"
+        ]
+      }
+    },
+    {
+      "op": "cancel",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "active": [],
+        "tags": [],
+        "cooldowns": [
+          "Spell"
+        ],
+        "mana": 0
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B",
+        "cost": 0
+      },
+      "expect": {
+        "pending": [],
+        "terminal": {
+          "A": "Accepted",
+          "B": "Rejected"
+        }
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "C",
+        "ability": "Other",
+        "cost": 0
+      },
+      "expect": {
+        "pending": [
+          "C"
+        ]
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "C"
+      },
+      "expect": {
+        "commits": [
+          "A",
+          "C"
+        ],
+        "cooldowns": [
+          "Other",
+          "Spell"
+        ],
+        "tags": [
+          "C"
+        ],
+        "mana": 0,
+        "trace": [
+          "pending:A",
+          "accepted:A",
+          "ended:A",
+          "rejected:B",
+          "pending:C",
+          "accepted:C"
+        ]
+      }
+    }
+  ]
+}

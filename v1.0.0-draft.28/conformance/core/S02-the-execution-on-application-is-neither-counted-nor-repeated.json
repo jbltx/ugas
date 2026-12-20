@@ -1,0 +1,122 @@
+{
+  "id": "S02-the-execution-on-application-is-neither-counted-nor-repeated",
+  "series": "S",
+  "title": "A restore does not execute on application again, and ExecutionCount leaves that execution out",
+  "spec": [
+    "9.3",
+    "14.3.3",
+    "14.4"
+  ],
+  "comment": "Regen executes on application at 0 (Mana 10), then at 2, 4, ... At 1 it has made no scheduled execution: ExecutionCount 0, PeriodElapsed 1. The restore at 1 leaves Mana at 10, not 20, and the next execution is still due at 2.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Regen",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 2,
+          "ExecuteOnApplication": true
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Regen"
+    },
+    {
+      "at": 1,
+      "save": "early"
+    },
+    {
+      "at": 1,
+      "restore": "early",
+      "id": "load"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "early",
+      "base": {
+        "Mana": 10
+      },
+      "effects": [
+        {
+          "EffectClass": "Regen",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "PeriodicState": {
+            "PeriodElapsed": 1,
+            "ExecutionCount": 0
+          }
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "base": {
+        "Mana": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Mana": 20
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "base": {
+        "Mana": 30
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Regen",
+      "count": 3,
+      "until": 4
+    },
+    {
+      "check": "events",
+      "effect": "Regen",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

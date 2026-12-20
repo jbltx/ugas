@@ -1,0 +1,149 @@
+{
+  "id": "X25-refresh-duration-in-parallel",
+  "series": "X",
+  "title": "At the cap, RefreshDuration makes no instance and moves the end of every running one",
+  "spec": [
+    "9.6",
+    "12.4"
+  ],
+  "comment": "Bleed as in X24 with OverflowPolicy RefreshDuration. The application at 3 is refreshed: no instance is made and the end of each of the three running instances becomes max(its end, 3 + 6) = 9 (9.6 \"At the cap\"). Nothing is sent for it. Damage stays 30 until all three expire at 9.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Damage",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bleed",
+        "DurationPolicy": "HasDuration",
+        "Duration": 6,
+        "MaxInstances": 3,
+        "OverflowPolicy": "RefreshDuration",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedTags": [
+          "State.Bleeding"
+        ],
+        "GameplayCues": [
+          "Cue.Bleed"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Bleed"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Bleed"
+    },
+    {
+      "id": "c",
+      "at": 2,
+      "apply": "Bleed"
+    },
+    {
+      "id": "d",
+      "at": 3,
+      "apply": "Bleed"
+    }
+  ],
+  "duration": 10,
+  "expect": [
+    {
+      "check": "application",
+      "id": "d",
+      "outcome": "refreshed"
+    },
+    {
+      "check": "events",
+      "effect": "Bleed",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "refreshed",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 9
+        },
+        {
+          "event": "expired",
+          "at": 9
+        },
+        {
+          "event": "expired",
+          "at": 9
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Damage": 30
+      },
+      "tags": {
+        "State.Bleeding": 3
+      }
+    },
+    {
+      "check": "state",
+      "at": 8,
+      "current": {
+        "Damage": 30
+      }
+    },
+    {
+      "check": "state",
+      "at": 9,
+      "current": {
+        "Damage": 0
+      },
+      "tags": {
+        "State.Bleeding": 0
+      }
+    },
+    {
+      "check": "cues",
+      "cue": "Cue.Bleed",
+      "sequence": [
+        {
+          "at": 0,
+          "cue": "Cue.Bleed",
+          "type": "Add",
+          "effect": "Bleed"
+        },
+        {
+          "at": 9,
+          "cue": "Cue.Bleed",
+          "type": "Remove",
+          "effect": "Bleed"
+        }
+      ]
+    }
+  ]
+}

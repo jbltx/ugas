@@ -1,0 +1,254 @@
+{
+  "id": "E53-a-destroyed-controller-removes-its-queue-and-starts-nothing",
+  "series": "E",
+  "title": "Destroying a controller removes its waiting instances first and its running ones after; no waiting instance starts, and nothing due later at that instant happens on it",
+  "spec": [
+    "4.3",
+    "9.3",
+    "9.6"
+  ],
+  "comment": "Bleed is RunInSequence, HasDuration 2, Period 1, ExecuteOnApplication, Health -5. Applied three times to victim at 0: the first runs (executes at 0 and 1, Health 90), the other two wait. Ward is applied at 0.5. At 2, the instant the running Bleed would execute and expire, victim is destroyed. The destroy entry is a call from outside, so it comes before the execution and the expiry due at 2 (format step 1; 9.3 rules 4 and 6), and its cleanup is done inside the call (4.3). Step 3 removes every instance as instances removed together (4.3 step 3, 9.6 rule 5): the two waiting Bleeds first, in the order they were applied, then the running Bleed and Ward, in the order they became active. No waiting instance starts: no `applied`, no execution at 2 (9.6 rule 5). Each is an ordinary removal: `removed`, not `expired` (9.8 rule 4). The removal order across instances shows in a trace only. Victim then reads its Base Values (4.3): Health 90, the two executions written to its Base Value, and no tag. A runtime that processed the execution or the expiry first, or that let a waiting instance start, would show an execution at 2 and Health 85 or lower. Bystander's own Bleed is not touched: it executes at 0, 1 and 2 and expires at 2 (Health 85).",
+  "world": {
+    "controllers": [
+      {
+        "id": "victim",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      },
+      {
+        "id": "bystander",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bleed",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Period": {
+          "Period": 1,
+          "ExecuteOnApplication": true
+        },
+        "ExecutionPolicy": "RunInSequence",
+        "GrantedTags": [
+          "State.Bleeding"
+        ],
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      },
+      {
+        "Name": "Ward",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Warded"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "b1",
+      "at": 0,
+      "apply": "Bleed",
+      "target": "victim"
+    },
+    {
+      "id": "b2",
+      "at": 0,
+      "apply": "Bleed",
+      "target": "victim"
+    },
+    {
+      "id": "b3",
+      "at": 0,
+      "apply": "Bleed",
+      "target": "victim"
+    },
+    {
+      "at": 0,
+      "apply": "Bleed",
+      "target": "bystander"
+    },
+    {
+      "at": 0.5,
+      "apply": "Ward",
+      "target": "victim"
+    },
+    {
+      "id": "d",
+      "at": 2,
+      "destroy": "victim",
+      "comment": "The title destroys victim at the instant its running Bleed would execute and expire."
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b2",
+      "outcome": "queued"
+    },
+    {
+      "check": "application",
+      "id": "b3",
+      "outcome": "queued"
+    },
+    {
+      "check": "state",
+      "controller": "victim",
+      "before": "d",
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      },
+      "tags": {
+        "State.Bleeding": 1,
+        "State.Warded": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "victim",
+      "after": "d",
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      },
+      "tags": {
+        "State.Bleeding": 0,
+        "State.Warded": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "victim",
+      "at": 3,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      },
+      "tags": {
+        "State.Bleeding": 0,
+        "State.Warded": 0
+      }
+    },
+    {
+      "check": "executions",
+      "controller": "victim",
+      "effect": "Bleed",
+      "count": 2
+    },
+    {
+      "check": "events",
+      "controller": "victim",
+      "effect": "Bleed",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "victim",
+      "effect": "Ward",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0.5
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "bystander",
+      "effect": "Bleed",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "bystander",
+      "at": 3,
+      "current": {
+        "Health": 85
+      },
+      "tags": {
+        "State.Bleeding": 0
+      }
+    }
+  ]
+}

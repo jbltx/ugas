@@ -1,0 +1,161 @@
+{
+  "id": "E68-the-clamps-of-a-base-value-write-follow-every-dependency",
+  "series": "E",
+  "title": "The clamps of one Base Value write follow every dependency: a bound that reads an Attribute whose live modifier is backed by another written Attribute",
+  "spec": [
+    "5.2",
+    "5.4",
+    "9.4.2",
+    "9.5"
+  ],
+  "comment": "A has Base Value 50 and Max B; B has Base Value 0; C has Base Value 10, Min 0, Max 10. Drain (Infinite) adds -50 to C and Link (Infinite) adds 1 × C, read live from the target, to B: C reads clamp(10 - 50) = 0, B reads 0, A reads min(50, 0) = 0 with its Base Value still 50 (5.4). So A depends on B through its bound and B on C through a live magnitude: A depends on C (5.2). Surge at 1 is one execution, one Base Value write (5.2): step 1 re-clamps A to Max B = 0 and C to 10, in dependency order (C, then A); step 2 adds 100 to A (100) and 100 to C (110), with no clamp between; step 3 clamps C first, since A depends on it: C 10, which reads 0, so B reads 0, and A is clamped to 0. A Base 0, C Base 10, and A, B, C all read 0. A runtime that clamps A first, in its order of first write, would read C as clamp(110 - 50) = 10, B as 10, and store A at 10. Surge2 at 2 writes C, then A; the order of the clamps is again that of the dependencies, not the authored order: the same result.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "A",
+        "BaseValue": 50,
+        "Clamping": {
+          "Max": "B"
+        }
+      },
+      {
+        "Name": "B",
+        "BaseValue": 0
+      },
+      {
+        "Name": "C",
+        "BaseValue": 10,
+        "Clamping": {
+          "Min": 0,
+          "Max": 10
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Drain",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "C",
+            "Operation": "Add",
+            "Magnitude": -50
+          }
+        ]
+      },
+      {
+        "Name": "Link",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "B",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "C",
+              "Source": "Target",
+              "Coefficient": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Surge",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "A",
+            "Operation": "Add",
+            "Magnitude": 100
+          },
+          {
+            "Attribute": "C",
+            "Operation": "Add",
+            "Magnitude": 100
+          }
+        ]
+      },
+      {
+        "Name": "Surge2",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "C",
+            "Operation": "Add",
+            "Magnitude": 100
+          },
+          {
+            "Attribute": "A",
+            "Operation": "Add",
+            "Magnitude": 100
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Drain"
+    },
+    {
+      "at": 0,
+      "apply": "Link"
+    },
+    {
+      "id": "surge",
+      "at": 1,
+      "apply": "Surge"
+    },
+    {
+      "id": "surge2",
+      "at": 2,
+      "apply": "Surge2"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "before": "surge",
+      "base": {
+        "A": 50,
+        "B": 0,
+        "C": 10
+      },
+      "current": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      }
+    },
+    {
+      "check": "state",
+      "after": "surge",
+      "base": {
+        "A": 0,
+        "B": 0,
+        "C": 10
+      },
+      "current": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      }
+    },
+    {
+      "check": "state",
+      "after": "surge2",
+      "base": {
+        "A": 0,
+        "B": 0,
+        "C": 10
+      },
+      "current": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      }
+    }
+  ]
+}

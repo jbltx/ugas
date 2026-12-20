@@ -1,0 +1,81 @@
+{
+  "id": "P02-execute-on-application-adds-one",
+  "series": "P",
+  "title": "ExecuteOnApplication adds one execution at application",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "The same poison with ExecuteOnApplication: floor(10 / 1) + 1 = 11 executions, at t = 0 ... 10, for 55 damage.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "GE_Poison",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1.0,
+          "ExecuteOnApplication": true
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "poison",
+      "at": 0,
+      "apply": "GE_Poison"
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "state",
+      "after": "poison",
+      "current": {
+        "Health": 95
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_Poison",
+      "until": 0.5,
+      "count": 1
+    },
+    {
+      "check": "executions",
+      "effect": "GE_Poison",
+      "count": 11
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "current": {
+        "Health": 45
+      }
+    },
+    {
+      "check": "state",
+      "at": 12,
+      "current": {
+        "Health": 45
+      }
+    }
+  ]
+}

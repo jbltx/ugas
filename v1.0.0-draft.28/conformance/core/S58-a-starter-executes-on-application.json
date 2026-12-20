@@ -1,0 +1,146 @@
+{
+  "id": "S58-a-starter-executes-on-application",
+  "series": "S",
+  "title": "A record that starts in the gap lists its execution on application, at its start, counted in its entry",
+  "spec": [
+    "9.6",
+    "14.3.3",
+    "14.5"
+  ],
+  "comment": "Burn (3, period 1, ExecuteOnApplication, -5) is applied twice at 0: b1 runs, b2 waits. The save at 1 has made 0 and 1: Health 90, b1 with 2 left. Advanced by 3: b1 executes at offsets 1 and 2 and expires at 2; b2 starts at 2, executes on application then (14.5), and at 3. Two entries: b1 first_at 1, count 2; b2 first_at 2, count 2, on_application true. A list without the execution on application would give b2 count 1 at 3. b2 remains with 2 left and PeriodElapsed 0, since an execution was due at the end of the gap, and ExecutionCount 0: no listed execution is counted. The restore at 4 executes nothing and the next execution is at 5. Live, Health at 4 is 70: the four listed executions are the difference.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "ExecutionPolicy": "RunInSequence",
+        "Period": {
+          "Period": 1,
+          "ExecuteOnApplication": true
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn",
+      "id": "b1"
+    },
+    {
+      "at": 0,
+      "apply": "Burn",
+      "id": "b2"
+    },
+    {
+      "at": 1,
+      "save": "mid"
+    },
+    {
+      "at": 4,
+      "advance": "mid",
+      "by": 3,
+      "as": "late"
+    },
+    {
+      "at": 4,
+      "restore": "late",
+      "id": "load"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "missed",
+      "as": "late",
+      "list": [
+        {
+          "effect": "Burn",
+          "apply": "b1",
+          "first_at": 1,
+          "period": 1,
+          "count": 2,
+          "on_application": false
+        },
+        {
+          "effect": "Burn",
+          "apply": "b2",
+          "first_at": 2,
+          "period": 1,
+          "count": 2,
+          "on_application": true
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "base": {
+        "Health": 90
+      },
+      "effects": [
+        {
+          "EffectClass": "Burn",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 2,
+          "PeriodicState": {
+            "PeriodElapsed": 0,
+            "ExecutionCount": 0
+          },
+          "QueueIndex": 0
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "before": "load",
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.5,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "base": {
+        "Health": 85
+      }
+    },
+    {
+      "check": "state",
+      "at": 7,
+      "base": {
+        "Health": 80
+      }
+    }
+  ]
+}

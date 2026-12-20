@@ -1,0 +1,104 @@
+{
+  "id": "X07-merge-keeps-the-period-schedule",
+  "series": "X",
+  "title": "A merge does not reset the period or re-fire ExecuteOnApplication",
+  "spec": [
+    "9.6",
+    "9.3"
+  ],
+  "comment": "Duration 4, Period 2, executes on application. Applied at 0 (execution at 0), merged at 3: no execution at 3, the schedule stays 0, 2, 4, 6, and the end moves to max(4, 3 + 4) = 7. Four executions; a reset schedule would execute at 3, 5 and 7.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 2.0,
+          "ExecuteOnApplication": true
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "ExecutionPolicy": "RunInMerge"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn"
+    },
+    {
+      "id": "again",
+      "at": 3,
+      "apply": "Burn"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "state",
+      "after": "again",
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "count": 4
+    },
+    {
+      "check": "state",
+      "at": 8,
+      "current": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Burn",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "merged",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "executed",
+          "at": 6
+        },
+        {
+          "event": "expired",
+          "at": 7
+        }
+      ]
+    }
+  ]
+}

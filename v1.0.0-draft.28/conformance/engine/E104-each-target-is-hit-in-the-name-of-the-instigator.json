@@ -1,0 +1,170 @@
+{
+  "id": "E104-each-target-is-hit-in-the-name-of-the-instigator",
+  "series": "E",
+  "title": "Every application of an area application names the instigator of the area application: its Source reads and its Affiliation are the instigator's, not those of the controller the effect was applied to",
+  "spec": [
+    "9.4.2",
+    "9.9",
+    "17.2",
+    "17.3"
+  ],
+  "comment": "Drain is Instant, Health + (-1 x the instigator's Power) (Source: Source), with an Area: a sphere of Radius 5, Affiliation Hostile. Mage has Power 7 and team blue, Grunt Power 3 and team red. caster (Mage) is at the origin, friend (Mage) at 4, g1 (Grunt) at 6, g2 (Grunt) at 9. At 1 caster applies Drain to g1. The origin is g1's anchor (17.3 rule 3). Within 5 of it: g1 at 0, friend at 2, g2 at 3; caster is at 6. Affiliation is relative to the instigator, caster: g1 and g2 are Hostile, friend is Allied. g1 is not the querying controller, so it is a candidate like any other. Targets in order: g1, g2. Each application names caster as its instigator, so each reads caster's Power, 7: g1 93, g2 93. friend and caster read 100. A runtime that made each application in the name of the controller the effect was applied to (g1, Power 3, team red) excludes g1 as itself, finds friend Hostile and gives friend 97, g1 and g2 100.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Mage",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Power",
+            "BaseValue": 7
+          }
+        ],
+        "team": "blue"
+      },
+      {
+        "name": "Grunt",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Power",
+            "BaseValue": 3
+          }
+        ],
+        "team": "red"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Drain",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Power",
+              "Source": "Source",
+              "Coefficient": -1
+            }
+          }
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 5,
+          "Affiliation": "Hostile"
+        }
+      }
+    ],
+    "scene": {
+      "Name": "Field",
+      "Placements": [
+        {
+          "Controller": "Mage",
+          "InstanceId": "caster",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Mage",
+          "InstanceId": "friend",
+          "Position": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "g1",
+          "Position": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "g2",
+          "Position": [
+            9,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "drain",
+      "at": 1,
+      "apply": "Drain",
+      "source": "caster",
+      "target": "g1"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "application",
+      "id": "drain",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "g1",
+          "outcome": "applied"
+        },
+        {
+          "controller": "g2",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "g1",
+      "at": 2,
+      "current": {
+        "Health": 93
+      },
+      "base": {
+        "Health": 93
+      }
+    },
+    {
+      "check": "state",
+      "controller": "g2",
+      "at": 2,
+      "current": {
+        "Health": 93
+      }
+    },
+    {
+      "check": "state",
+      "controller": "friend",
+      "at": 2,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "caster",
+      "at": 2,
+      "current": {
+        "Health": 100
+      }
+    }
+  ]
+}

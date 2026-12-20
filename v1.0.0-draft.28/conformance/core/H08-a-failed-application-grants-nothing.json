@@ -1,0 +1,55 @@
+{
+  "id": "H08-a-failed-application-grants-nothing",
+  "series": "H",
+  "title": "A failed application makes no grant",
+  "spec": [
+    "9.1",
+    "9.8"
+  ],
+  "comment": "The controller owns State.Disarmed, and Sword is blocked by it. The application at 1 fails and changes nothing (9.1), so it makes no grant (9.8 rule 1).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "owned_tags": [
+      "State.Disarmed"
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "ApplicationBlockedTags": [
+          "State.Disarmed"
+        ],
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Sword",
+      "id": "s"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "application",
+      "id": "s",
+      "outcome": "rejected"
+    },
+    {
+      "check": "grants",
+      "after": "s",
+      "grants": []
+    }
+  ]
+}
