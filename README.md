@@ -38,7 +38,7 @@ The DocBook/Pandoc export preserves these blocks as fenced `mermaid` source in
 ## Using the npm package
 
 Each spec release is published to npm as [`@ugas/spec`](https://www.npmjs.com/package/@ugas/spec)
-once the owner approves it, at the same version (`@ugas/spec@<version>` is UGAS `v<version>`). Drafts go out under the
+at the same version (`@ugas/spec@<version>` is UGAS `v<version>`). Drafts go out under the
 `next` dist-tag.
 
 ```sh
