@@ -95,7 +95,7 @@ SUPPORT_FILES = frozenset({"README.md", "format.schema.json", "manifest.json",
 FORMAT_SCHEMA = "format.schema.json"
 TRACE_SCHEMA = "trace.schema.json"
 # The series the reference implementation runs, and the one it does not.
-SERIES = "CBPXTMGSHDQ"
+SERIES = "CBPXTMGSHDQW"
 ENGINE_SERIES = "E"
 
 # The name of the generated effect that holds a controller's `OwnedTags` (§9.7).
@@ -1620,8 +1620,9 @@ CONVERTED_EFFECT_FIELDS = frozenset({
     "Name", "DurationPolicy", "Duration", "Period", "Modifiers", "GrantedTags",
     "ApplicationRequiredTags", "ApplicationBlockedTags", "ExecutionPolicy",
     "MaxInstances", "OverflowPolicy", "Priority", "GrantedAbilities", "GameplayCues",
+    "EffectTags", "RemoveEffectsWithTags",
 })
-INERT_EFFECT_FIELDS = frozenset({"$schema", "EffectTags", "Metadata"})
+INERT_EFFECT_FIELDS = frozenset({"$schema", "Metadata"})
 
 
 def scalar_magnitude(magnitude, what: str):
@@ -1912,7 +1913,9 @@ def simulator_effect(effect: dict, apply_at: float, remove_at=None, level: int =
                          ("GrantedTags", "granted_tags"),
                          ("Priority", "priority"),
                          ("ApplicationRequiredTags", "application_required_tags"),
-                         ("ApplicationBlockedTags", "application_blocked_tags")):
+                         ("ApplicationBlockedTags", "application_blocked_tags"),
+                         ("EffectTags", "effect_tags"),
+                         ("RemoveEffectsWithTags", "remove_effects_with_tags")):
         if neutral in effect:
             entry[key] = effect[neutral]
     if remove_at is not None:

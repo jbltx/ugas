@@ -210,6 +210,9 @@ task type (§10.7); it MUST NOT grant it and fail at the first Commit.
 A `Cost` and a `Cooldown` effect are applied to the owner. An ability whose `Cost` or `Cooldown`
 effect declares an `Area` (§17.3) is an authoring error of the same kind: a runtime MUST refuse to
 grant it and report the reason.
+An ability whose `Cost` or `Cooldown` effect lists `RemoveEffectsWithTags` (§9.1) is an authoring
+error of the same kind: a Commit cannot stage the removals it would make (§8.4). A runtime MUST refuse
+to grant it and report the reason.
 
 ===== Cost check
 

@@ -4350,5 +4350,33 @@ for label, edef in (("without max_instances", {}), ("with another value", {"max_
         refused = "overflow_policy" in str(exc)
     check(f"the simulator refuses overflow_policy {label}", refused)
 
+print("== Removal on application (9.1), series W ==")
+W = sorted(s["id"][:3] for s in by_series["W"])
+check("series W has the six scenarios W01 to W06", W == [f"W{n:02}" for n in range(1, 7)], f"got {W}")
+
+
+def drop_removal(scenario):
+    for effect in scenario["world"]["effects"]:
+        effect.pop("RemoveEffectsWithTags", None)
+
+
+expect_failure("a reference that ignores RemoveEffectsWithTags fails W01",
+               edit("W01-a-hit-puts-out-the-fire", drop_removal), "W01")
+
+
+def drop_effect_tags(scenario):
+    for effect in scenario["world"]["effects"]:
+        effect.pop("EffectTags", None)
+
+
+expect_failure("a reference that does not match EffectTags fails W02",
+               edit("W02-a-parent-tag-an-effect-tag-and-a-queue", drop_effect_tags), "W02")
+expect_failure("a reference that does not match EffectTags fails W06",
+               edit("W06-the-write-comes-before-the-removal", drop_effect_tags), "W06")
+W01 = read(CORPUS, "W01-a-hit-puts-out-the-fire")
+W01["world"]["effects"][1]["RemoveEffectsWithTags"] = ["state.debuff"]
+check("the format schema refuses a RemoveEffectsWithTags entry that is not a tag",
+      bool(list(format_validator.iter_errors(W01))))
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

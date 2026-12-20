@@ -43,6 +43,7 @@ renumbered, and its file is `<id>.json`.
 | **H** | Abilities granted by an effect: a grant made when an instance becomes active and removed when it ends, the entry's level, one set of grants per running instance under each execution policy, no grant from a waiting, failed or rejected-at-the-cap application, a grant handed over by `ReplaceOldest` (`H16`), grant order across configuration, title-code and effect grants, a second grant of an ability already held, the order of one instant, and the grant of an instance that executes on application (`H15`) | §4.5, §8.1, §9.3, §9.6, §9.8 |
 | **D** | Random draws: a controller stream from `world.seed`, a derived seed taken by each application of an effect with `Executions` before the application tests (a rejected, queued or merged application included), one effect stream per instance that every execution continues, one per Instant application, a waiting instance that keeps the seed it took, a merged application whose seed is unused; `D07` and `D08` an execution that writes its `Modifiers`, then its results, in one Base Value write clamped once. A save of a world that draws is series S (`S69` to `S76`), and series D takes part in the round-trip and advance passes | §9.1, §9.5, §9.5.1, §9.6 |
 | **Q** | Gameplay Cue notifications: `Execute` from an Instant application and from every periodic execution (after the `Add` on application), `Add` and `Remove` by the count of active instances that carry a cue tag (two effects, two parallel instances, a tag listed twice), nothing from a waiting, merged or failed application, a queued instance that sends `Add` when it starts only if the count goes 0 → 1, an explicit removal, and `GetActiveCues` (`active_cues`) | §12.4 |
+| **W** | Removal on application, with tags: an application that lists `RemoveEffectsWithTags` removes the instances of other effects whose `GrantedTags` or `EffectTags` match (a parent tag included), waiting ones first, after its own write or start; a failed application removes nothing; a generated effect and the applying effect's own instances are left | §9.1, §9.6 |
 | **E** | Scenarios that use an [engine part](#engine-parts). Kept in `../engine/`; this corpus holds none. `E62` to `E67` pin the streams of activations and of several controllers, `E68` the clamp order of one Base Value write | §5.2, §8, §9.4.2, §9.5, §10, §17, §18 |
 
 `manifest.json` lists every scenario id once, in order: by series letter, then by
@@ -105,7 +106,8 @@ Exactly one of `world` and `pack`.
   `Modifiers` (`Attribute`, `Operation`, `Magnitude`, `Channel`), `GrantedTags`,
   `ApplicationRequiredTags`, `ApplicationBlockedTags`, `ExecutionPolicy`,
   `MaxInstances`, `OverflowPolicy`, `Priority`, `GameplayCues` (cue tags, a tag listed twice allowed and
-  counted once, §12.4). Two simplifications: a `Duration` or `Magnitude` with a
+  counted once, §12.4), `EffectTags` (never granted, read only to match a removal) and
+  `RemoveEffectsWithTags` (§9.1). Two simplifications: a `Duration` or `Magnitude` with a
   static value is a plain number (what a `ScalableFloat` with a static `Value` resolves
   to), and nothing else of the effect schema is present. Defaults are the
   specification's: `ExecuteOnApplication` false, `ExecutionPolicy` `RunInParallel`,
@@ -198,9 +200,9 @@ The abilities a pack world knows are the `gameplay_ability` entities of the pack
 a `grants` check name them. The reference grants them and never runs one: an
 `activate` or a `trigger` in a pack world is an [engine part](#engine-parts).
 
-A consumer converts a pack effect to the neutral shape above. `EffectTags` and
-`Metadata` do not change the attribute or tag state of one controller and are
-ignored. `GameplayCues` is kept: its notifications are observed as an inline
+A consumer converts a pack effect to the neutral shape above. `Metadata` does not
+change the attribute or tag state of one controller and is ignored. `GameplayCues`,
+`EffectTags` and `RemoveEffectsWithTags` are kept: they are read as an inline
 effect's are. The reference adapter refuses everything else it cannot
 express — `Executions` (except the conformance calculation `Roll`, which is written
 inline), `Area`, a `SetByCaller` or `CustomCalculation` magnitude —
@@ -373,8 +375,9 @@ The three moments of a `state` check:
 - `at: t` — after every event due at or before `t`: applications, executions, expiries
   and removals.
 - `after: id` — immediately after that timeline entry was applied, including its
-  execution on application and the removal of the oldest instance a `ReplaceOldest`
-  application makes (§9.6), and before anything else due at the same instant.
+  execution on application, the removal of the oldest instance a `ReplaceOldest`
+  application makes (§9.6) and the removals its `RemoveEffectsWithTags` makes (§9.1),
+  and before anything else due at the same instant.
 - `before: id` — immediately before that entry is applied, and after everything
   ordered ahead of it at the same instant: at `t = 0` that includes the owned tags and
   the startup effects.
@@ -407,7 +410,9 @@ applied and then removed. `P14` and `P15` pin the second half (a removal at the 
 of an execution, and of an expiry); `B14` and `X19` pin the first (a write and an
 application made at the instant of a removal still see the instance). An execution on
 application is part of step 1, not step 3: `P16` applies and removes an
-`ExecuteOnApplication` effect at one instant, and it has executed once.
+`ExecuteOnApplication` effect at one instant, and it has executed once. The removals
+an application makes with `RemoveEffectsWithTags` (§9.1) are part of step 1 too, right
+after their application and before the next entry of the instant: `W01` to `W06`.
 
 An instance that waited in a `RunInSequence` queue became active when it started
 running, not when it was queued (§9.6). `X20` pins that for steps 3 and 4, and `X21`

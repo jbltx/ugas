@@ -151,6 +151,8 @@ scenario is wrong, and the specification decides which.
 | `E119` | A `Cooldown` whose `Duration` reads a curve lasts as long as the curve gives at the level of a grant a `grant` entry made | §8.3, §9.4.2, §9.9 |
 | `E120` | An ability the configuration grants at `Level` 3 pays its cost at level 3, beside one granted at level 1 | §4.6, §8.3, §9.9 |
 | `E121` | An effect a task applies is applied at the level of a grant a `grant` entry made | §9.9, §10.8 |
+| `E122` | An effect a task applies to a target removes, by `RemoveEffectsWithTags`, the matching instance of the target and not the caster's | §9.1, §10.8 |
+| `E123` | An ability whose Cost effect lists `RemoveEffectsWithTags` is a grant the runtime refuses | §8.3, §9.1, §9.8 |
 
 `E05`, `E06` and `E28` only tell a runtime apart when the clock is advanced in large
 steps as well as small ones. Run them, like the core corpus, at several step sizes.

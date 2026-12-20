@@ -40,6 +40,9 @@ struct GameplayEffect {
   /** Application fails if the target has ANY of these tags when it is applied (immunity) */
   ApplicationBlockedTags: Tag[];
 
+  /** Each application removes the target's instances of other effects with these tags (§9.1). Absent = none. */
+  RemoveEffectsWithTags?: Tag[];
+
   /** Abilities granted while active */
   GrantedAbilities: AbilityGrant[];
 
@@ -122,6 +125,34 @@ cues, duration and period — applies as usual, on the application and on each p
 area or region effect meets targets its author cannot list: a lava region that burns `Health` and
 grants `State.Debuff.Burning` gives a crate with no `Health` the tag and nothing else. An effect that
 must not land on such a target says so with `ApplicationRequiredTags`.
+
+===== Removal on application (normative)
+
+An effect MAY list `RemoveEffectsWithTags`. Each successful application of it to a target then removes effects from
+that target.
+
+. *Which instances.* An instance _matches_ when its effect lists, in `GrantedTags` or in `EffectTags`, a tag that is
+  one of the listed tags or a descendant of one (the hierarchy of §7.3, whole segments). Matching reads the effect's
+  definition, so a waiting instance (§9.6) matches as a running one does. Three things never match: an instance of
+  the applying effect itself, whose instances its execution policy governs (§9.6); a runtime-generated effect
+  (§9.7), which ends with its source; and an instance on another GC.
+. *When.* The removal follows the application. The application is made first and is complete, with its events
+  dispatched (§9.8 rule 1): an `Instant` effect has made its write, and a durational effect is active, or queued, or
+  has merged, with its execution on application made. Then the matching instances the target holds at that moment
+  are removed, before anything else of the instant is processed. The application and its removals are one operation
+  (§14.2).
+. *Every successful application.* A merge (§9.6), an application that is queued and one that refreshes at the cap
+  remove as an application that starts an instance does. The removal is made when the application is made, not when
+  a waiting instance starts, and not at a restore (§14.4). A periodic execution removes nothing: it is not an
+  application.
+. *A failed application removes nothing* (§9.1: it changes nothing). So an immune target keeps its effects.
+. *Order.* The instances are removed together (§9.6 rule 5): the waiting ones first, in the order they were applied,
+  then the running ones, in the order they became active, whatever their effects. Every instance of a matching
+  effect is removed, so no waiting instance starts. Each removal is an ordinary one (§9.8 rule 4), with its events
+  and cue notifications. An instance applied while the removal is in progress is not part of it.
+. *A removal is not an expiry.* An instance removed this way ended by removal.
+. *Area.* Each application of an area application (§17.3 rule 6) removes on its own target, at its turn, before the
+  next target's application begins. The GC an area application is made to loses nothing unless it is a target.
 
 ===== Effect-level tags
 
@@ -787,8 +818,8 @@ Execution Policies define how multiple instances of the same Effect interact. Th
   `MaxInstances` is unbounded.
 . *Instant effects* are never active, so they hold no instance and ignore the policy.
 . *Instances removed together.* When one operation removes several instances of a GC, every
-  instance of an effect (`RemoveActiveEffectsByName`, §4.5; `RemoveEffectFromOwner`, §10.8) or every
-  instance of the GC (§4.3), it removes the waiting ones first, in the order they were applied, then
+  instance of an effect (`RemoveActiveEffectsByName`, §4.5; `RemoveEffectFromOwner`, §10.8), every
+  instance an application removes (`RemoveEffectsWithTags`, §9.1) or every instance of the GC (§4.3), it removes the waiting ones first, in the order they were applied, then
   the running ones, in the order they became active. No waiting instance starts: it makes no grant,
   executes nothing and sends no cue (§12.4). Each removal is otherwise an ordinary one (§9.8 rule 4).
   A destruction removes the generated effects after these, in the order §4.3 gives.
@@ -1096,7 +1127,8 @@ does not reset it.
   application of the same effect made then does not merge into it under `RunInMerge`: it starts a
   new instance. Under `RunInSequence` it goes behind the instances already waiting, or runs at once
   when none waits; the instance that waited first still starts after the removal completes (§9.6).
-  An ability whose own task removes the instance that holds its grant is cancelled at that task:
+  An ability whose own task removes the instance that holds its grant, by `RemoveEffectFromOwner`
+  or by applying an effect that removes it (§9.1), is cancelled at that task:
   the tasks after it are skipped, except cleanup tasks (§8.6).
 . *A refused grant.* An entry whose ability the runtime refuses to grant (§4.3) makes no grant and
   takes no handle. The effect is applied without it, the runtime reports the ability and the

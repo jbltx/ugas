@@ -2037,5 +2037,32 @@ bad_effect("overflow_policy without max_instances rejected",
            eff("E", "Infinite", mods=MODS, overflow_policy="ReplaceOldest"),
            "overflow_policy needs max_instances")
 
+print("== 29. remove_effects_with_tags on application (spec 9.1) ==")
+burn = eff("Burn", "HasDuration", at=0.0, duration=10.0, period=1.0,
+           mods=[("Health", "Add", -5.0)], granted_tags=["State.Debuff.Burning"])
+hit = eff("Frost", "Instant", at=2.5, mods=[("Health", "Add", -20.0)],
+          remove_effects_with_tags=["State.Debuff"])
+tr = S.run_trace(world([burn, hit], {"Health": 100.0}), 12.0)
+check("an Instant application writes, then removes the matching instance",
+      kinds(tr) == [("apply", 0.0), ("tick", 1.0), ("tick", 2.0), ("apply", 2.5),
+                    ("remove", 2.5)], f"got {kinds(tr)}")
+check("...and the removal belongs to the application",
+      [e.application for e in tr.events][-2:] == [1, 1] and tr.value_at("Health", 10.0) == 70.0)
+blocked = dict(hit, application_blocked_tags=["State.Debuff.Burning"])
+check("a failed application removes nothing",
+      S.run_trace(world([burn, blocked], {"Health": 100.0}), 12.0).count("remove") == 0)
+tagged = eff("Slow", "HasDuration", at=0.0, duration=10.0, effect_tags=["Dispel.Magic"])
+own = eff("Chill", "HasDuration", at=1.0, duration=4.0, granted_tags=["Dispel.Frost"],
+          remove_effects_with_tags=["Dispel"])
+again = dict(own, apply_at=2.0)
+tr = S.run_trace(world([tagged, own, again]), 8.0)
+check("effect_tags match, never granted; the applying effect's instances are left",
+      kinds(tr) == [("apply", 0.0), ("apply", 1.0), ("remove", 1.0), ("apply", 2.0),
+                    ("expire", 5.0), ("expire", 6.0)]
+      and tr.tag_count("Dispel.Magic", 0.5) == 0, f"got {kinds(tr)}")
+bad_effect("remove_effects_with_tags must be a list of tag names",
+           eff("E", "Instant", mods=MODS, remove_effects_with_tags="State"),
+           "remove_effects_with_tags must be a list")
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

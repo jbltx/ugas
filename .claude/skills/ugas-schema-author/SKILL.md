@@ -111,7 +111,10 @@ Rules that the schemas alone do not make obvious:
   the cap does (§9.6). The number of instances held is
   never authored: a save records each instance on its own (§14.3).
 - **Application can fail (§9.1).** `ApplicationRequiredTags` and `ApplicationBlockedTags` are
-  tested once, at application; an immunity is an `ApplicationBlockedTags` entry.
+  tested once, at application; an immunity is an `ApplicationBlockedTags` entry. A
+  successful application of an effect that lists `RemoveEffectsWithTags` then removes the
+  target's instances of other effects whose `GrantedTags` or `EffectTags` match; a failed one
+  removes nothing.
 - **An ability's `Tasks` are its whole behaviour after Commit.** They run in declaration
   order (§10.7); use the core task types of §10.8 and their exact `Params` keys. Anything a
   data file cannot express is an engine seam (§15.5) and must be named, not implied.
@@ -381,6 +384,16 @@ Use these as starting points when the user describes a mechanic:
 - Choose the `ExecutionPolicy` for re-application (§9.6): `RunInMerge` to refresh one
   instance, `RunInParallel` (default) for independent instances that all contribute, with
   `MaxInstances` as the cap and `OverflowPolicy` for what an application at the cap does
+
+### Cleanse / dispel
+- An effect that lists `RemoveEffectsWithTags`: each successful application removes, from
+  its target, every instance of another effect whose `GrantedTags` or `EffectTags` match a
+  listed tag or a descendant (§9.1). The removal comes after the application's own write
+- A plain cleanse is an `Instant` effect with only that field; a hit that puts out burning
+  is the damage effect listing `State.Debuff.Burning`
+- Class what can be removed under a shared parent tag (`State.Debuff`, or an `EffectTags`
+  entry such as `Dispel.Magic`) and list the parent
+- Not on an ability's `Cost` or `Cooldown` effect: the grant is refused (§8.3)
 
 ### Scaling with level
 - A `curve` document: a `Name` and `Points` of `{In, Out}` in strictly ascending `In` (§9.4.2)

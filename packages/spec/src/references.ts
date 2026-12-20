@@ -54,6 +54,7 @@ const EFFECT_TAG_FIELDS = [
   'EffectTags',
   'ApplicationRequiredTags',
   'ApplicationBlockedTags',
+  'RemoveEffectsWithTags',
   'GameplayCues',
 ];
 /** The device inputs that report a vector, marked (2D) in §11.4; check_device_inputs.py keeps this list equal to that table. */
@@ -314,6 +315,16 @@ export function checkReferences(
       }
       if (!items(get(cooldown, 'GrantedTags')).some((t) => typeof t === 'string' && t.startsWith('Cooldown.'))) {
         issues.push({ path: src, message: `Cooldown '${pyStr(cooldownName)}' grants no Cooldown.* tag (§8.3)` });
+      }
+    }
+    // §8.3: a Commit cannot stage the removals an application makes (§9.1).
+    for (const [field, name, effect] of [
+      ['Cost', costName, cost],
+      ['Cooldown', cooldownName, cooldown],
+    ] as const) {
+      const removes = effect !== undefined ? get(effect, 'RemoveEffectsWithTags') : null;
+      if (Array.isArray(removes) ? removes.length > 0 : Boolean(removes)) {
+        issues.push({ path: src, message: `${field} '${pyStr(name)}' lists RemoveEffectsWithTags (§8.3)` });
       }
     }
     for (const field of ABILITY_TAG_FIELDS) {

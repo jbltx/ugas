@@ -84,6 +84,8 @@ fifth execution lands — and 10 from `t = 10` on, after all ten executions. Arm
 | `priority` | no (0) | Integer. Decides between competing `Override` modifiers (§5.3). |
 | `application_required_tags` | no | The application fails unless every tag is held (§9.1). |
 | `application_blocked_tags` | no | The application fails if any tag is held (§9.1). |
+| `effect_tags` | no | Tags that describe the effect (§9.1). Never granted; read only to match `remove_effects_with_tags`. |
+| `remove_effects_with_tags` | no | Each successful application removes the instances of other effects whose `granted_tags` or `effect_tags` match one of these tags or a descendant (§9.1). |
 | `remove_at` | no | When the instance this application refers to is removed explicitly. Not allowed on `Instant`; must not precede `apply_at`. |
 | `granted_abilities` | no | Abilities a running instance grants (§9.8): a list of `{ability, level, input}`, `level` 1 when absent, `input` optional. One grant per entry, in order, made when the instance starts and removed when it ends; a merge or a waiting instance makes none. Not allowed on `Instant`. The CLI does not print grants; `run_trace` records them on each event. |
 
@@ -213,6 +215,14 @@ applied — before anything else, for every policy including `Instant` — again
 held at that moment, hierarchically: a held `State.Debuff.Burning` satisfies a test for
 `State.Debuff`. A failed application changes nothing. The tests are not repeated while
 the effect is active.
+
+`remove_effects_with_tags` acts after a successful application, Instant, started, queued,
+merged or refreshed: the application is made first (an `Instant` write included), then
+every instance of another effect whose `granted_tags` or `effect_tags` match a listed tag
+(hierarchically) is removed, waiting ones first, then running ones in the order they
+became active. The applying effect's own instances and runtime-generated effects are
+never removed. A failed application removes nothing. The removals belong to the
+application: `after_application` reads the state after them.
 
 `remove_at` removes whatever the application refers to at that time: the instance it
 started, the existing instance if the application merged, or its queue entry if it is
