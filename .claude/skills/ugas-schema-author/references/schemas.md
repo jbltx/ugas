@@ -491,6 +491,12 @@ properties:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
     description: Application fails if the target has any of these tags when the effect is applied (immunity, §9.1)
+  RemoveEffectsWithTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: When this effect is applied to a target, every instance on that target of another effect whose GrantedTags or EffectTags match one of these tags (or a descendant) is removed, after the application (§9.1). Absent = none.
   GrantedAbilities:
     type: array
     items:

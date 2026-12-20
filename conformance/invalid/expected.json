@@ -167,6 +167,10 @@
     "keyword": "required",
     "path": ""
   },
+  "effect_remove_effects_bad_tag.yaml": {
+    "keyword": "pattern",
+    "path": "RemoveEffectsWithTags/0"
+  },
   "effect_scalable_float_missing_value_and_curve.yaml": {
     "keyword": "required",
     "path": "Modifiers/0/Magnitude"

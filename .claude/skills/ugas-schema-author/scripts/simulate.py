@@ -147,6 +147,12 @@ class ActiveEffect:
     # Application-time tag tests (§9.1). Not re-evaluated while the effect is active.
     application_required_tags: List[str] = field(default_factory=list)
     application_blocked_tags: List[str] = field(default_factory=list)
+    # Tags that describe the effect (§9.1 "Effect-level tags"). Never granted;
+    # read only to match a removal on application.
+    effect_tags: List[str] = field(default_factory=list)
+    # Each successful application removes the instances of other effects whose
+    # granted or effect tags match one of these (§9.1 "Removal on application").
+    remove_effects_with_tags: List[str] = field(default_factory=list)
     # When the instance this application created (or merged into) is removed
     # explicitly, e.g. by an ability's cleanup task. None = never.
     remove_at: Optional[float] = None
@@ -341,7 +347,8 @@ EFFECT_KEYS = ("name", "duration_policy", "duration", "period",
                "execute_on_application", "apply_at", "modifiers",
                "execution_policy", "max_instances", "overflow_policy",
                "granted_tags", "priority",
-               "application_required_tags", "application_blocked_tags", "remove_at",
+               "application_required_tags", "application_blocked_tags",
+               "effect_tags", "remove_effects_with_tags", "remove_at",
                "granted_abilities")
 MODIFIER_KEYS = ("attribute", "operation", "value", "channel")
 # One entry of `granted_abilities` (§9.8): the ability's name, the grant's level
@@ -579,7 +586,8 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 f"effect {name!r}: priority must be an integer, got {priority!r}"
             )
         tag_tests = {}
-        for key in ("application_required_tags", "application_blocked_tags"):
+        for key in ("application_required_tags", "application_blocked_tags",
+                    "effect_tags", "remove_effects_with_tags"):
             tags = edef.get(key, [])
             if not isinstance(tags, list) or not all(
                 isinstance(tag, str) and tag for tag in tags
@@ -688,6 +696,8 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
                 priority=priority,
                 application_required_tags=tag_tests["application_required_tags"],
                 application_blocked_tags=tag_tests["application_blocked_tags"],
+                effect_tags=tag_tests["effect_tags"],
+                remove_effects_with_tags=tag_tests["remove_effects_with_tags"],
                 remove_at=remove_at,
                 granted_abilities=granted_abilities,
             )
@@ -1458,8 +1468,9 @@ class TraceEvent:
 
     `application` is the index of the config `effects` entry whose application
     produced the event — its `apply` / `merge` / `queued` / `refreshed` /
-    `rejected`, the execution on application that follows an `apply`, and the
-    removal of the oldest instance a `ReplaceOldest` application makes. It is None for everything
+    `rejected`, the execution on application that follows an `apply`, the
+    removal of the oldest instance a `ReplaceOldest` application makes, and the
+    removals its `remove_effects_with_tags` makes (§9.1). It is None for everything
     that happens later (executions, expiries, removals, a queued instance
     starting).
     """
@@ -1767,6 +1778,36 @@ class Engine:
         write_base_values(modifiers + results, self.attributes, self.clamp_rules)
 
     def _apply(self, effect: ActiveEffect, now: float) -> None:
+        """One application, then the removals it makes when it succeeded (§9.1
+        "Removal on application"). The two are one operation."""
+        if self._apply_one(effect, now) and effect.remove_effects_with_tags:
+            self._remove_with_tags(effect, now)
+
+    def _remove_with_tags(self, effect: ActiveEffect, now: float) -> None:
+        """The instances, held now, of other effects whose GrantedTags or
+        EffectTags match a listed tag (§7.3, a descendant included). Never the
+        applying effect's own instances and never a generated effect. They are
+        removed together (§9.6 rule 5): the waiting ones in the order they were
+        applied, then the running ones in the order they became active."""
+        def matches(definition: ActiveEffect) -> bool:
+            if definition.name == effect.name or definition.generated:
+                return False
+            held = set(definition.granted_tags) | set(definition.effect_tags)
+            return any(matches_tag(dict.fromkeys(held, 1), tag)
+                       for tag in effect.remove_effects_with_tags)
+        waiting = sorted(
+            (queued for queue in self.queues.values() for queued in queue
+             if matches(queued.definition)),
+            key=lambda queued: queued.handle)
+        running = [inst for inst in self.instances if matches(inst.definition)]
+        for queued in waiting:
+            self.remove_handle(queued.handle, now)
+        for inst in running:
+            if inst.active:
+                self._end(inst, now, now, "remove")
+
+    def _apply_one(self, effect: ActiveEffect, now: float) -> bool:
+        """The application itself. True when it succeeded."""
         # The effect stream's seed is drawn before the tests and whatever their
         # result (§9.5 rule 3): a failed, queued or merged application has drawn
         # it. An effect without calculations draws nothing.
@@ -1782,7 +1823,7 @@ class Engine:
             for tag in effect.application_blocked_tags
         ):
             self._emit(now, "rejected", effect.name)
-            return
+            return False
 
         if effect.duration_policy == "Instant":
             self._handles[effect.instance_id] = self._issue_handle(effect)
@@ -1790,7 +1831,7 @@ class Engine:
             self._write_execution(effect, stream)
             self._emit(now, "apply", effect.name)
             self._cues_executed(effect, now)
-            return
+            return True
 
         # The instance key is (target, effect name); this world has one target.
         running = [i for i in self.instances if i.definition.name == effect.name]
@@ -1833,7 +1874,7 @@ class Engine:
             # The application returns the handle of the existing instance (§9.6).
             self._handles[effect.instance_id] = inst.handle
             self._emit(now, "merge", effect.name)
-            return
+            return True
 
         oldest = None
         if (
@@ -1847,7 +1888,7 @@ class Engine:
                 # At the cap a Reject application fails outright; it is not
                 # queued and replaces nothing.
                 self._emit(now, "rejected", effect.name)
-                return
+                return False
             if effect.overflow_policy == "RefreshDuration":
                 # No new instance: each running instance's end becomes the later
                 # of its end and now + this application's duration. Nothing else
@@ -1861,7 +1902,7 @@ class Engine:
                             self._push(new_end, PHASE_EXPIRE, inst.uid, 0, inst)
                 self._handles[effect.instance_id] = oldest
                 self._emit(now, "refreshed", effect.name)
-                return
+                return True
             # ReplaceOldest: the application is made as below the cap, then the
             # instance that was the oldest before it is removed (one operation).
 
@@ -1875,6 +1916,7 @@ class Engine:
             self._start(effect, now, handle, stream)
         if oldest is not None:
             self.remove_handle(oldest, now)
+        return True
 
     def _start(self, effect: ActiveEffect, now: float, handle: int,
                stream: Optional[Stream] = None) -> None:

@@ -351,6 +351,35 @@ def main() -> int:
             "Cooldown 'GE_UntaggedCooldown' grants no Cooldown.* tag",
         ),
         expect(
+            "a cost or cooldown that lists RemoveEffectsWithTags; the listed tags are registered",
+            run(attr=ATTRIBUTE, reg=f"""
+                $schema: {BASE}gameplay_tag.json
+                Tags:
+                  - Tag: Cooldown.Purge
+                  - Tag: State.Charged
+            """, effects=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_SpendCharge
+                DurationPolicy: Instant
+                RemoveEffectsWithTags: [State.Charged]
+                ---
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_PurgeCooldown
+                DurationPolicy: HasDuration
+                Duration: {{Type: ScalableFloat, Value: 1}}
+                GrantedTags: [Cooldown.Purge]
+                RemoveEffectsWithTags: [State.MissingRemoved]
+            """, abilities=f"""
+                $schema: {BASE}gameplay_ability.json
+                Name: GA_Purge
+                Cost: GE_SpendCharge
+                Cooldown: GE_PurgeCooldown
+            """),
+            "Cost 'GE_SpendCharge' lists RemoveEffectsWithTags",
+            "Cooldown 'GE_PurgeCooldown' lists RemoveEffectsWithTags",
+            "RemoveEffectsWithTags tag 'State.MissingRemoved' is not in the tag registry",
+        ),
+        expect(
             "every controller reference is checked, and attributes are set-scoped",
             run(reg=REGISTRY, sets=f"""
                 $schema: {BASE}attribute_set.json

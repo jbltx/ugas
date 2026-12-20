@@ -320,6 +320,11 @@ removes those grants and cancels their attempts inside the speculation, in the o
 This is not a client cancellation of §8.8.5: nothing is recorded and nothing is sent. A rollback
 gives the instance, its grants and their attempts back with the checkpoint (§13.8.3).
 
+An application that lists `RemoveEffectsWithTags` (§9.1) is predicted as any other. On a GC the client owns, its
+removals are part of the predicted application and are predicted removals, as above. On a GC the client does not
+own, the application is an overlay and removes nothing (§13.8.4): the result arrives by replication. A client that
+does not predict the applying effect because it is `AuthoritativeOnly` removes nothing.
+
 [source,typescript]
 ----
 // Client: the activation request is the only thing sent (§13.4). Effects the predicted

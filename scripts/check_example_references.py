@@ -22,7 +22,7 @@ same directory:
   mapping ActionSet -> input action set, each mapping Bindings[].Action -> a member
   of that set's Actions, Bindings[].Modifiers -> input modifier (§11)
 - every tag any of them uses -> the tag registry (§7): ability Tags.*, task
-  Params *Tag / *Tags, effect GrantedTags, ApplicationRequiredTags,
+  Params *Tag / *Tags, effect GrantedTags, ApplicationRequiredTags, RemoveEffectsWithTags,
   GameplayCues, Area.RequireTags / ExcludeTags and SetByCaller DataTag,
   controller OwnedTags, scene StartupTags,
   Regions[].GrantedTags and Filter.RequireTags / ExcludeTags, SpawnPoints[].Tags, input ActionTags,
@@ -30,7 +30,8 @@ same directory:
 
 Also checked: entity names are unique per kind; a controller lists an attribute
 under the set that declares it; an ability's Cost is Instant and its Cooldown is
-durational and grants a Cooldown.* tag (§8.3); a curve's Points are in strictly
+durational and grants a Cooldown.* tag, and neither lists RemoveEffectsWithTags
+(§8.3); a curve's Points are in strictly
 ascending In (§9.4.2); no two input mappings share an ActionSet and Platform, an
 absent Platform counting as its own value (§11.5); a composite binding of an
 Axis2D action sets no Forward or Backward (§11.5); a Digital or Axis1D binding
@@ -69,6 +70,7 @@ EFFECT_TAG_FIELDS = (
     "EffectTags",
     "ApplicationRequiredTags",
     "ApplicationBlockedTags",
+    "RemoveEffectsWithTags",
     "GameplayCues",
 )
 # The device inputs that report a vector, marked (2D) in §11.4; check_device_inputs.py
@@ -299,6 +301,10 @@ def check_entities(entities: dict, scope: str) -> list[str]:
                 errors.append(f"{src}: Cooldown '{ability['Cooldown']}' must be a durational effect (§8.3)")
             if not any(isinstance(t, str) and t.startswith("Cooldown.") for t in items(cooldown.get("GrantedTags"))):
                 errors.append(f"{src}: Cooldown '{ability['Cooldown']}' grants no Cooldown.* tag (§8.3)")
+        # §8.3: a Commit cannot stage the removals an application makes (§9.1).
+        for field, effect in (("Cost", cost), ("Cooldown", cooldown)):
+            if effect is not None and effect.get("RemoveEffectsWithTags"):
+                errors.append(f"{src}: {field} '{ability[field]}' lists RemoveEffectsWithTags (§8.3)")
         for field in ABILITY_TAG_FIELDS:
             tags(src, f"Tags.{field}", mapping(ability.get("Tags")).get(field))
         task_refs(src, ability.get("Tasks"))

@@ -681,8 +681,8 @@ def three_digit_id(first):
     def mutate(corpus):
         source = "E69-a-saved-state-with-a-cycle-is-refused"
         scenario = json.loads((corpus / f"{source}.json").read_text(encoding="utf-8"))
-        scenario["id"] = "E122-a-three-digit-id"
-        (corpus / "E122-a-three-digit-id.json").write_text(json.dumps(scenario), encoding="utf-8")
+        scenario["id"] = "E900-a-three-digit-id"
+        (corpus / "E900-a-three-digit-id.json").write_text(json.dumps(scenario), encoding="utf-8")
         manifest = json.loads((corpus / "manifest.json").read_text(encoding="utf-8"))
         if first:
             manifest["scenarios"].insert(manifest["scenarios"].index(source), scenario["id"])
@@ -692,7 +692,7 @@ def three_digit_id(first):
     return mutate
 after = engine_broken(three_digit_id(False))
 check("a three-digit id after a two-digit one is in order: the corpus loads, and only "
-      "its missing results fail", bool(after) and all(p.startswith("E122-") for p in after),
+      "its missing results fail", bool(after) and all(p.startswith("E900-") for p in after),
       f"got {after[:3]!r}")
 check("a three-digit id before a two-digit one is not",
       any("sorted and unique" in p for p in engine_broken(three_digit_id(True))))
@@ -2279,7 +2279,7 @@ check("a scene scenario that saves, restores, loads or advances already is skipp
 check("the round-trip pass over the engine corpus: counts",
       (len(ENGINE_RT["runs"]), sum(len(i) for _, _, i, _ in ENGINE_RT["runs"]),
        ENGINE_RT["skipped"], ENGINE_RT["skipped_instants"])
-      == (27, 78, {R.SKIP_WORLD: 16, R.SKIP_NO_INSTANT: 40, R.SKIP_PERSISTENCE: 37,
+      == (27, 78, {R.SKIP_WORLD: 17, R.SKIP_NO_INSTANT: 41, R.SKIP_PERSISTENCE: 37,
                    R.SKIP_ROTATION: 1},
           {R.SKIP_ABILITY: 50}),
       f"got {len(ENGINE_RT['runs'])} {ENGINE_RT['skipped']!r} {ENGINE_RT['skipped_instants']!r}")
@@ -4367,6 +4367,34 @@ empty = copy.deepcopy(T08)
 empty["expect"][0]["has_tags"] = []
 check("the format schema refuses an empty has_tags", bool(list(format_validator.iter_errors(empty))))
 check("the format schema accepts T08", not list(format_validator.iter_errors(T08)))
+
+print("== Removal on application (9.1), series W ==")
+W = sorted(s["id"][:3] for s in by_series["W"])
+check("series W has the six scenarios W01 to W06", W == [f"W{n:02}" for n in range(1, 7)], f"got {W}")
+
+
+def drop_removal(scenario):
+    for effect in scenario["world"]["effects"]:
+        effect.pop("RemoveEffectsWithTags", None)
+
+
+expect_failure("a reference that ignores RemoveEffectsWithTags fails W01",
+               edit("W01-a-hit-puts-out-the-fire", drop_removal), "W01")
+
+
+def drop_effect_tags(scenario):
+    for effect in scenario["world"]["effects"]:
+        effect.pop("EffectTags", None)
+
+
+expect_failure("a reference that does not match EffectTags fails W02",
+               edit("W02-a-parent-tag-an-effect-tag-and-a-queue", drop_effect_tags), "W02")
+expect_failure("a reference that does not match EffectTags fails W06",
+               edit("W06-the-write-comes-before-the-removal", drop_effect_tags), "W06")
+W01 = read(CORPUS, "W01-a-hit-puts-out-the-fire")
+W01["world"]["effects"][1]["RemoveEffectsWithTags"] = ["state.debuff"]
+check("the format schema refuses a RemoveEffectsWithTags entry that is not a tag",
+      bool(list(format_validator.iter_errors(W01))))
 
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)
