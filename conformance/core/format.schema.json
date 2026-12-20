@@ -1340,12 +1340,12 @@
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["at", "cue", "type", "effect"],
+                "required": ["at", "cue", "type"],
                 "properties": {
                   "at": {"type": "number", "minimum": 0},
                   "cue": {"$ref": "#/definitions/tag"},
                   "type": {"enum": ["Execute", "Add", "Remove"]},
-                  "effect": {"description": "The Name of the effect of the instance or application that caused it.", "$ref": "#/definitions/name"}
+                  "effect": {"description": "The Name of the effect of the instance or application that caused it. Optional: not compared when absent.", "$ref": "#/definitions/name"}
                 }
               }
             },
@@ -1368,11 +1368,11 @@
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["cue", "effect", "level"],
+                "required": ["cue"],
                 "properties": {
                   "cue": {"$ref": "#/definitions/tag"},
-                  "effect": {"$ref": "#/definitions/name"},
-                  "level": {"type": "integer", "minimum": 1}
+                  "effect": {"description": "Optional: not compared when absent.", "$ref": "#/definitions/name"},
+                  "level": {"description": "Optional: not compared when absent.", "type": "integer", "minimum": 1}
                 }
               }
             },

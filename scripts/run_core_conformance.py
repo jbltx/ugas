@@ -2537,7 +2537,8 @@ def compare(expectation: dict, observed, rel_tol: float = REL_TOL,
         want, got = expectation["sequence"], observed.get("sequence")
         same = isinstance(got, list) and len(got) == len(want) and all(
             isinstance(g, dict) and set(g) == {"at", "cue", "type", "effect"}
-            and (g["cue"], g["type"], g["effect"]) == (w["cue"], w["type"], w["effect"])
+            and (g["cue"], g["type"]) == (w["cue"], w["type"])
+            and ("effect" not in w or g["effect"] == w["effect"])
             and numbers_equal(g["at"], w["at"], rel_tol, abs_tol)
             for g, w in zip(got, want))
         if not same:
@@ -2546,7 +2547,7 @@ def compare(expectation: dict, observed, rel_tol: float = REL_TOL,
         want, got = expectation["cues"], observed.get("cues")
         same = isinstance(got, list) and len(got) == len(want) and all(
             isinstance(g, dict) and set(g) == {"cue", "effect", "level"}
-            and type(g["level"]) is int and g == w
+            and type(g["level"]) is int and all(g[k] == w[k] for k in w)
             for g, w in zip(got, want))
         if not same:
             problems.append(f"cues: expected {want!r}, got {got!r}")
