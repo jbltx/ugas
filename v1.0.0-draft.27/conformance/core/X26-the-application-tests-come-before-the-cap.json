@@ -1,0 +1,129 @@
+{
+  "id": "X26-the-application-tests-come-before-the-cap",
+  "series": "X",
+  "title": "An application at the cap that fails a tag test replaces nothing",
+  "spec": [
+    "9.1",
+    "9.6"
+  ],
+  "comment": "Bleed with MaxInstances 3, ReplaceOldest and ApplicationBlockedTags State.Warded. Ward is Infinite and grants State.Warded. Three Bleeds at 0, 1, 2 fill the cap; Ward is applied at 2.5. The Bleed at 3 fails test 2 of 9.1 before the cap is read: it is rejected, nothing is replaced, and the three instances expire at 6, 7 and 8.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Damage",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bleed",
+        "DurationPolicy": "HasDuration",
+        "Duration": 6,
+        "MaxInstances": 3,
+        "OverflowPolicy": "ReplaceOldest",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedTags": [
+          "State.Bleeding"
+        ],
+        "GameplayCues": [
+          "Cue.Bleed"
+        ],
+        "ApplicationBlockedTags": [
+          "State.Warded"
+        ]
+      },
+      {
+        "Name": "Ward",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Warded"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Bleed"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Bleed"
+    },
+    {
+      "id": "c",
+      "at": 2,
+      "apply": "Bleed"
+    },
+    {
+      "id": "w",
+      "at": 2.5,
+      "apply": "Ward"
+    },
+    {
+      "id": "d",
+      "at": 3,
+      "apply": "Bleed"
+    }
+  ],
+  "duration": 9,
+  "expect": [
+    {
+      "check": "application",
+      "id": "d",
+      "outcome": "rejected"
+    },
+    {
+      "check": "events",
+      "effect": "Bleed",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "rejected",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 6
+        },
+        {
+          "event": "expired",
+          "at": 7
+        },
+        {
+          "event": "expired",
+          "at": 8
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Damage": 30
+      },
+      "tags": {
+        "State.Bleeding": 3
+      }
+    }
+  ]
+}

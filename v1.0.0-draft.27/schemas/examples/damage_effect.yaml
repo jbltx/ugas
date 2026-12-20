@@ -1,0 +1,16 @@
+# Example: Damage Effect
+# Demonstrates an instant effect that reduces health. The amount scales with the level the effect
+# is applied at: Value × Curve(Level), so -25 at level 1 and -60 at level 5 (§9.4.2).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.27/schemas/gameplay_effect.json
+Name: SimpleDamageEffect
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Health
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -1.0
+      Curve: DamageByLevel
+GameplayCues:
+  - GameplayCue.Character.Damage

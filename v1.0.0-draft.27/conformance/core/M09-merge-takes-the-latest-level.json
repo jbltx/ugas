@@ -1,0 +1,117 @@
+{
+  "id": "M09-merge-takes-the-latest-level",
+  "series": "M",
+  "title": "RunInMerge: a re-application replaces the Level, and the magnitude is evaluated again from it",
+  "spec": [
+    "9.6",
+    "9.4.2"
+  ],
+  "comment": "Might merges. Applied at level 1 it adds 10. The re-application at level 3 makes it 30 and the one at level 2 makes it 20: the latest level, not the highest and not the sum. The end is the latest of 8, 10 and 12.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Power",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Might",
+        "DurationPolicy": "HasDuration",
+        "Duration": 8,
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Curve": "PowerByLevel"
+            }
+          }
+        ],
+        "ExecutionPolicy": "RunInMerge"
+      }
+    ],
+    "curves": [
+      {
+        "Name": "PowerByLevel",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 10
+          },
+          {
+            "In": 3,
+            "Out": 30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Might",
+      "level": 1
+    },
+    {
+      "id": "b",
+      "at": 2,
+      "apply": "Might",
+      "level": 3
+    },
+    {
+      "id": "c",
+      "at": 4,
+      "apply": "Might",
+      "level": 2
+    }
+  ],
+  "duration": 13,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "merged"
+    },
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Power": 110
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Power": 130
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Power": 120
+      }
+    },
+    {
+      "check": "state",
+      "at": 11,
+      "current": {
+        "Power": 120
+      }
+    },
+    {
+      "check": "state",
+      "at": 12,
+      "current": {
+        "Power": 100
+      },
+      "base": {
+        "Power": 100
+      }
+    }
+  ]
+}

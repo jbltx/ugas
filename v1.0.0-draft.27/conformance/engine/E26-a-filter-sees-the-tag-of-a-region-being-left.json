@@ -1,0 +1,157 @@
+{
+  "id": "E26-a-filter-sees-the-tag-of-a-region-being-left",
+  "series": "E",
+  "title": "A filter sees the tag of a region the controller is leaving in the same evaluation; a controller that stops matching has left",
+  "spec": [
+    "17.4"
+  ],
+  "comment": "Dock (sphere [0, 0, 0], r 2) grants Pass.Dock. Ship (sphere [10, 0, 0], r 2) requires Pass.Dock and applies Boarded (Infinite, State.Aboard). `sailor` starts in Dock: Pass.Dock 1. At 1 it steps to [10, 0, 0]. Entries come before exits (17.4 rule 6), so at Ship's entry it still holds Pass.Dock and matches (rule 7): Boarded applied, State.Aboard 1. Then the Dock exit removes Pass.Dock: 0. At 2 an evaluation with no move finds the sailor inside Ship's shape but no longer matching its filter: it has left (rule 4), and Boarded is removed: State.Aboard 0.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Boarded",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Aboard"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Harbour",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "sailor",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Dock",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "GrantedTags": [
+            "Pass.Dock"
+          ]
+        },
+        {
+          "Name": "Ship",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "Filter": {
+            "RequireTags": [
+              "Pass.Dock"
+            ]
+          },
+          "AppliedEffects": [
+            "Boarded"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "sailor",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "sailor",
+      "at": 0,
+      "tags": {
+        "Pass.Dock": 1,
+        "State.Aboard": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "sailor",
+      "at": 1,
+      "tags": {
+        "Pass.Dock": 0,
+        "State.Aboard": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "sailor",
+      "at": 2,
+      "tags": {
+        "Pass.Dock": 0,
+        "State.Aboard": 0
+      }
+    },
+    {
+      "check": "events",
+      "controller": "sailor",
+      "effect": "Boarded",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    }
+  ]
+}

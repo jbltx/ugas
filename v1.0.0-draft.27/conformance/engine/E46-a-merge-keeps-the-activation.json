@@ -1,0 +1,168 @@
+{
+  "id": "E46-a-merge-keeps-the-activation",
+  "series": "E",
+  "title": "A RunInMerge re-application keeps the grant and the ability in progress on it",
+  "spec": [
+    "9.6",
+    "9.8",
+    "10.7"
+  ],
+  "comment": "Bless (HasDuration 4, RunInMerge) grants Smite and is applied at 0, to end at 4. Smite is activated at 3: a wait due at 6, then Hit. Bless is applied again at 3.5: a merge, whose end becomes max(4, 3.5 + 4) = 7.5 (9.6), and which makes, removes and changes no grant, so the attempt in progress goes on (9.6, 9.8 rule 2). At 6 the wait completes: Health 90, and Smite ends. Bless expires at 7.5 and its grant goes with it.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bless",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "ExecutionPolicy": "RunInMerge",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Smite"
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Smite",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Smiting"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 3
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Bless"
+    },
+    {
+      "id": "smite",
+      "at": 3,
+      "activate": "Smite"
+    },
+    {
+      "id": "b",
+      "at": 3.5,
+      "apply": "Bless"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "smite",
+      "outcome": "activated"
+    },
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "merged"
+    },
+    {
+      "check": "grants",
+      "after": "b",
+      "grants": [
+        {
+          "ability": "Smite",
+          "level": 1,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "active",
+      "at": 4,
+      "ability": "Smite",
+      "active": true
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Health": 90
+      },
+      "tags": {
+        "State.Smiting": 0
+      }
+    },
+    {
+      "check": "active",
+      "at": 6,
+      "ability": "Smite",
+      "active": false
+    },
+    {
+      "check": "grants",
+      "at": 7.4,
+      "grants": [
+        {
+          "ability": "Smite",
+          "level": 1,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 7.5,
+      "grants": []
+    },
+    {
+      "check": "events",
+      "effect": "Bless",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "merged",
+          "at": 3.5
+        },
+        {
+          "event": "expired",
+          "at": 7.5
+        }
+      ]
+    }
+  ]
+}

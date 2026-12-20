@@ -1,0 +1,221 @@
+{
+  "id": "E16-merge-that-closes-a-cycle-fails",
+  "series": "E",
+  "title": "RunInMerge: a merge whose live magnitude would close a cycle through another controller fails; the instance keeps its source and its end time",
+  "spec": [
+    "9.1",
+    "9.4.2",
+    "9.6"
+  ],
+  "comment": "Ward lasts 10, merges (RunInMerge) and adds the instigator's SpellPower to the knight's Armor, live. Attune is Infinite and adds the instigator's Armor to SpellPower, live. Empower is Instant and adds 5 to SpellPower. Attune from the knight on the sage at 0: sage SpellPower 20 + knight Armor 0 = 20; sage SpellPower depends on knight Armor. Ward from the mage (SpellPower 10) at 1: knight Armor 0 + 10 = 10, end 1 + 10 = 11; knight Armor depends on mage SpellPower, no cycle. The sage SpellPower follows: 20 + 10 = 30. Ward from the sage at 3 would merge, and after the merge knight Armor would depend on sage SpellPower, which depends on knight Armor: a cycle across two controllers (9.4.2). The merge fails (9.1, 9.6) and the instance stays as it was: source the mage, end 11 (not max(11, 13) = 13). Empower on the mage at 5: mage SpellPower 10 + 5 = 15, so knight Armor 0 + 15 = 15 and sage SpellPower 20 + 15 = 35. Had the merge been taken, Armor would read the sage instead. At 11 Ward expires: knight Armor 0, sage SpellPower 20 + 0 = 20.",
+  "world": {
+    "controllers": [
+      {
+        "id": "mage",
+        "attributes": [
+          {
+            "Name": "SpellPower",
+            "BaseValue": 10
+          }
+        ]
+      },
+      {
+        "id": "sage",
+        "attributes": [
+          {
+            "Name": "SpellPower",
+            "BaseValue": 20
+          }
+        ]
+      },
+      {
+        "id": "knight",
+        "attributes": [
+          {
+            "Name": "Armor",
+            "BaseValue": 0
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Ward",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "ExecutionPolicy": "RunInMerge",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "SpellPower",
+              "Source": "Source",
+              "Coefficient": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Attune",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "SpellPower",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Armor",
+              "Source": "Source",
+              "Coefficient": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Empower",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "SpellPower",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "attune",
+      "at": 0,
+      "apply": "Attune",
+      "source": "knight",
+      "target": "sage"
+    },
+    {
+      "id": "first",
+      "at": 1,
+      "apply": "Ward",
+      "source": "mage",
+      "target": "knight"
+    },
+    {
+      "id": "cycle",
+      "at": 3,
+      "apply": "Ward",
+      "source": "sage",
+      "target": "knight"
+    },
+    {
+      "at": 5,
+      "apply": "Empower",
+      "target": "mage"
+    }
+  ],
+  "duration": 14,
+  "expect": [
+    {
+      "check": "application",
+      "id": "attune",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "first",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 1,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "sage",
+      "at": 1,
+      "current": {
+        "SpellPower": 30
+      }
+    },
+    {
+      "check": "application",
+      "id": "cycle",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 3,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 5,
+      "current": {
+        "Armor": 15
+      }
+    },
+    {
+      "check": "state",
+      "controller": "sage",
+      "at": 5,
+      "current": {
+        "SpellPower": 35
+      }
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 10.5,
+      "current": {
+        "Armor": 15
+      }
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 11,
+      "current": {
+        "Armor": 0
+      },
+      "base": {
+        "Armor": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "sage",
+      "at": 11,
+      "current": {
+        "SpellPower": 20
+      }
+    },
+    {
+      "check": "events",
+      "controller": "knight",
+      "effect": "Ward",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "rejected",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 11
+        }
+      ]
+    }
+  ]
+}

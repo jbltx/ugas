@@ -1,0 +1,81 @@
+{
+  "id": "P06-opposing-periodics-regen-first",
+  "series": "P",
+  "title": "Each execution is clamped on its own, in application order (regen applied first)",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "The note of 9.3: Health [0, 100] at 100, +10 regeneration and -30 poison both execute at t = 1. Regeneration was applied first: min(100, 100 + 10) = 100, then 100 - 30 = 70. Summing first would give 80.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Regen",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "Poison",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Regen"
+    },
+    {
+      "at": 0,
+      "apply": "Poison"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 70
+      },
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 50
+      }
+    }
+  ]
+}

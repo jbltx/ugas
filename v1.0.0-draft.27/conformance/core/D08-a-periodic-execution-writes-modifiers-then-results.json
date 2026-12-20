@@ -1,0 +1,97 @@
+{
+  "id": "D08-a-periodic-execution-writes-modifiers-then-results",
+  "series": "D",
+  "title": "Each periodic execution writes its Modifiers, then the result of its calculation, in one Base Value write clamped once",
+  "spec": [
+    "5.2",
+    "9.3",
+    "9.5"
+  ],
+  "comment": "Health starts at 90, clamped to [0, 100]. Tide has a Modifier Add Health 20 and a Roll on Health with NextInt(1, 7) and Scale -10; it executes on application and every second for 4 s, the execution at its expiry included: executions at 0, 1, 2, 3 and 4. It takes the first derived seed of Seed 42, whose effect stream rolls 1, 1, 1, 6, 3. Each execution is one write: re-clamp, + 20, - 10 × roll, clamp. At 0: 90 + 20 - 10 = 100. At 1: 100 + 20 - 10 = 110, clamped to 100. At 2: 100 + 20 - 10 = 110, clamped to 100. At 3: 100 + 20 - 60 = 60. At 4: 60 + 20 - 30 = 50. A clamp after the Modifier (between two operations, or a second write for the result) gives 90 at 0, 1 and 2, then 40 and 50 (only the execution at 4 starts below the bound). The two Adds commute within one write; D07 pins their order with an Override.",
+  "world": {
+    "seed": "42",
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 90,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Tide",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1,
+          "ExecuteOnApplication": true
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 20
+          }
+        ],
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -10
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Tide",
+      "id": "tide"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "after": "tide",
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 60
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "base": {
+        "Health": 50
+      }
+    }
+  ]
+}

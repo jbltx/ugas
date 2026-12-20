@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "id": "N1-blocked-at-prediction",
+  "description": "The first prediction runs the same checks as replay: an activation blocked by a cooldown is not predicted, is still submitted once, and is not predicted later when the cooldown goes.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10,
+            "blocked_by": [
+              "1:0"
+            ]
+          },
+          {
+            "sub": 1,
+            "parent": 0,
+            "cost": 5
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1
+        ],
+        "pending": [
+          1,
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "ineligible:2:0",
+          "ineligible:2:1",
+          "send:2"
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              false
+            ]
+          }
+        ],
+        "resolved_through": 1
+      },
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "journal": [],
+        "pending": [
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "ineligible:2:0",
+          "ineligible:2:1",
+          "send:2",
+          "update:1"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://ugas.jbltx.com/v1.0.0-draft.27/schemas/gc_snapshot.json",
+  "Version": 1,
+  "OwnerActorID": "hero",
+  "CaptureTimestamp": 1766102400,
+  "AttributeSets": [
+    {
+      "Name": "VitalStatsSet",
+      "Attributes": [
+        {
+          "Name": "MaxHealth",
+          "BaseValue": 100,
+          "CurrentValue": 120
+        },
+        {
+          "Name": "Health",
+          "BaseValue": 62,
+          "CurrentValue": 62
+        }
+      ]
+    }
+  ],
+  "ActiveEffects": [
+    {
+      "Handle": "2",
+      "EffectClass": "GE_Vigor",
+      "DurationPolicy": "Infinite",
+      "Level": 2,
+      "InstigatorGC": "cleric",
+      "SourceAbility": "GA_Bless",
+      "ActivationOrder": 1,
+      "CapturedAttributes": {
+        "Source": {
+          "SpellPower": 30
+        },
+        "Target": {
+          "SpellPower": 5
+        }
+      },
+      "SourceLastValues": {
+        "Faith": 12
+      },
+      "SetByCallerMagnitudes": {
+        "Buff.Bonus": 20
+      }
+    },
+    {
+      "Handle": "3",
+      "EffectClass": "GE_Poison",
+      "DurationPolicy": "HasDuration",
+      "Level": 1,
+      "InstigatorGC": "hero",
+      "RemainingDuration": 2.5,
+      "PeriodicState": {
+        "PeriodElapsed": 0.5,
+        "ExecutionCount": 7
+      },
+      "ActivationOrder": 4
+    },
+    {
+      "Handle": "4",
+      "EffectClass": "GE_Stun",
+      "DurationPolicy": "HasDuration",
+      "Level": 1,
+      "InstigatorGC": "hero",
+      "RemainingDuration": 0.75,
+      "ExecutionPolicyState": {
+        "QueueIndex": 0
+      },
+      "ActivationOrder": 7
+    },
+    {
+      "Handle": "6",
+      "EffectClass": "GE_LavaBurn",
+      "DurationPolicy": "Infinite",
+      "Level": 1,
+      "PeriodicState": {
+        "PeriodElapsed": 0.25,
+        "ExecutionCount": 3
+      },
+      "ActivationOrder": 9
+    },
+    {
+      "Handle": "5",
+      "EffectClass": "GE_Stun",
+      "DurationPolicy": "HasDuration",
+      "Level": 1,
+      "InstigatorGC": "ogre",
+      "RemainingDuration": 2,
+      "ExecutionPolicyState": {
+        "QueueIndex": 1
+      },
+      "ActivationOrder": 10
+    }
+  ],
+  "LastEffectHandle": "8",
+  "GrantedAbilities": [
+    {
+      "AbilityClass": "GA_Fireball",
+      "Level": 2,
+      "InputID": "Fire",
+      "Handle": "1"
+    }
+  ],
+  "Regions": [
+    {
+      "Region": "LavaPit",
+      "AppliedEffects": [
+        "6"
+      ]
+    }
+  ]
+}

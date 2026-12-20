@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "R7-derived-stream",
+  "description": "The stream of a derived seed and Sub 0 (§9.5.1): what an effect stream, or the activation stream of an attempt with no PredictionKey, starts as (§9.5 rule 3).",
+  "model": "rng",
+  "initial": {
+    "seed": "11627171325034361865",
+    "sub": 0
+  },
+  "steps": [
+    {
+      "op": "observe",
+      "expect": {
+        "state": "17821600792126741443",
+        "increment": "1",
+        "draws": 0
+      }
+    },
+    {
+      "op": "next"
+    },
+    {
+      "op": "next",
+      "expect": {
+        "output": [
+          2845529551,
+          3237219680
+        ],
+        "draws": 2
+      }
+    }
+  ]
+}

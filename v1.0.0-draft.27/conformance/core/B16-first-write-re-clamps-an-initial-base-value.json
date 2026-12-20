@@ -1,0 +1,64 @@
+{
+  "id": "B16-first-write-re-clamps-an-initial-base-value",
+  "series": "B",
+  "title": "The first write re-clamps a Base Value that started outside its bounds",
+  "spec": [
+    "5.2",
+    "5.4"
+  ],
+  "comment": "Health starts at 500 against a static Max of 100: Base Value 500, Current Value 100. A -10 hit is a write, and a write re-clamps first: 500 -> 100 -> 90. Operating on the stored 500 would leave 490, read as 100, and the hit would not show.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 500,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Hit"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 500
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "id": "W03-a-failed-application-removes-nothing",
+  "series": "W",
+  "title": "A hit the target is immune to removes nothing",
+  "spec": [
+    "9.1"
+  ],
+  "comment": "The controller owns State.Immune.Frost. FrostHit is blocked by it, so its application at 2.5 fails and changes nothing: Burning stays, executes at 1 to 10 (the execution due at the expiry comes first) and expires at 10. Health 100 - 10 x 5 = 50.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "owned_tags": [
+      "State.Immune.Frost"
+    ],
+    "effects": [
+      {
+        "Name": "Burning",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      },
+      {
+        "Name": "FrostHit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -20
+          }
+        ],
+        "RemoveEffectsWithTags": [
+          "State.Debuff.Burning"
+        ],
+        "ApplicationBlockedTags": [
+          "State.Immune.Frost"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burning"
+    },
+    {
+      "id": "hit",
+      "at": 2.5,
+      "apply": "FrostHit"
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "application",
+      "id": "hit",
+      "outcome": "rejected"
+    },
+    {
+      "check": "executions",
+      "effect": "Burning",
+      "count": 10
+    },
+    {
+      "check": "events",
+      "effect": "Burning",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "executed",
+          "at": 5
+        },
+        {
+          "event": "executed",
+          "at": 6
+        },
+        {
+          "event": "executed",
+          "at": 7
+        },
+        {
+          "event": "executed",
+          "at": 8
+        },
+        {
+          "event": "executed",
+          "at": 9
+        },
+        {
+          "event": "executed",
+          "at": 10
+        },
+        {
+          "event": "expired",
+          "at": 10
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 11,
+      "current": {
+        "Health": 50
+      }
+    }
+  ]
+}

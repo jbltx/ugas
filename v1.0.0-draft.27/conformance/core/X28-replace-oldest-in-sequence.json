@@ -1,0 +1,100 @@
+{
+  "id": "X28-replace-oldest-in-sequence",
+  "series": "X",
+  "title": "Under RunInSequence, ReplaceOldest queues the new instance and removes the running one",
+  "spec": [
+    "9.6"
+  ],
+  "comment": "Stun lasts 4, RunInSequence, MaxInstances 2, ReplaceOldest. At 0 it runs, at 1 one is queued: the cap is reached. The application at 2 is queued, then the oldest instance, the running one, is removed and the first queued instance starts at 2 (9.6 \"At the cap\"). It expires at 6, and the last one runs from 6 to 10.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Speed",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "ExecutionPolicy": "RunInSequence",
+        "MaxInstances": 2,
+        "OverflowPolicy": "ReplaceOldest",
+        "GrantedTags": [
+          "State.Stunned"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Stun"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Stun"
+    },
+    {
+      "id": "c",
+      "at": 2,
+      "apply": "Stun"
+    }
+  ],
+  "duration": 11,
+  "expect": [
+    {
+      "check": "application",
+      "id": "c",
+      "outcome": "queued"
+    },
+    {
+      "check": "events",
+      "effect": "Stun",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 1
+        },
+        {
+          "event": "queued",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 2
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 6
+        },
+        {
+          "event": "applied",
+          "at": 6
+        },
+        {
+          "event": "expired",
+          "at": 10
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "c",
+      "tags": {
+        "State.Stunned": 1
+      }
+    }
+  ]
+}

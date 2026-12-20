@@ -1,0 +1,104 @@
+{
+  "id": "B01-static-bounds-on-write",
+  "series": "B",
+  "title": "A Base Value write is clamped to static bounds",
+  "spec": [
+    "5.2",
+    "5.4"
+  ],
+  "comment": "Health is bounded to [0, 100]. A +50 heal at 100 stores 100, not 150; a -130 hit stores 0, not -30; a +20 heal then gives 20 (the stored value never went negative).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Heal",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -130
+          }
+        ]
+      },
+      {
+        "Name": "Bandage",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Heal"
+    },
+    {
+      "at": 2,
+      "apply": "Hit"
+    },
+    {
+      "at": 3,
+      "apply": "Bandage"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 0
+      },
+      "base": {
+        "Health": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 20
+      },
+      "base": {
+        "Health": 20
+      }
+    }
+  ]
+}

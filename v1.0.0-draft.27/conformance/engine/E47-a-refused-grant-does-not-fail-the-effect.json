@@ -1,0 +1,153 @@
+{
+  "id": "E47-a-refused-grant-does-not-fail-the-effect",
+  "series": "E",
+  "title": "An entry whose ability the runtime refuses makes no grant; the effect applies and its other entries grant",
+  "spec": [
+    "4.3",
+    "8.1",
+    "8.3",
+    "9.8"
+  ],
+  "comment": "Broken's Cost names Ward, a HasDuration effect: a Cost that is not Instant is an authoring error, and a runtime MUST refuse to grant the ability (8.3, Cooldown check). Relic grants Broken, then Known. At 0 Relic is applied (9.8 rule 7): the Broken entry makes no grant and takes no handle (8.1), the effect is applied without it (Item.Relic 1), and Known is granted. The runtime reports Broken and the reason; that report is not observed here. At 1 the controller holds no grant of Broken: the activation by name fails the Granted check (8.3) and changes nothing, so Ward is never applied. At 2 Known commits and hits.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Relic",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Item.Relic"
+        ],
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Broken"
+          },
+          {
+            "AbilityClass": "Known"
+          }
+        ]
+      },
+      {
+        "Name": "Ward",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Broken",
+        "Cost": "Ward"
+      },
+      {
+        "Name": "Known",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "relic",
+      "at": 0,
+      "apply": "Relic"
+    },
+    {
+      "id": "broken",
+      "at": 1,
+      "activate": "Broken"
+    },
+    {
+      "id": "known",
+      "at": 2,
+      "activate": "Known"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "application",
+      "id": "relic",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "after": "relic",
+      "tags": {
+        "Item.Relic": 1
+      }
+    },
+    {
+      "check": "grants",
+      "after": "relic",
+      "grants": [
+        {
+          "ability": "Known",
+          "level": 1,
+          "held_by": "relic"
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "broken",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "after": "broken",
+      "current": {
+        "Mana": 100
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Ward",
+      "sequence": []
+    },
+    {
+      "check": "activation",
+      "id": "known",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "known",
+      "current": {
+        "Health": 90
+      }
+    }
+  ]
+}

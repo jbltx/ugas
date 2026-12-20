@@ -1,0 +1,230 @@
+{
+  "id": "E97-a-cycle-across-two-controllers-refuses-the-world-load",
+  "series": "E",
+  "title": "A world save whose live magnitudes form a cycle through two controllers is refused as dependency-cycle",
+  "spec": [
+    "9.4.2",
+    "14.4",
+    "14.4.1",
+    "14.6"
+  ],
+  "comment": "a and b each have Strength 10 and Might 0. Lend adds the instigator's Strength to the target's Might, live; Borrow adds the instigator's Might to the target's Strength, live. At 0 b applies Lend to a: a's Might is 0 + 10 = 10. The document at 1 holds Lend on a by b, and Borrow on b by a: a's Might depends on b's Strength, and b's Strength on a's Might. Each snapshot alone has no cycle, and each record has the SourceLastValues its late Source read requires; the save as a whole has a cycle (14.4), so the load is refused and changes nothing: a's Might is still 10. Train at 2 adds 5 to b's Strength: a's Might follows to 15, the live Lend of before the load. A runtime that checks snapshot by snapshot loads the document.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Unit",
+        "attributes": [
+          {
+            "Name": "Strength",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Might",
+            "BaseValue": 0
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Lend",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Might",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Strength",
+              "Source": "Source",
+              "Coefficient": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Borrow",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Strength",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Might",
+              "Source": "Source",
+              "Coefficient": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Train",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Strength",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Yard",
+      "Placements": [
+        {
+          "Controller": "Unit",
+          "InstanceId": "a"
+        },
+        {
+          "Controller": "Unit",
+          "InstanceId": "b"
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "lend",
+      "at": 0,
+      "apply": "Lend",
+      "source": "b",
+      "target": "a"
+    },
+    {
+      "at": 1,
+      "id": "cyclic",
+      "load": {
+        "Version": 1,
+        "Scene": "Yard",
+        "Time": 1,
+        "Instances": [
+          {
+            "InstanceId": "a",
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "a",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Strength",
+                      "BaseValue": 10
+                    },
+                    {
+                      "Name": "Might",
+                      "BaseValue": 0
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [
+                {
+                  "Handle": "1",
+                  "EffectClass": "Lend",
+                  "DurationPolicy": "Infinite",
+                  "Level": 1,
+                  "InstigatorGC": "b",
+                  "SourceLastValues": {
+                    "Strength": 10
+                  },
+                  "ActivationOrder": 1
+                }
+              ],
+              "GrantedAbilities": []
+            }
+          },
+          {
+            "InstanceId": "b",
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "b",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Strength",
+                      "BaseValue": 10
+                    },
+                    {
+                      "Name": "Might",
+                      "BaseValue": 0
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [
+                {
+                  "Handle": "1",
+                  "EffectClass": "Borrow",
+                  "DurationPolicy": "Infinite",
+                  "Level": 1,
+                  "InstigatorGC": "a",
+                  "SourceLastValues": {
+                    "Might": 10
+                  },
+                  "ActivationOrder": 2
+                }
+              ],
+              "GrantedAbilities": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": 2,
+      "apply": "Train",
+      "target": "b"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "load",
+      "id": "cyclic",
+      "outcome": "refused",
+      "reason": "dependency-cycle"
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "after": "cyclic",
+      "current": {
+        "Might": 10,
+        "Strength": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "after": "cyclic",
+      "current": {
+        "Might": 0,
+        "Strength": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 2,
+      "current": {
+        "Might": 15
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 2,
+      "current": {
+        "Strength": 15
+      },
+      "base": {
+        "Strength": 15
+      }
+    }
+  ]
+}

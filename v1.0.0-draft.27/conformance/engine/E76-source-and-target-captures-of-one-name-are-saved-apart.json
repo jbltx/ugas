@@ -1,0 +1,184 @@
+{
+  "id": "E76-source-and-target-captures-of-one-name-are-saved-apart",
+  "series": "E",
+  "title": "A value captured from the source and one captured from the target under the same attribute name are saved by side and restored each to its own magnitude",
+  "spec": [
+    "9.4.2",
+    "14.3",
+    "14.4",
+    "14.6"
+  ],
+  "comment": "knight has Power 30 and squire Power 5 (AttributeOverrides). Clash (10) is applied to squire by knight with two Snapshot magnitudes: Armor + the Source's Power, Speed + the Target's Power, both captured at the application (9.4.2). Armor 10 + 30 = 40, Speed 10 + 5 = 15. The world save at 1 writes the record with the two values of Power by side. After the restore the magnitudes are those captures: 40 and 15. Train at 2 adds 100 to the Power of each: the captures do not follow, 40 and 15 still. Clash expires at 10: 10 and 10. A runtime that keys captures by attribute name alone restores one Power for both: Armor 15 or Speed 40.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Fighter",
+        "attributes": [
+          {
+            "Name": "Power",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Clash",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Power",
+              "Source": "Source",
+              "Coefficient": 1,
+              "Snapshot": true
+            }
+          },
+          {
+            "Attribute": "Speed",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Power",
+              "Source": "Target",
+              "Coefficient": 1,
+              "Snapshot": true
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Train",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 100
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Lists",
+      "Placements": [
+        {
+          "Controller": "Fighter",
+          "InstanceId": "knight",
+          "AttributeOverrides": {
+            "Power": 30
+          }
+        },
+        {
+          "Controller": "Fighter",
+          "InstanceId": "squire",
+          "AttributeOverrides": {
+            "Power": 5
+          }
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "clash",
+      "at": 0,
+      "apply": "Clash",
+      "source": "knight",
+      "target": "squire"
+    },
+    {
+      "at": 1,
+      "save": "w"
+    },
+    {
+      "at": 1,
+      "restore": "w",
+      "id": "back"
+    },
+    {
+      "at": 2,
+      "apply": "Train",
+      "target": "knight"
+    },
+    {
+      "at": 2,
+      "apply": "Train",
+      "target": "squire"
+    }
+  ],
+  "duration": 11,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "squire",
+      "after": "clash",
+      "current": {
+        "Armor": 40,
+        "Speed": 15
+      }
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "squire",
+      "effects": [
+        {
+          "EffectClass": "Clash",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "knight",
+          "RemainingDuration": 9,
+          "CapturedAttributes": {
+            "Source": {
+              "Power": 30
+            },
+            "Target": {
+              "Power": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "squire",
+      "after": "back",
+      "current": {
+        "Armor": 40,
+        "Speed": 15
+      }
+    },
+    {
+      "check": "state",
+      "controller": "squire",
+      "at": 2,
+      "current": {
+        "Armor": 40,
+        "Speed": 15,
+        "Power": 105
+      }
+    },
+    {
+      "check": "state",
+      "controller": "squire",
+      "at": 10,
+      "current": {
+        "Armor": 10,
+        "Speed": 10
+      }
+    }
+  ]
+}

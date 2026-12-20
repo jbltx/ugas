@@ -1,0 +1,127 @@
+{
+  "id": "C01-spec-worked-example",
+  "series": "C",
+  "title": "The pipeline's worked example gives 487.5",
+  "spec": [
+    "5.3"
+  ],
+  "comment": "The example calculation of 5.3: (100 + 20 + 10) x Gear(1 + 0.10 + 0.15) x Legendary(1 + 0.50) x singleton(1 + 1.00) = 130 x 1.25 x 1.5 x 2 = 487.5. Durational modifiers never touch the Base Value.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Damage",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "AddA",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Add",
+            "Magnitude": 20
+          }
+        ]
+      },
+      {
+        "Name": "AddB",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ]
+      },
+      {
+        "Name": "GearA",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Multiply",
+            "Magnitude": 0.1,
+            "Channel": "Gear"
+          }
+        ]
+      },
+      {
+        "Name": "GearB",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Multiply",
+            "Magnitude": 0.15,
+            "Channel": "Gear"
+          }
+        ]
+      },
+      {
+        "Name": "Legendary",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Multiply",
+            "Magnitude": 0.5,
+            "Channel": "Legendary"
+          }
+        ]
+      },
+      {
+        "Name": "Unchannelled",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Multiply",
+            "Magnitude": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "AddA"
+    },
+    {
+      "at": 0,
+      "apply": "AddB"
+    },
+    {
+      "at": 0,
+      "apply": "GearA"
+    },
+    {
+      "at": 0,
+      "apply": "GearB"
+    },
+    {
+      "at": 0,
+      "apply": "Legendary"
+    },
+    {
+      "at": 0,
+      "apply": "Unchannelled"
+    }
+  ],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Damage": 487.5
+      },
+      "base": {
+        "Damage": 100
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# label: invalid — a grant's level is at least 1 (§9.8)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.27/schemas/gameplay_effect.json
+Name: GE_FireSword_Equipped
+DurationPolicy: Infinite
+GrantedAbilities:
+  - AbilityClass: GA_FlameStrike
+    Level: 0

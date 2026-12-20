@@ -1,0 +1,106 @@
+{
+  "id": "P09-periodic-modifier-does-not-revert",
+  "series": "P",
+  "title": "With a Period, the same effect deals damage that stays",
+  "spec": [
+    "9.2",
+    "9.3",
+    "9.7"
+  ],
+  "comment": "GE_Burning of 9.7 as written (Period 1, no execution on application): 5 executions at t = 1 ... 5, each writing -10 to the Base Value. Nothing is held as a Current-Value modifier (Health is still 100 at t = 0.5) and nothing returns at expiry: 50. The tags last exactly as long as the effect.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "GE_Burning",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "GrantedTags": [
+          "State.Debuff.Burning",
+          "State.Element.Fire"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "GE_Burning"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0.5,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      },
+      "tags": {
+        "State.Debuff.Burning": 1,
+        "State.Element.Fire": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 50
+      },
+      "base": {
+        "Health": 50
+      },
+      "tags": {
+        "State.Debuff.Burning": 0,
+        "State.Element.Fire": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Health": 50
+      },
+      "base": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_Burning",
+      "count": 5
+    }
+  ]
+}

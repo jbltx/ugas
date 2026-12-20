@@ -1,0 +1,95 @@
+{
+  "id": "S49-a-grant-made-after-a-restore-comes-last",
+  "series": "S",
+  "title": "After a restore the controller issues grant handles above every one it issued: a new grant comes last",
+  "spec": [
+    "8.1",
+    "14.4"
+  ],
+  "comment": "Sword at 1 grants Strike; title code grants Kick at 1.5; Sword is removed at 2. The snapshot at 3 holds Kick only. After the restore Sword is applied again at 4: its grant takes a handle above Kick's (14.4 step 3, 8.1) and comes after it. A restore that issued grant handles from the start again would list Strike first.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Sword",
+      "id": "s1",
+      "remove_at": 2
+    },
+    {
+      "at": 1.5,
+      "grant": "Kick",
+      "id": "k"
+    },
+    {
+      "at": 3,
+      "save": "mid"
+    },
+    {
+      "at": 3,
+      "restore": "mid",
+      "id": "load"
+    },
+    {
+      "at": 4,
+      "apply": "Sword",
+      "id": "s2"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "grants": [
+        {
+          "AbilityClass": "Kick",
+          "Level": 1
+        }
+      ],
+      "effects": []
+    },
+    {
+      "check": "grants",
+      "after": "load",
+      "grants": [
+        {
+          "ability": "Kick",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 4,
+      "grants": [
+        {
+          "ability": "Kick",
+          "level": 1
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "G09-casual-income-rate",
+  "series": "G",
+  "title": "Casual: 195 currency per second, 390 under the double-income boost",
+  "spec": [
+    "5.3",
+    "9.2"
+  ],
+  "comment": "genres/casual, GC_PlayerProfile as shipped: three GE_Generator_Mine (+5 each), one GE_Generator_Factory (+50) and GE_PrestigeBoost (+2.0 in the Prestige channel): CurrencyPerSecond = (0 + 65) x 3 = 195, PrestigeMultiplier 1 x 3 = 3. GA_Boost applies GE_DoubleIncome (HasDuration 60, +1.0 in the Booster channel): 65 x 3 x 2 = 390, back to 195 when it expires. Only the rate is pinned: GE_PassiveIncome pays it out through an AttributeBased magnitude that is re-evaluated at each execution, which this corpus does not model.",
+  "pack": {
+    "name": "casual",
+    "controller": "GC_PlayerProfile",
+    "attributes": [
+      "CurrencyPerSecond",
+      "PrestigeMultiplier"
+    ]
+  },
+  "timeline": [
+    {
+      "at": 10,
+      "apply": "GE_DoubleIncome",
+      "comment": "GA_Boost task: ApplyEffectToOwner."
+    }
+  ],
+  "duration": 71,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "CurrencyPerSecond": 195,
+        "PrestigeMultiplier": 3
+      },
+      "base": {
+        "CurrencyPerSecond": 0,
+        "PrestigeMultiplier": 1
+      },
+      "tags": {
+        "Generator.Type.Mine": 3,
+        "Generator.Type.Factory": 1,
+        "Meta.State.Prestiged": 1
+      },
+      "all_tags": {
+        "Generator.Type": 4
+      }
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "current": {
+        "CurrencyPerSecond": 390
+      },
+      "tags": {
+        "Booster.State.DoubleIncome": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 69.9,
+      "current": {
+        "CurrencyPerSecond": 390
+      }
+    },
+    {
+      "check": "state",
+      "at": 70,
+      "current": {
+        "CurrencyPerSecond": 195
+      },
+      "tags": {
+        "Booster.State.DoubleIncome": 0
+      }
+    }
+  ]
+}
