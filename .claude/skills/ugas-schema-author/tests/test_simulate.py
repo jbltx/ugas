@@ -2102,6 +2102,23 @@ check("...and makes one link in the instant: Ping, Pong, and Ping not again",
       tr is not None and [(e.kind, e.effect) for e in tr.events] == [
           ("apply", "Ping"), ("expire", "Ping"), ("apply", "Pong"), ("expire", "Pong")],
       f"got {tr and [(e.kind, e.effect) for e in tr.events]}")
+loop = eff("Loop", "HasDuration", at=0.0, duration=1e-12, execution_policy="RunInSequence",
+           expiration_effects=["Loop"])
+tr = expect_within("a chain that waits in a RunInSequence queue terminates", 10,
+                   lambda: S.run_trace(world([loop, dict(loop)]), 1.0))
+check("...and an instance an expiry queued applies nothing when it expires in that instant",
+      tr is not None and [(e.kind, e.effect) for e in tr.events] == [
+          ("apply", "Loop"), ("queued", "Loop"), ("expire", "Loop"), ("apply", "Loop"),
+          ("queued", "Loop"), ("expire", "Loop"), ("apply", "Loop"), ("queued", "Loop"),
+          ("expire", "Loop"), ("apply", "Loop"), ("expire", "Loop")],
+      f"got {tr and [(e.kind, e.effect) for e in tr.events]}")
+lead = eff("Lead", "HasDuration", at=0.0, duration=1.0, expiration_effects=["Tail"])
+tail = eff("Tail", "HasDuration", at=0.0, duration=2.0, execution_policy="RunInSequence",
+           expiration_effects=["Bell"])
+bell = eff("Bell", "Instant", at=None, mods=[("Count", "Add", 1.0)])
+tr = S.run_trace(world([lead, tail, bell], {"Count": 0.0}), 5.0)
+check("a queued instance an expiry applied, started at a later instant, applies its own",
+      kinds(tr, "Bell") == [("apply", 2.0), ("apply", 4.0)], f"got {kinds(tr)}")
 tr = S.run_trace(world([dict(ping, apply_at=0.0, duration=1.0), dict(pong, duration=1.0)]), 4.5)
 check("two effects of Duration 1 that list each other alternate",
       [(e.kind, e.effect, e.time) for e in tr.events if e.kind == "apply"] == [

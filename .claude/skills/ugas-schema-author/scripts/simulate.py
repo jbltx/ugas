@@ -298,6 +298,9 @@ class Queued:
     definition: ActiveEffect
     handle: int
     stream: Optional[Stream] = None
+    # The time of the expiry whose ExpirationEffects applied it, if one did; the
+    # instance it starts as keeps it (§9.2 "Chains"). A save does not carry it.
+    expiry_applied_at: Optional[float] = None
 
 
 @dataclass
@@ -1971,7 +1974,8 @@ class Engine:
         return True
 
     def _start(self, effect: ActiveEffect, now: float, handle: int,
-               stream: Optional[Stream] = None) -> None:
+               stream: Optional[Stream] = None,
+               expiry_applied_at: Optional[float] = None) -> None:
         inst = EffectInstance(
             uid=self._next_uid,
             definition=effect,
@@ -1982,6 +1986,7 @@ class Engine:
             ),
             handle=handle,
             stream=stream,
+            expiry_applied_at=expiry_applied_at,
         )
         self._next_uid += 1
         self.instances.append(inst)
@@ -2064,10 +2069,17 @@ class Engine:
         for name in inst.definition.expiration_effects:
             applied = self._expiration_definition(name, inst.definition.level)
             before = {i.uid for i in self.instances}
+            queue = self.queues.get(applied.name, [])
+            waiting = {q.handle for q in queue}
             self._apply(applied, now)
             for started in self.instances:
                 if started.uid not in before and started.definition is applied:
                     started.expiry_applied_at = now
+            # One that waits in a RunInSequence queue keeps the mark until it
+            # starts.
+            for queued in self.queues.get(applied.name, []):
+                if queued.handle not in waiting and queued.definition is applied:
+                    queued.expiry_applied_at = now
 
     def _remove(self, effect: ActiveEffect, now: float) -> None:
         """Explicit removal of whatever this application refers to (`remove_at`).
@@ -2121,7 +2133,8 @@ class Engine:
         queue = self.queues.get(name)
         if queue:
             queued = queue.pop(0)
-            self._start(queued.definition, end_time, queued.handle, queued.stream)
+            self._start(queued.definition, end_time, queued.handle, queued.stream,
+                        queued.expiry_applied_at)
 
     # ------------------------------------------------------- persistence (§14)
     def record_call(self, now: float, kind: str, save: str) -> None:

@@ -263,11 +263,11 @@ the tag `GE_Stun` names in `ApplicationBlockedTags`.
 . *No caller.* The handle of each application is returned to no caller. The host learns of the instance from the
   application's events, and removes it by its name (§4.5) or by a tag (§9.1).
 . *Chains.* An applied effect may itself list `ExpirationEffects`, and may be the effect that expired. An instance
-  that an expiry applied, and that expires at the same instant as that expiry (§9.3 rule 7), applies none of its
-  `ExpirationEffects`. So a chain makes at most one link in an instant, and ends there: the applications that were
-  not made are not made later. Two effects that list each other, with durations longer than the time resolution,
-  alternate for as long as nothing removes them. Content whose chain depends on a duration at or below the time
-  resolution is not portable.
+  that an expiry applied, whether it started at once or waited first under `RunInSequence`, and that expires at the
+  same instant as that expiry (§9.3 rule 7), applies none of its `ExpirationEffects`. So a chain makes at most one
+  link in an instant, and ends there: the applications that were not made are not made later. Two effects that list
+  each other, with durations longer than the time resolution, alternate for as long as nothing removes them. Content
+  whose chain depends on a duration at or below the time resolution is not portable.
 . *An unknown name.* An entry that names no effect the runtime has is an authoring error. The runtime reports the
   effect and the entry, and that entry applies nothing; the effect behaves as if the entry were absent.
 
