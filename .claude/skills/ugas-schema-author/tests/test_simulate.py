@@ -2094,6 +2094,20 @@ mark = eff("Mark", "Instant", at=None, mods=[("Count", "Add", 1.0)],
 tr = S.run_trace(world([seq, dict(seq, apply_at=1.0), mark], {"Count": 0.0}), 5.0)
 check("under RunInSequence the successor starts before the application",
       kinds(tr, "Mark") == [("apply", 2.0), ("rejected", 4.0)], f"got {kinds(tr, 'Mark')}")
+ping = eff("Ping", "HasDuration", at=1000000.0, duration=1e-11, expiration_effects=["Pong"])
+pong = eff("Pong", "HasDuration", at=None, duration=1e-11, expiration_effects=["Ping"])
+tr = expect_within("a chain of durations below the time resolution terminates", 10,
+                   lambda: S.run_trace(world([ping, pong]), 1000002.0))
+check("...and makes one link in the instant: Ping, Pong, and Ping not again",
+      tr is not None and [(e.kind, e.effect) for e in tr.events] == [
+          ("apply", "Ping"), ("expire", "Ping"), ("apply", "Pong"), ("expire", "Pong")],
+      f"got {tr and [(e.kind, e.effect) for e in tr.events]}")
+tr = S.run_trace(world([dict(ping, apply_at=0.0, duration=1.0), dict(pong, duration=1.0)]), 4.5)
+check("two effects of Duration 1 that list each other alternate",
+      [(e.kind, e.effect, e.time) for e in tr.events if e.kind == "apply"] == [
+          ("apply", "Ping", 0.0), ("apply", "Pong", 1.0), ("apply", "Ping", 2.0),
+          ("apply", "Pong", 3.0), ("apply", "Ping", 4.0)],
+      f"got {kinds(tr)}")
 bad_effect("expiration_effects only on a HasDuration effect",
            eff("E", "Infinite", expiration_effects=["E"]), "only on a HasDuration")
 bad_effect("expiration_effects must be a list of names",

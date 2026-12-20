@@ -418,7 +418,9 @@ an application makes with `RemoveEffectsWithTags` (§9.1) are part of step 1 too
 after their application and before the next entry of the instant: `W01` to `W06`.
 The applications an expiry makes are part of step 4: they come after the execution due
 at the expiry (`F04`) and after the start of a `RunInSequence` successor (`F06`), and an
-instance they start ranks after every instance already active.
+instance they start ranks after every instance already active. No scenario pins that a
+chain makes at most one link in an instant (§9.2): whether two times are the same instant
+depends on a runtime's time resolution, so that case is not portable.
 
 An instance that waited in a `RunInSequence` queue became active when it started
 running, not when it was queued (§9.6). `X20` pins that for steps 3 and 4, and `X21`

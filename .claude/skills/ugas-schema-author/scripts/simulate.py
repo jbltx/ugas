@@ -286,6 +286,9 @@ class EffectInstance:
     executions: int = 0
     # The instance's effect stream (§9.5 rule 3), when its effect has executions.
     stream: Optional[Stream] = None
+    # The time of the expiry whose ExpirationEffects applied this instance, if
+    # one did (§9.2 "Chains").
+    expiry_applied_at: Optional[float] = None
 
 
 @dataclass
@@ -2053,8 +2056,18 @@ class Engine:
         # application complete before the next, at the instance's level (§9.2).
         # A removal never gets here: only an expiry applies them. They belong to
         # no config entry, so their events carry no `application`.
+        # An instance an expiry applied that expires at the instant of that
+        # expiry applies none: a chain makes at most one link in an instant.
+        if inst.expiry_applied_at is not None and same_instant(
+                inst.expiry_applied_at, inst.expire_at):
+            return
         for name in inst.definition.expiration_effects:
-            self._apply(self._expiration_definition(name, inst.definition.level), now)
+            applied = self._expiration_definition(name, inst.definition.level)
+            before = {i.uid for i in self.instances}
+            self._apply(applied, now)
+            for started in self.instances:
+                if started.uid not in before and started.definition is applied:
+                    started.expiry_applied_at = now
 
     def _remove(self, effect: ActiveEffect, now: float) -> None:
         """Explicit removal of whatever this application refers to (`remove_at`).
