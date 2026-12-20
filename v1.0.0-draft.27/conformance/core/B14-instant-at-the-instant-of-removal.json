@@ -1,0 +1,101 @@
+{
+  "id": "B14-instant-at-the-instant-of-removal",
+  "series": "B",
+  "title": "An Instant write at the instant a buff is removed is made under the buff",
+  "spec": [
+    "9.3",
+    "5.4"
+  ],
+  "comment": "9.3 rule 6: an explicit removal is processed after the applications of its instant. This is B09 with a removal in place of the expiry. MaxHealth +50 is applied at 0 and removed at exactly t = 5; a +30 heal applied at t = 5 is clamped to 150, so the Base Value becomes 130. Then the buff is removed and Health reads 100. Processing the removal first would clamp the heal to 100 and leave the Base Value there.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "MaxHealth",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": "MaxHealth"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Vigor",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "MaxHealth",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Heal",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Vigor",
+      "remove_at": 5
+    },
+    {
+      "id": "heal",
+      "at": 5,
+      "apply": "Heal"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "state",
+      "after": "heal",
+      "current": {
+        "Health": 130,
+        "MaxHealth": 150
+      },
+      "base": {
+        "Health": 130
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 100,
+        "MaxHealth": 100
+      },
+      "base": {
+        "Health": 130
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Vigor",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 5
+        }
+      ]
+    }
+  ]
+}

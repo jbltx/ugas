@@ -1,0 +1,195 @@
+{
+  "id": "S13-a-written-snapshot-loads",
+  "series": "S",
+  "title": "A snapshot written by hand loads onto a later clock, and what follows comes from the document alone",
+  "spec": [
+    "14.3.1",
+    "14.3.3",
+    "14.4"
+  ],
+  "comment": "A Poison applied at 0 has executed five times (Health 75) when a hand-written snapshot is loaded at 5: Health base 62 and one Poison record with RemainingDuration 2.5, PeriodElapsed 0.5 and ExecutionCount 7. The load replaces the state: the Poison of t = 0 executes no more and never expires. The loaded instance became active at 5 - 0.5 - 7 x 1 = -2.5 on this clock, so it executes at 5.5, 6.5 and 7.5, and expires at 7.5 after its last execution (RemainingDuration 2.5 = (1 - 0.5) + 2 x 1, 14.3.3). No event is emitted for the load but `loaded`: no `applied`, no execution on application. The CurrentValue copy 62 is what the restored state gives, so step 6 passes.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Poison",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Poison"
+    },
+    {
+      "at": 5,
+      "id": "written",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Health",
+                "BaseValue": 62,
+                "CurrentValue": 62
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "7",
+            "EffectClass": "Poison",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 2.5,
+            "PeriodicState": {
+              "PeriodElapsed": 0.5,
+              "ExecutionCount": 7
+            }
+          }
+        ],
+        "LastEffectHandle": "9",
+        "GrantedAbilities": []
+      }
+    }
+  ],
+  "duration": 11,
+  "expect": [
+    {
+      "check": "load",
+      "id": "written",
+      "outcome": "loaded"
+    },
+    {
+      "check": "state",
+      "before": "written",
+      "current": {
+        "Health": 75
+      },
+      "base": {
+        "Health": 75
+      }
+    },
+    {
+      "check": "state",
+      "after": "written",
+      "current": {
+        "Health": 62
+      },
+      "base": {
+        "Health": 62
+      }
+    },
+    {
+      "check": "state",
+      "at": 5.5,
+      "base": {
+        "Health": 57
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "base": {
+        "Health": 57
+      }
+    },
+    {
+      "check": "state",
+      "at": 6.5,
+      "base": {
+        "Health": 52
+      }
+    },
+    {
+      "check": "state",
+      "at": 7.5,
+      "base": {
+        "Health": 47
+      }
+    },
+    {
+      "check": "state",
+      "at": 11,
+      "current": {
+        "Health": 47
+      },
+      "base": {
+        "Health": 47
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Poison",
+      "count": 8
+    },
+    {
+      "check": "events",
+      "effect": "Poison",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "executed",
+          "at": 5
+        },
+        {
+          "event": "executed",
+          "at": 5.5
+        },
+        {
+          "event": "executed",
+          "at": 6.5
+        },
+        {
+          "event": "executed",
+          "at": 7.5
+        },
+        {
+          "event": "expired",
+          "at": 7.5
+        }
+      ]
+    }
+  ]
+}

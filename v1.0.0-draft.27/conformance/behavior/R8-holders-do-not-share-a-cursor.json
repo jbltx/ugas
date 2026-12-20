@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "id": "R8-holders-do-not-share-a-cursor",
+  "description": "An activation and a periodic instance each hold their own stream (§9.5 rule 3), here of the same Seed and Sub: the node's draws do not move the instance's stream, and a replay draws both again from their own start.",
+  "model": "prediction",
+  "initial": {
+    "period_ms": 10,
+    "tick_draws": 1
+  },
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "seed": "42",
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10,
+            "draws": 2
+          }
+        ]
+      },
+      "expect": {
+        "rolls": {
+          "1:0": [
+            565663470,
+            3244226384
+          ]
+        },
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 0,
+            "stream": {
+              "state": "15403440593478376592",
+              "increment": "1",
+              "draws": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 10
+      },
+      "expect": {
+        "rolls": {
+          "1:0": [
+            565663470,
+            3244226384
+          ]
+        },
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 1,
+            "stream": {
+              "state": "16168089116128818513",
+              "increment": "1",
+              "draws": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "checkpoint_frame": 0,
+        "outcomes": [],
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 0,
+            "stream": {
+              "state": "15403440593478376592",
+              "increment": "1",
+              "draws": 0
+            }
+          }
+        }
+      },
+      "expect": {
+        "rolls": {
+          "1:0": [
+            565663470,
+            3244226384
+          ]
+        },
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": [],
+          "period": {
+            "elapsed": 0,
+            "count": 1,
+            "stream": {
+              "state": "16168089116128818513",
+              "increment": "1",
+              "draws": 1
+            }
+          }
+        },
+        "trace": [
+          "predict:1",
+          "send:1",
+          "replay:1",
+          "replay-step:1",
+          "update:1"
+        ]
+      }
+    }
+  ]
+}

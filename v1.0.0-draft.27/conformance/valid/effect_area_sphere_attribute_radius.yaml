@@ -1,0 +1,19 @@
+# label: valid — an area application whose radius reads the GC it is made to, on hostiles, at most three targets (§17.3)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.27/schemas/gameplay_effect.json
+Name: GE_Shockwave
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Health
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -20
+Area:
+  Shape: Sphere
+  Radius:
+    Type: AttributeBased
+    BackingAttribute: BlastRadius
+    Source: Target
+    Coefficient: 1
+  Affiliation: Hostile
+  MaxTargets: 3

@@ -1,0 +1,142 @@
+{
+  "id": "E63-an-activation-without-a-seed-takes-one-from-its-controller",
+  "series": "E",
+  "title": "An attempt with no PredictionKey takes a derived seed from its controller's stream at the start of Commit, and its effects descend from it",
+  "spec": [
+    "8.4",
+    "9.5",
+    "9.5.1",
+    "10.7"
+  ],
+  "comment": "Hail is HasDuration 4, Period 1, with one Roll: each execution draws NextInt(1, 7) from the instance's effect stream and adds -1 × the roll to Health's Base Value (9.5). An instance applied at t executes at t+1 to t+4, the last at its expiry instant, before the expiry (9.3). Barrage is E62's ability. The controller's Seed is 42, and the activation at 0 carries no seed. An attempt with no PredictionKey takes a derived seed from its GC's controller stream at the start of Commit; its activation stream is the stream of that seed and Sub 0 (9.5 rule 3). The controller stream of (42, 0) gives 2429506107436103504 (its first two words), so the activation stream is the stream of (2429506107436103504, 0). Each Hail is applied by a task of the activation and takes its seed from that stream (9.5 rule 3), in task order: 16324653828106205616, then 18081411143084358323. The first rolls 5, 5, 5, 1 at 1, 2, 3, 4, the second 2, 3, 5, 6 at 2.5, 3.5, 4.5, 5.5. Health: 95 at 1, 90 at 2, 88 at 2.5, 83 at 3, 80 at 3.5, 79 at 4, 74 at 4.5, 68 at 5.5. A runtime that draws the effect seeds straight from the controller stream gives them 2429506107436103504 and 10757034340091904653, E62's values: 99, 98, 97, 96, 90, 84, 80, 76.",
+  "world": {
+    "seed": "42",
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Barrage"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Barrage",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hail"
+            }
+          },
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 1.5
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hail"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "barrage",
+      "at": 0,
+      "activate": "Barrage"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "barrage",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 95
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 2.5,
+      "base": {
+        "Health": 88
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 83
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.5,
+      "base": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "base": {
+        "Health": 79
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.5,
+      "base": {
+        "Health": 74
+      }
+    },
+    {
+      "check": "state",
+      "at": 5.5,
+      "base": {
+        "Health": 68
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "id": "N1-retransmit-with-explicit-defaults",
+  "description": "Request identity is compared after defaults are applied: spelling out a default is a retransmission, changing an optional node field is not.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10,
+            "authority_only": false
+          }
+        ],
+        "predictable": true,
+        "local_failure": false,
+        "late_nonpredictable": false
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1
+        ],
+        "journal": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10,
+            "target": "enemy"
+          }
+        ]
+      },
+      "error": "request identity reused with different payload",
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "overlays": [],
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10,
+            "authority_only": true
+          }
+        ]
+      },
+      "error": "request identity reused with different payload",
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1"
+        ]
+      }
+    }
+  ]
+}

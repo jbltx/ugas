@@ -1,0 +1,65 @@
+{
+  "id": "Q03-two-effects-one-tag-add-once",
+  "series": "Q",
+  "title": "Two effects that list one cue tag: one Add, and one Remove when the last ends",
+  "spec": [
+    "12.4"
+  ],
+  "comment": "Burn (Duration 4) and Ignite (Duration 5) both list GameplayCue.Fire. Burn at 0: count 0 -> 1, Add from Burn. Ignite at 1: 1 -> 2, nothing. Burn expires at 4: 2 -> 1, nothing. Ignite expires at 1 + 5 = 6: 1 -> 0, Remove, with the effect of the instance whose end took the count to 0: Ignite.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "GameplayCues": [
+          "GameplayCue.Fire"
+        ]
+      },
+      {
+        "Name": "Ignite",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "GameplayCues": [
+          "GameplayCue.Fire"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn"
+    },
+    {
+      "at": 1,
+      "apply": "Ignite"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "cues",
+      "sequence": [
+        {
+          "at": 0,
+          "cue": "GameplayCue.Fire",
+          "type": "Add",
+          "effect": "Burn"
+        },
+        {
+          "at": 6,
+          "cue": "GameplayCue.Fire",
+          "type": "Remove",
+          "effect": "Ignite"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+# GC Snapshot Schema Definition
+# Based on UGAS Specification v1.0.0-draft.27 - Section 14.2. A state document: a runtime writes it, no author does
+
+type: object
+required:
+- Version
+- OwnerActorID
+- AttributeSets
+- ActiveEffects
+- GrantedAbilities
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
+  Version:
+    type: integer
+    description: Monotonic snapshot version for forward-compatibility checks. A version the runtime does
+      not read refuses the load (unsupported-version, §14.4.1)
+  OwnerActorID:
+    type: string
+    description: 'Reference to the snapshotted GC: in a world save, its InstanceId (§14.6)'
+  CaptureTimestamp:
+    type: number
+    description: 'Title-defined clock reading at capture, when the title keeps one. Not a duration and
+      not tick time: only the reference point for §14.5'
+  AttributeSets:
+    type: array
+    description: Base Values, one entry per registered AttributeSet
+    items:
+      type: object
+      required:
+      - Name
+      - Attributes
+      additionalProperties: false
+      properties:
+        Name:
+          type: string
+          description: AttributeSet name (§6)
+        Attributes:
+          type: array
+          description: One entry per attribute registered in the set
+          items:
+            type: object
+            required:
+            - Name
+            - BaseValue
+            additionalProperties: false
+            properties:
+              Name:
+                type: string
+                description: Attribute name, unique within its set
+              BaseValue:
+                type: number
+                description: Authoritative Base Value at capture, restored verbatim (§14.4)
+              CurrentValue:
+                type: number
+                description: Debug/validation copy of the Current Value at capture. Never restored (§14.4
+                  step 6)
+  ActiveEffects:
+    type: array
+    description: 'Every serialized effect instance: running instances in the order they became active,
+      then waiting ones grouped by queue (§14.3); a running record after a waiting one is malformed (§14.4.1;
+      not checked by the schema)'
+    items:
+      $ref: '#/$defs/ActiveEffectRecord'
+  LastEffectHandle:
+    type: string
+    pattern: ^[1-9][0-9]*$
+    description: 'The greatest effect handle the GC has issued. Absent: the greatest Handle in ActiveEffects'
+  LastGrantHandle:
+    type: string
+    pattern: ^[1-9][0-9]*$
+    description: 'The greatest grant handle the GC has issued. Absent: the greatest grant handle in the
+      snapshot. Not below any grant handle of the snapshot (§14.4.1; not checked by the schema)'
+  GrantedAbilities:
+    type: array
+    description: The grants no effect instance holds, in grant order (§8.1)
+    items:
+      type: object
+      required:
+      - AbilityClass
+      - Level
+      - Handle
+      additionalProperties: false
+      properties:
+        AbilityClass:
+          type: string
+          description: Name of the ability definition
+        Level:
+          type: integer
+          minimum: 1
+          description: Level of the grant (>= 1)
+        InputID:
+          type: string
+          description: Input Action bound to the grant (§11.2), when it has one
+        Handle:
+          type: string
+          description: "Grant handle (§8.1), written like an effect handle: the decimal digits of a positive integer. Preserved across save and load. Unique within the snapshot, GrantHandles entries included (§14.4.1; not checked by the schema)"
+          pattern: ^[1-9][0-9]*$
+  Regions:
+    type: array
+    description: 'The regions the GC is a member of, in the order the regions are declared (§18.3). Absent:
+      none. A region listed twice is malformed; a runtime checks it (§14.4.1).'
+    items:
+      type: object
+      description: One region membership (§14.2)
+      required:
+      - Region
+      - AppliedEffects
+      additionalProperties: false
+      properties:
+        Region:
+          type: string
+          description: Name of the region (§17.4)
+        AppliedEffects:
+          type: array
+          description: Handles of the instances the region applied to this GC that are still running or
+            waiting, in the order it applied them
+          items:
+            type: string
+            pattern: ^[1-9][0-9]*$
+            description: An effect handle (§9.9), written as the decimal digits of a positive integer
+  Stream:
+    $ref: '#/$defs/StreamState'
+    description: 'The GC''s controller stream (§14.3.6). Absent: a restore of this snapshot alone leaves the controller stream as it is; in a world load the instance has the stream of its Seed with no word drawn (§14.6)'
+$defs:
+  ActiveEffectRecord:
+    type: object
+    description: One serialized effect instance (§14.3)
+    required:
+    - Handle
+    - EffectClass
+    - DurationPolicy
+    - Level
+    additionalProperties: false
+    properties:
+      Handle:
+        type: string
+        pattern: ^[1-9][0-9]*$
+        description: This instance's handle (§9.9), written as the decimal digits of a positive integer.
+          Preserved across save and load. Unique within the snapshot (§14.4.1; not checked by the schema)
+      EffectClass:
+        type: string
+        description: Name of the GameplayEffect definition this instance was created from
+      DurationPolicy:
+        type: string
+        enum:
+        - HasDuration
+        - Infinite
+        description: Duration policy of the originating effect. Instant effects leave no record
+      Level:
+        type: integer
+        minimum: 1
+        description: 'Effect level at time of application: an integer >= 1 (§9.9)'
+      InstigatorGC:
+        type: string
+        description: 'Stable identity of the instance''s instigator. Absent: the instance has none; never
+          read as self-applied (§14.3.2)'
+      SourceAbility:
+        type: string
+        description: Name of the ability that applied this instance, whenever one did (§14.3.2)
+      RemainingDuration:
+        type: number
+        exclusiveMinimum: 0
+        description: Remaining duration in tick-time units, greater than zero (§14.3.1). Present if and
+          only if DurationPolicy is HasDuration
+      PeriodicState:
+        type: object
+        description: Periodic execution state (§14.3.3). Present if and only if the effect has a Period
+        required:
+        - PeriodElapsed
+        - ExecutionCount
+        additionalProperties: false
+        properties:
+          PeriodElapsed:
+            type: number
+            minimum: 0
+            description: Tick time elapsed since the last periodic execution (or since application, before
+              the first); 0 <= PeriodElapsed < Period. 0 on a waiting record
+          ExecutionCount:
+            type: integer
+            minimum: 0
+            description: 'Scheduled executions performed: n of §9.3 rule 1. The execution on application
+              is not counted. 0 on a waiting record'
+      ExecutionPolicyState:
+        type: object
+        description: Execution policy state (§14.3.4). Present if and only if the effect's policy is RunInSequence
+        required:
+        - QueueIndex
+        additionalProperties: false
+        properties:
+          QueueIndex:
+            type: integer
+            minimum: 0
+            description: 0-based position in the RunInSequence queue of its instance key. 0 is the running
+              instance; higher values are waiting, in order
+      ActivationOrder:
+        type: integer
+        description: Rank among the running instances of the world, in the order they became active; only
+          comparisons matter (§14.3.5). Never on a waiting record. In a snapshot, on every running record
+          or on none (§14.4.1; not checked by the schema)
+      CapturedAttributes:
+        type: object
+        description: 'Attribute values captured at application (Snapshot: true magnitudes, §9.4.2; OnApplication
+          captures, §9.5), keyed by the side the magnitude or capture names, then by attribute name'
+        additionalProperties: false
+        properties:
+          Source:
+            type: object
+            additionalProperties: &id001
+              type: number
+            description: Captured values read from the source side, by attribute name
+          Target:
+            type: object
+            additionalProperties: *id001
+            description: Captured values read from the target, by attribute name
+      SourceLastValues:
+        type: object
+        additionalProperties: *id001
+        description: 'Value of each Attribute the instance reads from an instigator that is another GC by a late Source read (live or execution-time Source magnitude, OnExecution Source capture), keyed by attribute name. Required, for every Attribute those reads read, on a record whose instigator is another GC; a load refuses a record that lacks one (§9.4.2, §14.3.2, §14.4.1). Absent on a record whose effect makes no late Source read; an empty object reads as absent'
+      SetByCallerMagnitudes:
+        type: object
+        additionalProperties: *id001
+        description: SetByCaller magnitudes supplied at application time, keyed by data tag
+      GrantHandles:
+        type: array
+        minItems: 1
+        description: "Handles of the grants this instance holds (§9.8): one for each entry of its effect's GrantedAbilities that was granted, in declaration order, skipping the entries whose ability the runtime refused. Present if and only if the instance is running and holds at least one grant; a waiting record carries none. Each unique within the snapshot, GrantedAbilities handles included (§14.4.1; not checked by the schema)"
+        items:
+          type: string
+          pattern: ^[1-9][0-9]*$
+      Stream:
+        $ref: '#/$defs/StreamState'
+        description: The instance's effect stream (§14.3.6). Present if and only if the effect has Executions
+    allOf:
+    - if:
+        properties:
+          DurationPolicy:
+            const: HasDuration
+      then:
+        required:
+        - RemainingDuration
+      else:
+        not:
+          required:
+          - RemainingDuration
+    - if:
+        required:
+        - ExecutionPolicyState
+        properties:
+          ExecutionPolicyState:
+            properties:
+              QueueIndex:
+                minimum: 1
+      then:
+        not:
+          anyOf:
+          - required:
+            - ActivationOrder
+          - required:
+            - GrantHandles
+        properties:
+          PeriodicState:
+            properties:
+              PeriodElapsed:
+                const: 0
+              ExecutionCount:
+                const: 0
+          Stream:
+            properties:
+              Draws:
+                const: 0
+  StreamState:
+    type: object
+    description: One random stream, saved with its holder (§9.5.1, §14.3.6)
+    required:
+    - Profile
+    - State
+    - Increment
+    - Draws
+    additionalProperties: false
+    properties:
+      Profile:
+        type: string
+        description: 'RNG profile name (§9.5.1): ugas-pcg32-v1 for the reference profile'
+      State:
+        type: string
+        pattern: ^(0|[1-9][0-9]*)$
+        description: 'Generator state: unsigned 64-bit, as a canonical decimal string (no leading zero),
+          never a JSON number. A value above 2^64-1 is malformed (§14.4.1); the schema does not check
+          the bound'
+      Increment:
+        type: string
+        pattern: ^([1-9][0-9]*)?[13579]$
+        description: 'Stream increment: unsigned 64-bit and odd, as a canonical decimal string (no leading
+          zero), never a JSON number. A value above 2^64-1 is malformed (§14.4.1); the schema does not
+          check the bound'
+      Draws:
+        type: integer
+        minimum: 0
+        description: Raw words drawn so far. The two initialization steps are not counted

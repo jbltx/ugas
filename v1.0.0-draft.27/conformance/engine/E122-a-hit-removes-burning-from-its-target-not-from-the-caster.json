@@ -1,0 +1,179 @@
+{
+  "id": "E122-a-hit-removes-burning-from-its-target-not-from-the-caster",
+  "series": "E",
+  "title": "An effect a task applies to a target removes the target's matching instance, and the caster keeps its own",
+  "spec": [
+    "9.1",
+    "10.8"
+  ],
+  "comment": "mage and dummy both hold Burning from 0: HasDuration 10, Period 1, Health -5, State.Debuff.Burning. Kit grants mage FrostBolt, whose one task applies FrostHit to the target. FrostHit is Instant, Health -20, and lists State.Debuff.Burning. mage activates FrostBolt at 2.5 with dummy as its target: on dummy the write comes first (100 - 10 - 20 = 70), then Burning is removed there (9.1 \"Removal on application\"), so dummy executes no more and reads 70 at 12. The removal is made on the target of the application only: mage's Burning executes at 1 to 10 and expires at 10, 100 - 50 = 50. A runtime that removed on the applier's GC gives mage 85 and dummy 30.",
+  "world": {
+    "controllers": [
+      {
+        "id": "mage",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      },
+      {
+        "id": "dummy",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Kit",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "FrostBolt"
+          }
+        ]
+      },
+      {
+        "Name": "Burning",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      },
+      {
+        "Name": "FrostHit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -20
+          }
+        ],
+        "RemoveEffectsWithTags": [
+          "State.Debuff.Burning"
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "FrostBolt",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToTarget",
+            "Params": {
+              "EffectClass": "FrostHit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Kit",
+      "target": "mage"
+    },
+    {
+      "at": 0,
+      "apply": "Burning",
+      "target": "mage"
+    },
+    {
+      "at": 0,
+      "apply": "Burning",
+      "target": "dummy"
+    },
+    {
+      "id": "bolt",
+      "at": 2.5,
+      "activate": "FrostBolt",
+      "controller": "mage",
+      "target": "dummy"
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "bolt",
+      "outcome": "activated"
+    },
+    {
+      "check": "events",
+      "controller": "dummy",
+      "effect": "Burning",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 2.5
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "dummy",
+      "after": "bolt",
+      "current": {
+        "Health": 70
+      },
+      "tags": {
+        "State.Debuff.Burning": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "dummy",
+      "at": 12,
+      "current": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "executions",
+      "controller": "mage",
+      "effect": "Burning",
+      "count": 10
+    },
+    {
+      "check": "state",
+      "controller": "mage",
+      "at": 12,
+      "current": {
+        "Health": 50
+      },
+      "tags": {
+        "State.Debuff.Burning": 0
+      }
+    }
+  ]
+}

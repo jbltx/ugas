@@ -1,0 +1,169 @@
+{
+  "id": "E25-a-filter-reads-tags-granted-earlier-in-the-evaluation",
+  "series": "E",
+  "title": "A region's filter reads a tag another region granted earlier in the same evaluation, so declaration order is observable",
+  "spec": [
+    "17.4"
+  ],
+  "comment": "Regions in declared order: Gate (sphere [0, 0, 0], r 5, grants Pass.Gate), Vault (sphere [0, 0, 0], r 3, RequireTags Pass.Gate, grants Zone.Vault), Crypt (sphere [100, 0, 0], r 3, RequireTags Pass.Yard, grants Zone.Crypt), Yard (sphere [100, 0, 0], r 5, grants Pass.Yard). `a` is placed at [0, 0, 0] and `b` at [100, 0, 0]. Evaluation at load, region by region (17.4 rule 6): Gate grants a Pass.Gate, so a matches Vault when Vault's turn comes and enters it: Zone.Vault 1 (17.4 rule 7). Crypt comes before Yard, so b does not hold Pass.Yard at Crypt's turn: not an occupant, Zone.Crypt 0; then Yard grants Pass.Yard. The evaluation at 1, with nobody moving, finds b matching Crypt: Zone.Crypt 1.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Keep",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "a",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Walker",
+          "InstanceId": "b",
+          "Position": [
+            100,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Gate",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "GrantedTags": [
+            "Pass.Gate"
+          ]
+        },
+        {
+          "Name": "Vault",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 3,
+          "Filter": {
+            "RequireTags": [
+              "Pass.Gate"
+            ]
+          },
+          "GrantedTags": [
+            "Zone.Vault"
+          ]
+        },
+        {
+          "Name": "Crypt",
+          "Shape": "Sphere",
+          "Origin": [
+            100,
+            0,
+            0
+          ],
+          "Radius": 3,
+          "Filter": {
+            "RequireTags": [
+              "Pass.Yard"
+            ]
+          },
+          "GrantedTags": [
+            "Zone.Crypt"
+          ]
+        },
+        {
+          "Name": "Yard",
+          "Shape": "Sphere",
+          "Origin": [
+            100,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "GrantedTags": [
+            "Pass.Yard"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 0,
+      "tags": {
+        "Pass.Gate": 1,
+        "Zone.Vault": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 0,
+      "tags": {
+        "Pass.Yard": 1,
+        "Zone.Crypt": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 1,
+      "tags": {
+        "Pass.Yard": 1,
+        "Zone.Crypt": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 1,
+      "tags": {
+        "Pass.Gate": 1,
+        "Zone.Vault": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "id": "E65-a-load-ends-the-ability-and-keeps-the-streams-of-its-effects",
+  "series": "E",
+  "title": "A save holds no ability in progress: after the restore the ability is not active, and the effect it applied goes on with its own stream",
+  "spec": [
+    "9.5",
+    "9.5.1",
+    "14.2",
+    "14.3.6",
+    "14.4"
+  ],
+  "comment": "Hail is HasDuration 4, Period 1, with one Roll: each execution draws NextInt(1, 7) from the instance's effect stream and adds -1 × the roll to Health's Base Value (9.5). An instance applied at t executes at t+1 to t+4, the last at its expiry instant, before the expiry (9.3). The controller's Seed is 7. Volley's tasks apply Hail to the owner, wait 3, and apply Hail again; it has no ActivationOwnedTags and no cleanup task, so its capture leaves nothing out (14.2). The activation at 0 carries the PredictionKey Seed 42, Sub 0, and its task's Hail takes the first derived seed of that activation stream, 2429506107436103504 (9.5 rule 3): 1, 1, 1, 6. Health 99 at 1, 98 at 2. The save at 2.5 holds no ability in progress and no activation stream (14.2, 14.3.6); it holds the controller stream (Seed 7, no word drawn) and Hail's record with its effect stream after two rolls. The restore at 2.5 ends the activation in progress with no event and no task (14.4): Volley is not active, and its wait never applies the second Hail at 3. The restored Hail goes on from its own stream: 1 at 3 (97), 6 at 4 (91), then it expires. The host's Hail at 3.5 is an application by the host: it takes the first derived seed of the restored controller stream, 17454036056956194106, which rolls 1, 6, 5, 5 at 4.5, 5.5, 6.5, 7.5: 90, 84, 79, 74. A runtime that seeded the effect from the controller stream gives 99, 93, 88, 83 at 1 to 4; one that gave the restored instance a new seed from the controller stream, or let the restore draw, moves the host's Hail to the second derived seed of Seed 7, 11768885284111535167 (4, 3, 3, 3).",
+  "world": {
+    "seed": "7",
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Volley"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Volley",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hail"
+            }
+          },
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 3
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hail"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "volley",
+      "at": 0,
+      "activate": "Volley",
+      "seed": "42"
+    },
+    {
+      "at": 2.5,
+      "save": "mid"
+    },
+    {
+      "at": 2.5,
+      "restore": "mid"
+    },
+    {
+      "id": "host",
+      "at": 3.5,
+      "apply": "Hail"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "volley",
+      "outcome": "activated"
+    },
+    {
+      "check": "active",
+      "at": 2,
+      "ability": "Volley",
+      "active": true
+    },
+    {
+      "check": "active",
+      "at": 2.5,
+      "ability": "Volley",
+      "active": false
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 98
+      }
+    },
+    {
+      "check": "state",
+      "at": 2.5,
+      "base": {
+        "Health": 98
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 97
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "base": {
+        "Health": 91
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.5,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 5.5,
+      "base": {
+        "Health": 84
+      }
+    },
+    {
+      "check": "state",
+      "at": 6.5,
+      "base": {
+        "Health": 79
+      }
+    },
+    {
+      "check": "state",
+      "at": 7.5,
+      "base": {
+        "Health": 74
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "id": "E116-the-controller-applied-to-is-not-tested",
+  "series": "E",
+  "title": "The controller an area application is made to is not tested against the effect and holds nothing of it, unless the query returns it",
+  "spec": [
+    "9.1",
+    "17.3"
+  ],
+  "comment": "Blast is Instant, Health -10, refused by a target with State.Shielded, with an Area: a sphere of Radius 4, Affiliation Hostile. caster and totem are on team blue, at the origin and at 10; totem has the startup tag State.Shielded. r1 is on team red at 12. At 1 caster applies Blast to totem. totem gives the origin and nothing else: it is Allied to the instigator, so the query does not return it, and its State.Shielded is not tested. Within 4 of totem and Hostile to caster: r1 at 2. The area application is made: r1 90. totem reads 100 and has no event of Blast. A runtime that first applied the effect to totem as a single target, or tested totem's tags, reports the application rejected and leaves r1 at 100.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Mage",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "blue"
+      },
+      {
+        "name": "Grunt",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "red"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Blast",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "ApplicationBlockedTags": [
+          "State.Shielded"
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 4,
+          "Affiliation": "Hostile"
+        }
+      }
+    ],
+    "scene": {
+      "Name": "Field",
+      "Placements": [
+        {
+          "Controller": "Mage",
+          "InstanceId": "caster",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Mage",
+          "InstanceId": "totem",
+          "Position": [
+            10,
+            0,
+            0
+          ],
+          "StartupTags": [
+            "State.Shielded"
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "r1",
+          "Position": [
+            12,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "blast",
+      "at": 1,
+      "apply": "Blast",
+      "source": "caster",
+      "target": "totem"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "application",
+      "id": "blast",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "r1",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "r1",
+      "at": 2,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "totem",
+      "at": 2,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "events",
+      "controller": "totem",
+      "effect": "Blast",
+      "sequence": []
+    }
+  ]
+}

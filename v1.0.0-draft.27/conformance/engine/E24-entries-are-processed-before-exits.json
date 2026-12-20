@@ -1,0 +1,231 @@
+{
+  "id": "E24-entries-are-processed-before-exits",
+  "series": "E",
+  "title": "Every entry of an evaluation is processed before any exit, whichever region is declared first",
+  "spec": [
+    "17.4"
+  ],
+  "comment": "Regions in declared order: North (sphere [0, 0, 0], r 2, grants Zone.North), South (sphere [10, 0, 0], r 2, applies NorthPass: Infinite, Armor +5, ApplicationRequiredTags Zone.North), East (sphere [110, 0, 0], r 2, applies WestPass: the same with Zone.West), West (sphere [100, 0, 0], r 2, grants Zone.West). At load `a` is in North and `b` in West. At 1 both step across, in one evaluation. Entries come first (17.4 rule 6): a enters South while it still holds Zone.North, so NorthPass applies; b enters East while it still holds Zone.West, so WestPass applies. Then the exits remove Zone.North and Zone.West. Both end at Armor 10 + 5 = 15. A runtime that processed each region's entries and exits together would remove Zone.North at North's turn, before South: a would get 10 (b still 15, since East comes before West). Exits before entries would give 10 to both.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "NorthPass",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ],
+        "ApplicationRequiredTags": [
+          "Zone.North"
+        ]
+      },
+      {
+        "Name": "WestPass",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ],
+        "ApplicationRequiredTags": [
+          "Zone.West"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Crossings",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "a",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Walker",
+          "InstanceId": "b",
+          "Position": [
+            100,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "North",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "GrantedTags": [
+            "Zone.North"
+          ]
+        },
+        {
+          "Name": "South",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "AppliedEffects": [
+            "NorthPass"
+          ]
+        },
+        {
+          "Name": "East",
+          "Shape": "Sphere",
+          "Origin": [
+            110,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "AppliedEffects": [
+            "WestPass"
+          ]
+        },
+        {
+          "Name": "West",
+          "Shape": "Sphere",
+          "Origin": [
+            100,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "GrantedTags": [
+            "Zone.West"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "a",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "move": "b",
+      "to": [
+        110,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 0,
+      "tags": {
+        "Zone.North": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 0,
+      "tags": {
+        "Zone.West": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 1,
+      "current": {
+        "Armor": 15
+      },
+      "tags": {
+        "Zone.North": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 1,
+      "current": {
+        "Armor": 15
+      },
+      "tags": {
+        "Zone.West": 0
+      }
+    },
+    {
+      "check": "events",
+      "controller": "a",
+      "effect": "NorthPass",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "b",
+      "effect": "WestPass",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        }
+      ]
+    }
+  ]
+}

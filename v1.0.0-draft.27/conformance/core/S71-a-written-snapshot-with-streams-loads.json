@@ -1,0 +1,250 @@
+{
+  "id": "S71-a-written-snapshot-with-streams-loads",
+  "series": "S",
+  "title": "A written record's stream is installed as it is written; a snapshot without Stream leaves the controller stream as it was, and one with Stream installs it",
+  "spec": [
+    "9.5",
+    "14.3.6",
+    "14.4"
+  ],
+  "comment": "Controller stream: Seed 42, Sub 0. Its derived seeds are 2429506107436103504, 10757034340091904653, 17295817399450435711, then 13026026207152220626; the effect streams of these seeds roll 1, 1, 1, 6 / 1, 6, 4, 4 / 5, 4, 3, 3 / 1, 3, 2, 6 with NextInt(1, 7), one raw word a roll. A derived seed is two raw words. Hail a at 0 takes the first seed (the controller stream is then at Draws 2) and leaves 91 when it expires at 4. The document loaded at 5 has one Hail record whose Stream is the first seed's stream after two rolls, and no snapshot Stream. The record rolls 1, 6 at 5.5 and 6.5 (it became active at 5 - 0.5 - 2 = 2.5 and expires at 6.5): Health 97, 91. A load that drew it a seed would roll another word. The load leaves the controller stream as it was (14.3.6), so the save at 7 writes it at Draws 2; restored at once, it gives Hail b at 7.5 the second seed: 1, 6, 4, 4 at 8.5 to 11.5, the controller stream then at Draws 4. The document loaded at 12 has a snapshot Stream, the controller stream at Draws 2, and no record: the load installs it, so Hail c at 12.5 takes the second seed again and rolls 1, 6, 4, 4 at 13.5 to 16.5 from Health 50. A load that left the controller stream at Draws 4 would give c the third seed (5, 4, 3, 3).",
+  "world": {
+    "seed": "42",
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Hail",
+      "id": "a"
+    },
+    {
+      "at": 5,
+      "id": "written",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Health",
+                "BaseValue": 98
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "4",
+            "EffectClass": "Hail",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 1.5,
+            "PeriodicState": {
+              "PeriodElapsed": 0.5,
+              "ExecutionCount": 2
+            },
+            "Stream": {
+              "Profile": "ugas-pcg32-v1",
+              "State": "6594675440590357916",
+              "Increment": "1",
+              "Draws": 2
+            }
+          }
+        ],
+        "LastEffectHandle": "4",
+        "GrantedAbilities": []
+      }
+    },
+    {
+      "at": 7,
+      "save": "after"
+    },
+    {
+      "at": 7,
+      "restore": "after"
+    },
+    {
+      "at": 7.5,
+      "apply": "Hail",
+      "id": "b"
+    },
+    {
+      "at": 12,
+      "id": "seeded",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Health",
+                "BaseValue": 50
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [],
+        "LastEffectHandle": "9",
+        "GrantedAbilities": [],
+        "Stream": {
+          "Profile": "ugas-pcg32-v1",
+          "State": "11128187739024068158",
+          "Increment": "1",
+          "Draws": 2
+        }
+      }
+    },
+    {
+      "at": 12.5,
+      "apply": "Hail",
+      "id": "c"
+    }
+  ],
+  "duration": 17,
+  "expect": [
+    {
+      "check": "load",
+      "id": "written",
+      "outcome": "loaded"
+    },
+    {
+      "check": "state",
+      "before": "written",
+      "base": {
+        "Health": 91
+      }
+    },
+    {
+      "check": "state",
+      "after": "written",
+      "base": {
+        "Health": 98
+      }
+    },
+    {
+      "check": "state",
+      "at": 5.5,
+      "base": {
+        "Health": 97
+      }
+    },
+    {
+      "check": "state",
+      "at": 6.5,
+      "base": {
+        "Health": 91
+      }
+    },
+    {
+      "check": "saved",
+      "save": "after",
+      "base": {
+        "Health": 91
+      },
+      "stream": {
+        "State": "11128187739024068158",
+        "Draws": 2
+      },
+      "effects": []
+    },
+    {
+      "check": "state",
+      "at": 8.5,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 9.5,
+      "base": {
+        "Health": 84
+      }
+    },
+    {
+      "check": "state",
+      "at": 10.5,
+      "base": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 11.5,
+      "base": {
+        "Health": 76
+      }
+    },
+    {
+      "check": "load",
+      "id": "seeded",
+      "outcome": "loaded"
+    },
+    {
+      "check": "state",
+      "after": "seeded",
+      "base": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "state",
+      "at": 13.5,
+      "base": {
+        "Health": 49
+      }
+    },
+    {
+      "check": "state",
+      "at": 14.5,
+      "base": {
+        "Health": 43
+      }
+    },
+    {
+      "check": "state",
+      "at": 15.5,
+      "base": {
+        "Health": 39
+      }
+    },
+    {
+      "check": "state",
+      "at": 16.5,
+      "base": {
+        "Health": 35
+      }
+    }
+  ]
+}

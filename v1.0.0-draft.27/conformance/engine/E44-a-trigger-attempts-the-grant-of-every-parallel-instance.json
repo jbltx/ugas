@@ -1,0 +1,138 @@
+{
+  "id": "E44-a-trigger-attempts-the-grant-of-every-parallel-instance",
+  "series": "E",
+  "title": "Two parallel instances of one effect are two grants on one Input Action, and a trigger activates both",
+  "spec": [
+    "8.3",
+    "9.6",
+    "9.8",
+    "11.9"
+  ],
+  "comment": "Totem (Infinite, RunInParallel) grants Zap bound to Fire and is applied twice at 0: each instance holds its own grant (9.6, 9.8 rule 2), so the controller holds two grants of Zap, in the order the instances became active. At 1 Fire triggers: every grant bound to it is attempted, in grant order, whether or not an earlier one activated (11.9 rule 4; the note of 9.8). The first commits (Mana 70) and its one task hits (Health 90); it has ended. The second is a separate grant, Zap has no cooldown and no blocking tag, and 70 - 30 = 40 is affordable: it commits too (Mana 40, Health 80).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Totem",
+        "DurationPolicy": "Infinite",
+        "ExecutionPolicy": "RunInParallel",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Zap",
+            "InputID": "Fire"
+          }
+        ]
+      },
+      {
+        "Name": "ZapCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Zap",
+        "Cost": "ZapCost",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Totem"
+    },
+    {
+      "id": "b",
+      "at": 0,
+      "apply": "Totem"
+    },
+    {
+      "id": "fire",
+      "at": 1,
+      "trigger": "Fire"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "applied"
+    },
+    {
+      "check": "grants",
+      "after": "b",
+      "grants": [
+        {
+          "ability": "Zap",
+          "level": 1,
+          "input": "Fire",
+          "held_by": "a"
+        },
+        {
+          "ability": "Zap",
+          "level": 1,
+          "input": "Fire",
+          "held_by": "b"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "fire",
+      "current": {
+        "Mana": 40,
+        "Health": 80
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Hit",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "id": "E79-an-instance-loaded-without-a-stream-has-the-stream-of-its-seed",
+  "series": "E",
+  "title": "A world load creates its instances: one whose snapshot has no Stream has the controller stream of its Seed with no word drawn, whatever the world drew before",
+  "spec": [
+    "4.2",
+    "9.5",
+    "9.5.1",
+    "14.3.6",
+    "14.6",
+    "18.6"
+  ],
+  "comment": "a is an Alpha, Seed 42. At 0 the host applies Hail: it takes the first derived seed of a's controller stream, 2429506107436103504, and rolls 1, 1, 1, 6 at 1 to 4: 99, 98, 97, 91; the controller stream has drawn two words. The document loaded at 5 lists a with Health 91, no record and no Stream. The load creates a as a scene load does, with its configuration's Seed, and the snapshot says nothing of the stream: a's controller stream is the stream of Seed 42 with no word drawn. The Hail the host applies at 6 therefore takes the first derived seed again and rolls 1, 1, 1, 6 at 7 to 10: 90, 89, 88, 82. The save at 7 shows the controller stream after one derived seed (State 11128187739024068158, Draws 2) and the record's stream after one roll (State 15856726159411991783, Draws 1). A runtime that keeps the stream a had before the load gives the second derived seed, 10757034340091904653 (1, 6, 4, 4): 90, 84, 80, 76, and Draws 4. The same document loaded into a process that has just started gives the values above: a load over a played world gives no other.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Alpha",
+        "seed": "42",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Moor",
+      "Placements": [
+        {
+          "Controller": "Alpha",
+          "InstanceId": "a"
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "first",
+      "at": 0,
+      "apply": "Hail",
+      "target": "a"
+    },
+    {
+      "at": 5,
+      "id": "bare",
+      "load": {
+        "Version": 1,
+        "Scene": "Moor",
+        "Time": 5,
+        "Instances": [
+          {
+            "InstanceId": "a",
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "a",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 91
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [],
+              "GrantedAbilities": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "second",
+      "at": 6,
+      "apply": "Hail",
+      "target": "a"
+    },
+    {
+      "at": 7,
+      "save": "after"
+    }
+  ],
+  "duration": 11,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 4,
+      "base": {
+        "Health": 91
+      }
+    },
+    {
+      "check": "load",
+      "id": "bare",
+      "outcome": "loaded"
+    },
+    {
+      "check": "saved",
+      "save": "after",
+      "time": 7
+    },
+    {
+      "check": "saved",
+      "save": "after",
+      "controller": "a",
+      "base": {
+        "Health": 90
+      },
+      "stream": {
+        "State": "11128187739024068158",
+        "Draws": 2
+      },
+      "effects": [
+        {
+          "EffectClass": "Hail",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "a",
+          "RemainingDuration": 3,
+          "PeriodicState": {
+            "PeriodElapsed": 0,
+            "ExecutionCount": 1
+          },
+          "Stream": {
+            "State": "15856726159411991783",
+            "Draws": 1
+          }
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 7,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 8,
+      "base": {
+        "Health": 89
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 9,
+      "base": {
+        "Health": 88
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 10,
+      "base": {
+        "Health": 82
+      }
+    }
+  ]
+}
