@@ -1,5 +1,26 @@
 # ugas
 
+## 1.0.0-draft.27
+
+### Patch Changes
+
+- 83ff2bd: [Changed] An offline advance (§14.5) now compares each time at the time resolution the runtime has at that time's own clock, as live play does, instead of at the clock at the end of the gap. Nothing changes for a runtime with a fixed time resolution.
+- 22c7b3c: [Added] `OverflowPolicy` on a Gameplay Effect says what an application at its `MaxInstances` does (§9.6):
+
+  - `Reject` (the default) fails it, as before.
+  - `RefreshDuration` makes no instance and moves the end of every running instance to the later of its end and now plus the new duration.
+  - `ReplaceOldest` makes the new instance, then removes the oldest one. Under `RunInParallel` no tag or cue count reaches zero on the way.
+  - The schema requires `MaxInstances` with `OverflowPolicy`. Documents without the field behave as before.
+  - Conformance: the `refreshed` outcome and event, the simulator key `overflow_policy`, and scenarios `X24` to `X30` and `H16`.
+
+- d889408: [Added] `RemoveEffectsWithTags` on a Gameplay Effect: each successful application removes, from its target, the instances of other effects whose `GrantedTags` or `EffectTags` match a listed tag (§9.1).
+
+  - The application is made first, then the removals, as one operation; a failed application removes nothing.
+  - A `Cost` or `Cooldown` effect that lists it is an authoring error: the grant is refused (§8.3).
+  - Conformance: series W (`W01` to `W06`), engine scenarios `E122` and `E123`, and the reference simulator keys `remove_effects_with_tags` and `effect_tags`.
+
+- 9d335ab: [Added] A core conformance `state` check can carry `has_tags`, a list of tags that must be held whatever their count (`AllTagCounts` at least 1), with the new scenario T08.
+
 ## 1.0.0-draft.26
 
 ### Patch Changes
