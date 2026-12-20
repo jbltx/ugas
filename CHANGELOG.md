@@ -1,5 +1,25 @@
 # ugas
 
+## 1.0.0-draft.26
+
+### Patch Changes
+
+- 9dd413b: [Added] The core scenario format observes Gameplay Cue notifications (§12.4).
+
+  - **Inline effects list `GameplayCues`,** and a pack effect's `GameplayCues` is read, no longer ignored.
+  - **A trace has `cue` events.** Each one comes right after the effect event that caused it, with `effect`, `cue`, `type` (`Execute`, `Add` or `Remove`) and that event's `timeline`.
+  - **Two new checks.** `cues` lists the notifications in order, optionally for one cue tag. `active_cues` reads `GetActiveCues` at a moment, in order.
+  - **The reference implementation sends them.** It counts active instances per cue tag, and a restore sends nothing.
+  - **Series Q** adds ten scenarios: an Instant `Execute`, `Add` and `Remove` by the count, a periodic effect, a queue, a merge, a tag listed twice, a failed application, an explicit removal, and the first-active instance in `active_cues`.
+  - **§12.4 states three precisions.** A cue tag listed twice in one effect is notified once, several notifications from one effect event follow the order of its `GameplayCues`, and two cue tags of one instance are in that order in `GetActiveCues`.
+
+- b9d4045: [Added] An `affordable` check gives the level of the grant whose cost it checks, and core scenario `M15` pins a cost read from a curve at that level (§8.3, §9.9).
+  [Fixed] The reference reads an `affordable` check's cost effect at that level, where it refused a cost effect that reads a curve.
+- 944cdef: [Added] Engine conformance scenarios `E119` to `E121`: an activation applies its cooldown, its cost and its task effects at the level of its grant, for a grant a `grant` entry made and a configuration grant above level 1 (§9.9).
+- 6a49dbc: [Changed] The regions of a scene have distinct `Name`s (§17.4, §18.5): a save names a region by its `Name`, so two regions of one scene with the same `Name` is an authoring error an implementation MUST report.
+
+  **Breaking for authored data:** a scene with two regions of the same `Name` is now invalid; rename one of them.
+
 ## 1.0.0-draft.25
 
 ### Patch Changes
