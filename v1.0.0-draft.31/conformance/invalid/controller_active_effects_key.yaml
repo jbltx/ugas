@@ -1,0 +1,9 @@
+# label: invalid — a configuration's startup effects are StartupEffects (§4.6); ActiveEffects is not a key
+$schema: https://ugas.jbltx.com/v1.0.0-draft.31/schemas/gameplay_controller.json
+Name: GC_Car
+OwnerActor:
+  ActorType: Vehicle
+AttributeSets:
+  - Name: VehicleSet
+ActiveEffects:
+  - EffectClass: GE_Tuning

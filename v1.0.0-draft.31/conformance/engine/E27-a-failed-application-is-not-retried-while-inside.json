@@ -1,0 +1,207 @@
+{
+  "id": "E27-a-failed-application-is-not-retried-while-inside",
+  "series": "E",
+  "title": "A region's application that fails is not retried while the controller stays inside; it is on the next entry",
+  "spec": [
+    "9.1",
+    "17.4"
+  ],
+  "comment": "Shrine (sphere [10, 0, 0], r 2) applies Blessing (Infinite, Armor +5, ApplicationRequiredTags Faith) and grants Zone.Shrine. `pilgrim` (Armor 10) starts at the origin. At 1 it enters without Faith: Blessing fails (9.1), Zone.Shrine is granted. At 2 the timeline applies Convert (Infinite, grants Faith). The evaluation at 3 finds it still inside: no retry (17.4 rule 3), Armor 10. At 4 it steps out (nothing of Blessing to remove; Zone.Shrine removed), and at 5 back in: Blessing applies, Armor 15.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Blessing",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ],
+        "ApplicationRequiredTags": [
+          "Faith"
+        ]
+      },
+      {
+        "Name": "Convert",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Faith"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Temple",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "pilgrim",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Shrine",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "AppliedEffects": [
+            "Blessing"
+          ],
+          "GrantedTags": [
+            "Zone.Shrine"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "pilgrim",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "apply": "Convert",
+      "target": "pilgrim"
+    },
+    {
+      "at": 3,
+      "evaluate": "regions"
+    },
+    {
+      "at": 4,
+      "move": "pilgrim",
+      "to": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 4,
+      "evaluate": "regions"
+    },
+    {
+      "at": 5,
+      "move": "pilgrim",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 5,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "pilgrim",
+      "at": 1,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Shrine": 1,
+        "Faith": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "pilgrim",
+      "at": 3,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Shrine": 1,
+        "Faith": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "pilgrim",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Shrine": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "pilgrim",
+      "at": 5,
+      "current": {
+        "Armor": 15
+      },
+      "tags": {
+        "Zone.Shrine": 1
+      }
+    },
+    {
+      "check": "events",
+      "controller": "pilgrim",
+      "effect": "Blessing",
+      "sequence": [
+        {
+          "event": "rejected",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 5
+        }
+      ]
+    }
+  ]
+}

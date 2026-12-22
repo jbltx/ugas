@@ -1,0 +1,73 @@
+{
+  "id": "T04-explicit-parent-and-child",
+  "series": "T",
+  "title": "A parent tag held explicitly and a child held by another effect count separately",
+  "spec": [
+    "7.2",
+    "7.3"
+  ],
+  "comment": "Debuffed grants State.Debuff itself; Burning grants State.Debuff.Burning. ExplicitTagCounts[State.Debuff] is 1, AllTagCounts[State.Debuff] is 2. When Debuffed is removed the parent is no longer explicitly held but is still matched through the child.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Debuffed",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Debuff"
+        ]
+      },
+      {
+        "Name": "Burning",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Debuffed",
+      "remove_at": 2
+    },
+    {
+      "at": 1,
+      "apply": "Burning"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "tags": {
+        "State.Debuff": 1,
+        "State.Debuff.Burning": 1
+      },
+      "all_tags": {
+        "State.Debuff": 2,
+        "State": 2,
+        "State.Debuff.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "tags": {
+        "State.Debuff": 0,
+        "State.Debuff.Burning": 1
+      },
+      "all_tags": {
+        "State.Debuff": 1,
+        "State": 1
+      }
+    }
+  ]
+}

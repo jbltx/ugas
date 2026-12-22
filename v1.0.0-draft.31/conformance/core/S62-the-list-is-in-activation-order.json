@@ -1,0 +1,121 @@
+{
+  "id": "S62-the-list-is-in-activation-order",
+  "series": "S",
+  "title": "The list is in the order the instances became active, not in the order of their first execution",
+  "spec": [
+    "9.3",
+    "14.5"
+  ],
+  "comment": "Slow (period 1) is applied at 0 and Fast (period 0.25) at 0.375. The save at 0.75 holds Slow with 0.75 of its period elapsed and Fast with 0.125, after its execution at 0.625. Advanced by 1: Slow's first listed execution is at 0.25 after the capture, count 1; Fast's at 0.125, then 0.375, 0.625 and 0.875, count 4. The list is in the order the instances became active (14.5): Slow, then Fast. A list sorted by first execution would put Fast first; one entry per execution would hold five.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Slow",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      },
+      {
+        "Name": "Fast",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 0.25
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Slow",
+      "id": "slow"
+    },
+    {
+      "at": 0.375,
+      "apply": "Fast",
+      "id": "fast"
+    },
+    {
+      "at": 0.75,
+      "save": "mid"
+    },
+    {
+      "at": 0.75,
+      "advance": "mid",
+      "by": 1,
+      "as": "late"
+    }
+  ],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "missed",
+      "as": "late",
+      "list": [
+        {
+          "effect": "Slow",
+          "apply": "slow",
+          "first_at": 0.25,
+          "period": 1,
+          "count": 1,
+          "on_application": false
+        },
+        {
+          "effect": "Fast",
+          "apply": "fast",
+          "first_at": 0.125,
+          "period": 0.25,
+          "count": 4,
+          "on_application": false
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "effects": [
+        {
+          "EffectClass": "Slow",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "PeriodicState": {
+            "PeriodElapsed": 0.75,
+            "ExecutionCount": 0
+          }
+        },
+        {
+          "EffectClass": "Fast",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "PeriodicState": {
+            "PeriodElapsed": 0.125,
+            "ExecutionCount": 1
+          }
+        }
+      ]
+    }
+  ]
+}

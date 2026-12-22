@@ -1,0 +1,139 @@
+{
+  "id": "X29-refresh-duration-keeps-each-periodic-schedule",
+  "series": "X",
+  "title": "RefreshDuration moves the ends and keeps each instance's periodic schedule",
+  "spec": [
+    "9.2",
+    "9.6"
+  ],
+  "comment": "Burn lasts 3 with a Period of 1 and adds -5 Health; MaxInstances 2, RefreshDuration. Applied at 0 and 1; the application at 2.5 is refreshed and both ends become 5.5. The first instance executes at 1, 2, 3, 4, 5, the second at 2, 3, 4, 5: 9 executions, 100 - 45 = 55 (without the refresh, 6 executions and 70). Both expire at 5.5.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1
+        },
+        "MaxInstances": 2,
+        "OverflowPolicy": "RefreshDuration",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Burn"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Burn"
+    },
+    {
+      "id": "c",
+      "at": 2.5,
+      "apply": "Burn"
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "application",
+      "id": "c",
+      "outcome": "refreshed"
+    },
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "count": 9
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Health": 55
+      },
+      "base": {
+        "Health": 55
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Burn",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "refreshed",
+          "at": 2.5
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "executed",
+          "at": 5
+        },
+        {
+          "event": "executed",
+          "at": 5
+        },
+        {
+          "event": "expired",
+          "at": 5.5
+        },
+        {
+          "event": "expired",
+          "at": 5.5
+        }
+      ]
+    }
+  ]
+}

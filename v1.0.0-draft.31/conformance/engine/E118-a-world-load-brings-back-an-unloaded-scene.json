@@ -1,0 +1,191 @@
+{
+  "id": "E118-a-world-load-brings-back-an-unloaded-scene",
+  "series": "E",
+  "title": "A world saved before an unload is loaded after it: the world is the saved one again, with its instances, their state and its regions",
+  "spec": [
+    "14.4",
+    "14.6",
+    "18.3"
+  ],
+  "comment": "Soldier, Bless and Wound as in E117. Camp places a at the origin and b at 10, and has the region Aura (a sphere of Radius 5 at the origin) that applies Bless and grants Zone.Aura. At the load a is inside Aura: Armor 5, Zone.Aura 1. At 1 Wound is applied to a: Health 90. At 2 the world is saved. At 3 Camp is unloaded: a and b are destroyed, Aura is removed, and the unload has captured nothing. At 5 the save is loaded. The world holds no scene, which is no reason to refuse it (14.6 rule 5); a runtime that needs the scene in place first has its driver load Camp and make the call again (14.4). The world is then the saved one: a with Health 90, Armor 5 from its Bless record, and its membership of Aura; b with Health 100. These are new controllers under the old identities (14.4), and the ids name them. At 6 Wound applied to a is applied: 80. At 7 a moves to 20 and the regions are evaluated: a leaves Aura, which shows the region is back and the membership was restored: Armor 0, Zone.Aura 0. A runtime that refused every world load into a world with no scene fails the load. One that kept a's state across the unload and gave it back at the reload, without the save, would give the same values here; what the scenario pins is that the save is what brings them back.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Soldier",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 0
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bless",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      },
+      {
+        "Name": "Wound",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Camp",
+      "Placements": [
+        {
+          "Controller": "Soldier",
+          "InstanceId": "a",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Soldier",
+          "InstanceId": "b",
+          "Position": [
+            10,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Aura",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "AppliedEffects": [
+            "Bless"
+          ],
+          "GrantedTags": [
+            "Zone.Aura"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Wound",
+      "target": "a"
+    },
+    {
+      "at": 2,
+      "save": "w"
+    },
+    {
+      "at": 3,
+      "id": "out",
+      "unload": "Camp"
+    },
+    {
+      "at": 5,
+      "id": "back",
+      "restore": "w"
+    },
+    {
+      "at": 6,
+      "id": "again",
+      "apply": "Wound",
+      "target": "a"
+    },
+    {
+      "at": 7,
+      "move": "a",
+      "to": [
+        20,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 7,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "a",
+      "after": "back",
+      "current": {
+        "Health": 90,
+        "Armor": 5
+      },
+      "tags": {
+        "Zone.Aura": 1,
+        "Unit": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "after": "back",
+      "current": {
+        "Health": 100,
+        "Armor": 0
+      },
+      "tags": {
+        "Unit": 1
+      }
+    },
+    {
+      "check": "application",
+      "id": "again",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 6,
+      "current": {
+        "Health": 80,
+        "Armor": 5
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 8,
+      "current": {
+        "Health": 80,
+        "Armor": 0
+      },
+      "tags": {
+        "Zone.Aura": 0,
+        "Unit": 1
+      }
+    }
+  ]
+}

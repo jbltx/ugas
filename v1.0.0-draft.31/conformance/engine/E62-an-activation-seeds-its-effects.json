@@ -1,0 +1,155 @@
+{
+  "id": "E62-an-activation-seeds-its-effects",
+  "series": "E",
+  "title": "The effects an activation applies take their seeds from its activation stream, one derived seed per application, in the order the tasks make them",
+  "spec": [
+    "8.4",
+    "9.5",
+    "9.5.1",
+    "10.7"
+  ],
+  "comment": "Hail is HasDuration 4, Period 1, with one Roll: each execution draws NextInt(1, 7) from the instance's effect stream and adds -1 × the roll to Health's Base Value (9.5). An instance applied at t executes at t+1 to t+4, the last at its expiry instant, before the expiry (9.3). The controller's Seed is 7. Barrage's tasks apply Hail to the owner, wait 1.5, and apply Hail again. The activation at 0 carries the PredictionKey Seed 42, Sub 0: its activation stream is the stream of (42, 0) (9.5 rule 3). Each application is made by a task of that activation, so the applier draws its seed from the activation stream (9.5 rule 3), in the order the tasks make the applications. The stream of Seed 42 and Sub 0 gives the derived seeds (9.5.1: two raw words, high then low) 2429506107436103504, then 10757034340091904653. Hail at 0 holds the stream of 2429506107436103504, which rolls 1, 1, 1, 6 at 1, 2, 3, 4. Hail at 1.5 holds the stream of 10757034340091904653, which rolls 1, 6, 4, 4 at 2.5, 3.5, 4.5, 5.5. Health: 99 at 1, 98 at 2, 97 at 2.5, 96 at 3, 90 at 3.5, 84 at 4, 80 at 4.5, 76 at 5.5. The controller stream (Seed 7) gives nothing: the attempt has a seed of its own. A runtime that draws the effect seeds from the controller stream gives the derived seeds 17454036056956194106 and 11768885284111535167 of Seed 7, which roll 1, 6, 5, 5 and 4, 3, 3, 3: 99, 93, 89, 84, 81, 76, 73, 70.",
+  "world": {
+    "seed": "7",
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Barrage"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Barrage",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hail"
+            }
+          },
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 1.5
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hail"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "barrage",
+      "at": 0,
+      "activate": "Barrage",
+      "seed": "42"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "barrage",
+      "outcome": "activated"
+    },
+    {
+      "check": "active",
+      "at": 1,
+      "ability": "Barrage",
+      "active": true
+    },
+    {
+      "check": "active",
+      "at": 2,
+      "ability": "Barrage",
+      "active": false
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 98
+      }
+    },
+    {
+      "check": "state",
+      "at": 2.5,
+      "base": {
+        "Health": 97
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 96
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.5,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "base": {
+        "Health": 84
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.5,
+      "base": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 5.5,
+      "base": {
+        "Health": 76
+      }
+    }
+  ]
+}

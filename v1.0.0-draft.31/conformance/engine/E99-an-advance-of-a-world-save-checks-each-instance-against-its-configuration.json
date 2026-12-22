@@ -1,0 +1,186 @@
+{
+  "id": "E99-an-advance-of-a-world-save-checks-each-instance-against-its-configuration",
+  "series": "E",
+  "title": "An advance of a world save refuses a snapshot that lacks a Base Value for an Attribute its instance registers, which the advance of a lone snapshot does not check",
+  "spec": [
+    "14.4.1",
+    "14.5",
+    "14.6"
+  ],
+  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, ActivationOrder 1) and b with Shield (3 left, ActivationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here is D with no Base Value for Armor in b's snapshot. b is a placement whose configuration registers Armor, so the advance refuses the document as the world load would (content-mismatch), returns no list and changes nothing; a's Shield goes on. A lone snapshot's advance cannot make this check: it does not know its GC (S68).",
+  "world": {
+    "configurations": [
+      {
+        "name": "Unit",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Yard",
+      "Placements": [
+        {
+          "Controller": "Unit",
+          "InstanceId": "a",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Unit",
+          "InstanceId": "b",
+          "Position": [
+            5,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield",
+      "target": "a"
+    },
+    {
+      "at": 1,
+      "advance": {
+        "Version": 1,
+        "Scene": "Yard",
+        "Time": 1,
+        "Instances": [
+          {
+            "InstanceId": "a",
+            "Position": [
+              0,
+              0,
+              0
+            ],
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "a",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 100
+                    },
+                    {
+                      "Name": "Armor",
+                      "BaseValue": 10
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [
+                {
+                  "Handle": "1",
+                  "EffectClass": "Shield",
+                  "DurationPolicy": "HasDuration",
+                  "Level": 1,
+                  "InstigatorGC": "a",
+                  "RemainingDuration": 2,
+                  "ActivationOrder": 1
+                }
+              ],
+              "GrantedAbilities": []
+            }
+          },
+          {
+            "InstanceId": "b",
+            "Position": [
+              5,
+              0,
+              0
+            ],
+            "Snapshot": {
+              "Version": 1,
+              "OwnerActorID": "b",
+              "AttributeSets": [
+                {
+                  "Name": "attributes",
+                  "Attributes": [
+                    {
+                      "Name": "Health",
+                      "BaseValue": 100
+                    }
+                  ]
+                }
+              ],
+              "ActiveEffects": [
+                {
+                  "Handle": "1",
+                  "EffectClass": "Shield",
+                  "DurationPolicy": "HasDuration",
+                  "Level": 1,
+                  "InstigatorGC": "b",
+                  "RemainingDuration": 3,
+                  "ActivationOrder": 2
+                }
+              ],
+              "GrantedAbilities": []
+            }
+          }
+        ]
+      },
+      "by": 1,
+      "as": "late"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "advance",
+      "as": "late",
+      "outcome": "refused",
+      "reason": "content-mismatch"
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 1,
+      "current": {
+        "Armor": 60
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      }
+    }
+  ]
+}

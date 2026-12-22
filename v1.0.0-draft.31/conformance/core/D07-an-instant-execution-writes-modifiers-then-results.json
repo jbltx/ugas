@@ -1,0 +1,120 @@
+{
+  "id": "D07-an-instant-execution-writes-modifiers-then-results",
+  "series": "D",
+  "title": "An Instant execution writes its Modifiers, then the results of its calculations, in one Base Value write",
+  "spec": [
+    "5.2",
+    "9.4.2",
+    "9.5"
+  ],
+  "comment": "Health is clamped to [0, 100]. The controller stream is the stream of Seed 42 and Sub 0; the effect stream of its first derived seed rolls 1 first with NextInt(1, 7), the second takes the second derived seed. Set at 0 takes the first seed: one write, Override Health 50 and then the Roll result Add 10 × 1, gives 60; results written before the Modifiers would leave 50. Restore at 1 has no Executions and takes no seed: Override Health 100. Surge at 2 takes the second seed and rolls NextInt(1, 2), always 1: one write, 100 + 50 - 60 × 1 = 90, clamped once (the example of §9.5). A clamp after each operation, or the results in a second write after the Modifiers' write was clamped, gives 100 - 60 = 40.",
+  "world": {
+    "seed": "42",
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Set",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Override",
+            "Magnitude": 50
+          }
+        ],
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": 10
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Restore",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Override",
+            "Magnitude": 100
+          }
+        ]
+      },
+      {
+        "Name": "Surge",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ],
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 2,
+              "Scale": -60
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Set",
+      "id": "set"
+    },
+    {
+      "at": 1,
+      "apply": "Restore",
+      "id": "restore"
+    },
+    {
+      "at": 2,
+      "apply": "Surge",
+      "id": "surge"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "after": "set",
+      "base": {
+        "Health": 60
+      }
+    },
+    {
+      "check": "state",
+      "after": "restore",
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "after": "surge",
+      "base": {
+        "Health": 90
+      }
+    }
+  ]
+}

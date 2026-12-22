@@ -1,0 +1,120 @@
+{
+  "id": "F06-the-successor-starts-first",
+  "series": "F",
+  "title": "Under RunInSequence the successor starts before the expiration effects are applied",
+  "spec": [
+    "9.2",
+    "9.6"
+  ],
+  "comment": "Stun lasts 2, RunInSequence, grants State.Stunned and lists Mark, an Instant +1 Count that needs State.Stunned. s1 at 0 runs, s2 at 1 waits. At 2 s1 expires, s2 starts and grants State.Stunned, then Mark is applied: Count 1. At 4 s2 expires with no successor and Mark is rejected. Count 1 at 5. Had Mark come before the hand-over, it would be rejected at 2.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Count",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ExecutionPolicy": "RunInSequence",
+        "GrantedTags": [
+          "State.Stunned"
+        ],
+        "ExpirationEffects": [
+          "Mark"
+        ]
+      },
+      {
+        "Name": "Mark",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Count",
+            "Operation": "Add",
+            "Magnitude": 1
+          }
+        ],
+        "ApplicationRequiredTags": [
+          "State.Stunned"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "s1",
+      "at": 0,
+      "apply": "Stun"
+    },
+    {
+      "id": "s2",
+      "at": 1,
+      "apply": "Stun"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "application",
+      "id": "s2",
+      "outcome": "queued"
+    },
+    {
+      "check": "events",
+      "effect": "Stun",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 2
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Mark",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "rejected",
+          "at": 4
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Count": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Count": 1
+      }
+    }
+  ]
+}

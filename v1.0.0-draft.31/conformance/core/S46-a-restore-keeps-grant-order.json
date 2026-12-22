@@ -1,0 +1,119 @@
+{
+  "id": "S46-a-restore-keeps-grant-order",
+  "series": "S",
+  "title": "A restore gives every grant back in grant order, by handle, whichever step restored it",
+  "spec": [
+    "8.1",
+    "14.4"
+  ],
+  "comment": "The configuration grants Attack; Sword at 1 grants Strike; title code grants Kick at 2. The snapshot at 3 lists Attack and Kick, and Sword's record holds one grant. A restore makes Strike in step 2 and Attack and Kick in step 3, then orders them by handle (14.4 step 3): Attack, Strike, Kick. A restore that kept the order of its steps would list Strike first.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Attack"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Sword",
+      "id": "s"
+    },
+    {
+      "at": 2,
+      "grant": "Kick",
+      "id": "k"
+    },
+    {
+      "at": 3,
+      "save": "mid"
+    },
+    {
+      "at": 3,
+      "restore": "mid",
+      "id": "load"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "grants": [
+        {
+          "AbilityClass": "Attack",
+          "Level": 1
+        },
+        {
+          "AbilityClass": "Kick",
+          "Level": 1
+        }
+      ],
+      "effects": [
+        {
+          "EffectClass": "Sword",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "GrantHandles": 1
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "before": "load",
+      "grants": [
+        {
+          "ability": "Attack",
+          "level": 1
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s"
+        },
+        {
+          "ability": "Kick",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "after": "load",
+      "grants": [
+        {
+          "ability": "Attack",
+          "level": 1
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s"
+        },
+        {
+          "ability": "Kick",
+          "level": 1
+        }
+      ]
+    }
+  ]
+}

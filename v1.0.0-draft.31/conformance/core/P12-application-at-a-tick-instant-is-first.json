@@ -1,0 +1,76 @@
+{
+  "id": "P12-application-at-a-tick-instant-is-first",
+  "series": "P",
+  "title": "An application at the instant of an execution is processed before it",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "9.3 rule 4. Health [0, 100] at 100 with a -30 poison executing at t = 1. A +20 heal applied at exactly t = 1 is processed first: min(100, 100 + 20) = 100, then 100 - 30 = 70. Processing the execution first would give 90.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Poison",
+        "DurationPolicy": "Infinite",
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      },
+      {
+        "Name": "Heal",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Poison"
+    },
+    {
+      "id": "heal",
+      "at": 1,
+      "apply": "Heal"
+    }
+  ],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "state",
+      "after": "heal",
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 70
+      }
+    }
+  ]
+}

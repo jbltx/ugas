@@ -1,0 +1,230 @@
+{
+  "id": "E72-a-region-effect-that-expired-inside-stays-expired-after-a-load",
+  "series": "E",
+  "title": "A membership whose applied effect has expired is saved with no instance, and the load does not apply the effect again",
+  "spec": [
+    "14.2",
+    "14.4",
+    "14.6",
+    "17.4"
+  ],
+  "comment": "E28's Spring, which also grants Zone.Spring. bather enters at 1: Soak (HasDuration 2) runs [1, 3), Armor 15, and expires at 3 while bather stays inside: Armor 10. The world save at 4 holds no record and one membership, of Spring, with no instance left. The restore at 4 makes bather a member again and applies nothing: Armor 10, Zone.Spring 1. The evaluation at 5 finds a member inside: no entry, Armor 10. At 6 bather steps out (nothing of Soak to remove, Zone.Spring 0) and at 7 back in: Soak runs [7, 9), Armor 15, then 10. A runtime that finds membership again from the positions at the load, or at 5, applies Soak there: Armor 15 at 5.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Soak",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Baths",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "bather",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Spring",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "AppliedEffects": [
+            "Soak"
+          ],
+          "GrantedTags": [
+            "Zone.Spring"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "bather",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 4,
+      "save": "w"
+    },
+    {
+      "at": 4,
+      "restore": "w",
+      "id": "back"
+    },
+    {
+      "at": 5,
+      "evaluate": "regions"
+    },
+    {
+      "at": 6,
+      "move": "bather",
+      "to": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 6,
+      "evaluate": "regions"
+    },
+    {
+      "at": 7,
+      "move": "bather",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 7,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 10,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "bather",
+      "effects": [],
+      "regions": [
+        {
+          "Region": "Spring",
+          "AppliedEffects": []
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "after": "back",
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Spring": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 5,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Spring": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 6,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Spring": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 7,
+      "current": {
+        "Armor": 15
+      },
+      "tags": {
+        "Zone.Spring": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 9,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "controller": "bather",
+      "effect": "Soak",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 3
+        },
+        {
+          "event": "applied",
+          "at": 7
+        },
+        {
+          "event": "expired",
+          "at": 9
+        }
+      ]
+    }
+  ]
+}

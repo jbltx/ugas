@@ -1,0 +1,190 @@
+{
+  "id": "E67-an-attempt-whose-commit-fails-draws-nothing",
+  "series": "E",
+  "title": "An attempt whose Commit fails gives its derived seed back: the controller stream is where it was before the attempt",
+  "spec": [
+    "8.3",
+    "8.4",
+    "9.1",
+    "9.5",
+    "9.5.1"
+  ],
+  "comment": "Hail is HasDuration 4, Period 1, with one Roll: each execution draws NextInt(1, 7) from the instance's effect stream and adds -1 × the roll to Health's Base Value (9.5). An instance applied at t executes at t+1 to t+4, the last at its expiry instant, before the expiry (9.3). The controller's Seed is 42 and it holds State.Silenced. Storm's Cost, StormCost, is blocked by State.Silenced. The 8.3 checks pass: the cost check reads the Cost's Modifiers only (Mana 100 - 10 stays at or above 0), and no check reads its application tags. So the attempt at 0, with no seed, reaches Commit, takes a derived seed from the controller stream at its start (9.5 rule 3), and the staged Cost fails its application test (9.1): the Commit fails and rolls back (8.4), and the derived seed is given back with it (9.5 rule 3: the controller stream returns to the position it had before the Commit; such an attempt has drawn nothing). Mana stays 100. The host's Hail at 0 therefore takes the first derived seed of (42, 0), 2429506107436103504: 1, 1, 1, 6 at 1, 2, 3, 4. Volley at 0.5 has no Cost and commits: it takes the controller stream's second derived seed, 10757034340091904653, as its activation stream; its task's Hail takes that stream's first derived seed, 6665705682992554193, which rolls 6, 1, 2, 2 at 1.5, 2.5, 3.5, 4.5. Health: 99 at 1, 93 at 1.5, 92 at 2, 91 at 2.5, 90 at 3, 88 at 3.5, 82 at 4, 80 at 4.5. A runtime that kept the failed attempt's draw gives the host's Hail 10757034340091904653 (1, 6, 4, 4) and Volley the third derived seed: 99 at 1, 95 at 1.5, 89 at 2.",
+  "world": {
+    "seed": "42",
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "owned_tags": [
+      "State.Silenced"
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Storm"
+      },
+      {
+        "AbilityClass": "Volley"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "StormCost",
+        "DurationPolicy": "Instant",
+        "ApplicationBlockedTags": [
+          "State.Silenced"
+        ],
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      },
+      {
+        "Name": "Hail",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Executions": [
+          {
+            "Roll": {
+              "Attribute": "Health",
+              "Min": 1,
+              "Max": 7,
+              "Scale": -1
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Storm",
+        "Cost": "StormCost",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hail"
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Volley",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hail"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "storm",
+      "at": 0,
+      "activate": "Storm"
+    },
+    {
+      "id": "host",
+      "at": 0,
+      "apply": "Hail"
+    },
+    {
+      "id": "volley",
+      "at": 0.5,
+      "activate": "Volley"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "storm",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "after": "storm",
+      "base": {
+        "Mana": 100,
+        "Health": 100
+      }
+    },
+    {
+      "check": "activation",
+      "id": "volley",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "at": 1.5,
+      "base": {
+        "Health": 93
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 92
+      }
+    },
+    {
+      "check": "state",
+      "at": 2.5,
+      "base": {
+        "Health": 91
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.5,
+      "base": {
+        "Health": 88
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "base": {
+        "Health": 82
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.5,
+      "base": {
+        "Health": 80
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "S51-grant-handles-that-disagree-with-the-effect-are-refused",
+  "series": "S",
+  "title": "A running record with fewer GrantHandles than its effect grants: the load is refused as content-mismatch",
+  "spec": [
+    "9.8",
+    "14.3",
+    "14.4.1"
+  ],
+  "comment": "Kit grants Bandage and Splint, so a running Kit holds two grants. The document's Kit record has one grant handle: it disagrees with the definition it names (14.4.1, content-mismatch). The refused load changes nothing: the controller still holds the Kit applied at 0 and its two grants.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Kit",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Bandage"
+          },
+          {
+            "AbilityClass": "Splint"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Kit",
+      "id": "k"
+    },
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Mana",
+                "BaseValue": 100
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Kit",
+            "DurationPolicy": "Infinite",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "GrantHandles": [
+              "1"
+            ]
+          }
+        ],
+        "GrantedAbilities": []
+      }
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "content-mismatch"
+    },
+    {
+      "check": "grants",
+      "after": "bad",
+      "grants": [
+        {
+          "ability": "Bandage",
+          "level": 1,
+          "held_by": "k"
+        },
+        {
+          "ability": "Splint",
+          "level": 1,
+          "held_by": "k"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "S06-a-queue-comes-back-in-order-with-its-handles",
+  "series": "S",
+  "title": "A waiting instance is saved with its queue position and keeps its handle",
+  "spec": [
+    "9.9",
+    "14.3.4",
+    "14.4"
+  ],
+  "comment": "a runs from 0 to 2, then b from 2. At 3 b has 1 left and c waits with its whole 2. After the restore, the removal of c at 3.5 uses the handle c's application returned: it takes c out of the queue, so nothing starts when b expires at 4. A restore that gave the instances other handles would miss c, and c would run from 4.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ExecutionPolicy": "RunInSequence",
+        "GrantedTags": [
+          "State.Stunned"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Stun",
+      "id": "a"
+    },
+    {
+      "at": 0,
+      "apply": "Stun",
+      "id": "b"
+    },
+    {
+      "at": 0,
+      "apply": "Stun",
+      "id": "c",
+      "remove_at": 3.5
+    },
+    {
+      "at": 3,
+      "save": "mid"
+    },
+    {
+      "at": 3,
+      "restore": "mid",
+      "id": "load"
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "effects": [
+        {
+          "EffectClass": "Stun",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 1,
+          "QueueIndex": 0
+        },
+        {
+          "EffectClass": "Stun",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 2,
+          "QueueIndex": 1
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "tags": {
+        "State.Stunned": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.9,
+      "tags": {
+        "State.Stunned": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "tags": {
+        "State.Stunned": 0
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Stun",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 0
+        },
+        {
+          "event": "queued",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 2
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 3.5
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

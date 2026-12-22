@@ -1,0 +1,165 @@
+{
+  "id": "E51-a-title-grant-made-first-is-attempted-first",
+  "series": "E",
+  "title": "An Input Action attempts its grants in the order they were made: a title grant made before an effect's grant comes first",
+  "spec": [
+    "8.1",
+    "8.3",
+    "9.8",
+    "11.9"
+  ],
+  "comment": "The mirror of E42. Title code grants Attack bound to Fire at 1; Sword, applied at 1.5, grants Strike bound to Fire. Every successful grant takes the next handle and grant order is ascending handle, whatever made the grant (8.1): Attack, then Strike. Both cost 60 Mana. At 2 Fire triggers: the controller attempts each grant bound to it, in grant order (11.9 rule 4). Attack is affordable (100 - 60 = 40 >= 0) and commits: Mana 40, State.Attacking, a wait of 1. Strike is attempted next and fails its cost check (40 - 60 < 0, 8.3 check 7): nothing changes. A runtime that attempted effect grants before direct grants would activate Strike instead.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike",
+            "InputID": "Fire"
+          }
+        ]
+      },
+      {
+        "Name": "StrikeCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -60
+          }
+        ]
+      },
+      {
+        "Name": "AttackCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -60
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Strike",
+        "Cost": "StrikeCost",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Striking"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Attack",
+        "Cost": "AttackCost",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Attacking"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "attack",
+      "at": 1,
+      "grant": "Attack",
+      "input": "Fire"
+    },
+    {
+      "id": "s",
+      "at": 1.5,
+      "apply": "Sword"
+    },
+    {
+      "id": "fire",
+      "at": 2,
+      "trigger": "Fire"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "s",
+      "grants": [
+        {
+          "ability": "Attack",
+          "level": 1,
+          "input": "Fire"
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "input": "Fire",
+          "held_by": "s"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "fire",
+      "current": {
+        "Mana": 40
+      },
+      "tags": {
+        "State.Attacking": 1,
+        "State.Striking": 0
+      }
+    },
+    {
+      "check": "active",
+      "at": 2.5,
+      "ability": "Attack",
+      "active": true
+    },
+    {
+      "check": "active",
+      "at": 2.5,
+      "ability": "Strike",
+      "active": false
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Mana": 40
+      },
+      "tags": {
+        "State.Attacking": 0
+      }
+    }
+  ]
+}

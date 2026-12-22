@@ -1,0 +1,10 @@
+# Cooldown for GA_FlameStrike.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.31/schemas/gameplay_effect.json
+Name: GE_FlameStrikeCooldown
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 4.0
+GrantedTags:
+  - Cooldown.Ability.FlameStrike

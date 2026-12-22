@@ -1,0 +1,78 @@
+{
+  "id": "H04-each-parallel-instance-holds-its-own",
+  "series": "H",
+  "title": "Under RunInParallel every instance holds its own grant: two instances are two grants",
+  "spec": [
+    "9.6",
+    "9.8"
+  ],
+  "comment": "Totem lasts 3, runs in parallel and grants Zap. Applied at 0 (a) and at 1 (b), it has two instances and the controller two grants of Zap, in the order they were made (9.8 rules 2 and 8). a expires at 3 and takes its grant only; b expires at 4.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Totem",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "ExecutionPolicy": "RunInParallel",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Zap"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Totem",
+      "id": "a"
+    },
+    {
+      "at": 1,
+      "apply": "Totem",
+      "id": "b"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "grants",
+      "at": 1,
+      "grants": [
+        {
+          "ability": "Zap",
+          "level": 1,
+          "held_by": "a"
+        },
+        {
+          "ability": "Zap",
+          "level": 1,
+          "held_by": "b"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 3,
+      "grants": [
+        {
+          "ability": "Zap",
+          "level": 1,
+          "held_by": "b"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 4,
+      "grants": []
+    }
+  ]
+}

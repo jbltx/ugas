@@ -1,0 +1,183 @@
+{
+  "id": "W02-a-parent-tag-an-effect-tag-and-a-queue",
+  "series": "W",
+  "title": "A cleanse matches a parent tag and an effect tag, and removes the waiting instance first",
+  "spec": [
+    "9.1",
+    "9.6",
+    "12.4"
+  ],
+  "comment": "Burn grants State.Debuff.Burning; Slow is RunInSequence with EffectTags Dispel.Magic and grants State.Slowed; Shield grants State.Buff.Shield. Cleanse is Instant and lists State.Debuff and Dispel.Magic. Burn and Shield at 0, Slow at 1, a second Slow at 1.5 is queued. Cleanse at 2 removes the waiting Slow first, then the running instances in the order they became active: Burn, then Slow. No waiting Slow starts. Shield matches neither tag and expires at 10.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ],
+        "GameplayCues": [
+          "GameplayCue.Burn"
+        ]
+      },
+      {
+        "Name": "Slow",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "ExecutionPolicy": "RunInSequence",
+        "EffectTags": [
+          "Dispel.Magic"
+        ],
+        "GrantedTags": [
+          "State.Slowed"
+        ],
+        "GameplayCues": [
+          "GameplayCue.Slow"
+        ]
+      },
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "GrantedTags": [
+          "State.Buff.Shield"
+        ]
+      },
+      {
+        "Name": "Cleanse",
+        "DurationPolicy": "Instant",
+        "RemoveEffectsWithTags": [
+          "State.Debuff",
+          "Dispel.Magic"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn"
+    },
+    {
+      "at": 0,
+      "apply": "Shield"
+    },
+    {
+      "at": 1,
+      "apply": "Slow"
+    },
+    {
+      "id": "queued",
+      "at": 1.5,
+      "apply": "Slow"
+    },
+    {
+      "id": "cleanse",
+      "at": 2,
+      "apply": "Cleanse"
+    }
+  ],
+  "duration": 14,
+  "expect": [
+    {
+      "check": "application",
+      "id": "queued",
+      "outcome": "queued"
+    },
+    {
+      "check": "events",
+      "effect": "Burn",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Slow",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "queued",
+          "at": 1.5
+        },
+        {
+          "event": "removed",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Shield",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 10
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "cleanse",
+      "tags": {
+        "State.Debuff.Burning": 0,
+        "State.Slowed": 0,
+        "State.Buff.Shield": 1
+      }
+    },
+    {
+      "check": "cues",
+      "sequence": [
+        {
+          "at": 0,
+          "cue": "GameplayCue.Burn",
+          "type": "Add",
+          "effect": "Burn"
+        },
+        {
+          "at": 1,
+          "cue": "GameplayCue.Slow",
+          "type": "Add",
+          "effect": "Slow"
+        },
+        {
+          "at": 2,
+          "cue": "GameplayCue.Burn",
+          "type": "Remove",
+          "effect": "Burn"
+        },
+        {
+          "at": 2,
+          "cue": "GameplayCue.Slow",
+          "type": "Remove",
+          "effect": "Slow"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "id": "W08-each-step-sees-the-one-before",
+  "series": "W",
+  "title": "In the other order one hit costs every level and a life",
+  "spec": [
+    "9.1",
+    "10.7"
+  ],
+  "comment": "The world of W07, with the three steps of the hit at 1 in the other order. LoseBlaster applies and removes Blaster; LoseBig is then no longer blocked by Form.Blaster, applies and removes Big; LoseLife is then no longer blocked by Form and applies. All three apply at 1: no Form tag is left and Lives is 3 - 1 = 2.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Lives",
+        "BaseValue": 3
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Big",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Form.Big"
+        ]
+      },
+      {
+        "Name": "Blaster",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Form.Blaster"
+        ]
+      },
+      {
+        "Name": "LoseLife",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Lives",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ],
+        "ApplicationBlockedTags": [
+          "Form"
+        ]
+      },
+      {
+        "Name": "LoseBig",
+        "DurationPolicy": "Instant",
+        "ApplicationRequiredTags": [
+          "Form.Big"
+        ],
+        "ApplicationBlockedTags": [
+          "Form.Blaster"
+        ],
+        "RemoveEffectsWithTags": [
+          "Form.Big"
+        ]
+      },
+      {
+        "Name": "LoseBlaster",
+        "DurationPolicy": "Instant",
+        "ApplicationRequiredTags": [
+          "Form.Blaster"
+        ],
+        "RemoveEffectsWithTags": [
+          "Form.Blaster"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Big"
+    },
+    {
+      "at": 0,
+      "apply": "Blaster"
+    },
+    {
+      "at": 1,
+      "apply": "LoseBlaster"
+    },
+    {
+      "at": 1,
+      "apply": "LoseBig"
+    },
+    {
+      "at": 1,
+      "apply": "LoseLife"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "LoseBlaster",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "LoseBig",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "LoseLife",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Blaster",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Big",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Lives": 2
+      },
+      "all_tags": {
+        "Form": 0
+      }
+    }
+  ]
+}
