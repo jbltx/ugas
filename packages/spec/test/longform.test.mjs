@@ -1,0 +1,71 @@
+// longForm: every short form expanded, schema-driven, without mutating its input.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import Ajv from 'ajv';
+import { parse } from 'yaml';
+import { bundle, longForm } from '../build/dist/index.js';
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const validate = new Ajv({ strict: false, allErrors: true }).compile(bundle);
+const load = (name) =>
+  parse(readFileSync(path.join(REPO, 'conformance', 'valid', name), 'utf8').replaceAll('%%UGAS_VERSION%%', 'v1'));
+
+const SHORT_FORMS = [
+  ['controller_short_forms.yaml', 'gameplay_controller'],
+  ['effect_number_magnitudes.yaml', 'gameplay_effect'],
+  ['scene_placement_short_forms.yaml', 'scene'],
+  ['tag_registry_short_forms.yaml', 'gameplay_tag'],
+];
+
+/** Paths of values that are still a short form: a number magnitude or a string list entry. */
+function shortForms(type, doc) {
+  const found = [];
+  const lists = {
+    gameplay_controller: [doc.attributeSets, doc.abilities, doc.startupEffects],
+    gameplay_tag: [doc.tags],
+    scene: (doc.placements ?? []).map((p) => p.startupEffects),
+    gameplay_effect: [],
+  }[type];
+  for (const list of lists) for (const e of list ?? []) if (typeof e === 'string') found.push(e);
+  JSON.stringify(doc, (k, v) => {
+    if (['magnitude', 'duration', 'period'].includes(k) && typeof v === 'number') found.push(`${k}=${v}`);
+    return v;
+  });
+  return found;
+}
+
+for (const [file, type] of SHORT_FORMS) {
+  test(`longForm expands ${file}: no short form left, still valid, input untouched, idempotent`, () => {
+    const doc = load(file);
+    const before = structuredClone(doc);
+    assert.ok(shortForms(type, doc).length > 0, 'the fixture has short forms');
+    const long = longForm(doc, type);
+    assert.deepEqual(doc, before, 'input not mutated');
+    assert.deepEqual(shortForms(type, long), []);
+    assert.ok(validate(long), JSON.stringify(validate.errors));
+    assert.deepEqual(longForm(long, type), long, 'idempotent');
+  });
+}
+
+test('longForm gives the documented objects', () => {
+  const gc = longForm({ name: 'GC_X', attributeSets: ['VitalsSet'], abilities: ['GA_Fireball'], startupEffects: ['GE_Regen'] }, 'gameplay_controller');
+  assert.deepEqual(gc.attributeSets, [{ name: 'VitalsSet' }]);
+  assert.deepEqual(gc.abilities, [{ abilityClass: 'GA_Fireball' }]);
+  assert.deepEqual(gc.startupEffects, [{ effectClass: 'GE_Regen' }]);
+  const tags = longForm({ tags: ['State.Stunned', { tag: 'State.Burning' }] }, 'gameplay_tag');
+  assert.deepEqual(tags.tags, [{ tag: 'State.Stunned' }, { tag: 'State.Burning' }]);
+  const ge = longForm({ name: 'GE_X', durationPolicy: 'HasDuration', duration: 3, modifiers: [{ attribute: 'Health', operation: 'Add', magnitude: -5 }] }, 'gameplay_effect');
+  assert.deepEqual(ge.duration, { type: 'ScalableFloat', value: 3 });
+  assert.deepEqual(ge.modifiers[0].magnitude, { type: 'ScalableFloat', value: -5 });
+});
+
+test('longForm leaves long-form documents and other numbers and strings alone', () => {
+  for (const file of ['ability_basic.yaml', 'attribute_set_basic.yaml', 'effect_instant_damage.yaml', 'controller_config.yaml']) {
+    const doc = load(file);
+    const type = doc.$schema.match(/schemas\/([a-z_]+)\.json$/)[1];
+    assert.deepEqual(longForm(doc, type), doc, file);
+  }
+});
