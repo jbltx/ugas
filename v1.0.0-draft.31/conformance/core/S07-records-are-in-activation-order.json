@@ -1,0 +1,138 @@
+{
+  "id": "S07-records-are-in-activation-order",
+  "series": "S",
+  "title": "A queued instance that started after a later application executes after it, also across a save and a restore",
+  "spec": [
+    "9.3",
+    "9.6",
+    "14.3",
+    "14.4"
+  ],
+  "comment": "Chain b was applied before Regen and became active after it, at 2. At 3 Regen executes first: 100 + 40 clamps to 100, then b takes 30: 70. The snapshot lists Regen before b. A restore that ran the records in application order would give 100 - 30 = 70, then + 40 = 100.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100,
+        "Clamping": {
+          "Min": 0,
+          "Max": 100
+        }
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Chain",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ExecutionPolicy": "RunInSequence",
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      },
+      {
+        "Name": "Regen",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": 40
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Chain",
+      "id": "a"
+    },
+    {
+      "at": 0,
+      "apply": "Chain",
+      "id": "b"
+    },
+    {
+      "at": 0,
+      "apply": "Regen",
+      "id": "r"
+    },
+    {
+      "at": 2.5,
+      "save": "mid"
+    },
+    {
+      "at": 2.5,
+      "restore": "mid"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "base": {
+        "Health": 100
+      },
+      "effects": [
+        {
+          "EffectClass": "Regen",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 7.5,
+          "PeriodicState": {
+            "PeriodElapsed": 0.5,
+            "ExecutionCount": 2
+          }
+        },
+        {
+          "EffectClass": "Chain",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 1.5,
+          "PeriodicState": {
+            "PeriodElapsed": 0.5,
+            "ExecutionCount": 0
+          },
+          "QueueIndex": 0
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "base": {
+        "Health": 100
+      }
+    }
+  ]
+}

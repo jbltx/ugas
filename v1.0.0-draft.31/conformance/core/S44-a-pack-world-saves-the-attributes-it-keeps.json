@@ -1,0 +1,123 @@
+{
+  "id": "S44-a-pack-world-saves-the-attributes-it-keeps",
+  "series": "S",
+  "title": "A pack world that keeps two attributes saves its controller's set with those two, and restores mid-period",
+  "spec": [
+    "6.1",
+    "14.2",
+    "14.3.3",
+    "14.4"
+  ],
+  "comment": "genres/shooter, GC_PlayerCharacter, restricted to Shield and MaxShield, Shield knocked down to 20 (G13). The controller registers ShooterCombatSet; the world keeps two of its attributes, so the snapshot holds that one set with Shield and MaxShield and no other attribute. The startup effects are three Infinite records in declared order: GE_EquipRifle and GE_AttachmentBarrel (their modifiers are on attributes the world does not keep, and they still grant their tags) and GE_ShieldRegen, Period 1, +5 Shield, two executions done and 0.5 into its period at 2.5. The owned tag State.Alive is generated again, not saved. The controller's GrantedAbilities, GA_Fire, GA_Reload and GA_Aim, were granted at creation in declaration order and no instance holds them: they are the snapshot's GrantedAbilities. After the restore the regeneration goes on at 3, 4, 5, 6: Shield 50 at 6.",
+  "pack": {
+    "name": "shooter",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "Shield",
+      "MaxShield"
+    ],
+    "base_values": {
+      "Shield": 20
+    }
+  },
+  "timeline": [
+    {
+      "at": 2.5,
+      "save": "mid"
+    },
+    {
+      "at": 2.5,
+      "id": "back",
+      "restore": "mid"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "base": {
+        "Shield": 30,
+        "MaxShield": 50
+      },
+      "effects": [
+        {
+          "EffectClass": "GE_EquipRifle",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller"
+        },
+        {
+          "EffectClass": "GE_AttachmentBarrel",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller"
+        },
+        {
+          "EffectClass": "GE_ShieldRegen",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "PeriodicState": {
+            "PeriodElapsed": 0.5,
+            "ExecutionCount": 2
+          }
+        }
+      ],
+      "grants": [
+        {
+          "AbilityClass": "GA_Fire",
+          "Level": 1,
+          "InputID": "Fire"
+        },
+        {
+          "AbilityClass": "GA_Reload",
+          "Level": 1,
+          "InputID": "Reload"
+        },
+        {
+          "AbilityClass": "GA_Aim",
+          "Level": 1,
+          "InputID": "Aim"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "back",
+      "current": {
+        "Shield": 30
+      },
+      "base": {
+        "Shield": 30
+      },
+      "tags": {
+        "Weapon.Equipped": 1,
+        "Weapon.Attachment.Barrel": 1,
+        "State.Alive": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Shield": 35
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Shield": 50
+      },
+      "base": {
+        "Shield": 50
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_ShieldRegen",
+      "count": 8
+    }
+  ]
+}

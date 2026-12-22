@@ -1,0 +1,77 @@
+{
+  "id": "W04-a-generated-effect-is-not-removed",
+  "series": "W",
+  "title": "A cleanse leaves the tags a controller owns",
+  "spec": [
+    "9.1",
+    "9.7"
+  ],
+  "comment": "The controller owns State.Debuff.Cursed, held by a runtime-generated effect. Burn grants State.Debuff.Burning. Cleanse at 1 lists State.Debuff: it removes Burn and never the generated effect, so State.Debuff.Cursed stays.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "owned_tags": [
+      "State.Debuff.Cursed"
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      },
+      {
+        "Name": "Cleanse",
+        "DurationPolicy": "Instant",
+        "RemoveEffectsWithTags": [
+          "State.Debuff"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn"
+    },
+    {
+      "id": "cleanse",
+      "at": 1,
+      "apply": "Cleanse"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "Burn",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "cleanse",
+      "tags": {
+        "State.Debuff.Cursed": 1,
+        "State.Debuff.Burning": 0
+      },
+      "all_tags": {
+        "State.Debuff": 1
+      }
+    }
+  ]
+}

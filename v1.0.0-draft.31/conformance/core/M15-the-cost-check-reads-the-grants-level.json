@@ -1,0 +1,85 @@
+{
+  "id": "M15-the-cost-check-reads-the-grants-level",
+  "series": "M",
+  "title": "The cost check reads the cost effect's curve at the level of the grant",
+  "spec": [
+    "8.3",
+    "9.4.2",
+    "9.9"
+  ],
+  "comment": "An ability's Cost is applied at the level of its grant (9.9), so the 8.3 check reads the cost at that level. ManaCost is Add -1 x ManaCostByLevel: 20 at level 1, 50 at level 4 (20 + 3 x 10 between In 1 and In 5), 60 at level 5. Mana is 50 and has no Min, so the floor is 0. Level 1: 50 - 20 = 30, affordable. Level 4: 50 - 50 = 0, at the floor, affordable. Level 5: 50 - 60 = -10, below it, not affordable. A check with no level reads level 1. Nothing is applied: Mana stays 50.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 50
+      }
+    ],
+    "effects": [
+      {
+        "Name": "ManaCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Value": -1,
+              "Curve": "ManaCostByLevel"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "Name": "ManaCostByLevel",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 20
+          },
+          {
+            "In": 5,
+            "Out": 60
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "affordable",
+      "at": 0,
+      "cost": "ManaCost",
+      "affordable": true,
+      "comment": "No level: level 1, cost 20, 50 - 20 = 30."
+    },
+    {
+      "check": "affordable",
+      "at": 0,
+      "cost": "ManaCost",
+      "level": 4,
+      "affordable": true,
+      "comment": "Level 4: cost 50, 50 - 50 = 0, at the floor."
+    },
+    {
+      "check": "affordable",
+      "at": 0,
+      "cost": "ManaCost",
+      "level": 5,
+      "affordable": false,
+      "comment": "Level 5: cost 60, 50 - 60 = -10, below the floor."
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Mana": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "id": "Q10-active-cues-name-the-first-active-instance",
+  "series": "Q",
+  "title": "GetActiveCues lists each tag once, from the running instance that became active first, in activation order",
+  "spec": [
+    "12.4"
+  ],
+  "comment": "Burn lasts 6 and lists GameplayCue.Fire; Lamp is Infinite and lists GameplayCue.Glow. Burn A at 0 at level 2, Lamp at 1 at level 3, Burn C at 2 at level 4. At 3: Fire from A (the first active of A and C, level 2), then Glow from Lamp, in the order A and Lamp became active. A expires at 6; C keeps the count of Fire at 1, so no Remove. At 6 Fire comes from C at level 4, and C became active after Lamp: Glow first, then Fire.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 6,
+        "GameplayCues": [
+          "GameplayCue.Fire"
+        ]
+      },
+      {
+        "Name": "Lamp",
+        "DurationPolicy": "Infinite",
+        "GameplayCues": [
+          "GameplayCue.Glow"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn",
+      "level": 2
+    },
+    {
+      "at": 1,
+      "apply": "Lamp",
+      "level": 3
+    },
+    {
+      "at": 2,
+      "apply": "Burn",
+      "level": 4
+    }
+  ],
+  "duration": 10,
+  "expect": [
+    {
+      "check": "active_cues",
+      "at": 3,
+      "cues": [
+        {
+          "cue": "GameplayCue.Fire",
+          "effect": "Burn",
+          "level": 2
+        },
+        {
+          "cue": "GameplayCue.Glow",
+          "effect": "Lamp",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "check": "active_cues",
+      "at": 6,
+      "cues": [
+        {
+          "cue": "GameplayCue.Glow",
+          "effect": "Lamp",
+          "level": 3
+        },
+        {
+          "cue": "GameplayCue.Fire",
+          "effect": "Burn",
+          "level": 4
+        }
+      ]
+    },
+    {
+      "check": "cues",
+      "cue": "GameplayCue.Fire",
+      "sequence": [
+        {
+          "at": 0,
+          "cue": "GameplayCue.Fire",
+          "type": "Add",
+          "effect": "Burn"
+        },
+        {
+          "at": 8,
+          "cue": "GameplayCue.Fire",
+          "type": "Remove",
+          "effect": "Burn"
+        }
+      ]
+    }
+  ]
+}

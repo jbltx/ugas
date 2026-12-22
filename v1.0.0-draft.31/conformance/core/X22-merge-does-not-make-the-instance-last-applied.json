@@ -1,0 +1,103 @@
+{
+  "id": "X22-merge-does-not-make-the-instance-last-applied",
+  "series": "X",
+  "title": "RunInMerge: a merged instance keeps its place in application order",
+  "spec": [
+    "5.3",
+    "9.6"
+  ],
+  "comment": "Brand and Seal both override Armor at the same priority, so the last applied wins. Seal is applied after Brand and wins: 70. Brand is then applied again and merges into its instance. The merge does not make Brand the last applied, so Seal still wins. When Seal is removed, Brand shows again.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Armor",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Brand",
+        "DurationPolicy": "HasDuration",
+        "Duration": 8,
+        "ExecutionPolicy": "RunInMerge",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Override",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Seal",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Override",
+            "Magnitude": 70
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Brand"
+    },
+    {
+      "at": 1,
+      "apply": "Seal",
+      "remove_at": 5
+    },
+    {
+      "id": "again",
+      "at": 2,
+      "apply": "Brand"
+    }
+  ],
+  "duration": 11,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Armor": 50
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Armor": 70
+      }
+    },
+    {
+      "check": "application",
+      "id": "again",
+      "outcome": "merged"
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Armor": 70
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Armor": 50
+      }
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "current": {
+        "Armor": 10
+      }
+    }
+  ]
+}

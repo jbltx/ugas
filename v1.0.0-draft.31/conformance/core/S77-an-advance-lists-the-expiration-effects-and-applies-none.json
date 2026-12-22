@@ -1,0 +1,84 @@
+{
+  "id": "S77-an-advance-lists-the-expiration-effects-and-applies-none",
+  "series": "S",
+  "title": "An advance lists the expiration effects of a record that expires in the gap, and applies none",
+  "spec": [
+    "9.2",
+    "14.5"
+  ],
+  "comment": "Stun and StunImmunity of F01. Stun at 0, saved at 1 with 1 left. Advanced by 3: Stun expires 1 into the gap and is dropped. StunImmunity is not applied, so the advanced document holds no record. The second list has one entry: Stun, its record, At 1, Effects [StunImmunity]. A title that performs it applies StunImmunity after the load.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ApplicationBlockedTags": [
+          "State.Immune.Stun"
+        ],
+        "ExpirationEffects": [
+          "StunImmunity"
+        ]
+      },
+      {
+        "Name": "StunImmunity",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "GrantedTags": [
+          "State.Immune.Stun"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "s",
+      "at": 0,
+      "apply": "Stun"
+    },
+    {
+      "at": 1,
+      "save": "mid"
+    },
+    {
+      "at": 1,
+      "advance": "mid",
+      "by": 3,
+      "as": "late"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "advance",
+      "as": "late",
+      "outcome": "advanced"
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "effects": []
+    },
+    {
+      "check": "missed",
+      "as": "late",
+      "list": [],
+      "expirations": [
+        {
+          "effect": "Stun",
+          "apply": "s",
+          "at": 1,
+          "effects": [
+            "StunImmunity"
+          ]
+        }
+      ]
+    }
+  ]
+}

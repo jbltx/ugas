@@ -1,0 +1,226 @@
+{
+  "id": "E70-a-world-save-lists-every-instance-with-its-anchor-and-the-clock",
+  "series": "E",
+  "title": "A world save holds the clock, every instance in creation order with the anchor it has, each membership, and one order for the running records of all the controllers",
+  "spec": [
+    "14.3.5",
+    "14.6",
+    "17.1",
+    "17.4",
+    "18.2"
+  ],
+  "comment": "E23's Marsh with a third placement that has no Position. The scene load creates inside, walker and spirit in that order, then evaluates once (18.3): inside, at the Swamp's centre, enters and gets Slow and Zone.Swamp at 0. At 1 walker steps to [8, 0, 0], 2 from the centre of a sphere of radius 5, and enters: Slow, Speed 6. The world save at 2 has Time 2: the world's clock reads 0 at the scene load and nothing has set it. Instances are in creation order with the anchor each has: inside was never moved and has the anchor its placement gave it (18.2 rule 2), [10, 0, 0]; walker has the one the host last reported, [8, 0, 0]; spirit has no anchor and no Position. The running records of the save rank by ActivationOrder: inside's Slow became active at 0, walker's at 1. Each Slow was applied by the region: no InstigatorGC (14.3.2), and it is the instance the Swamp membership names (record 0 of its snapshot). spirit holds nothing and is a member of nothing.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Slow",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Add",
+            "Magnitude": -4
+          }
+        ],
+        "GrantedTags": [
+          "State.Slowed"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Marsh",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "inside",
+          "Position": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Walker",
+          "InstanceId": "walker",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Walker",
+          "InstanceId": "spirit"
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Swamp",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "AppliedEffects": [
+            "Slow"
+          ],
+          "GrantedTags": [
+            "Zone.Swamp"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "walker",
+      "to": [
+        8,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "save": "w"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "w",
+      "time": 2,
+      "instances": [
+        {
+          "id": "inside",
+          "position": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "walker",
+          "position": [
+            8,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "spirit",
+          "position": null
+        }
+      ],
+      "order": [
+        {
+          "controller": "inside",
+          "effect": "Slow"
+        },
+        {
+          "controller": "walker",
+          "effect": "Slow"
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "inside",
+      "effects": [
+        {
+          "EffectClass": "Slow",
+          "DurationPolicy": "Infinite",
+          "Level": 1
+        }
+      ],
+      "regions": [
+        {
+          "Region": "Swamp",
+          "AppliedEffects": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "walker",
+      "base": {
+        "Health": 100,
+        "Armor": 10,
+        "Speed": 10,
+        "Vigor": 12
+      },
+      "effects": [
+        {
+          "EffectClass": "Slow",
+          "DurationPolicy": "Infinite",
+          "Level": 1
+        }
+      ],
+      "regions": [
+        {
+          "Region": "Swamp",
+          "AppliedEffects": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "spirit",
+      "effects": [],
+      "regions": []
+    },
+    {
+      "check": "state",
+      "controller": "walker",
+      "at": 2,
+      "current": {
+        "Speed": 6
+      },
+      "tags": {
+        "State.Slowed": 1,
+        "Zone.Swamp": 1
+      }
+    }
+  ]
+}

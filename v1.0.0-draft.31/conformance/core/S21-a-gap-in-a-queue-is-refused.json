@@ -1,0 +1,137 @@
+{
+  "id": "S21-a-gap-in-a-queue-is-refused",
+  "series": "S",
+  "title": "QueueIndex values 0 and 2 are not a queue: the load is refused as malformed",
+  "spec": [
+    "14.3.4",
+    "14.4.1"
+  ],
+  "comment": "Stun is RunInSequence, so both records carry an ExecutionPolicyState, and the waiting one comes after the running one. Only the gap is wrong: the values of one EffectClass are not 0 .. n-1. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Armor",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Stun",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ExecutionPolicy": "RunInSequence",
+        "GrantedTags": [
+          "State.Stunned"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield"
+    },
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Armor",
+                "BaseValue": 10
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Stun",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 1,
+            "ExecutionPolicyState": {
+              "QueueIndex": 0
+            }
+          },
+          {
+            "Handle": "2",
+            "EffectClass": "Stun",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 2,
+            "ExecutionPolicyState": {
+              "QueueIndex": 2
+            }
+          }
+        ],
+        "GrantedAbilities": []
+      }
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "malformed"
+    },
+    {
+      "check": "state",
+      "after": "bad",
+      "current": {
+        "Armor": 60
+      },
+      "base": {
+        "Armor": 10
+      },
+      "tags": {
+        "State.Stunned": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Shield",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

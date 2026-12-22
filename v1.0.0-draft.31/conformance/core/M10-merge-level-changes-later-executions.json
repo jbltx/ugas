@@ -1,0 +1,104 @@
+{
+  "id": "M10-merge-level-changes-later-executions",
+  "series": "M",
+  "title": "RunInMerge on a periodic effect: executions after the merge write the new level's magnitude, on the old schedule",
+  "spec": [
+    "9.6",
+    "9.3",
+    "9.4.2"
+  ],
+  "comment": "Burn is applied at level 1 (5 per execution) and merged at 1.5 at level 4 (20 per execution). The schedule is not reset: executions stay at 1, 2, 3, 4 and 5, and the end moves from 4 to 5.5. The execution at 1 writes -5 and the four after the merge write -20: 200 -> 195 -> 175 -> 155 -> 135 -> 115.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 200
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "ExecutionPolicy": "RunInMerge",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Value": -1,
+              "Curve": "BurnByLevel"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "Name": "BurnByLevel",
+        "Points": [
+          {
+            "In": 1,
+            "Out": 5
+          },
+          {
+            "In": 4,
+            "Out": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn",
+      "level": 1
+    },
+    {
+      "at": 1.5,
+      "apply": "Burn",
+      "level": 4
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 195
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 175
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "base": {
+        "Health": 135
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "base": {
+        "Health": 115
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "count": 5
+    }
+  ]
+}

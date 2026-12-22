@@ -1,0 +1,11 @@
+# Cost for GA_FlameStrike: spends 10 Mana per strike.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.31/schemas/gameplay_effect.json
+Name: GE_FlameStrikeCost
+DurationPolicy: Instant
+Modifiers:
+  - Attribute: Mana
+    Operation: Add
+    Magnitude:
+      Type: ScalableFloat
+      Value: -10.0

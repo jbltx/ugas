@@ -1,0 +1,185 @@
+{
+  "id": "E36-racing-test-track",
+  "series": "E",
+  "title": "Racing: the shipped TestTrack scene, driven across the mud patch and off the track",
+  "spec": [
+    "17.4",
+    "18.3"
+  ],
+  "comment": "genres/racing, scene TestTrack as shipped: `player-car` (GC_PlayerVehicle, owns Vehicle) at the origin with StartupEffects [{EffectClass: GE_RacePhase_Racing}]; Tarmac, a box at [0, 0, 0] with HalfExtents [100, 5, 10], applies GE_Biome_Asphalt (Surface.Asphalt); MudPatch, a sphere at [40, 0, 0] with radius 10, applies GE_Biome_Mud (TireGripMultiplier Multiply -0.6 in channel Surface, MaxSpeed -30, Surface.Mud). Both require Vehicle. At load (18.3 step 4) the car is on Tarmac only: TireGripMultiplier 1.0 x (1 + 0.10) = 1.1 and MaxSpeed 250 + 20 = 270 from GE_Tuning_Sport, Surface.Asphalt 1. At 1, x = 40: inside MudPatch too: grip 1.0 x (1 - 0.6) x 1.1 = 0.44, MaxSpeed 270 - 30 = 240, Surface.Mud 1, Surface.Asphalt still 1. At 2, x = 50, on the sphere's surface: still inside, unchanged. At 3, x = 60: out of the mud, 1.1 and 270, Surface.Mud 0. At 4, x = 100, on the box's +x face: still on Tarmac. At 5, x = 101: off the track, Surface.Asphalt 0.",
+  "pack": {
+    "name": "racing",
+    "scene": "TestTrack"
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "player-car",
+      "to": [
+        40,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "move": "player-car",
+      "to": [
+        50,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 2,
+      "evaluate": "regions"
+    },
+    {
+      "at": 3,
+      "move": "player-car",
+      "to": [
+        60,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 3,
+      "evaluate": "regions"
+    },
+    {
+      "at": 4,
+      "move": "player-car",
+      "to": [
+        100,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 4,
+      "evaluate": "regions"
+    },
+    {
+      "at": 5,
+      "move": "player-car",
+      "to": [
+        101,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 5,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "player-car",
+      "at": 0,
+      "current": {
+        "TireGripMultiplier": 1.1,
+        "MaxSpeed": 270
+      },
+      "tags": {
+        "Surface.Asphalt": 1,
+        "Surface.Mud": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "player-car",
+      "at": 1,
+      "current": {
+        "TireGripMultiplier": 0.44,
+        "MaxSpeed": 240
+      },
+      "tags": {
+        "Surface.Asphalt": 1,
+        "Surface.Mud": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "player-car",
+      "at": 2,
+      "current": {
+        "TireGripMultiplier": 0.44,
+        "MaxSpeed": 240
+      },
+      "tags": {
+        "Surface.Mud": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "player-car",
+      "at": 3,
+      "current": {
+        "TireGripMultiplier": 1.1,
+        "MaxSpeed": 270
+      },
+      "tags": {
+        "Surface.Asphalt": 1,
+        "Surface.Mud": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "player-car",
+      "at": 4,
+      "tags": {
+        "Surface.Asphalt": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "player-car",
+      "at": 5,
+      "current": {
+        "TireGripMultiplier": 1.1,
+        "MaxSpeed": 270
+      },
+      "tags": {
+        "Surface.Asphalt": 0
+      }
+    },
+    {
+      "check": "events",
+      "controller": "player-car",
+      "effect": "GE_Biome_Mud",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 3
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "player-car",
+      "effect": "GE_Biome_Asphalt",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# label: valid — no OwnerActor, and string entries: "HealthSet" is {Name: HealthSet}, "GA_X" is {AbilityClass: GA_X}, "GE_X" is {EffectClass: GE_X}; a list may mix both forms (§4.6)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.31/schemas/gameplay_controller.json
+Name: GC_Slime
+AttributeSets:
+  - VitalsSet
+  - Name: MovementSet
+    Attributes:
+      - Name: MoveSpeed
+        BaseValue: 3
+GrantedAbilities:
+  - GA_Hop
+  - AbilityClass: GA_Split
+    Level: 2
+StartupEffects:
+  - GE_Passive_Regen
+  - EffectClass: GE_Slime_Armor
+    Level: 1

@@ -1,0 +1,39 @@
+{
+  "id": "G10-rpg-weapon-damage",
+  "series": "G",
+  "title": "RPG: the shipped Barbarian's WeaponDamage is 18.0",
+  "spec": [
+    "5.3",
+    "9.4.2"
+  ],
+  "comment": "genres/rpg, GC_PlayerCharacter as shipped. Startup effects: GE_MainStat_Strength (Multiply, AttributeBased on Strength: 0.01 x 50 = +0.5 in the MainStat channel) and GE_Weapon_FireSword (+0.20 in the DamageBonuses channel): 10 x 1.5 x 1.2 = 18.0. Strength is not modified in this scenario, so the live magnitude is constant.",
+  "pack": {
+    "name": "rpg",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "WeaponDamage",
+      "Strength"
+    ]
+  },
+  "timeline": [],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "WeaponDamage": 18.0,
+        "Strength": 50
+      },
+      "base": {
+        "WeaponDamage": 10
+      },
+      "tags": {
+        "Item.Equipped.Weapon": 1,
+        "Item.Type.Sword": 1,
+        "DamageType.Fire": 1,
+        "Class.Barbarian": 1
+      }
+    }
+  ]
+}

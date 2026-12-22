@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "A6-request-budget-counts-every-attempt",
+  "description": "Every attempt ID started counts against the budget for the whole run: one rejected at start and one whose activation ended still hold their identity.",
+  "model": "async",
+  "initial": {
+    "max_requests": 2
+  },
+  "steps": [
+    {
+      "op": "change",
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "terminal": {
+          "A": "Rejected"
+        }
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B"
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "B"
+      }
+    },
+    {
+      "op": "cancel",
+      "args": {
+        "id": "B"
+      },
+      "expect": {
+        "active": [],
+        "pending": []
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "C",
+        "ability": "Other"
+      },
+      "error": "request budget exhausted",
+      "expect": {
+        "pending": [],
+        "active": [],
+        "mana": 90,
+        "terminal": {
+          "A": "Rejected",
+          "B": "Accepted"
+        },
+        "trace": [
+          "rejected:A",
+          "pending:B",
+          "accepted:B",
+          "ended:B"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "C15-instant-write-under-active-modifiers",
+  "series": "C",
+  "title": "An Instant write changes the Base Value; active modifiers still apply on top",
+  "spec": [
+    "5.2",
+    "5.3"
+  ],
+  "comment": "Base 100 with an active +50% reads 150. An Instant +20 writes the Base Value (120), not the Current Value: the result is 120 x 1.5 = 180, not 150 + 20 = 170.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Power",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Rage",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Multiply",
+            "Magnitude": 0.5
+          }
+        ]
+      },
+      {
+        "Name": "Train",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Rage"
+    },
+    {
+      "at": 1,
+      "apply": "Train"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Power": 150
+      },
+      "base": {
+        "Power": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Power": 180
+      },
+      "base": {
+        "Power": 120
+      }
+    }
+  ]
+}
