@@ -281,7 +281,7 @@ Rationale: absolute timestamps couple serialized state to the clock source. A re
 
 Of the `EffectContext` (§9.9) a record holds these fields and no other. A restored instance has no `EffectCauser`, `SourceObject` or `HitResult`. The `WorldOrigin` of an instance a region applied is again that region's `origin`.
 
-No record is required to carry provenance, and a load never discards a record. A title that does not want an effect to outlive a save leaves its record out when it captures, or removes it from the document before the load. `Gameplay.Effect.Persistent` in `EffectTags` is the mark such a filter reads: this specification gives it no other meaning. A filter is title logic, and a snapshot it has changed is no longer covered by the rule of §14.1.
+No record is required to carry provenance, and a load never discards a record. A title that does not want an effect to outlive a save leaves its record out when it captures, or removes it from the document before the load. `Gameplay.Effect.Persistent` in `effectTags` is the mark such a filter reads: this specification gives it no other meaning. A filter is title logic, and a snapshot it has changed is no longer covered by the rule of §14.1.
 
 ===== 14.3.3 Periodic Execution State
 
