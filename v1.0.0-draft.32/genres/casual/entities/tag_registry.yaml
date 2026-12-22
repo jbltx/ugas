@@ -1,0 +1,83 @@
+# Casual (idle / incremental) genre tag taxonomy. ADDITIVE: introduces genre-specific tags only.
+# The core lifecycle tag it uses (State.Alive) is declared at the end so the pack resolves as a
+# standalone entity set. Dynamic states are granted by Effects
+# (spec section 9.7), never written directly by abilities.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+tags:
+  # --- Meta-progression states (granted by Effects; gate the prestige ability) ---
+  - tag: Meta.State.PrestigeReady
+    description: Lifetime currency has crossed the prestige threshold; granted by GE_PrestigeReady, which the title applies at the threshold; required by GA_Prestige
+    allowMultiple: false
+  - tag: Meta.State.Prestiged
+    description: At least one prestige has been performed this profile; granted by GE_PrestigeBoost
+    allowMultiple: false
+
+  # --- Booster states (granted by timed reward Effects; drive the Booster income channel) ---
+  - tag: Booster.State.DoubleIncome
+    description: A double-income booster is active; granted by GE_DoubleIncome for its duration
+    allowMultiple: false
+
+  # --- Generator classification (granted by GE_Generator_* effects; for queries and UI) ---
+  - tag: Generator.Type.Mine
+    description: Entry-tier generator producing a small flat income
+    allowMultiple: true
+  - tag: Generator.Type.Factory
+    description: Mid-tier generator producing a large flat income
+    allowMultiple: true
+  - tag: Generator.Type.Bank
+    description: High-tier generator producing the largest flat income
+    allowMultiple: true
+    devComment: Extension stub — no GE_Generator_Bank effect ships in this pack; reserved for adopters adding a third generator tier.
+
+  # --- Ability classification ---
+  - tag: Ability.Type.Tap
+    description: Manual tap that grants a flat lump of currency
+    allowMultiple: false
+  - tag: Ability.Type.Buy
+    description: Purchase ability that spends currency to install a generator
+    allowMultiple: false
+  - tag: Ability.Type.Prestige
+    description: Reset ability that converts run progress into a permanent income multiplier
+    allowMultiple: false
+  - tag: Ability.Type.Play
+    description: Energy-gated active minigame / round ability
+    allowMultiple: false
+  - tag: Ability.Type.Boost
+    description: Activates a timed income booster (GA_Boost applies GE_DoubleIncome, e.g. after a rewarded ad)
+    allowMultiple: false
+
+  # --- Cooldowns (granted by the abilities' cooldown Effects) ---
+  - tag: Cooldown.Ability.Boost
+    description: A booster was claimed recently; granted by GE_BoostCooldown and blocks GA_Boost until it expires
+    allowMultiple: false
+
+  # --- Session state (drives UI and gates energy-cost play) ---
+  - tag: Session.State.OutOfEnergy
+    description: Energy has reached 0; granted by GE_OutOfEnergy, which the title applies at the threshold, so the UI can prompt a refill (GA_Play cannot pay its cost)
+    allowMultiple: false
+
+  # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
+  - tag: State.Alive
+    description: Entity is alive and active; held for the profile's lifetime through the controller's ownedTags
+    allowMultiple: false
+
+  # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
+  - tag: GameplayCue.Idle.Tap
+    description: Plays the coin pop on a tap reward
+    allowMultiple: false
+  - tag: GameplayCue.Idle.Tick
+    description: Plays the passive-income counter tick
+    allowMultiple: false
+  - tag: GameplayCue.Idle.Build
+    description: Plays the generator construction flourish
+    allowMultiple: false
+  - tag: GameplayCue.Idle.Boost
+    description: Plays the booster-active glow on the income display
+    allowMultiple: false
+  - tag: GameplayCue.Idle.Prestige
+    description: Plays the prestige reset celebration
+    allowMultiple: false
+  - tag: GameplayCue.Idle.WelcomeBack
+    description: Shows the welcome-back offline earnings popup
+    allowMultiple: false

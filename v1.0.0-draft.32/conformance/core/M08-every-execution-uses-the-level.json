@@ -1,0 +1,90 @@
+{
+  "id": "M08-every-execution-uses-the-level",
+  "series": "M",
+  "title": "A periodic effect writes its magnitude at the application's level on every execution",
+  "spec": [
+    "9.3",
+    "9.4.2"
+  ],
+  "comment": "BurnByLevel is (1, 5), (4, 20), so 10 at level 2. Three executions at 1, 2 and 3 each write -10: 100 -> 90 -> 80 -> 70.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "period": {
+          "period": 1
+        },
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "BurnByLevel"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "BurnByLevel",
+        "points": [
+          {
+            "in": 1,
+            "out": 5
+          },
+          {
+            "in": 4,
+            "out": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn",
+      "level": 2
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Burn",
+      "count": 3
+    }
+  ]
+}

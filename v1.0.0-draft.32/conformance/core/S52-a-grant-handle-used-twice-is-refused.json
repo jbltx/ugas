@@ -1,0 +1,103 @@
+{
+  "id": "S52-a-grant-handle-used-twice-is-refused",
+  "series": "S",
+  "title": "A grant handle in grantedAbilities and in a record's grantHandles: the load is refused as malformed",
+  "spec": [
+    "8.1",
+    "14.4.1"
+  ],
+  "comment": "The configuration grants Attack and Sword grants Strike. The document gives Attack the grant handle 1 and Sword's record the grant handle 1 too: one handle names two grants (14.4.1, malformed). The refused load changes nothing.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Mana",
+        "baseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "abilityClass": "Attack"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
+          {
+            "abilityClass": "Strike"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Sword",
+      "id": "s"
+    },
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
+          {
+            "name": "attributes",
+            "attributes": [
+              {
+                "name": "Mana",
+                "baseValue": 100
+              }
+            ]
+          }
+        ],
+        "activeEffects": [
+          {
+            "handle": "1",
+            "effectClass": "Sword",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller",
+            "grantHandles": [
+              "1"
+            ]
+          }
+        ],
+        "grantedAbilities": [
+          {
+            "abilityClass": "Attack",
+            "level": 1,
+            "handle": "1"
+          }
+        ]
+      }
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "malformed"
+    },
+    {
+      "check": "grants",
+      "after": "bad",
+      "grants": [
+        {
+          "ability": "Attack",
+          "level": 1
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "held_by": "s"
+        }
+      ]
+    }
+  ]
+}

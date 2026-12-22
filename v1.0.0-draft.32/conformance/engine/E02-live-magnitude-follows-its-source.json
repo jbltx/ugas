@@ -1,0 +1,181 @@
+{
+  "id": "E02-live-magnitude-follows-its-source",
+  "series": "E",
+  "title": "A durational modifier follows the instigator's attribute; a snapshot keeps the value it was applied with",
+  "spec": [
+    "5.3",
+    "9.4.2"
+  ],
+  "comment": "Anthem (live) adds 2 x Charisma to Attack and Hymn (Snapshot) adds 2 x Charisma to Defense, both read from the bard. Applied at Charisma 10: 50 + 20 = 70 each. Inspire writes Charisma to 15: Attack follows to 50 + 30 = 80, Defense stays 70. Flourish then doubles the Current Value of Charisma for two units of time without touching its Base Value (15 x 2 = 30): Attack is 50 + 60 = 110 while it lasts and 80 again after. Both effects end at 11 and leave the Base Values where they were.",
+  "world": {
+    "controllers": [
+      {
+        "id": "bard",
+        "attributes": [
+          {
+            "name": "Charisma",
+            "baseValue": 10
+          }
+        ]
+      },
+      {
+        "id": "ally",
+        "attributes": [
+          {
+            "name": "Attack",
+            "baseValue": 50
+          },
+          {
+            "name": "Defense",
+            "baseValue": 50
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "name": "Anthem",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
+          {
+            "attribute": "Attack",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2
+            }
+          }
+        ]
+      },
+      {
+        "name": "Hymn",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
+          {
+            "attribute": "Defense",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2,
+              "snapshot": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "Inspire",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Charisma",
+            "operation": "Add",
+            "magnitude": 5
+          }
+        ]
+      },
+      {
+        "name": "Flourish",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "modifiers": [
+          {
+            "attribute": "Charisma",
+            "operation": "Multiply",
+            "magnitude": 1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Anthem",
+      "source": "bard",
+      "target": "ally"
+    },
+    {
+      "at": 1,
+      "apply": "Hymn",
+      "source": "bard",
+      "target": "ally"
+    },
+    {
+      "at": 3,
+      "apply": "Inspire",
+      "target": "bard"
+    },
+    {
+      "at": 5,
+      "apply": "Flourish",
+      "target": "bard"
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 2,
+      "current": {
+        "Attack": 70,
+        "Defense": 70
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 4,
+      "current": {
+        "Attack": 80,
+        "Defense": 70
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bard",
+      "at": 6,
+      "current": {
+        "Charisma": 30
+      },
+      "base": {
+        "Charisma": 15
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 6,
+      "current": {
+        "Attack": 110,
+        "Defense": 70
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 7.5,
+      "current": {
+        "Attack": 80,
+        "Defense": 70
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 11.5,
+      "current": {
+        "Attack": 50,
+        "Defense": 50
+      },
+      "base": {
+        "Attack": 50,
+        "Defense": 50
+      }
+    }
+  ]
+}

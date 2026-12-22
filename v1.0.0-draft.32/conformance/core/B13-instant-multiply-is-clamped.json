@@ -1,0 +1,52 @@
+{
+  "id": "B13-instant-multiply-is-clamped",
+  "series": "B",
+  "title": "An Instant Multiply is a Base Value write and is clamped like any other",
+  "spec": [
+    "5.2",
+    "5.4"
+  ],
+  "comment": "Health 80 in [0, 100]: an Instant Multiply +1.0 scales the Base Value to 160 and the write's final clamp stores 100. The stored Base Value is asserted, not just the Current Value, which a read-time clamp would also show as 100.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 80,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Surge",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Multiply",
+            "magnitude": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Surge"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      }
+    }
+  ]
+}

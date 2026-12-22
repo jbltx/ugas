@@ -1,0 +1,101 @@
+# Platformer movement attribute set: jump feel, air control, plus vitals and size for power-ups.
+# Extends the core spec's attribute model (no core attribute is redefined here).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+name: PlatformerMovementSet
+attributes:
+  # --- Jump & movement feel (tuned for "game feel"; read by the movement abilities) ---
+  - name: GravityScale
+    defaultBaseValue: 1.0
+    category: Statistic
+    metadata:
+      displayName: Gravity Scale
+      description: Multiplier on world gravity; raised by GE_JumpCut for variable-height jumps
+      uiCategory: Movement
+  - name: JumpVelocity
+    defaultBaseValue: 1200.0
+    category: Statistic
+    metadata:
+      displayName: Jump Velocity
+      description: Upward impulse applied by physics when GA_Jump activates
+      uiCategory: Movement
+  - name: AirControl
+    defaultBaseValue: 0.65
+    category: Statistic
+    min: 0.0
+    max: 1.0
+    metadata:
+      displayName: Air Control
+      description: Fraction (0..1) of ground control retained while airborne
+      uiCategory: Movement
+  - name: HorizontalSpeed
+    defaultBaseValue: 600.0
+    category: Statistic
+    metadata:
+      displayName: Run Speed
+      description: Ground movement speed; raised while the invincibility star is active
+      uiCategory: Movement
+  - name: CoyoteTimeDuration
+    defaultBaseValue: 0.15
+    category: Statistic
+    metadata:
+      displayName: Coyote Time
+      description: Grace window after leaving a ledge during which a jump still counts; duration of GE_CoyoteTime
+      uiCategory: Movement
+  - name: JumpBufferDuration
+    defaultBaseValue: 0.1
+    category: Statistic
+    metadata:
+      displayName: Jump Buffer
+      description: Tuning value for a physics-side jump buffer; the shipped buffer is the OnFoot action set's inputBuffer
+      uiCategory: Movement
+  - name: MaxJumpCount
+    defaultBaseValue: 1.0
+    category: Statistic
+    metadata:
+      displayName: Max Jumps
+      description: Jumps allowed before touching ground; read by a title's double-jump logic (GA_Jump as shipped allows one)
+      uiCategory: Movement
+  - name: VerticalVelocity
+    defaultBaseValue: 0.0
+    category: Meta
+    metadata:
+      displayName: Vertical Velocity
+      description: Live vertical velocity kept in sync by the physics avatar
+      uiCategory: Telemetry
+
+  # --- Form & vitals (targeted by power-ups and hazard damage) ---
+  - name: Scale
+    defaultBaseValue: 1.0
+    category: Statistic
+    metadata:
+      displayName: Character Scale
+      description: Visual/collision size; doubled by the Super power-up via the SizeBonuses channel
+      uiCategory: Form
+  - name: MaxHealth
+    defaultBaseValue: 3.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Health
+      uiCategory: Vitals
+  - name: Health
+    defaultBaseValue: 1.0
+    category: Resource
+    min: 0
+    max: MaxHealth
+    replicationMode: All
+    metadata:
+      displayName: Health
+      description: Hit points; reaching 0 costs a life (threshold reaction, engine seam)
+      uiCategory: Vitals
+  - name: Lives
+    defaultBaseValue: 3.0
+    category: Resource
+    min: 0
+    metadata:
+      displayName: Lives
+      description: Remaining lives; game over at 0 (threshold reaction, engine seam)
+      uiCategory: Vitals
+metadata:
+  displayName: Platformer Movement Set
+  description: Jump/movement feel attributes plus form and vitals for an action-platformer character

@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "N9-watermark-allocation-boundary",
+  "description": "The watermark counts Bases: one above the highest Base allocated in the epoch is invalid, the highest allocated Base is valid.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              false
+            ]
+          }
+        ],
+        "resolved_through": 2
+      },
+      "error": "resolution watermark exceeds allocated inputs",
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "revision": 0,
+        "watermark": 0,
+        "ready": false,
+        "pending": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "resync"
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              false
+            ]
+          }
+        ],
+        "resolved_through": 1
+      },
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "revision": 1,
+        "watermark": 1,
+        "ready": true,
+        "pending": [],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "resync",
+          "update:1"
+        ]
+      }
+    }
+  ]
+}

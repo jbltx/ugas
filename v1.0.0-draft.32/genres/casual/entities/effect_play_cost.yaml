@@ -1,0 +1,12 @@
+# Cost for GA_Play: spends 20 Energy per round (five plays from a full 100-point pool). An empty
+# Energy pool cannot pay it, which is the energy gate. GE_EnergyRegen refills it over time.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+name: GE_PlayCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Energy
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -20.0

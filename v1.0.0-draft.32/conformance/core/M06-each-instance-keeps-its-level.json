@@ -1,0 +1,97 @@
+{
+  "id": "M06-each-instance-keeps-its-level",
+  "series": "M",
+  "title": "Two instances of one effect applied at different levels each contribute their own magnitude",
+  "spec": [
+    "9.4.2",
+    "9.6",
+    "9.9"
+  ],
+  "comment": "Might is RunInParallel by default. The instance applied at level 1 adds 10 and the one applied at level 3 adds 30. The second application does not change the first: 110, then 140. Each takes its own share away when it expires.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Power",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Might",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
+          {
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "PowerByLevel"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "PowerByLevel",
+        "points": [
+          {
+            "in": 1,
+            "out": 10
+          },
+          {
+            "in": 3,
+            "out": 30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Might",
+      "level": 1
+    },
+    {
+      "at": 1,
+      "apply": "Might",
+      "level": 3
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Power": 110
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Power": 140
+      }
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "current": {
+        "Power": 130
+      }
+    },
+    {
+      "check": "state",
+      "at": 11,
+      "current": {
+        "Power": 100
+      },
+      "base": {
+        "Power": 100
+      }
+    }
+  ]
+}

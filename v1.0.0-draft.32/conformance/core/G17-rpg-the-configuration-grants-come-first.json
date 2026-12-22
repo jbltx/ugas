@@ -1,0 +1,81 @@
+{
+  "id": "G17-rpg-the-configuration-grants-come-first",
+  "series": "G",
+  "title": "RPG: the shipped controller's grants are made at creation, in declaration order, then the sword's, and a title grant comes after them",
+  "spec": [
+    "4.3",
+    "4.5",
+    "4.6",
+    "8.1",
+    "9.8"
+  ],
+  "comment": "genres/rpg, GC_PlayerCharacter, kept to WeaponDamage and Strength (G10). The configuration grants GA_BasicAttack (Level 1, BasicAttack) and GA_Whirlwind (Level 5, Ability1) when the controller is created (4.3 step 4), in declaration order and before the startup effects, so both are held at 0 and neither is held by an instance. The startup effect GE_Weapon_FireSword (4.3 step 6) grants GA_FlameStrike at its entry's Level 2 on Ability2 (9.8): it comes after them, and its holder is an instance no timeline entry applied, so held_by is null. Title code grants GA_BasicAttack again at 1, at level 3 and with no input: it takes the next handle and comes after them (8.1). The reference grants these abilities and never runs one.",
+  "pack": {
+    "name": "rpg",
+    "controller": "GC_PlayerCharacter",
+    "attributes": [
+      "WeaponDamage",
+      "Strength"
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "id": "title",
+      "grant": "GA_BasicAttack",
+      "level": 3,
+      "comment": "A second grant of an ability the configuration already grants"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "grants",
+      "at": 0,
+      "grants": [
+        {
+          "ability": "GA_BasicAttack",
+          "level": 1,
+          "input": "BasicAttack"
+        },
+        {
+          "ability": "GA_Whirlwind",
+          "level": 5,
+          "input": "Ability1"
+        },
+        {
+          "ability": "GA_FlameStrike",
+          "level": 2,
+          "input": "Ability2",
+          "held_by": null
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "after": "title",
+      "grants": [
+        {
+          "ability": "GA_BasicAttack",
+          "level": 1,
+          "input": "BasicAttack"
+        },
+        {
+          "ability": "GA_Whirlwind",
+          "level": 5,
+          "input": "Ability1"
+        },
+        {
+          "ability": "GA_FlameStrike",
+          "level": 2,
+          "input": "Ability2",
+          "held_by": null
+        },
+        {
+          "ability": "GA_BasicAttack",
+          "level": 3
+        }
+      ]
+    }
+  ]
+}

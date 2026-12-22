@@ -1,0 +1,12 @@
+# Example: Mana Cost Effect
+# Demonstrates an ability cost as an instant effect (§8.5): the Fireball's Cost
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+name: ManaCostEffect_25
+durationPolicy: Instant
+modifiers:
+  - attribute: Mana
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -25.0  # Negative to subtract

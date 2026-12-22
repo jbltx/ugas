@@ -1,0 +1,6 @@
+# label: invalid — an Instant effect is never active, so it cannot grant an ability (§9.8)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+name: GE_LearnFireball
+durationPolicy: Instant
+grantedAbilities:
+  - abilityClass: GA_Fireball

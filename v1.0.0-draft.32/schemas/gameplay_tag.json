@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json",
+  "title": "Tag Registry Schema",
+  "description": "Based on UGAS Specification v1.0.0-draft.32 - Appendix B",
+  "type": "object",
+  "required": [
+    "tags"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
+    "kind": {
+      "const": "TagRegistry",
+      "description": "Type of this document (TagRegistry); optional when $schema names it, and decides when both are present"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": [
+          "object",
+          "string"
+        ],
+        "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$",
+        "description": "A string is the short form of {tag: <string>} (§7)",
+        "required": [
+          "tag"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tag": {
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$",
+            "description": "Hierarchical tag in dot notation (e.g., State.Debuff.Stunned)"
+          },
+          "description": {
+            "type": "string"
+          },
+          "allowMultiple": {
+            "type": "boolean",
+            "default": false,
+            "description": "Authoring hint that several concurrent grants are expected. Never changes reference counting (§7.6)."
+          },
+          "devComment": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json",
+  "name": "ability_async_predicted",
+  "asyncValidation": {
+    "required": true,
+    "predicted": true,
+    "timeoutMs": 200
+  }
+}

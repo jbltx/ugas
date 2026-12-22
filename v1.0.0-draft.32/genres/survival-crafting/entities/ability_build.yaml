@@ -1,0 +1,24 @@
+# Build: spend materials to place a structure (wall, shelter, campfire). Like GA_Craft, the Cost
+# (GE_BuildCost: Materials -10, CarryWeight -10) gates the ability on having 10 Materials. After
+# Commit there is a 2.0 placement wait and the ability ends. ENGINE SEAM (core spec 15.5): spawning
+# the structure is outside the attribute/effect model - the title spawns it when GA_Build ends
+# without being cancelled. Blocked while gathering or crafting.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+name: GA_Build
+abilityTags:
+  - Ability.Type.Build
+activationRequiredTags:
+  - State.Alive
+activationBlockedTags:
+  - Survival.State.Gathering
+  - Survival.State.Crafting
+cost: GE_BuildCost
+tasks:
+  - type: WaitDelay
+    params:
+      duration: 2.0
+metadata:
+  displayName: Build
+  description: Place a structure from 10 carried materials
+  icon: ui/icons/build.png

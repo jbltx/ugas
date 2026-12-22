@@ -1,0 +1,66 @@
+{
+  "id": "C13-instant-modifiers-in-authored-order",
+  "series": "C",
+  "title": "An Instant effect applies its modifiers in authored order",
+  "spec": [
+    "5.2"
+  ],
+  "comment": "Add +50 then Multiply +1.0 gives (100 + 50) x 2 = 300; Multiply then Add gives 100 x 2 + 50 = 250. A Base Value write is not the Current-Value pipeline: it does not sort operations.",
+  "world": {
+    "attributes": [
+      {
+        "name": "AddFirst",
+        "baseValue": 100
+      },
+      {
+        "name": "MultiplyFirst",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Grow",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "AddFirst",
+            "operation": "Add",
+            "magnitude": 50
+          },
+          {
+            "attribute": "AddFirst",
+            "operation": "Multiply",
+            "magnitude": 1.0
+          },
+          {
+            "attribute": "MultiplyFirst",
+            "operation": "Multiply",
+            "magnitude": 1.0
+          },
+          {
+            "attribute": "MultiplyFirst",
+            "operation": "Add",
+            "magnitude": 50
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Grow"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "AddFirst": 300,
+        "MultiplyFirst": 250
+      }
+    }
+  ]
+}

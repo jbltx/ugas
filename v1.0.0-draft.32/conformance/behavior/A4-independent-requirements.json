@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "id": "A4-independent-requirements",
+  "description": "A change alters only the requirements it names; re-granting does not disturb a pending attempt.",
+  "model": "async",
+  "steps": [
+    {
+      "op": "change",
+      "args": {
+        "blocked": true
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "mana": 50
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "pending": [],
+        "terminal": {
+          "A": "Rejected"
+        },
+        "mana": 50
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "blocked": false
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B"
+      },
+      "expect": {
+        "pending": [
+          "B"
+        ]
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "granted": true
+      },
+      "expect": {
+        "pending": [
+          "B"
+        ],
+        "terminal": {
+          "A": "Rejected"
+        }
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "commit_fails": true
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "mana": 40
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 0
+      },
+      "expect": {
+        "pending": [
+          "B"
+        ],
+        "now": 0
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "B"
+      },
+      "expect": {
+        "pending": [],
+        "commits": [],
+        "mana": 40,
+        "cooldowns": [],
+        "tags": [],
+        "terminal": {
+          "A": "Rejected",
+          "B": "Rejected"
+        }
+      }
+    }
+  ]
+}
