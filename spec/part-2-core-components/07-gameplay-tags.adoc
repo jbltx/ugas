@@ -250,18 +250,18 @@ Tag definitions MAY be collected in a tag registry:
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_tag.json
-Tags:
-  - Tag: "State.Debuff.Stunned"
-    Description: "Actor is unable to perform actions"
+tags:
+  - tag: "State.Debuff.Stunned"
+    description: "Actor is unable to perform actions"
 
-  - Tag: "State.Debuff.Stunned.Magic"
-    Description: "Stun caused by magical effect"
+  - tag: "State.Debuff.Stunned.Magic"
+    description: "Stun caused by magical effect"
 
-  - Tag: "State.Debuff.Stunned.Physical"
-    Description: "Stun caused by physical impact"
+  - tag: "State.Debuff.Stunned.Physical"
+    description: "Stun caused by physical impact"
 
-  - Tag: "Status.Immune.Stun"
-    Description: "Actor is immune to stun effects"
+  - tag: "Status.Immune.Stun"
+    description: "Actor is immune to stun effects"
 ----
 
 A `Tags` entry MAY be written as a string that follows the naming rules (§7.1):

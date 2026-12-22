@@ -345,16 +345,16 @@ Costs and Cooldowns are NOT separate variables but are implemented as specialize
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
-Name: "GE_Fireball_Cost"
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: "Mana"
-    Operation: Add
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: "ManaCostMultiplier"  # 1.0 by default
-      Source: Source
-      Coefficient: -50.0  # Negative to subtract: 50 Mana × the caster's multiplier
+name: "GE_Fireball_Cost"
+durationPolicy: Instant
+modifiers:
+  - attribute: "Mana"
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: "ManaCostMultiplier"  # 1.0 by default
+      source: Source
+      coefficient: -50.0  # Negative to subtract: 50 Mana × the caster's multiplier
 ----
 
 ===== Cooldown Effect Pattern
@@ -362,12 +362,12 @@ Modifiers:
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
-Name: "GE_Fireball_Cooldown"
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 5.0  # 5 second cooldown
-GrantedTags:
+name: "GE_Fireball_Cooldown"
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 5.0  # 5 second cooldown
+grantedTags:
   - "Cooldown.Ability.Fireball"
 ----
 
@@ -376,17 +376,17 @@ This pattern enables external modification of costs and cooldowns. Because the c
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
-Name: "GE_ManaEfficiency_Buff"
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 30.0
-Modifiers:
-  - Attribute: "ManaCostMultiplier"
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.25  # -25%: ManaCostMultiplier 1.0 -> 0.75, Fireball costs 37.5
+name: "GE_ManaEfficiency_Buff"
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 30.0
+modifiers:
+  - attribute: "ManaCostMultiplier"
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.25  # -25%: ManaCostMultiplier 1.0 -> 0.75, Fireball costs 37.5
 ----
 
 A cost authored as a constant `ScalableFloat` is not affected by such a buff: an Effect only ever
