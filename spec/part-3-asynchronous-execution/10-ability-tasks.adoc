@@ -517,6 +517,10 @@ instigator and the ability as `SourceAbility` (§9.9).
 | Activates every child, completes when the first one completes, cancels the rest (§10.7).
 |===
 
+An ability's `effects` list (§8.7) is a list of these tasks: each entry is `ApplyEffectToOwner`
+(`target: Self`, the default) or `ApplyEffectToTarget` (`target: Target`) with only its
+`effectClass`, so the defaults above hold for it.
+
 ===== Target selection
 
 `ApplyEffectToTarget` and `ApplyEffectToActorsInRadius` filter candidates with their

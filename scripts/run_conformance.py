@@ -35,8 +35,10 @@ def load_docs(path: Path):
 
 
 def kinds_of(bundle: dict) -> dict[str, str]:
-    """kind value -> type name, from the root kind each bundled schema declares."""
-    return {body["properties"]["kind"]["const"]: t for t, body in bundle["$defs"].items()}
+    """kind value -> type name, from the root kind each bundled schema declares (its long
+    value and, for three types, its short value, §1.3)."""
+    return {kind: t for t, body in bundle["$defs"].items()
+            for kind in build_schema_bundle.kinds_of(body)}
 
 
 def schema_type(doc: dict, kinds: dict[str, str]) -> str | None:

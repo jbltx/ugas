@@ -361,7 +361,6 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 type: object
 required:
   - name
-  - durationPolicy
 allOf:
   - if:
       required:
@@ -398,19 +397,49 @@ allOf:
       properties:
         durationPolicy:
           const: HasDuration
+  # Without durationPolicy, the inferred policy (§9.2): Instant when there is no duration,
+  # so no granted tags, granted abilities or period; and expirationEffects needs a duration (HasDuration).
+  - if:
+      not:
+        anyOf:
+          - required:
+              - durationPolicy
+          - required:
+              - duration
+    then:
+      not:
+        anyOf:
+          - required:
+              - grantedTags
+          - required:
+              - grantedAbilities
+          - required:
+              - period
+  - if:
+      required:
+        - expirationEffects
+    then:
+      anyOf:
+        - required:
+            - durationPolicy
+        - required:
+            - duration
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayEffect
-    description: Type of this document (GameplayEffect); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayEffect
+      - Effect
+    description: Type of this document (GameplayEffect, or its short value Effect); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: Unique effect identifier
   durationPolicy:
     type: string
+    description: "Optional: when absent it is HasDuration if the document has duration, else Instant (§9.2). Infinite is always written."
     enum:
       - Instant
       - HasDuration
@@ -424,7 +453,11 @@ properties:
           value:
             exclusiveMinimum: 0
   period:
-    type: object
+    type:
+      - object
+      - number
+    description: "Periodic execution (§9.3). A number n is the short form of {period: n}."
+    exclusiveMinimum: 0
     required:
       - period
     additionalProperties: false
@@ -888,13 +921,19 @@ type: object
 required:
   - name
 additionalProperties: false
+not:
+  required:
+    - effects
+    - tasks
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayAbility
-    description: Type of this document (GameplayAbility); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayAbility
+      - Ability
+    description: Type of this document (GameplayAbility, or its short value Ability); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: Unique identifier for this ability
@@ -985,6 +1024,29 @@ properties:
     description: Task sequence run in declaration order after Commit (§10.7). Core task types and their params are defined in §10.8.
     items:
       $ref: "#/$defs/Task"
+  effects:
+    type: array
+    minItems: 1
+    description: "Short form of tasks (§8, §10.8): one task per entry, in listed order; target Self is ApplyEffectToOwner, Target is ApplyEffectToTarget. Not written beside tasks."
+    items:
+      type:
+        - object
+        - string
+      description: "A string is the short form of {effect: <string>}"
+      required:
+        - effect
+      additionalProperties: false
+      properties:
+        effect:
+          type: string
+          description: GameplayEffect class reference
+        target:
+          type: string
+          enum:
+            - Self
+            - Target
+          default: Self
+          description: "Self: the GC that owns the ability (ApplyEffectToOwner); Target: the activation's target (ApplyEffectToTarget)"
   metadata:
     type: object
     additionalProperties: false
@@ -1350,8 +1412,10 @@ properties:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayController
-    description: Type of this document (GameplayController); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayController
+      - Controller
+    description: Type of this document (GameplayController, or its short value Controller); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: "Unique identifier of this controller configuration; scene placements reference it (§18.2)"

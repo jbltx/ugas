@@ -1,0 +1,5 @@
+# label: invalid — a number period is a period, so it must be positive (§9.3)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Poison
+durationPolicy: Infinite
+period: 0

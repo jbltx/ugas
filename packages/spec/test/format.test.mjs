@@ -469,3 +469,26 @@ test('a scenario step loads or advances an inline GCSnapshot or WorldSave, which
   assert.equal(document.timeline[2].advance, 'saved');
   assert.deepEqual(convertDocument(document, 'scenario').changes, 0);
 });
+
+test('short kind values type a document; a $schema that is not the canonical URL of the kind is a note', () => {
+  assert.deepEqual(
+    ['Effect', 'Ability', 'Controller'].map((kind) => documentType({ kind }).type),
+    ['gameplay_effect', 'gameplay_ability', 'gameplay_controller'],
+  );
+  assert.equal(documentType({ kind: 'Cue' }).type, null);
+  assert.equal(documentType({ kind: 'Effect', $schema: url('gameplay_effect') }).note, undefined);
+  assert.equal(documentType({ kind: 'GameplayEffect', $schema: 'https://ugas.jbltx.com/v9/schemas/gameplay_effect.json' }).note, undefined);
+  assert.match(documentType({ kind: 'GameplayEffect', $schema: 'https://example.com/gameplay_effect.json' }).note, /not the canonical URL of kind GameplayEffect/);
+  assert.match(documentType({ kind: 'GameplayEffect', $schema: url('curve') }).note, /kind GameplayEffect decides/);
+});
+
+test('a key written in both spellings keeps the camelCase value and is reported', () => {
+  const r = convertDocument({ Name: 'GE', DurationPolicy: 'Instant', durationPolicy: 'HasDuration', duration: 1 }, 'gameplay_effect');
+  assert.deepEqual(r.document, { name: 'GE', durationPolicy: 'HasDuration', duration: 1 });
+  assert.deepEqual(r.conflicts, ['/DurationPolicy -> durationPolicy']);
+  const t = convertText('Name: GE\nDurationPolicy: Instant # old\ndurationPolicy: HasDuration\nduration: 1\n', { type: 'gameplay_effect' });
+  assert.equal(t.text, 'name: GE\ndurationPolicy: HasDuration\nduration: 1\n');
+  assert.deepEqual(t.documents[0].conflicts, ['/DurationPolicy -> durationPolicy']);
+  const flow = convertText('{Name: GE, DurationPolicy: Instant, durationPolicy: Infinite}\n', { type: 'gameplay_effect' });
+  assert.equal(flow.text, '{name: GE, durationPolicy: Infinite}\n');
+});

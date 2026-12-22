@@ -1023,6 +1023,20 @@ check("a string entry of a controller list is its long form",
                               "abilities": ["GA"], "startupEffects": ["GE"]})
       == {"name": "GC", "attributeSets": [{"name": "S"}, {"name": "T"}],
           "abilities": [{"abilityClass": "GA"}], "startupEffects": [{"effectClass": "GE"}]})
+check("an effect without durationPolicy is HasDuration with a duration, else Instant; a number period is {period: n}",
+      R.long_form_effect({"name": "A", "duration": 3, "period": 1})
+      == {"name": "A", "duration": 3, "period": {"period": 1}, "durationPolicy": "HasDuration"}
+      and R.long_form_effect({"name": "B"})["durationPolicy"] == "Instant"
+      and R.long_form_effect({"name": "C", "durationPolicy": "Infinite"}) == {"name": "C", "durationPolicy": "Infinite"})
+check("an ability's effects list is its ApplyEffectTo* tasks, in listed order",
+      R.long_form_ability({"name": "GA", "effects": ["GE_A", {"effect": "GE_B", "target": "Target"},
+                                                       {"effect": "GE_C", "target": "Self"}]})
+      == {"name": "GA", "tasks": [{"type": "ApplyEffectToOwner", "params": {"effectClass": "GE_A"}},
+                                  {"type": "ApplyEffectToTarget", "params": {"effectClass": "GE_B"}},
+                                  {"type": "ApplyEffectToOwner", "params": {"effectClass": "GE_C"}}]})
+check("the short kind values type a pack document",
+      [R.schema_kind({"kind": k}) for k in ("Effect", "Ability", "Controller")]
+      == ["gameplay_effect", "gameplay_ability", "gameplay_controller"])
 try:
     R.scalar_magnitude({"type": "SetByCaller", "dataTag": "Data.X"}, "x")
     refused = False
@@ -2287,7 +2301,7 @@ check("a scene scenario that saves, restores, loads or advances already is skipp
 check("the round-trip pass over the engine corpus: counts",
       (len(ENGINE_RT["runs"]), sum(len(i) for _, _, i, _ in ENGINE_RT["runs"]),
        ENGINE_RT["skipped"], ENGINE_RT["skipped_instants"])
-      == (27, 78, {R.SKIP_WORLD: 18, R.SKIP_NO_INSTANT: 41, R.SKIP_PERSISTENCE: 37,
+      == (27, 78, {R.SKIP_WORLD: 19, R.SKIP_NO_INSTANT: 41, R.SKIP_PERSISTENCE: 37,
                    R.SKIP_ROTATION: 1},
           {R.SKIP_ABILITY: 50}),
       f"got {len(ENGINE_RT['runs'])} {ENGINE_RT['skipped']!r} {ENGINE_RT['skipped_instants']!r}")
@@ -4458,7 +4472,7 @@ check("the format schema refuses a removeEffectsWithTags entry that is not a tag
 
 print("== Expiration effects (9.2), series F ==")
 F = sorted(s["id"][:3] for s in by_series["F"])
-check("series F has the six scenarios F01 to F06", F == [f"F{n:02}" for n in range(1, 7)], f"got {F}")
+check("series F has the seven scenarios F01 to F07", F == [f"F{n:02}" for n in range(1, 8)], f"got {F}")
 
 
 def drop_expiration(scenario):

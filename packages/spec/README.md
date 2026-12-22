@@ -63,8 +63,8 @@ const issues = checkReferences([
 ]);
 ```
 
-`longForm(document, type)` returns a copy with every short form expanded (`abilities: [GA_X]` is
-`[{abilityClass: GA_X}]`, a number magnitude is `{type: ScalableFloat, value: n}`): call it first in a tool that reads the YAML itself.
+`longForm(document, type?)` returns a copy with every short form expanded (`abilities: [GA_X]` is
+`[{abilityClass: GA_X}]`, a number magnitude is `{type: ScalableFloat, value: n}`, an ability's `effects` is its `tasks`, an effect without `durationPolicy` gets the inferred one, `kind: Effect` is `kind: GameplayEffect`): call it first in a tool that reads the YAML itself. Without `type`, the document's `kind`, else its `$schema`, gives it.
 
 ## Files
 

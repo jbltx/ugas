@@ -27,6 +27,22 @@
     "keyword": "additionalProperties",
     "path": "tasks/0/params"
   },
+  "ability_effects_beside_tasks.yaml": {
+    "keyword": "not",
+    "path": ""
+  },
+  "ability_effects_empty.yaml": {
+    "keyword": "minItems",
+    "path": "effects"
+  },
+  "ability_effects_entry_unknown_key.yaml": {
+    "keyword": "additionalProperties",
+    "path": "effects/0"
+  },
+  "ability_effects_target_lower_case.yaml": {
+    "keyword": "enum",
+    "path": "effects/0/target"
+  },
   "ability_wait_any_child_invalid.yaml": {
     "keyword": "minimum",
     "path": "tasks/0/params/tasks/0/params/duration"
@@ -66,6 +82,10 @@
   "attribute_set_missing_attributes.yaml": {
     "keyword": "required",
     "path": ""
+  },
+  "bundle_kind_unknown_short_value.yaml": {
+    "keyword": "enum",
+    "path": "kind"
   },
   "bundle_missing_schema.yaml": {
     "keyword": "required",
@@ -171,10 +191,6 @@
     "keyword": "not",
     "path": ""
   },
-  "effect_missing_duration_policy.yaml": {
-    "keyword": "required",
-    "path": ""
-  },
   "effect_modifier_unknown_property.yaml": {
     "keyword": "additionalProperties",
     "path": "modifiers/0"
@@ -187,8 +203,16 @@
     "keyword": "exclusiveMinimum",
     "path": "duration"
   },
+  "effect_number_period_zero.yaml": {
+    "keyword": "exclusiveMinimum",
+    "path": "period"
+  },
   "effect_overflow_policy_without_max_instances.yaml": {
     "keyword": "required",
+    "path": ""
+  },
+  "effect_period_without_duration_or_policy.yaml": {
+    "keyword": "not",
     "path": ""
   },
   "effect_remove_effects_bad_tag.yaml": {

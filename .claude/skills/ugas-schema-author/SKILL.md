@@ -167,14 +167,18 @@ When the user asks you to create a gameplay entity:
    `AttributeSet`, `TagRegistry`, `GameplayController`, ...); there is no `id` key.
    `magnitude` and `duration` are `{type: ScalableFloat, value: -30}`, or the number alone
    (`-30`); an effect has `durationPolicy` and `duration`. An ability acts through `tasks`
-   (`{type: ApplyEffectToTarget, params: {effectClass: GE_X}}`), not `effects` or `onHit`,
+   (`{type: ApplyEffectToTarget, params: {effectClass: GE_X}}`), not `onHit` or `steps`,
    and its tag lists (`activationBlockedTags`, ...) sit at its top level. An attribute has
    `defaultBaseValue`, `min` and `max`. A modifier's `attribute` is the bare attribute name
    (`Health`). A controller lists `abilities`, an effect lists `gameplayCues`. A controller
    configuration requires `name` and at least one `attributeSets` entry. Short forms: a
    controller's `attributeSets`, `abilities` and `startupEffects` entries and a registry's
-   `tags` entries may be a plain name (`- GE_Regen` is `- effectClass: GE_Regen`); a tool
-   that reads the YAML itself expands them first with `longForm` from `@ugas/spec`.
+   `tags` entries may be a plain name (`- GE_Regen` is `- effectClass: GE_Regen`). Also valid,
+   though the long forms stay the default: an ability's `effects` list in place of `tasks`
+   that only apply effects (`- GE_X` is `ApplyEffectToOwner`, `{effect: GE_X, target: Target}`
+   is `ApplyEffectToTarget`); an effect without `durationPolicy` (`HasDuration` with a
+   `duration`, else `Instant`); a number `period`; `kind` `Effect`, `Ability`, `Controller`. A
+   tool that reads the YAML itself expands them first with `longForm` from `@ugas/spec`.
 
 4. **Generate YAML** — Produce clean, commented YAML files. Use the examples in
    `references/schemas.md` as style guides. Inside the UGAS repo, place output files in

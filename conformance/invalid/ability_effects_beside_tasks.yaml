@@ -1,0 +1,9 @@
+# label: invalid — effects is the short form of tasks, so an ability does not write both (§8)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+name: GA_Fireball
+effects:
+  - GE_FireballDamage
+tasks:
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_FireballDamage

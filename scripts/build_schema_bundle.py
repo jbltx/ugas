@@ -47,12 +47,14 @@ def load_type_body(path: Path, type_name: str) -> dict:
     return rewrite_refs(schema, type_name)
 
 
-def kind_of(body: dict) -> str:
-    """The fixed ``kind`` an entity schema declares at its root."""
-    kind = body.get("properties", {}).get("kind", {}).get("const")
-    if not isinstance(kind, str):
-        raise ValueError(f"schema {body.get('title')!r} declares no root kind const")
-    return kind
+def kinds_of(body: dict) -> list[str]:
+    """The ``kind`` values an entity schema declares at its root: its ``const``, or the
+    values of its ``enum`` (a long value and its short value, §1.3)."""
+    kind = body.get("properties", {}).get("kind", {})
+    values = [kind["const"]] if "const" in kind else kind.get("enum")
+    if not values or not all(isinstance(v, str) for v in values):
+        raise ValueError(f"schema {body.get('title')!r} declares no root kind const or enum")
+    return list(values)
 
 
 def build(schemas_dir: Path, version: str) -> dict:
@@ -63,13 +65,18 @@ def build(schemas_dir: Path, version: str) -> dict:
             continue
         defs[type_name] = load_type_body(path, type_name)
 
-    kinds = {t: kind_of(body) for t, body in defs.items()}
+    kinds = {t: kinds_of(body) for t, body in defs.items()}
     dispatch = []
     for t in defs:
         # kind decides; $schema types the document only when it has no kind.
         dispatch.append(
             {
-                "if": {"required": ["kind"], "properties": {"kind": {"const": kinds[t]}}},
+                "if": {
+                    "required": ["kind"],
+                    "properties": {
+                        "kind": {"const": kinds[t][0]} if len(kinds[t]) == 1 else {"enum": kinds[t]}
+                    },
+                },
                 "then": {"$ref": f"#/$defs/{t}"},
             }
         )
@@ -90,7 +97,7 @@ def build(schemas_dir: Path, version: str) -> dict:
     dispatch.append(
         {
             "if": {"required": ["kind"]},
-            "then": {"properties": {"kind": {"enum": sorted(kinds.values())}}},
+            "then": {"properties": {"kind": {"enum": sorted(v for values in kinds.values() for v in values)}}},
             "else": {
                 "required": ["$schema"],
                 "properties": {

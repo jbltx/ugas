@@ -213,6 +213,12 @@ HasDuration Effects::
 Infinite Effects::
   Modify the Current Value indefinitely until explicitly removed. Classic examples: passive auras, equipment bonuses, persistent status effects.
 
+`durationPolicy` MAY be left out: an effect without it is `HasDuration` when it has a `duration`,
+and `Instant` when it has none. `Infinite` is always written. Such an effect is the same document as
+the one with the inferred policy written, so a runtime MUST read them alike, and every rule for that
+policy holds for it. An effect with a `period` writes a `duration` or `durationPolicy: Infinite`; one
+with a `period` and neither `duration` nor `durationPolicy` is invalid.
+
 A durational effect that declares a `period` (§9.3) is the exception to "Base Value unchanged": its
 `Add`, `AddPost` and `Override` modifiers are not held as Current-Value modifiers. Each periodic
 execution writes them to the Base Value like an Instant effect, and those writes do *not* revert when
@@ -289,6 +295,9 @@ struct PeriodicSettings {
   executeOnApplication: boolean;
 }
 ----
+
+A `period` MAY be written as a number: `period: 1.0` is the short form of `period: { period: 1.0 }`.
+It is the same document as that long form, so a runtime MUST read them alike.
 
 Periodic effects behave like repeated Instant effects within a duration container. A periodic
 effect's `Add`, `AddPost` and `Override` modifiers are not Current-Value modifiers: each execution

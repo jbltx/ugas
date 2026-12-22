@@ -53,6 +53,24 @@ def main_exit(argv: list[str]) -> int:
         return checker_main(argv)
 
 
+def root_property_drift() -> list[str]:
+    """Types whose ROOT_PROPERTIES differ from the root properties of schemas/<type>.json."""
+    from check_example_references import ROOT_PROPERTIES
+
+    drift = []
+    schemas = Path(__file__).resolve().parent.parent / "schemas"
+    for path in sorted(schemas.glob("*.json")):
+        if path.stem not in ROOT_PROPERTIES:
+            drift.append(f"{path.stem}: not in ROOT_PROPERTIES")
+            continue
+        declared = [k for k in json.loads(path.read_text(encoding="utf-8")).get("properties", {})
+                    if k not in ("$schema", "kind")]
+        if sorted(declared) != sorted(ROOT_PROPERTIES[path.stem]):
+            drift.append(f"{path.stem}: schema {sorted(declared)} != ROOT_PROPERTIES "
+                         f"{sorted(ROOT_PROPERTIES[path.stem])}")
+    return drift
+
+
 def expect(name: str, errors: list[str], *needles: str) -> bool:
     missing = [n for n in needles if not any(n in e for e in errors)]
     if needles and missing or not needles and errors:
@@ -863,6 +881,45 @@ def main() -> int:
             "a nonexistent directory fails",
             ["not a directory"] if main_exit(["/nonexistent/ugas-pack"]) == 1 else [],
             "not a directory",
+        ),
+        expect(
+            "short kind values type a document; an effects entry names an effect (§1.3, §8)",
+            run(ge="""
+                kind: Effect
+                name: GE_Burn
+                duration: 3
+            """, ga="""
+                kind: Ability
+                name: GA_Fire
+                effects:
+                  - GE_Burn
+                  - {effect: GE_Nope, target: Target}
+            """),
+            "ga.yaml: effects.effect 'GE_Nope' names no effect",
+        ),
+        expect(
+            "a cost with no durationPolicy and no duration is Instant; with a duration it is not (§9.2)",
+            run(cost="""
+                kind: Effect
+                name: GE_Cost
+            """, slow="""
+                kind: Effect
+                name: GE_SlowCost
+                duration: 2
+            """, ga="""
+                kind: Ability
+                name: GA_A
+                cost: GE_Cost
+            """, gb="""
+                kind: Ability
+                name: GA_B
+                cost: GE_SlowCost
+            """),
+            "gb.yaml: cost 'GE_SlowCost' must be an Instant effect",
+        ),
+        expect(
+            "ROOT_PROPERTIES lists the root properties of every schema",
+            root_property_drift(),
         ),
         expect(
             "the shipped examples resolve",

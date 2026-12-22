@@ -56,7 +56,12 @@ type Node = {
 const NODES = map.nodes as unknown as Record<string, Node>;
 const EXCEPTIONS = map.exceptions as Record<string, string>;
 const CORE_PARAMS = map.coreTaskParams as Record<string, Record<string, string>>;
-const KIND_TO_TYPE = new Map(Object.entries(map.kinds).map(([t, k]) => [k as string, t as FormatType]));
+/** Short kind values (§1.3): read as the long value; the converter never writes them. */
+const SHORT_KINDS: Record<string, FormatType> = { Effect: 'gameplay_effect', Ability: 'gameplay_ability', Controller: 'gameplay_controller' };
+const KIND_TO_TYPE = new Map<string, FormatType>([
+  ...Object.entries(map.kinds).map(([t, k]) => [k as string, t as FormatType] as [string, FormatType]),
+  ...Object.entries(SHORT_KINDS),
+]);
 
 /** The D1 rename of a property name: lower the first letter, with the listed exceptions. */
 export function camelKey(name: string): string {
@@ -87,7 +92,14 @@ export function documentType(doc: unknown): Typed {
   if (typeof d.kind === 'string') {
     const t = KIND_TO_TYPE.get(d.kind) ?? null;
     if (!t) return { type: null, by: null, note: `unknown kind ${d.kind}` };
-    const note = fromSchema && fromSchema !== t ? `$schema names ${fromSchema}, kind ${d.kind} decides` : undefined;
+    // A $schema that is not the canonical URL of the kind's schema (any version) is a note (§1.3).
+    const canonical = typeof d.$schema === 'string' && new RegExp(`^https://ugas\\.jbltx\\.com/[^/]+/schemas/${t}\\.json$`).test(d.$schema);
+    const note =
+      typeof d.$schema !== 'string' || canonical
+        ? undefined
+        : fromSchema && fromSchema !== t
+          ? `$schema names ${fromSchema}, kind ${d.kind} decides`
+          : `$schema ${d.$schema} is not the canonical URL of kind ${d.kind}; kind decides`;
     return { type: t, by: 'kind', ...(note ? { note } : {}) };
   }
   if (fromSchema) return { type: fromSchema, by: '$schema' };
@@ -132,12 +144,16 @@ export function fromJs(value: unknown): TreeNode<string> {
 /** What the walker decided for one key. */
 export type Action<R> =
   | { ref: R; kind: 'rename'; from: string; to: string; path: string }
-  | { ref: R; kind: 'move'; from: string; path: string };
+  | { ref: R; kind: 'move'; from: string; path: string }
+  /** An old key whose new spelling is also in the object: the old one is dropped. */
+  | { ref: R; kind: 'drop'; from: string; to: string; path: string };
 
 export interface Plan<R> {
   actions: Action<R>[];
   /** JSON-pointer-like paths (old keys) of keys no schema place declares. */
   unplaced: string[];
+  /** Keys written twice, old and new spelling (`/DurationPolicy -> durationPolicy`): the camelCase value is kept. */
+  conflicts: string[];
 }
 
 // ---------------------------------------------------------------------------------------
@@ -243,7 +259,18 @@ const pointer = (path: string, key: string | number) => `${path}/${String(key).r
 export function plan<R>(tree: TreeNode<R>, type: FormatType): Plan<R> {
   const actions: Action<R>[] = [];
   const unplaced: string[] = [];
+  const conflicts: string[] = [];
   const root = TYPES[type].root;
+  /** A rename, or a drop when the object already holds the new spelling. */
+  const rename = (t: TreeNode<R>, pair: TreePair<R>, to: string, here: string): boolean => {
+    if (t.pairs?.some((p) => p.key === to)) {
+      actions.push({ ref: pair.ref, kind: 'drop', from: pair.key, to, path: here });
+      conflicts.push(`${here} -> ${to}`);
+      return true;
+    }
+    actions.push({ ref: pair.ref, kind: 'rename', from: pair.key, to, path: here });
+    return false;
+  };
 
   const walk = (t: TreeNode<R>, ids: string[], path: string) => {
     if (!ids.length) return;
@@ -306,7 +333,7 @@ export function plan<R>(tree: TreeNode<R>, type: FormatType): Plan<R> {
           continue;
         }
         const to = entry.to as string;
-        if (to !== pair.key) actions.push({ ref: pair.ref, kind: 'rename', from: pair.key, to, path: here });
+        if (to !== pair.key && rename(t, pair, to, here)) continue;
         if (from === 'Params' && coreParams) {
           walkParams(pair.value, children, here, coreParams);
           continue;
@@ -347,7 +374,7 @@ export function plan<R>(tree: TreeNode<R>, type: FormatType): Plan<R> {
         }
       }
       if (fromVocab) {
-        if (fromVocab[1] !== pair.key) actions.push({ ref: pair.ref, kind: 'rename', from: pair.key, to: fromVocab[1], path: here });
+        if (fromVocab[1] !== pair.key && rename(t, pair, fromVocab[1], here)) continue;
       } else if (!children.length) {
         unplaced.push(here);
       }
@@ -356,7 +383,7 @@ export function plan<R>(tree: TreeNode<R>, type: FormatType): Plan<R> {
   };
 
   walk(tree, [root], '');
-  return { actions, unplaced };
+  return { actions, unplaced, conflicts };
 }
 
 // ---------------------------------------------------------------------------------------
@@ -366,7 +393,9 @@ export interface ConvertResult<T = unknown> {
   document: T;
   /** Paths (old keys) of keys no schema place declares; they are kept as they are. */
   unplaced: string[];
-  /** Number of keys renamed or moved. */
+  /** Keys written in both spellings (old path -> new key); the camelCase value is kept. */
+  conflicts: string[];
+  /** Number of keys renamed, moved or dropped. */
   changes: number;
 }
 
@@ -377,7 +406,7 @@ export interface ConvertResult<T = unknown> {
 export function convertDocument<T = unknown>(doc: unknown, type: FormatType): ConvertResult<T> {
   if (!Object.hasOwn(TYPES, type)) throw new Error(`unknown document type ${type}`);
   const tree = fromJs(doc);
-  const { actions, unplaced } = plan(tree, type);
+  const { actions, unplaced, conflicts } = plan(tree, type);
   const index = new Map(actions.map((a) => [a.path, a]));
   const build = (t: TreeNode<string>, path: string): unknown => {
     if (t.items) return t.items.map((it, i) => build(it, pointer(path, i)));
@@ -386,6 +415,7 @@ export function convertDocument<T = unknown>(doc: unknown, type: FormatType): Co
     for (const p of t.pairs) {
       const here = pointer(path, p.key);
       const a = index.get(here);
+      if (a?.kind === 'drop') continue;
       const value = build(p.value, here);
       if (a?.kind === 'move') {
         if (value && typeof value === 'object' && !Array.isArray(value)) Object.assign(out, value);
@@ -395,7 +425,7 @@ export function convertDocument<T = unknown>(doc: unknown, type: FormatType): Co
     }
     return out;
   };
-  return { document: build(tree, '') as T, unplaced, changes: actions.length };
+  return { document: build(tree, '') as T, unplaced, conflicts, changes: actions.length };
 }
 
 /**
@@ -413,7 +443,7 @@ export function convertPath(doc: unknown, type: FormatType, path: (string | numb
     p = pointer(p, seg);
     const a = byPath.get(p);
     if (a?.kind === 'move') continue;
-    out.push(a?.kind === 'rename' ? a.to : seg);
+    out.push(a?.kind === 'rename' || a?.kind === 'drop' ? a.to : seg);
   }
   return out;
 }

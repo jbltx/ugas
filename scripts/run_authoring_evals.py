@@ -55,8 +55,9 @@ STAGES = ("files", "schema", "references", "entities", "behaviour")
 SKILLS = ("ugas-schema-author", "gameplay-creator-assistant")
 # kind value -> type name, from the root kind each entity schema declares.
 KIND_TYPES = {
-    body["properties"]["kind"]["const"]: name
+    kind: name
     for name, body in build_schema_bundle.build(ROOT / "schemas", "v0")["$defs"].items()
+    for kind in build_schema_bundle.kinds_of(body)
 }
 PLACEHOLDER = "%%UGAS_VERSION%%"
 SCHEMA_URL = re.compile(r"^https://ugas\.jbltx\.com/(?P<version>[^/]+)/schemas/(?P<type>[a-z_]+)\.json$")

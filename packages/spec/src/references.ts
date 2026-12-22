@@ -110,7 +110,7 @@ const ROOT_PROPERTIES: Record<string, readonly string[]> = {
   gameplay_ability: [
     'name', 'abilityTags', 'blockAbilitiesWithTags', 'cancelAbilitiesWithTags',
     'activationRequiredTags', 'activationBlockedTags', 'activationOwnedTags', 'cost',
-    'cooldown', 'instancing', 'maxRange', 'asyncValidation', 'tasks', 'metadata',
+    'cooldown', 'instancing', 'maxRange', 'asyncValidation', 'tasks', 'effects', 'metadata',
   ],
   gameplay_tag: ['tags'],
   gameplay_controller: [
@@ -177,6 +177,10 @@ const KINDS: Record<string, string> = {
   Curve: 'curve',
   GCSnapshot: 'gc_snapshot',
   WorldSave: 'world_save',
+  // Short kind values (§1.3).
+  Effect: 'gameplay_effect',
+  Ability: 'gameplay_ability',
+  Controller: 'gameplay_controller',
 };
 
 /**
@@ -375,6 +379,10 @@ export function checkReferences(
     }
   };
 
+  /** The effect's durationPolicy; absent, HasDuration with a duration, else Instant (§9.2). */
+  const policy = (effect: unknown): unknown =>
+    isDict(effect) && 'durationPolicy' in effect ? get(effect, 'durationPolicy') : isDict(effect) && 'duration' in effect ? 'HasDuration' : 'Instant';
+
   for (const [src, ability] of of('gameplay_ability')) {
     for (const field of ['cost', 'cooldown']) {
       if (get(ability, field) !== null) expect(src, field, get(ability, field), 'effect');
@@ -383,13 +391,13 @@ export function checkReferences(
     // Cooldown.* tag, because that tag is the cooldown check.
     const costName = get(ability, 'cost');
     const cost = costName !== null ? effectsByName.get(costName) : undefined;
-    if (cost !== undefined && get(cost, 'durationPolicy') !== 'Instant') {
+    if (cost !== undefined && policy(cost) !== 'Instant') {
       issues.push({ path: src, message: `cost '${pyStr(costName)}' must be an Instant effect (§8.3)` });
     }
     const cooldownName = get(ability, 'cooldown');
     const cooldown = cooldownName !== null ? effectsByName.get(cooldownName) : undefined;
     if (cooldown !== undefined) {
-      if (get(cooldown, 'durationPolicy') === 'Instant') {
+      if (policy(cooldown) === 'Instant') {
         issues.push({ path: src, message: `cooldown '${pyStr(cooldownName)}' must be a durational effect (§8.3)` });
       }
       if (!items(get(cooldown, 'grantedTags')).some((t) => typeof t === 'string' && t.startsWith('Cooldown.'))) {
@@ -410,6 +418,8 @@ export function checkReferences(
       tags(src, field, get(ability, field));
     }
     taskRefs(src, get(ability, 'tasks'));
+    // The effects list is the short form of ApplyEffectTo* tasks (§8, §10.8).
+    for (const entry of entries(get(ability, 'effects'), 'effect')) expect(src, 'effects.effect', get(entry, 'effect'), 'effect');
   }
 
   const setAttributes = new Map<unknown, Set<unknown>>();

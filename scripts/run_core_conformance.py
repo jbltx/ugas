@@ -239,6 +239,7 @@ def load_corpus(corpus: Path, genres: Path | None = None) -> list:
             problems.append(f"{path.name}: {where}: {error.message}")
         if errors or kinds:
             continue
+        scenario = long_form_scenario(scenario)
         if scenario["id"] != scenario_id:
             problems.append(f"{path.name}: id {scenario['id']!r} does not match the "
                             f"file name")
@@ -1614,6 +1615,8 @@ KIND_TYPES = {
     "TagRegistry": "gameplay_tag", "GCSnapshot": "gc_snapshot", "InputAction": "input_action",
     "InputActionSet": "input_action_set", "InputMapping": "input_mapping",
     "InputModifier": "input_modifier", "Scene": "scene", "WorldSave": "world_save",
+    # Short kind values (§1.3).
+    "Effect": "gameplay_effect", "Ability": "gameplay_ability", "Controller": "gameplay_controller",
 }
 
 
@@ -1679,7 +1682,7 @@ def neutral_effect(document: dict, where: str) -> dict:
         raise CorpusError(f"{where}: effect {name!r} uses {unsupported}, which a "
                           f"core scenario cannot model (an engine seam or a "
                           f"multi-controller feature)")
-    effect = {k: document[k] for k in CONVERTED_EFFECT_FIELDS if k in document}
+    effect = long_form_effect({k: document[k] for k in CONVERTED_EFFECT_FIELDS if k in document})
     if "duration" in effect:
         effect["duration"] = scalar_magnitude(effect["duration"], f"{where}: {name} Duration")
     if "grantedAbilities" in effect:
@@ -1710,6 +1713,56 @@ def long_form_controller(controller: dict) -> dict:
         if field in controller:
             controller[field] = [{key: e} if isinstance(e, str) else e for e in controller[field]]
     return controller
+
+
+def long_form_effect(effect: dict) -> dict:
+    """An effect in the long form its short forms stand for: an absent `durationPolicy`
+    is `HasDuration` with a `duration`, else `Instant` (§9.2); a number `period` n is
+    `{period: n}` (§9.3)."""
+    effect = dict(effect)
+    if "durationPolicy" not in effect:
+        effect["durationPolicy"] = "HasDuration" if "duration" in effect else "Instant"
+    period = effect.get("period")
+    if isinstance(period, (int, float)) and not isinstance(period, bool):
+        effect["period"] = {"period": period}
+    return effect
+
+
+def long_form_ability(ability: dict) -> dict:
+    """An ability with its `effects` list as the tasks it stands for (§8, §10.8): one
+    `ApplyEffectToOwner` (target `Self`, the default) or `ApplyEffectToTarget` per entry,
+    in listed order; a string entry is `{effect: <string>}`. When an entry is not one of
+    those (an empty name, no string `effect`, a `target` other than `Self` or `Target`),
+    `effects` is left as written."""
+    def readable(entry: object) -> bool:
+        if isinstance(entry, str):
+            return entry != ""
+        return (isinstance(entry, dict) and isinstance(entry.get("effect"), str)
+                and entry.get("target", "Self") in ("Self", "Target"))
+
+    if "effects" not in ability or not isinstance(ability["effects"], list) \
+            or not all(readable(e) for e in ability["effects"]):
+        return ability
+    tasks = []
+    for entry in ability["effects"]:
+        entry = {"effect": entry} if isinstance(entry, str) else entry
+        task_type = "ApplyEffectToTarget" if entry.get("target") == "Target" else "ApplyEffectToOwner"
+        tasks.append({"type": task_type, "params": {"effectClass": entry["effect"]}})
+    return {("tasks" if k == "effects" else k): (tasks if k == "effects" else v)
+            for k, v in ability.items()}
+
+
+def long_form_scenario(scenario: dict) -> dict:
+    """The scenario with its inline world's effects and abilities in long form."""
+    world = scenario.get("world")
+    if not isinstance(world, dict):
+        return scenario
+    world = dict(world)
+    if "effects" in world:
+        world["effects"] = [long_form_effect(e) for e in world["effects"]]
+    if "abilities" in world:
+        world["abilities"] = [long_form_ability(a) for a in world["abilities"]]
+    return {**scenario, "world": world}
 
 
 def pack_world(scenario: dict, genres: Path) -> dict:

@@ -481,11 +481,23 @@ Ability:
     - type: string                # Task type name (§10.8)
       params: object              # Task-specific parameters
 
+  effects:                        # Short form of tasks; not written beside them
+    - effect: string              # Effect name; a string entry is {effect: <string>}
+      target: enum                # Self (default) | Target
+
   metadata:
     displayName: string
     description: string
     icon: string
 ----
+
+An ability whose tasks only apply effects MAY write `effects` instead of `tasks`, a list of at least one entry. Each entry is
+an effect name, or `{effect, target}` with `target` `Self` (the default: the GC that owns the
+ability) or `Target`. The list is the short form of a `tasks` list with one task per entry, in
+listed order: `ApplyEffectToOwner` for `Self` and `ApplyEffectToTarget` for `Target`, each with
+`params: {effectClass: <effect>}` and nothing else (§10.8). `effects: [GE_ManaSurge, {effect:
+GE_FireballDamage, target: Target}]` is the same document as that `tasks` list, so a runtime MUST
+read them alike. A document does not write both `effects` and `tasks`.
 
 '''
 

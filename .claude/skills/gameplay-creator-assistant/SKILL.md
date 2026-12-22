@@ -262,8 +262,11 @@ Use this as the completeness checklist:
    `handle` or `remainingDuration`): a save is a `gc_snapshot` document (§14). Provide at least the
    player; add enemies/NPCs when the brief calls for combat targets. A controller configuration
    requires `name` and at least one `attributeSets` entry. An entry of its three lists may be
-   a plain name (`- GA_Jump`); a tool that reads the YAML itself expands such short forms
-   first with `longForm` from `@ugas/spec`.
+   a plain name (`- GA_Jump`). Write the long forms; these short forms are also valid: an
+   ability's `effects` list for tasks that only apply effects, an effect without
+   `durationPolicy` (`HasDuration` with a `duration`, else `Instant`), a number `period`, and
+   `kind` `Effect`, `Ability` or `Controller`. A tool that reads the YAML itself expands
+   short forms first with `longForm` from `@ugas/spec`.
 6. **Engine seams** — the list of what the engine must supply for the data to play (§15.5).
    See *Name the engine seams* below.
 
