@@ -368,7 +368,7 @@ function Server_ApplyDerivedEffect(
 
 ===== Authoritative-only effects
 
-Some effects MUST only ever be applied by the server (e.g., spawn effects, death effects, anti-cheat corrections). Such an effect SHOULD be marked by listing `Gameplay.Effect.AuthoritativeOnly` in its `effectTags`, and implementations MUST refuse to apply an effect whose `effectTags` contain `Gameplay.Effect.AuthoritativeOnly` on a client, even speculatively under a prediction key. A `Cost` or `Cooldown` effect refused this way does not fail the speculative Commit (§8.4). A client that refuses such an effect has still drawn its seed when the effect has `Executions` (§9.5 rule 3).
+Some effects MUST only ever be applied by the server (e.g., spawn effects, death effects, anti-cheat corrections). Such an effect SHOULD be marked by listing `Gameplay.Effect.AuthoritativeOnly` in its `effectTags`, and implementations MUST refuse to apply an effect whose `effectTags` contain `Gameplay.Effect.AuthoritativeOnly` on a client, even speculatively under a prediction key. A `Cost` or `Cooldown` effect refused this way does not fail the speculative Commit (§8.4). A client that refuses such an effect has still drawn its seed when the effect has `executions` (§9.5 rule 3).
 
 [[prediction-model]]
 ==== 13.8 Prediction Model (Normative)
