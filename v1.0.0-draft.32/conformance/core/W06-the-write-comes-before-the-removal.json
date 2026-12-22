@@ -1,0 +1,93 @@
+{
+  "id": "W06-the-write-comes-before-the-removal",
+  "series": "W",
+  "title": "An Instant write is made under the bound of the effect it then removes",
+  "spec": [
+    "5.4",
+    "9.1"
+  ],
+  "comment": "Health 100 with Max: MaxHealth. Fortify is Infinite, adds 50 MaxHealth and has effectTags Buff.Fortify. Purge at 1 is Instant, adds 30 Health and lists Buff. The write comes first, under a Max of 150: Base Value 130. Then Fortify is removed: Max 100, Health reads 100 and its Base Value stays 130 (as B07). Had the removal come first, the Base Value would be 100.",
+  "world": {
+    "attributes": [
+      {
+        "name": "MaxHealth",
+        "baseValue": 100
+      },
+      {
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Fortify",
+        "durationPolicy": "Infinite",
+        "effectTags": [
+          "Buff.Fortify"
+        ],
+        "modifiers": [
+          {
+            "attribute": "MaxHealth",
+            "operation": "Add",
+            "magnitude": 50
+          }
+        ]
+      },
+      {
+        "name": "Purge",
+        "durationPolicy": "Instant",
+        "removeEffectsWithTags": [
+          "Buff"
+        ],
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Fortify"
+    },
+    {
+      "id": "purge",
+      "at": 1,
+      "apply": "Purge"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "Fortify",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "purge",
+      "current": {
+        "Health": 100,
+        "MaxHealth": 100
+      },
+      "base": {
+        "Health": 130
+      }
+    }
+  ]
+}

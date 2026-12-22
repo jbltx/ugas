@@ -1,0 +1,124 @@
+# Example: Tag Registry
+# Demonstrates hierarchical tag definitions for a game
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+tags:
+  # State tags
+  - tag: State.Alive
+    description: Entity is alive and active
+    allowMultiple: false
+
+  - tag: State.Dead
+    description: Entity is dead
+    allowMultiple: false
+
+  - tag: State.Combat
+    description: Entity is in combat
+    allowMultiple: false
+
+  # Debuff tags
+  - tag: State.Debuff.Stunned
+    description: Entity is stunned and cannot act
+    allowMultiple: false
+
+  - tag: State.Debuff.Silenced
+    description: Entity cannot cast spells
+    allowMultiple: false
+
+  # Buff tags
+  - tag: State.Buff.Regenerating
+    description: Entity is regenerating health over time
+    allowMultiple: false
+
+  # Ability tags
+  - tag: Ability.Magic.Fireball
+    description: Fireball spell ability
+    allowMultiple: false
+
+  - tag: Ability.Offensive
+    description: Ability that deals damage
+    allowMultiple: true
+
+  # Ability activation tags (fireball_ability.yaml)
+  - tag: State.CanCast
+    description: Entity is able to cast spells
+    allowMultiple: false
+
+  - tag: State.Silenced
+    description: Entity is silenced and cannot activate magic abilities
+    allowMultiple: false
+
+  - tag: State.Stunned
+    description: Entity is stunned and cannot activate abilities
+    allowMultiple: false
+
+  - tag: State.Disarmed.Magic
+    description: Entity cannot use magic abilities
+    allowMultiple: false
+
+  - tag: State.Casting
+    description: Entity is casting a spell
+    allowMultiple: false
+
+  - tag: State.Busy
+    description: Entity is performing an action
+    allowMultiple: false
+
+  # Effect tags (damage_effect.yaml)
+  - tag: State.Damaged
+    description: Entity has just taken damage
+    allowMultiple: false
+
+  # Cooldown tags (fireball_cooldown_effect.yaml)
+  - tag: Cooldown.Ability.Fireball
+    description: Fireball is on cooldown
+    allowMultiple: false
+
+  # Event tags
+  - tag: Event.Montage.CastPoint
+    description: Cast animation reached the point where the spell is released
+    allowMultiple: false
+
+  # Gameplay cue tags
+  - tag: GameplayCue.Character.Damage
+    description: Plays hit feedback when a character takes damage
+    allowMultiple: false
+
+  # Input action set tags (onfoot_action_set.yaml)
+  - tag: State.InVehicle
+    description: Entity is driving or riding a vehicle
+    allowMultiple: false
+
+  - tag: State.Cutscene
+    description: A cutscene has taken control of the entity
+    allowMultiple: false
+
+  # Input action tags (fire_action.yaml, onfoot_actions.yaml)
+  - tag: Input.Type.Combat
+    description: Combat input, disabled in bulk when combat is not allowed
+    allowMultiple: false
+
+  - tag: Input.Type.Movement
+    description: Movement input
+    allowMultiple: false
+
+  # Scene tags (arena_scene.yaml)
+  - tag: Rank.Runt
+    description: A weaker instance of its kind
+    allowMultiple: false
+
+  - tag: Zone.Hazard.Fire
+    description: Occupant is standing in a fire hazard
+    allowMultiple: false
+
+  - tag: Spawn.Player
+    description: Spawn point usable by the player
+    allowMultiple: false
+
+  # Region-applied burn (lava_burn_effect.yaml)
+  - tag: State.Debuff.Burning
+    description: Taking periodic fire damage
+    allowMultiple: true
+
+  - tag: DamageType.Fire
+    description: Effect-level tag (effectTags) classifying fire damage; never granted to a target

@@ -1,0 +1,84 @@
+{
+  "id": "E06-wait-completes-before-the-executions-of-its-instant",
+  "series": "E",
+  "title": "Survival: food eaten at the instant hunger decays is eaten first",
+  "spec": [
+    "5.2",
+    "9.3",
+    "10.7"
+  ],
+  "comment": "genres/survival-crafting, GC_PlayerCharacter as shipped: Hunger 100 of 100, Food 2, and GE_HungerDecay takes 0.5 Hunger at 1, 2, 3. GA_ConsumeFood at 0.5 spends one Food and waits 1.5: the wait is due at 2, the instant of the second decay. The wait completes before the executions of its instant (10.7 rule 8): GE_EatFood writes 99.5 + 40, clamped to 100, and the decay then leaves 99.5. The other order would leave 100 (99 + 40, clamped), and no meal at all would leave 99.",
+  "pack": {
+    "name": "survival-crafting",
+    "controller": "GC_PlayerCharacter"
+  },
+  "timeline": [
+    {
+      "id": "eat",
+      "at": 0.5,
+      "activate": "GA_ConsumeFood"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "eat",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "eat",
+      "current": {
+        "Food": 1,
+        "Hunger": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 1.9,
+      "current": {
+        "Hunger": 99.5
+      }
+    },
+    {
+      "check": "active",
+      "at": 1.9,
+      "ability": "GA_ConsumeFood",
+      "active": true
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Hunger": 99.5
+      },
+      "base": {
+        "Hunger": 99.5
+      }
+    },
+    {
+      "check": "active",
+      "at": 2,
+      "ability": "GA_ConsumeFood",
+      "active": false
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Hunger": 99
+      }
+    },
+    {
+      "check": "events",
+      "effect": "GE_EatFood",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        }
+      ]
+    }
+  ]
+}

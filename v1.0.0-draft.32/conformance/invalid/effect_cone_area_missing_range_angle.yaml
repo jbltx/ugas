@@ -1,0 +1,6 @@
+# label: invalid — a Cone area needs a range (Radius) and halfAngleDeg (§17.3)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+name: GE_FireBreath
+durationPolicy: Instant
+area:
+  shape: Cone

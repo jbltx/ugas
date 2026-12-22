@@ -1,0 +1,6 @@
+# label: invalid — a curve point has both In and Out (§9.4.2)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/curve.json
+name: DamageCurve
+points:
+  - { in: 1, out: 25 }
+  - { in: 5 }

@@ -1,0 +1,16 @@
+# label: valid — a controller configuration: Name, startup effect, always-on tags, team (§4.6)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+name: GC_Goblin
+ownerActor:
+  actorType: Enemy
+attributeSets:
+  - name: VitalsSet
+    attributes:
+      - name: Health
+        baseValue: 60
+startupEffects:
+  - effectClass: GE_Passive_Regen
+ownedTags:
+  - Creature.Goblin
+team: Enemy
+replicationMode: None

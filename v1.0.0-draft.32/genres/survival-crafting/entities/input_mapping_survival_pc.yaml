@@ -1,0 +1,71 @@
+# PC keyboard + mouse mapping for the SurvivalOnFoot action set. Move uses a WASD composite; Look
+# uses raw mouse axes with a MouseSensitivity modifier. Gather/Interact is a hold-to-harvest on E
+# (holdThreshold distinguishes a quick interact tap from a sustained gather); Eat and Drink sit on
+# the number row; Craft and Build open their respective modes.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+actionSet: SurvivalOnFoot
+platform: PC
+bindings:
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W
+      down:
+        device: Keyboard
+        input: Key.S
+      left:
+        device: Keyboard
+        input: Key.A
+      right:
+        device: Keyboard
+        input: Key.D
+
+  - action: Look
+    inputs:
+      - device: Mouse
+        input: Mouse.Axis.X
+      - device: Mouse
+        input: Mouse.Axis.Y
+    modifiers:
+      - MouseSensitivity
+
+  - action: Jump
+    inputs:
+      - device: Keyboard
+        input: Key.Space
+
+  - action: Sprint
+    inputs:
+      - device: Keyboard
+        input: Key.LeftShift
+
+  - action: Gather
+    inputs:
+      - device: Keyboard
+        input: Key.E
+    holdThreshold: 0.25
+
+  - action: Craft
+    inputs:
+      - device: Keyboard
+        input: Key.C
+
+  - action: Build
+    inputs:
+      - device: Keyboard
+        input: Key.B
+
+  - action: ConsumeFood
+    inputs:
+      - device: Keyboard
+        input: Key.1
+
+  - action: Drink
+    inputs:
+      - device: Keyboard
+        input: Key.2
+metadata:
+  displayName: Survival On Foot - PC
+  description: Keyboard and mouse bindings for the survival on-foot action set

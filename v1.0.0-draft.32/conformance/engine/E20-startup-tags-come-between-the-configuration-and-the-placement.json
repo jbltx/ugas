@@ -1,0 +1,124 @@
+{
+  "id": "E20-startup-tags-come-between-the-configuration-and-the-placement",
+  "series": "E",
+  "title": "startupTags follow the configuration's effects and precede startupEffects, as a grant of their own",
+  "spec": [
+    "9.1",
+    "9.7",
+    "18.2"
+  ],
+  "comment": "Cadet: Armor 10, owned tags [Unit], startup effect Recruit (Infinite, Armor +5, applicationBlockedTags Rank.Elite). The placement adds startupTags [Rank.Elite, Unit] and startupEffects [EliteArmor] (Infinite, Armor +20, applicationRequiredTags Rank.Elite). 18.2 rule 3: the 4.3 sequence first (owned tags, then Recruit, which Rank.Elite does not block yet: +5), then the startupTags effect, then EliteArmor, which now finds Rank.Elite: +20. Armor 10 + 5 + 20 = 35, base 10. Unit is held twice, once by the configuration's generated effect and once by the placement's (18.2 rule 5); Rank.Elite once. Tags before Recruit would give 30 (Recruit blocked); EliteArmor before the tags would give 15 (EliteArmor rejected).",
+  "world": {
+    "configurations": [
+      {
+        "name": "Cadet",
+        "attributes": [
+          {
+            "name": "Armor",
+            "baseValue": 10
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ],
+        "startup_effects": [
+          "Recruit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "name": "Recruit",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
+          }
+        ],
+        "applicationBlockedTags": [
+          "Rank.Elite"
+        ]
+      },
+      {
+        "name": "EliteArmor",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 20
+          }
+        ],
+        "applicationRequiredTags": [
+          "Rank.Elite"
+        ]
+      }
+    ],
+    "scene": {
+      "name": "Parade",
+      "placements": [
+        {
+          "controller": "Cadet",
+          "instanceId": "elite",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "startupTags": [
+            "Rank.Elite",
+            "Unit"
+          ],
+          "startupEffects": [
+            {
+              "effectClass": "EliteArmor"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "elite",
+      "at": 0,
+      "current": {
+        "Armor": 35
+      },
+      "base": {
+        "Armor": 10
+      },
+      "tags": {
+        "Unit": 2,
+        "Rank.Elite": 1
+      }
+    },
+    {
+      "check": "events",
+      "controller": "elite",
+      "effect": "Recruit",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "elite",
+      "effect": "EliteArmor",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "A4-ungrant-retires-in-start-order-not-commit-order",
+  "description": "Ungrant ends the active attempts in attempt order, which is the order they were started (§8.6), not the order they committed: B commits before A, and A still ends first.",
+  "model": "async",
+  "steps": [
+    {
+      "op": "start",
+      "args": {
+        "id": "A"
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B",
+        "ability": "Other"
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "B"
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "active": [
+          "A",
+          "B"
+        ],
+        "pending": [],
+        "mana": 80,
+        "commits": [
+          "B",
+          "A"
+        ]
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "granted": false
+      },
+      "expect": {
+        "active": [],
+        "pending": [],
+        "tags": [],
+        "mana": 80,
+        "commits": [
+          "B",
+          "A"
+        ],
+        "cooldowns": [
+          "Other",
+          "Spell"
+        ],
+        "terminal": {
+          "A": "Accepted",
+          "B": "Accepted"
+        },
+        "trace": [
+          "pending:A",
+          "pending:B",
+          "accepted:B",
+          "accepted:A",
+          "ended:A",
+          "ended:B"
+        ]
+      }
+    }
+  ]
+}

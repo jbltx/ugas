@@ -1,0 +1,99 @@
+{
+  "id": "S45-a-record-lists-the-grants-it-holds",
+  "series": "S",
+  "title": "A snapshot writes the grants no instance holds, and on each record the grants its instance holds",
+  "spec": [
+    "9.8",
+    "14.2",
+    "14.3"
+  ],
+  "comment": "The configuration grants Attack, bound to Fire. Kit, applied at 1, grants Bandage and Splint. The snapshot at 2 lists Attack in grantedAbilities, and Kit's record carries two grantHandles: Bandage and Splint are not in grantedAbilities (14.2). The restore gives the three grants back in the same order.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Mana",
+        "baseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "abilityClass": "Attack",
+        "inputId": "Fire"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
+          {
+            "abilityClass": "Bandage"
+          },
+          {
+            "abilityClass": "Splint"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Kit",
+      "id": "k"
+    },
+    {
+      "at": 2,
+      "save": "mid"
+    },
+    {
+      "at": 2,
+      "restore": "mid",
+      "id": "load"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "grants": [
+        {
+          "abilityClass": "Attack",
+          "level": 1,
+          "inputId": "Fire"
+        }
+      ],
+      "effects": [
+        {
+          "effectClass": "Kit",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "grantHandles": 2
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "after": "load",
+      "grants": [
+        {
+          "ability": "Attack",
+          "level": 1,
+          "input": "Fire"
+        },
+        {
+          "ability": "Bandage",
+          "level": 1,
+          "held_by": "k"
+        },
+        {
+          "ability": "Splint",
+          "level": 1,
+          "held_by": "k"
+        }
+      ]
+    }
+  ]
+}

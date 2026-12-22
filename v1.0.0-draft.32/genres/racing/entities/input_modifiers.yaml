@@ -1,0 +1,37 @@
+# Input modifiers shared by racing input mappings.
+# StickDeadzone and TriggerDeadzone clean up analog noise;
+# SteeringSensitivity applies an S-curve for progressive steering feel.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+name: StickDeadzone
+type: DeadZone
+params:
+  deadZoneShape: Radial
+  innerThreshold: 0.15
+  outerThreshold: 0.95
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Radial dead zone for analog stick inputs
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+name: TriggerDeadzone
+type: DeadZone
+params:
+  deadZoneShape: Axial
+  innerThreshold: 0.05
+  outerThreshold: 0.98
+userConfigurable: false
+metadata:
+  displayName: Trigger Dead Zone
+  description: Axial dead zone for trigger inputs
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+name: SteeringSensitivity
+type: ResponseCurve
+params:
+  curveType: SCurve
+userConfigurable: true
+metadata:
+  displayName: Steering Sensitivity
+  description: S-curve response for progressive steering feel

@@ -1,0 +1,84 @@
+{
+  "id": "C12-instant-multiply-ignores-channels",
+  "series": "C",
+  "title": "Channel grouping does not apply to a Base Value write",
+  "spec": [
+    "5.2"
+  ],
+  "comment": "Two Instant Multiply +0.5 modifiers sharing a Channel each scale the Base Value independently, in authored order: 100 x 1.5 x 1.5 = 225. The same two as durational modifiers would aggregate to x2.0 (Temporary: 100 -> 200).",
+  "world": {
+    "attributes": [
+      {
+        "name": "Permanent",
+        "baseValue": 100
+      },
+      {
+        "name": "Temporary",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Training",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Permanent",
+            "operation": "Multiply",
+            "magnitude": 0.5,
+            "channel": "Growth"
+          },
+          {
+            "attribute": "Permanent",
+            "operation": "Multiply",
+            "magnitude": 0.5,
+            "channel": "Growth"
+          }
+        ]
+      },
+      {
+        "name": "Potion",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Temporary",
+            "operation": "Multiply",
+            "magnitude": 0.5,
+            "channel": "Growth"
+          },
+          {
+            "attribute": "Temporary",
+            "operation": "Multiply",
+            "magnitude": 0.5,
+            "channel": "Growth"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Training"
+    },
+    {
+      "at": 1,
+      "apply": "Potion"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Permanent": 225,
+        "Temporary": 200
+      },
+      "base": {
+        "Permanent": 225,
+        "Temporary": 100
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "X21-queued-instance-is-last-applied-from-its-start",
+  "series": "X",
+  "title": "For an Override tie, a queued instance counts as applied when it starts running",
+  "spec": [
+    "5.3",
+    "9.6"
+  ],
+  "comment": "Freeze (Override 0, Duration 2, RunInSequence) is applied twice at t = 0: the second waits. Haste (Override 200, same Priority) is applied at t = 1 and wins the tie against the running Freeze. At t = 2 the first Freeze ends and the second starts: its modifier is the one added last, so MoveSpeed is 0 until it ends at t = 4. Counted from when it was queued, it would be older than Haste and MoveSpeed would stay 200.",
+  "world": {
+    "attributes": [
+      {
+        "name": "MoveSpeed",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Freeze",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "executionPolicy": "RunInSequence",
+        "modifiers": [
+          {
+            "attribute": "MoveSpeed",
+            "operation": "Override",
+            "magnitude": 0
+          }
+        ]
+      },
+      {
+        "name": "Haste",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "MoveSpeed",
+            "operation": "Override",
+            "magnitude": 200
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Freeze"
+    },
+    {
+      "at": 0,
+      "apply": "Freeze"
+    },
+    {
+      "at": 1,
+      "apply": "Haste"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "MoveSpeed": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MoveSpeed": 200
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "MoveSpeed": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "MoveSpeed": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "MoveSpeed": 200
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Cost for GA_Shoot: a shot on goal is a hard effort.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+name: GE_ShootCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Stamina
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -8.0

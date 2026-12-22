@@ -1,0 +1,94 @@
+{
+  "id": "M01-curve-at-a-point",
+  "series": "M",
+  "title": "A curve gives a point's Out at that point's In, and an application without a level is at level 1",
+  "spec": [
+    "9.4.2",
+    "9.9"
+  ],
+  "comment": "DamageByLevel has points at levels 1, 5 and 10. The effect is Value -1 times the curve, so the hits are 25, 60 and 90: 200 -> 175 -> 115 -> 25. The first application gives no level and is made at 1.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 200
+      }
+    ],
+    "effects": [
+      {
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "DamageByLevel"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "DamageByLevel",
+        "points": [
+          {
+            "in": 1,
+            "out": 25
+          },
+          {
+            "in": 5,
+            "out": 60
+          },
+          {
+            "in": 10,
+            "out": 90
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Hit"
+    },
+    {
+      "at": 2,
+      "apply": "Hit",
+      "level": 5
+    },
+    {
+      "at": 3,
+      "apply": "Hit",
+      "level": 10
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 175
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 115
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 25
+      }
+    }
+  ]
+}
