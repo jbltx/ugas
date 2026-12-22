@@ -1088,7 +1088,7 @@ def curve_in_a_pack(level):
         path.write_text(text.replace(line, f"{indent}value: -1.0\n{indent}curve: BlockByLevel"),
                         encoding="utf-8")
         (entities / "curves.yaml").write_text(
-            "$schema: https://ugas.jbltx.com/0/schemas/curve.json\nName: BlockByLevel\n"
+            "$schema: https://ugas.jbltx.com/0/schemas/curve.json\nname: BlockByLevel\n"
             "points:\n  - {in: 1, out: 0.5}\n  - {in: 3, out: 0.25}\n", encoding="utf-8")
         scenario = read(corpus, "G16-combat-block-slows-movement")
         for step in scenario["timeline"]:
@@ -2483,7 +2483,7 @@ expect_engine_failure("two abilities with one name", LEVEL,
                       "duplicate ability name 'Strike'")
 expect_engine_failure("a Cost names an effect of the world", LEVEL,
                       lambda s: s["world"]["abilities"][0].update({"cost": "Nothing"}),
-                      "Cost names unknown effect 'Nothing'")
+                      "cost names unknown effect 'Nothing'")
 expect_engine_failure("a task names an effect of the world, inside a WaitAny too", CLEANUP,
                       lambda s: s["world"]["abilities"][0]["tasks"][1]["params"]["tasks"].append(
                           {"type": "WaitAny", "params": {"tasks": [
@@ -3101,8 +3101,8 @@ check("an advanced document whose Stream differs from the live save's fails that
       found and len(found) == 1 and "advance pass" in found[0]
       and "/stream/state: is '43', live play has '42'" in found[0], f"got {(found or [])[:3]}")
 for label, change, needle in (
-        ("an even Increment", {"increment": "54"}, "Increment"),
-        ("a State above 2^64 - 1", {"state": str(1 << 64)}, "State 18446744073709551616 is "
+        ("an even Increment", {"increment": "54"}, "increment"),
+        ("a State above 2^64 - 1", {"state": str(1 << 64)}, "state 18446744073709551616 is "
                                                               "above 2^64 - 1")):
     found = stream_mutated(lambda s, observations: advanced_documents(s, observations)[0]["stream"]
                            .update(change) is None)
@@ -3286,9 +3286,9 @@ expect_failure("a world with Executions and no seed is invalid",
 expect_failure("a seed that is not decimal text is invalid",
                edit(D01, lambda s: s["world"].update(seed="0x2a")), "seed")
 expect_failure("Executions on a non-periodic durational effect are invalid",
-               edit(D01, lambda s: s["world"]["effects"][0].pop("period")), "Executions")
+               edit(D01, lambda s: s["world"]["effects"][0].pop("period")), "executions")
 expect_failure("a Roll whose Min is not below its Max is refused",
-               edit(D01, lambda s: s["world"]["effects"][0]["executions"][0]["roll"].update(Max=1)),
+               edit(D01, lambda s: s["world"]["effects"][0]["executions"][0]["roll"].update(max=1)),
                "is not below")
 seeded_scenario = read(CORPUS, "P01-duration-over-period-executions")
 plain = R.Reference(seeded_scenario, GENRES)
@@ -3403,19 +3403,19 @@ def saved_stream(change, index=0):
 
 
 expect_failure("a saved check with a wrong stream State fails",
-               edit(S69, saved_stream(lambda e: e["stream"].update(State="15403440593478376592"))),
+               edit(S69, saved_stream(lambda e: e["stream"].update(state="15403440593478376592"))),
                "stream.State is '11128187739024068158', expected '15403440593478376592'")
 expect_failure("a saved check with a wrong stream Draws fails",
-               edit(S69, saved_stream(lambda e: e["stream"].update(Draws=4))),
+               edit(S69, saved_stream(lambda e: e["stream"].update(draws=4))),
                "stream.Draws is 2, expected 4")
 expect_failure("a saved stream of null is invalid: every snapshot has a Stream",
                edit(S69, saved_stream(lambda e: e.update(stream=None))), "stream")
 expect_failure("a record Stream of null fails when the record has one",
-               edit(S69, saved_stream(lambda e: e["effects"][0].update(Stream=None))),
-               "Stream is {")
+               edit(S69, saved_stream(lambda e: e["effects"][0].update(stream=None))),
+               "stream is {")
 expect_failure("a record Stream with a wrong Draws fails",
-               edit(S70, saved_stream(lambda e: e["effects"][2]["stream"].update(Draws=1))),
-               "Stream.Draws is 0, expected 1")
+               edit(S70, saved_stream(lambda e: e["effects"][2]["stream"].update(draws=1))),
+               "stream.Draws is 0, expected 1")
 check("no scenario asserts the controller stream of a world without seed (its Seed is the "
       "runtime's choice, 9.5 rule 5)",
       not [s["id"] for s in scenarios if "seed" not in s.get("world", {})
@@ -3481,11 +3481,11 @@ failing = round_trip_failures(E, "_restore_record", new_seed_on_restore)
 check("and the round-trip pass on series D", {D01, D02, D05} <= failing, f"got {sorted(failing)}")
 mutation("a restore that resets a record's stream to its seed fails S69 and S71", E,
          "_restore_record",
-         with_record(lambda r: "stream" in r and r.update(Stream=rewound(r["stream"]))),
+         with_record(lambda r: "stream" in r and r.update(stream=rewound(r["stream"]))),
          S69, S71)
 failing = round_trip_failures(E, "_restore_record",
                               with_record(lambda r: "stream" in r
-                                          and r.update(Stream=rewound(r["stream"]))))
+                                          and r.update(stream=rewound(r["stream"]))))
 check("and the round-trip pass on series D", {D01, D02} <= failing, f"got {sorted(failing)}")
 mutation("a capture that omits a waiting record's Stream fails S70", E, "_waiting_record",
          no_waiting_stream, S70)
@@ -3651,7 +3651,7 @@ check("two running records of two snapshots that share an activationOrder fail",
       "two running records share an activationOrder" in world_problems(
           lambda d: d["instances"][1]["snapshot"]["activeEffects"][0].update({"activationOrder": 1})))
 check("a placement's entry with a Controller fails",
-      "instance 'inside' is a placement and has Controller" in world_problems(
+      "instance 'inside' is a placement and has controller" in world_problems(
           lambda d: d["instances"][0].update({"controller": "Walker"})))
 check("an entry that is no placement and names no configuration fails",
       "instance 'summon' is no placement and names no configuration" in world_problems(
@@ -3674,7 +3674,7 @@ def spawned(entry):
         {"instanceId": "summon", "snapshot": snapshot_of("summon", []), **entry}), SPAWNED)
 check("an entry that is no placement is compared on its Controller and its Team, exactly",
       spawned({"controller": "Walker"}) == ""
-      and "Team is 'blue', expected None" in spawned({"controller": "Walker", "team": "blue"}))
+      and "team is 'blue', expected None" in spawned({"controller": "Walker", "team": "blue"}))
 check("running records in another order across controllers fail",
       "order: expected" in world_problems(
           lambda d: d["instances"][0]["snapshot"]["activeEffects"][0].update({"activationOrder": 9})))
@@ -3871,7 +3871,7 @@ with_area(entry={"at": 4, "id": "blast", "apply": "Blast", "target": "walker", "
 check("an inline Area and a supplied origin are engine parts, named",
       {"an Area written inline", "a supplied `origin`"} <= set(R.engine_parts(AREA_SCENE)),
       f"got {R.engine_parts(AREA_SCENE)!r}")
-refused("an Area has a Radius", SWAMP, with_area({"shape": "Sphere"}), "Radius")
+refused("an Area has a Radius", SWAMP, with_area({"shape": "Sphere"}), "radius")
 refused("a cone has a halfAngleDeg", SWAMP, with_area({"shape": "Cone", "radius": 5}), "halfAngleDeg")
 refused("a sphere has none", SWAMP, with_area({"shape": "Sphere", "radius": 5, "halfAngleDeg": 30}),
         "world/effects/1/area")
@@ -3912,7 +3912,7 @@ def area_cost(outcome):
         s["expect"][1]["outcome"] = outcome
     return change
 refused("a Cost with `Area` is a grant a runtime refuses", GRANTED, area_cost("activated"),
-        "its Cost 'StrikeCost' declares `Area`")
+        "its cost 'StrikeCost' declares `Area`")
 loads("which an activation of it expected `rejected` states", GRANTED, area_cost("rejected"))
 
 def rotated(**keys):
@@ -4022,7 +4022,7 @@ check("the runner reads an entry with `Controller` under a placement's id as cre
       R.inline_sets(RUNNERS, {"instanceId": "walker", "controller": "Runner"}) == [("attributes", ["Health"])]
       and len(R.inline_sets(RUNNERS, {"instanceId": "walker"})[0][1]) == 4)
 check("and a reported world save still writes no `Controller` on a placement's entry",
-      "instance 'walker' is a placement and has Controller" in "\n".join(R.world_document_problems(
+      "instance 'walker' is a placement and has controller" in "\n".join(R.world_document_problems(
           world_doc(("walker", {"controller": "Walker"})), RUNNERS)))
 
 refused("an area entry is not `merged`", SWAMP,
@@ -4065,7 +4065,7 @@ loads("or a `grants` check that does not list the ability", GRANTED,
       area_cooldown(lambda s: [{**s["expect"][0], "grants": []}]))
 refused("an activation of it is never expected `activated`", GRANTED,
         area_cooldown(lambda s: [{**s["expect"][0], "grants": []}, s["expect"][1]]),
-        "its Cooldown 'Wait' declares `Area`, so a runtime refuses to grant it, and the scenario "
+        "its cooldown 'Wait' declares `Area`, so a runtime refuses to grant it, and the scenario "
         "expects an activation of it `activated`")
 refused("and the scenario states the refusal", GRANTED, area_cooldown(lambda s: [s["expect"][0]]),
         "the scenario states the refused grant")
@@ -4415,7 +4415,7 @@ HAS = {"check": "state", "at": 1, "has_tags": ["State.Burning"]}
 check("has_tags passes with a count of 1", R.compare(HAS, {"all_tags": {"State.Burning": 1}}) == [])
 check("has_tags passes with a count of 2", R.compare(HAS, {"all_tags": {"State.Burning": 2}}) == [])
 T08 = read(CORPUS, "T08-a-tag-held-whatever-its-count")
-PARENT = {"check": "state", "at": 4, "has_tags": ["state"]}
+PARENT = {"check": "state", "at": 4, "has_tags": ["State"]}
 check("has_tags passes on a parent tag held through its descendant",
       R.compare(PARENT, R.Reference(T08, GENRES).observe(PARENT)) == [])
 problems = R.compare(HAS, {"all_tags": {"State.Burning": 0}})

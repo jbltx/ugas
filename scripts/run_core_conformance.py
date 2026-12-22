@@ -1607,9 +1607,22 @@ def magnitude_at(magnitude, level: int, curves: dict) -> float:
 
 
 # ------------------------------------------------------------- genre-pack adapter
+# kind value -> type name (design D4: kind decides, else $schema).
+KIND_TYPES = {
+    "AttributeSet": "attribute_set", "Curve": "curve", "GameplayAbility": "gameplay_ability",
+    "GameplayController": "gameplay_controller", "GameplayEffect": "gameplay_effect",
+    "TagRegistry": "gameplay_tag", "GCSnapshot": "gc_snapshot", "InputAction": "input_action",
+    "InputActionSet": "input_action_set", "InputMapping": "input_mapping",
+    "InputModifier": "input_modifier", "Scene": "scene", "WorldSave": "world_save",
+}
+
+
 def schema_kind(document) -> str:
+    """The type a document names: its kind, else the <type> of its $schema."""
+    if isinstance(document, dict) and "kind" in document:
+        return KIND_TYPES.get(document["kind"], "")
     url = document.get("$schema", "") if isinstance(document, dict) else ""
-    return url.rsplit("/", 1)[-1].removesuffix(".json")
+    return url.rsplit("/", 1)[-1].removesuffix(".json") if isinstance(url, str) else ""
 
 
 def load_pack(genres: Path, name: str) -> dict:
@@ -1640,7 +1653,7 @@ CONVERTED_EFFECT_FIELDS = frozenset({
     "maxInstances", "overflowPolicy", "priority", "grantedAbilities", "gameplayCues",
     "effectTags", "removeEffectsWithTags", "expirationEffects",
 })
-INERT_EFFECT_FIELDS = frozenset({"$schema", "metadata"})
+INERT_EFFECT_FIELDS = frozenset({"$schema", "kind", "metadata"})
 
 
 def scalar_magnitude(magnitude, what: str):
