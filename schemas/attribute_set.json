@@ -5,8 +5,8 @@
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Appendix B",
   "type": "object",
   "required": [
-    "Name",
-    "Attributes"
+    "name",
+    "attributes"
   ],
   "additionalProperties": false,
   "properties": {
@@ -14,31 +14,35 @@
       "type": "string",
       "description": "Schema URL this document declares; ignored by runtimes"
     },
-    "Name": {
+    "kind": {
+      "const": "AttributeSet",
+      "description": "Type of this document (AttributeSet); optional when $schema names it, and decides when both are present"
+    },
+    "name": {
       "type": "string",
       "description": "Unique set identifier"
     },
-    "Dependencies": {
+    "dependencies": {
       "type": "array",
       "items": {
         "type": "string"
       },
       "description": "Required attribute sets"
     },
-    "Attributes": {
+    "attributes": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Attribute"
       }
     },
-    "Metadata": {
+    "metadata": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "DisplayName": {
+        "displayName": {
           "type": "string"
         },
-        "Description": {
+        "description": {
           "type": "string"
         }
       }
@@ -48,20 +52,20 @@
     "Attribute": {
       "type": "object",
       "required": [
-        "Name",
-        "DefaultBaseValue"
+        "name",
+        "defaultBaseValue"
       ],
       "additionalProperties": false,
       "properties": {
-        "Name": {
+        "name": {
           "type": "string",
           "description": "Unique identifier for this attribute"
         },
-        "DefaultBaseValue": {
+        "defaultBaseValue": {
           "type": "number",
           "description": "Initial base value"
         },
-        "Category": {
+        "category": {
           "type": "string",
           "enum": [
             "Resource",
@@ -70,33 +74,27 @@
           ],
           "default": "Statistic"
         },
-        "Clamping": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "Min": {
-              "oneOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "string"
-                }
-              ]
+        "min": {
+          "oneOf": [
+            {
+              "type": "number"
             },
-            "Max": {
-              "oneOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "string"
-                }
-              ]
+            {
+              "type": "string"
             }
-          }
+          ]
         },
-        "ReplicationMode": {
+        "max": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "replicationMode": {
           "type": "string",
           "enum": [
             "None",
@@ -105,20 +103,20 @@
           ],
           "default": "All"
         },
-        "Metadata": {
+        "metadata": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "DisplayName": {
+            "displayName": {
               "type": "string"
             },
-            "Description": {
+            "description": {
               "type": "string"
             },
-            "UICategory": {
+            "uiCategory": {
               "type": "string"
             },
-            "Icon": {
+            "icon": {
               "type": "string"
             }
           }

@@ -5,8 +5,8 @@
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Section 11",
   "type": "object",
   "required": [
-    "ActionSet",
-    "Bindings"
+    "actionSet",
+    "bindings"
   ],
   "additionalProperties": false,
   "properties": {
@@ -14,11 +14,15 @@
       "type": "string",
       "description": "Schema URL this document declares; ignored by runtimes"
     },
-    "ActionSet": {
-      "type": "string",
-      "description": "The ActionSet this mapping belongs to"
+    "kind": {
+      "const": "InputMapping",
+      "description": "Type of this document (InputMapping); optional when $schema names it, and decides when both are present"
     },
-    "Platform": {
+    "actionSet": {
+      "type": "string",
+      "description": "The actionSet this mapping belongs to"
+    },
+    "platform": {
       "type": "string",
       "enum": [
         "PC",
@@ -28,21 +32,21 @@
       ],
       "description": "Optional platform filter. When set, these bindings only apply on the specified platform. Omit for universal bindings."
     },
-    "Bindings": {
+    "bindings": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Binding"
       },
       "minItems": 1
     },
-    "Metadata": {
+    "metadata": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "DisplayName": {
+        "displayName": {
           "type": "string"
         },
-        "Description": {
+        "description": {
           "type": "string"
         }
       }
@@ -52,12 +56,12 @@
     "DeviceInput": {
       "type": "object",
       "required": [
-        "Device",
-        "Input"
+        "device",
+        "input"
       ],
       "additionalProperties": false,
       "properties": {
-        "Device": {
+        "device": {
           "type": "string",
           "enum": [
             "Keyboard",
@@ -69,30 +73,30 @@
           ],
           "description": "Device family"
         },
-        "Input": {
+        "input": {
           "type": "string",
           "description": "Canonical input identifier (§11.4). For Keyboard, Mouse, Gamepad and Gyro it must be a catalogued name; for Touch it follows the Touch. notation; for Custom it is free."
         },
-        "CustomDeviceName": {
+        "customDeviceName": {
           "type": "string",
-          "description": "When Device is Custom, the specific hardware identifier (e.g. FlightStick, SteeringWheel)"
+          "description": "When device is Custom, the specific hardware identifier (e.g. FlightStick, SteeringWheel)"
         }
       },
       "allOf": [
         {
           "if": {
             "required": [
-              "Device"
+              "device"
             ],
             "properties": {
-              "Device": {
+              "device": {
                 "const": "Keyboard"
               }
             }
           },
           "then": {
             "properties": {
-              "Input": {
+              "input": {
                 "$ref": "#/$defs/KeyboardInput"
               }
             }
@@ -101,17 +105,17 @@
         {
           "if": {
             "required": [
-              "Device"
+              "device"
             ],
             "properties": {
-              "Device": {
+              "device": {
                 "const": "Mouse"
               }
             }
           },
           "then": {
             "properties": {
-              "Input": {
+              "input": {
                 "$ref": "#/$defs/MouseInput"
               }
             }
@@ -120,17 +124,17 @@
         {
           "if": {
             "required": [
-              "Device"
+              "device"
             ],
             "properties": {
-              "Device": {
+              "device": {
                 "const": "Gamepad"
               }
             }
           },
           "then": {
             "properties": {
-              "Input": {
+              "input": {
                 "$ref": "#/$defs/GamepadInput"
               }
             }
@@ -139,17 +143,17 @@
         {
           "if": {
             "required": [
-              "Device"
+              "device"
             ],
             "properties": {
-              "Device": {
+              "device": {
                 "const": "Gyro"
               }
             }
           },
           "then": {
             "properties": {
-              "Input": {
+              "input": {
                 "$ref": "#/$defs/GyroInput"
               }
             }
@@ -158,17 +162,17 @@
         {
           "if": {
             "required": [
-              "Device"
+              "device"
             ],
             "properties": {
-              "Device": {
+              "device": {
                 "const": "Touch"
               }
             }
           },
           "then": {
             "properties": {
-              "Input": {
+              "input": {
                 "pattern": "^Touch\\.[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
               }
             }
@@ -335,25 +339,25 @@
     },
     "CompositeInputs": {
       "type": "object",
-      "description": "Composes digital inputs into an axis value: X is Right - Left, Y is Up - Down, Z is Forward - Backward, scaled to length 1 when longer (§11.5). Forward and Backward are for Axis3D actions only; on an Axis2D action they are an authoring error. Used for WASD-to-2D-vector, arrow-keys-to-axis, etc.",
+      "description": "Composes digital inputs into an axis value: X is right - left, Y is up - down, Z is forward - backward, scaled to length 1 when longer (§11.5). forward and backward are for Axis3D actions only; on an Axis2D action they are an authoring error. Used for WASD-to-2D-vector, arrow-keys-to-axis, etc.",
       "additionalProperties": false,
       "properties": {
-        "Up": {
+        "up": {
           "$ref": "#/$defs/DeviceInput"
         },
-        "Down": {
+        "down": {
           "$ref": "#/$defs/DeviceInput"
         },
-        "Left": {
+        "left": {
           "$ref": "#/$defs/DeviceInput"
         },
-        "Right": {
+        "right": {
           "$ref": "#/$defs/DeviceInput"
         },
-        "Forward": {
+        "forward": {
           "$ref": "#/$defs/DeviceInput"
         },
-        "Backward": {
+        "backward": {
           "$ref": "#/$defs/DeviceInput"
         }
       }
@@ -361,27 +365,27 @@
     "Binding": {
       "type": "object",
       "required": [
-        "Action"
+        "action"
       ],
       "oneOf": [
         {
           "required": [
-            "Inputs"
+            "inputs"
           ]
         },
         {
           "required": [
-            "CompositeInputs"
+            "compositeInputs"
           ]
         }
       ],
       "additionalProperties": false,
       "properties": {
-        "Action": {
+        "action": {
           "type": "string",
           "description": "Reference to an Action Name"
         },
-        "Inputs": {
+        "inputs": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/DeviceInput"
@@ -389,42 +393,42 @@
           "minItems": 1,
           "description": "Device input(s) for this binding. A single entry is a simple binding. For a Digital action several entries form a chord (all must be active simultaneously); for an Axis2D / Axis3D action they are the value's components in declaration order (§11.5)."
         },
-        "CompositeInputs": {
+        "compositeInputs": {
           "$ref": "#/$defs/CompositeInputs"
         },
-        "Modifiers": {
+        "modifiers": {
           "type": "array",
           "items": {
             "type": "string"
           },
           "description": "Ordered list of Modifier references applied to the raw input value (pipeline order)"
         },
-        "Priority": {
+        "priority": {
           "type": "integer",
           "default": 0,
-          "description": "When several bindings of the same Action are on, the Action takes the value of the one with the highest Priority, on a tie the first in mapping and declaration order (§11.10); values are never summed. An on binding of an Action with ConsumeInput hides its Device Inputs from the bindings of other Actions with a strictly lower Priority (§11.2)."
+          "description": "When several bindings of the same Action are on, the Action takes the value of the one with the highest priority, on a tie the first in mapping and declaration order (§11.10); values are never summed. An on binding of an Action with consumeInput hides its Device Inputs from the bindings of other Actions with a strictly lower priority (§11.2)."
         },
-        "HoldThreshold": {
+        "holdThreshold": {
           "type": "number",
           "minimum": 0,
           "description": "Seconds of tick time the value must stay nonzero, after modifiers and without interruption, before the binding turns on (§11.10). Useful for distinguishing tap (interact) from hold (pick up)."
         },
-        "bIsRebindable": {
+        "isRebindable": {
           "type": "boolean",
           "default": true,
           "description": "Whether the player can change this binding in controls settings"
         },
-        "Tags": {
+        "tags": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "RequiredTags": {
+            "requiredTags": {
               "type": "array",
               "items": {
                 "type": "string",
                 "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
               },
-              "description": "Additional tag requirements beyond the ActionSet's ActivationTags"
+              "description": "Additional tag requirements beyond the actionSet's activationTags"
             }
           }
         }

@@ -3,292 +3,291 @@
 
 type: object
 required:
-  - Name
+  - name
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: GameplayAbility
+    description: Type of this document (GameplayAbility); optional when $schema names it, and decides when both are present
+  name:
     type: string
     description: Unique identifier for this ability
-  Tags:
-    type: object
-    additionalProperties: false
-    properties:
-      AbilityTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: Tags that describe this ability
-      BlockAbilitiesWithTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: While this ability is active, abilities on the same GC whose AbilityTags match any of these cannot activate; a grant never blocks its own attempts (§8.4)
-      CancelAbilitiesWithTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: On Commit, active abilities on the same GC whose AbilityTags match any of these are cancelled; a grant never cancels its own attempts (§8.4)
-      ActivationRequiredTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: Tags required on the GC to activate this ability
-      ActivationBlockedTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: Activation fails if the GC has any of these tags (§8.3)
-      ActivationOwnedTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: Tags granted to the GC while this ability is active
-  Cost:
+  abilityTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Tags that describe this ability
+  blockAbilitiesWithTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: While this ability is active, abilities on the same GC whose abilityTags match any of these cannot activate; a grant never blocks its own attempts (§8.4)
+  cancelAbilitiesWithTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: On Commit, active abilities on the same GC whose abilityTags match any of these are cancelled; a grant never cancels its own attempts (§8.4)
+  activationRequiredTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Tags required on the GC to activate this ability
+  activationBlockedTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Activation fails if the GC has any of these tags (§8.3)
+  activationOwnedTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Tags granted to the GC while this ability is active
+  cost:
     type: string
     description: Name of the Instant GameplayEffect applied as the cost on Commit (§8.3 cost check)
-  Cooldown:
+  cooldown:
     type: string
     description: Name of the durational GameplayEffect applied on Commit; the ability is on cooldown while the GC has any tag it grants (§8.3)
-  Instancing:
+  instancing:
     type: string
     enum:
       - Single
       - Multiple
     default: Single
     description: Single allows one active or pending attempt per grant; Multiple gives every activation its own attempt state (§8.3)
-  MaxRange:
+  maxRange:
     type: number
     minimum: 0
     description: "Maximum targeting range in engine units (§17.3). Absent or 0 means self-targeted / no range gate; a target-requiring activation MUST be within range (§17.2 Distance), validated server-side per §13.7."
-  AsyncValidation:
+  asyncValidation:
     type: object
-    description: Optional asynchronous server-side validation for activation (§8.8). When present and Required is true, an activation that passes the synchronous checks enters PendingConfirmation before Commit instead of committing synchronously.
+    description: Optional asynchronous server-side validation for activation (§8.8). When present and required is true, an activation that passes the synchronous checks enters PendingConfirmation before Commit instead of committing synchronously.
     additionalProperties: false
     properties:
-      Required:
+      required:
         type: boolean
         description: If true, route activation through the PendingConfirmation state and await server validation before Commit. Absent or false keeps the synchronous Validating -> Commit behaviour.
-      Kind:
+      kind:
         type: string
         description: Category of asynchronous validation, e.g. AntiCheat | RemoteInventory | Entitlement | Custom.
-      TimeoutMs:
+      timeoutMs:
         type: number
         exclusiveMinimum: 0
         description: "Positive server monotonic timeout in milliseconds (§8.8). When omitted the adapter MUST supply a documented finite positive default; expiry fails without commit."
-      Predicted:
+      predicted:
         type: boolean
-        description: "If true, Required MUST be true. Lets the owning client predict an activation that requires asynchronous validation; inability to predict still submits the same authority request (§8.8). An ability without asynchronous validation is predictable without this flag (§13.4)."
+        description: "If true, required MUST be true. Lets the owning client predict an activation that requires asynchronous validation; inability to predict still submits the same authority request (§8.8). An ability without asynchronous validation is predictable without this flag (§13.4)."
     allOf:
       - if:
-          required: [Predicted]
+          required: [predicted]
           properties:
-            Predicted:
+            predicted:
               const: true
         then:
-          required: [Required]
+          required: [required]
           properties:
-            Required:
+            required:
               const: true
-  Tasks:
+  tasks:
     type: array
-    description: Task sequence run in declaration order after Commit (§10.7). Core task types and their Params are defined in §10.8.
+    description: Task sequence run in declaration order after Commit (§10.7). Core task types and their params are defined in §10.8.
     items:
       $ref: "#/$defs/Task"
-  Metadata:
+  metadata:
     type: object
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
-      Description:
+      description:
         type: string
-      Icon:
+      icon:
         type: string
 
 $defs:
   Task:
     type: object
     description: >-
-      One task of an ability's sequence. The core gameplay types (§10.8) have a fixed Params
+      One task of an ability's sequence. The core gameplay types (§10.8) have a fixed params
       shape, validated below. Presentation types (PlayMontage, PlayMontageAndWait,
-      SpawnProjectile, WaitTargetData, WaitConfirm) and extension types take engine-defined Params.
+      SpawnProjectile, WaitTargetData, WaitConfirm) and extension types take engine-defined params.
     required:
-      - Type
+      - type
     additionalProperties: false
     properties:
-      Type:
+      type:
         type: string
         description: Task type identifier
-      Params:
+      params:
         type: object
         description: Task-specific parameters
-      TickInterval:
+      tickInterval:
         type: number
         minimum: 0
         description: Seconds between task ticks; 0 means every frame. Only meaningful for ticking tasks.
-      Priority:
+      priority:
         type: integer
         description: Tick scheduling priority when the per-frame tick budget is exhausted; higher ticks first.
     allOf:
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitDelay
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - Duration
+                - duration
               properties:
-                Duration:
+                duration:
                   type: number
                   minimum: 0
                   description: Tick-time units to wait
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitInputRelease
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - InputID
+                - inputId
               properties:
-                InputID:
+                inputId:
                   type: string
                   description: Name of an Input Action
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitGameplayEvent
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - EventTag
+                - eventTag
               properties:
-                EventTag:
+                eventTag:
                   type: string
                   pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitTagAdded
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - Tag
+                - tag
               properties:
-                Tag:
+                tag:
                   type: string
                   pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitTagRemoved
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - Tag
+                - tag
               properties:
-                Tag:
+                tag:
                   type: string
                   pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: ApplyEffectToOwner
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - EffectClass
+                - effectClass
               properties:
-                EffectClass:
+                effectClass:
                   type: string
                   description: Name of a Gameplay Effect
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: RemoveEffectFromOwner
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - EffectClass
+                - effectClass
               properties:
-                EffectClass:
+                effectClass:
                   type: string
                   description: Name of a Gameplay Effect
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: ApplyEffectToTarget
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - EffectClass
+                - effectClass
               properties:
-                EffectClass:
+                effectClass:
                   type: string
                   description: Name of a Gameplay Effect
-                MaxRange:
+                maxRange:
                   type: number
                   minimum: 0
-                  description: Range limit; falls back to the ability MaxRange, 0 or absent = unbounded
-                Affiliation:
+                  description: Range limit; falls back to the ability maxRange, 0 or absent = unbounded
+                affiliation:
                   type: string
                   enum:
                     - Any
@@ -299,39 +298,39 @@ $defs:
                     - ExcludeSelf
                   default: ExcludeSelf
                   description: Relative to the owning GC (§17.2)
-                RequireTags:
+                requireTags:
                   type: array
                   items:
                     type: string
                     pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-                ExcludeTags:
+                excludeTags:
                   type: array
                   items:
                     type: string
                     pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: ApplyEffectToActorsInRadius
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - EffectClass
-                - Radius
+                - effectClass
+                - radius
               properties:
-                EffectClass:
+                effectClass:
                   type: string
                   description: Name of a Gameplay Effect
-                Radius:
+                radius:
                   type: number
                   exclusiveMinimum: 0
-                Affiliation:
+                affiliation:
                   type: string
                   enum:
                     - Any
@@ -342,36 +341,36 @@ $defs:
                     - ExcludeSelf
                   default: ExcludeSelf
                   description: Relative to the owning GC (§17.2)
-                RequireTags:
+                requireTags:
                   type: array
                   items:
                     type: string
                     pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-                ExcludeTags:
+                excludeTags:
                   type: array
                   items:
                     type: string
                     pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-                MaxTargets:
+                maxTargets:
                   type: integer
                   minimum: 0
                   description: Cap after ordering by distance then creation order; 0 = unbounded
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitAny
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - Tasks
+                - tasks
               properties:
-                Tasks:
+                tasks:
                   type: array
                   minItems: 1
                   description: Children activated together; the first to complete wins and the rest are cancelled. A child is a task that can wait, never an instantaneous core task (§10.7)
@@ -380,9 +379,9 @@ $defs:
                       - $ref: "#/$defs/Task"
                       - not:
                           required:
-                            - Type
+                            - type
                           properties:
-                            Type:
+                            type:
                               enum:
                                 - ApplyEffectToOwner
                                 - RemoveEffectFromOwner

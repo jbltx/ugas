@@ -3,31 +3,34 @@
 
 type: object
 required:
-  - Name
-  - Type
+  - name
+  - type
 allOf:
   - if:
       required:
-        - Type
+        - type
       properties:
-        Type:
+        type:
           const: Custom
     then:
       required:
-        - Params
+        - params
       properties:
-        Params:
+        params:
           required:
-            - CalculatorClass
+            - calculatorClass
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: InputModifier
+    description: Type of this document (InputModifier); optional when $schema names it, and decides when both are present
+  name:
     type: string
     description: Unique identifier for this modifier
-  Type:
+  type:
     type: string
     enum:
       - DeadZone
@@ -42,40 +45,40 @@ properties:
       - Clamp
       - Custom
     description: The processing operation this modifier performs
-  Params:
+  params:
     type: object
     description: Type-specific parameters
     additionalProperties: false
     properties:
-      InnerThreshold:
+      innerThreshold:
         type: number
         minimum: 0
         maximum: 1
-        description: "DeadZone: length at or below which the output is zero; between it and OuterThreshold the output is rescaled continuously from 0 to 1 (§11.6)"
-      OuterThreshold:
+        description: "DeadZone: length at or below which the output is zero; between it and outerThreshold the output is rescaled continuously from 0 to 1 (§11.6)"
+      outerThreshold:
         type: number
         minimum: 0
         maximum: 1
         description: "DeadZone: length at or above which the output is full (sign, or unit vector); the output is continuous (§11.6)"
-      DeadZoneShape:
+      deadZoneShape:
         type: string
         enum:
           - Axial
           - Radial
         description: "DeadZone: Axial rescales each component, Radial rescales the length of the whole vector (§11.6)"
-      Multiplier:
+      multiplier:
         type: number
         description: "Sensitivity: linear multiplier (1.0 = no change)"
-      MultiplierX:
+      multiplierX:
         type: number
-        description: "Sensitivity: multiplier of the X component (defaults to Multiplier)"
-      MultiplierY:
+        description: "Sensitivity: multiplier of the X component (defaults to multiplier)"
+      multiplierY:
         type: number
-        description: "Sensitivity: multiplier of the Y component (defaults to Multiplier)"
-      MultiplierZ:
+        description: "Sensitivity: multiplier of the Y component (defaults to multiplier)"
+      multiplierZ:
         type: number
-        description: "Sensitivity: multiplier of the Z component (defaults to Multiplier)"
-      CurveType:
+        description: "Sensitivity: multiplier of the Z component (defaults to multiplier)"
+      curveType:
         type: string
         enum:
           - Linear
@@ -83,41 +86,41 @@ properties:
           - SCurve
           - Custom
         description: "ResponseCurve: curve shape"
-      Exponent:
+      exponent:
         type: number
         description: "ResponseCurve: exponent for Exponential curves (1.0 = linear, 2.0 = quadratic)"
-      CurvePoints:
+      curvePoints:
         type: array
         items:
           type: object
           additionalProperties: false
           required:
-            - In
-            - Out
+            - in
+            - out
           properties:
-            In:
+            in:
               type: number
-            Out:
+            out:
               type: number
-        description: "ResponseCurve: input-to-output points of a Custom curve, read in ascending In whatever their written order. The curve is linear between two points and takes the first or last Out outside them; one point makes it constant. It applies to the length of the value and keeps the direction. Two points with the same In are an authoring error (§11.6)"
-      InvertX:
+        description: "ResponseCurve: input-to-output points of a Custom curve, read in ascending in whatever their written order. The curve is linear between two points and takes the first or last out outside them; one point makes it constant. It applies to the length of the value and keeps the direction. Two points with the same in are an authoring error (§11.6)"
+      invertX:
         type: boolean
         default: false
         description: "AxisInvert: invert horizontal axis"
-      InvertY:
+      invertY:
         type: boolean
         default: false
         description: "AxisInvert: invert vertical axis"
-      ScaleX:
+      scaleX:
         type: number
         description: "AxisScale: horizontal scale factor"
-      ScaleY:
+      scaleY:
         type: number
         description: "AxisScale: vertical scale factor"
-      ScaleZ:
+      scaleZ:
         type: number
         description: "AxisScale: depth scale factor (for Axis3D)"
-      SwizzleOrder:
+      swizzleOrder:
         type: string
         enum:
           - XYZ
@@ -129,37 +132,37 @@ properties:
           - XY
           - YX
         description: "AxisSwizzle: letter i names the input component that output component i takes (e.g. YXZ swaps X and Y)"
-      MaxRadius:
+      maxRadius:
         type: number
         description: "RadialScaling: maximum radius for normalization"
-      PressThreshold:
+      pressThreshold:
         type: number
         minimum: 0
         maximum: 1
         default: 0.5
         description: "TriggerThreshold: analog value above which a trigger counts as pressed"
-      Min:
+      min:
         type: number
         description: "Clamp: minimum value"
-      Max:
+      max:
         type: number
         description: "Clamp: maximum value"
-      CalculatorClass:
+      calculatorClass:
         type: string
         description: "Custom: engine-specific class implementing the modifier logic"
-  UserConfigurable:
+  userConfigurable:
     type: boolean
     default: false
     description: >-
       Whether this modifier's params are exposed in the player's settings screen.
       When true, the runtime SHOULD present relevant params (e.g. sensitivity
       slider, invert-Y toggle) in the controls menu.
-  Metadata:
+  metadata:
     type: object
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
-        description: Name shown in settings UI when UserConfigurable
-      Description:
+        description: Name shown in settings UI when userConfigurable
+      description:
         type: string

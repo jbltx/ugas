@@ -5,8 +5,8 @@
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Section 11",
   "type": "object",
   "required": [
-    "Name",
-    "ValueType"
+    "name",
+    "valueType"
   ],
   "additionalProperties": false,
   "properties": {
@@ -14,11 +14,15 @@
       "type": "string",
       "description": "Schema URL this document declares; ignored by runtimes"
     },
-    "Name": {
-      "type": "string",
-      "description": "Unique identifier for this action, referenced by InputID on granted abilities"
+    "kind": {
+      "const": "InputAction",
+      "description": "Type of this document (InputAction); optional when $schema names it, and decides when both are present"
     },
-    "ValueType": {
+    "name": {
+      "type": "string",
+      "description": "Unique identifier for this action, referenced by inputId on granted abilities"
+    },
+    "valueType": {
       "type": "string",
       "enum": [
         "Digital",
@@ -28,7 +32,7 @@
       ],
       "description": "Semantic value type this action produces. Digital actions emit trigger events (Started/Ongoing/Completed). Axis actions emit a continuous value each frame while nonzero."
     },
-    "TriggerBehavior": {
+    "triggerBehavior": {
       "type": "string",
       "enum": [
         "OnPressed",
@@ -38,30 +42,30 @@
         "OnDoubleTap"
       ],
       "default": "OnPressed",
-      "description": "When this action fires its trigger event. OnPressed fires once on activation. WhileHeld fires every frame while input is nonzero. OnTap fires at a release at most TapThreshold after its press; OnDoubleTap at the release of a second tap (§11.2)."
+      "description": "When this action fires its trigger event. OnPressed fires once on activation. WhileHeld fires every frame while input is nonzero. OnTap fires at a release at most tapThreshold after its press; OnDoubleTap at the release of a second tap (§11.2)."
     },
-    "TapThreshold": {
+    "tapThreshold": {
       "type": "number",
       "minimum": 0,
       "default": 0.2,
       "description": "Maximum seconds of tick time from press to release, inclusive, for a tap of OnTap and OnDoubleTap"
     },
-    "DoubleTapWindow": {
+    "doubleTapWindow": {
       "type": "number",
       "minimum": 0,
       "default": 0.3,
       "description": "Maximum seconds of tick time, inclusive, from the release of the first tap to the press of the second for OnDoubleTap"
     },
-    "ConsumeInput": {
+    "consumeInput": {
       "type": "boolean",
       "default": true,
-      "description": "Whether an on binding of this action hides each Device Input it uses from the bindings of other actions with a strictly lower binding Priority (§11.2)"
+      "description": "Whether an on binding of this action hides each Device Input it uses from the bindings of other actions with a strictly lower binding priority (§11.2)"
     },
-    "Tags": {
+    "tags": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "ActionTags": {
+        "actionTags": {
           "type": "array",
           "items": {
             "type": "string",
@@ -71,21 +75,21 @@
         }
       }
     },
-    "Metadata": {
+    "metadata": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "DisplayName": {
+        "displayName": {
           "type": "string",
           "description": "Localization-friendly name shown in control remapping UI"
         },
-        "Description": {
+        "description": {
           "type": "string"
         },
-        "Icon": {
+        "icon": {
           "type": "string"
         },
-        "Category": {
+        "category": {
           "type": "string",
           "description": "UI grouping for settings screens (e.g. Movement, Combat)"
         }
