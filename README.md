@@ -158,7 +158,7 @@ The specification includes detailed case studies for:
 @techreport{bonfill_ugas_2026,
   author = {Mickael Bonfill},
   title = {Universal Gameplay Ability System Specification},
-  version = {1.0.0-draft.32},
+  version = {1.0.0-draft.33},
   year = {2026},
   month = {February},
   url = {https://github.com/jbltx/ugas}
