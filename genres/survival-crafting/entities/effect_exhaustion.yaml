@@ -1,13 +1,13 @@
 # Exhaustion: the stamina threshold state. ENGINE SEAM (core spec 15.5, attribute threshold): the
 # runtime applies this effect when Stamina reaches 0 and removes it once Stamina is back at or above
 # the recovery margin of 25. INFINITE while exhausted. It carries no modifier - it is a gating state:
-# GA_Sprint lists Survival.State.Exhausted in ActivationBlockedTags (cannot start a sprint) and waits
+# GA_Sprint lists Survival.State.Exhausted in activationBlockedTags (cannot start a sprint) and waits
 # on the same tag with WaitTagAdded (a sprint in progress ends).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Exhaustion
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_Exhaustion
+durationPolicy: Infinite
+grantedTags:
   - Survival.State.Exhausted
-GameplayCues:
+gameplayCues:
   - GameplayCue.Survival.Exhausted

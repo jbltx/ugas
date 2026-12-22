@@ -7,59 +7,59 @@
     "14.5",
     "14.6"
   ],
-  "comment": "g1 is created first. At 0 Regen (Infinite, period 1, Health +2) is applied to g2, then Poison (Infinite, period 1, Health -5) to g1: Regen became active first. The world save at 0.5 holds each with 0.5 of its period elapsed and no execution. Advanced by 2: each has executions due 0.5 and 1.5 after the capture, count 2. The list is one list in the order the instances became active: g2's Regen, then g1's Poison, each with its Owner. The advanced save has Time 2.5 and the reading the caller gave, 1000; each record has 0.5 of its period elapsed, and ExecutionCount 0 still: the advance performs nothing. Live, g1 is at 90 and g2 at 104 at 2.5. The restore of the advanced save at 2.5 gives the Base Values of the save, 100 and 100 (the harness performs no listed execution), and the next executions are at 3: g1 95, g2 102. A runtime that builds the list snapshot by snapshot puts g1's entry first.",
+  "comment": "g1 is created first. At 0 Regen (Infinite, period 1, Health +2) is applied to g2, then Poison (Infinite, period 1, Health -5) to g1: Regen became active first. The world save at 0.5 holds each with 0.5 of its period elapsed and no execution. Advanced by 2: each has executions due 0.5 and 1.5 after the capture, count 2. The list is one list in the order the instances became active: g2's Regen, then g1's Poison, each with its Owner. The advanced save has Time 2.5 and the reading the caller gave, 1000; each record has 0.5 of its period elapsed, and executionCount 0 still: the advance performs nothing. Live, g1 is at 90 and g2 at 104 at 2.5. The restore of the advanced save at 2.5 gives the Base Values of the save, 100 and 100 (the harness performs no listed execution), and the next executions are at 3: g1 95, g2 102. A runtime that builds the list snapshot by snapshot puts g1's entry first.",
   "world": {
     "configurations": [
       {
         "name": "Unit",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Poison",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1
+        "name": "Poison",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       },
       {
-        "Name": "Regen",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1
+        "name": "Regen",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 2
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 2
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Unit",
-          "InstanceId": "g1"
+          "controller": "Unit",
+          "instanceId": "g1"
         },
         {
-          "Controller": "Unit",
-          "InstanceId": "g2"
+          "controller": "Unit",
+          "instanceId": "g2"
         }
       ]
     }
@@ -155,13 +155,13 @@
       },
       "effects": [
         {
-          "EffectClass": "Poison",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "g1",
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 0
+          "effectClass": "Poison",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "g1",
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 0
           }
         }
       ]

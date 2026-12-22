@@ -6,214 +6,214 @@
     "17.2",
     "17.4"
   ],
-  "comment": "One placement per point, no timeline: the evaluation at load decides every membership, and each region grants one tag. Every boundary point is exact in single and double precision (integers, axis-aligned shapes, a 3-4-5 triangle). The surface of a shape is inside (17.2 rule 6). Ball: sphere at [0, 0, 0], r 5. Crate: box at [100, 0, 0], HalfExtents [10, 1, 2], identity orientation. Pill: capsule with Origin [200, 0, 0], P0 [0, 0, 0], P1 [10, 0, 0], r 2: segment x 200 to 210. Rod: capsule with Origin [300, 0, 0], P0 [0, 5, 0], P1 [0, 15, 0], r 2: P0 and P1 are offsets from Origin (17.4), so the segment is [300, 5, 0] to [300, 15, 0] and Origin itself is outside. Per point: ball-surface [3, 4, 0]: in, on the sphere: 3-4-5, distance exactly 5; ball-out [4, 4, 0]: out, distance sqrt(32) > 5; crate-face [110, 0, 0]: in, on the +x face; crate-corner [110, 1, 2]: in, on a corner; crate-side [100, 3, 0]: out, y 3 > 1, though 3 from the centre, within a bounding sphere; crate-beyond [111, 0, 0]: out, x 11 > 10; pill-side [205, 2, 0]: in, 2 from the segment's middle; pill-cap [212, 0, 0]: in, 2 beyond the end at x = 210; pill-side-out [205, 3, 0]: out, 3 from the segment; pill-cap-out [213, 0, 0]: out, 3 beyond the end; rod-middle [300, 10, 0]: in, on the segment [300, 5, 0] to [300, 15, 0]; rod-origin [300, 0, 0]: out, the region's Origin itself, 5 from the segment; rod-world [0, 10, 0]: out, on the segment P0 to P1 read as world positions.",
+  "comment": "One placement per point, no timeline: the evaluation at load decides every membership, and each region grants one tag. Every boundary point is exact in single and double precision (integers, axis-aligned shapes, a 3-4-5 triangle). The surface of a shape is inside (17.2 rule 6). Ball: sphere at [0, 0, 0], r 5. Crate: box at [100, 0, 0], halfExtents [10, 1, 2], identity orientation. Pill: capsule with Origin [200, 0, 0], p0 [0, 0, 0], p1 [10, 0, 0], r 2: segment x 200 to 210. Rod: capsule with Origin [300, 0, 0], p0 [0, 5, 0], p1 [0, 15, 0], r 2: p0 and p1 are offsets from Origin (17.4), so the segment is [300, 5, 0] to [300, 15, 0] and Origin itself is outside. Per point: ball-surface [3, 4, 0]: in, on the sphere: 3-4-5, distance exactly 5; ball-out [4, 4, 0]: out, distance sqrt(32) > 5; crate-face [110, 0, 0]: in, on the +x face; crate-corner [110, 1, 2]: in, on a corner; crate-side [100, 3, 0]: out, y 3 > 1, though 3 from the centre, within a bounding sphere; crate-beyond [111, 0, 0]: out, x 11 > 10; pill-side [205, 2, 0]: in, 2 from the segment's middle; pill-cap [212, 0, 0]: in, 2 beyond the end at x = 210; pill-side-out [205, 3, 0]: out, 3 from the segment; pill-cap-out [213, 0, 0]: out, 3 beyond the end; rod-middle [300, 10, 0]: in, on the segment [300, 5, 0] to [300, 15, 0]; rod-origin [300, 0, 0]: out, the region's Origin itself, 5 from the segment; rod-world [0, 10, 0]: out, on the segment p0 to p1 read as world positions.",
   "world": {
     "configurations": [
       {
         "name": "Marker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 1
+            "name": "Health",
+            "baseValue": 1
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Shapes",
-      "Placements": [
+      "name": "Shapes",
+      "placements": [
         {
-          "Controller": "Marker",
-          "InstanceId": "ball-surface",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "ball-surface",
+          "position": [
             3,
             4,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "ball-out",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "ball-out",
+          "position": [
             4,
             4,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "crate-face",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "crate-face",
+          "position": [
             110,
             0,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "crate-corner",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "crate-corner",
+          "position": [
             110,
             1,
             2
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "crate-side",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "crate-side",
+          "position": [
             100,
             3,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "crate-beyond",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "crate-beyond",
+          "position": [
             111,
             0,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "pill-side",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "pill-side",
+          "position": [
             205,
             2,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "pill-cap",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "pill-cap",
+          "position": [
             212,
             0,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "pill-side-out",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "pill-side-out",
+          "position": [
             205,
             3,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "pill-cap-out",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "pill-cap-out",
+          "position": [
             213,
             0,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "rod-middle",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "rod-middle",
+          "position": [
             300,
             10,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "rod-origin",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "rod-origin",
+          "position": [
             300,
             0,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "rod-world",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "rod-world",
+          "position": [
             0,
             10,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Ball",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Ball",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 5,
-          "GrantedTags": [
+          "radius": 5,
+          "grantedTags": [
             "Zone.Ball"
           ]
         },
         {
-          "Name": "Crate",
-          "Shape": "Box",
-          "Origin": [
+          "name": "Crate",
+          "shape": "Box",
+          "origin": [
             100,
             0,
             0
           ],
-          "HalfExtents": [
+          "halfExtents": [
             10,
             1,
             2
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Crate"
           ]
         },
         {
-          "Name": "Pill",
-          "Shape": "Capsule",
-          "Origin": [
+          "name": "Pill",
+          "shape": "Capsule",
+          "origin": [
             200,
             0,
             0
           ],
-          "P0": [
+          "p0": [
             0,
             0,
             0
           ],
-          "P1": [
+          "p1": [
             10,
             0,
             0
           ],
-          "Radius": 2,
-          "GrantedTags": [
+          "radius": 2,
+          "grantedTags": [
             "Zone.Pill"
           ]
         },
         {
-          "Name": "Rod",
-          "Shape": "Capsule",
-          "Origin": [
+          "name": "Rod",
+          "shape": "Capsule",
+          "origin": [
             300,
             0,
             0
           ],
-          "P0": [
+          "p0": [
             0,
             5,
             0
           ],
-          "P1": [
+          "p1": [
             0,
             15,
             0
           ],
-          "Radius": 2,
-          "GrantedTags": [
+          "radius": 2,
+          "grantedTags": [
             "Zone.Rod"
           ]
         }

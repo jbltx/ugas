@@ -6,24 +6,23 @@
 # it arrives (PassAccuracy) and the transfer of possession are the engine's.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Pass
-Tags:
-  AbilityTags:
-    - Ability.Type.Pass
-  ActivationRequiredTags:
-    - State.Alive
-    - Athlete.State.HasBall
-  ActivationBlockedTags:
-    - Athlete.State.Tackled
-Cost: GE_PassCost
-Cooldown: GE_PassCooldown
-Tasks:
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_PassTarget
-      MaxRange: 40.0
-      Affiliation: Allied
-Metadata:
-  DisplayName: Pass
-  Description: Play the ball to a team-mate; accuracy scales with PassAccuracy
-  Icon: ui/icons/pass.png
+name: GA_Pass
+abilityTags:
+  - Ability.Type.Pass
+activationRequiredTags:
+  - State.Alive
+  - Athlete.State.HasBall
+activationBlockedTags:
+  - Athlete.State.Tackled
+cost: GE_PassCost
+cooldown: GE_PassCooldown
+tasks:
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_PassTarget
+      maxRange: 40.0
+      affiliation: Allied
+metadata:
+  displayName: Pass
+  description: Play the ball to a team-mate; accuracy scales with PassAccuracy
+  icon: ui/icons/pass.png

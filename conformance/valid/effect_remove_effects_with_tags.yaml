@@ -1,12 +1,12 @@
-# label: valid — an Instant hit that puts out burning on its target (RemoveEffectsWithTags, §9.1)
+# label: valid — an Instant hit that puts out burning on its target (removeEffectsWithTags, §9.1)
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_FrostHit
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -20
-RemoveEffectsWithTags:
+name: GE_FrostHit
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -20
+removeEffectsWithTags:
   - State.Debuff.Burning

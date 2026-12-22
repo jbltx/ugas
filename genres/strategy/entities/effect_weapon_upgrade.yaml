@@ -6,14 +6,14 @@
 # damage-bucket mechanism from the core spec, reused for tech. Requires a built unit.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_WeaponUpgrade
-DurationPolicy: Infinite
-ApplicationRequiredTags:
+name: GE_WeaponUpgrade
+durationPolicy: Infinite
+applicationRequiredTags:
   - State.Alive
-Modifiers:
-  - Attribute: AttackDamage
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.15
-    Channel: Upgrades
+modifiers:
+  - attribute: AttackDamage
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.15
+    channel: Upgrades

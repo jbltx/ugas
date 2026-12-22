@@ -10,38 +10,38 @@
   "world": {
     "attributes": [
       {
-        "Name": "MoveSpeed",
-        "BaseValue": 300
+        "name": "MoveSpeed",
+        "baseValue": 300
       }
     ],
     "effects": [
       {
-        "Name": "Slow",
-        "DurationPolicy": "HasDuration",
-        "Duration": {
-          "Type": "ScalableFloat",
-          "Curve": "SlowTime"
+        "name": "Slow",
+        "durationPolicy": "HasDuration",
+        "duration": {
+          "type": "ScalableFloat",
+          "curve": "SlowTime"
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Multiply",
-            "Magnitude": -0.5
+            "attribute": "MoveSpeed",
+            "operation": "Multiply",
+            "magnitude": -0.5
           }
         ]
       }
     ],
     "curves": [
       {
-        "Name": "SlowTime",
-        "Points": [
+        "name": "SlowTime",
+        "points": [
           {
-            "In": 1,
-            "Out": 2
+            "in": 1,
+            "out": 2
           },
           {
-            "In": 3,
-            "Out": 6
+            "in": 3,
+            "out": 6
           }
         ]
       }

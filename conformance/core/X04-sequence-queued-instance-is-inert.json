@@ -10,27 +10,27 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Period": {
-          "Period": 1.0,
-          "ExecuteOnApplication": true
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "period": {
+          "period": 1.0,
+          "executeOnApplication": true
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ],
-        "ExecutionPolicy": "RunInSequence"
+        "executionPolicy": "RunInSequence"
       }
     ]
   },

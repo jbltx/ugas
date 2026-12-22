@@ -10,37 +10,36 @@
 # cascade instances and the resolving state. The cascades the blast causes are scored by the board
 # resolver through the normal pipeline (GE_CascadeChain + GE_MatchClear + GE_ComboBuild per cascade).
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_ActivatePowerup
-Tags:
-  AbilityTags:
-    - Ability.Type.Powerup
-  ActivationRequiredTags:
-    - Puzzle.Phase.Playing
-    - Tile.Type.Special
-  ActivationBlockedTags:
-    - Puzzle.State.Matching
-    - Puzzle.State.Cascading
-Cost: GE_MoveCost
-Tasks:
-  - Type: WaitConfirm
-    Params:
+name: GA_ActivatePowerup
+abilityTags:
+  - Ability.Type.Powerup
+activationRequiredTags:
+  - Puzzle.Phase.Playing
+  - Tile.Type.Special
+activationBlockedTags:
+  - Puzzle.State.Matching
+  - Puzzle.State.Cascading
+cost: GE_MoveCost
+tasks:
+  - type: WaitConfirm
+    params:
       TargetingMethod: SingleTile
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_BoardResolving
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_PowerupBomb
-  - Type: WaitGameplayEvent
-    Params:
-      EventTag: Event.Puzzle.BoardSettled
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_CascadeChain
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_BoardResolving
-Metadata:
-  DisplayName: Activate Powerup
-  Description: Detonate a selected special tile's board-clearing payload
-  Icon: ui/icons/powerup.png
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_BoardResolving
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_PowerupBomb
+  - type: WaitGameplayEvent
+    params:
+      eventTag: Event.Puzzle.BoardSettled
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_CascadeChain
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_BoardResolving
+metadata:
+  displayName: Activate Powerup
+  description: Detonate a selected special tile's board-clearing payload
+  icon: ui/icons/powerup.png

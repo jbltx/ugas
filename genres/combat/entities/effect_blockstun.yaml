@@ -5,12 +5,12 @@
 # heavy is punishable for 0.10).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Blockstun
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 0.25
-GrantedTags:
+name: GE_Blockstun
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 0.25
+grantedTags:
   - Combat.State.Blockstun
-GameplayCues:
+gameplayCues:
   - GameplayCue.Combat.Blockstun

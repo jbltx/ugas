@@ -3,27 +3,26 @@
 # it. The plunge itself is physics (engine seam); the data waits for the ground and applies the hit.
 # It waits on the State.Grounded tag rather than a landing event for the reason given in
 # ability_jump.yaml. Affiliation is relative to the owner, so the same ability works on either team.
-# Targets holding Immunity.Contact are skipped by GE_ContactDamage's own ApplicationBlockedTags.
+# Targets holding Immunity.Contact are skipped by GE_ContactDamage's own applicationBlockedTags.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_GroundPound
-Tags:
-  AbilityTags:
-    - Ability.Type.Attack
-  ActivationRequiredTags:
-    - State.InAir
-  ActivationBlockedTags:
-    - State.Grounded
-Tasks:
-  - Type: WaitTagAdded
-    Params:
-      Tag: State.Grounded
-  - Type: ApplyEffectToActorsInRadius
-    Params:
-      EffectClass: GE_ContactDamage
-      Radius: 200.0
-      Affiliation: Hostile
-Metadata:
-  DisplayName: Ground Pound
-  Description: Slam to the ground, damaging nearby enemies on impact
-  Icon: ui/icons/ground_pound.png
+name: GA_GroundPound
+abilityTags:
+  - Ability.Type.Attack
+activationRequiredTags:
+  - State.InAir
+activationBlockedTags:
+  - State.Grounded
+tasks:
+  - type: WaitTagAdded
+    params:
+      tag: State.Grounded
+  - type: ApplyEffectToActorsInRadius
+    params:
+      effectClass: GE_ContactDamage
+      radius: 200.0
+      affiliation: Hostile
+metadata:
+  displayName: Ground Pound
+  description: Slam to the ground, damaging nearby enemies on impact
+  icon: ui/icons/ground_pound.png

@@ -1,44 +1,44 @@
 {
   "id": "S28-a-period-elapsed-past-the-period-is-refused",
   "series": "S",
-  "title": "A PeriodElapsed that is not below the Period: the load is refused as content-mismatch",
+  "title": "A periodElapsed that is not below the Period: the load is refused as content-mismatch",
   "spec": [
     "14.3.3",
     "14.4.1"
   ],
-  "comment": "Poison has a Period of 1. Its record has PeriodElapsed 1.5. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "Poison has a Period of 1. Its record has periodElapsed 1.5. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 10
+        "name": "Armor",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Poison",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Period": {
-          "Period": 1
+        "name": "Poison",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       }
@@ -53,34 +53,34 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 10
+                "name": "Armor",
+                "baseValue": 10
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Poison",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 5,
-            "PeriodicState": {
-              "PeriodElapsed": 1.5,
-              "ExecutionCount": 3
+            "handle": "1",
+            "effectClass": "Poison",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 5,
+            "periodicState": {
+              "periodElapsed": 1.5,
+              "executionCount": 3
             }
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       }
     }
   ],

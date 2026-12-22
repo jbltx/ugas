@@ -5,7 +5,7 @@
 # Example: Ammo 0, MagazineSize 30, ReserveAmmo 90 -> Ammo 30, ReserveAmmo 60.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Reload
-DurationPolicy: Instant
-Executions:
-  - CalculatorClass: ExecCalc_MagazineReload
+name: GE_Reload
+durationPolicy: Instant
+executions:
+  - calculatorClass: ExecCalc_MagazineReload

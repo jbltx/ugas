@@ -10,17 +10,16 @@
 # permanent reward (GE_PrestigeBoost) and the gate; the bookkeeping of the wipe is an engine seam.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Prestige
-Tags:
-  AbilityTags:
-    - Ability.Type.Prestige
-  ActivationRequiredTags:
-    - Meta.State.PrestigeReady
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_PrestigeBoost
-Metadata:
-  DisplayName: Prestige
-  Description: Reset this run in exchange for a permanent income multiplier
-  Icon: ui/icons/prestige.png
+name: GA_Prestige
+abilityTags:
+  - Ability.Type.Prestige
+activationRequiredTags:
+  - Meta.State.PrestigeReady
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_PrestigeBoost
+metadata:
+  displayName: Prestige
+  description: Reset this run in exchange for a permanent income multiplier
+  icon: ui/icons/prestige.png

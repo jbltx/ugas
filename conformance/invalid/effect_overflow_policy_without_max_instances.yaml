@@ -1,8 +1,8 @@
-# label: invalid — OverflowPolicy requires MaxInstances (§9.6)
+# label: invalid — overflowPolicy requires maxInstances (§9.6)
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Bleed
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 6
-OverflowPolicy: ReplaceOldest
+name: GE_Bleed
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 6
+overflowPolicy: ReplaceOldest

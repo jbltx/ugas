@@ -12,8 +12,8 @@
         "id": "mage",
         "attributes": [
           {
-            "Name": "SpellPower",
-            "BaseValue": 30
+            "name": "SpellPower",
+            "baseValue": 30
           }
         ]
       },
@@ -21,40 +21,38 @@
         "id": "dummy",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100,
-            "Clamping": {
-              "Min": 0
-            }
+            "name": "Health",
+            "baseValue": 100,
+            "min": 0
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Bolt",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Bolt",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "SpellPower",
-              "Source": "Source",
-              "Coefficient": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "SpellPower",
+              "source": "Source",
+              "coefficient": -1
             }
           }
         ]
       },
       {
-        "Name": "Empower",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Empower",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "SpellPower",
-            "Operation": "Add",
-            "Magnitude": 20
+            "attribute": "SpellPower",
+            "operation": "Add",
+            "magnitude": 20
           }
         ]
       }

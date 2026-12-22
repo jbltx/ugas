@@ -1,7 +1,7 @@
 {
   "id": "X13-application-required-tags",
   "series": "X",
-  "title": "An application fails unless the target has all ApplicationRequiredTags",
+  "title": "An application fails unless the target has all applicationRequiredTags",
   "spec": [
     "9.1"
   ],
@@ -9,32 +9,32 @@
   "world": {
     "attributes": [
       {
-        "Name": "Torque",
-        "BaseValue": 400
+        "name": "Torque",
+        "baseValue": 400
       }
     ],
     "effects": [
       {
-        "Name": "Alive",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Alive",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Alive"
         ]
       },
       {
-        "Name": "Overdrive",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Overdrive",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Torque",
-            "Operation": "Add",
-            "Magnitude": 80
+            "attribute": "Torque",
+            "operation": "Add",
+            "magnitude": 80
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "Vehicle.Overdrive"
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "Vehicle",
           "State.Alive"
         ]

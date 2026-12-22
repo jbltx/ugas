@@ -1,107 +1,107 @@
 # Sports genre input actions. Each document defines a single action that an ability or movement
 # system listens for. Actions are grouped into an Action Set (see input_action_set_outfield.yaml)
-# and bound to hardware in Input Mappings. The action Names match the InputID values on the granted
+# and bound to hardware in Input Mappings. The action Names match the inputId values on the granted
 # abilities in gameplay_controller.yaml (Sprint, Pass, Shoot, Tackle, SkillMove).
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Move
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags: []
-Metadata:
-  DisplayName: Move
-  Description: Omnidirectional ground movement
-  Icon: ui/icons/move.png
-  Category: Movement
+name: Move
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags: []
+metadata:
+  displayName: Move
+  description: Omnidirectional ground movement
+  icon: ui/icons/move.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Look
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags: []
-Metadata:
-  DisplayName: Look
-  Description: Camera / aiming direction for passes and shots
-  Icon: ui/icons/look.png
-  Category: Movement
+name: Look
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags: []
+metadata:
+  displayName: Look
+  description: Camera / aiming direction for passes and shots
+  icon: ui/icons/look.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Sprint
-ValueType: Digital
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Sprint
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Sprint
-Metadata:
-  DisplayName: Sprint
-  Description: Hold to sprint at full speed, draining stamina
-  Icon: ui/icons/sprint.png
-  Category: Movement
+metadata:
+  displayName: Sprint
+  description: Hold to sprint at full speed, draining stamina
+  icon: ui/icons/sprint.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Pass
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Pass
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Pass
-Metadata:
-  DisplayName: Pass
-  Description: Play the ball to a team-mate
-  Icon: ui/icons/pass.png
-  Category: OnBall
+metadata:
+  displayName: Pass
+  description: Play the ball to a team-mate
+  icon: ui/icons/pass.png
+  category: OnBall
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Shoot
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Shoot
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Shoot
-Metadata:
-  DisplayName: Shoot
-  Description: Strike the ball at goal
-  Icon: ui/icons/shoot.png
-  Category: OnBall
+metadata:
+  displayName: Shoot
+  description: Strike the ball at goal
+  icon: ui/icons/shoot.png
+  category: OnBall
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Tackle
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Tackle
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Tackle
-Metadata:
-  DisplayName: Tackle
-  Description: Challenge a hostile ball-carrier for possession
-  Icon: ui/icons/tackle.png
-  Category: OffBall
+metadata:
+  displayName: Tackle
+  description: Challenge a hostile ball-carrier for possession
+  icon: ui/icons/tackle.png
+  category: OffBall
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: SkillMove
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: SkillMove
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Skill
-Metadata:
-  DisplayName: Skill Move
-  Description: Perform a technical dribble to beat a defender
-  Icon: ui/icons/skill_move.png
-  Category: OnBall
+metadata:
+  displayName: Skill Move
+  description: Perform a technical dribble to beat a defender
+  icon: ui/icons/skill_move.png
+  category: OnBall

@@ -5,18 +5,18 @@
 # the seam; the drain is data.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Starvation
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: true
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -2.0
-GrantedTags:
+name: GE_Starvation
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: true
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -2.0
+grantedTags:
   - Survival.State.Starving
-GameplayCues:
+gameplayCues:
   - GameplayCue.Survival.Starving

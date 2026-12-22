@@ -3,7 +3,7 @@
 # Activation: requires State.Grounded. Coyote time needs no OR in the gate: the physics seam keeps
 # GE_Grounded applied for CoyoteTimeDuration after the hero walks off a ledge (and marks that window
 # with GE_CoyoteTime), so a jump pressed during the grace window passes the same check.
-# While the ability is active it owns State.InAir (ActivationOwnedTags, removed when it ends or is
+# While the ability is active it owns State.InAir (activationOwnedTags, removed when it ends or is
 # cancelled), and Instancing is the default Single, so there is no second jump before landing.
 #
 # The jump impulse is an engine seam: physics applies JumpVelocity when GA_Jump activates and then
@@ -27,43 +27,42 @@
 # that wants it only while rising gates on VerticalVelocity in physics.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Jump
-Tags:
-  AbilityTags:
-    - Ability.Type.Movement
-  ActivationRequiredTags:
-    - State.Grounded
-  ActivationOwnedTags:
-    - State.InAir
-Tasks:
-  - Type: WaitAny
-    Params:
-      Tasks:
-        - Type: WaitTagRemoved
-          Params:
-            Tag: State.Grounded
-        - Type: WaitDelay
-          Params:
-            Duration: 0.1
-  - Type: WaitAny
-    Params:
-      Tasks:
-        - Type: WaitInputRelease
-          Params:
-            InputID: Jump
-        - Type: WaitTagAdded
-          Params:
-            Tag: State.Grounded
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_JumpCut
-  - Type: WaitTagAdded
-    Params:
-      Tag: State.Grounded
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_JumpCut
-Metadata:
-  DisplayName: Jump
-  Description: Leap upward; hold for a higher jump, release early to cut it short
-  Icon: ui/icons/jump.png
+name: GA_Jump
+abilityTags:
+  - Ability.Type.Movement
+activationRequiredTags:
+  - State.Grounded
+activationOwnedTags:
+  - State.InAir
+tasks:
+  - type: WaitAny
+    params:
+      tasks:
+        - type: WaitTagRemoved
+          params:
+            tag: State.Grounded
+        - type: WaitDelay
+          params:
+            duration: 0.1
+  - type: WaitAny
+    params:
+      tasks:
+        - type: WaitInputRelease
+          params:
+            inputId: Jump
+        - type: WaitTagAdded
+          params:
+            tag: State.Grounded
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_JumpCut
+  - type: WaitTagAdded
+    params:
+      tag: State.Grounded
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_JumpCut
+metadata:
+  displayName: Jump
+  description: Leap upward; hold for a higher jump, release early to cut it short
+  icon: ui/icons/jump.png

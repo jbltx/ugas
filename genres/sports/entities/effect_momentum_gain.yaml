@@ -4,11 +4,11 @@
 # shot on target. Ten gains fill the meter from 0, which makes GA_MomentumSurge affordable.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MomentumGain
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Momentum
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 10.0
+name: GE_MomentumGain
+durationPolicy: Instant
+modifiers:
+  - attribute: Momentum
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 10.0

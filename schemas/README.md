@@ -41,87 +41,85 @@ All schemas follow standard JSON Schema (Draft 07) and YAML schema conventions:
 
 ```yaml
 # One attribute, as an attribute set lists it (see examples/vital_stats_attribute_set.yaml)
-Name: Health
-DefaultBaseValue: 100.0
-Category: Resource
-Clamping:
-  Min: 0
-  Max: MaxHealth  # Reference to another attribute
-ReplicationMode: All
-Metadata:
-  DisplayName: Health Points
-  Description: Character's life force
-  UICategory: Vital Stats
-  Icon: ui/icons/health.png
+name: Health
+defaultBaseValue: 100.0
+category: Resource
+min: 0
+max: MaxHealth  # Reference to another attribute
+replicationMode: All
+metadata:
+  displayName: Health Points
+  description: Character's life force
+  uiCategory: Vital Stats
+  icon: ui/icons/health.png
 ```
 
 ### Gameplay Effect Definition
 
 ```yaml
 # damage_effect.yaml
-Name: DamageEffect
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -25.0
-GrantedTags:
+name: DamageEffect
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -25.0
+grantedTags:
   - State.Damaged
-GameplayCues:
+gameplayCues:
   - GameplayCue.Character.Damage
-Metadata:
-  DisplayName: Damage
-  Description: Deals 25 damage
+metadata:
+  displayName: Damage
+  description: Deals 25 damage
 ```
 
 ### Gameplay Ability Definition
 
 ```yaml
 # fireball_ability.yaml
-Name: FireballAbility
-Tags:
-  AbilityTags:
-    - Ability.Magic.Fireball
-  ActivationRequiredTags:
-    - State.CanCast
-  ActivationBlockedTags:
-    - State.Silenced
-    - State.Stunned
-  ActivationOwnedTags:
-    - State.Casting
-Cost: ManaCostEffect
-Cooldown: FireballCooldownEffect
-Metadata:
-  DisplayName: Fireball
-  Description: Launch a ball of fire at the target
-  Icon: ui/icons/fireball.png
+name: FireballAbility
+abilityTags:
+  - Ability.Magic.Fireball
+activationRequiredTags:
+  - State.CanCast
+activationBlockedTags:
+  - State.Silenced
+  - State.Stunned
+activationOwnedTags:
+  - State.Casting
+cost: ManaCostEffect
+cooldown: FireballCooldownEffect
+metadata:
+  displayName: Fireball
+  description: Launch a ball of fire at the target
+  icon: ui/icons/fireball.png
 ```
 
 ### Input Action Definition
 
 ```yaml
 # fire_action.yaml
-Name: Fire
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Fire
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Input.Type.Combat
-Metadata:
-  DisplayName: Fire Weapon
-  Description: Pull the trigger on the equipped weapon
-  Category: Combat
+metadata:
+  displayName: Fire Weapon
+  description: Pull the trigger on the equipped weapon
+  category: Combat
 ```
 
 ### Input Action Set Definition
 
 ```yaml
 # onfoot_action_set.yaml
-Name: OnFoot
-Actions:
+name: OnFoot
+actions:
   - Move
   - Look
   - Fire
@@ -129,55 +127,55 @@ Actions:
   - Reload
   - Jump
   - Sprint
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - State.Alive
-  BlockedTags:
+  blockedTags:
     - State.InVehicle
     - State.Cutscene
-InputBuffer:
-  Enabled: true
-  BufferWindow: 0.12
-  MaxBufferSize: 2
-Metadata:
-  DisplayName: On Foot
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.12
+  maxBufferSize: 2
+metadata:
+  displayName: On Foot
 ```
 
 ### Input Mapping Definition
 
 ```yaml
 # onfoot_pc_mapping.yaml
-ActionSet: OnFoot
-Platform: PC
-Bindings:
-  - Action: Fire
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.LeftButton
+actionSet: OnFoot
+platform: PC
+bindings:
+  - action: Fire
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton
 
-  - Action: Move
-    CompositeInputs:
-      Up:
-        Device: Keyboard
-        Input: Key.W
-      Down:
-        Device: Keyboard
-        Input: Key.S
-      Left:
-        Device: Keyboard
-        Input: Key.A
-      Right:
-        Device: Keyboard
-        Input: Key.D
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W
+      down:
+        device: Keyboard
+        input: Key.S
+      left:
+        device: Keyboard
+        input: Key.A
+      right:
+        device: Keyboard
+        input: Key.D
 
-  - Action: Look
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.Axis.X
-      - Device: Mouse
-        Input: Mouse.Axis.Y
-    Modifiers:
+  - action: Look
+    inputs:
+      - device: Mouse
+        input: Mouse.Axis.X
+      - device: Mouse
+        input: Mouse.Axis.Y
+    modifiers:
       - MouseSensitivity
 ```
 
@@ -185,34 +183,34 @@ Bindings:
 
 ```yaml
 # stick_deadzone_modifier.yaml
-Name: StickDeadzone
-Type: DeadZone
-Params:
-  InnerThreshold: 0.15
-  OuterThreshold: 0.95
-  DeadZoneShape: Radial
-UserConfigurable: true
-Metadata:
-  DisplayName: Stick Dead Zone
-  Description: Inner dead zone radius for analog sticks
+name: StickDeadzone
+type: DeadZone
+params:
+  innerThreshold: 0.15
+  outerThreshold: 0.95
+  deadZoneShape: Radial
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Inner dead zone radius for analog sticks
 ```
 
 ### Gameplay Tag Registry
 
 ```yaml
 # tag_registry.yaml
-Tags:
-  - Tag: State.Combat
-    Description: Entity is in combat
-    AllowMultiple: false
+tags:
+  - tag: State.Combat
+    description: Entity is in combat
+    allowMultiple: false
 
-  - Tag: State.Debuff.Stunned
-    Description: Entity is stunned and cannot act
-    AllowMultiple: false
+  - tag: State.Debuff.Stunned
+    description: Entity is stunned and cannot act
+    allowMultiple: false
 
-  - Tag: Ability.Magic.Fireball
-    Description: Fireball ability identifier
-    AllowMultiple: false
+  - tag: Ability.Magic.Fireball
+    description: Fireball ability identifier
+    allowMultiple: false
 ```
 
 ### Gameplay Controller Configuration
@@ -222,50 +220,50 @@ running controller is a `gc_snapshot` document (§14.2).
 
 ```json
 {
-  "Name": "GC_PlayerCharacter",
-  "OwnerActor": {
-    "ActorID": "player_001",
-    "ActorType": "PlayerState"
+  "name": "GC_PlayerCharacter",
+  "ownerActor": {
+    "actorId": "player_001",
+    "actorType": "PlayerState"
   },
-  "AvatarActor": {
-    "ActorID": "character_001",
-    "ActorType": "PlayerCharacter"
+  "avatarActor": {
+    "actorId": "character_001",
+    "actorType": "PlayerCharacter"
   },
-  "AttributeSets": [
+  "attributeSets": [
     {
-      "Name": "VitalAttributes",
-      "Attributes": [
+      "name": "VitalAttributes",
+      "attributes": [
         {
-          "Name": "Health",
-          "BaseValue": 100.0
+          "name": "Health",
+          "baseValue": 100.0
         },
         {
-          "Name": "MaxHealth",
-          "BaseValue": 100.0
+          "name": "MaxHealth",
+          "baseValue": 100.0
         }
       ]
     }
   ],
-  "GrantedAbilities": [
+  "abilities": [
     {
-      "AbilityClass": "FireballAbility",
-      "Level": 1,
-      "InputID": "Ability1"
+      "abilityClass": "FireballAbility",
+      "level": 1,
+      "inputId": "Ability1"
     }
   ],
-  "StartupEffects": [
+  "startupEffects": [
     {
-      "EffectClass": "GE_HealthRegen"
+      "effectClass": "GE_HealthRegen"
     },
     {
-      "EffectClass": "GE_Armor",
-      "Level": 2
+      "effectClass": "GE_Armor",
+      "level": 2
     }
   ],
-  "OwnedTags": [
+  "ownedTags": [
     "State.Alive"
   ],
-  "ReplicationMode": "Mixed"
+  "replicationMode": "Mixed"
 }
 ```
 

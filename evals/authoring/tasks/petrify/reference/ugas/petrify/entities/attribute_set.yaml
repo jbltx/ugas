@@ -1,6 +1,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: MovementAttributes
-Attributes:
-  - Name: MoveSpeed
-    DefaultBaseValue: 600.0
-    Category: Statistic
+name: MovementAttributes
+attributes:
+  - name: MoveSpeed
+    defaultBaseValue: 600.0
+    category: Statistic

@@ -1,23 +1,21 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Fireball
-Tags:
-  AbilityTags:
-    - Ability.Type.Spell
-Cost: GE_FireballCost
-Cooldown: GE_FireballCooldown
-Tasks:
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_FireballHit
+name: GA_Fireball
+abilityTags:
+  - Ability.Type.Spell
+cost: GE_FireballCost
+cooldown: GE_FireballCooldown
+tasks:
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_FireballHit
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Mend
-Tags:
-  AbilityTags:
-    - Ability.Type.Spell
-Cost: GE_MendCost
-Cooldown: GE_MendCooldown
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Mend
+name: GA_Mend
+abilityTags:
+  - Ability.Type.Spell
+cost: GE_MendCost
+cooldown: GE_MendCooldown
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Mend

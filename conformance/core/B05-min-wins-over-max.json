@@ -10,32 +10,30 @@
   "world": {
     "attributes": [
       {
-        "Name": "Floor",
-        "BaseValue": 10
+        "name": "Floor",
+        "baseValue": 10
       },
       {
-        "Name": "Ceiling",
-        "BaseValue": 50
+        "name": "Ceiling",
+        "baseValue": 50
       },
       {
-        "Name": "Charge",
-        "BaseValue": 30,
-        "Clamping": {
-          "Min": "Floor",
-          "Max": "Ceiling"
-        }
+        "name": "Charge",
+        "baseValue": 30,
+        "min": "Floor",
+        "max": "Ceiling"
       }
     ],
     "effects": [
       {
-        "Name": "RaiseFloor",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Modifiers": [
+        "name": "RaiseFloor",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "modifiers": [
           {
-            "Attribute": "Floor",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Floor",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       }

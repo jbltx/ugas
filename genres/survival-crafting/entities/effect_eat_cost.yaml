@@ -3,11 +3,11 @@
 # GE_CraftCost. This is the pack's source of "has food": a counted attribute, not a tag.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_EatCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Food
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -1.0
+name: GE_EatCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Food
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -1.0

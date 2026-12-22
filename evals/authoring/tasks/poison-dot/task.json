@@ -11,15 +11,15 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "HeroAttributes"
+      "name": "HeroAttributes"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Poison"
+      "name": "GE_Poison"
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Hero"
+      "name": "GC_Hero"
     }
   ]
 }

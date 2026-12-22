@@ -4,11 +4,11 @@
 # points around it) and 90 from level 10 up.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/curve.json
-Name: DamageByLevel
-Points:
-  - { In: 1, Out: 25 }
-  - { In: 5, Out: 60 }
-  - { In: 10, Out: 90 }
-Metadata:
-  DisplayName: Damage by level
-  Description: Damage dealt by a spell at each ability level
+name: DamageByLevel
+points:
+  - { in: 1, out: 25 }
+  - { in: 5, out: 60 }
+  - { in: 10, out: 90 }
+metadata:
+  displayName: Damage by level
+  description: Damage dealt by a spell at each ability level

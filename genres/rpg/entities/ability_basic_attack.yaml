@@ -4,33 +4,32 @@
 # so the ability resolves identically with or without an animation system. With the default Single
 # instancing the hero cannot start a second swing during the 0.25, which is the attack rate.
 # The hit is ApplyEffectToTarget: GE_BasicAttackDamage goes to the supplied target if the activation
-# carries one, otherwise to the nearest Hostile GC within MaxRange 2.5 (§10.8). Affiliation is
+# carries one, otherwise to the nearest Hostile GC within maxRange 2.5 (§10.8). Affiliation is
 # relative to the attacker, so the same ability can be granted to a monster. Targets holding
-# Immunity.Physical are refused by the effect's own ApplicationBlockedTags.
+# Immunity.Physical are refused by the effect's own applicationBlockedTags.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_BasicAttack
-Tags:
-  AbilityTags:
-    - Ability.Type.Melee
-    - DamageType.Physical
-  ActivationBlockedTags:
-    - State.Dead
-    - State.Debuff.Stunned
-Tasks:
-  - Type: PlayMontage
-    Params:
+name: GA_BasicAttack
+abilityTags:
+  - Ability.Type.Melee
+  - DamageType.Physical
+activationBlockedTags:
+  - State.Dead
+  - State.Debuff.Stunned
+tasks:
+  - type: PlayMontage
+    params:
       MontageToPlay: Anim_BasicAttack
       PlayRate: 1.0
-  - Type: WaitDelay
-    Params:
-      Duration: 0.25
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_BasicAttackDamage
-      MaxRange: 2.5
-      Affiliation: Hostile
-Metadata:
-  DisplayName: Basic Attack
-  Description: Strike a single target for weapon damage
-  Icon: ui/icons/basic_attack.png
+  - type: WaitDelay
+    params:
+      duration: 0.25
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_BasicAttackDamage
+      maxRange: 2.5
+      affiliation: Hostile
+metadata:
+  displayName: Basic Attack
+  description: Strike a single target for weapon damage
+  icon: ui/icons/basic_attack.png

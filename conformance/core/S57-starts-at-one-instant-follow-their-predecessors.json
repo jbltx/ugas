@@ -13,34 +13,34 @@
   "world": {
     "attributes": [
       {
-        "Name": "Speed",
-        "BaseValue": 0
+        "name": "Speed",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "A",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "ExecutionPolicy": "RunInSequence",
-        "Modifiers": [
+        "name": "A",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "executionPolicy": "RunInSequence",
+        "modifiers": [
           {
-            "Attribute": "Speed",
-            "Operation": "Override",
-            "Magnitude": 10
+            "attribute": "Speed",
+            "operation": "Override",
+            "magnitude": 10
           }
         ]
       },
       {
-        "Name": "B",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "ExecutionPolicy": "RunInSequence",
-        "Modifiers": [
+        "name": "B",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "executionPolicy": "RunInSequence",
+        "modifiers": [
           {
-            "Attribute": "Speed",
-            "Operation": "Override",
-            "Magnitude": 20
+            "attribute": "Speed",
+            "operation": "Override",
+            "magnitude": 20
           }
         ]
       }
@@ -99,44 +99,44 @@
       "save": "mid",
       "effects": [
         {
-          "EffectClass": "A",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 4,
-          "QueueIndex": 0
+          "effectClass": "A",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 4,
+          "queueIndex": 0
         },
         {
-          "EffectClass": "B",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 9,
-          "QueueIndex": 0
+          "effectClass": "B",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 9,
+          "queueIndex": 0
         },
         {
-          "EffectClass": "A",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 5,
-          "QueueIndex": 1
+          "effectClass": "A",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 5,
+          "queueIndex": 1
         },
         {
-          "EffectClass": "A",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 5,
-          "QueueIndex": 2
+          "effectClass": "A",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 5,
+          "queueIndex": 2
         },
         {
-          "EffectClass": "B",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 10,
-          "QueueIndex": 1
+          "effectClass": "B",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 10,
+          "queueIndex": 1
         }
       ]
     },
@@ -145,20 +145,20 @@
       "save": "late",
       "effects": [
         {
-          "EffectClass": "B",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 9,
-          "QueueIndex": 0
+          "effectClass": "B",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 9,
+          "queueIndex": 0
         },
         {
-          "EffectClass": "A",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 4,
-          "QueueIndex": 0
+          "effectClass": "A",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 4,
+          "queueIndex": 0
         }
       ]
     },
@@ -167,20 +167,20 @@
       "save": "live",
       "effects": [
         {
-          "EffectClass": "B",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 9,
-          "QueueIndex": 0
+          "effectClass": "B",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 9,
+          "queueIndex": 0
         },
         {
-          "EffectClass": "A",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 4,
-          "QueueIndex": 0
+          "effectClass": "A",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 4,
+          "queueIndex": 0
         }
       ]
     },

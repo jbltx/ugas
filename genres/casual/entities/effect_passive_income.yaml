@@ -1,7 +1,7 @@
 # Passive income tick: the heartbeat of the idle loop. Infinite + Period(1.0) makes this behave
 # like an Instant effect fired once per second (spec section 9.3), permanently adding to the
 # Currency base value each tick. The amount is NOT static - it is the live, fully-aggregated
-# CurrencyPerSecond - so the magnitude is AttributeBased with BackingAttribute CurrencyPerSecond
+# CurrencyPerSecond - so the magnitude is AttributeBased with backingAttribute CurrencyPerSecond
 # (spec section 9.4.2): Result = (CurrencyPerSecond + 0) x 1.0 + 0. As generators and prestige
 # push CurrencyPerSecond up, every tick automatically pays out more, with no change to this effect.
 # Source: Target reads the rate from the profile the effect is applied to, so the tick is correct
@@ -9,20 +9,20 @@
 # evaluated at each execution, so a booster that starts or ends between ticks changes the next tick.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PassiveIncome
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-Modifiers:
-  - Attribute: Currency
-    Operation: Add
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: CurrencyPerSecond
-      Source: Target
-      Coefficient: 1.0
-      PreMultiplyAdditive: 0.0
-      PostMultiplyAdditive: 0.0
-GameplayCues:
+name: GE_PassiveIncome
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: false
+modifiers:
+  - attribute: Currency
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: CurrencyPerSecond
+      source: Target
+      coefficient: 1.0
+      preMultiplyAdditive: 0.0
+      postMultiplyAdditive: 0.0
+gameplayCues:
   - GameplayCue.Idle.Tick

@@ -12,20 +12,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -35,55 +35,55 @@
     ],
     "effects": [
       {
-        "Name": "Boarded",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Boarded",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Aboard"
         ]
       }
     ],
     "scene": {
-      "Name": "Harbour",
-      "Placements": [
+      "name": "Harbour",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "sailor",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "sailor",
+          "position": [
             0,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Dock",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Dock",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 2,
-          "GrantedTags": [
+          "radius": 2,
+          "grantedTags": [
             "Pass.Dock"
           ]
         },
         {
-          "Name": "Ship",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Ship",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 2,
-          "Filter": {
-            "RequireTags": [
+          "radius": 2,
+          "filter": {
+            "requireTags": [
               "Pass.Dock"
             ]
           },
-          "AppliedEffects": [
+          "appliedEffects": [
             "Boarded"
           ]
         }

@@ -5,23 +5,23 @@
   "spec": [
     "9.6"
   ],
-  "comment": "Stun lasts 4, RunInSequence, MaxInstances 2, ReplaceOldest. At 0 it runs, at 1 one is queued: the cap is reached. The application at 2 is queued, then the oldest instance, the running one, is removed and the first queued instance starts at 2 (9.6 \"At the cap\"). It expires at 6, and the last one runs from 6 to 10.",
+  "comment": "Stun lasts 4, RunInSequence, maxInstances 2, ReplaceOldest. At 0 it runs, at 1 one is queued: the cap is reached. The application at 2 is queued, then the oldest instance, the running one, is removed and the first queued instance starts at 2 (9.6 \"At the cap\"). It expires at 6, and the last one runs from 6 to 10.",
   "world": {
     "attributes": [
       {
-        "Name": "Speed",
-        "BaseValue": 10
+        "name": "Speed",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Stun",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "ExecutionPolicy": "RunInSequence",
-        "MaxInstances": 2,
-        "OverflowPolicy": "ReplaceOldest",
-        "GrantedTags": [
+        "name": "Stun",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "executionPolicy": "RunInSequence",
+        "maxInstances": 2,
+        "overflowPolicy": "ReplaceOldest",
+        "grantedTags": [
           "State.Stunned"
         ]
       }

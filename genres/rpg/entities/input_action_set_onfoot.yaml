@@ -2,19 +2,19 @@
 # controller OwnedTag, and GE_Dead (applied by the death seam) grants the State.Dead that suspends it.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
-Name: OnFoot
-Actions:
+name: OnFoot
+actions:
   - BasicAttack
   - Ability1
   - Ability2
   - Move
   - Look
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - State.Alive
-  BlockedTags:
+  blockedTags:
     - State.Dead
-Metadata:
-  DisplayName: On Foot
-  Description: Standard RPG controls for exploration and combat
+metadata:
+  displayName: On Foot
+  description: Standard RPG controls for exploration and combat

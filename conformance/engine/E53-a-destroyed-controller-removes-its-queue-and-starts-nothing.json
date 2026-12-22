@@ -7,15 +7,15 @@
     "9.3",
     "9.6"
   ],
-  "comment": "Bleed is RunInSequence, HasDuration 2, Period 1, ExecuteOnApplication, Health -5. Applied three times to victim at 0: the first runs (executes at 0 and 1, Health 90), the other two wait. Ward is applied at 0.5. At 2, the instant the running Bleed would execute and expire, victim is destroyed. The destroy entry is a call from outside, so it comes before the execution and the expiry due at 2 (format step 1; 9.3 rules 4 and 6), and its cleanup is done inside the call (4.3). Step 3 removes every instance as instances removed together (4.3 step 3, 9.6 rule 5): the two waiting Bleeds first, in the order they were applied, then the running Bleed and Ward, in the order they became active. No waiting instance starts: no `applied`, no execution at 2 (9.6 rule 5). Each is an ordinary removal: `removed`, not `expired` (9.8 rule 4). The removal order across instances shows in a trace only. Victim then reads its Base Values (4.3): Health 90, the two executions written to its Base Value, and no tag. A runtime that processed the execution or the expiry first, or that let a waiting instance start, would show an execution at 2 and Health 85 or lower. Bystander's own Bleed is not touched: it executes at 0, 1 and 2 and expires at 2 (Health 85).",
+  "comment": "Bleed is RunInSequence, HasDuration 2, Period 1, executeOnApplication, Health -5. Applied three times to victim at 0: the first runs (executes at 0 and 1, Health 90), the other two wait. Ward is applied at 0.5. At 2, the instant the running Bleed would execute and expire, victim is destroyed. The destroy entry is a call from outside, so it comes before the execution and the expiry due at 2 (format step 1; 9.3 rules 4 and 6), and its cleanup is done inside the call (4.3). Step 3 removes every instance as instances removed together (4.3 step 3, 9.6 rule 5): the two waiting Bleeds first, in the order they were applied, then the running Bleed and Ward, in the order they became active. No waiting instance starts: no `applied`, no execution at 2 (9.6 rule 5). Each is an ordinary removal: `removed`, not `expired` (9.8 rule 4). The removal order across instances shows in a trace only. Victim then reads its Base Values (4.3): Health 90, the two executions written to its Base Value, and no tag. A runtime that processed the execution or the expiry first, or that let a waiting instance start, would show an execution at 2 and Health 85 or lower. Bystander's own Bleed is not touched: it executes at 0, 1 and 2 and expires at 2 (Health 85).",
   "world": {
     "controllers": [
       {
         "id": "victim",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       },
@@ -23,37 +23,37 @@
         "id": "bystander",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Bleed",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Period": {
-          "Period": 1,
-          "ExecuteOnApplication": true
+        "name": "Bleed",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "period": {
+          "period": 1,
+          "executeOnApplication": true
         },
-        "ExecutionPolicy": "RunInSequence",
-        "GrantedTags": [
+        "executionPolicy": "RunInSequence",
+        "grantedTags": [
           "State.Bleeding"
         ],
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       },
       {
-        "Name": "Ward",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Ward",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Warded"
         ]
       }

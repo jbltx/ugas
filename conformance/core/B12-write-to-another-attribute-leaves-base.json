@@ -10,47 +10,43 @@
   "world": {
     "attributes": [
       {
-        "Name": "MaxHealth",
-        "BaseValue": 100
+        "name": "MaxHealth",
+        "baseValue": 100
       },
       {
-        "Name": "Health",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": "MaxHealth"
-        }
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
       },
       {
-        "Name": "Mana",
-        "BaseValue": 50,
-        "Clamping": {
-          "Min": 0,
-          "Max": 100
-        }
+        "name": "Mana",
+        "baseValue": 50,
+        "min": 0,
+        "max": 100
       }
     ],
     "effects": [
       {
-        "Name": "Wither",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "Modifiers": [
+        "name": "Wither",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "modifiers": [
           {
-            "Attribute": "MaxHealth",
-            "Operation": "Add",
-            "Magnitude": -40
+            "attribute": "MaxHealth",
+            "operation": "Add",
+            "magnitude": -40
           }
         ]
       },
       {
-        "Name": "Drink",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Drink",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       }

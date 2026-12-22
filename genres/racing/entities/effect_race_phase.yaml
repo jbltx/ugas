@@ -7,25 +7,25 @@
 # RacingOnTrack action set require.
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_RacePhase_Countdown
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_RacePhase_Countdown
+durationPolicy: Infinite
+grantedTags:
   - Race.Phase.Countdown
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_RacePhase_Racing
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_RacePhase_Racing
+durationPolicy: Infinite
+grantedTags:
   - Race.Phase.Racing
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_RacePhase_Finished
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_RacePhase_Finished
+durationPolicy: Infinite
+grantedTags:
   - Race.Phase.Finished
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_RaceStatus_FinalLap
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_RaceStatus_FinalLap
+durationPolicy: Infinite
+grantedTags:
   - Race.Status.FinalLap

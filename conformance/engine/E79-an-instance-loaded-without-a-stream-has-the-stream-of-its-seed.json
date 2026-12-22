@@ -18,8 +18,8 @@
         "seed": "42",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "owned_tags": [
@@ -29,30 +29,30 @@
     ],
     "effects": [
       {
-        "Name": "Hail",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Period": {
-          "Period": 1
+        "name": "Hail",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "period": {
+          "period": 1
         },
-        "Executions": [
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Moor",
-      "Placements": [
+      "name": "Moor",
+      "placements": [
         {
-          "Controller": "Alpha",
-          "InstanceId": "a"
+          "controller": "Alpha",
+          "instanceId": "a"
         }
       ]
     }
@@ -68,28 +68,28 @@
       "at": 5,
       "id": "bare",
       "load": {
-        "Version": 1,
-        "Scene": "Moor",
-        "Time": 5,
-        "Instances": [
+        "version": 1,
+        "scene": "Moor",
+        "time": 5,
+        "instances": [
           {
-            "InstanceId": "a",
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "a",
-              "AttributeSets": [
+            "instanceId": "a",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "a",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 91
+                      "name": "Health",
+                      "baseValue": 91
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [],
-              "GrantedAbilities": []
+              "activeEffects": [],
+              "grantedAbilities": []
             }
           }
         ]
@@ -134,23 +134,23 @@
         "Health": 90
       },
       "stream": {
-        "State": "11128187739024068158",
-        "Draws": 2
+        "state": "11128187739024068158",
+        "draws": 2
       },
       "effects": [
         {
-          "EffectClass": "Hail",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "a",
-          "RemainingDuration": 3,
-          "PeriodicState": {
-            "PeriodElapsed": 0,
-            "ExecutionCount": 1
+          "effectClass": "Hail",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "a",
+          "remainingDuration": 3,
+          "periodicState": {
+            "periodElapsed": 0,
+            "executionCount": 1
           },
-          "Stream": {
-            "State": "15856726159411991783",
-            "Draws": 1
+          "stream": {
+            "state": "15856726159411991783",
+            "draws": 1
           }
         }
       ]

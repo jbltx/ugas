@@ -12,36 +12,36 @@
     "seed": "42",
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Ward",
-        "DurationPolicy": "HasDuration",
-        "Duration": 1,
-        "GrantedTags": [
+        "name": "Ward",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "grantedTags": [
           "State.Warded"
         ]
       },
       {
-        "Name": "Hail",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Period": {
-          "Period": 1
+        "name": "Hail",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "period": {
+          "period": 1
         },
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "State.Warded"
         ],
-        "Executions": [
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ]

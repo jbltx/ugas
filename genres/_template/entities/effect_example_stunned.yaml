@@ -4,10 +4,10 @@
 # No shipped ability applies it - title logic does, so it is listed as an engine seam in spec.adoc.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_ExampleStunned
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 1.5
-GrantedTags:
+name: GE_ExampleStunned
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 1.5
+grantedTags:
   - State.Debuff.Stunned

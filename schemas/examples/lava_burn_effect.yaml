@@ -4,22 +4,22 @@
 # long as the effect does.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: LavaBurnEffect
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: true
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -5.0
-GrantedTags:
+name: LavaBurnEffect
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: true
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -5.0
+grantedTags:
   - State.Debuff.Burning
-EffectTags:
+effectTags:
   - DamageType.Fire
-Metadata:
-  DisplayName: Burning
-  Description: Standing in lava burns for 5 Health every second
-  Icon: ui/icons/burning.png
+metadata:
+  displayName: Burning
+  description: Standing in lava burns for 5 Health every second
+  icon: ui/icons/burning.png

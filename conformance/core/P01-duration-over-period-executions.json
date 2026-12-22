@@ -9,28 +9,26 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": 100
-        }
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": 100
       }
     ],
     "effects": [
       {
-        "Name": "GE_Poison",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Period": {
-          "Period": 1.0,
-          "ExecuteOnApplication": false
+        "name": "GE_Poison",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "period": {
+          "period": 1.0,
+          "executeOnApplication": false
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       }

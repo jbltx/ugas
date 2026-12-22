@@ -3,20 +3,19 @@
 # so an effect that spends Mana changes nothing on them (§9.1).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: SpellcastingSet
-Attributes:
-  - Name: Mana
-    DefaultBaseValue: 100.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: 100
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Mana Points
-      Description: Resource spent to cast spells
-      UICategory: Vital Stats
-      Icon: ui/icons/mana.png
-Metadata:
-  DisplayName: Spellcasting
-  Description: Resources spent by abilities
+name: SpellcastingSet
+attributes:
+  - name: Mana
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0
+    max: 100
+    replicationMode: All
+    metadata:
+      displayName: Mana Points
+      description: Resource spent to cast spells
+      uiCategory: Vital Stats
+      icon: ui/icons/mana.png
+metadata:
+  displayName: Spellcasting
+  description: Resources spent by abilities

@@ -7,31 +7,31 @@
     "9.2",
     "9.3"
   ],
-  "comment": "Stun lasts 2, is blocked by State.Immune.Stun and lists StunImmunity in ExpirationEffects. StunImmunity lasts 3 and grants State.Immune.Stun. Stun at 0 expires at 2, then StunImmunity is applied (9.2 rule 2) and lasts to 5. Stun at 3 is rejected by it. Stun at 6 is applied, expires at 8 and applies StunImmunity again, to 11.",
+  "comment": "Stun lasts 2, is blocked by State.Immune.Stun and lists StunImmunity in expirationEffects. StunImmunity lasts 3 and grants State.Immune.Stun. Stun at 0 expires at 2, then StunImmunity is applied (9.2 rule 2) and lasts to 5. Stun at 3 is rejected by it. Stun at 6 is applied, expires at 8 and applies StunImmunity again, to 11.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Stun",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ApplicationBlockedTags": [
+        "name": "Stun",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "applicationBlockedTags": [
           "State.Immune.Stun"
         ],
-        "ExpirationEffects": [
+        "expirationEffects": [
           "StunImmunity"
         ]
       },
       {
-        "Name": "StunImmunity",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "GrantedTags": [
+        "name": "StunImmunity",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "grantedTags": [
           "State.Immune.Stun"
         ]
       }

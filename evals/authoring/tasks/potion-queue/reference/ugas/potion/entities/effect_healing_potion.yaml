@@ -1,20 +1,20 @@
-# MaxInstances counts the running instance and the queued one (9.6).
+# maxInstances counts the running instance and the queued one (9.6).
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_HealingPotion
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 3.0
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-ExecutionPolicy: RunInSequence
-MaxInstances: 2
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 10.0
-GrantedTags:
+name: GE_HealingPotion
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 3.0
+period:
+  period: 1.0
+  executeOnApplication: false
+executionPolicy: RunInSequence
+maxInstances: 2
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 10.0
+grantedTags:
   - State.Buff.Regenerating

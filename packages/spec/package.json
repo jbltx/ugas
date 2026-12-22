@@ -35,6 +35,10 @@
       "types": "./dist/references.d.ts",
       "default": "./dist/references.js"
     },
+    "./format": {
+      "types": "./dist/format/index.d.ts",
+      "default": "./dist/format/index.js"
+    },
     "./types": {
       "types": "./dist/generated/types/index.d.ts"
     },
@@ -53,10 +57,16 @@
       "references": [
         "./dist/references.d.ts"
       ],
+      "format": [
+        "./dist/format/index.d.ts"
+      ],
       "types": [
         "./dist/generated/types/index.d.ts"
       ]
     }
+  },
+  "bin": {
+    "ugas-migrate": "./dist/format/cli.js"
   },
   "files": [
     "dist/",
@@ -85,10 +95,12 @@
     "pack:dry": "cd build && npm pack --dry-run",
     "prepublishOnly": "node -e \"console.error('Publish from packages/spec/build (npm run build first), not from the source directory.'); process.exit(1)\""
   },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
   "devDependencies": {
     "ajv": "^8.20.0",
     "json-schema-to-typescript": "^15.0.4",
-    "typescript": "^5.9.3",
-    "yaml": "^2.8.1"
+    "typescript": "^5.9.3"
   }
 }

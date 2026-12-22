@@ -10,8 +10,8 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "owned_tags": [
@@ -19,14 +19,14 @@
     ],
     "effects": [
       {
-        "Name": "Sword",
-        "DurationPolicy": "Infinite",
-        "ApplicationBlockedTags": [
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "applicationBlockedTags": [
           "State.Disarmed"
         ],
-        "GrantedAbilities": [
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       }

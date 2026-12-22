@@ -7,88 +7,88 @@
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Select
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags: []
-Metadata:
-  DisplayName: Select
-  Description: Left-click to select a unit, structure, or drag a selection box
-  Icon: ui/icons/select.png
-  Category: Command
+name: Select
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags: []
+metadata:
+  displayName: Select
+  description: Left-click to select a unit, structure, or drag a selection box
+  icon: ui/icons/select.png
+  category: Command
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: AttackMove
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: AttackMove
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Attack
-Metadata:
-  DisplayName: Move / Attack-Move
-  Description: Right-click to issue a contextual order - move to empty ground, or attack a hostile target
-  Icon: ui/icons/attack_move.png
-  Category: Command
+metadata:
+  displayName: Move / Attack-Move
+  description: Right-click to issue a contextual order - move to empty ground, or attack a hostile target
+  icon: ui/icons/attack_move.png
+  category: Command
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Build
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Build
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Build
-Metadata:
-  DisplayName: Build
-  Description: Open the build menu / place the selected structure
-  Icon: ui/icons/build.png
-  Category: Production
+metadata:
+  displayName: Build
+  description: Open the build menu / place the selected structure
+  icon: ui/icons/build.png
+  category: Production
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Train
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Train
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Train
-Metadata:
-  DisplayName: Train
-  Description: Queue a unit at the selected production structure
-  Icon: ui/icons/train.png
-  Category: Production
+metadata:
+  displayName: Train
+  description: Queue a unit at the selected production structure
+  icon: ui/icons/train.png
+  category: Production
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: CastAbility
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: CastAbility
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Cast
-Metadata:
-  DisplayName: Cast Ability
-  Description: Activate the selected unit's caster ability (e.g. Area Strike), then pick a target
-  Icon: ui/icons/cast.png
-  Category: Command
+metadata:
+  displayName: Cast Ability
+  description: Activate the selected unit's caster ability (e.g. Area Strike), then pick a target
+  icon: ui/icons/cast.png
+  category: Command
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: CameraPan
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-ConsumeInput: false
-Tags:
-  ActionTags: []
-Metadata:
-  DisplayName: Camera Pan
-  Description: Scroll the strategic camera across the map (edge-pan or WASD)
-  Icon: ui/icons/camera_pan.png
-  Category: Camera
+name: CameraPan
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: false
+tags:
+  actionTags: []
+metadata:
+  displayName: Camera Pan
+  description: Scroll the strategic camera across the map (edge-pan or WASD)
+  icon: ui/icons/camera_pan.png
+  category: Camera

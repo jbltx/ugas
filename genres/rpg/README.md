@@ -42,7 +42,7 @@ schema-conformant entities, plus a worked hero example.
 The data is complete only together with these engine-side pieces (full table in `spec.adoc`,
 "Engine seams"):
 
-- **Attribute thresholds:** `Health` 0 → apply `GE_Dead`; `Experience` → `Level`.
+- **Attribute thresholds:** `Health` 0 → apply `GE_Dead`; `Experience` → `level`.
 - **Presentation tasks:** `PlayMontage` for the three swings (hit timing does not depend on it).
 - **Spatial queries and affiliation:** all three abilities hit `Hostile` GCs in range.
 - **Title logic:** equipping applies/removes `GE_Weapon_FireSword`, and its

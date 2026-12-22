@@ -2,123 +2,119 @@
 # Extends the core spec's attribute model (no core attribute is redefined here).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: RPGCoreAttributes
-Attributes:
+name: RPGCoreAttributes
+attributes:
   # --- Primary attributes (player-allocated, drive everything else) ---
-  - Name: Strength
-    DefaultBaseValue: 10.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Strength
-      Description: Increases physical weapon damage via the MainStat channel
-      UICategory: Primary
-  - Name: Dexterity
-    DefaultBaseValue: 10.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Dexterity
-      Description: Dexterity primary stat; no shipped effect derives from it yet
-      UICategory: Primary
-  - Name: Intelligence
-    DefaultBaseValue: 10.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Intelligence
-      Description: Intelligence primary stat; no shipped effect derives from it yet
-      UICategory: Primary
-  - Name: Vitality
-    DefaultBaseValue: 10.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Vitality
-      Description: Vitality primary stat; no shipped effect derives from it yet
-      UICategory: Primary
+  - name: Strength
+    defaultBaseValue: 10.0
+    category: Statistic
+    metadata:
+      displayName: Strength
+      description: Increases physical weapon damage via the MainStat channel
+      uiCategory: Primary
+  - name: Dexterity
+    defaultBaseValue: 10.0
+    category: Statistic
+    metadata:
+      displayName: Dexterity
+      description: Dexterity primary stat; no shipped effect derives from it yet
+      uiCategory: Primary
+  - name: Intelligence
+    defaultBaseValue: 10.0
+    category: Statistic
+    metadata:
+      displayName: Intelligence
+      description: Intelligence primary stat; no shipped effect derives from it yet
+      uiCategory: Primary
+  - name: Vitality
+    defaultBaseValue: 10.0
+    category: Statistic
+    metadata:
+      displayName: Vitality
+      description: Vitality primary stat; no shipped effect derives from it yet
+      uiCategory: Primary
 
   # --- Vitals (resources, clamped to their derived maxima) ---
-  - Name: MaxHealth
-    DefaultBaseValue: 100.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Health
-      UICategory: Vitals
-  - Name: Health
-    DefaultBaseValue: 100.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxHealth
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Health
-      Description: Current life; reaching 0 kills the character (threshold seam applies GE_Dead)
-      UICategory: Vitals
-  - Name: MaxMana
-    DefaultBaseValue: 50.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Mana
-      UICategory: Vitals
-  - Name: Mana
-    DefaultBaseValue: 50.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxMana
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Mana
-      Description: Resource spent to activate abilities
-      UICategory: Vitals
+  - name: MaxHealth
+    defaultBaseValue: 100.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Health
+      uiCategory: Vitals
+  - name: Health
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0
+    max: MaxHealth
+    replicationMode: All
+    metadata:
+      displayName: Health
+      description: Current life; reaching 0 kills the character (threshold seam applies GE_Dead)
+      uiCategory: Vitals
+  - name: MaxMana
+    defaultBaseValue: 50.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Mana
+      uiCategory: Vitals
+  - name: Mana
+    defaultBaseValue: 50.0
+    category: Resource
+    min: 0
+    max: MaxMana
+    replicationMode: All
+    metadata:
+      displayName: Mana
+      description: Resource spent to activate abilities
+      uiCategory: Vitals
 
   # --- Derived combat statistics ---
-  - Name: WeaponDamage
-    DefaultBaseValue: 10.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Weapon Damage
-      Description: Aggregated outgoing damage; target of the damage-bucket channels (see the pack spec, Damage buckets)
-      UICategory: Combat
-  - Name: Armor
-    DefaultBaseValue: 0.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Armor
-      Description: Flat physical damage reduction; not read by the shipped damage effect
-      UICategory: Combat
-  - Name: CritChance
-    DefaultBaseValue: 0.05
-    Category: Statistic
-    Clamping:
-      Min: 0
-      Max: 1
-    Metadata:
-      DisplayName: Critical Hit Chance
-      Description: Probability (0..1) that an attack critically strikes; not read by the shipped damage effect
-      UICategory: Combat
-  - Name: CritDamage
-    DefaultBaseValue: 1.5
-    Category: Statistic
-    Metadata:
-      DisplayName: Critical Hit Damage
-      Description: Multiplier applied on a critical strike; not read by the shipped damage effect
-      UICategory: Combat
+  - name: WeaponDamage
+    defaultBaseValue: 10.0
+    category: Statistic
+    metadata:
+      displayName: Weapon Damage
+      description: Aggregated outgoing damage; target of the damage-bucket channels (see the pack spec, Damage buckets)
+      uiCategory: Combat
+  - name: Armor
+    defaultBaseValue: 0.0
+    category: Statistic
+    metadata:
+      displayName: Armor
+      description: Flat physical damage reduction; not read by the shipped damage effect
+      uiCategory: Combat
+  - name: CritChance
+    defaultBaseValue: 0.05
+    category: Statistic
+    min: 0
+    max: 1
+    metadata:
+      displayName: Critical Hit Chance
+      description: Probability (0..1) that an attack critically strikes; not read by the shipped damage effect
+      uiCategory: Combat
+  - name: CritDamage
+    defaultBaseValue: 1.5
+    category: Statistic
+    metadata:
+      displayName: Critical Hit Damage
+      description: Multiplier applied on a critical strike; not read by the shipped damage effect
+      uiCategory: Combat
 
   # --- Progression ---
-  - Name: Level
-    DefaultBaseValue: 1.0
-    Category: Meta
-    Metadata:
-      DisplayName: Character Level
-      UICategory: Progression
-  - Name: Experience
-    DefaultBaseValue: 0.0
-    Category: Resource
-    Clamping:
-      Min: 0
-    Metadata:
-      DisplayName: Experience
-      Description: Accumulates toward the next level
-      UICategory: Progression
-Metadata:
-  DisplayName: RPG Core Attributes
-  Description: Primary stats, vitals, derived combat stats, and progression for an action-RPG character
+  - name: Level
+    defaultBaseValue: 1.0
+    category: Meta
+    metadata:
+      displayName: Character Level
+      uiCategory: Progression
+  - name: Experience
+    defaultBaseValue: 0.0
+    category: Resource
+    min: 0
+    metadata:
+      displayName: Experience
+      description: Accumulates toward the next level
+      uiCategory: Progression
+metadata:
+  displayName: RPG Core Attributes
+  description: Primary stats, vitals, derived combat stats, and progression for an action-RPG character

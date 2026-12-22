@@ -11,22 +11,22 @@
   "world": {
     "attributes": [
       {
-        "Name": "Power",
-        "BaseValue": 100
+        "name": "Power",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Might",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Modifiers": [
+        "name": "Might",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Curve": "PowerByLevel"
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "PowerByLevel"
             }
           }
         ]
@@ -34,15 +34,15 @@
     ],
     "curves": [
       {
-        "Name": "PowerByLevel",
-        "Points": [
+        "name": "PowerByLevel",
+        "points": [
           {
-            "In": 1,
-            "Out": 10
+            "in": 1,
+            "out": 10
           },
           {
-            "In": 3,
-            "Out": 30
+            "in": 3,
+            "out": 30
           }
         ]
       }

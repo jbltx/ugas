@@ -62,25 +62,25 @@ magnitude `-0.5` (a magnitude of `0.5` would be a +50% bonus).
 Full 7-step pipeline (spec §5.3 Order of Operations):
 1. Sum all flat `Add` magnitudes: `flat = ΣAdd`
 2. Apply to Base Value: `value = Base + flat`
-3. Group `Multiply` modifiers by `Channel`; per channel `factor = 1 + Σ magnitudes`
+3. Group `Multiply` modifiers by `channel`; per channel `factor = 1 + Σ magnitudes`
 4. Multiply all channel factors together: `value *= Π factor`
 5. `AddPost` modifiers (flat, post-multiply — rare): `value += ΣAddPost`
 6. `Override` — replaces the result entirely (highest Priority wins)
 7. Clamp to the attribute's declared bounds
 
-Modifiers sharing a `Channel` **add** their magnitudes into one factor; different channels
-multiply. A `Multiply` with no `Channel` is its own implicit singleton (contributing
+Modifiers sharing a `channel` **add** their magnitudes into one factor; different channels
+multiply. A `Multiply` with no `channel` is its own implicit singleton (contributing
 `1 + magnitude`), *not* a member of a shared global channel.
 
 There are three duration policies (spec §9.2):
 - **Instant** — Permanently changes the Base Value. Never "active", so it cannot grant tags:
-  `GrantedTags` on an `Instant` effect is invalid and the schema rejects it (§9.7).
+  `grantedTags` on an `Instant` effect is invalid and the schema rejects it (§9.7).
 - **HasDuration** — Temporarily modifies Current Value for a set time. Reverts on expiry.
 - **Infinite** — Modifies Current Value until explicitly removed.
 
 A `HasDuration` or `Infinite` effect can also grant abilities for as long as it runs (§9.8):
-`GrantedAbilities`, a list of `{AbilityClass, Level, InputID}`. Each running instance holds one
-grant per entry; the grant's level is the entry's `Level` (1 when absent), never the level the
+`grantedAbilities`, a list of `{abilityClass, level, inputId}`. Each running instance holds one
+grant per entry; the grant's level is the entry's `level` (1 when absent), never the level the
 effect was applied at. Removing the effect, or its expiry, removes the grant and cancels an
 activation of it still running. Not allowed on an `Instant` effect. Example: the rpg pack's
 `GE_Weapon_FireSword` (`genres/rpg/entities/effect_weapon_firesword.yaml`) grants
@@ -88,40 +88,40 @@ activation of it still running. Not allowed on an `Instant` effect. Example: the
 
 Rules that the schemas alone do not make obvious:
 
-- **A `Period` changes what the modifiers do.** On a durational effect *without* `Period`, a
-  modifier is a temporary Current-Value modifier that disappears at expiry. *With* `Period`,
+- **A `period` changes what the modifiers do.** On a durational effect *without* `period`, a
+  modifier is a temporary Current-Value modifier that disappears at expiry. *With* `period`,
   each execution writes `Add` / `AddPost` / `Override` to the Base Value, permanently (§9.3).
-  A damage-over-time effect therefore needs a `Period`; without one the "damage" comes back
+  A damage-over-time effect therefore needs a `period`; without one the "damage" comes back
   when the effect ends.
 - **Periodic timing (§9.3).** Execution *n* is due at `t0 + n × Period`, and an execution due
   at the instant of expiry fires before the effect is removed. A `HasDuration` effect
-  executes `floor(Duration / Period)` times, plus one with `ExecuteOnApplication: true`.
+  executes `floor(Duration / Period)` times, plus one with `executeOnApplication: true`.
   `Duration: 10`, `Period: 1` is 10 executions (t = 1 … 10), or 11 with
-  `ExecuteOnApplication` (t = 0 … 10).
+  `executeOnApplication` (t = 0 … 10).
 - **Every Base Value write is re-clamp, operate, clamp (§5.2, §5.4).** The stored Base Value
   is first clamped to the bounds as they resolve now, then the operation is applied, then the
   result is clamped. Each periodic execution is such a write, so bounds apply after every
   execution, never once over a net sum.
 - **Every tag a controller owns is held by an active effect (§9.7).** A state that should
   last is granted by a `HasDuration` / `Infinite` effect and ended by removing that effect.
-  `EffectTags` describe the effect itself and are never added to the target (§9.1).
+  `effectTags` describe the effect itself and are never added to the target (§9.1).
 - **There are no "stacks".** How repeated applications of the same effect interact is the
-  effect's `ExecutionPolicy` — `RunInParallel` (default), `RunInSequence`, `RunInMerge` —
-  optionally capped by `MaxInstances`, with `OverflowPolicy` saying what an application at
+  effect's `executionPolicy` — `RunInParallel` (default), `RunInSequence`, `RunInMerge` —
+  optionally capped by `maxInstances`, with `overflowPolicy` saying what an application at
   the cap does (§9.6). The number of instances held is
   never authored: a save records each instance on its own (§14.3).
-- **Application can fail (§9.1).** `ApplicationRequiredTags` and `ApplicationBlockedTags` are
-  tested once, at application; an immunity is an `ApplicationBlockedTags` entry. A
-  successful application of an effect that lists `RemoveEffectsWithTags` then removes the
-  target's instances of other effects whose `GrantedTags` or `EffectTags` match; a failed one
+- **Application can fail (§9.1).** `applicationRequiredTags` and `applicationBlockedTags` are
+  tested once, at application; an immunity is an `applicationBlockedTags` entry. A
+  successful application of an effect that lists `removeEffectsWithTags` then removes the
+  target's instances of other effects whose `grantedTags` or `effectTags` match; a failed one
   removes nothing.
-- **An ability's `Tasks` are its whole behaviour after Commit.** They run in declaration
-  order (§10.7); use the core task types of §10.8 and their exact `Params` keys. Anything a
+- **An ability's `tasks` are its whole behaviour after Commit.** They run in declaration
+  order (§10.7); use the core task types of §10.8 and their exact `params` keys. Anything a
   data file cannot express is an engine seam (§15.5) and must be named, not implied.
   A task that removes an effect the ability applied to its owner (`RemoveEffectFromOwner`) is a
   cleanup task: when the ability is cancelled it still runs, so the effect does not outlive the
   cancel (§10.7); an effect with no such later task keeps its own duration (§8.6).
-- **A `CalculatorClass` names code the game supplies (§15.5).** The validators cannot check
+- **A `calculatorClass` names code the game supplies (§15.5).** The validators cannot check
   that the class exists, so never invent one: use modifiers unless the brief names a class
   the runtime has.
 - **The schemas are closed.** A field that is not in `references/schemas.md` fails
@@ -162,17 +162,19 @@ When the user asks you to create a gameplay entity:
    `https://ugas.jbltx.com/<version>/schemas/<type>.json`
    (use the concrete resolved version outside the repo — see the note above; only inside the
    UGAS repo is the `%%UGAS_VERSION%%` placeholder correct).
-   Common wrong guesses: keys are PascalCase (`Name`, `Modifiers`, `GrantedTags`), and there
-   is no `kind` or `id` key. `Magnitude` and `Duration` are `{Type: ScalableFloat, Value: -30}`,
-   or the number alone (`-30`); an effect has `DurationPolicy` and `Duration`, not one
-   `duration`. An ability acts through `Tasks` (`{Type: ApplyEffectToTarget, Params:
-   {EffectClass: GE_X}}`), not `effects` or `onHit`, and its activation tags sit under `Tags`.
-   An attribute starts at `DefaultBaseValue` and is clamped by `Clamping: {Min, Max}`. A
-   modifier's `Attribute` is the bare attribute name (`Health`). A controller lists
-   `GrantedAbilities`, an effect lists `GameplayCues`. A controller configuration requires
-   `Name` and at least one `AttributeSets` entry. Short forms: a controller's `AttributeSets`,
-   `GrantedAbilities` and `StartupEffects` entries and a registry's `Tags` entries may be a
-   plain name (`- GE_Regen` is `- EffectClass: GE_Regen`).
+   Common wrong guesses: keys are lowerCamelCase (`name`, `modifiers`, `grantedTags`); enum
+   values stay PascalCase. A document may carry `kind` (`GameplayEffect`, `GameplayAbility`,
+   `AttributeSet`, `TagRegistry`, `GameplayController`, ...); there is no `id` key.
+   `magnitude` and `duration` are `{type: ScalableFloat, value: -30}`, or the number alone
+   (`-30`); an effect has `durationPolicy` and `duration`. An ability acts through `tasks`
+   (`{type: ApplyEffectToTarget, params: {effectClass: GE_X}}`), not `effects` or `onHit`,
+   and its tag lists (`activationBlockedTags`, ...) sit at its top level. An attribute has
+   `defaultBaseValue`, `min` and `max`. A modifier's `attribute` is the bare attribute name
+   (`Health`). A controller lists `abilities`, an effect lists `gameplayCues`. A controller
+   configuration requires `name` and at least one `attributeSets` entry. Short forms: a
+   controller's `attributeSets`, `abilities` and `startupEffects` entries and a registry's
+   `tags` entries may be a plain name (`- GE_Regen` is `- effectClass: GE_Regen`); a tool
+   that reads the YAML itself expands them first with `longForm` from `@ugas/spec`.
 
 4. **Generate YAML** — Produce clean, commented YAML files. Use the examples in
    `references/schemas.md` as style guides. Inside the UGAS repo, place output files in
@@ -209,7 +211,7 @@ When the user asks you to create a gameplay entity:
    - Tags following the hierarchical `PascalCase.Dot.Notation` pattern
    - Every tag an entity uses is declared in a tag registry (a `gameplay_tag` document).
      A set that uses even one tag needs a registry; write one if none exists.
-   - An `InputID` names an `input_action` document. Leave `InputID` out when the project
+   - An `inputId` names an `input_action` document. Leave `inputId` out when the project
      defines no input actions.
 
 ## Analysis workflow
@@ -223,11 +225,11 @@ When the user asks you to review or improve existing entities:
    attributes not in any set? Abilities whose cost effects don't exist?
 
 3. **Design review** — Look for gameplay design issues:
-   - Effects with no GameplayCues (missing feedback)
-   - Abilities with neither a `Cooldown` nor `ActivationBlockedTags` (can be spammed)
-   - A durational effect that changes a resource without a `Period` (reverts at expiry)
-   - Attributes without Clamping (can go negative or infinite)
-   - Missing Metadata (no DisplayName, no Description)
+   - Effects with no gameplayCues (missing feedback)
+   - Abilities with neither a `cooldown` nor `activationBlockedTags` (can be spammed)
+   - A durational effect that changes a resource without a `period` (reverts at expiry)
+   - Attributes without `min` or `max` (can go negative or infinite)
+   - Missing `metadata` (no `displayName`, no `description`)
 
 4. **Suggest improvements** — Propose additions that would make the system more
    complete. If there's a Health attribute but no MaxHealth, suggest it. If there's
@@ -256,21 +258,21 @@ immediately, then move to the next category:
    compare the pairs by eye.
 
 3. **Tag pattern enforcement** — Every tag-typed field in every schema should carry the
-   tag regex (`^[A-Z][a-zA-Z0-9]*(\.[A-Z][a-zA-Z0-9]*)*$`): `AbilityTags`,
-   `ActivationBlockedTags`, `GrantedTags`, `EffectTags`, `ApplicationBlockedTags`,
-   `OwnedTags`, and so on. Flag a tag field without it.
+   tag regex (`^[A-Z][a-zA-Z0-9]*(\.[A-Z][a-zA-Z0-9]*)*$`): `abilityTags`,
+   `activationBlockedTags`, `grantedTags`, `effectTags`, `applicationBlockedTags`,
+   `ownedTags`, and so on. Flag a tag field without it.
 
 4. **Execution policy** — The spec has no stacking; it has execution policies (§9.6).
-   Check that `ExecutionPolicy` and `MaxInstances` in the `gameplay_effect` schema, and
-   `ExecutionPolicyState` in the `gc_snapshot` schema, match §9.6 and §14.3. Flag any spec text, example or pack that still says "stack".
+   Check that `executionPolicy` and `maxInstances` in the `gameplay_effect` schema, and
+   `executionPolicyState` in the `gc_snapshot` schema, match §9.6 and §14.3. Flag any spec text, example or pack that still says "stack".
 
 5. **Closed schemas** — Every object should set `additionalProperties: false` unless it is
    a name-keyed map or free-form metadata. Flag an object that silently accepts unknown
    fields, and any example that only validates because of one.
 
 6. **Schema-encoded rules** — Check that rules the spec states as invalid are rejected by
-   the schema rather than left to prose: `HasDuration` requires `Duration`; `GrantedTags`
-   on an `Instant` effect is invalid (§9.7); a controller requires `Name` (§4.6).
+   the schema rather than left to prose: `HasDuration` requires `duration`; `grantedTags`
+   on an `Instant` effect is invalid (§9.7); a controller requires `name` (§4.6).
 
 7. **Example file validation** — Run the validators and report their output:
    ```bash
@@ -371,7 +373,7 @@ Tags follow strict hierarchical PascalCase dot notation. Every segment starts wi
 |------|---------|----------|
 | `State` | Current condition of an entity | `State.Alive`, `State.Debuff.Stunned` |
 | `Ability` | Ability classification | `Ability.Magic.Fireball`, `Ability.Offensive` |
-| `Cooldown` | Cooldown tracking | `Cooldown.Fireball` |
+| `cooldown` | Cooldown tracking | `Cooldown.Fireball` |
 | `DamageType` | Damage classification | `DamageType.Physical`, `DamageType.Fire` |
 | `GameplayCue` | Client-side feedback | `GameplayCue.Character.Damage` |
 | `Event` | Gameplay events | `Event.Montage.CastPoint` |
@@ -387,85 +389,85 @@ explain why and keep it consistent with the existing style.
 Use these as starting points when the user describes a mechanic:
 
 ### Damage-over-Time (DOT)
-- A `HasDuration` effect with a `Period` (e.g., 1s) — the `Period` is what makes the damage
+- A `HasDuration` effect with a `period` (e.g., 1s) — the `period` is what makes the damage
   permanent (§9.3)
 - Modifier: `Add` to Health with negative magnitude
-- GrantedTags: `State.Debuff.<Type>` (e.g., `State.Debuff.Poisoned`)
-- GameplayCues for tick feedback
-- Tick count is `floor(Duration / Period)`, plus one with `ExecuteOnApplication`
+- grantedTags: `State.Debuff.<Type>` (e.g., `State.Debuff.Poisoned`)
+- gameplayCues for tick feedback
+- Tick count is `floor(Duration / Period)`, plus one with `executeOnApplication`
 
 ### Buff / Debuff
 - `HasDuration` or `Infinite` effect
 - Modifier: `Multiply` or `Add` to target attribute
-- GrantedTags marking the buff state
-- Choose the `ExecutionPolicy` for re-application (§9.6): `RunInMerge` to refresh one
+- grantedTags marking the buff state
+- Choose the `executionPolicy` for re-application (§9.6): `RunInMerge` to refresh one
   instance, `RunInParallel` (default) for independent instances that all contribute, with
-  `MaxInstances` as the cap and `OverflowPolicy` for what an application at the cap does
+  `maxInstances` as the cap and `overflowPolicy` for what an application at the cap does
 - A `RunInMerge` re-application does not reset the periodic schedule, and
-  `ExecuteOnApplication` does not fire again (§9.6)
+  `executeOnApplication` does not fire again (§9.6)
 
 ### Cleanse / dispel
-- An effect that lists `RemoveEffectsWithTags`: each successful application removes, from
-  its target, every instance of another effect whose `GrantedTags` or `EffectTags` match a
+- An effect that lists `removeEffectsWithTags`: each successful application removes, from
+  its target, every instance of another effect whose `grantedTags` or `effectTags` match a
   listed tag or a descendant (§9.1). The removal comes after the application's own write
 - A plain cleanse is an `Instant` effect with only that field; a hit that puts out burning
   is the damage effect listing `State.Debuff.Burning`
-- Class what can be removed under a shared parent tag (`State.Debuff`, or an `EffectTags`
+- Class what can be removed under a shared parent tag (`State.Debuff`, or an `effectTags`
   entry such as `Dispel.Magic`) and list the parent
-- Not on an ability's `Cost` or `Cooldown` effect: the grant is refused (§8.3)
+- Not on an ability's `cost` or `cooldown` effect: the grant is refused (§8.3)
 
 ### Conditional step / levels lost one at a time
 - No branch is needed: a step is an `Instant` effect whose tag tests say when it applies; a
   failed application stops no sequence (§10.7). A hit on small, big (`Form.Big`) or blaster
   (`Form.Blaster`, sibling tags) is three effects applied in this order:
   ```yaml
-  - { Name: GE_Hit_LoseLife, DurationPolicy: Instant, ApplicationBlockedTags: [Form],
-      Modifiers: [{ Attribute: Lives, Operation: Add, Magnitude: { Type: ScalableFloat, Value: -1 } }] }
-  - { Name: GE_Hit_LoseBig, DurationPolicy: Instant, ApplicationRequiredTags: [Form.Big],
-      ApplicationBlockedTags: [Form.Blaster], RemoveEffectsWithTags: [Form.Big] }
-  - { Name: GE_Hit_LoseBlaster, DurationPolicy: Instant, ApplicationRequiredTags: [Form.Blaster],
-      RemoveEffectsWithTags: [Form.Blaster] }
+  - { name: GE_Hit_LoseLife, durationPolicy: Instant, applicationBlockedTags: [Form],
+      modifiers: [{ attribute: Lives, operation: Add, magnitude: { type: ScalableFloat, value: -1 } }] }
+  - { name: GE_Hit_LoseBig, durationPolicy: Instant, applicationRequiredTags: [Form.Big],
+      applicationBlockedTags: [Form.Blaster], removeEffectsWithTags: [Form.Big] }
+  - { name: GE_Hit_LoseBlaster, durationPolicy: Instant, applicationRequiredTags: [Form.Blaster],
+      removeEffectsWithTags: [Form.Blaster] }
   ```
 - Order: lowest level first. Top-down, each removal lets the next step pass and one hit removes
   two levels and a life
 
 ### Follow-up at expiry
-- A `HasDuration` effect lists `ExpirationEffects`: effect names applied to its target, in
+- A `HasDuration` effect lists `expirationEffects`: effect names applied to its target, in
   order, when an instance expires (§9.2), at the instance's level and with its instigator
-- Stun, then a short immunity: `GE_Stun` lists `GE_StunImmunity` in `ExpirationEffects` and
-  `State.Immune.Stun` in `ApplicationBlockedTags`; `GE_StunImmunity` is `HasDuration` and
+- Stun, then a short immunity: `GE_Stun` lists `GE_StunImmunity` in `expirationEffects` and
+  `State.Immune.Stun` in `applicationBlockedTags`; `GE_StunImmunity` is `HasDuration` and
   grants `State.Immune.Stun`
 - A removal (cleanse, cap, region exit, destruction) applies nothing: only an expiry does
 
 ### Scaling with level
-- A `curve` document: a `Name` and `Points` of `{In, Out}` in strictly ascending `In` (§9.4.2)
-- The magnitude names it: `Type: ScalableFloat` with `Curve: <Name>`. With a `Value` too the
+- A `curve` document: a `name` and `points` of `{In, Out}` in strictly ascending `in` (§9.4.2)
+- The magnitude names it: `Type: ScalableFloat` with `Curve: <Name>`. With a `value` too the
   result is `Value × Curve(Level)`, so `Value: -1` turns a damage curve into a Health loss
-- `Level` is the level the effect is applied at: the ability's level for an effect a task
+- `level` is the level the effect is applied at: the ability's level for an effect a task
   applies, `1` for a scene region
 - The curve is linear between two points and flat outside them; one point is a constant
-- A `Curve` that names no curve document is a broken reference, not an engine seam
+- A `curve` that names no curve document is a broken reference, not an engine seam
 
 ### Resource cost
 - `Instant` effect with negative `Add` to the resource attribute
-- Referenced by ability's `Cost` field; the ability cannot activate when the cost would
+- Referenced by ability's `cost` field; the ability cannot activate when the cost would
   take the attribute below its minimum (§8.3 cost check)
 
 ### Cooldown
 - `HasDuration` effect that grants a `Cooldown.<AbilityName>` tag
-- Referenced by the ability's `Cooldown` field: the ability is on cooldown while its
+- Referenced by the ability's `cooldown` field: the ability is on cooldown while its
   controller has any tag that effect grants (§8.3 cooldown check), so the tag does not also
-  need to be listed in `ActivationBlockedTags`
+  need to be listed in `activationBlockedTags`
 
 ### Passive aura
 - `Infinite` effect applied to self or nearby targets
 - Modifiers to relevant attributes
-- Removed by whatever applied it: a scene region applies its `AppliedEffects` on entry and
+- Removed by whatever applied it: a scene region applies its `appliedEffects` on entry and
   removes them on exit (§17.4); otherwise removal is title logic
 
 ### Shield / Absorb
 - A `Shield` attribute in a defensive Attribute Set
-- Damage effects check Shield first via an Execution Calculation (`Executions`, an
+- Damage effects check Shield first via an Execution Calculation (`executions`, an
   `ExecCalc_*` engine seam)
 - `Infinite` effect that sets Shield value; removing it when Shield reaches 0 is an
   attribute-threshold engine seam (§15.5) — name it for the implementer

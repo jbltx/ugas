@@ -98,23 +98,23 @@ TRACE_SCHEMA = "trace.schema.json"
 SERIES = "CBPXTMGSHDQWF"
 ENGINE_SERIES = "E"
 
-# The name of the generated effect that holds a controller's `OwnedTags` (§9.7).
-OWNED_TAGS_EFFECT = "<OwnedTags>"
-# The fixed names of a one-controller snapshot: its `OwnerActorID`, which is also
-# every record's `InstigatorGC` (every application is self-applied), and the one
+# The name of the generated effect that holds a controller's `ownedTags` (§9.7).
+OWNED_TAGS_EFFECT = "<ownedTags>"
+# The fixed names of a one-controller snapshot: its `ownerActorId`, which is also
+# every record's `instigatorGC` (every application is self-applied), and the one
 # Attribute Set of an inline world.
 OWNER = "controller"
 ATTRIBUTE_SET = "attributes"
 GC_SNAPSHOT_SCHEMA = ROOT / "schemas" / "gc_snapshot.json"
 # Fields of an `ActiveEffectRecord` that an expected record of a `saved` check
 # compares, and the document field each is read from. A field the expectation
-# leaves out must be absent from the document, but `Stream` and `SourceLastValues`,
-# which then assert nothing. `Handle` and `ActivationOrder` are not compared: handle
+# leaves out must be absent from the document, but `Stream` and `sourceLastValues`,
+# which then assert nothing. `Handle` and `activationOrder` are not compared: handle
 # numbers are the runtime's, and only the order of the ranks is fixed (a world
 # save's `order`).
-RECORD_FIELDS = ("EffectClass", "DurationPolicy", "Level", "InstigatorGC", "SourceAbility",
-                 "RemainingDuration", "PeriodicState", "QueueIndex", "CapturedAttributes",
-                 "SetByCallerMagnitudes", "Stream", "GrantHandles", "SourceLastValues")
+RECORD_FIELDS = ("effectClass", "durationPolicy", "level", "instigatorGC", "sourceAbility",
+                 "remainingDuration", "periodicState", "queueIndex", "capturedAttributes",
+                 "setByCallerMagnitudes", "stream", "grantHandles", "sourceLastValues")
 WORLD_SAVE_SCHEMA = ROOT / "schemas" / "world_save.json"
 # The simulator has no application that fails for its magnitudes. An application
 # whose curve cannot be resolved (§9.4.2) is given this required tag, which no
@@ -271,7 +271,7 @@ def load_corpus(corpus: Path, genres: Path | None = None) -> list:
 def has_executions(scenario: dict) -> bool:
     """Whether an effect of the scenario's inline world has `Executions`: the
     format's `Roll` calculation, which draws from the instance's stream."""
-    return any("Executions" in effect for effect in scenario.get("world", {}).get("effects", []))
+    return any("executions" in effect for effect in scenario.get("world", {}).get("effects", []))
 
 
 def roll(calculation: dict, stream) -> list:
@@ -279,12 +279,12 @@ def roll(calculation: dict, stream) -> list:
     from `context.RNG`, the instance's effect stream, and `Scale × roll` added to
     the Base Value of `Attribute`. It is the one Execution Calculation the
     reference adapter supplies to the simulator."""
-    spec = calculation["Roll"]
-    if not spec["Min"] < spec["Max"]:
-        raise CorpusError(f"Roll on {spec['Attribute']!r}: Min {spec['Min']} is not below "
-                          f"Max {spec['Max']}")
-    drawn = stream.next_int(spec["Min"], spec["Max"])
-    return [S.Modifier(spec["Attribute"], "Add", spec["Scale"] * drawn)]
+    spec = calculation["roll"]
+    if not spec["min"] < spec["max"]:
+        raise CorpusError(f"Roll on {spec['attribute']!r}: Min {spec['min']} is not below "
+                          f"Max {spec['max']}")
+    drawn = stream.next_int(spec["min"], spec["max"])
+    return [S.Modifier(spec["attribute"], "Add", spec["scale"] * drawn)]
 
 
 # ------------------------------------------------------------------ engine parts
@@ -298,11 +298,11 @@ def engine_parts(scenario: dict) -> list:
     parts = []
     if "controllers" in world or "controllers" in pack:
         parts.append("several controllers")
-    if any(isinstance(modifier["Magnitude"], dict) and not is_scalable(modifier["Magnitude"])
+    if any(isinstance(modifier["magnitude"], dict) and not is_scalable(modifier["magnitude"])
            for effect in world.get("effects", [])
-           for modifier in effect.get("Modifiers", [])):
+           for modifier in effect.get("modifiers", [])):
         parts.append("an AttributeBased magnitude written inline")
-    if any(isinstance(effect.get("Duration"), dict) and not is_scalable(effect["Duration"])
+    if any(isinstance(effect.get("duration"), dict) and not is_scalable(effect["duration"])
            for effect in world.get("effects", [])):
         parts.append("an AttributeBased Duration written inline")
     if "abilities" in world:
@@ -341,7 +341,7 @@ def engine_parts(scenario: dict) -> list:
         parts.append("an Area written inline")
     if any("origin" in step for step in scenario["timeline"]):
         parts.append("a supplied `origin`")
-    if any("Rotation" in p for p in inline_placements(scenario)):
+    if any("rotation" in p for p in inline_placements(scenario)):
         parts.append("a placement `Rotation`")
     if any("unload" in step for step in scenario["timeline"]):
         parts.append("an `unload` entry")
@@ -351,14 +351,14 @@ def engine_parts(scenario: dict) -> list:
 def area_effects(scenario: dict) -> set:
     """The names of the inline world's effects that declare `Area` (§17.3). A pack
     effect's `Area` is refused by the reference adapter, so a pack world has none."""
-    return {e["Name"] for e in scenario.get("world", {}).get("effects", []) if "Area" in e}
+    return {e["name"] for e in scenario.get("world", {}).get("effects", []) if "area" in e}
 
 
 def inline_placements(scenario: dict) -> list:
     """The placements of a scene written in the scenario, inline or in `pack.scene`;
     a pack scene named by its `Name` is the pack's and is not listed."""
     scene = scenario.get("world", {}).get("scene", scenario.get("pack", {}).get("scene"))
-    return scene.get("Placements", []) if isinstance(scene, dict) else []
+    return scene.get("placements", []) if isinstance(scene, dict) else []
 
 
 def article(word: str) -> str:
@@ -417,16 +417,16 @@ def scene_of(scenario: dict, genres: Path | None = None) -> tuple:
     if scene is None:
         return None, index, [f"pack {pack['name']!r} has no scene named {pack['scene']!r}"]
     problems = []
-    if scene.get("Extends"):
+    if scene.get("extends"):
         problems.append(f"scene {pack['scene']!r} extends another scene, which the "
                         f"format does not compose")
-    for number, placement in enumerate(scene.get("Placements", []), start=1):
+    for number, placement in enumerate(scene.get("placements", []), start=1):
         where = f"scene {pack['scene']!r} placement {number}"
-        if placement.get("Enabled", True) is False:
+        if placement.get("enabled", True) is False:
             problems.append(f"{where} is disabled, which the format does not instantiate")
-        handle = placement.get("InstanceId")
+        handle = placement.get("instanceId")
         if not isinstance(handle, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", handle):
-            problems.append(f"{where} has no InstanceId that is a handle "
+            problems.append(f"{where} has no instanceId that is a handle "
                             f"([a-z][a-z0-9-]*): got {handle!r}")
     return scene, index, problems
 
@@ -453,30 +453,30 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
     problems += found
     regions = []
     if scene is not None:
-        placements = scene.get("Placements", [])
-        controllers = [p.get("InstanceId") for p in placements]
-        anchored = {p.get("InstanceId") for p in placements if "Position" in p}
+        placements = scene.get("placements", [])
+        controllers = [p.get("instanceId") for p in placements]
+        anchored = {p.get("instanceId") for p in placements if "position" in p}
         # An instance a written world save creates that is no placement: its
-        # InstanceId names a controller from the load on (README, "World saves").
+        # instanceId names a controller from the load on (README, "World saves").
         # Kept out of the duplicate check: a written document lists ids again.
         spawned = []
         for document in written_world_saves(scenario):
-            entries = document.get("Instances")
+            entries = document.get("instances")
             for entry in entries if isinstance(entries, list) else []:
-                if not isinstance(entry, dict) or not isinstance(entry.get("Controller"), str):
+                if not isinstance(entry, dict) or not isinstance(entry.get("controller"), str):
                     continue
-                handle = entry.get("InstanceId")
+                handle = entry.get("instanceId")
                 if isinstance(handle, str) and handle not in controllers + spawned:
                     spawned.append(handle)
                 # Created from its `Controller`, also under a placement's id (§14.6
                 # rule 2): its anchor is the entry's.
-                if isinstance(handle, str) and "Position" in entry:
+                if isinstance(handle, str) and "position" in entry:
                     anchored.add(handle)
-        regions = scene.get("Regions", [])
+        regions = scene.get("regions", [])
         if index is None:
             world = scenario["world"]
             configurations = [c["name"] for c in world["configurations"]]
-            effects = {e["Name"] for e in world.get("effects", [])}
+            effects = {e["name"] for e in world.get("effects", [])}
             for duplicate in sorted({c for c in configurations if configurations.count(c) > 1}):
                 problems.append(f"duplicate configuration name {duplicate!r}")
             for configuration in world["configurations"]:
@@ -488,21 +488,21 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
             configurations = list(index.get("gameplay_controller", {}))
             effects = set(index.get("gameplay_effect", {}))
         for placement in placements:
-            where = f"placement {placement.get('InstanceId')!r}"
-            if placement.get("Controller") not in configurations:
+            where = f"placement {placement.get('instanceId')!r}"
+            if placement.get("controller") not in configurations:
                 problems.append(f"{where} names unknown configuration "
-                                f"{placement.get('Controller')!r}")
-            for entry in placement.get("StartupEffects", []):
-                # A string entry is the short form of {EffectClass: <string>} (§4.6).
-                name = entry if isinstance(entry, str) else entry.get("EffectClass")
+                                f"{placement.get('controller')!r}")
+            for entry in placement.get("startupEffects", []):
+                # A string entry is the short form of {effectClass: <string>} (§4.6).
+                name = entry if isinstance(entry, str) else entry.get("effectClass")
                 if name not in effects:
                     problems.append(f"{where} names unknown effect {name!r}")
         for region in regions:
-            for name in region.get("AppliedEffects", []):
+            for name in region.get("appliedEffects", []):
                 if name not in effects:
-                    problems.append(f"region {region.get('Name')!r} names unknown "
+                    problems.append(f"region {region.get('name')!r} names unknown "
                                     f"effect {name!r}")
-        names = [r.get("Name") for r in regions]
+        names = [r.get("name") for r in regions]
         for duplicate in sorted({n for n in names if names.count(n) > 1}):
             problems.append(f"duplicate region name {duplicate!r}")
     scene_checks = [e for e in scenario["expect"] if e["check"] == "scene"]
@@ -547,17 +547,17 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
                 problems.append(f"timeline[{number}]: handle {key} {target[key]!r} is not the "
                                 f"id of {article(wanted)} `{wanted}` entry")
     problems += destroy_problems(scenario)
-    problems += unload_problems(scenario, scene, [p.get("InstanceId") for p in placements]
+    problems += unload_problems(scenario, scene, [p.get("instanceId") for p in placements]
                                 if scene is not None else [])
     problems += area_problems(scenario, scene, genres)
     problems += ability_problems(scenario, kinds)
-    # §9.2: an ExpirationEffects entry names an effect of the world, as a task's
-    # EffectClass does.
-    effect_names = {e["Name"] for e in scenario.get("world", {}).get("effects", [])}
+    # §9.2: an expirationEffects entry names an effect of the world, as a task's
+    # effectClass does.
+    effect_names = {e["name"] for e in scenario.get("world", {}).get("effects", [])}
     for effect in scenario.get("world", {}).get("effects", []):
-        for listed in effect.get("ExpirationEffects", []):
+        for listed in effect.get("expirationEffects", []):
             if listed not in effect_names:
-                problems.append(f"effect {effect['Name']!r}: ExpirationEffects names unknown "
+                problems.append(f"effect {effect['name']!r}: expirationEffects names unknown "
                                 f"effect {listed!r}")
     for number, expectation in enumerate(scenario["expect"], start=1):
         where = f"expect[{number}]"
@@ -636,7 +636,7 @@ def unload_problems(scenario: dict, scene, placements: list) -> list:
     if not has_scene(scenario):
         return [f"timeline[{number}]: an `unload` needs a scene" for number, _ in steps]
     problems = []
-    name = scene.get("Name") if isinstance(scene, dict) else None
+    name = scene.get("name") if isinstance(scene, dict) else None
     if name is None and isinstance(scenario.get("pack", {}).get("scene"), str):
         name = scenario["pack"]["scene"]
     for number, step in steps:
@@ -677,9 +677,9 @@ def unload_walk(scenario: dict, placements: list):
     placed, unloaded, kept = set(placements), False, {}
 
     def displaced(document) -> set:
-        entries = document.get("Instances") if isinstance(document, dict) else None
-        return {e.get("InstanceId") for e in entries if isinstance(e, dict)
-                and isinstance(e.get("Controller"), str)} if isinstance(entries, list) else set()
+        entries = document.get("instances") if isinstance(document, dict) else None
+        return {e.get("instanceId") for e in entries if isinstance(e, dict)
+                and isinstance(e.get("controller"), str)} if isinstance(entries, list) else set()
     for number, step in enumerate(scenario["timeline"], start=1):
         yield number, step, unloaded, placed
         if "save" in step:
@@ -721,7 +721,7 @@ def area_problems(scenario: dict, scene=None, genres: Path | None = None) -> lis
     area entry (README, "An area application"). Empty for a scenario that has none
     of them."""
     areas = area_effects(scenario) | {name for name, effect in pack_entities(
-        scenario, genres, "gameplay_effect").items() if "Area" in effect}
+        scenario, genres, "gameplay_effect").items() if "area" in effect}
     problems = []
     timeline = scenario["timeline"]
     applies = {step["id"]: step["apply"] for step in timeline if "apply" in step and "id" in step}
@@ -757,10 +757,10 @@ def area_problems(scenario: dict, scene=None, genres: Path | None = None) -> lis
         alone = [e["check"] for e in scenario["expect"]] == ["scene"] \
             and scenario["expect"][0]["loaded"] is False
         world = scenario.get("world", {})
-        for region in (scene or {}).get("Regions", []) if isinstance(scene, dict) else []:
-            for name in region.get("AppliedEffects", []):
+        for region in (scene or {}).get("regions", []) if isinstance(scene, dict) else []:
+            for name in region.get("appliedEffects", []):
                 if name in areas and not alone:
-                    problems.append(f"region {region.get('Name')!r} applies {name!r}, which "
+                    problems.append(f"region {region.get('name')!r} applies {name!r}, which "
                                     f"declares `Area`: the scenario expects the scene "
                                     f"refused, a `scene` check with `loaded: false`")
         activated = {step["id"]: step["activate"] for step in timeline
@@ -775,8 +775,8 @@ def area_problems(scenario: dict, scene=None, genres: Path | None = None) -> lis
         abilities = world.get("abilities", []) + list(
             pack_entities(scenario, genres, "gameplay_ability").values())
         for ability in abilities:
-            name = ability.get("Name")
-            for key in ("Cost", "Cooldown"):
+            name = ability.get("name")
+            for key in ("cost", "cooldown"):
                 if ability.get(key) not in areas or alone:
                     continue
                 if "activated" in outcomes.get(name, set()):
@@ -790,13 +790,13 @@ def area_problems(scenario: dict, scene=None, genres: Path | None = None) -> lis
                                     f"activation of it expected `rejected` or a `grants` check "
                                     f"that does not list it")
     for placement in inline_placements(scenario):
-        if "Rotation" not in placement:
+        if "rotation" not in placement:
             continue
-        if "Position" not in placement:
-            problems.append(f"placement {placement.get('InstanceId')!r} has a `Rotation` and "
+        if "position" not in placement:
+            problems.append(f"placement {placement.get('instanceId')!r} has a `Rotation` and "
                             f"no `Position`")
         if any("save" in step for step in timeline):
-            problems.append(f"placement {placement.get('InstanceId')!r} has a `Rotation`, and "
+            problems.append(f"placement {placement.get('instanceId')!r} has a `Rotation`, and "
                             f"a scenario with a `Rotation` has no `save`: the format's world "
                             f"saves do not write one")
     return problems
@@ -814,32 +814,32 @@ def ability_problems(scenario: dict, kinds: dict) -> list:
     if "abilities" not in world:
         return []
     problems = []
-    names = [a["Name"] for a in world["abilities"]]
+    names = [a["name"] for a in world["abilities"]]
     for duplicate in sorted({n for n in names if names.count(n) > 1}):
         problems.append(f"duplicate ability name {duplicate!r}")
-    effects = {e["Name"] for e in world.get("effects", [])}
+    effects = {e["name"] for e in world.get("effects", [])}
 
     def tasks(listed):
         for task in listed:
             yield task
-            yield from tasks(task.get("Params", {}).get("Tasks", []))
+            yield from tasks(task.get("params", {}).get("tasks", []))
 
     for ability in world["abilities"]:
-        where = f"ability {ability['Name']!r}"
-        for key in ("Cost", "Cooldown"):
+        where = f"ability {ability['name']!r}"
+        for key in ("cost", "cooldown"):
             if key in ability and ability[key] not in effects:
                 problems.append(f"{where}: {key} names unknown effect {ability[key]!r}")
-        for task in tasks(ability.get("Tasks", [])):
-            effect = task.get("Params", {}).get("EffectClass")
+        for task in tasks(ability.get("tasks", [])):
+            effect = task.get("params", {}).get("effectClass")
             if effect is not None and effect not in effects:
-                problems.append(f"{where}: task {task['Type']} names unknown effect {effect!r}")
+                problems.append(f"{where}: task {task['type']} names unknown effect {effect!r}")
     grants = list(world.get("grants", []))
     for effect in world.get("effects", []):
-        grants += effect.get("GrantedAbilities", [])
+        grants += effect.get("grantedAbilities", [])
     for grant in grants:
-        if grant["AbilityClass"] not in names:
-            problems.append(f"a grant names unknown ability {grant['AbilityClass']!r}")
-    inputs = {g["InputID"] for g in grants if "InputID" in g}
+        if grant["abilityClass"] not in names:
+            problems.append(f"a grant names unknown ability {grant['abilityClass']!r}")
+    inputs = {g["inputId"] for g in grants if "inputId" in g}
     for number, step in enumerate(scenario["timeline"], start=1):
         where = f"timeline[{number}]"
         for key in ("activate", "grant", "ungrant"):
@@ -849,7 +849,7 @@ def ability_problems(scenario: dict, kinds: dict) -> list:
             inputs.add(step["input"])
     for number, step in enumerate(scenario["timeline"], start=1):
         if "trigger" in step and step["trigger"] not in inputs:
-            problems.append(f"timeline[{number}]: trigger {step['trigger']!r} is the InputID "
+            problems.append(f"timeline[{number}]: trigger {step['trigger']!r} is the inputId "
                             f"of no grant")
     for number, expectation in enumerate(scenario["expect"], start=1):
         for listed in expectation.get("grants", []) if expectation["check"] == "grants" else []:
@@ -992,9 +992,9 @@ def persistence_problems(scenario: dict) -> list:
                 problems.append(f"{where}: a load is the last entry of its instant")
         for key in ("load", "advance"):
             if has_scene(scenario) and isinstance(step.get(key), dict) and \
-                    not isinstance(step[key].get("Instances"), list):
+                    not isinstance(step[key].get("instances"), list):
                 problems.append(f"{where}: {article(key)} `{key}` in a scenario with a scene takes a world "
-                                f"save, a document with `Instances`")
+                                f"save, a document with `instances`")
         if "apply" in step and "remove_at" in step and any(
                 step["at"] <= load["at"] < step["remove_at"] for load in loads):
             problems.append(f"{where}: a removal after a load names a handle of the state "
@@ -1030,30 +1030,30 @@ def snapshot_validator() -> Draft7Validator:
 
 
 def queue_index(record: dict) -> int:
-    policy = record.get("ExecutionPolicyState")
-    return policy.get("QueueIndex", 0) if isinstance(policy, dict) else 0
+    policy = record.get("executionPolicyState")
+    return policy.get("queueIndex", 0) if isinstance(policy, dict) else 0
 
 
 def document_problems(document, owner: str = OWNER) -> list:
     """What makes a captured document not a snapshot of the scenario's controller:
-    it is malformed (`form_problems`), or its `OwnerActorID` is not `owner`. An
+    it is malformed (`form_problems`), or its `ownerActorId` is not `owner`. An
     advanced document keeps the owner of its source, which may be another GC's.
     Empty for a well-formed snapshot."""
     problems = form_problems(document)
-    if not problems and document["OwnerActorID"] != owner:
-        problems.append(f"OwnerActorID is {document['OwnerActorID']!r}, expected {owner!r}")
+    if not problems and document["ownerActorId"] != owner:
+        problems.append(f"ownerActorId is {document['ownerActorId']!r}, expected {owner!r}")
     if not problems:
-        # GrantedAbilities is written in grant order (14.2), ascending handle order
+        # grantedAbilities is written in grant order (14.2), ascending handle order
         # (8.1). Not a load refusal: a restore orders the grants by handle itself.
-        granted = [int(g["Handle"]) for g in document["GrantedAbilities"]]
+        granted = [int(g["handle"]) for g in document["grantedAbilities"]]
         if granted != sorted(granted):
-            problems.append("GrantedAbilities is not in grant order (ascending Handle)")
-        # A record's GrantHandles are in declaration order, which is the order the
+            problems.append("grantedAbilities is not in grant order (ascending Handle)")
+        # A record's grantHandles are in declaration order, which is the order the
         # grants were made in (8.1): ascending.
-        for record in document["ActiveEffects"]:
-            held = [int(h) for h in record.get("GrantHandles", [])]
+        for record in document["activeEffects"]:
+            held = [int(h) for h in record.get("grantHandles", [])]
             if held != sorted(held):
-                problems.append(f"the GrantHandles of record {record['Handle']} do not ascend")
+                problems.append(f"the grantHandles of record {record['handle']} do not ascend")
     return problems
 
 
@@ -1067,43 +1067,43 @@ def form_problems(document) -> list:
         return [f"the document does not validate against schemas/gc_snapshot.json at "
                 f"{where}: {errors[0].message}"]
     problems = []
-    records = document["ActiveEffects"]
-    handles = [int(r["Handle"]) for r in records]
+    records = document["activeEffects"]
+    handles = [int(r["handle"]) for r in records]
     if len(set(handles)) != len(handles):
         problems.append("a Handle is used twice")
-    if "LastEffectHandle" in document and handles and \
-            int(document["LastEffectHandle"]) < max(handles):
-        problems.append("LastEffectHandle is below a Handle")
+    if "lastEffectHandle" in document and handles and \
+            int(document["lastEffectHandle"]) < max(handles):
+        problems.append("lastEffectHandle is below a Handle")
     # Grant handles: one sequence for the grants no instance holds and the grants
-    # each record holds (14.4.1). A waiting record with GrantHandles fails the schema.
-    granted = [int(g["Handle"]) for g in document["GrantedAbilities"]]
-    granted += [int(h) for r in records for h in r.get("GrantHandles", [])]
+    # each record holds (14.4.1). A waiting record with grantHandles fails the schema.
+    granted = [int(g["handle"]) for g in document["grantedAbilities"]]
+    granted += [int(h) for r in records for h in r.get("grantHandles", [])]
     if len(set(granted)) != len(granted):
         problems.append("a grant handle is used twice")
-    if "LastGrantHandle" in document and granted and \
-            int(document["LastGrantHandle"]) < max(granted):
-        problems.append("LastGrantHandle is below a grant handle")
+    if "lastGrantHandle" in document and granted and \
+            int(document["lastGrantHandle"]) < max(granted):
+        problems.append("lastGrantHandle is below a grant handle")
     waiting = [queue_index(r) > 0 for r in records]
     if any(w and not later for w, later in zip(waiting, waiting[1:])):
         problems.append("a running record is listed after a waiting record")
-    for name in dict.fromkeys(r["EffectClass"] for r in records if "ExecutionPolicyState" in r):
+    for name in dict.fromkeys(r["effectClass"] for r in records if "executionPolicyState" in r):
         indices = sorted(queue_index(r) for r in records
-                         if r["EffectClass"] == name and "ExecutionPolicyState" in r)
+                         if r["effectClass"] == name and "executionPolicyState" in r)
         if indices != list(range(len(indices))):
-            problems.append(f"the QueueIndex values of {name!r} are not 0 .. n-1")
+            problems.append(f"the queueIndex values of {name!r} are not 0 .. n-1")
     for record in records:
-        progress = record.get("PeriodicState", {})
-        if queue_index(record) > 0 and (progress.get("PeriodElapsed", 0) != 0
-                                        or progress.get("ExecutionCount", 0) != 0):
-            problems.append(f"waiting record {record['Handle']} has period progress")
-    # §14.3.5: in a snapshot, ActivationOrder is on every running record or on none,
+        progress = record.get("periodicState", {})
+        if queue_index(record) > 0 and (progress.get("periodElapsed", 0) != 0
+                                        or progress.get("executionCount", 0) != 0):
+            problems.append(f"waiting record {record['handle']} has period progress")
+    # §14.3.5: in a snapshot, activationOrder is on every running record or on none,
     # and ascends strictly along them. (A waiting record with one fails the schema.)
-    ranks = [r.get("ActivationOrder") for r in records if queue_index(r) == 0]
+    ranks = [r.get("activationOrder") for r in records if queue_index(r) == 0]
     given = [rank for rank in ranks if rank is not None]
     if given and len(given) != len(ranks):
-        problems.append("some but not all running records carry an ActivationOrder")
+        problems.append("some but not all running records carry an activationOrder")
     elif any(a >= b for a, b in zip(given, given[1:])):
-        problems.append("the ActivationOrder values repeat or do not ascend")
+        problems.append("the activationOrder values repeat or do not ascend")
     return problems + stream_problems(document)
 
 
@@ -1111,22 +1111,22 @@ def stream_problems(document) -> list:
     """What makes the `Stream`s of a schema-valid document `malformed` (§14.4.1,
     §14.3.6): a `State` or an `Increment` above 2^64 - 1, an even `Increment`, a
     waiting record whose `Stream.Draws` is not 0. Empty when there is none."""
-    held = [("the snapshot's Stream", document.get("Stream"))]
-    held += [(f"the Stream of record {r['Handle']}", r.get("Stream"))
-             for r in document["ActiveEffects"]]
+    held = [("the snapshot's Stream", document.get("stream"))]
+    held += [(f"the Stream of record {r['handle']}", r.get("stream"))
+             for r in document["activeEffects"]]
     problems = []
     for where, stream in held:
         if stream is None:
             continue
-        for key in ("State", "Increment"):
+        for key in ("state", "increment"):
             if int(stream[key]) > S.Stream.MASK64:
                 problems.append(f"{where}: {key} {stream[key]} is above 2^64 - 1")
-        if int(stream["Increment"]) % 2 == 0:
-            problems.append(f"{where}: Increment {stream['Increment']} is even")
-    for record in document["ActiveEffects"]:
-        if queue_index(record) > 0 and record.get("Stream", {}).get("Draws", 0) != 0:
-            problems.append(f"waiting record {record['Handle']} has Stream.Draws "
-                            f"{record['Stream']['Draws']}, not 0")
+        if int(stream["increment"]) % 2 == 0:
+            problems.append(f"{where}: Increment {stream['increment']} is even")
+    for record in document["activeEffects"]:
+        if queue_index(record) > 0 and record.get("stream", {}).get("draws", 0) != 0:
+            problems.append(f"waiting record {record['handle']} has Stream.Draws "
+                            f"{record['stream']['draws']}, not 0")
     return problems
 
 
@@ -1137,13 +1137,13 @@ def late_source_attributes(effect: dict) -> set:
     live, or evaluated at each periodic execution. A `Duration` is evaluated once,
     at application, and an Instant effect reads once: neither is a late read. The
     corpus models no `Executions`, so no `OnExecution` capture is found here."""
-    if effect.get("DurationPolicy") == "Instant":
+    if effect.get("durationPolicy") == "Instant":
         return set()
-    return {m["Magnitude"]["BackingAttribute"] for m in effect.get("Modifiers", [])
-            if isinstance(m.get("Magnitude"), dict)
-            and m["Magnitude"].get("Type") == "AttributeBased"
-            and m["Magnitude"].get("Source", "Source") == "Source"
-            and not m["Magnitude"].get("Snapshot", False)}
+    return {m["magnitude"]["backingAttribute"] for m in effect.get("modifiers", [])
+            if isinstance(m.get("magnitude"), dict)
+            and m["magnitude"].get("type") == "AttributeBased"
+            and m["magnitude"].get("source", "Source") == "Source"
+            and not m["magnitude"].get("snapshot", False)}
 
 
 def load_refusal(document, sets: list, definitions: dict, curves: dict,
@@ -1171,7 +1171,7 @@ def load_refusal(document, sets: list, definitions: dict, curves: dict,
     A `Stream` (§14.3.6) is checked for its form (`stream_problems`, `malformed`),
     its `Profile` (`unknown-reference`) and, on a record, for being there exactly
     when the effect has `Executions` (`content-mismatch`)."""
-    version = document.get("Version") if isinstance(document, dict) else None
+    version = document.get("version") if isinstance(document, dict) else None
     if type(version) is int and version != S.SNAPSHOT_VERSION:
         return "unsupported-version", f"Version {version}"
     problems = form_problems(document)
@@ -1179,78 +1179,78 @@ def load_refusal(document, sets: list, definitions: dict, curves: dict,
         return "malformed", problems[0]
 
     # unknown-reference: what the document names that the world does not have.
-    if not advance and document["OwnerActorID"] != OWNER:
-        return "unknown-reference", f"OwnerActorID {document['OwnerActorID']!r}"
+    if not advance and document["ownerActorId"] != OWNER:
+        return "unknown-reference", f"ownerActorId {document['ownerActorId']!r}"
     registered = dict(sets)
-    for attribute_set in document["AttributeSets"]:
-        if attribute_set["Name"] not in registered:
-            return "unknown-reference", f"Attribute Set {attribute_set['Name']!r}"
-        for attribute in attribute_set["Attributes"]:
-            if attribute["Name"] not in registered[attribute_set["Name"]]:
-                return "unknown-reference", f"Attribute {attribute['Name']!r}"
-    for record in document["ActiveEffects"]:
-        if record["EffectClass"] not in definitions:
-            return "unknown-reference", f"effect {record['EffectClass']!r}"
-    for grant in document["GrantedAbilities"]:
-        if grant["AbilityClass"] not in abilities:
-            return "unknown-reference", f"ability {grant['AbilityClass']!r}"
-    for membership in [] if advance else document.get("Regions", []):
-        return "unknown-reference", f"region {membership['Region']!r}"
-    held = [("the snapshot's Stream", document.get("Stream"))]
-    held += [(f"the Stream of record {r['Handle']}", r.get("Stream"))
-             for r in document["ActiveEffects"]]
+    for attribute_set in document["attributeSets"]:
+        if attribute_set["name"] not in registered:
+            return "unknown-reference", f"Attribute Set {attribute_set['name']!r}"
+        for attribute in attribute_set["attributes"]:
+            if attribute["name"] not in registered[attribute_set["name"]]:
+                return "unknown-reference", f"Attribute {attribute['name']!r}"
+    for record in document["activeEffects"]:
+        if record["effectClass"] not in definitions:
+            return "unknown-reference", f"effect {record['effectClass']!r}"
+    for grant in document["grantedAbilities"]:
+        if grant["abilityClass"] not in abilities:
+            return "unknown-reference", f"ability {grant['abilityClass']!r}"
+    for membership in [] if advance else document.get("regions", []):
+        return "unknown-reference", f"region {membership['region']!r}"
+    held = [("the snapshot's Stream", document.get("stream"))]
+    held += [(f"the Stream of record {r['handle']}", r.get("stream"))
+             for r in document["activeEffects"]]
     for where, stream in held:
-        if stream is not None and stream["Profile"] != S.Stream.PROFILE:
-            return "unknown-reference", f"{where}: Profile {stream['Profile']!r}"
+        if stream is not None and stream["profile"] != S.Stream.PROFILE:
+            return "unknown-reference", f"{where}: Profile {stream['profile']!r}"
 
     # content-mismatch: a record against the definition it names, and a
     # registered attribute without a Base Value.
     merged = set()
-    for record in document["ActiveEffects"]:
-        effect = definitions[record["EffectClass"]]
-        name = record["EffectClass"]
-        period = effect.get("Period", {}).get("Period")
-        if record["DurationPolicy"] != effect["DurationPolicy"]:
-            return "content-mismatch", f"{name}: DurationPolicy {record['DurationPolicy']}"
-        if ("PeriodicState" in record) != (period is not None):
-            return "content-mismatch", f"{name}: PeriodicState and Period disagree"
-        if period is not None and not record["PeriodicState"]["PeriodElapsed"] < period:
-            return "content-mismatch", f"{name}: PeriodElapsed is not below the Period"
-        sequence = effect.get("ExecutionPolicy") == "RunInSequence"
-        if ("ExecutionPolicyState" in record) != sequence:
-            return "content-mismatch", f"{name}: ExecutionPolicyState and policy disagree"
-        if effect.get("ExecutionPolicy") == "RunInMerge":
+    for record in document["activeEffects"]:
+        effect = definitions[record["effectClass"]]
+        name = record["effectClass"]
+        period = effect.get("period", {}).get("period")
+        if record["durationPolicy"] != effect["durationPolicy"]:
+            return "content-mismatch", f"{name}: durationPolicy {record['durationPolicy']}"
+        if ("periodicState" in record) != (period is not None):
+            return "content-mismatch", f"{name}: periodicState and Period disagree"
+        if period is not None and not record["periodicState"]["periodElapsed"] < period:
+            return "content-mismatch", f"{name}: periodElapsed is not below the Period"
+        sequence = effect.get("executionPolicy") == "RunInSequence"
+        if ("executionPolicyState" in record) != sequence:
+            return "content-mismatch", f"{name}: executionPolicyState and policy disagree"
+        if effect.get("executionPolicy") == "RunInMerge":
             if name in merged:
                 return "content-mismatch", f"{name}: two records of a RunInMerge effect"
             merged.add(name)
-        if ("Stream" in record) != bool(effect.get("Executions")):
+        if ("stream" in record) != bool(effect.get("executions")):
             return "content-mismatch", (f"{name}: a Stream on an effect without Executions"
-                                        if "Stream" in record else
+                                        if "stream" in record else
                                         f"{name}: no Stream on an effect with Executions")
         # A running record holds one grant per entry of its effect (9.8): no ability
         # of a core world is refused, so every entry grants. Absent counts as none.
         if queue_index(record) == 0 and \
-                len(record.get("GrantHandles", [])) != len(effect.get("GrantedAbilities", [])):
-            return "content-mismatch", (f"{name}: GrantHandles are not as many as the "
+                len(record.get("grantHandles", [])) != len(effect.get("grantedAbilities", [])):
+            return "content-mismatch", (f"{name}: grantHandles are not as many as the "
                                         f"grants of its effect")
         try:
-            for modifier in effect.get("Modifiers", []):
-                magnitude_at(modifier["Magnitude"], record["Level"], curves)
-            magnitude_at(effect.get("Duration"), record["Level"], curves)
+            for modifier in effect.get("modifiers", []):
+                magnitude_at(modifier["magnitude"], record["level"], curves)
+            magnitude_at(effect.get("duration"), record["level"], curves)
         except UnresolvedCurve:
             return "content-mismatch", f"{name}: a magnitude cannot be evaluated"
         # §14.3.2: a record whose instigator is another GC holds the kept value of
         # every Attribute its late Source reads read. Other keys are ignored.
-        instigator = record.get("InstigatorGC")
-        if instigator is not None and instigator != document["OwnerActorID"]:
+        instigator = record.get("instigatorGC")
+        if instigator is not None and instigator != document["ownerActorId"]:
             reads = (late_source[name] if late_source is not None and name in late_source
                      else late_source_attributes(effect))
-            kept = record.get("SourceLastValues", {})
+            kept = record.get("sourceLastValues", {})
             for attribute in sorted(reads):
                 if attribute not in kept:
-                    return "content-mismatch", (f"{name}: no SourceLastValues entry "
+                    return "content-mismatch", (f"{name}: no sourceLastValues entry "
                                                 f"for {attribute!r}")
-    given = {a["Name"] for s in document["AttributeSets"] for a in s["Attributes"]}
+    given = {a["name"] for s in document["attributeSets"] for a in s["attributes"]}
     for _, names in [] if advance else sets:
         for attribute in names:
             if attribute not in given:
@@ -1282,7 +1282,7 @@ class Run:
 
 
 def new_run(record: dict, start: float, started: bool = False) -> Run:
-    end = start + record["RemainingDuration"] if record["DurationPolicy"] == "HasDuration" \
+    end = start + record["remainingDuration"] if record["durationPolicy"] == "HasDuration" \
         else None
     return Run(record, copy.deepcopy(record), start, end, started)
 
@@ -1297,7 +1297,7 @@ def order_starters(pairs: list, document: dict) -> list:
 
 def executes_on_application(definition: dict) -> bool:
     """Whether a record that starts makes an execution on application (§9.6)."""
-    return bool(definition.get("Period", {}).get("ExecuteOnApplication", False))
+    return bool(definition.get("period", {}).get("executeOnApplication", False))
 
 
 def scheduled_count(start: float, period: float, elapsed_in_period: float, stop: float) -> int:
@@ -1313,7 +1313,7 @@ def scheduled_count(start: float, period: float, elapsed_in_period: float, stop:
 
 
 def period_elapsed_after(last: float, elapsed: float, period: float) -> float:
-    """`PeriodElapsed` of a record that remains: `0` when its last execution was due
+    """`periodElapsed` of a record that remains: `0` when its last execution was due
     at `elapsed` (§14.5, a closed instant), the time since it otherwise."""
     return 0.0 if S.same_instant(last, elapsed) else elapsed - last
 
@@ -1321,7 +1321,7 @@ def period_elapsed_after(last: float, elapsed: float, period: float) -> float:
 def missed_entries(owner: str, run: Run, first_at: float, period: float, count: int,
                    on_application: bool) -> list:
     """The entry of one instance in the list (§14.5 `MissedExecutions`)."""
-    return [{"Owner": owner, "Record": run.saved, "FirstAt": first_at, "Period": period,
+    return [{"Owner": owner, "Record": run.saved, "FirstAt": first_at, "period": period,
              "Count": count, "OnApplication": on_application}]
 
 
@@ -1332,36 +1332,36 @@ def ordered_missed(missed: list) -> list:
 
 
 def drop_copies(document: dict) -> None:
-    """Remove every `CurrentValue` copy of the document (§14.5)."""
-    for attribute_set in document["AttributeSets"]:
-        for attribute in attribute_set["Attributes"]:
-            attribute.pop("CurrentValue", None)
+    """Remove every `currentValue` copy of the document (§14.5)."""
+    for attribute_set in document["attributeSets"]:
+        for attribute in attribute_set["attributes"]:
+            attribute.pop("currentValue", None)
 
 
 def greatest_grant_handle(document: dict) -> int:
-    """`LastGrantHandle`, or the greatest grant handle of the snapshot when absent."""
-    if "LastGrantHandle" in document:
-        return int(document["LastGrantHandle"])
-    handles = [int(g["Handle"]) for g in document["GrantedAbilities"]]
-    handles += [int(h) for r in document["ActiveEffects"] for h in r.get("GrantHandles", [])]
+    """`lastGrantHandle`, or the greatest grant handle of the snapshot when absent."""
+    if "lastGrantHandle" in document:
+        return int(document["lastGrantHandle"])
+    handles = [int(g["handle"]) for g in document["grantedAbilities"]]
+    handles += [int(h) for r in document["activeEffects"] for h in r.get("grantHandles", [])]
     return max(handles, default=0)
 
 
 def greatest_effect_handle(document: dict) -> int:
-    """`LastEffectHandle`, or the greatest `Handle` of the snapshot when absent."""
-    if "LastEffectHandle" in document:
-        return int(document["LastEffectHandle"])
-    return max((int(r["Handle"]) for r in document["ActiveEffects"]), default=0)
+    """`lastEffectHandle`, or the greatest `Handle` of the snapshot when absent."""
+    if "lastEffectHandle" in document:
+        return int(document["lastEffectHandle"])
+    return max((int(r["handle"]) for r in document["activeEffects"]), default=0)
 
 
 def write_last_handles(document: dict, last_effect: int, last_grant: int) -> None:
-    """An advance that changes anything writes `LastEffectHandle` and
-    `LastGrantHandle`: the values the snapshot as given has or defaults to, the
+    """An advance that changes anything writes `lastEffectHandle` and
+    `lastGrantHandle`: the values the snapshot as given has or defaults to, the
     second past every grant handle the advance issued (§14.5). An expiry may drop
     the record or grant that held the greatest handle, and the default of the
     advanced document would then be lower. A value of 0 (no handle issued) stays
     absent: a handle is from 1."""
-    for key, value in (("LastEffectHandle", last_effect), ("LastGrantHandle", last_grant)):
+    for key, value in (("lastEffectHandle", last_effect), ("lastGrantHandle", last_grant)):
         if value:
             document[key] = str(value)
 
@@ -1372,7 +1372,7 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
     document, executions, expirations)`: `executions` holds one `MissedExecutions`
     per instance with at least one listed execution, `expirations` one
     `MissedExpiration` per record that expired in the gap and whose effect lists
-    `ExpirationEffects` (§9.2), in the order the expiries were processed. `document` is not changed. `definitions` is the
+    `expirationEffects` (§9.2), in the order the expiries were processed. `document` is not changed. `definitions` is the
     world's effects by name; `check(document)` is the check of §14.4.1 without
     `value-mismatch` and `dependency-cycle`, `(reason, detail)` or None. Raises
     AdvanceRefused for an `elapsed` that is negative or not finite, and for a
@@ -1387,11 +1387,11 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
     doc = copy.deepcopy(document)
     if elapsed == 0:
         return doc, [], []
-    owner = doc["OwnerActorID"]
-    records = doc["ActiveEffects"]
+    owner = doc["ownerActorId"]
+    records = doc["activeEffects"]
     runs = [new_run(r, 0.0) for r in records if queue_index(r) == 0]
     waiting = [r for r in records if queue_index(r) > 0]
-    orders = [r["ActivationOrder"] for r in records if "ActivationOrder" in r]
+    orders = [r["activationOrder"] for r in records if "activationOrder" in r]
     next_order = max(orders, default=0) + 1
     last_effect = greatest_effect_handle(doc)
     last_grant = greatest_grant_handle(doc)
@@ -1410,26 +1410,26 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
             if not S.same_instant(x.end, t):
                 continue
             x.ended = changed = True
-            for membership in doc.get("Regions", []):
-                membership["AppliedEffects"] = [h for h in membership["AppliedEffects"]
-                                                if h != x.record["Handle"]]
-            queue = sorted((r for r in waiting if r["EffectClass"] == x.record["EffectClass"]),
+            for membership in doc.get("regions", []):
+                membership["appliedEffects"] = [h for h in membership["appliedEffects"]
+                                                if h != x.record["handle"]]
+            queue = sorted((r for r in waiting if r["effectClass"] == x.record["effectClass"]),
                            key=queue_index)
             if queue:  # the hand-over (§9.6): it starts at x.end
                 waiting.remove(queue[0])
                 pairs.append((x, new_run(queue[0], x.end, started=True)))
             # Listed, not applied (§14.5): after the hand-over, in expiry order.
-            effects = definitions[x.record["EffectClass"]].get("ExpirationEffects", [])
+            effects = definitions[x.record["effectClass"]].get("expirationEffects", [])
             if effects:
                 expirations.append({"Owner": owner, "Record": x.saved, "At": x.end,
                                     "Effects": list(effects)})
         for x, y in order_starters(pairs, document):
-            if "ActivationOrder" in x.record:
-                y.record["ActivationOrder"] = next_order
+            if "activationOrder" in x.record:
+                y.record["activationOrder"] = next_order
                 next_order += 1
-            grants = len(definitions[y.record["EffectClass"]].get("GrantedAbilities", []))
+            grants = len(definitions[y.record["effectClass"]].get("grantedAbilities", []))
             if grants:
-                y.record["GrantHandles"] = [str(last_grant + k) for k in range(1, grants + 1)]
+                y.record["grantHandles"] = [str(last_grant + k) for k in range(1, grants + 1)]
                 last_grant += grants
             runs.append(y)
 
@@ -1437,13 +1437,13 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
     # records that remain.
     missed = []
     for x in runs:
-        definition = definitions[x.record["EffectClass"]]
+        definition = definitions[x.record["effectClass"]]
         stop = x.end if x.ended else elapsed
-        state = x.record.get("PeriodicState")
+        state = x.record.get("periodicState")
         period = None
         if state is not None:
-            period = definition["Period"]["Period"]
-            phase = state["PeriodElapsed"]
+            period = definition["period"]["period"]
+            phase = state["periodElapsed"]
             on_application = x.started and executes_on_application(definition)
             n = scheduled_count(x.start, period, phase, stop)
             count = n + (1 if on_application else 0)
@@ -1452,49 +1452,49 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
                 missed += missed_entries(owner, x, first_at, period, count, on_application)
             if not x.ended:
                 last = x.start + n * period - phase
-                state["PeriodElapsed"] = period_elapsed_after(last, elapsed, period)
+                state["periodElapsed"] = period_elapsed_after(last, elapsed, period)
                 next_due = n + 1
         if not x.ended and x.end is not None:
             remaining = x.end - elapsed
             if period is not None:
                 # §14.3.3: where the expiry falls on one of its own executions, the
-                # two fields agree exactly. Only RemainingDuration moves.
-                ahead = period - state["PeriodElapsed"]
+                # two fields agree exactly. Only remainingDuration moves.
+                ahead = period - state["periodElapsed"]
                 k = round((remaining - ahead) / period)
                 if k >= 0 and S.same_instant(
                         x.start + (next_due + k) * period - phase, x.end):
                     remaining = ahead + k * period
-            x.record["RemainingDuration"] = remaining
+            x.record["remainingDuration"] = remaining
 
     # 3. The document: running records in the order they became active, then the
     # waiting records by queue, the queues in the order of their running records,
-    # QueueIndex from 0 (§14.3).
+    # queueIndex from 0 (§14.3).
     running = [x.record for x in runs if not x.ended]
     ordered = list(running)
     for record in running:
-        if "ExecutionPolicyState" in record:
-            record["ExecutionPolicyState"]["QueueIndex"] = 0
-    for name in dict.fromkeys(r["EffectClass"] for r in running):
-        for index, record in enumerate(sorted((r for r in waiting if r["EffectClass"] == name),
+        if "executionPolicyState" in record:
+            record["executionPolicyState"]["queueIndex"] = 0
+    for name in dict.fromkeys(r["effectClass"] for r in running):
+        for index, record in enumerate(sorted((r for r in waiting if r["effectClass"] == name),
                                               key=queue_index), start=1):
-            record["ExecutionPolicyState"]["QueueIndex"] = index
+            record["executionPolicyState"]["queueIndex"] = index
             ordered.append(record)
-    doc["ActiveEffects"] = ordered
+    doc["activeEffects"] = ordered
     if changed:
         drop_copies(doc)
     write_last_handles(doc, last_effect, last_grant)
     if timestamp is None:
-        doc.pop("CaptureTimestamp", None)
+        doc.pop("captureTimestamp", None)
     else:
-        doc["CaptureTimestamp"] = timestamp
+        doc["captureTimestamp"] = timestamp
     return doc, ordered_missed(missed), expirations
 
 
 def expected_record(expected: dict) -> dict:
-    """An expected record in the document's shape: `QueueIndex` is written flat."""
-    record = {k: v for k, v in expected.items() if k != "QueueIndex"}
-    if "QueueIndex" in expected:
-        record["ExecutionPolicyState"] = {"QueueIndex": expected["QueueIndex"]}
+    """An expected record in the document's shape: `queueIndex` is written flat."""
+    record = {k: v for k, v in expected.items() if k != "queueIndex"}
+    if "queueIndex" in expected:
+        record["executionPolicyState"] = {"queueIndex": expected["queueIndex"]}
     return record
 
 
@@ -1506,10 +1506,10 @@ def stream_check_problems(want, have, where: str) -> list:
     if not isinstance(have, dict):
         return [f"{where} is missing, expected {want!r}"]
     problems = []
-    if have.get("State") != want["State"]:
-        problems.append(f"{where}.State is {have.get('State')!r}, expected {want['State']!r}")
-    if type(have.get("Draws")) is not int or have["Draws"] != want["Draws"]:
-        problems.append(f"{where}.Draws is {have.get('Draws')!r}, expected {want['Draws']!r}")
+    if have.get("state") != want["state"]:
+        problems.append(f"{where}.State is {have.get('state')!r}, expected {want['state']!r}")
+    if type(have.get("draws")) is not int or have["draws"] != want["draws"]:
+        problems.append(f"{where}.Draws is {have.get('draws')!r}, expected {want['draws']!r}")
     return problems
 
 
@@ -1518,13 +1518,13 @@ def record_problems(expected: dict, observed: dict, rel_tol: float, abs_tol: flo
     want = expected_record(expected)
     problems = []
     for field in RECORD_FIELDS:
-        key = "ExecutionPolicyState" if field == "QueueIndex" else field
-        if key == "Stream":
+        key = "executionPolicyState" if field == "queueIndex" else field
+        if key == "stream":
             # Left out asserts nothing; null asserts the record has none.
             if key in want:
-                problems += stream_check_problems(want[key], observed.get(key), "Stream")
+                problems += stream_check_problems(want[key], observed.get(key), "stream")
             continue
-        if key == "SourceLastValues" and key not in want:
+        if key == "sourceLastValues" and key not in want:
             # Left out asserts nothing (§14.3.2: written only for another instigator).
             continue
         if key not in want:
@@ -1533,10 +1533,10 @@ def record_problems(expected: dict, observed: dict, rel_tol: float, abs_tol: flo
             continue
         if key not in observed:
             problems.append(f"{key} is missing, expected {want[key]!r}")
-        elif key == "GrantHandles":
+        elif key == "grantHandles":
             # A count: the handle numbers are the runtime's.
             if len(observed[key]) != want[key]:
-                problems.append(f"GrantHandles holds {len(observed[key])} handle(s), "
+                problems.append(f"grantHandles holds {len(observed[key])} handle(s), "
                                 f"expected {want[key]}")
         elif not values_equal(want[key], observed[key], rel_tol, abs_tol, key):
             problems.append(f"{key} is {observed[key]!r}, expected {want[key]!r}")
@@ -1545,7 +1545,7 @@ def record_problems(expected: dict, observed: dict, rel_tol: float, abs_tol: flo
 
 # Record fields that are integers: compared exactly. Every other number is a value
 # or a time, compared within the tolerance.
-INTEGER_FIELDS = frozenset({"Level", "ExecutionCount", "QueueIndex"})
+INTEGER_FIELDS = frozenset({"level", "executionCount", "queueIndex"})
 
 
 def values_equal(want, have, rel_tol: float, abs_tol: float, key: str = "") -> bool:
@@ -1569,7 +1569,7 @@ class UnresolvedCurve(Exception):
 
 
 def is_scalable(magnitude) -> bool:
-    return isinstance(magnitude, dict) and magnitude.get("Type") == "ScalableFloat"
+    return isinstance(magnitude, dict) and magnitude.get("type") == "ScalableFloat"
 
 
 def usable_curves(documents) -> dict:
@@ -1577,22 +1577,22 @@ def usable_curves(documents) -> dict:
     not in strictly ascending `In` is refused, and so is every curve of a repeated
     name; a magnitude that names one of those names nothing."""
     documents = list(documents)
-    names = [document["Name"] for document in documents]
+    names = [document["name"] for document in documents]
     return {
-        document["Name"]: document["Points"] for document in documents
-        if names.count(document["Name"]) == 1
-        and all(b["In"] > a["In"] for a, b in zip(document["Points"], document["Points"][1:]))
+        document["name"]: document["points"] for document in documents
+        if names.count(document["name"]) == 1
+        and all(b["in"] > a["in"] for a, b in zip(document["points"], document["points"][1:]))
     }
 
 
 def curve_value(points: list, x: float) -> float:
     """Linear between two neighbouring points, the first or last `Out` outside them."""
-    if x <= points[0]["In"]:
-        return float(points[0]["Out"])
+    if x <= points[0]["in"]:
+        return float(points[0]["out"])
     for a, b in zip(points, points[1:]):
-        if x <= b["In"]:
-            return a["Out"] + (b["Out"] - a["Out"]) * (x - a["In"]) / (b["In"] - a["In"])
-    return float(points[-1]["Out"])
+        if x <= b["in"]:
+            return a["out"] + (b["out"] - a["out"]) * (x - a["in"]) / (b["in"] - a["in"])
+    return float(points[-1]["out"])
 
 
 def magnitude_at(magnitude, level: int, curves: dict) -> float:
@@ -1600,16 +1600,29 @@ def magnitude_at(magnitude, level: int, curves: dict) -> float:
     with `Value` 1 when it is absent."""
     if not is_scalable(magnitude):
         return magnitude
-    points = curves.get(magnitude["Curve"])
+    points = curves.get(magnitude["curve"])
     if points is None:
-        raise UnresolvedCurve(magnitude["Curve"])
-    return magnitude.get("Value", 1.0) * curve_value(points, level)
+        raise UnresolvedCurve(magnitude["curve"])
+    return magnitude.get("value", 1.0) * curve_value(points, level)
 
 
 # ------------------------------------------------------------- genre-pack adapter
+# kind value -> type name (design D4: kind decides, else $schema).
+KIND_TYPES = {
+    "AttributeSet": "attribute_set", "Curve": "curve", "GameplayAbility": "gameplay_ability",
+    "GameplayController": "gameplay_controller", "GameplayEffect": "gameplay_effect",
+    "TagRegistry": "gameplay_tag", "GCSnapshot": "gc_snapshot", "InputAction": "input_action",
+    "InputActionSet": "input_action_set", "InputMapping": "input_mapping",
+    "InputModifier": "input_modifier", "Scene": "scene", "WorldSave": "world_save",
+}
+
+
 def schema_kind(document) -> str:
+    """The type a document names: its kind, else the <type> of its $schema."""
+    if isinstance(document, dict) and "kind" in document:
+        return KIND_TYPES.get(document["kind"], "")
     url = document.get("$schema", "") if isinstance(document, dict) else ""
-    return url.rsplit("/", 1)[-1].removesuffix(".json")
+    return url.rsplit("/", 1)[-1].removesuffix(".json") if isinstance(url, str) else ""
 
 
 def load_pack(genres: Path, name: str) -> dict:
@@ -1620,14 +1633,14 @@ def load_pack(genres: Path, name: str) -> dict:
     index: dict = {}
     for path in sorted(entities.glob("*.yaml")):
         for document in yaml.safe_load_all(path.read_text(encoding="utf-8")):
-            if not isinstance(document, dict) or "Name" not in document:
+            if not isinstance(document, dict) or "name" not in document:
                 continue
             bucket = index.setdefault(schema_kind(document), {})
-            if document["Name"] in bucket:
+            if document["name"] in bucket:
                 raise CorpusError(f"genre pack {name!r}: two "
                                   f"{schema_kind(document)} entities named "
-                                  f"{document['Name']!r}")
-            bucket[document["Name"]] = document
+                                  f"{document['name']!r}")
+            bucket[document["name"]] = document
     return index
 
 
@@ -1635,12 +1648,12 @@ def load_pack(genres: Path, name: str) -> dict:
 # tag state of the one controller a scenario models, and everything else — which
 # is refused, so a scenario can never quietly drop behaviour.
 CONVERTED_EFFECT_FIELDS = frozenset({
-    "Name", "DurationPolicy", "Duration", "Period", "Modifiers", "GrantedTags",
-    "ApplicationRequiredTags", "ApplicationBlockedTags", "ExecutionPolicy",
-    "MaxInstances", "OverflowPolicy", "Priority", "GrantedAbilities", "GameplayCues",
-    "EffectTags", "RemoveEffectsWithTags", "ExpirationEffects",
+    "name", "durationPolicy", "duration", "period", "modifiers", "grantedTags",
+    "applicationRequiredTags", "applicationBlockedTags", "executionPolicy",
+    "maxInstances", "overflowPolicy", "priority", "grantedAbilities", "gameplayCues",
+    "effectTags", "removeEffectsWithTags", "expirationEffects",
 })
-INERT_EFFECT_FIELDS = frozenset({"$schema", "Metadata"})
+INERT_EFFECT_FIELDS = frozenset({"$schema", "kind", "metadata"})
 
 
 def scalar_magnitude(magnitude, what: str):
@@ -1649,45 +1662,51 @@ def scalar_magnitude(magnitude, what: str):
     form of a static `Value` (§9.4.2)."""
     if isinstance(magnitude, (int, float)) and not isinstance(magnitude, bool):
         return float(magnitude)
-    if is_scalable(magnitude) and magnitude.get("CurveInput", "Level") == "Level":
-        if set(magnitude) <= {"Type", "Value"} and "Value" in magnitude:
-            return float(magnitude["Value"])
-        if set(magnitude) <= {"Type", "Value", "Curve", "CurveInput"} and "Curve" in magnitude:
-            return {k: magnitude[k] for k in ("Type", "Value", "Curve") if k in magnitude}
+    if is_scalable(magnitude) and magnitude.get("curveInput", "Level") == "Level":
+        if set(magnitude) <= {"type", "value"} and "value" in magnitude:
+            return float(magnitude["value"])
+        if set(magnitude) <= {"type", "value", "curve", "curveInput"} and "curve" in magnitude:
+            return {k: magnitude[k] for k in ("type", "value", "curve") if k in magnitude}
     raise CorpusError(f"{what}: only a ScalableFloat with a static Value or a Curve "
                       f"can be modelled here, got {magnitude!r}")
 
 
 def neutral_effect(document: dict, where: str) -> dict:
     """A pack effect in the corpus's neutral shape, magnitudes still unresolved."""
-    name = document["Name"]
+    name = document["name"]
     unsupported = sorted(set(document) - CONVERTED_EFFECT_FIELDS - INERT_EFFECT_FIELDS)
     if unsupported:
         raise CorpusError(f"{where}: effect {name!r} uses {unsupported}, which a "
                           f"core scenario cannot model (an engine seam or a "
                           f"multi-controller feature)")
     effect = {k: document[k] for k in CONVERTED_EFFECT_FIELDS if k in document}
-    if "Duration" in effect:
-        effect["Duration"] = scalar_magnitude(effect["Duration"], f"{where}: {name} Duration")
-    if "GrantedAbilities" in effect:
-        effect["GrantedAbilities"] = grant_entries(effect["GrantedAbilities"])
+    if "duration" in effect:
+        effect["duration"] = scalar_magnitude(effect["duration"], f"{where}: {name} Duration")
+    if "grantedAbilities" in effect:
+        effect["grantedAbilities"] = grant_entries(effect["grantedAbilities"])
     return effect
 
 
+def bounds_of(attribute: dict) -> dict:
+    """An attribute's bounds (§5.4): its `min` and `max`, those it declares."""
+    return {k: attribute[k] for k in ("min", "max") if k in attribute}
+
+
 def grant_entries(entries: list) -> list:
-    """A pack's `GrantedAbilities` entries with the fields a grant reads (§4.6, §9.8):
-    `AbilityClass`, `Level` (1 when absent) and `InputID` when given."""
-    return [{k: entry[k] for k in ("AbilityClass", "Level", "InputID") if k in entry}
+    """Grant entries (a configuration's `abilities`, an effect's `grantedAbilities`)
+    with the fields a grant reads (§4.6, §9.8): `abilityClass`, `level` (1 when
+    absent) and `inputId` when given."""
+    return [{k: entry[k] for k in ("abilityClass", "level", "inputId") if k in entry}
             for entry in entries]
 
 
 def long_form_controller(controller: dict) -> dict:
     """A controller configuration with each string entry of its lists in the long
-    form it is short for (§4.6): `AttributeSets` `{Name}`, `GrantedAbilities`
-    `{AbilityClass}`, `StartupEffects` `{EffectClass}`."""
+    form it is short for (§4.6): `attributeSets` `{name}`, `abilities`
+    `{abilityClass}`, `startupEffects` `{effectClass}`."""
     controller = dict(controller)
-    for field, key in (("AttributeSets", "Name"), ("GrantedAbilities", "AbilityClass"),
-                       ("StartupEffects", "EffectClass")):
+    for field, key in (("attributeSets", "name"), ("abilities", "abilityClass"),
+                       ("startupEffects", "effectClass")):
         if field in controller:
             controller[field] = [{key: e} if isinstance(e, str) else e for e in controller[field]]
     return controller
@@ -1704,27 +1723,26 @@ def pack_world(scenario: dict, genres: Path) -> dict:
     controller = long_form_controller(controller)
 
     # Attributes: every attribute of the sets the controller registers, at the
-    # set's DefaultBaseValue unless the controller (then the scenario) overrides.
+    # set's defaultBaseValue unless the controller (then the scenario) overrides.
     attributes: dict = {}
-    for registration in controller.get("AttributeSets", []):
-        attribute_set = pack.get("attribute_set", {}).get(registration["Name"])
+    for registration in controller.get("attributeSets", []):
+        attribute_set = pack.get("attribute_set", {}).get(registration["name"])
         if attribute_set is None:
-            raise CorpusError(f"{where}: no attribute set {registration['Name']!r}")
-        for attribute in attribute_set["Attributes"]:
-            entry = {"Name": attribute["Name"], "BaseValue": attribute["DefaultBaseValue"]}
-            if "Clamping" in attribute:
-                entry["Clamping"] = dict(attribute["Clamping"])
-            attributes[attribute["Name"]] = entry
-        for override in registration.get("Attributes", []):
-            if override["Name"] not in attributes:
+            raise CorpusError(f"{where}: no attribute set {registration['name']!r}")
+        for attribute in attribute_set["attributes"]:
+            entry = {"name": attribute["name"], "baseValue": attribute["defaultBaseValue"]}
+            entry.update(bounds_of(attribute))
+            attributes[attribute["name"]] = entry
+        for override in registration.get("attributes", []):
+            if override["name"] not in attributes:
                 raise CorpusError(f"{where}: controller sets unknown attribute "
-                                  f"{override['Name']!r}")
-            if "BaseValue" in override:
-                attributes[override["Name"]]["BaseValue"] = override["BaseValue"]
+                                  f"{override['name']!r}")
+            if "baseValue" in override:
+                attributes[override["name"]]["baseValue"] = override["baseValue"]
     for name, value in spec.get("base_values", {}).items():
         if name not in attributes:
             raise CorpusError(f"{where}: base_values names unknown attribute {name!r}")
-        attributes[name]["BaseValue"] = value
+        attributes[name]["baseValue"] = value
 
     scope = spec.get("attributes")
     if scope is not None:
@@ -1733,31 +1751,31 @@ def pack_world(scenario: dict, genres: Path) -> dict:
                 raise CorpusError(f"{where}: attributes names unknown attribute {name!r}")
         attributes = {name: attributes[name] for name in attributes if name in scope}
         for entry in attributes.values():
-            for bound in entry.get("Clamping", {}).values():
+            for bound in bounds_of(entry).values():
                 if isinstance(bound, str) and bound not in attributes:
                     raise CorpusError(
-                        f"{where}: {entry['Name']} is bounded by {bound!r}, which "
+                        f"{where}: {entry['name']} is bounded by {bound!r}, which "
                         f"is outside the scenario's attributes")
 
     startup, startup_levels = [], []
     if spec.get("startup_effects", True):
-        for active in controller.get("StartupEffects", []):
-            # §4.6: a configuration entry needs only its EffectClass, and may give a
+        for active in controller.get("startupEffects", []):
+            # §4.6: a configuration entry needs only its effectClass, and may give a
             # Level (1 when it does not, §9.9). Every other field is snapshot state,
             # "ignored when a GC is created from a configuration".
-            if not isinstance(active, dict) or "EffectClass" not in active:
+            if not isinstance(active, dict) or "effectClass" not in active:
                 raise CorpusError(f"{where}: startup effect entry {active!r} names no "
-                                  f"EffectClass")
-            startup.append(active["EffectClass"])
-            startup_levels.append(active.get("Level", 1))
+                                  f"effectClass")
+            startup.append(active["effectClass"])
+            startup_levels.append(active.get("level", 1))
     used = set(startup) | {step["apply"] for step in scenario["timeline"] if "apply" in step}
     used |= {e["cost"] for e in scenario["expect"] if e["check"] == "affordable"}
     # The effects a document written in a `load` or an `advance` names, when the pack
     # has them: one it does not have is an unknown reference the entry refuses.
-    used |= {r.get("EffectClass") for step in scenario["timeline"]
+    used |= {r.get("effectClass") for step in scenario["timeline"]
              for key in ("load", "advance") if isinstance(step.get(key), dict)
-             for r in step[key].get("ActiveEffects", []) if isinstance(r, dict)
-             and r.get("EffectClass") in pack.get("gameplay_effect", {})}
+             for r in step[key].get("activeEffects", []) if isinstance(r, dict)
+             and r.get("effectClass") in pack.get("gameplay_effect", {})}
     effects = []
     for name in sorted(used):
         document = pack.get("gameplay_effect", {}).get(name)
@@ -1767,31 +1785,31 @@ def pack_world(scenario: dict, genres: Path) -> dict:
 
     # The late Source reads of each effect, read before its magnitudes are resolved
     # to numbers below: a load checks a record against them (§14.3.2).
-    late_source = {e["Name"]: late_source_attributes(e) for e in effects}
+    late_source = {e["name"]: late_source_attributes(e) for e in effects}
     # Modifiers on attributes outside the scenario's scope are dropped: they
     # cannot reach an in-scope attribute (bounds are closed over the scope above,
     # backing attributes below).
     for effect in effects:
-        effect["Modifiers"] = [m for m in effect.get("Modifiers", [])
-                               if m["Attribute"] in attributes]
-    written = {m["Attribute"] for effect in effects for m in effect["Modifiers"]}
+        effect["modifiers"] = [m for m in effect.get("modifiers", [])
+                               if m["attribute"] in attributes]
+    written = {m["attribute"] for effect in effects for m in effect["modifiers"]}
     for effect in effects:
-        for modifier in effect["Modifiers"]:
-            modifier_where = f"{where}: {effect['Name']} on {modifier['Attribute']}"
-            magnitude = modifier["Magnitude"]
-            if isinstance(magnitude, dict) and magnitude.get("Type") == "AttributeBased":
-                modifier["Magnitude"] = constant_attribute_based(
+        for modifier in effect["modifiers"]:
+            modifier_where = f"{where}: {effect['name']} on {modifier['attribute']}"
+            magnitude = modifier["magnitude"]
+            if isinstance(magnitude, dict) and magnitude.get("type") == "AttributeBased":
+                modifier["magnitude"] = constant_attribute_based(
                     magnitude, attributes, written, modifier_where)
             else:
-                modifier["Magnitude"] = scalar_magnitude(magnitude, modifier_where)
-    # Grants: the controller's GrantedAbilities are made at creation, in declaration
+                modifier["magnitude"] = scalar_magnitude(magnitude, modifier_where)
+    # Grants: the controller's abilities are made at creation, in declaration
     # order, before the owned tags and the startup effects (§4.3 step 4), as an
     # inline world's `grants` are. The world knows the abilities the pack declares,
     # by name; the reference grants them and never runs one.
-    grants = grant_entries(controller.get("GrantedAbilities", []))
+    grants = grant_entries(controller.get("abilities", []))
     abilities = frozenset(pack.get("gameplay_ability", {}))
-    named = [g["AbilityClass"] for g in grants]
-    named += [g["AbilityClass"] for e in effects for g in e.get("GrantedAbilities", [])]
+    named = [g["abilityClass"] for g in grants]
+    named += [g["abilityClass"] for e in effects for g in e.get("grantedAbilities", [])]
     named += [step["grant"] for step in scenario["timeline"] if "grant" in step]
     for name in named:
         if name not in abilities:
@@ -1800,7 +1818,7 @@ def pack_world(scenario: dict, genres: Path) -> dict:
     return {
         "attributes": list(attributes.values()),
         "effects": effects,
-        "owned_tags": list(controller.get("OwnedTags", [])),
+        "owned_tags": list(controller.get("ownedTags", [])),
         "startup": startup,
         "startup_levels": startup_levels,
         "curves": usable_curves(pack.get("curve", {}).values()),
@@ -1808,13 +1826,13 @@ def pack_world(scenario: dict, genres: Path) -> dict:
         "abilities": abilities,
         "late_source": late_source,
         # The Attribute Sets the controller registers, for a snapshot.
-        "sets": [(registration["Name"],
-                  [a["Name"] for a in pack["attribute_set"][registration["Name"]]["Attributes"]
-                   if a["Name"] in attributes])
-                 for registration in controller.get("AttributeSets", [])],
+        "sets": [(registration["name"],
+                  [a["name"] for a in pack["attribute_set"][registration["name"]]["attributes"]
+                   if a["name"] in attributes])
+                 for registration in controller.get("attributeSets", [])],
         # The Attribute Sets the pack defines, for the advance of a lone snapshot
         # (§14.5): it checks against the data, not against the controller.
-        "data_sets": [(name, [a["Name"] for a in definition["Attributes"]])
+        "data_sets": [(name, [a["name"] for a in definition["attributes"]])
                       for name, definition in pack.get("attribute_set", {}).items()],
     }
 
@@ -1831,9 +1849,9 @@ def constant_attribute_based(magnitude: dict, attributes: dict, written: set,
     scenario modifies it, and its bounds are static. Its Current Value is then
     its clamped Base Value for the whole run.
     """
-    extra = set(magnitude) - {"Type", "BackingAttribute", "Source", "Coefficient",
-                              "PreMultiplyAdditive", "PostMultiplyAdditive", "Snapshot"}
-    backing = magnitude.get("BackingAttribute")
+    extra = set(magnitude) - {"type", "backingAttribute", "source", "coefficient",
+                              "preMultiplyAdditive", "postMultiplyAdditive", "snapshot"}
+    backing = magnitude.get("backingAttribute")
     if extra or backing not in attributes:
         raise CorpusError(f"{where}: cannot model AttributeBased magnitude "
                           f"{magnitude!r} (backing attribute must be in the "
@@ -1843,14 +1861,14 @@ def constant_attribute_based(magnitude: dict, attributes: dict, written: set,
                           f"an effect of this scenario; a live magnitude is not "
                           f"modelled")
     entry = attributes[backing]
-    bounds = entry.get("Clamping", {})
+    bounds = bounds_of(entry)
     if any(isinstance(b, str) for b in bounds.values()):
         raise CorpusError(f"{where}: backing attribute {backing!r} has an "
                           f"attribute-referenced bound")
-    value = S.apply_bounds(float(entry["BaseValue"]), bounds.get("Min"), bounds.get("Max"))
-    return ((value + magnitude.get("PreMultiplyAdditive", 0.0))
-            * magnitude.get("Coefficient", 1.0)
-            + magnitude.get("PostMultiplyAdditive", 0.0))
+    value = S.apply_bounds(float(entry["baseValue"]), bounds.get("min"), bounds.get("max"))
+    return ((value + magnitude.get("preMultiplyAdditive", 0.0))
+            * magnitude.get("coefficient", 1.0)
+            + magnitude.get("postMultiplyAdditive", 0.0))
 
 
 # ------------------------------------------------------ neutral world -> simulator
@@ -1867,22 +1885,22 @@ def neutral_world(scenario: dict, genres: Path) -> dict:
         "curves": usable_curves(world.get("curves", [])),
         "grants": world.get("grants", []),
         "abilities": world_abilities(scenario),
-        "sets": [(ATTRIBUTE_SET, [a["Name"] for a in world["attributes"]])],
+        "sets": [(ATTRIBUTE_SET, [a["name"] for a in world["attributes"]])],
         # An inline world defines one set, the one its controller registers: the
         # data and the controller cannot be told apart, so an advance checks it.
-        "data_sets": [(ATTRIBUTE_SET, [a["Name"] for a in world["attributes"]])],
+        "data_sets": [(ATTRIBUTE_SET, [a["name"] for a in world["attributes"]])],
     }
 
 
 def world_abilities(scenario: dict) -> frozenset:
     """The abilities an inline world knows: a core world defines no ability, so it
     knows the names its grants make, those of `world.grants`, of the effects'
-    `GrantedAbilities` and of the timeline's `grant` entries. A document that
+    `grantedAbilities` and of the timeline's `grant` entries. A document that
     grants another one names an unknown reference (14.4.1)."""
     world = scenario.get("world", {})
-    names = {g["AbilityClass"] for g in world.get("grants", [])}
-    names |= {g["AbilityClass"] for e in world.get("effects", [])
-              for g in e.get("GrantedAbilities", [])}
+    names = {g["abilityClass"] for g in world.get("grants", [])}
+    names |= {g["abilityClass"] for e in world.get("effects", [])
+              for g in e.get("grantedAbilities", [])}
     names |= {step["grant"] for step in scenario["timeline"] if "grant" in step}
     return frozenset(names)
 
@@ -1895,15 +1913,15 @@ def has_grants(scenario: dict, genres: Path | None = None) -> bool:
         return bool(world_abilities(scenario))
     world = pack_world(scenario, genres or ROOT / "genres")
     return bool(world["grants"]
-                or any(e.get("GrantedAbilities") for e in world["effects"])
+                or any(e.get("grantedAbilities") for e in world["effects"])
                 or any("grant" in step for step in scenario["timeline"]))
 
 
 def simulator_grants(grants: list) -> list:
-    """Grant entries (`AbilityClass`, `Level`, `InputID`) in the simulator's keys."""
-    return [{"ability": g["AbilityClass"],
-             **({"level": g["Level"]} if "Level" in g else {}),
-             **({"input": g["InputID"]} if "InputID" in g else {})} for g in grants]
+    """Grant entries (`abilityClass`, `Level`, `inputId`) in the simulator's keys."""
+    return [{"ability": g["abilityClass"],
+             **({"level": g["level"]} if "level" in g else {}),
+             **({"input": g["inputId"]} if "inputId" in g else {})} for g in grants]
 
 
 def simulator_effect(effect: dict, apply_at: float, remove_at=None, level: int = 1,
@@ -1911,52 +1929,52 @@ def simulator_effect(effect: dict, apply_at: float, remove_at=None, level: int =
     """One application of an effect, its magnitudes evaluated at `level`."""
     curves = curves or {}
     try:
-        values = [magnitude_at(m["Magnitude"], level, curves)
-                  for m in effect.get("Modifiers", [])]
-        duration = magnitude_at(effect.get("Duration"), level, curves)
+        values = [magnitude_at(m["magnitude"], level, curves)
+                  for m in effect.get("modifiers", [])]
+        duration = magnitude_at(effect.get("duration"), level, curves)
         if duration is not None and not duration > 0:
             # §9.4.2: an evaluated Duration that is not greater than zero fails the
             # application, as an unresolved curve does.
-            raise UnresolvedCurve(effect["Name"])
+            raise UnresolvedCurve(effect["name"])
     except UnresolvedCurve:
-        failed = {"name": effect["Name"], "duration_policy": "Instant",
+        failed = {"name": effect["name"], "duration_policy": "Instant",
                   "apply_at": apply_at, "modifiers": [],
                   "application_required_tags": [UNRESOLVED_CURVE_TAG]}
         if remove_at is not None:
             failed["remove_at"] = remove_at
         return failed
     entry = {
-        "name": effect["Name"],
-        "duration_policy": effect["DurationPolicy"],
+        "name": effect["name"],
+        "duration_policy": effect["durationPolicy"],
         "apply_at": apply_at,
         "modifiers": [
-            {"attribute": m["Attribute"], "operation": m["Operation"],
+            {"attribute": m["attribute"], "operation": m["operation"],
              "value": value,
-             **({"channel": m["Channel"]} if "Channel" in m else {})}
-            for m, value in zip(effect.get("Modifiers", []), values)
+             **({"channel": m["channel"]} if "channel" in m else {})}
+            for m, value in zip(effect.get("modifiers", []), values)
         ],
     }
     if duration is not None:
         entry["duration"] = duration
-    if "Period" in effect:
-        entry["period"] = effect["Period"]["Period"]
-        entry["execute_on_application"] = effect["Period"].get("ExecuteOnApplication", False)
-    for neutral, key in (("ExecutionPolicy", "execution_policy"),
-                         ("MaxInstances", "max_instances"),
-                         ("OverflowPolicy", "overflow_policy"),
-                         ("GrantedTags", "granted_tags"),
-                         ("Priority", "priority"),
-                         ("ApplicationRequiredTags", "application_required_tags"),
-                         ("ApplicationBlockedTags", "application_blocked_tags"),
-                         ("EffectTags", "effect_tags"),
-                         ("RemoveEffectsWithTags", "remove_effects_with_tags"),
-                         ("ExpirationEffects", "expiration_effects")):
+    if "period" in effect:
+        entry["period"] = effect["period"]["period"]
+        entry["execute_on_application"] = effect["period"].get("executeOnApplication", False)
+    for neutral, key in (("executionPolicy", "execution_policy"),
+                         ("maxInstances", "max_instances"),
+                         ("overflowPolicy", "overflow_policy"),
+                         ("grantedTags", "granted_tags"),
+                         ("priority", "priority"),
+                         ("applicationRequiredTags", "application_required_tags"),
+                         ("applicationBlockedTags", "application_blocked_tags"),
+                         ("effectTags", "effect_tags"),
+                         ("removeEffectsWithTags", "remove_effects_with_tags"),
+                         ("expirationEffects", "expiration_effects")):
         if neutral in effect:
             entry[key] = effect[neutral]
     if remove_at is not None:
         entry["remove_at"] = remove_at
-    if effect.get("GrantedAbilities"):
-        entry["granted_abilities"] = simulator_grants(effect["GrantedAbilities"])
+    if effect.get("grantedAbilities"):
+        entry["granted_abilities"] = simulator_grants(effect["grantedAbilities"])
     return entry
 
 
@@ -1964,22 +1982,22 @@ def effect_definitions(scenario: dict, world: dict) -> dict:
     """`{Name: effect}` of the world, each without the Modifiers on an attribute
     the controller does not register (§9.1)."""
     where = scenario["id"]
-    registered = {attribute["Name"] for attribute in world["attributes"]}
+    registered = {attribute["name"] for attribute in world["attributes"]}
     by_name = {}
     for effect in world["effects"]:
-        if effect["Name"] in by_name or effect["Name"] == OWNED_TAGS_EFFECT:
-            raise CorpusError(f"{where}: duplicate effect name {effect['Name']!r}")
-        if "Modifiers" in effect:
+        if effect["name"] in by_name or effect["name"] == OWNED_TAGS_EFFECT:
+            raise CorpusError(f"{where}: duplicate effect name {effect['name']!r}")
+        if "modifiers" in effect:
             # §9.1: a Modifier whose Attribute the controller does not register is
             # skipped. Its magnitude is never evaluated, so it cannot fail test 3.
-            effect = {**effect, "Modifiers": [m for m in effect["Modifiers"]
-                                              if m["Attribute"] in registered]}
-        by_name[effect["Name"]] = effect
+            effect = {**effect, "modifiers": [m for m in effect["modifiers"]
+                                              if m["attribute"] in registered]}
+        by_name[effect["name"]] = effect
     for effect in by_name.values():
-        for listed in effect.get("ExpirationEffects", []):
+        for listed in effect.get("expirationEffects", []):
             if listed not in by_name:
-                raise CorpusError(f"{where}: {effect['Name']} lists unknown effect "
-                                  f"{listed!r} in ExpirationEffects")
+                raise CorpusError(f"{where}: {effect['name']} lists unknown effect "
+                                  f"{listed!r} in expirationEffects")
     return by_name
 
 
@@ -2011,13 +2029,13 @@ def simulator_config(scenario: dict, world: dict) -> tuple:
         generated.append(len(entries))
         levels.append(1)
         entries.append(simulator_effect(
-            {"Name": OWNED_TAGS_EFFECT, "DurationPolicy": "Infinite",
-             "GrantedTags": world["owned_tags"]}, 0.0))
+            {"name": OWNED_TAGS_EFFECT, "durationPolicy": "Infinite",
+             "grantedTags": world["owned_tags"]}, 0.0))
     cues = {}
     for name, level in zip(world["startup"], world["startup_levels"]):
         levels.append(level)
-        if lookup(name).get("GameplayCues"):
-            cues[len(entries)] = tuple(lookup(name)["GameplayCues"])
+        if lookup(name).get("gameplayCues"):
+            cues[len(entries)] = tuple(lookup(name)["gameplayCues"])
         entries.append(simulator_effect(lookup(name), 0.0, None, level, world["curves"]))
 
     indices, positions, seen, title_grants, executions = {}, {}, set(), [], {}
@@ -2045,10 +2063,10 @@ def simulator_config(scenario: dict, world: dict) -> tuple:
         if "id" in step:
             indices[step["id"]] = len(entries)
         positions[len(entries)] = position
-        if "Executions" in lookup(step["apply"]):
-            executions[len(entries)] = lookup(step["apply"])["Executions"]
-        if lookup(step["apply"]).get("GameplayCues"):
-            cues[len(entries)] = tuple(lookup(step["apply"])["GameplayCues"])
+        if "executions" in lookup(step["apply"]):
+            executions[len(entries)] = lookup(step["apply"])["executions"]
+        if lookup(step["apply"]).get("gameplayCues"):
+            cues[len(entries)] = tuple(lookup(step["apply"])["gameplayCues"])
         levels.append(step.get("level", 1))
         entries.append(simulator_effect(lookup(step["apply"]), step["at"],
                                         step.get("remove_at"), step.get("level", 1),
@@ -2056,12 +2074,12 @@ def simulator_config(scenario: dict, world: dict) -> tuple:
 
     attributes, clamping = {}, {}
     for attribute in world["attributes"]:
-        if attribute["Name"] in attributes:
-            raise CorpusError(f"{where}: duplicate attribute {attribute['Name']!r}")
-        attributes[attribute["Name"]] = attribute["BaseValue"]
-        bounds = attribute.get("Clamping", {})
+        if attribute["name"] in attributes:
+            raise CorpusError(f"{where}: duplicate attribute {attribute['name']!r}")
+        attributes[attribute["name"]] = attribute["baseValue"]
+        bounds = bounds_of(attribute)
         if bounds:
-            clamping[attribute["Name"]] = {k.lower(): v for k, v in bounds.items()}
+            clamping[attribute["name"]] = {k.lower(): v for k, v in bounds.items()}
     config = {"attributes": attributes, "effects": entries}
     if clamping:
         config["clamping"] = clamping
@@ -2123,7 +2141,7 @@ class Reference:
         except S.ConfigError as exc:
             raise CorpusError(f"{scenario['id']}: the reference implementation "
                               f"rejects the scenario: {exc}") from exc
-        self.clamping = {a["Name"]: a.get("Clamping", {}) for a in self.world["attributes"]}
+        self.clamping = {a["name"]: bounds_of(a) for a in self.world["attributes"]}
 
     def call(self, step: dict):
         """The simulator call of a `save` or `restore` entry."""
@@ -2154,7 +2172,7 @@ class Reference:
                     self.advances[step["as"]] = ("refused", refused.reason, None, None)
                     engine.record_call(now, ADVANCE_REFUSED, step["as"])
                     return
-                problems = document_problems(advanced, document["OwnerActorID"])
+                problems = document_problems(advanced, document["ownerActorId"])
                 if problems:
                     raise CorpusError(f"{self.scenario['id']}: the reference advanced "
                                       f"{step['as']!r} into an invalid snapshot: {problems[0]}")
@@ -2164,16 +2182,16 @@ class Reference:
                 # or a document written in the scenario, whose handles are its own).
                 listed = []
                 for entry in missed:
-                    created = None if written else engine.creators.get(int(entry["Record"]["Handle"]))
-                    listed.append({"effect": entry["Record"]["EffectClass"],
+                    created = None if written else engine.creators.get(int(entry["Record"]["handle"]))
+                    listed.append({"effect": entry["Record"]["effectClass"],
                                    "position": self.positions.get(created),
-                                   "first_at": entry["FirstAt"], "period": entry["Period"],
+                                   "first_at": entry["FirstAt"], "period": entry["period"],
                                    "count": entry["Count"],
                                    "on_application": entry["OnApplication"]})
                 expirations = []
                 for entry in expired:
-                    created = None if written else engine.creators.get(int(entry["Record"]["Handle"]))
-                    expirations.append({"effect": entry["Record"]["EffectClass"],
+                    created = None if written else engine.creators.get(int(entry["Record"]["handle"]))
+                    expirations.append({"effect": entry["Record"]["effectClass"],
                                         "position": self.positions.get(created),
                                         "at": entry["At"], "effects": entry["Effects"]})
                 issues = greatest_grant_handle(advanced) > greatest_grant_handle(document)
@@ -2222,12 +2240,12 @@ class Reference:
         trial = copy.deepcopy(engine)
         trial.restore(json.loads(json.dumps(document)), now, self.definition)
         current = trial.current_values()
-        for attribute_set in document["AttributeSets"]:
-            for attribute in attribute_set["Attributes"]:
-                if "CurrentValue" in attribute and not numbers_equal(
-                        current[attribute["Name"]], attribute["CurrentValue"]):
-                    return "value-mismatch", (f"{attribute['Name']} recomputes to "
-                                              f"{current[attribute['Name']]!r}")
+        for attribute_set in document["attributeSets"]:
+            for attribute in attribute_set["attributes"]:
+                if "currentValue" in attribute and not numbers_equal(
+                        current[attribute["name"]], attribute["currentValue"]):
+                    return "value-mismatch", (f"{attribute['name']} recomputes to "
+                                              f"{current[attribute['name']]!r}")
         return None
 
     def definition(self, name: str, level: int):
@@ -2239,8 +2257,8 @@ class Reference:
         # Its `Executions` (`Roll`), which the simulator is given by application.
         return dataclasses.replace(
             S.parse_effects([entry])[0], level=level, instance_id=-1,
-            executions=tuple(effects[name].get("Executions", ())),
-            gameplay_cues=tuple(dict.fromkeys(effects[name].get("GameplayCues", ()))))
+            executions=tuple(effects[name].get("executions", ())),
+            gameplay_cues=tuple(dict.fromkeys(effects[name].get("gameplayCues", ()))))
 
     def trace_document(self) -> dict:
         """The run as a trace (`trace.schema.json`): every event in processing
@@ -2477,19 +2495,19 @@ class Reference:
         of the ability's grant, §9.9), applied to each Base Value in authored order
         and without clamping, leave it at or above the attribute's resolved `Min`
         (0 when it declares none)."""
-        cost = next((e for e in self.world["effects"] if e["Name"] == cost_name), None)
+        cost = next((e for e in self.world["effects"] if e["name"] == cost_name), None)
         if cost is None:
             raise CorpusError(f"{self.scenario['id']}: unknown cost effect {cost_name!r}")
-        if cost["DurationPolicy"] != "Instant":
+        if cost["durationPolicy"] != "Instant":
             raise CorpusError(f"{self.scenario['id']}: cost effect {cost_name!r} is "
                               f"not Instant (§8.3)")
         current, base = self.trace.values_at(t), self.trace.base_values_at(t)
         scratch: dict = {}
-        for modifier in cost.get("Modifiers", []):
-            value = scratch.get(modifier["Attribute"], base[modifier["Attribute"]])
-            operation = modifier["Operation"]
+        for modifier in cost.get("modifiers", []):
+            value = scratch.get(modifier["attribute"], base[modifier["attribute"]])
+            operation = modifier["operation"]
             try:
-                magnitude = magnitude_at(modifier["Magnitude"], level, self.world["curves"])
+                magnitude = magnitude_at(modifier["magnitude"], level, self.world["curves"])
             except UnresolvedCurve as error:
                 raise CorpusError(f"{self.scenario['id']}: cost effect {cost_name!r} reads "
                                   f"curve {error} that the world does not define") from None
@@ -2499,9 +2517,9 @@ class Reference:
                 value *= 1.0 + magnitude
             else:
                 value = magnitude
-            scratch[modifier["Attribute"]] = value
+            scratch[modifier["attribute"]] = value
         for attribute, value in scratch.items():
-            floor = self.clamping[attribute].get("Min", 0.0)
+            floor = self.clamping[attribute].get("min", 0.0)
             if isinstance(floor, str):
                 floor = current[floor]
             if value < floor:
@@ -2711,13 +2729,13 @@ def saved_problems(expectation: dict, document, rel_tol: float, abs_tol: float,
             return problems
         if "controller" not in expectation:
             return world_key_problems(expectation, document, rel_tol, abs_tol)
-        entry = next((e for e in document["Instances"]
-                      if e["InstanceId"] == expectation["controller"]), None)
+        entry = next((e for e in document["instances"]
+                      if e["instanceId"] == expectation["controller"]), None)
         if entry is None:
             return [f"the world save lists no instance {expectation['controller']!r}"]
-        snapshot = entry["Snapshot"]
+        snapshot = entry["snapshot"]
         problems = snapshot_problems(expectation, snapshot, rel_tol, abs_tol,
-                                     inline_sets(scenario, entry), entry["InstanceId"])
+                                     inline_sets(scenario, entry), entry["instanceId"])
         if "regions" in expectation:
             problems += region_problems(expectation["regions"], snapshot)
         return problems
@@ -2726,11 +2744,11 @@ def saved_problems(expectation: dict, document, rel_tol: float, abs_tol: float,
         owner = next(step.get("controller") for step in scenario["timeline"]
                      if step.get("save") == expectation["save"])
         if sets is None:
-            sets = inline_sets(scenario, {"InstanceId": owner})
+            sets = inline_sets(scenario, {"instanceId": owner})
     elif sets is None and scenario is not None and "attributes" in scenario.get("world", {}):
         # One controller of an inline world that no Reference ran (an engine scenario):
         # the one set `attributes`, with the world's attributes.
-        sets = [(ATTRIBUTE_SET, [a["Name"] for a in scenario["world"]["attributes"]])]
+        sets = [(ATTRIBUTE_SET, [a["name"] for a in scenario["world"]["attributes"]])]
     return snapshot_problems(expectation, document, rel_tol, abs_tol, sets, owner)
 
 
@@ -2741,43 +2759,43 @@ def snapshot_problems(expectation: dict, document, rel_tol: float, abs_tol: floa
     problems = document_problems(document, owner)
     if problems:
         return problems
-    names = [s["Name"] for s in document["AttributeSets"]]
+    names = [s["name"] for s in document["attributeSets"]]
     if sets is not None and names != [name for name, _ in sets]:
-        problems.append(f"AttributeSets are {names}, expected {[name for name, _ in sets]}")
+        problems.append(f"attributeSets are {names}, expected {[name for name, _ in sets]}")
     elif sets is not None:
         # Every attribute the controller registers, and no other (a pack world
         # registers the attributes it keeps).
-        for attribute_set, (name, wanted) in zip(document["AttributeSets"], sets):
-            held = sorted(a["Name"] for a in attribute_set["Attributes"])
+        for attribute_set, (name, wanted) in zip(document["attributeSets"], sets):
+            held = sorted(a["name"] for a in attribute_set["attributes"])
             if held != sorted(wanted):
                 problems.append(f"AttributeSet {name!r} holds {held}, expected {sorted(wanted)}")
     if "base" in expectation:
-        bases = {a["Name"]: a["BaseValue"] for s in document["AttributeSets"]
-                 for a in s["Attributes"]}
+        bases = {a["name"]: a["baseValue"] for s in document["attributeSets"]
+                 for a in s["attributes"]}
         for name, want in expectation["base"].items():
             if not numbers_equal(bases.get(name), want, rel_tol, abs_tol):
                 problems.append(f"base.{name}: expected {want!r}, got {bases.get(name)!r}")
     if "grants" in expectation:
         # The grants no instance holds, in grant order, without their handles.
-        got = [{k: v for k, v in g.items() if k != "Handle"} for g in document["GrantedAbilities"]]
+        got = [{k: v for k, v in g.items() if k != "handle"} for g in document["grantedAbilities"]]
         if not grants_equal(expectation["grants"], got):
             problems.append(f"grants: expected {expectation['grants']!r}, got {got!r}")
     if "copies" in expectation:
-        # Whether the document holds CurrentValue copies (14.2, 14.5).
-        copies = any("CurrentValue" in a for s in document["AttributeSets"]
-                     for a in s["Attributes"])
+        # Whether the document holds currentValue copies (14.2, 14.5).
+        copies = any("currentValue" in a for s in document["attributeSets"]
+                     for a in s["attributes"])
         if copies is not expectation["copies"]:
             problems.append(f"copies: expected {expectation['copies']!r}, got {copies!r}")
     if "activation_order" in expectation:
-        # Every running record carries an ActivationOrder, or none does (14.3.5).
-        ranks = [r for r in document["ActiveEffects"] if queue_index(r) == 0]
-        given = bool(ranks) and all("ActivationOrder" in r for r in ranks)
+        # Every running record carries an activationOrder, or none does (14.3.5).
+        ranks = [r for r in document["activeEffects"] if queue_index(r) == 0]
+        given = bool(ranks) and all("activationOrder" in r for r in ranks)
         if given is not expectation["activation_order"]:
             problems.append(f"activation_order: expected {expectation['activation_order']!r}, "
                             f"got {given!r}")
     if "last_handles" in expectation:
-        # The LastEffectHandle and LastGrantHandle the document writes; null: absent (14.5).
-        for key, member in (("effect", "LastEffectHandle"), ("grant", "LastGrantHandle")):
+        # The lastEffectHandle and lastGrantHandle the document writes; null: absent (14.5).
+        for key, member in (("effect", "lastEffectHandle"), ("grant", "lastGrantHandle")):
             if key not in expectation["last_handles"]:
                 continue
             want, have = expectation["last_handles"][key], document.get(member)
@@ -2787,21 +2805,21 @@ def snapshot_problems(expectation: dict, document, rel_tol: float, abs_tol: floa
             elif have is None or int(have) != want:
                 problems.append(f"last_handles: expected {member} {want!r}, got {have!r}")
     if "capture_timestamp" in expectation:
-        want, have = expectation["capture_timestamp"], document.get("CaptureTimestamp")
+        want, have = expectation["capture_timestamp"], document.get("captureTimestamp")
         if (want is None) != (have is None) or (want is not None and
                                                 not numbers_equal(have, want, rel_tol, abs_tol)):
             problems.append(f"capture_timestamp: expected {want!r}, got {have!r}")
     if "stream" in expectation:
-        problems += stream_check_problems(expectation["stream"], document.get("Stream"),
+        problems += stream_check_problems(expectation["stream"], document.get("stream"),
                                           "stream")
     if "effects" in expectation:
-        want, got = expectation["effects"], document["ActiveEffects"]
+        want, got = expectation["effects"], document["activeEffects"]
         if len(want) != len(got):
-            names = [r["EffectClass"] for r in got]
+            names = [r["effectClass"] for r in got]
             problems.append(f"effects: expected {len(want)} record(s), got {len(got)} {names}")
         else:
             for number, (w, g) in enumerate(zip(want, got)):
-                problems += [f"effects[{number}] ({w['EffectClass']}): {p}"
+                problems += [f"effects[{number}] ({w['effectClass']}): {p}"
                              for p in record_problems(w, g, rel_tol, abs_tol)]
     return problems
 
@@ -2814,19 +2832,19 @@ def inline_sets(scenario: dict, entry: dict):
     world = scenario.get("world")
     if world is None:
         return None
-    handle = entry["InstanceId"]
+    handle = entry["instanceId"]
     for declared in world.get("controllers", []):
         if declared["id"] == handle:
-            return [(ATTRIBUTE_SET, [a["Name"] for a in declared["attributes"]])]
+            return [(ATTRIBUTE_SET, [a["name"] for a in declared["attributes"]])]
     # An entry with `Controller` is created from it, also when the scene has a
-    # placement of its InstanceId (§14.6 rule 2); one without is that placement.
-    name = entry.get("Controller")
-    for placement in world.get("scene", {}).get("Placements", []):
-        if name is None and placement["InstanceId"] == handle:
-            name = placement["Controller"]
+    # placement of its instanceId (§14.6 rule 2); one without is that placement.
+    name = entry.get("controller")
+    for placement in world.get("scene", {}).get("placements", []):
+        if name is None and placement["instanceId"] == handle:
+            name = placement["controller"]
     for configuration in world.get("configurations", []):
         if configuration["name"] == name:
-            return [(ATTRIBUTE_SET, [a["Name"] for a in configuration["attributes"]])]
+            return [(ATTRIBUTE_SET, [a["name"] for a in configuration["attributes"]])]
     return None
 
 
@@ -2846,8 +2864,8 @@ def world_document_problems(document, scenario: dict, genres: Path | None = None
     """What makes a world save a runtime reported not a save of the scenario's world
     (§14.6, §14.4.1, README "World saves"): it does not validate against
     `schemas/world_save.json`; its `Scene` is not the scene's `Name`; it lists an
-    `InstanceId` twice; a snapshot breaks a rule of `document_problems` with its
-    `InstanceId` as owner; a running record has no `ActivationOrder`, or two share
+    `instanceId` twice; a snapshot breaks a rule of `document_problems` with its
+    `instanceId` as owner; a running record has no `activationOrder`, or two share
     one; a placement's entry has `Controller` or `Team`; another entry has no
     `Controller` that names a configuration. Empty for a well-formed world save."""
     errors = sorted(world_save_validator().iter_errors(document), key=lambda e: list(e.path))
@@ -2857,36 +2875,36 @@ def world_document_problems(document, scenario: dict, genres: Path | None = None
                 f"{where}: {errors[0].message}"]
     scene, index, _ = scene_of(scenario, genres)
     problems = []
-    if scene is not None and document["Scene"] != scene["Name"]:
-        problems.append(f"Scene is {document['Scene']!r}, expected {scene['Name']!r}")
-    placements = {p.get("InstanceId") for p in (scene or {}).get("Placements", [])}
+    if scene is not None and document["scene"] != scene["name"]:
+        problems.append(f"Scene is {document['scene']!r}, expected {scene['name']!r}")
+    placements = {p.get("instanceId") for p in (scene or {}).get("placements", [])}
     if index is None:
         configurations = {c["name"] for c in scenario.get("world", {}).get("configurations", [])}
     else:
         configurations = set(index.get("gameplay_controller", {}))
-    ids = [entry["InstanceId"] for entry in document["Instances"]]
+    ids = [entry["instanceId"] for entry in document["instances"]]
     for duplicate in sorted({i for i in ids if ids.count(i) > 1}):
-        problems.append(f"InstanceId {duplicate!r} is listed twice")
+        problems.append(f"instanceId {duplicate!r} is listed twice")
     ranks = []
-    for entry in document["Instances"]:
-        handle, snapshot = entry["InstanceId"], entry["Snapshot"]
+    for entry in document["instances"]:
+        handle, snapshot = entry["instanceId"], entry["snapshot"]
         problems += [f"instance {handle!r}: {p}" for p in document_problems(snapshot, handle)]
         if handle in placements:
             problems += [f"instance {handle!r} is a placement and has {key}"
-                         for key in ("Controller", "Team") if key in entry]
-        elif entry.get("Controller") not in configurations:
+                         for key in ("controller", "team") if key in entry]
+        elif entry.get("controller") not in configurations:
             problems.append(f"instance {handle!r} is no placement and names no configuration "
-                            f"with Controller ({entry.get('Controller')!r})")
-        for record in snapshot["ActiveEffects"]:
+                            f"with Controller ({entry.get('controller')!r})")
+        for record in snapshot["activeEffects"]:
             if queue_index(record) > 0:
                 continue
-            if "ActivationOrder" not in record:
-                problems.append(f"instance {handle!r}: running record {record['Handle']} has "
-                                f"no ActivationOrder")
+            if "activationOrder" not in record:
+                problems.append(f"instance {handle!r}: running record {record['handle']} has "
+                                f"no activationOrder")
             else:
-                ranks.append(record["ActivationOrder"])
+                ranks.append(record["activationOrder"])
     if len(set(ranks)) != len(ranks):
-        problems.append("two running records share an ActivationOrder")
+        problems.append("two running records share an activationOrder")
     return problems
 
 
@@ -2895,19 +2913,19 @@ def world_key_problems(expectation: dict, document: dict, rel_tol: float,
     """Differences between the world keys of a `saved` check and a well-formed world
     save: `time`, `instances`, `order`, `copies`, `capture_timestamp`."""
     problems = []
-    if "time" in expectation and not numbers_equal(document["Time"], expectation["time"],
+    if "time" in expectation and not numbers_equal(document["time"], expectation["time"],
                                                    rel_tol, abs_tol):
-        problems.append(f"time: expected {expectation['time']!r}, got {document['Time']!r}")
+        problems.append(f"time: expected {expectation['time']!r}, got {document['time']!r}")
     if "instances" in expectation:
-        want, got = expectation["instances"], document["Instances"]
-        if [w["id"] for w in want] != [g["InstanceId"] for g in got]:
+        want, got = expectation["instances"], document["instances"]
+        if [w["id"] for w in want] != [g["instanceId"] for g in got]:
             problems.append(f"instances: expected {[w['id'] for w in want]}, got "
-                            f"{[g['InstanceId'] for g in got]}")
+                            f"{[g['instanceId'] for g in got]}")
         else:
             for w, g in zip(want, got):
                 where = f"instances {w['id']!r}"
                 if "position" in w:
-                    have = g.get("Position")
+                    have = g.get("position")
                     if w["position"] is None:
                         if have is not None:
                             problems.append(f"{where}: Position is {have!r}, expected none")
@@ -2915,29 +2933,29 @@ def world_key_problems(expectation: dict, document: dict, rel_tol: float,
                                                  for h, p in zip(have, w["position"])):
                         problems.append(f"{where}: Position is {have!r}, expected "
                                         f"{w['position']!r}")
-                for key, member in (("controller", "Controller"), ("team", "Team")):
+                for key, member in (("controller", "controller"), ("team", "team")):
                     if g.get(member) != w.get(key):
                         problems.append(f"{where}: {member} is {g.get(member)!r}, expected "
                                         f"{w.get(key)!r}")
     if "order" in expectation:
-        running = sorted(((r["ActivationOrder"], e["InstanceId"], r["EffectClass"])
-                          for e in document["Instances"] for r in e["Snapshot"]["ActiveEffects"]
+        running = sorted(((r["activationOrder"], e["instanceId"], r["effectClass"])
+                          for e in document["instances"] for r in e["snapshot"]["activeEffects"]
                           if queue_index(r) == 0), key=lambda item: item[0])
         got = [{"controller": c, "effect": n} for _, c, n in running]
         if got != expectation["order"]:
             problems.append(f"order: expected {expectation['order']!r}, got {got!r}")
     if "copies" in expectation:
-        copies = any("CurrentValue" in a for e in document["Instances"]
-                     for s in e["Snapshot"]["AttributeSets"] for a in s["Attributes"])
+        copies = any("currentValue" in a for e in document["instances"]
+                     for s in e["snapshot"]["attributeSets"] for a in s["attributes"])
         if copies is not expectation["copies"]:
             problems.append(f"copies: expected {expectation['copies']!r}, got {copies!r}")
     if "capture_timestamp" in expectation:
-        # A world capture writes its CaptureTimestamp on the world save and on every
+        # A world capture writes its captureTimestamp on the world save and on every
         # snapshot in it, the same value, or none anywhere (§14.6, §14.5).
         want = expectation["capture_timestamp"]
-        held = [("the world save", document.get("CaptureTimestamp"))]
-        held += [(f"instance {e['InstanceId']!r}", e["Snapshot"].get("CaptureTimestamp"))
-                 for e in document["Instances"]]
+        held = [("the world save", document.get("captureTimestamp"))]
+        held += [(f"instance {e['instanceId']!r}", e["snapshot"].get("captureTimestamp"))
+                 for e in document["instances"]]
         for where, have in held:
             if (want is None) != (have is None) or (
                     want is not None and not numbers_equal(have, want, rel_tol, abs_tol)):
@@ -2947,17 +2965,17 @@ def world_key_problems(expectation: dict, document: dict, rel_tol: float,
 
 def region_problems(want: list, snapshot: dict) -> list:
     """Differences between the `regions` of a `saved` check and a snapshot's
-    `Regions` (absent read as none). A handle a membership names is read as the
-    position, from 0, of the record of `ActiveEffects` that has it."""
-    positions = {r["Handle"]: n for n, r in enumerate(snapshot["ActiveEffects"])}
+    `regions` (absent read as none). A handle a membership names is read as the
+    position, from 0, of the record of `activeEffects` that has it."""
+    positions = {r["handle"]: n for n, r in enumerate(snapshot["activeEffects"])}
     got, problems = [], []
-    for membership in snapshot.get("Regions", []):
-        missing = [h for h in membership["AppliedEffects"] if h not in positions]
+    for membership in snapshot.get("regions", []):
+        missing = [h for h in membership["appliedEffects"] if h not in positions]
         if missing:
-            problems.append(f"regions: {membership['Region']!r} names handle(s) {missing} that "
+            problems.append(f"regions: {membership['region']!r} names handle(s) {missing} that "
                             f"no record has")
-        got.append({"Region": membership["Region"],
-                    "AppliedEffects": [positions.get(h) for h in membership["AppliedEffects"]]})
+        got.append({"region": membership["region"],
+                    "appliedEffects": [positions.get(h) for h in membership["appliedEffects"]]})
     if got != want:
         problems.append(f"regions: expected {want!r}, got {got!r}")
     return problems
@@ -3174,7 +3192,7 @@ def round_trip_plan(scenario: dict) -> tuple:
            for k in ("save", "restore", "load", "advance")) \
             or any(e["check"] in ("saved", "load", "advance", "missed") for e in scenario["expect"]):
         return [], {}, SKIP_PERSISTENCE
-    if any("Rotation" in p for p in inline_placements(scenario)):
+    if any("rotation" in p for p in inline_placements(scenario)):
         return [], {}, SKIP_ROTATION
     activations = [step["at"] for step in scenario["timeline"]
                    if "activate" in step or "trigger" in step]
@@ -3425,12 +3443,12 @@ SKIP_ENGINE = "engine parts: the reference implementation does not run it"
 SKIP_CALL_AT = "a timeline entry, a removal or a grant removal at the check's instant"
 SKIP_NO_GAP = "no earlier instant: the check is at 0"
 SKIP_NO_PAIR = "no `state` check `at` an instant before its duration with no call at it"
-SKIP_EXPIRATION = ("an effect lists `ExpirationEffects`: an advance lists their applications "
+SKIP_EXPIRATION = ("an effect lists `expirationEffects`: an advance lists their applications "
                    "and makes none (§14.5), so its records are not those of live play")
 # The fields an advanced document does not share with the live capture (§14.5):
-# Base Values and their copies, ExecutionCount, the record streams, and the
+# Base Values and their copies, executionCount, the record streams, and the
 # clock reading. The snapshot's own Stream is kept: an advance draws nothing.
-ADVANCE_UNEQUAL = ("BaseValue", "CurrentValue", "ExecutionCount", "Stream", "CaptureTimestamp")
+ADVANCE_UNEQUAL = ("baseValue", "currentValue", "executionCount", "stream", "captureTimestamp")
 
 
 def advance_plan(scenario: dict) -> tuple:
@@ -3445,7 +3463,7 @@ def advance_plan(scenario: dict) -> tuple:
            for k in ("save", "restore", "load", "advance")) \
             or any(e["check"] in ("saved", "load", "advance", "missed") for e in scenario["expect"]):
         return [], {}, SKIP_PERSISTENCE
-    if any(effect.get("ExpirationEffects") for effect in scenario.get("world", {}).get("effects", [])):
+    if any(effect.get("expirationEffects") for effect in scenario.get("world", {}).get("effects", [])):
         return [], {}, SKIP_EXPIRATION
     calls = [step["at"] for step in scenario["timeline"]]
     calls += [step[k] for step in scenario["timeline"] for k in ("remove_at", "ungrant_at")
@@ -3501,8 +3519,8 @@ def structure(document: dict) -> dict:
             return [strip(v) for v in value]
         return value
     stripped = strip(document)
-    if isinstance(document, dict) and "Stream" in document:
-        stripped["Stream"] = copy.deepcopy(document["Stream"])
+    if isinstance(document, dict) and "stream" in document:
+        stripped["stream"] = copy.deepcopy(document["stream"])
     return stripped
 
 
@@ -3586,7 +3604,7 @@ def run_advance_pass(corpus: Path = DEFAULT_CORPUS, genres: Path | None = None) 
                                 f"{refusal_text(refused)}")
             listed, made = {}, {}
             for entry in missed:
-                name = entry["Record"]["EffectClass"]
+                name = entry["Record"]["effectClass"]
                 listed[name] = listed.get(name, 0) + entry["Count"]
             for event in reference.trace.events:
                 if event.kind == "tick" and event.time > t1 and not S.same_instant(event.time, t1) \

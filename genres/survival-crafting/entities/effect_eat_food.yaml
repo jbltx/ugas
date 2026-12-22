@@ -3,13 +3,13 @@
 # lets the starvation seam remove GE_Starvation.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_EatFood
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Hunger
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 40.0
-GameplayCues:
+name: GE_EatFood
+durationPolicy: Instant
+modifiers:
+  - attribute: Hunger
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 40.0
+gameplayCues:
   - GameplayCue.Survival.Eat

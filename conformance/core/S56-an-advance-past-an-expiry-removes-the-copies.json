@@ -1,7 +1,7 @@
 {
   "id": "S56-an-advance-past-an-expiry-removes-the-copies",
   "series": "S",
-  "title": "A record that ends in the gap takes every CurrentValue copy with it, and the advanced save loads",
+  "title": "A record that ends in the gap takes every currentValue copy with it, and the advanced save loads",
   "spec": [
     "14.2",
     "14.4",
@@ -11,20 +11,20 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "Modifiers": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 20
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 20
           }
         ]
       }
@@ -66,11 +66,11 @@
       "copies": true,
       "effects": [
         {
-          "EffectClass": "Shield",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 2
+          "effectClass": "Shield",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 2
         }
       ]
     },
@@ -80,11 +80,11 @@
       "copies": true,
       "effects": [
         {
-          "EffectClass": "Shield",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1
+          "effectClass": "Shield",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1
         }
       ]
     },

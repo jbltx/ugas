@@ -2,7 +2,7 @@
 # currently selected tile carries a powerup payload and removes it when the selection changes.
 # Tile.Type.Special on the board is what GA_ActivatePowerup requires to activate.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_SpecialTileSelected
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_SpecialTileSelected
+durationPolicy: Infinite
+grantedTags:
   - Tile.Type.Special

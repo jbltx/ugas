@@ -6,27 +6,27 @@
     "9.3",
     "14.3.3"
   ],
-  "comment": "Burn executes at 0.1, 0.2 and 0.3 and expires at 0.3: 3 x 0.1 is not 0.3 in binary, and the two are one instant (P13). At 0.15 one execution is done and 0.05 of the period has elapsed. RemainingDuration is (Period - PeriodElapsed) + 1 x Period, so the restored expiry and third execution are again one instant, and the execution precedes the expiry.",
+  "comment": "Burn executes at 0.1, 0.2 and 0.3 and expires at 0.3: 3 x 0.1 is not 0.3 in binary, and the two are one instant (P13). At 0.15 one execution is done and 0.05 of the period has elapsed. remainingDuration is (Period - periodElapsed) + 1 x Period, so the restored expiry and third execution are again one instant, and the execution precedes the expiry.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 0.3,
-        "Period": {
-          "Period": 0.1
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 0.3,
+        "period": {
+          "period": 0.1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       }
@@ -56,14 +56,14 @@
       },
       "effects": [
         {
-          "EffectClass": "Burn",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 0.15,
-          "PeriodicState": {
-            "PeriodElapsed": 0.05,
-            "ExecutionCount": 1
+          "effectClass": "Burn",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 0.15,
+          "periodicState": {
+            "periodElapsed": 0.05,
+            "executionCount": 1
           }
         }
       ]

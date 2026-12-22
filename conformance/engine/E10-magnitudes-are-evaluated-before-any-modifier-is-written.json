@@ -9,32 +9,32 @@
   "world": {
     "attributes": [
       {
-        "Name": "Strength",
-        "BaseValue": 10
+        "name": "Strength",
+        "baseValue": 10
       },
       {
-        "Name": "Power",
-        "BaseValue": 0
+        "name": "Power",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Surge",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Surge",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Strength",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Strength",
+            "operation": "Add",
+            "magnitude": 5
           },
           {
-            "Attribute": "Power",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Strength",
-              "Source": "Target",
-              "Coefficient": 1
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Strength",
+              "source": "Target",
+              "coefficient": 1
             }
           }
         ]

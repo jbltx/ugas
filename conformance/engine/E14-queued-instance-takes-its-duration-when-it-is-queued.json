@@ -10,41 +10,41 @@
   "world": {
     "attributes": [
       {
-        "Name": "Focus",
-        "BaseValue": 2
+        "name": "Focus",
+        "baseValue": 2
       },
       {
-        "Name": "Armor",
-        "BaseValue": 0
+        "name": "Armor",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Guard",
-        "DurationPolicy": "HasDuration",
-        "Duration": {
-          "Type": "AttributeBased",
-          "BackingAttribute": "Focus",
-          "Source": "Target",
-          "Coefficient": 1
+        "name": "Guard",
+        "durationPolicy": "HasDuration",
+        "duration": {
+          "type": "AttributeBased",
+          "backingAttribute": "Focus",
+          "source": "Target",
+          "coefficient": 1
         },
-        "ExecutionPolicy": "RunInSequence",
-        "Modifiers": [
+        "executionPolicy": "RunInSequence",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       },
       {
-        "Name": "Train",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Train",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Focus",
-            "Operation": "Add",
-            "Magnitude": 3
+            "attribute": "Focus",
+            "operation": "Add",
+            "magnitude": 3
           }
         ]
       }

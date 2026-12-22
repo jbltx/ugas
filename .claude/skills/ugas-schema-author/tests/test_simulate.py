@@ -894,23 +894,23 @@ for label, cfg, needles in (
     # The motivating case.
     ("the typo that started this", with_effect(execute_on_aplication=True),
      ("unknown key", "'execute_on_aplication'")),
-    # A config adapted from the spec schema / a genre-pack entity file: PascalCase
+    # A config adapted from the spec schema / a genre-pack entity file: camelCase
     # keys, and fields the simplified format does not model.
-    ("PascalCase effect key gets the casing hint",
-     with_effect(DurationPolicy="Instant"),
-     ("'DurationPolicy'", "snake_case", "is 'duration_policy'")),
+    ("camelCase effect key gets the casing hint",
+     with_effect(durationPolicy="Instant"),
+     ("'durationPolicy'", "snake_case", "is 'duration_policy'")),
     ("spec-only field says it is unsupported, not misspelled",
-     with_effect(GameplayCues=[]), ("'GameplayCues'", "does not model")),
+     with_effect(gameplayCues=[]), ("'gameplayCues'", "does not model")),
     ("both hints appear when both apply",
-     with_effect(DurationPolicy="Instant", GameplayCues=[]),
+     with_effect(durationPolicy="Instant", gameplayCues=[]),
      ("snake_case", "does not model")),
-    # `Magnitude` is a rename, not a case variant, so it needs its own branch.
+    # `magnitude` is a rename, not a case variant, so it needs its own branch.
     # The needle must be text unique to the HINT: "'value'" alone also occurs in the
     # expected-keys list this message already prints, so it would pass with the hint
     # deleted — a vacuous needle, caught by mutating the hint away.
-    ("modifier 'Magnitude' points at 'value'",
-     with_modifier({"attribute": "Health", "operation": "Add", "Magnitude": -5.0}),
-     ("unknown modifier key", "'Magnitude'", "magnitude key here is 'value'")),
+    ("modifier 'magnitude' points at 'value'",
+     with_modifier({"attribute": "Health", "operation": "Add", "magnitude": -5.0}),
+     ("unknown modifier key", "'magnitude'", "magnitude key here is 'value'")),
     ("PascalCase modifier keys get the casing hint",
      with_modifier({"Attribute": "Health", "Operation": "Add", "value": -5.0}),
      ("unknown modifier key", "'Attribute'", "snake_case")),

@@ -32,7 +32,7 @@ strategy) or *sports-based fighting* (which the Combat pack covers).
 Unlike the Platformer, Racing, and ARPG packs, the core specification ships no dedicated sports case
 study, so this pack is designed from first principles. It still leans entirely on core constructs —
 the *AttributeBased* magnitude type (link:../../SPEC.adoc[core spec] §9.4.2) for the fatigue
-coupling, the modifier `Channel` mechanism (§5.3) for the momentum buff, periodic Effects (§9.3) for
+coupling, the modifier `channel` mechanism (§5.3) for the momentum buff, periodic Effects (§9.3) for
 stamina drain and recovery, effect-granted tags (§9.7) for the athlete state machine, the core task
 vocabulary with relative affiliation (§10.8) for pass, shot and tackle, and a custom `Execution`
 (§9.5) for shot resolution. It ships the matching schema-conformant Attributes, Tags, Abilities, and
@@ -56,12 +56,12 @@ Effects on top of the core Universal Gameplay Ability System specification.
 * It MUST NOT redefine, override, or contradict any concept in the core spec.
 * All entities in `entities/` validate against the same `schemas/*.json` as the core.
 * It *reuses* the core lifecycle tag `State.Alive` by reference (the controller configuration lists
-  it in `OwnedTags`), and adds sports-specific states (`Athlete.State.Fatigued`,
+  it in `ownedTags`), and adds sports-specific states (`Athlete.State.Fatigued`,
   `Team.State.HighMomentum`, …), each granted by an Effect (§9.7).
 * Athlete and team state is mutated *only through Effects* (core spec §3.1) — abilities never write
   tags directly; they gate on tags and apply Effects.
 * The fatigue coupling is the core `AttributeBased` magnitude type (§9.4.2) and the momentum buff is
-  the core modifier `Channel` mechanism (§5.3) — neither is a new construct.
+  the core modifier `channel` mechanism (§5.3) — neither is a new construct.
 
 [[genre-attributes]]
 == Genre Attributes
@@ -113,7 +113,7 @@ removed. It carries two `Multiply` modifiers whose magnitudes are *derived from 
 m = (\text{BackingAttribute} + \text{PreMultiplyAdditive}) \times \text{Coefficient} + \text{PostMultiplyAdditive}
 ++++
 
-With `BackingAttribute: Stamina`, `Source: Target` and `PreMultiplyAdditive: -100` (the default
+With `backingAttribute: Stamina`, `source: Target` and `preMultiplyAdditive: -100` (the default
 `MaxStamina`), the two modifiers are:
 
 * `Speed`: latexmath:[m = (\text{Stamina} - 100) \times 0.005]
@@ -147,9 +147,9 @@ A striker worn down to latexmath:[\text{Stamina} = 40]:
 
 `GA_Sprint` (`entities/ability_sprint.yaml`) is a three-task sequence (§10.7, §10.8):
 
-. `ApplyEffectToOwner` `GE_SprintDrain` — `Infinite` + `Period`: `-4` `Stamina` every `0.5`, with one
+. `ApplyEffectToOwner` `GE_SprintDrain` — `Infinite` + `period`: `-4` `Stamina` every `0.5`, with one
   execution on application; grants `Athlete.State.Sprinting`.
-. `WaitAny` of `WaitInputRelease { InputID: Sprint }` and `WaitTagAdded { Tag: Athlete.State.Fatigued }`.
+. `WaitAny` of `WaitInputRelease { inputId: Sprint }` and `WaitTagAdded { tag: Athlete.State.Fatigued }`.
 . `RemoveEffectFromOwner` `GE_SprintDrain` — a cleanup task, so it also runs on cancel.
 
 The drain is `Infinite` and held by the ability: it does not expire while the input is held and
@@ -174,8 +174,8 @@ The coupling is smooth, but a hard *state* gate is what stops a tired athlete fr
 is no declarative attribute-threshold trigger in UGAS (§15.5), so this is an engine seam: the runtime
 applies `GE_Fatigued` (`entities/effect_fatigued.yaml`) when `Stamina` falls below `20` and removes
 it once `Stamina` is back at or above `40`. `GE_Fatigued` has no modifiers; it grants
-`Athlete.State.Fatigued`, which sits in the `ActivationBlockedTags` of `GA_Sprint` and
-`GA_SkillMove`. `ActivationBlockedTags` is only tested on activation (§8.3), so a sprint already in
+`Athlete.State.Fatigued`, which sits in the `activationBlockedTags` of `GA_Sprint` and
+`GA_SkillMove`. `activationBlockedTags` is only tested on activation (§8.3), so a sprint already in
 progress ends through its `WaitTagAdded` branch. Continuing the example, with only the recovery
 running `Stamina` goes `17 → 20` at `t = 16` and reaches `41` at `t = 23`, where `GE_Fatigued` is
 removed and the athlete can sprint again.
@@ -210,21 +210,21 @@ The meter is an Attribute of each athlete's GC. A title that wants one shared te
 The ball is a physics object, so *possession* is physics-owned state (§15.5): the engine applies
 `GE_BallPossession` (grants `Athlete.State.HasBall`) to the athlete who controls the ball and removes
 it when the ball leaves them. The abilities gate on that tag and deliver their payload with the core
-targeting tasks (§10.8). Targets are filtered by *relative* `Affiliation`, so the same definitions
-serve both teams; team membership is the `Team` of a GC (§17.2), not a tag.
+targeting tasks (§10.8). Targets are filtered by *relative* `affiliation`, so the same definitions
+serve both teams; team membership is the `team` of a GC (§17.2), not a tag.
 
 [cols="2,2,2,4",options="header"]
 |===
 | Ability | Requires | Cost / cooldown | Task and payload
 
 | `GA_Pass` | `Athlete.State.HasBall` | `-2` `Stamina` / `0.5`
-| `ApplyEffectToTarget` `GE_PassTarget`, `Affiliation: Allied`, `MaxRange: 40`. The receiver holds `Athlete.State.ReceivingPass` for `2.0`.
+| `ApplyEffectToTarget` `GE_PassTarget`, `affiliation: Allied`, `maxRange: 40`. The receiver holds `Athlete.State.ReceivingPass` for `2.0`.
 
 | `GA_Shoot` | `Athlete.State.HasBall` | `-8` `Stamina` / `1.5`
-| `ApplyEffectToTarget` `GE_ShotAttempt`, `Affiliation: Hostile`, `RequireTags: [Role.Goalkeeper]`, `MaxRange: 35`. Runs `ExecCalc_ShotResolution` against the opposing keeper.
+| `ApplyEffectToTarget` `GE_ShotAttempt`, `affiliation: Hostile`, `requireTags: [Role.Goalkeeper]`, `maxRange: 35`. Runs `ExecCalc_ShotResolution` against the opposing keeper.
 
 | `GA_Tackle` | not `Athlete.State.HasBall` | `-6` `Stamina` / `1.5`
-| `ApplyEffectToTarget` `GE_Tackled`, `Affiliation: Hostile`, `RequireTags: [Athlete.State.HasBall]`, `ExcludeTags: [Athlete.State.Evading]`, `MaxRange: 2.5`. The carrier is staggered.
+| `ApplyEffectToTarget` `GE_Tackled`, `affiliation: Hostile`, `requireTags: [Athlete.State.HasBall]`, `excludeTags: [Athlete.State.Evading]`, `maxRange: 2.5`. The carrier is staggered.
 
 | `GA_SkillMove` | `Athlete.State.HasBall`, not `Athlete.State.Fatigued` | `-5` `Stamina` / `2.0`
 | `ApplyEffectToOwner` `GE_SkillMove` (`Athlete.State.Evading` for `0.6`), then the `PlayMontageAndWait` presentation task.
@@ -235,7 +235,7 @@ receiver the player aimed at), and otherwise the nearest candidate that passes t
 range. When no target qualifies nothing is applied; cost and cooldown were paid at Commit.
 
 `GE_Tackled` (`entities/effect_tackled.yaml`) shows a *duration* derived from an Attribute: its
-`Duration` is `AttributeBased` on the tackler's `Tackling` (`Source`), evaluated once at application
+`duration` is `AttributeBased` on the tackler's `Tackling` (`Source`), evaluated once at application
 — latexmath:[0.2 + 65 \times 0.01 = 0.85]. For that long the carrier's `Speed` is halved (`Challenge`
 channel) and `Athlete.State.Tackled` blocks their pass, shot, skill move, sprint and tackle. A
 dribbler inside the `0.6` window of a skill move cannot be targeted at all.
@@ -265,13 +265,13 @@ Defined in `entities/tag_registry.yaml` (additive only):
 * *Athlete states* — `Athlete.State.Sprinting|Fatigued|Injured|HasBall|ReceivingPass|Tackled|Evading`,
   each granted by one Effect.
 * *Team states* — `Team.State.HighMomentum`, granted by `GE_MomentumBoost`.
-* *Player roles* — `Role.Striker|Midfielder|Defender|Goalkeeper`, listed in a controller's `OwnedTags`.
+* *Player roles* — `Role.Striker|Midfielder|Defender|Goalkeeper`, listed in a controller's `ownedTags`.
 * *Ability types* — `Ability.Type.Sprint|Pass|Shoot|Tackle|Skill|Momentum`.
 * *Cooldowns* — `Cooldown.Ability.Pass|Shoot|Tackle|SkillMove`.
-* *Lifecycle* — `State.Alive`, from the controller's `OwnedTags`.
+* *Lifecycle* — `State.Alive`, from the controller's `ownedTags`.
 
-There are no team tags: "team-mate" and "opponent" are the relative `Affiliation` values `Allied`
-and `Hostile`, answered from the `Team` of each GC (§17.2).
+There are no team tags: "team-mate" and "opponent" are the relative `affiliation` values `Allied`
+and `Hostile`, answered from the `team` of each GC (§17.2).
 
 [[genre-abilities]]
 == Genre Abilities
@@ -295,12 +295,12 @@ Startup (listed in the controller configuration):
 
 * `entities/effect_fatigue.yaml` — `GE_Fatigue`: infinite; the `AttributeBased` `Speed`/`ShotAccuracy`
   coupling (the signature).
-* `entities/effect_stamina_recover.yaml` — `GE_StaminaRecover`: infinite + `Period`; `+3` `Stamina`
+* `entities/effect_stamina_recover.yaml` — `GE_StaminaRecover`: infinite + `period`; `+3` `Stamina`
   per `1.0`, always.
 
 Applied by abilities:
 
-* `entities/effect_sprint_drain.yaml` — `GE_SprintDrain`: infinite + `Period`; `-4` `Stamina` per
+* `entities/effect_sprint_drain.yaml` — `GE_SprintDrain`: infinite + `period`; `-4` `Stamina` per
   `0.5` while sprinting; grants `Athlete.State.Sprinting`.
 * `entities/effect_pass_target.yaml` — `GE_PassTarget`: `2.0`; grants `Athlete.State.ReceivingPass`.
 * `entities/effect_tackled.yaml` — `GE_Tackled`: stagger with a `Tackling`-derived duration; `-50%`
@@ -327,10 +327,10 @@ Applied by the engine or title (see <<engine-seams>>):
 . Implement the seams in <<engine-seams>> — possession first; without `GE_BallPossession` no on-ball
   ability can activate.
 . Tune the athlete base values in `AthletePerformanceSet` — and tune the fatigue coupling by
-  adjusting the `Coefficient` on each `GE_Fatigue` modifier (a larger coefficient means a steeper
+  adjusting the `coefficient` on each `GE_Fatigue` modifier (a larger coefficient means a steeper
   drop-off as `Stamina` falls). Add player archetypes as further controller configurations with
   their own `Role.*` tag and Base Value overrides.
-. Author new conditioning or buff modifiers by choosing the right `Channel`: stamina-derived
+. Author new conditioning or buff modifiers by choosing the right `channel`: stamina-derived
   penalties belong in `Fatigue`, team swings in `Momentum`; reserve a custom `Execution` for
   multi-attribute resolution like shot outcomes.
 . Add new states as `Athlete.State.*` / `Team.State.*` tags granted by Effects (never mutate tags
@@ -351,7 +351,7 @@ described. Everything not listed here is data.
 | Physics-owned state | `GE_BallPossession` (`Athlete.State.HasBall`) | Apply it to the athlete who gains control of the ball; remove it when the ball leaves them (pass or shot struck, dispossessed, out of play). Also owns the ball's flight, pass completion (reading `PassAccuracy`) and whether a tackle knocks the ball loose.
 | Attribute threshold | `Stamina`, `GE_Fatigued` | Apply `GE_Fatigued` when `Stamina < 20`; remove it when `Stamina >= 40`.
 | Execution calculation | `ExecCalc_ShotResolution` (in `GE_ShotAttempt`) | Capture the shooter's `ShotPower`, `ShotAccuracy`, `Stamina` and `Composure` as source, add defender pressure, and return modifiers writing `EffectiveShotPower` and `GoalProbability` on the target keeper. Randomness comes from `context.RNG` (§9.5). The title turns `GoalProbability` into a goal or a save.
-| Spatial queries and affiliation | `MaxRange`, `Affiliation: Allied / Hostile`, `RequireTags`, `ExcludeTags` on `ApplyEffectToTarget` | Provide the spatial index (§17.2), and give each athlete the `Team` of its side, so that team-mates are `Allied` and opponents `Hostile` (§17.2). A title that lets the player aim supplies the chosen target with the activation request (§13.7).
+| Spatial queries and affiliation | `maxRange`, `affiliation: Allied / Hostile`, `requireTags`, `excludeTags` on `ApplyEffectToTarget` | Provide the spatial index (§17.2), and give each athlete the `team` of its side, so that team-mates are `Allied` and opponents `Hostile` (§17.2). A title that lets the player aim supplies the chosen target with the activation request (§13.7).
 | Title logic: match events | `GE_MomentumGain`, `GA_MomentumSurge` | Apply `GE_MomentumGain` to a team's athletes on positive play (completed pass, won tackle, shot on target). Request `GA_MomentumSurge` when `Momentum` is full; the ability's cost check rejects it otherwise.
 | Title logic: fouls | `GE_Injury` | Apply `GE_Injury` when foul / collision logic judges a heavy challenge.
 | Presentation task | `PlayMontageAndWait` (`MontageSection: SkillMove`) in `GA_SkillMove` | Play the skill-move montage. A runtime without montages completes the task immediately (§10.7).

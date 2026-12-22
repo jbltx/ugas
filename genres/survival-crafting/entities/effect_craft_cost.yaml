@@ -3,16 +3,16 @@
 # fewer than 20 Materials the cost is not affordable, so crafting is gated.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_CraftCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Materials
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -20.0
-  - Attribute: CarryWeight
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -20.0
+name: GE_CraftCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Materials
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -20.0
+  - attribute: CarryWeight
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -20.0

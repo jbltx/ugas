@@ -10,52 +10,52 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Drop",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Drop",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Value": -1,
-              "Curve": "Falling"
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "Falling"
             }
           }
         ]
       },
       {
-        "Name": "Double",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Double",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Value": -1,
-              "Curve": "Twice"
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "Twice"
             }
           }
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Value": -1,
-              "Curve": "DamageByLevel"
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "DamageByLevel"
             }
           }
         ]
@@ -63,50 +63,50 @@
     ],
     "curves": [
       {
-        "Name": "Falling",
-        "Points": [
+        "name": "Falling",
+        "points": [
           {
-            "In": 5,
-            "Out": 1
+            "in": 5,
+            "out": 1
           },
           {
-            "In": 1,
-            "Out": 2
+            "in": 1,
+            "out": 2
           }
         ]
       },
       {
-        "Name": "Twice",
-        "Points": [
+        "name": "Twice",
+        "points": [
           {
-            "In": 1,
-            "Out": 3
+            "in": 1,
+            "out": 3
           }
         ]
       },
       {
-        "Name": "Twice",
-        "Points": [
+        "name": "Twice",
+        "points": [
           {
-            "In": 1,
-            "Out": 4
+            "in": 1,
+            "out": 4
           }
         ]
       },
       {
-        "Name": "DamageByLevel",
-        "Points": [
+        "name": "DamageByLevel",
+        "points": [
           {
-            "In": 1,
-            "Out": 25
+            "in": 1,
+            "out": 25
           },
           {
-            "In": 5,
-            "Out": 60
+            "in": 5,
+            "out": 60
           },
           {
-            "In": 10,
-            "Out": 90
+            "in": 10,
+            "out": 90
           }
         ]
       }

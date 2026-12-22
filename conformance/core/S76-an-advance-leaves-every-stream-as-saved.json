@@ -6,30 +6,30 @@
     "14.3.6",
     "14.5"
   ],
-  "comment": "Controller stream: Seed 42, Sub 0. Its derived seeds are 2429506107436103504, 10757034340091904653, 17295817399450435711, then 13026026207152220626; the effect streams of these seeds roll 1, 1, 1, 6 / 1, 6, 4, 4 / 5, 4, 3, 3 / 1, 3, 2, 6 with NextInt(1, 7), one raw word a roll. A derived seed is two raw words. Hail a at 0 takes the first seed and rolls 1 at 1. The save at 1.5 holds the controller stream at Draws 2 and Hail's stream after one roll. Advanced by 2, Hail's executions due 0.5 and 1.5 after the capture are listed, and none is performed: the Base Value stays 99, ExecutionCount stays 1, Hail's Stream and the controller stream are as saved. RemainingDuration goes from 2.5 to 0.5 and PeriodElapsed is 0.5 again.",
+  "comment": "Controller stream: Seed 42, Sub 0. Its derived seeds are 2429506107436103504, 10757034340091904653, 17295817399450435711, then 13026026207152220626; the effect streams of these seeds roll 1, 1, 1, 6 / 1, 6, 4, 4 / 5, 4, 3, 3 / 1, 3, 2, 6 with NextInt(1, 7), one raw word a roll. A derived seed is two raw words. Hail a at 0 takes the first seed and rolls 1 at 1. The save at 1.5 holds the controller stream at Draws 2 and Hail's stream after one roll. Advanced by 2, Hail's executions due 0.5 and 1.5 after the capture are listed, and none is performed: the Base Value stays 99, executionCount stays 1, Hail's Stream and the controller stream are as saved. remainingDuration goes from 2.5 to 0.5 and periodElapsed is 0.5 again.",
   "world": {
     "seed": "42",
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Hail",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Period": {
-          "Period": 1
+        "name": "Hail",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "period": {
+          "period": 1
         },
-        "Executions": [
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ]
@@ -62,23 +62,23 @@
         "Health": 99
       },
       "stream": {
-        "State": "11128187739024068158",
-        "Draws": 2
+        "state": "11128187739024068158",
+        "draws": 2
       },
       "effects": [
         {
-          "EffectClass": "Hail",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 2.5,
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 1
+          "effectClass": "Hail",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 2.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 1
           },
-          "Stream": {
-            "State": "15856726159411991783",
-            "Draws": 1
+          "stream": {
+            "state": "15856726159411991783",
+            "draws": 1
           }
         }
       ]
@@ -104,23 +104,23 @@
         "Health": 99
       },
       "stream": {
-        "State": "11128187739024068158",
-        "Draws": 2
+        "state": "11128187739024068158",
+        "draws": 2
       },
       "effects": [
         {
-          "EffectClass": "Hail",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 0.5,
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 1
+          "effectClass": "Hail",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 0.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 1
           },
-          "Stream": {
-            "State": "15856726159411991783",
-            "Draws": 1
+          "stream": {
+            "state": "15856726159411991783",
+            "draws": 1
           }
         }
       ]

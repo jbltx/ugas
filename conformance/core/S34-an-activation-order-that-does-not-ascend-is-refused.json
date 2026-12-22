@@ -1,29 +1,29 @@
 {
   "id": "S34-an-activation-order-that-does-not-ascend-is-refused",
   "series": "S",
-  "title": "ActivationOrder values that do not ascend along the records: the load is refused as malformed",
+  "title": "activationOrder values that do not ascend along the records: the load is refused as malformed",
   "spec": [
     "14.3.5",
     "14.4.1"
   ],
-  "comment": "Two running Shield records with ActivationOrder 5, then 3: record order and ActivationOrder disagree. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "Two running Shield records with activationOrder 5, then 3: record order and activationOrder disagree. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 10
+        "name": "Armor",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       }
@@ -38,40 +38,40 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 10
+                "name": "Armor",
+                "baseValue": 10
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Shield",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 3,
-            "ActivationOrder": 5
+            "handle": "1",
+            "effectClass": "Shield",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 3,
+            "activationOrder": 5
           },
           {
-            "Handle": "2",
-            "EffectClass": "Shield",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 2,
-            "ActivationOrder": 3
+            "handle": "2",
+            "effectClass": "Shield",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 2,
+            "activationOrder": 3
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       }
     }
   ],

@@ -5,54 +5,54 @@
 # shoulder so a defender can challenge without taking a thumb off the move stick.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: Outfield
-Platform: Console
-Bindings:
-  - Action: Move
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.LeftStick.X
-      - Device: Gamepad
-        Input: Gamepad.LeftStick.Y
-    Modifiers:
+actionSet: Outfield
+platform: Console
+bindings:
+  - action: Move
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStick.X
+      - device: Gamepad
+        input: Gamepad.LeftStick.Y
+    modifiers:
       - StickDeadzone
       - RadialScaling
 
-  - Action: Look
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.RightStick.X
-      - Device: Gamepad
-        Input: Gamepad.RightStick.Y
-    Modifiers:
+  - action: Look
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightStick.X
+      - device: Gamepad
+        input: Gamepad.RightStick.Y
+    modifiers:
       - StickDeadzone
 
-  - Action: Sprint
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.RightTrigger
-    Modifiers:
+  - action: Sprint
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightTrigger
+    modifiers:
       - TriggerThreshold
 
-  - Action: Pass
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.FaceLeft
+  - action: Pass
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceLeft
 
-  - Action: Shoot
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.FaceBottom
+  - action: Shoot
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceBottom
 
-  - Action: SkillMove
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.FaceRight
+  - action: SkillMove
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceRight
 
-  - Action: Tackle
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.RightShoulder
-Metadata:
-  DisplayName: Outfield - Gamepad
-  Description: Console gamepad bindings for the outfield action set with dead zones and a sprint trigger threshold
+  - action: Tackle
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightShoulder
+metadata:
+  displayName: Outfield - Gamepad
+  description: Console gamepad bindings for the outfield action set with dead zones and a sprint trigger threshold

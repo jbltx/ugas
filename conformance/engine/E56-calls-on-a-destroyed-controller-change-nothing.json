@@ -14,8 +14,8 @@
         "id": "hero",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       },
@@ -23,63 +23,63 @@
         "id": "goblin",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 5
+            "name": "Armor",
+            "baseValue": 5
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Kit",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Armed"
         ],
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 10
           }
         ],
-        "GrantedAbilities": [
+        "grantedAbilities": [
           {
-            "AbilityClass": "Taunt"
+            "abilityClass": "Taunt"
           }
         ]
       },
       {
-        "Name": "Shout",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Shout",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Shouting"
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Taunt",
-        "Tasks": [
+        "name": "Taunt",
+        "tasks": [
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Shout"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Shout"
             }
           }
         ]

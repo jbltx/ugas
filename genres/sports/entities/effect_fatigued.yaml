@@ -5,9 +5,9 @@
 # GA_SkillMove on activation and ends a sprint in progress (GA_Sprint waits on the tag).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Fatigued
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_Fatigued
+durationPolicy: Infinite
+grantedTags:
   - Athlete.State.Fatigued
-GameplayCues:
+gameplayCues:
   - GameplayCue.Athlete.Fatigued

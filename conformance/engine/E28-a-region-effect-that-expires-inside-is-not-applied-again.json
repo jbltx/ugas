@@ -13,20 +13,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -36,42 +36,42 @@
     ],
     "effects": [
       {
-        "Name": "Soak",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Modifiers": [
+        "name": "Soak",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Baths",
-      "Placements": [
+      "name": "Baths",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "bather",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "bather",
+          "position": [
             0,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Spring",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Spring",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 2,
-          "AppliedEffects": [
+          "radius": 2,
+          "appliedEffects": [
             "Soak"
           ]
         }

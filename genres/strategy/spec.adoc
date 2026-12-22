@@ -28,7 +28,7 @@ tower-defense flavour).
 The genre's *two signature mechanics* are:
 
 . an *economy driven by periodic income* — `Minerals` (and a caster's `Energy`) rise on a fixed
-  cadence via *infinite effects with a `Period`*, the showcase for the core spec's periodic
+  cadence via *infinite effects with a `period`*, the showcase for the core spec's periodic
   execution; and
 . a *damage-type × armor-class mitigation matrix* — a custom `ExecutionCalculation`
   (`ExecCalc_ArmorMitigation`) reads the attacking ability's `DamageType.*` tag and the target's
@@ -37,7 +37,7 @@ The genre's *two signature mechanics* are:
 Both lean entirely on core constructs. Unlike the Platformer, Racing, and ARPG packs, the core
 specification ships no dedicated strategy case study, so this pack is designed from first principles
 — but it reuses the periodic-effect machinery (link:../../SPEC.adoc[core spec] §9.3), the modifier
-`Channel` mechanism (§5.3) for stacking tech upgrades, custom `Executions` (§9.5) for the
+`channel` mechanism (§5.3) for stacking tech upgrades, custom `executions` (§9.5) for the
 mitigation matrix, and effect-granted tags (§9.7) for the unit state machine. A
 link:../../SPEC.adoc[core spec] Gameplay Controller (§4) is a unit or the player's *commander*; the
 pack ships a configuration for each. It sits in the taxonomy's
@@ -59,15 +59,15 @@ Effects on top of the core Universal Gameplay Ability System specification.
 * It MUST NOT redefine, override, or contradict any concept in the core spec.
 * All entities in `entities/` validate against the same `schemas/*.json` as the core.
 * It *reuses* the core lifecycle tag `State.Alive` — both shipped configurations list it in
-  `OwnedTags` (§4.3) and every ability requires it. The registry declares it so the pack resolves on
+  `ownedTags` (§4.3) and every ability requires it. The registry declares it so the pack resolves on
   its own. There is no `State.Dead` in this pack: destroying a unit at `Health` `0` is an engine seam.
-* Which side a unit is on is *not* a tag. Abilities filter targets with the relative `Affiliation`
-  of §17.2 (`Hostile`, `Allied`), resolved against the acting unit from the `Team` of each GC, so
+* Which side a unit is on is *not* a tag. Abilities filter targets with the relative `affiliation`
+  of §17.2 (`Hostile`, `Allied`), resolved against the acting unit from the `team` of each GC, so
   the same data serves every player.
 * Unit state (`Unit.State.Constructing`, `Unit.State.Slowed`, …) is mutated *only through Effects*
   (§3.1, §9.7) — abilities gate on tags and apply Effects, they never write tags directly. The income
   cadence is the core periodic-effect mechanism (§9.3), the tech stacking is the core modifier
-  `Channel` mechanism (§5.3), and the mitigation matrix is a core `ExecutionCalculation` (§9.5) —
+  `channel` mechanism (§5.3), and the mitigation matrix is a core `ExecutionCalculation` (§9.5) —
   none is a new construct.
 
 [[genre-attributes]]
@@ -86,7 +86,7 @@ mitigation calc.
 | `Armor` | Statistic | *Flat* reduction subtracted *after* the matrix multiplier; raised by `GE_ArmorUpgrade`.
 | `AttackDamage` | Statistic | Fully-aggregated per-hit damage read by `GE_UnitDamage`; raised by the `Upgrades` channel.
 | `AttackSpeed` | Statistic | Attacks per second; the auto-attack cooldown is latexmath:[1 / \text{AttackSpeed}].
-| `AttackRange` | Statistic | Engagement distance (m), for UI and AI. The targeting gate is the constant `MaxRange: 7.0` on `GA_AutoAttack`, which mirrors the default.
+| `AttackRange` | Statistic | Engagement distance (m), for UI and AI. The targeting gate is the constant `maxRange: 7.0` on `GA_AutoAttack`, which mirrors the default.
 | `MoveSpeed` | Statistic | Ground speed; lowered multiplicatively by `GE_Slow` in the `Debuffs` channel.
 | `SupplyCost` | Statistic | Population the unit consumes against the commander's `MaxSupply` (the `3` in `GE_TrainCost` / `GE_SupplyRelease`).
 | `BuildProgress` | Meta | Construction completion latexmath:[0\text{–}100], written by the title's build system; below 100 the entity is a site.
@@ -105,11 +105,11 @@ and `entities/gameplay_controller_commander.yaml` (the commander) the economy.
 == The resource economy (signature mechanic A)
 
 A strategy game is paced by *income over time*, and UGAS expresses that directly with a *periodic
-infinite effect* (§9.3): an effect whose `DurationPolicy` is `Infinite` and that carries a `Period`
+infinite effect* (§9.3): an effect whose `durationPolicy` is `Infinite` and that carries a `period`
 re-runs its modifiers on that cadence for as long as it is active.
 
 `GE_MineralIncome` (`entities/effect_mineral_income.yaml`) is the showcase: `Infinite` duration,
-`Period: { Period: 1.0 }`, `ExecutionPolicy: RunInParallel`, and a single `Add` of latexmath:[+5] to
+`period: { period: 1.0 }`, `executionPolicy: RunInParallel`, and a single `Add` of latexmath:[+5] to
 `Minerals`. One instance is active on the commander GC per working harvester, so income scales with
 how many harvesters a player commits — no per-frame polling, no custom code. The commander
 configuration starts with two instances as startup effects; the title applies one more when a
@@ -121,7 +121,7 @@ commander's mineral rate is:
 \frac{d(\text{Minerals})}{dt} = n \times \frac{5}{1.0\ \text{s}} = 5n \ \text{per second}
 ++++
 
-so over a latexmath:[t]-second window the income is latexmath:[5 n t] minerals. `ExecuteOnApplication`
+so over a latexmath:[t]-second window the income is latexmath:[5 n t] minerals. `executeOnApplication`
 is `false`, so the first payout lands one full second after a harvester starts rather than instantly.
 `GE_EnergyRegen` reuses the identical pattern at a 2-second cadence to refill a caster unit's
 `Energy`, proving the construct is not economy-only. It is a startup effect of the unit
@@ -130,7 +130,7 @@ configuration.
 Spending is the mirror image: each ability names an `Instant` *cost* effect — `GE_BuildCost`,
 `GE_TrainCost`, `GE_AreaStrikeCost` — that subtracts the resource from the ability's owner. Because
 an ability cannot activate if it cannot pay its cost (§8.3: the result must stay at or above the
-attribute's `Min` of `0`), an under-resourced player simply cannot start the action, with no explicit
+attribute's `min` of `0`), an under-resourced player simply cannot start the action, with no explicit
 "enough minerals" tag needed. This is also why `GA_ConstructBuilding` and `GA_TrainUnit` are granted
 to the *commander*: the cost is paid by the GC that owns the ability, and the commander owns
 `Minerals`.
@@ -159,7 +159,7 @@ expired, so energy, not the cooldown, paces the ability.
 
 `Supply` counts population in use. `GE_TrainCost` adds `3` when a unit is trained and
 `GE_SupplyRelease` returns `3` when the title reports one destroyed. A cost check tests an attribute
-against its `Min`, never its `Max`, so the population cap cannot be a cost: it is a threshold seam.
+against its `min`, never its `max`, so the population cap cannot be a cost: it is a threshold seam.
 The title keeps `GE_SupplyCapped` applied while latexmath:[\text{Supply} + 3 > \text{MaxSupply}], and
 the `Commander.State.SupplyCapped` tag it grants blocks `GA_TrainUnit`. With the default
 `MaxSupply` `10`, three units bring `Supply` to `9` and the fourth is blocked.
@@ -168,7 +168,7 @@ the `Commander.State.SupplyCapped` tag it grants blocks `GA_TrainUnit`. With the
 == Tech upgrades via the Upgrades channel
 
 Permanent, faction-wide research is a *declarative* stack on the modifier pipeline. `Spread` was the
-Shooter pack's channel showcase; here it is `AttackDamage`. Modifiers in the same `Channel` are
+Shooter pack's channel showcase; here it is `AttackDamage`. Modifiers in the same `channel` are
 *additive within*; channels *multiply across* (§5.3), so a tech that has been researched twice stacks
 without any custom code:
 
@@ -198,7 +198,7 @@ is flat `Armor` removed. That coupling is non-linear in the tag pair, so it live
 
 `GE_UnitDamage` (`entities/effect_unit_damage.yaml`) is the payload `GA_AutoAttack` applies to the
 target. It delegates to `ExecCalc_ArmorMitigation`, which (1) reads the `DamageType.*` tag from the
-applying ability's `AbilityTags` and the target's `Armor.Class.*` tag, (2) looks up the multiplier in the matrix below, (3) multiplies
+applying ability's `abilityTags` and the target's `Armor.Class.*` tag, (2) looks up the multiplier in the matrix below, (3) multiplies
 the attacker's aggregated `AttackDamage`, (4) subtracts the target's flat `Armor` (floored at a small
 chip value so a hit is never fully negated), (5) writes the result to `Health` and records it in the
 `EffectiveDamage` Meta attribute for telemetry/UI. This is the strategy analogue of the Shooter
@@ -256,9 +256,9 @@ Defined in `entities/tag_registry.yaml` (additive only):
 * *Commander states* — `Commander.State.SupplyCapped` (`GE_SupplyCapped`).
 * *Ability types* — `Ability.Type.Attack|Build|Train|Cast`.
 * *Cooldowns* — `Cooldown.Ability.Attack|Train|AreaStrike`, granted by the cooldown effects.
-* *Lifecycle* — `State.Alive`, held through each configuration's `OwnedTags`.
+* *Lifecycle* — `State.Alive`, held through each configuration's `ownedTags`.
 
-There are no faction tags: a side is the `Team` of a GC (§17.2), queried through `Affiliation`.
+There are no faction tags: a side is the `team` of a GC (§17.2), queried through `affiliation`.
 
 [[genre-abilities]]
 == Genre Abilities
@@ -266,29 +266,29 @@ There are no faction tags: a side is the `Team` of a GC (§17.2), queried throug
 Unit abilities (granted by `entities/gameplay_controller.yaml`):
 
 * `entities/ability_auto_attack.yaml` — `GA_AutoAttack`: `ApplyEffectToTarget` `GE_UnitDamage` with
-  `Affiliation: Hostile` and the ability's `MaxRange: 7.0` — the ordered target if one was supplied,
+  `affiliation: Hostile` and the ability's `maxRange: 7.0` — the ordered target if one was supplied,
   otherwise the nearest hostile in range (core spec §10.8). Tagged `DamageType.Siege` (the attacker's
   matrix half) and paced by a per-attack cooldown (`GE_AttackCooldown`, duration
   latexmath:[= 1 / \text{AttackSpeed} = 1.25]). Blocked while `Unit.State.Constructing`.
-* `entities/ability_area_strike.yaml` — `GA_AreaStrike`: a caster ability, `Cost: GE_AreaStrikeCost`
-  (`75` Energy), `Cooldown: GE_AreaStrikeCooldown` (`10`); two `ApplyEffectToActorsInRadius` tasks
+* `entities/ability_area_strike.yaml` — `GA_AreaStrike`: a caster ability, `cost: GE_AreaStrikeCost`
+  (`75` Energy), `cooldown: GE_AreaStrikeCooldown` (`10`); two `ApplyEffectToActorsInRadius` tasks
   apply `GE_AreaStrikeDamage` (Magic) and `GE_Slow` to every hostile within `4.0` of the caster.
 
 Commander abilities (granted by `entities/gameplay_controller_commander.yaml`):
 
-* `entities/ability_construct_building.yaml` — `GA_ConstructBuilding`: `Cost: GE_BuildCost`
+* `entities/ability_construct_building.yaml` — `GA_ConstructBuilding`: `cost: GE_BuildCost`
   (`150` Minerals); waits for the placement (`WaitTargetData`), applies `GE_Constructing` to the
   placed site, and ends. The state expires by itself after `20`.
-* `entities/ability_train_unit.yaml` — `GA_TrainUnit`: `Cost: GE_TrainCost` (`50` Minerals, `+3`
-  Supply) plus a `15` production `Cooldown` (`GE_TrainCooldown`) matching its `WaitDelay`. Blocked
+* `entities/ability_train_unit.yaml` — `GA_TrainUnit`: `cost: GE_TrainCost` (`50` Minerals, `+3`
+  Supply) plus a `15` production `cooldown` (`GE_TrainCooldown`) matching its `WaitDelay`. Blocked
   while `Commander.State.SupplyCapped`.
 
 [[genre-effects]]
 == Genre Effects
 
-* `entities/effect_mineral_income.yaml` — `GE_MineralIncome`: `Infinite` + `Period 1.0`; `+5`
+* `entities/effect_mineral_income.yaml` — `GE_MineralIncome`: `Infinite` + `period 1.0`; `+5`
   `Minerals` per second. The economy showcase.
-* `entities/effect_energy_regen.yaml` — `GE_EnergyRegen`: `Infinite` + `Period 2.0`; `+5` `Energy`
+* `entities/effect_energy_regen.yaml` — `GE_EnergyRegen`: `Infinite` + `period 2.0`; `+5` `Energy`
   per tick for caster units.
 * `entities/effect_unit_damage.yaml` — `GE_UnitDamage`: instant; runs `ExecCalc_ArmorMitigation` (the
   matrix + flat armor).
@@ -322,7 +322,7 @@ while `State.Alive`); `entities/input_mapping_command_pc.yaml` binds them to key
 (left-click select, right-click order, `B`/`T`/`Q` hotkeys, WASD camera); and
 `entities/input_modifiers.yaml` provides the camera-feel modifiers. The unit's `GA_AutoAttack` is
 bound to the `AttackMove` action and `GA_AreaStrike` to `CastAbility`; the commander's
-`GA_ConstructBuilding` to `Build` and `GA_TrainUnit` to `Train`, via their `InputID`s. Routing an
+`GA_ConstructBuilding` to `Build` and `GA_TrainUnit` to `Train`, via their `inputId`s. Routing an
 order to the selected units' GCs is the title's selection system.
 
 [[using-this-pack]]
@@ -351,7 +351,7 @@ pack to play as intended.
 
 | Execution calculation
 | `ExecCalc_ArmorMitigation` (`GE_UnitDamage`, `GE_AreaStrikeDamage`)
-| Read the `DamageType.*` tag from the applying ability's `AbilityTags` and the `Armor.Class.*` tag
+| Read the `DamageType.*` tag from the applying ability's `abilityTags` and the `Armor.Class.*` tag
   from the target; multiply the instigator's `AttackDamage` by the matrix entry; subtract the
   target's `Armor`, floored at a small chip value; subtract the result from the target's `Health`
   and write it to `EffectiveDamage`.
@@ -362,14 +362,14 @@ pack to play as intended.
   evaluated once when the cooldown is applied.
 
 | Spatial queries and affiliation
-| `Affiliation: Hostile` / `Allied`, `MaxRange`, `Radius`
-| Give units a spatial anchor, and give each unit the `Team` of the player it belongs to, which
+| `affiliation: Hostile` / `Allied`, `maxRange`, `radius`
+| Give units a spatial anchor, and give each unit the `team` of the player it belongs to, which
   decides which GCs are hostile or allied to the acting unit (§17.2). No faction tag is involved.
 
 | Presentation task
 | `WaitTargetData` (`TargetingMethod: BuildingPlacement`)
 | Let the player place the structure, spawn the site GC (with `Unit.Type.Structure` in its
-  `OwnedTags`) and supply it as the target; cancel the ability if the placement is abandoned (the
+  `ownedTags`) and supply it as the target; cancel the ability if the placement is abandoned (the
   cost is not refunded). A runtime without it completes the task immediately, and the following
   task then picks the nearest allied structure.
 
@@ -392,7 +392,7 @@ pack to play as intended.
   site has `Unit.State.Constructing`.
 
 | Orders and unit AI (title logic)
-| `InputID` on the unit grants
+| `inputId` on the unit grants
 | Route `AttackMove` / `CastAbility` to the selected units, supply the ordered target, and
   re-activate `GA_AutoAttack` when its cooldown ends. Movement itself is outside the pack.
 

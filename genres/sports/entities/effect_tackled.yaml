@@ -7,23 +7,23 @@
 # GE_BallPossession). RunInMerge: a second tackle extends the stagger, it does not stack the slow.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Tackled
-DurationPolicy: HasDuration
-Duration:
-  Type: AttributeBased
-  BackingAttribute: Tackling
-  Source: Source
-  Coefficient: 0.01
-  PostMultiplyAdditive: 0.2
-ExecutionPolicy: RunInMerge
-Modifiers:
-  - Attribute: Speed
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.5
-    Channel: Challenge
-GrantedTags:
+name: GE_Tackled
+durationPolicy: HasDuration
+duration:
+  type: AttributeBased
+  backingAttribute: Tackling
+  source: Source
+  coefficient: 0.01
+  postMultiplyAdditive: 0.2
+executionPolicy: RunInMerge
+modifiers:
+  - attribute: Speed
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.5
+    channel: Challenge
+grantedTags:
   - Athlete.State.Tackled
-GameplayCues:
+gameplayCues:
   - GameplayCue.Athlete.Tackled

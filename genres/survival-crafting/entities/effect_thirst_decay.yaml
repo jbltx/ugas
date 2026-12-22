@@ -4,14 +4,14 @@
 # seam then applies GE_Dehydration.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_ThirstDecay
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-Modifiers:
-  - Attribute: Thirst
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.8
+name: GE_ThirstDecay
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: false
+modifiers:
+  - attribute: Thirst
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -0.8

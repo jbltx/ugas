@@ -9,147 +9,145 @@
     "10.7",
     "10.8"
   ],
-  "comment": "The configuration grants Watch; Sword grants Strike. At 2 Strike commits (8.4): Mana 100 - 30 = 70, StrikeCooldown grants Cooldown.Strike until 12, State.Striking; its first task applies Guard, then its WaitAny waits for a delay of 2 (due at 4) or for Item.Sword to leave. At 2.5 Watch waits for State.Guard to leave. At 3 Sword is removed (9.8 rule 4): (a) Strike's attempt is cancelled (8.6): the WaitAny is cancelled, Hit is skipped, the cleanup task removes Guard; State.Guard leaves, so Watch's wait completes at once (10.7 rule 9) and Watch applies Probe, whose ApplicationRequiredTags Item.Sword is still met because Sword's tags have not left yet: Seen.Sword 1; Watch ends; Strike's owned tag goes; (b) the grant is removed; (c) Item.Sword leaves. Strike's wait on Item.Sword was cancelled in (a), so it never completes: Health stays 100. A runtime that removed Sword's tags first would complete that wait and hit (Health 90), and Probe would fail. Nothing is refunded (8.6): Mana 70, and the cooldown keeps running. Sword applied again at 4 makes a new grant, still on cooldown (8.3 check 6): the attempt at 5 is rejected. The cooldown expires at 12. At 12.5 Strike commits again (Mana 40); its delay is due at 14.5, where Hit (Health 90) and the removal of Guard run.",
+  "comment": "The configuration grants Watch; Sword grants Strike. At 2 Strike commits (8.4): Mana 100 - 30 = 70, StrikeCooldown grants Cooldown.Strike until 12, State.Striking; its first task applies Guard, then its WaitAny waits for a delay of 2 (due at 4) or for Item.Sword to leave. At 2.5 Watch waits for State.Guard to leave. At 3 Sword is removed (9.8 rule 4): (a) Strike's attempt is cancelled (8.6): the WaitAny is cancelled, Hit is skipped, the cleanup task removes Guard; State.Guard leaves, so Watch's wait completes at once (10.7 rule 9) and Watch applies Probe, whose applicationRequiredTags Item.Sword is still met because Sword's tags have not left yet: Seen.Sword 1; Watch ends; Strike's owned tag goes; (b) the grant is removed; (c) Item.Sword leaves. Strike's wait on Item.Sword was cancelled in (a), so it never completes: Health stays 100. A runtime that removed Sword's tags first would complete that wait and hit (Health 90), and Probe would fail. Nothing is refunded (8.6): Mana 70, and the cooldown keeps running. Sword applied again at 4 makes a new grant, still on cooldown (8.3 check 6): the attempt at 5 is rejected. The cooldown expires at 12. At 12.5 Strike commits again (Mana 40); its delay is due at 14.5, where Hit (Health 90) and the removal of Guard run.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "grants": [
       {
-        "AbilityClass": "Watch"
+        "abilityClass": "Watch"
       }
     ],
     "effects": [
       {
-        "Name": "Sword",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "Item.Sword"
         ],
-        "GrantedAbilities": [
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       },
       {
-        "Name": "StrikeCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "StrikeCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -30
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -30
           }
         ]
       },
       {
-        "Name": "StrikeCooldown",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "GrantedTags": [
+        "name": "StrikeCooldown",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "grantedTags": [
           "Cooldown.Strike"
         ]
       },
       {
-        "Name": "Guard",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Guard",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Guard"
         ]
       },
       {
-        "Name": "Probe",
-        "DurationPolicy": "Infinite",
-        "ApplicationRequiredTags": [
+        "name": "Probe",
+        "durationPolicy": "Infinite",
+        "applicationRequiredTags": [
           "Item.Sword"
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "Seen.Sword"
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Strike",
-        "Cost": "StrikeCost",
-        "Cooldown": "StrikeCooldown",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Striking"
-          ]
-        },
-        "Tasks": [
+        "name": "Strike",
+        "cost": "StrikeCost",
+        "cooldown": "StrikeCooldown",
+        "activationOwnedTags": [
+          "State.Striking"
+        ],
+        "tasks": [
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Guard"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Guard"
             }
           },
           {
-            "Type": "WaitAny",
-            "Params": {
-              "Tasks": [
+            "type": "WaitAny",
+            "params": {
+              "tasks": [
                 {
-                  "Type": "WaitDelay",
-                  "Params": {
-                    "Duration": 2
+                  "type": "WaitDelay",
+                  "params": {
+                    "duration": 2
                   }
                 },
                 {
-                  "Type": "WaitTagRemoved",
-                  "Params": {
-                    "Tag": "Item.Sword"
+                  "type": "WaitTagRemoved",
+                  "params": {
+                    "tag": "Item.Sword"
                   }
                 }
               ]
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Hit"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Hit"
             }
           },
           {
-            "Type": "RemoveEffectFromOwner",
-            "Params": {
-              "EffectClass": "Guard"
+            "type": "RemoveEffectFromOwner",
+            "params": {
+              "effectClass": "Guard"
             }
           }
         ]
       },
       {
-        "Name": "Watch",
-        "Tasks": [
+        "name": "Watch",
+        "tasks": [
           {
-            "Type": "WaitTagRemoved",
-            "Params": {
-              "Tag": "State.Guard"
+            "type": "WaitTagRemoved",
+            "params": {
+              "tag": "State.Guard"
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Probe"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Probe"
             }
           }
         ]

@@ -9,135 +9,135 @@
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Fire
-ValueType: Digital
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Fire
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Fire
     - DamageType.Ballistic
-Metadata:
-  DisplayName: Fire
-  Description: Primary fire - hold the trigger for automatic fire, paced by the GE_FireCooldown tag
-  Icon: ui/icons/fire.png
-  Category: Combat
+metadata:
+  displayName: Fire
+  description: Primary fire - hold the trigger for automatic fire, paced by the GE_FireCooldown tag
+  icon: ui/icons/fire.png
+  category: Combat
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Aim
-ValueType: Digital
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Aim
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Aim
-Metadata:
-  DisplayName: Aim Down Sights
-  Description: Hold to aim down sights for reduced spread and slower movement
-  Icon: ui/icons/aim.png
-  Category: Combat
+metadata:
+  displayName: Aim Down Sights
+  description: Hold to aim down sights for reduced spread and slower movement
+  icon: ui/icons/aim.png
+  category: Combat
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Reload
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Reload
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Reload
-Metadata:
-  DisplayName: Reload
-  Description: Reload the currently equipped weapon
-  Icon: ui/icons/reload.png
-  Category: Combat
+metadata:
+  displayName: Reload
+  description: Reload the currently equipped weapon
+  icon: ui/icons/reload.png
+  category: Combat
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Move
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Move
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Move
-  Description: Omnidirectional ground movement
-  Icon: ui/icons/move.png
-  Category: Movement
+metadata:
+  displayName: Move
+  description: Omnidirectional ground movement
+  icon: ui/icons/move.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Look
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Look
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Look
-  Description: Camera / aim direction
-  Icon: ui/icons/look.png
-  Category: Movement
+metadata:
+  displayName: Look
+  description: Camera / aim direction
+  icon: ui/icons/look.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Jump
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Jump
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Jump
-  Description: Jump or vault over obstacles
-  Icon: ui/icons/jump.png
-  Category: Movement
+metadata:
+  displayName: Jump
+  description: Jump or vault over obstacles
+  icon: ui/icons/jump.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Sprint
-ValueType: Digital
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Sprint
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Sprint
-  Description: Hold to sprint at increased speed
-  Icon: ui/icons/sprint.png
-  Category: Movement
+metadata:
+  displayName: Sprint
+  description: Hold to sprint at increased speed
+  icon: ui/icons/sprint.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Interact
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags: []
-Metadata:
-  DisplayName: Interact
-  Description: Context-sensitive interaction (doors, pickups, objectives)
-  Icon: ui/icons/interact.png
-  Category: General
+name: Interact
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags: []
+metadata:
+  displayName: Interact
+  description: Context-sensitive interaction (doors, pickups, objectives)
+  icon: ui/icons/interact.png
+  category: General
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: CycleWeapon
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: CycleWeapon
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Fire
-Metadata:
-  DisplayName: Cycle Weapon
-  Description: Switch to the next weapon in the loadout
-  Icon: ui/icons/cycle_weapon.png
-  Category: Combat
+metadata:
+  displayName: Cycle Weapon
+  description: Switch to the next weapon in the loadout
+  icon: ui/icons/cycle_weapon.png
+  category: Combat

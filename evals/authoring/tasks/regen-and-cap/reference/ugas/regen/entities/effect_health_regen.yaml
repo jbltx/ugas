@@ -1,12 +1,12 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_HealthRegen
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 5.0
+name: GE_HealthRegen
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: false
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0

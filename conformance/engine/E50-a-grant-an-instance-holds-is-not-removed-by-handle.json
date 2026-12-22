@@ -11,38 +11,36 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Sword",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Strike",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Striking"
-          ]
-        },
-        "Tasks": [
+        "name": "Strike",
+        "activationOwnedTags": [
+          "State.Striking"
+        ],
+        "tasks": [
           {
-            "Type": "WaitDelay",
-            "Params": {
-              "Duration": 5
+            "type": "WaitDelay",
+            "params": {
+              "duration": 5
             }
           }
         ]

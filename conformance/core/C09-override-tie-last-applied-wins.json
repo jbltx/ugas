@@ -9,44 +9,44 @@
   "world": {
     "attributes": [
       {
-        "Name": "MoveSpeed",
-        "BaseValue": 300
+        "name": "MoveSpeed",
+        "baseValue": 300
       }
     ],
     "effects": [
       {
-        "Name": "First",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "First",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Override",
-            "Magnitude": 10
+            "attribute": "MoveSpeed",
+            "operation": "Override",
+            "magnitude": 10
           }
         ]
       },
       {
-        "Name": "Second",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Second",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Override",
-            "Magnitude": 20
+            "attribute": "MoveSpeed",
+            "operation": "Override",
+            "magnitude": 20
           }
         ]
       },
       {
-        "Name": "Weak",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Weak",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Override",
-            "Magnitude": 30
+            "attribute": "MoveSpeed",
+            "operation": "Override",
+            "magnitude": 30
           }
         ],
-        "Priority": -10
+        "priority": -10
       }
     ]
   },

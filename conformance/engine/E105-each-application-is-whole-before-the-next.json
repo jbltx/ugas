@@ -13,8 +13,8 @@
         "name": "Caster",
         "attributes": [
           {
-            "Name": "Power",
-            "BaseValue": 8
+            "name": "Power",
+            "baseValue": 8
           }
         ]
       },
@@ -22,51 +22,51 @@
         "name": "Other",
         "attributes": [
           {
-            "Name": "Power",
-            "BaseValue": 10
+            "name": "Power",
+            "baseValue": 10
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Sap",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Sap",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Power",
-              "Source": "Source",
-              "Coefficient": -0.5
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Power",
+              "source": "Source",
+              "coefficient": -0.5
             }
           }
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": 10,
-          "Affiliation": "Any"
+        "area": {
+          "shape": "Sphere",
+          "radius": 10,
+          "affiliation": "Any"
         }
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Caster",
-          "InstanceId": "caster",
-          "Position": [
+          "controller": "Caster",
+          "instanceId": "caster",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Other",
-          "InstanceId": "g",
-          "Position": [
+          "controller": "Other",
+          "instanceId": "g",
+          "position": [
             3,
             0,
             0

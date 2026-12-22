@@ -43,7 +43,7 @@ entity document). A directory whose name starts with `_` is left out of the mani
 
 ### Naming conventions
 
-| Entity | `Name` | File |
+| Entity | `name` | File |
 |--------|--------|------|
 | Attribute Set | `<Genre><Purpose>Set` / `<Genre>Attributes` | `entities/attribute_set.yaml` |
 | Tag registry | — | `entities/tag_registry.yaml` |
@@ -57,7 +57,7 @@ entity document). A directory whose name starts with `_` is left out of the mani
 
 A file may hold several entities as YAML documents separated by `---`, for example an effect
 and the Instant effect applied with it. A consumer reads every document of every file and
-identifies an entity by its `$schema` and, where it has one, its `Name`, not by its file name.
+identifies an entity by its `$schema` and, where it has one, its `name`, not by its file name.
 
 Engine-side calculators are named `ExecCalc_<Name>` and `MMC_<Name>`. Tags are dot-separated
 PascalCase segments; cooldown tags live under the reserved `Cooldown.*` prefix.
@@ -78,10 +78,12 @@ PascalCase segments; cooldown tags live under the reserved `Cooldown.*` prefix.
   Ability, Input and tag its entities name must be defined in that same pack's `entities/`
   (tags in its tag registry). Check with
   `python scripts/check_example_references.py genres/<genre>/entities`; CI runs it per pack.
+  It assumes schema-valid input (validate first): a document with none of its type's root
+  properties gets a note, and its references are not checked.
 - **No placeholder scalars.** Use real values; tokens like `string` or `float` fail validation.
 - **States are durational effects.** A tag is granted by a `HasDuration` or `Infinite` effect and
-  leaves with it; `GrantedTags` on an `Instant` effect is rejected. Every state tag a pack relies on
-  has a source: an effect, the controller's `OwnedTags`, or an engine seam that applies a named
+  leaves with it; `grantedTags` on an `Instant` effect is rejected. Every state tag a pack relies on
+  has a source: an effect, the controller's `ownedTags`, or an engine seam that applies a named
   effect.
 - **The controller is a configuration.** `gameplay_controller.yaml` describes what a character is
   created from (core spec §4.6): Base Values, granted abilities, startup effects, and only the tags
@@ -109,7 +111,7 @@ consume packs the same two ways:
 ### Manual: copy and extend
 
 1. Read the pack's `spec.adoc` to understand its Attributes, Tags, Abilities, and Effects
-   (and its signature mechanic — e.g. the shooter's accuracy `Channel`s).
+   (and its signature mechanic — e.g. the shooter's accuracy `channel`s).
 2. Copy the pack's `entities/` directory into your project as the base.
 3. Keep, rename, or extend the entities. They are schema-conformant and validate against the
    same `schemas/*.json` as the core spec.

@@ -1,34 +1,34 @@
 {
   "id": "E74-a-region-effect-still-reads-its-target-after-a-load",
   "series": "E",
-  "title": "A record without InstigatorGC restores an instance with no instigator: its live Source magnitude reads the target, and a later save writes no InstigatorGC again",
+  "title": "A record without instigatorGC restores an instance with no instigator: its live Source magnitude reads the target, and a later save writes no instigatorGC again",
   "spec": [
     "9.4.2",
     "14.3.2",
     "14.4",
     "17.4"
   ],
-  "comment": "Kiln applies Glow: Infinite, Armor + the Source's Vigor, live. A region-applied effect has no instigator, so Source reads the target (9.4.2, E29). smith (Armor 10, Vigor 12) enters at 1: Armor 10 + 12 = 22. The world save at 2 writes Glow with no InstigatorGC. After the restore the instance has no instigator and still reads the target, live: 22. Tonic at 3 adds 3 to Vigor's Base Value: 15, and Armor follows to 10 + 15 = 25. The save at 4 writes the record without InstigatorGC again. A runtime that restored the record as an effect whose instigator no longer exists keeps a value and stays at 22; one that restored it as self-applied writes InstigatorGC smith at 4.",
+  "comment": "Kiln applies Glow: Infinite, Armor + the Source's Vigor, live. A region-applied effect has no instigator, so Source reads the target (9.4.2, E29). smith (Armor 10, Vigor 12) enters at 1: Armor 10 + 12 = 22. The world save at 2 writes Glow with no instigatorGC. After the restore the instance has no instigator and still reads the target, live: 22. Tonic at 3 adds 3 to Vigor's Base Value: 15, and Armor follows to 10 + 15 = 25. The save at 4 writes the record without instigatorGC again. A runtime that restored the record as an effect whose instigator no longer exists keeps a value and stays at 22; one that restored it as self-applied writes instigatorGC smith at 4.",
   "world": {
     "configurations": [
       {
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -38,57 +38,57 @@
     ],
     "effects": [
       {
-        "Name": "Glow",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Glow",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Vigor",
-              "Source": "Source",
-              "Coefficient": 1
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Vigor",
+              "source": "Source",
+              "coefficient": 1
             }
           }
         ]
       },
       {
-        "Name": "Tonic",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Tonic",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Vigor",
-            "Operation": "Add",
-            "Magnitude": 3
+            "attribute": "Vigor",
+            "operation": "Add",
+            "magnitude": 3
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Smithy",
-      "Placements": [
+      "name": "Smithy",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "smith",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "smith",
+          "position": [
             0,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Kiln",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Kiln",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 2,
-          "AppliedEffects": [
+          "radius": 2,
+          "appliedEffects": [
             "Glow"
           ]
         }
@@ -144,15 +144,15 @@
       "controller": "smith",
       "effects": [
         {
-          "EffectClass": "Glow",
-          "DurationPolicy": "Infinite",
-          "Level": 1
+          "effectClass": "Glow",
+          "durationPolicy": "Infinite",
+          "level": 1
         }
       ],
       "regions": [
         {
-          "Region": "Kiln",
-          "AppliedEffects": [
+          "region": "Kiln",
+          "appliedEffects": [
             0
           ]
         }
@@ -189,15 +189,15 @@
       },
       "effects": [
         {
-          "EffectClass": "Glow",
-          "DurationPolicy": "Infinite",
-          "Level": 1
+          "effectClass": "Glow",
+          "durationPolicy": "Infinite",
+          "level": 1
         }
       ],
       "regions": [
         {
-          "Region": "Kiln",
-          "AppliedEffects": [
+          "region": "Kiln",
+          "appliedEffects": [
             0
           ]
         }

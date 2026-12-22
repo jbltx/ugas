@@ -8,78 +8,78 @@
     "14.4.1",
     "14.6"
   ],
-  "comment": "a and b each have Strength 10 and Might 0. Lend adds the instigator's Strength to the target's Might, live; Borrow adds the instigator's Might to the target's Strength, live. At 0 b applies Lend to a: a's Might is 0 + 10 = 10. The document at 1 holds Lend on a by b, and Borrow on b by a: a's Might depends on b's Strength, and b's Strength on a's Might. Each snapshot alone has no cycle, and each record has the SourceLastValues its late Source read requires; the save as a whole has a cycle (14.4), so the load is refused and changes nothing: a's Might is still 10. Train at 2 adds 5 to b's Strength: a's Might follows to 15, the live Lend of before the load. A runtime that checks snapshot by snapshot loads the document.",
+  "comment": "a and b each have Strength 10 and Might 0. Lend adds the instigator's Strength to the target's Might, live; Borrow adds the instigator's Might to the target's Strength, live. At 0 b applies Lend to a: a's Might is 0 + 10 = 10. The document at 1 holds Lend on a by b, and Borrow on b by a: a's Might depends on b's Strength, and b's Strength on a's Might. Each snapshot alone has no cycle, and each record has the sourceLastValues its late Source read requires; the save as a whole has a cycle (14.4), so the load is refused and changes nothing: a's Might is still 10. Train at 2 adds 5 to b's Strength: a's Might follows to 15, the live Lend of before the load. A runtime that checks snapshot by snapshot loads the document.",
   "world": {
     "configurations": [
       {
         "name": "Unit",
         "attributes": [
           {
-            "Name": "Strength",
-            "BaseValue": 10
+            "name": "Strength",
+            "baseValue": 10
           },
           {
-            "Name": "Might",
-            "BaseValue": 0
+            "name": "Might",
+            "baseValue": 0
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Lend",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Lend",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Might",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Strength",
-              "Source": "Source",
-              "Coefficient": 1
+            "attribute": "Might",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Strength",
+              "source": "Source",
+              "coefficient": 1
             }
           }
         ]
       },
       {
-        "Name": "Borrow",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Borrow",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Strength",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Might",
-              "Source": "Source",
-              "Coefficient": 1
+            "attribute": "Strength",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Might",
+              "source": "Source",
+              "coefficient": 1
             }
           }
         ]
       },
       {
-        "Name": "Train",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Train",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Strength",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Strength",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Yard",
-      "Placements": [
+      "name": "Yard",
+      "placements": [
         {
-          "Controller": "Unit",
-          "InstanceId": "a"
+          "controller": "Unit",
+          "instanceId": "a"
         },
         {
-          "Controller": "Unit",
-          "InstanceId": "b"
+          "controller": "Unit",
+          "instanceId": "b"
         }
       ]
     }
@@ -96,80 +96,80 @@
       "at": 1,
       "id": "cyclic",
       "load": {
-        "Version": 1,
-        "Scene": "Yard",
-        "Time": 1,
-        "Instances": [
+        "version": 1,
+        "scene": "Yard",
+        "time": 1,
+        "instances": [
           {
-            "InstanceId": "a",
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "a",
-              "AttributeSets": [
+            "instanceId": "a",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "a",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Strength",
-                      "BaseValue": 10
+                      "name": "Strength",
+                      "baseValue": 10
                     },
                     {
-                      "Name": "Might",
-                      "BaseValue": 0
+                      "name": "Might",
+                      "baseValue": 0
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [
+              "activeEffects": [
                 {
-                  "Handle": "1",
-                  "EffectClass": "Lend",
-                  "DurationPolicy": "Infinite",
-                  "Level": 1,
-                  "InstigatorGC": "b",
-                  "SourceLastValues": {
+                  "handle": "1",
+                  "effectClass": "Lend",
+                  "durationPolicy": "Infinite",
+                  "level": 1,
+                  "instigatorGC": "b",
+                  "sourceLastValues": {
                     "Strength": 10
                   },
-                  "ActivationOrder": 1
+                  "activationOrder": 1
                 }
               ],
-              "GrantedAbilities": []
+              "grantedAbilities": []
             }
           },
           {
-            "InstanceId": "b",
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "b",
-              "AttributeSets": [
+            "instanceId": "b",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "b",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Strength",
-                      "BaseValue": 10
+                      "name": "Strength",
+                      "baseValue": 10
                     },
                     {
-                      "Name": "Might",
-                      "BaseValue": 0
+                      "name": "Might",
+                      "baseValue": 0
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [
+              "activeEffects": [
                 {
-                  "Handle": "1",
-                  "EffectClass": "Borrow",
-                  "DurationPolicy": "Infinite",
-                  "Level": 1,
-                  "InstigatorGC": "a",
-                  "SourceLastValues": {
+                  "handle": "1",
+                  "effectClass": "Borrow",
+                  "durationPolicy": "Infinite",
+                  "level": 1,
+                  "instigatorGC": "a",
+                  "sourceLastValues": {
                     "Might": 10
                   },
-                  "ActivationOrder": 2
+                  "activationOrder": 2
                 }
               ],
-              "GrantedAbilities": []
+              "grantedAbilities": []
             }
           }
         ]

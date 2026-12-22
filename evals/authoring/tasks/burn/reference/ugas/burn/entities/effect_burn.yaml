@@ -1,18 +1,18 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Burn
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 3.0
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-ExecutionPolicy: RunInMerge
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -4.0
-GrantedTags:
+name: GE_Burn
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 3.0
+period:
+  period: 1.0
+  executeOnApplication: false
+executionPolicy: RunInMerge
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -4.0
+grantedTags:
   - State.Debuff.Burning

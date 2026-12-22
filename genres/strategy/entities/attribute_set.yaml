@@ -14,152 +14,146 @@
 # configuration (gameplay_controller_commander.yaml) the economy.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: UnitStatsSet
-Attributes:
+name: UnitStatsSet
+attributes:
   # --- Survivability (damage spills into Health once mitigation resolves; 0 is a kill) ---
-  - Name: MaxHealth
-    DefaultBaseValue: 150.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Health
-      Description: Upper clamp on Health; raised by veterancy or hull upgrades
-      UICategory: Survivability
-  - Name: Health
-    DefaultBaseValue: 150.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxHealth
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Health
-      Description: Hit points; at 0 the title destroys the unit (engine seam). GE_UnitDamage subtracts mitigated damage here
-      UICategory: Survivability
-  - Name: Armor
-    DefaultBaseValue: 1.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Armor
-      Description: Flat damage reduction subtracted AFTER the damage-type x armor-class multiplier; raised by GE_ArmorUpgrade
-      UICategory: Survivability
+  - name: MaxHealth
+    defaultBaseValue: 150.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Health
+      description: Upper clamp on Health; raised by veterancy or hull upgrades
+      uiCategory: Survivability
+  - name: Health
+    defaultBaseValue: 150.0
+    category: Resource
+    min: 0
+    max: MaxHealth
+    replicationMode: All
+    metadata:
+      displayName: Health
+      description: Hit points; at 0 the title destroys the unit (engine seam). GE_UnitDamage subtracts mitigated damage here
+      uiCategory: Survivability
+  - name: Armor
+    defaultBaseValue: 1.0
+    category: Statistic
+    metadata:
+      displayName: Armor
+      description: Flat damage reduction subtracted AFTER the damage-type x armor-class multiplier; raised by GE_ArmorUpgrade
+      uiCategory: Survivability
 
   # --- Weapon (the combat "feel" stats; AttackDamage is the target of the Upgrades channel) ---
-  - Name: AttackDamage
-    DefaultBaseValue: 30.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Attack Damage
-      Description: Fully-aggregated per-hit damage read by GE_UnitDamage (after the Upgrades channel resolves)
-      UICategory: Weapon
-  - Name: AttackSpeed
-    DefaultBaseValue: 0.8
-    Category: Statistic
-    Metadata:
-      DisplayName: Attack Speed
-      Description: Attacks per second; the GA_AutoAttack cooldown (GE_AttackCooldown) is 1 / AttackSpeed
-      UICategory: Weapon
-  - Name: AttackRange
-    DefaultBaseValue: 7.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Attack Range
-      Description: Maximum engagement distance in metres; mirrored by the constant MaxRange (7.0) on GA_AutoAttack, which is what gates targeting
-      UICategory: Weapon
+  - name: AttackDamage
+    defaultBaseValue: 30.0
+    category: Statistic
+    metadata:
+      displayName: Attack Damage
+      description: Fully-aggregated per-hit damage read by GE_UnitDamage (after the Upgrades channel resolves)
+      uiCategory: Weapon
+  - name: AttackSpeed
+    defaultBaseValue: 0.8
+    category: Statistic
+    metadata:
+      displayName: Attack Speed
+      description: Attacks per second; the GA_AutoAttack cooldown (GE_AttackCooldown) is 1 / AttackSpeed
+      uiCategory: Weapon
+  - name: AttackRange
+    defaultBaseValue: 7.0
+    category: Statistic
+    metadata:
+      displayName: Attack Range
+      description: Maximum engagement distance in metres; mirrored by the constant maxRange (7.0) on GA_AutoAttack, which is what gates targeting
+      uiCategory: Weapon
 
   # --- Movement & production cost ---
-  - Name: MoveSpeed
-    DefaultBaseValue: 320.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Movement Speed
-      Description: Ground movement speed; lowered multiplicatively by GE_Slow (Debuffs channel)
-      UICategory: Movement
-  - Name: SupplyCost
-    DefaultBaseValue: 3.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Supply Cost
-      Description: Supply this unit consumes against the commander's MaxSupply when trained (the 3 in GE_TrainCost and GE_SupplyRelease)
-      UICategory: Production
+  - name: MoveSpeed
+    defaultBaseValue: 320.0
+    category: Statistic
+    metadata:
+      displayName: Movement Speed
+      description: Ground movement speed; lowered multiplicatively by GE_Slow (Debuffs channel)
+      uiCategory: Movement
+  - name: SupplyCost
+    defaultBaseValue: 3.0
+    category: Statistic
+    metadata:
+      displayName: Supply Cost
+      description: Supply this unit consumes against the commander's MaxSupply when trained (the 3 in GE_TrainCost and GE_SupplyRelease)
+      uiCategory: Production
 
   # --- Construction progress (Meta, driven by the build system / GE_Constructing) ---
-  - Name: BuildProgress
-    DefaultBaseValue: 100.0
-    Category: Meta
-    Clamping:
-      Min: 0
-      Max: 100
-    Metadata:
-      DisplayName: Build Progress
-      Description: Construction completion 0-100, written by the title's build system; below 100 the unit is a site. A shipped unit starts complete (100)
-      UICategory: Production
+  - name: BuildProgress
+    defaultBaseValue: 100.0
+    category: Meta
+    min: 0
+    max: 100
+    metadata:
+      displayName: Build Progress
+      description: Construction completion 0-100, written by the title's build system; below 100 the unit is a site. A shipped unit starts complete (100)
+      uiCategory: Production
 
   # --- Commander-scoped economy (Resource; driven by periodic income + cost effects) ---
-  - Name: Minerals
-    DefaultBaseValue: 50.0
-    Category: Resource
-    Clamping:
-      Min: 0
-    ReplicationMode: OwnerOnly
-    Metadata:
-      DisplayName: Minerals
-      Description: Primary resource; raised every second by each periodic GE_MineralIncome instance on the commander, spent by build/train costs
-      UICategory: Economy
-  - Name: Gas
-    DefaultBaseValue: 0.0
-    Category: Resource
-    Clamping:
-      Min: 0
-    ReplicationMode: OwnerOnly
-    Metadata:
-      DisplayName: Gas
-      Description: Advanced resource gated behind a refinery; spent on tech and high-tier units
-      UICategory: Economy
-  - Name: Energy
-    DefaultBaseValue: 50.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxEnergy
-    ReplicationMode: OwnerOnly
-    Metadata:
-      DisplayName: Energy
-      Description: Caster resource spent by GA_AreaStrike (75); starts at 50 and is regenerated by the periodic GE_EnergyRegen (+5 every 2.0)
-      UICategory: Economy
-  - Name: MaxEnergy
-    DefaultBaseValue: 200.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Energy
-      Description: Upper clamp on Energy
-      UICategory: Economy
-  - Name: Supply
-    DefaultBaseValue: 0.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxSupply
-    ReplicationMode: OwnerOnly
-    Metadata:
-      DisplayName: Supply Used
-      Description: Population in use; GE_TrainCost adds 3 per trained unit, GE_SupplyRelease returns it. Training is blocked by GE_SupplyCapped when another unit would not fit
-      UICategory: Economy
-  - Name: MaxSupply
-    DefaultBaseValue: 10.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Supply
-      Description: Population cap; raised by supply-structure effects a title adds (none shipped)
-      UICategory: Economy
+  - name: Minerals
+    defaultBaseValue: 50.0
+    category: Resource
+    min: 0
+    replicationMode: OwnerOnly
+    metadata:
+      displayName: Minerals
+      description: Primary resource; raised every second by each periodic GE_MineralIncome instance on the commander, spent by build/train costs
+      uiCategory: Economy
+  - name: Gas
+    defaultBaseValue: 0.0
+    category: Resource
+    min: 0
+    replicationMode: OwnerOnly
+    metadata:
+      displayName: Gas
+      description: Advanced resource gated behind a refinery; spent on tech and high-tier units
+      uiCategory: Economy
+  - name: Energy
+    defaultBaseValue: 50.0
+    category: Resource
+    min: 0
+    max: MaxEnergy
+    replicationMode: OwnerOnly
+    metadata:
+      displayName: Energy
+      description: Caster resource spent by GA_AreaStrike (75); starts at 50 and is regenerated by the periodic GE_EnergyRegen (+5 every 2.0)
+      uiCategory: Economy
+  - name: MaxEnergy
+    defaultBaseValue: 200.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Energy
+      description: Upper clamp on Energy
+      uiCategory: Economy
+  - name: Supply
+    defaultBaseValue: 0.0
+    category: Resource
+    min: 0
+    max: MaxSupply
+    replicationMode: OwnerOnly
+    metadata:
+      displayName: Supply Used
+      description: Population in use; GE_TrainCost adds 3 per trained unit, GE_SupplyRelease returns it. Training is blocked by GE_SupplyCapped when another unit would not fit
+      uiCategory: Economy
+  - name: MaxSupply
+    defaultBaseValue: 10.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Supply
+      description: Population cap; raised by supply-structure effects a title adds (none shipped)
+      uiCategory: Economy
 
   # --- Runtime telemetry (driven by the simulation / mitigation calc) ---
-  - Name: EffectiveDamage
-    DefaultBaseValue: 0.0
-    Category: Meta
-    Metadata:
-      DisplayName: Effective Damage
-      Description: Output of ExecCalc_ArmorMitigation after the RPS multiplier and flat armor; for telemetry/UI
-      UICategory: Telemetry
-Metadata:
-  DisplayName: Unit Stats Set
-  Description: Combat stats and mitigation telemetry for a strategy unit, plus the commander-scoped resource economy
+  - name: EffectiveDamage
+    defaultBaseValue: 0.0
+    category: Meta
+    metadata:
+      displayName: Effective Damage
+      description: Output of ExecCalc_ArmorMitigation after the RPS multiplier and flat armor; for telemetry/UI
+      uiCategory: Telemetry
+metadata:
+  displayName: Unit Stats Set
+  description: Combat stats and mitigation telemetry for a strategy unit, plus the commander-scoped resource economy

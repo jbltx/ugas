@@ -1,8 +1,8 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_FireballCooldown
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 4.0
-GrantedTags:
+name: GE_FireballCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 4.0
+grantedTags:
   - Cooldown.Ability.Fireball

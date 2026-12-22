@@ -1,12 +1,12 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Vigor
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 5.0
-Modifiers:
-  - Attribute: MaxHealth
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 50.0
+name: GE_Vigor
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 5.0
+modifiers:
+  - attribute: MaxHealth
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 50.0

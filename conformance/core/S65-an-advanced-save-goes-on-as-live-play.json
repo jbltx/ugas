@@ -8,49 +8,49 @@
     "14.4",
     "14.5"
   ],
-  "comment": "Poison (10, period 1, -5) and three Guards (3, RunInSequence, +10 Armor, grants Block) at 0. The save at 2.5 is advanced by 5, to the clock of 7.5, next to the live save at 7.5. Both hold Poison with 2.5 left and 0.5 of its period elapsed, and g3, which started at 6, with 1.5 left and one grant: g1 ended at 3, g2 started then and ended at 6. They differ in values only: ExecutionCount 2 against 7, Health 90 against 65; the list holds Poison's five executions of the gap, at 0.5 to 4.5 after the capture, 5 x 5 = 25. After the restore at 7.5 Poison executes at 8 (Health 85, live 60), Block is held by g3 until 9, and Armor is 10 until then.",
+  "comment": "Poison (10, period 1, -5) and three Guards (3, RunInSequence, +10 Armor, grants Block) at 0. The save at 2.5 is advanced by 5, to the clock of 7.5, next to the live save at 7.5. Both hold Poison with 2.5 left and 0.5 of its period elapsed, and g3, which started at 6, with 1.5 left and one grant: g1 ended at 3, g2 started then and ended at 6. They differ in values only: executionCount 2 against 7, Health 90 against 65; the list holds Poison's five executions of the gap, at 0.5 to 4.5 after the capture, 5 x 5 = 25. After the restore at 7.5 Poison executes at 8 (Health 85, live 60), Block is held by g3 until 9, and Armor is 10 until then.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Armor",
-        "BaseValue": 0
+        "name": "Armor",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Poison",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Period": {
-          "Period": 1
+        "name": "Poison",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       },
       {
-        "Name": "Guard",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "ExecutionPolicy": "RunInSequence",
-        "Modifiers": [
+        "name": "Guard",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "executionPolicy": "RunInSequence",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 10
           }
         ],
-        "GrantedAbilities": [
+        "grantedAbilities": [
           {
-            "AbilityClass": "Block"
+            "abilityClass": "Block"
           }
         ]
       }
@@ -126,24 +126,24 @@
       "copies": false,
       "effects": [
         {
-          "EffectClass": "Poison",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 2.5,
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 2
+          "effectClass": "Poison",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 2.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 2
           }
         },
         {
-          "EffectClass": "Guard",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1.5,
-          "QueueIndex": 0,
-          "GrantHandles": 1
+          "effectClass": "Guard",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1.5,
+          "queueIndex": 0,
+          "grantHandles": 1
         }
       ]
     },
@@ -155,24 +155,24 @@
       },
       "effects": [
         {
-          "EffectClass": "Poison",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 2.5,
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 7
+          "effectClass": "Poison",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 2.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 7
           }
         },
         {
-          "EffectClass": "Guard",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1.5,
-          "QueueIndex": 0,
-          "GrantHandles": 1
+          "effectClass": "Guard",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1.5,
+          "queueIndex": 0,
+          "grantHandles": 1
         }
       ]
     },

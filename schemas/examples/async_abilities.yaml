@@ -1,15 +1,15 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: ServerValidatedAbility
-AsyncValidation:
-  Required: true
-  Kind: RemoteInventory
-  TimeoutMs: 5000
-  Predicted: false
+name: ServerValidatedAbility
+asyncValidation:
+  required: true
+  kind: RemoteInventory
+  timeoutMs: 5000
+  predicted: false
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: PredictedValidatedAbility
-AsyncValidation:
-  Required: true
-  Kind: AntiCheat
-  TimeoutMs: 200
-  Predicted: true
+name: PredictedValidatedAbility
+asyncValidation:
+  required: true
+  kind: AntiCheat
+  timeoutMs: 200
+  predicted: true

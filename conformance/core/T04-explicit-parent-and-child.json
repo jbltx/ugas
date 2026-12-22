@@ -10,22 +10,22 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Debuffed",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Debuffed",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Debuff"
         ]
       },
       {
-        "Name": "Burning",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Burning",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Debuff.Burning"
         ]
       }

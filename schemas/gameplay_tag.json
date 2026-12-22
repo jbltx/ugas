@@ -5,7 +5,7 @@
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Appendix B",
   "type": "object",
   "required": [
-    "Tags"
+    "tags"
   ],
   "additionalProperties": false,
   "properties": {
@@ -13,7 +13,11 @@
       "type": "string",
       "description": "Schema URL this document declares; ignored by runtimes"
     },
-    "Tags": {
+    "kind": {
+      "const": "TagRegistry",
+      "description": "Type of this document (TagRegistry); optional when $schema names it, and decides when both are present"
+    },
+    "tags": {
       "type": "array",
       "items": {
         "type": [
@@ -21,26 +25,26 @@
           "string"
         ],
         "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$",
-        "description": "A string is the short form of {Tag: <string>} (§7)",
+        "description": "A string is the short form of {tag: <string>} (§7)",
         "required": [
-          "Tag"
+          "tag"
         ],
         "additionalProperties": false,
         "properties": {
-          "Tag": {
+          "tag": {
             "type": "string",
             "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$",
             "description": "Hierarchical tag in dot notation (e.g., State.Debuff.Stunned)"
           },
-          "Description": {
+          "description": {
             "type": "string"
           },
-          "AllowMultiple": {
+          "allowMultiple": {
             "type": "boolean",
             "default": false,
             "description": "Authoring hint that several concurrent grants are expected. Never changes reference counting (§7.6)."
           },
-          "DevComment": {
+          "devComment": {
             "type": "string"
           }
         }

@@ -2,11 +2,11 @@
 # so the special is gated on meter with no extra check.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_SuperCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Super
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -100.0
+name: GE_SuperCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Super
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -100.0

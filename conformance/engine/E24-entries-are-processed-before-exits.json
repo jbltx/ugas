@@ -5,27 +5,27 @@
   "spec": [
     "17.4"
   ],
-  "comment": "Regions in declared order: North (sphere [0, 0, 0], r 2, grants Zone.North), South (sphere [10, 0, 0], r 2, applies NorthPass: Infinite, Armor +5, ApplicationRequiredTags Zone.North), East (sphere [110, 0, 0], r 2, applies WestPass: the same with Zone.West), West (sphere [100, 0, 0], r 2, grants Zone.West). At load `a` is in North and `b` in West. At 1 both step across, in one evaluation. Entries come first (17.4 rule 6): a enters South while it still holds Zone.North, so NorthPass applies; b enters East while it still holds Zone.West, so WestPass applies. Then the exits remove Zone.North and Zone.West. Both end at Armor 10 + 5 = 15. A runtime that processed each region's entries and exits together would remove Zone.North at North's turn, before South: a would get 10 (b still 15, since East comes before West). Exits before entries would give 10 to both.",
+  "comment": "Regions in declared order: North (sphere [0, 0, 0], r 2, grants Zone.North), South (sphere [10, 0, 0], r 2, applies NorthPass: Infinite, Armor +5, applicationRequiredTags Zone.North), East (sphere [110, 0, 0], r 2, applies WestPass: the same with Zone.West), West (sphere [100, 0, 0], r 2, grants Zone.West). At load `a` is in North and `b` in West. At 1 both step across, in one evaluation. Entries come first (17.4 rule 6): a enters South while it still holds Zone.North, so NorthPass applies; b enters East while it still holds Zone.West, so WestPass applies. Then the exits remove Zone.North and Zone.West. Both end at Armor 10 + 5 = 15. A runtime that processed each region's entries and exits together would remove Zone.North at North's turn, before South: a would get 10 (b still 15, since East comes before West). Exits before entries would give 10 to both.",
   "world": {
     "configurations": [
       {
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -35,106 +35,106 @@
     ],
     "effects": [
       {
-        "Name": "NorthPass",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "NorthPass",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "Zone.North"
         ]
       },
       {
-        "Name": "WestPass",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "WestPass",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "Zone.West"
         ]
       }
     ],
     "scene": {
-      "Name": "Crossings",
-      "Placements": [
+      "name": "Crossings",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "a",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Walker",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "b",
+          "position": [
             100,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "North",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "North",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 2,
-          "GrantedTags": [
+          "radius": 2,
+          "grantedTags": [
             "Zone.North"
           ]
         },
         {
-          "Name": "South",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "South",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 2,
-          "AppliedEffects": [
+          "radius": 2,
+          "appliedEffects": [
             "NorthPass"
           ]
         },
         {
-          "Name": "East",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "East",
+          "shape": "Sphere",
+          "origin": [
             110,
             0,
             0
           ],
-          "Radius": 2,
-          "AppliedEffects": [
+          "radius": 2,
+          "appliedEffects": [
             "WestPass"
           ]
         },
         {
-          "Name": "West",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "West",
+          "shape": "Sphere",
+          "origin": [
             100,
             0,
             0
           ],
-          "Radius": 2,
-          "GrantedTags": [
+          "radius": 2,
+          "grantedTags": [
             "Zone.West"
           ]
         }

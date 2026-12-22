@@ -3,19 +3,19 @@
 # pack's "resource over time" engine. Applied to the commander GC (which owns the economy
 # resources), one active instance per working harvester: RunInParallel (core spec §9.6), so n
 # instances pay 5n per second. The commander configuration starts with two; the title applies or
-# removes an instance as harvesters start and stop working (engine seam). ExecuteOnApplication is false so the first
+# removes an instance as harvesters start and stop working (engine seam). executeOnApplication is false so the first
 # payout lands one full second after the harvester starts, not instantly.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MineralIncome
-DurationPolicy: Infinite
-ExecutionPolicy: RunInParallel
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-Modifiers:
-  - Attribute: Minerals
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 5.0
+name: GE_MineralIncome
+durationPolicy: Infinite
+executionPolicy: RunInParallel
+period:
+  period: 1.0
+  executeOnApplication: false
+modifiers:
+  - attribute: Minerals
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0

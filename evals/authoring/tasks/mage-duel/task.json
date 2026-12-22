@@ -14,90 +14,90 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "MageAttributes"
+      "name": "MageAttributes"
     },
     {
       "kind": "gameplay_ability",
-      "Name": "GA_Fireball",
+      "name": "GA_Fireball",
       "fields": {
-        "Cost": "GE_FireballCost",
-        "Cooldown": "GE_FireballCooldown"
+        "cost": "GE_FireballCost",
+        "cooldown": "GE_FireballCooldown"
       }
     },
     {
       "kind": "gameplay_ability",
-      "Name": "GA_Mend",
+      "name": "GA_Mend",
       "fields": {
-        "Cost": "GE_MendCost",
-        "Cooldown": "GE_MendCooldown"
+        "cost": "GE_MendCost",
+        "cooldown": "GE_MendCooldown"
       }
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_ManaRegen"
+      "name": "GE_ManaRegen"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_FireballCost"
+      "name": "GE_FireballCost"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_FireballCooldown"
+      "name": "GE_FireballCooldown"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_FireballHit"
+      "name": "GE_FireballHit"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_MendCost"
+      "name": "GE_MendCost"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_MendCooldown"
+      "name": "GE_MendCooldown"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Mend"
+      "name": "GE_Mend"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Burn"
+      "name": "GE_Burn"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Chill"
+      "name": "GE_Chill"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Freeze"
+      "name": "GE_Freeze"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Staff"
+      "name": "GE_Staff"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Focus"
+      "name": "GE_Focus"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Inspiration"
+      "name": "GE_Inspiration"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Barrier"
+      "name": "GE_Barrier"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Shatter",
+      "name": "GE_Shatter",
       "contains": {
-        "ApplicationRequiredTags": "State.Debuff"
+        "applicationRequiredTags": "State.Debuff"
       }
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Mage"
+      "name": "GC_Mage"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "E21-startup-effects-in-listed-order-at-level-1",
   "series": "E",
-  "title": "StartupEffects are applied in listed order, at level 1",
+  "title": "startupEffects are applied in listed order, at level 1",
   "spec": [
     "9.4.2",
     "9.9",
@@ -14,45 +14,45 @@
         "name": "Clerk",
         "attributes": [
           {
-            "Name": "Gold",
-            "BaseValue": 0
+            "name": "Gold",
+            "baseValue": 0
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Purse",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Purse",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Gold",
-            "Operation": "Override",
-            "Magnitude": 50
+            "attribute": "Gold",
+            "operation": "Override",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Bonus",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Bonus",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Gold",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Gold",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       },
       {
-        "Name": "Stipend",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Stipend",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Gold",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Curve": "Pay"
+            "attribute": "Gold",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "Pay"
             }
           }
         ]
@@ -60,59 +60,59 @@
     ],
     "curves": [
       {
-        "Name": "Pay",
-        "Points": [
+        "name": "Pay",
+        "points": [
           {
-            "In": 1,
-            "Out": 7
+            "in": 1,
+            "out": 7
           },
           {
-            "In": 2,
-            "Out": 100
+            "in": 2,
+            "out": 100
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Office",
-      "Placements": [
+      "name": "Office",
+      "placements": [
         {
-          "Controller": "Clerk",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Clerk",
+          "instanceId": "a",
+          "position": [
             0,
             0,
             0
           ],
-          "StartupEffects": [
+          "startupEffects": [
             {
-              "EffectClass": "Purse"
+              "effectClass": "Purse"
             },
             {
-              "EffectClass": "Bonus"
+              "effectClass": "Bonus"
             },
             {
-              "EffectClass": "Stipend"
+              "effectClass": "Stipend"
             }
           ]
         },
         {
-          "Controller": "Clerk",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Clerk",
+          "instanceId": "b",
+          "position": [
             5,
             0,
             0
           ],
-          "StartupEffects": [
+          "startupEffects": [
             {
-              "EffectClass": "Bonus"
+              "effectClass": "Bonus"
             },
             {
-              "EffectClass": "Stipend"
+              "effectClass": "Stipend"
             },
             {
-              "EffectClass": "Purse"
+              "effectClass": "Purse"
             }
           ]
         }

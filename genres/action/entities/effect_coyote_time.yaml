@@ -6,11 +6,11 @@
 # ability) tell real ground from the grace window; GA_Jump itself only needs State.Grounded.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_CoyoteTime
-DurationPolicy: HasDuration
-Duration:
-  Type: AttributeBased
-  BackingAttribute: CoyoteTimeDuration
-  Source: Target
-GrantedTags:
+name: GE_CoyoteTime
+durationPolicy: HasDuration
+duration:
+  type: AttributeBased
+  backingAttribute: CoyoteTimeDuration
+  source: Target
+grantedTags:
   - Status.CoyoteTime

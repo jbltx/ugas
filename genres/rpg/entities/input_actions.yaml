@@ -4,66 +4,66 @@
 # Move and Look are standard 2D axes for character movement and camera control.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: BasicAttack
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: BasicAttack
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Attack
-Metadata:
-  DisplayName: Basic Attack
-  Description: Primary melee or ranged attack
-  Category: Combat
+metadata:
+  displayName: Basic Attack
+  description: Primary melee or ranged attack
+  category: Combat
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Ability1
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Ability1
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Active
-Metadata:
-  DisplayName: Ability 1
-  Description: First ability hotbar slot
-  Category: Combat
+metadata:
+  displayName: Ability 1
+  description: First ability hotbar slot
+  category: Combat
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Ability2
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Ability2
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Active
-Metadata:
-  DisplayName: Ability 2
-  Description: Second ability hotbar slot
-  Category: Combat
+metadata:
+  displayName: Ability 2
+  description: Second ability hotbar slot
+  category: Combat
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Move
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Move
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Move
-  Description: Directional movement vector
-  Category: Movement
+metadata:
+  displayName: Move
+  description: Directional movement vector
+  category: Movement
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Look
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Look
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Look
-  Description: Camera orientation
-  Category: Movement
+metadata:
+  displayName: Look
+  description: Camera orientation
+  category: Movement

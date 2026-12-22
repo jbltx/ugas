@@ -16,60 +16,60 @@
         "name": "Crate",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Shock",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Shock",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": 5,
-          "Affiliation": "Any"
+        "area": {
+          "shape": "Sphere",
+          "radius": 5,
+          "affiliation": "Any"
         }
       }
     ],
     "scene": {
-      "Name": "Yard",
-      "Placements": [
+      "name": "Yard",
+      "placements": [
         {
-          "Controller": "Crate",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Crate",
+          "instanceId": "a",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Crate",
-          "InstanceId": "bomb",
-          "Position": [
+          "controller": "Crate",
+          "instanceId": "bomb",
+          "position": [
             1,
             0,
             0
           ],
-          "StartupEffects": [
+          "startupEffects": [
             {
-              "EffectClass": "Shock"
+              "effectClass": "Shock"
             }
           ]
         },
         {
-          "Controller": "Crate",
-          "InstanceId": "c",
-          "Position": [
+          "controller": "Crate",
+          "instanceId": "c",
+          "position": [
             2,
             0,
             0

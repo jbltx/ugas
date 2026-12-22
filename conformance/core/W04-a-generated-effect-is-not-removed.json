@@ -10,8 +10,8 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "owned_tags": [
@@ -19,17 +19,17 @@
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "GrantedTags": [
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "grantedTags": [
           "State.Debuff.Burning"
         ]
       },
       {
-        "Name": "Cleanse",
-        "DurationPolicy": "Instant",
-        "RemoveEffectsWithTags": [
+        "name": "Cleanse",
+        "durationPolicy": "Instant",
+        "removeEffectsWithTags": [
           "State.Debuff"
         ]
       }

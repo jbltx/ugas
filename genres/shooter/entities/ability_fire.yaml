@@ -12,27 +12,26 @@
 # update while the trigger is held; the cooldown tag rejects all but one request per 1 / FireRate.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Fire
-Tags:
-  AbilityTags:
-    - Ability.Type.Fire
-    - DamageType.Ballistic
-  ActivationRequiredTags:
-    - Weapon.Equipped
-  ActivationBlockedTags:
-    - State.Reloading
-Cost: GE_FireCost
-Cooldown: GE_FireCooldown
-Tasks:
-  - Type: WaitTargetData
-    Params:
+name: GA_Fire
+abilityTags:
+  - Ability.Type.Fire
+  - DamageType.Ballistic
+activationRequiredTags:
+  - Weapon.Equipped
+activationBlockedTags:
+  - State.Reloading
+cost: GE_FireCost
+cooldown: GE_FireCooldown
+tasks:
+  - type: WaitTargetData
+    params:
       TargetingMethod: HitscanTrace
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_BallisticDamage
-      MaxRange: 200.0
-      Affiliation: Hostile
-Metadata:
-  DisplayName: Fire
-  Description: Fire the equipped weapon at the hostile target under the crosshair
-  Icon: ui/icons/fire.png
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_BallisticDamage
+      maxRange: 200.0
+      affiliation: Hostile
+metadata:
+  displayName: Fire
+  description: Fire the equipped weapon at the hostile target under the crosshair
+  icon: ui/icons/fire.png

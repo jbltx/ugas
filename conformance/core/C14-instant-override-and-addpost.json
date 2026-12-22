@@ -9,30 +9,30 @@
   "world": {
     "attributes": [
       {
-        "Name": "Level",
-        "BaseValue": 100
+        "name": "Level",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Reset",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Reset",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Level",
-            "Operation": "Override",
-            "Magnitude": 40
+            "attribute": "Level",
+            "operation": "Override",
+            "magnitude": 40
           }
         ]
       },
       {
-        "Name": "Bonus",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Bonus",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Level",
-            "Operation": "AddPost",
-            "Magnitude": 5
+            "attribute": "Level",
+            "operation": "AddPost",
+            "magnitude": 5
           }
         ]
       }

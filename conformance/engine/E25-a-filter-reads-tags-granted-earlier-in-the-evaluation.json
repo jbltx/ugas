@@ -5,27 +5,27 @@
   "spec": [
     "17.4"
   ],
-  "comment": "Regions in declared order: Gate (sphere [0, 0, 0], r 5, grants Pass.Gate), Vault (sphere [0, 0, 0], r 3, RequireTags Pass.Gate, grants Zone.Vault), Crypt (sphere [100, 0, 0], r 3, RequireTags Pass.Yard, grants Zone.Crypt), Yard (sphere [100, 0, 0], r 5, grants Pass.Yard). `a` is placed at [0, 0, 0] and `b` at [100, 0, 0]. Evaluation at load, region by region (17.4 rule 6): Gate grants a Pass.Gate, so a matches Vault when Vault's turn comes and enters it: Zone.Vault 1 (17.4 rule 7). Crypt comes before Yard, so b does not hold Pass.Yard at Crypt's turn: not an occupant, Zone.Crypt 0; then Yard grants Pass.Yard. The evaluation at 1, with nobody moving, finds b matching Crypt: Zone.Crypt 1.",
+  "comment": "Regions in declared order: Gate (sphere [0, 0, 0], r 5, grants Pass.Gate), Vault (sphere [0, 0, 0], r 3, requireTags Pass.Gate, grants Zone.Vault), Crypt (sphere [100, 0, 0], r 3, requireTags Pass.Yard, grants Zone.Crypt), Yard (sphere [100, 0, 0], r 5, grants Pass.Yard). `a` is placed at [0, 0, 0] and `b` at [100, 0, 0]. Evaluation at load, region by region (17.4 rule 6): Gate grants a Pass.Gate, so a matches Vault when Vault's turn comes and enters it: Zone.Vault 1 (17.4 rule 7). Crypt comes before Yard, so b does not hold Pass.Yard at Crypt's turn: not an occupant, Zone.Crypt 0; then Yard grants Pass.Yard. The evaluation at 1, with nobody moving, finds b matching Crypt: Zone.Crypt 1.",
   "world": {
     "configurations": [
       {
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -34,87 +34,87 @@
       }
     ],
     "scene": {
-      "Name": "Keep",
-      "Placements": [
+      "name": "Keep",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "a",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Walker",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "b",
+          "position": [
             100,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Gate",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Gate",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 5,
-          "GrantedTags": [
+          "radius": 5,
+          "grantedTags": [
             "Pass.Gate"
           ]
         },
         {
-          "Name": "Vault",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Vault",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 3,
-          "Filter": {
-            "RequireTags": [
+          "radius": 3,
+          "filter": {
+            "requireTags": [
               "Pass.Gate"
             ]
           },
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Vault"
           ]
         },
         {
-          "Name": "Crypt",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Crypt",
+          "shape": "Sphere",
+          "origin": [
             100,
             0,
             0
           ],
-          "Radius": 3,
-          "Filter": {
-            "RequireTags": [
+          "radius": 3,
+          "filter": {
+            "requireTags": [
               "Pass.Yard"
             ]
           },
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Crypt"
           ]
         },
         {
-          "Name": "Yard",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Yard",
+          "shape": "Sphere",
+          "origin": [
             100,
             0,
             0
           ],
-          "Radius": 5,
-          "GrantedTags": [
+          "radius": 5,
+          "grantedTags": [
             "Pass.Yard"
           ]
         }

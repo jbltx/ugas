@@ -1,28 +1,28 @@
 {
   "id": "S36-a-snapshot-of-another-controller-is-refused",
   "series": "S",
-  "title": "A document whose OwnerActorID is not the controller's: the load is refused as unknown-reference",
+  "title": "A document whose ownerActorId is not the controller's: the load is refused as unknown-reference",
   "spec": [
     "14.4.1"
   ],
-  "comment": "OwnerActorID is hero; the controller's identity is controller. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "ownerActorId is hero; the controller's identity is controller. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 10
+        "name": "Armor",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       }
@@ -37,30 +37,30 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "hero",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "hero",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 10
+                "name": "Armor",
+                "baseValue": 10
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Shield",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 3
+            "handle": "1",
+            "effectClass": "Shield",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 3
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       }
     }
   ],

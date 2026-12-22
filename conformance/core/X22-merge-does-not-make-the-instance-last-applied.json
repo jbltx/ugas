@@ -10,32 +10,32 @@
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 10
+        "name": "Armor",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Brand",
-        "DurationPolicy": "HasDuration",
-        "Duration": 8,
-        "ExecutionPolicy": "RunInMerge",
-        "Modifiers": [
+        "name": "Brand",
+        "durationPolicy": "HasDuration",
+        "duration": 8,
+        "executionPolicy": "RunInMerge",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Override",
-            "Magnitude": 50
+            "attribute": "Armor",
+            "operation": "Override",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Seal",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Seal",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Override",
-            "Magnitude": 70
+            "attribute": "Armor",
+            "operation": "Override",
+            "magnitude": 70
           }
         ]
       }

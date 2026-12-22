@@ -1,0 +1,7 @@
+# label: valid — kind decides: a $schema that names another type is a note for tools, not a refusal
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+kind: AttributeSet
+name: KindDecides
+attributes:
+  - name: Health
+    defaultBaseValue: 100

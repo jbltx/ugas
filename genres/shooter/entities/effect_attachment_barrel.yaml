@@ -5,19 +5,19 @@
 # EffectiveRange is a flat additive bonus: 50 + 30 = 80.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_AttachmentBarrel
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: Spread
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.5
-    Channel: Attachments
-  - Attribute: EffectiveRange
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 30.0
-GrantedTags:
+name: GE_AttachmentBarrel
+durationPolicy: Infinite
+modifiers:
+  - attribute: Spread
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.5
+    channel: Attachments
+  - attribute: EffectiveRange
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 30.0
+grantedTags:
   - Weapon.Attachment.Barrel

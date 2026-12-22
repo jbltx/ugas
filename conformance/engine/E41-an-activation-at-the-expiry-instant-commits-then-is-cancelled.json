@@ -13,71 +13,69 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Rage",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "GrantedAbilities": [
+        "name": "Rage",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedAbilities": [
           {
-            "AbilityClass": "Roar"
+            "abilityClass": "Roar"
           }
         ]
       },
       {
-        "Name": "RoarCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "RoarCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -30
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -30
           }
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Roar",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Roaring"
-          ]
-        },
-        "Tasks": [
+        "name": "Roar",
+        "activationOwnedTags": [
+          "State.Roaring"
+        ],
+        "tasks": [
           {
-            "Type": "WaitDelay",
-            "Params": {
-              "Duration": 2
+            "type": "WaitDelay",
+            "params": {
+              "duration": 2
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Hit"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Hit"
             }
           }
         ],
-        "Cost": "RoarCost"
+        "cost": "RoarCost"
       }
     ]
   },

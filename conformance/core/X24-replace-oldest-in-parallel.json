@@ -6,32 +6,32 @@
     "9.6",
     "12.4"
   ],
-  "comment": "Bleed lasts 6, adds 10 Damage and holds State.Bleeding and Cue.Bleed; MaxInstances 3, OverflowPolicy ReplaceOldest. Applications at 0, 1 and 2 fill the cap. The one at 3 is made as below the cap, then the instance that became active first (applied at 0) is removed (9.6 \"At the cap\"). The count stays at 3, the tag count goes 3, 4, 3 and the cue count never reaches 0, so the only cue notifications are Add at 0 and Remove at 9. The instances applied at 1, 2 and 3 expire at 7, 8 and 9.",
+  "comment": "Bleed lasts 6, adds 10 Damage and holds State.Bleeding and Cue.Bleed; maxInstances 3, overflowPolicy ReplaceOldest. Applications at 0, 1 and 2 fill the cap. The one at 3 is made as below the cap, then the instance that became active first (applied at 0) is removed (9.6 \"At the cap\"). The count stays at 3, the tag count goes 3, 4, 3 and the cue count never reaches 0, so the only cue notifications are Add at 0 and Remove at 9. The instances applied at 1, 2 and 3 expire at 7, 8 and 9.",
   "world": {
     "attributes": [
       {
-        "Name": "Damage",
-        "BaseValue": 0
+        "name": "Damage",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Bleed",
-        "DurationPolicy": "HasDuration",
-        "Duration": 6,
-        "MaxInstances": 3,
-        "OverflowPolicy": "ReplaceOldest",
-        "Modifiers": [
+        "name": "Bleed",
+        "durationPolicy": "HasDuration",
+        "duration": 6,
+        "maxInstances": 3,
+        "overflowPolicy": "ReplaceOldest",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Damage",
+            "operation": "Add",
+            "magnitude": 10
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Bleeding"
         ],
-        "GameplayCues": [
+        "gameplayCues": [
           "Cue.Bleed"
         ]
       }

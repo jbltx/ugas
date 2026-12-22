@@ -12,58 +12,58 @@
   "world": {
     "attributes": [
       {
-        "Name": "Hits",
-        "BaseValue": 0
+        "name": "Hits",
+        "baseValue": 0
       }
     ],
     "curves": [
       {
-        "Name": "DashTime",
-        "Points": [
+        "name": "DashTime",
+        "points": [
           {
-            "In": 1,
-            "Out": 2
+            "in": 1,
+            "out": 2
           },
           {
-            "In": 3,
-            "Out": 5
+            "in": 3,
+            "out": 5
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "DashCooldown",
-        "DurationPolicy": "HasDuration",
-        "Duration": {
-          "Type": "ScalableFloat",
-          "Curve": "DashTime"
+        "name": "DashCooldown",
+        "durationPolicy": "HasDuration",
+        "duration": {
+          "type": "ScalableFloat",
+          "curve": "DashTime"
         },
-        "GrantedTags": [
+        "grantedTags": [
           "Cooldown.Dash"
         ]
       },
       {
-        "Name": "Ping",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Ping",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Hits",
-            "Operation": "Add",
-            "Magnitude": 1
+            "attribute": "Hits",
+            "operation": "Add",
+            "magnitude": 1
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Dash",
-        "Cooldown": "DashCooldown",
-        "Tasks": [
+        "name": "Dash",
+        "cooldown": "DashCooldown",
+        "tasks": [
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Ping"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Ping"
             }
           }
         ]

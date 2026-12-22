@@ -3,111 +3,111 @@
 # standalone entity set.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
-Tags:
+tags:
   # --- Damage types (used by abilities, immunities, and conditional effects) ---
-  - Tag: DamageType.Physical
-    Description: Physical (weapon) damage
-    AllowMultiple: false
-  - Tag: DamageType.Fire
-    Description: Fire elemental damage
-    AllowMultiple: false
-  - Tag: DamageType.Cold
-    Description: Cold elemental damage
-    AllowMultiple: false
-  - Tag: DamageType.Lightning
-    Description: Lightning elemental damage
-    AllowMultiple: false
-  - Tag: DamageType.Poison
-    Description: Poison damage, typically applied over time
-    AllowMultiple: false
+  - tag: DamageType.Physical
+    description: Physical (weapon) damage
+    allowMultiple: false
+  - tag: DamageType.Fire
+    description: Fire elemental damage
+    allowMultiple: false
+  - tag: DamageType.Cold
+    description: Cold elemental damage
+    allowMultiple: false
+  - tag: DamageType.Lightning
+    description: Lightning elemental damage
+    allowMultiple: false
+  - tag: DamageType.Poison
+    description: Poison damage, typically applied over time
+    allowMultiple: false
 
   # --- Ability classification ---
-  - Tag: Ability.Type.Melee
-    Description: Close-range physical ability
-    AllowMultiple: false
-  - Tag: Ability.Type.Ranged
-    Description: Projectile or distance physical ability
-    AllowMultiple: false
-  - Tag: Ability.Type.Spell
-    Description: Magic ability that consumes mana
-    AllowMultiple: false
+  - tag: Ability.Type.Melee
+    description: Close-range physical ability
+    allowMultiple: false
+  - tag: Ability.Type.Ranged
+    description: Projectile or distance physical ability
+    allowMultiple: false
+  - tag: Ability.Type.Spell
+    description: Magic ability that consumes mana
+    allowMultiple: false
 
   # --- Combat status (vocabulary for conditional damage buckets and immunities; of these only
   #     Immunity.Physical is read by a shipped effect, and none has a shipped source) ---
-  - Tag: Status.Vulnerable
-    Description: Target takes increased damage while present
-    AllowMultiple: false
-  - Tag: Status.FightingElite
-    Description: Source is engaged with an elite enemy
-    AllowMultiple: false
-  - Tag: Immunity.Physical
-    Description: Target refuses GE_BasicAttackDamage (its ApplicationBlockedTags)
-    AllowMultiple: false
-  - Tag: Immunity.Fire
-    Description: Target ignores incoming fire damage
-    AllowMultiple: false
+  - tag: Status.Vulnerable
+    description: Target takes increased damage while present
+    allowMultiple: false
+  - tag: Status.FightingElite
+    description: Source is engaged with an elite enemy
+    allowMultiple: false
+  - tag: Immunity.Physical
+    description: Target refuses GE_BasicAttackDamage (its applicationBlockedTags)
+    allowMultiple: false
+  - tag: Immunity.Fire
+    description: Target ignores incoming fire damage
+    allowMultiple: false
 
   # --- Items (granted by equip effects) ---
-  - Tag: Item.Equipped.Weapon
-    Description: A weapon is equipped in the main hand
-    AllowMultiple: false
-  - Tag: Item.Equipped.Armor
-    Description: A body armor piece is equipped
-    AllowMultiple: false
-  - Tag: Item.Type.Sword
-    Description: Item is a sword
-    AllowMultiple: false
-  - Tag: Item.Rarity.Legendary
-    Description: Item is of legendary rarity
-    AllowMultiple: false
+  - tag: Item.Equipped.Weapon
+    description: A weapon is equipped in the main hand
+    allowMultiple: false
+  - tag: Item.Equipped.Armor
+    description: A body armor piece is equipped
+    allowMultiple: false
+  - tag: Item.Type.Sword
+    description: Item is a sword
+    allowMultiple: false
+  - tag: Item.Rarity.Legendary
+    description: Item is of legendary rarity
+    allowMultiple: false
 
   # --- Character classes ---
-  - Tag: Class.Barbarian
-    Description: Strength-based melee class
-    AllowMultiple: false
-  - Tag: Class.Sorcerer
-    Description: Intelligence-based caster class
-    AllowMultiple: false
-  - Tag: Class.Rogue
-    Description: Dexterity-based skirmisher class
-    AllowMultiple: false
+  - tag: Class.Barbarian
+    description: Strength-based melee class
+    allowMultiple: false
+  - tag: Class.Sorcerer
+    description: Intelligence-based caster class
+    allowMultiple: false
+  - tag: Class.Rogue
+    description: Dexterity-based skirmisher class
+    allowMultiple: false
 
   # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
-  - Tag: State.Alive
-    Description: Entity is alive and active; controller OwnedTags
-    AllowMultiple: false
-  - Tag: State.Dead
-    Description: Entity is dead; granted by GE_Dead, blocks abilities and the OnFoot action set
-    AllowMultiple: false
+  - tag: State.Alive
+    description: Entity is alive and active; controller ownedTags
+    allowMultiple: false
+  - tag: State.Dead
+    description: Entity is dead; granted by GE_Dead, blocks abilities and the OnFoot action set
+    allowMultiple: false
 
   # --- Buffs and debuffs (granted by Effects) ---
-  - Tag: State.Buff.Regenerating
-    Description: Health is regenerating over time (GE_Regeneration)
-    AllowMultiple: false
-  - Tag: State.Debuff.Stunned
-    Description: Cannot act; granted by GE_Stunned, blocks ability activation
-    AllowMultiple: false
+  - tag: State.Buff.Regenerating
+    description: Health is regenerating over time (GE_Regeneration)
+    allowMultiple: false
+  - tag: State.Debuff.Stunned
+    description: Cannot act; granted by GE_Stunned, blocks ability activation
+    allowMultiple: false
 
   # --- Ability input classification (routes hotbar and movement inputs) ---
-  - Tag: Ability.Type.Attack
-    Description: Basic attack bound to the primary attack input
-    AllowMultiple: false
-  - Tag: Ability.Type.Active
-    Description: Active skill bound to a hotbar slot
-    AllowMultiple: false
-  - Tag: Ability.Type.Movement
-    Description: Locomotion and camera input
-    AllowMultiple: false
+  - tag: Ability.Type.Attack
+    description: Basic attack bound to the primary attack input
+    allowMultiple: false
+  - tag: Ability.Type.Active
+    description: Active skill bound to a hotbar slot
+    allowMultiple: false
+  - tag: Ability.Type.Movement
+    description: Locomotion and camera input
+    allowMultiple: false
 
   # --- Cooldowns (granted by the abilities' cooldown Effects) ---
-  - Tag: Cooldown.Ability.Whirlwind
-    Description: Whirlwind is on cooldown
-    AllowMultiple: false
-  - Tag: Cooldown.Ability.FlameStrike
-    Description: Flame Strike is on cooldown
-    AllowMultiple: false
+  - tag: Cooldown.Ability.Whirlwind
+    description: Whirlwind is on cooldown
+    allowMultiple: false
+  - tag: Cooldown.Ability.FlameStrike
+    description: Flame Strike is on cooldown
+    allowMultiple: false
 
   # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
-  - Tag: GameplayCue.Character.Damage
-    Description: Plays hit feedback when a character takes damage
-    AllowMultiple: false
+  - tag: GameplayCue.Character.Damage
+    description: Plays hit feedback when a character takes damage
+    allowMultiple: false

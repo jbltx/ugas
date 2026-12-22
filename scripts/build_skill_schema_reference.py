@@ -119,11 +119,12 @@ How to read it:
 - **The schemas are closed.** Objects set `additionalProperties: false`, so a field
   that is not listed below is a validation error, not an extension point. The only
   open objects are the ones that say otherwise: maps keyed by a name (their
-  `additionalProperties` gives the value type) and the scene's `Metadata`.
-- **Keys are PascalCase** (`DurationPolicy`, `GrantedTags`) and enum values are
-  case-sensitive.
-- **Every document starts with `$schema`**, the URL of its schema. A document without
-  one is invalid.
+  `additionalProperties` gives the value type) and the scene's `metadata`.
+- **Keys are camelCase** (`durationPolicy`, `grantedTags`) and enum values are
+  case-sensitive PascalCase (`HasDuration`).
+- **Every document names its type**, by `kind` (`kind: GameplayEffect`) or by
+  `$schema`, the URL of its schema. With both, `kind` decides. A document with
+  neither is invalid.
 - **`%%UGAS_VERSION%%`** is the repository's version placeholder, copied through from
   the sources. Inside the UGAS repository it is what a `$schema` URL must contain; in
   any other project replace it with the concrete version being targeted: `latest` in
@@ -138,8 +139,8 @@ How to read it:
   `python3 <this skill's directory>/scripts/validate_dir.py <directory of the entity files>`.
   It checks every document against these schemas and every name against the set, and
   the set is done when it reports `all_valid: true`. A field that reads as natural can
-  still be missing from a schema (a tag registry has no `Metadata`; each tag carries
-  its own `Description`): the validator tells.
+  still be missing from a schema (a tag registry has no `metadata`; each tag carries
+  its own `description`): the validator tells.
 """
 
 

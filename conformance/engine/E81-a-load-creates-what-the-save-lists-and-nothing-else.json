@@ -16,12 +16,12 @@
         "name": "Soldier",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 0
+            "name": "Armor",
+            "baseValue": 0
           }
         ],
         "owned_tags": [
@@ -35,52 +35,52 @@
     ],
     "effects": [
       {
-        "Name": "Wound",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Wound",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       },
       {
-        "Name": "Plate",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Plate",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Camp",
-      "Placements": [
+      "name": "Camp",
+      "placements": [
         {
-          "Controller": "Soldier",
-          "InstanceId": "elite",
-          "Position": [
+          "controller": "Soldier",
+          "instanceId": "elite",
+          "position": [
             0,
             0,
             0
           ],
-          "StartupTags": [
+          "startupTags": [
             "Rank.Elite"
           ],
-          "StartupEffects": [
+          "startupEffects": [
             {
-              "EffectClass": "Plate"
+              "effectClass": "Plate"
             }
           ]
         },
         {
-          "Controller": "Soldier",
-          "InstanceId": "recruit",
-          "Position": [
+          "controller": "Soldier",
+          "instanceId": "recruit",
+          "position": [
             5,
             0,
             0
@@ -94,68 +94,68 @@
       "at": 1,
       "id": "game",
       "load": {
-        "Version": 1,
-        "Scene": "Camp",
-        "Time": 100,
-        "Instances": [
+        "version": 1,
+        "scene": "Camp",
+        "time": 100,
+        "instances": [
           {
-            "InstanceId": "summon",
-            "Controller": "Soldier",
-            "Team": "blue",
-            "Position": [
+            "instanceId": "summon",
+            "controller": "Soldier",
+            "team": "blue",
+            "position": [
               1,
               0,
               0
             ],
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "summon",
-              "AttributeSets": [
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "summon",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 40
+                      "name": "Health",
+                      "baseValue": 40
                     },
                     {
-                      "Name": "Armor",
-                      "BaseValue": 0
+                      "name": "Armor",
+                      "baseValue": 0
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [],
-              "GrantedAbilities": []
+              "activeEffects": [],
+              "grantedAbilities": []
             }
           },
           {
-            "InstanceId": "elite",
-            "Position": [
+            "instanceId": "elite",
+            "position": [
               2,
               0,
               0
             ],
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "elite",
-              "AttributeSets": [
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "elite",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 70
+                      "name": "Health",
+                      "baseValue": 70
                     },
                     {
-                      "Name": "Armor",
-                      "BaseValue": 0
+                      "name": "Armor",
+                      "baseValue": 0
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [],
-              "GrantedAbilities": []
+              "activeEffects": [],
+              "grantedAbilities": []
             }
           }
         ]

@@ -1,7 +1,7 @@
 {
   "id": "X07-merge-keeps-the-period-schedule",
   "series": "X",
-  "title": "A merge does not reset the period or re-fire ExecuteOnApplication",
+  "title": "A merge does not reset the period or re-fire executeOnApplication",
   "spec": [
     "9.6",
     "9.3"
@@ -10,27 +10,27 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Period": {
-          "Period": 2.0,
-          "ExecuteOnApplication": true
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "period": {
+          "period": 2.0,
+          "executeOnApplication": true
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ],
-        "ExecutionPolicy": "RunInMerge"
+        "executionPolicy": "RunInMerge"
       }
     ]
   },

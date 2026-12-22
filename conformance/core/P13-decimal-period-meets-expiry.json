@@ -9,23 +9,23 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Sting",
-        "DurationPolicy": "HasDuration",
-        "Duration": 0.3,
-        "Period": {
-          "Period": 0.1
+        "name": "Sting",
+        "durationPolicy": "HasDuration",
+        "duration": 0.3,
+        "period": {
+          "period": 0.1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       }

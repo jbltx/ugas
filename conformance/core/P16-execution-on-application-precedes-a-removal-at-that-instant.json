@@ -5,52 +5,52 @@
   "spec": [
     "9.3"
   ],
-  "comment": "9.3 rules 1 and 6. The execution added by ExecuteOnApplication is part of the application, so it is not one of the scheduled executions a removal at that instant prevents. Burn and Chill are both applied at t = 2 and removed at t = 2. Burn executes on application: one execution, Health 95, and the write is permanent. Chill does not: its first execution would be due at 3, so it never executes and Mana stays 100. Neither holds its tag at the end of the instant, and nothing executes at 3 or 4.",
+  "comment": "9.3 rules 1 and 6. The execution added by executeOnApplication is part of the application, so it is not one of the scheduled executions a removal at that instant prevents. Burn and Chill are both applied at t = 2 and removed at t = 2. Burn executes on application: one execution, Health 95, and the write is permanent. Chill does not: its first execution would be due at 3, so it never executes and Mana stays 100. Neither holds its tag at the end of the instant, and nothing executes at 3 or 4.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1.0,
-          "ExecuteOnApplication": true
+        "name": "Burn",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1.0,
+          "executeOnApplication": true
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Burning"
         ]
       },
       {
-        "Name": "Chill",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1.0,
-          "ExecuteOnApplication": false
+        "name": "Chill",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1.0,
+          "executeOnApplication": false
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -5
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Chilled"
         ]
       }

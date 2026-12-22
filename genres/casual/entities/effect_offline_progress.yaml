@@ -7,9 +7,9 @@
 # engine (e.g. Currency += CurrencyPerSecond * min(OfflineSeconds, OfflineCap) * OfflineEfficiency).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_OfflineProgress
-DurationPolicy: Instant
-Executions:
-  - CalculatorClass: ExecCalc_OfflineProgress
-GameplayCues:
+name: GE_OfflineProgress
+durationPolicy: Instant
+executions:
+  - calculatorClass: ExecCalc_OfflineProgress
+gameplayCues:
   - GameplayCue.Idle.WelcomeBack

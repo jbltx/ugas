@@ -2,10 +2,10 @@
 # Cooldown.* (§8.3): the ability is on cooldown exactly while the owner has that tag.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_ExampleCooldown
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 2.0
-GrantedTags:
+name: GE_ExampleCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 2.0
+grantedTags:
   - Cooldown.Ability.Example

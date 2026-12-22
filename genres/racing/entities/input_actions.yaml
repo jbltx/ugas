@@ -3,73 +3,73 @@
 # Look provides a free-look camera axis while driving.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Steer
-ValueType: Axis1D
-TriggerBehavior: WhileHeld
-Tags:
-  ActionTags:
+name: Steer
+valueType: Axis1D
+triggerBehavior: WhileHeld
+tags:
+  actionTags:
     - Input.Type.Driving
-Metadata:
-  DisplayName: Steer
-  Description: Horizontal steering axis (-1 full left, +1 full right)
-  Category: Driving
+metadata:
+  displayName: Steer
+  description: Horizontal steering axis (-1 full left, +1 full right)
+  category: Driving
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Throttle
-ValueType: Axis1D
-TriggerBehavior: WhileHeld
-Tags:
-  ActionTags:
+name: Throttle
+valueType: Axis1D
+triggerBehavior: WhileHeld
+tags:
+  actionTags:
     - Input.Type.Driving
-Metadata:
-  DisplayName: Throttle
-  Description: Analog throttle input (0 idle, 1 full power)
-  Category: Driving
+metadata:
+  displayName: Throttle
+  description: Analog throttle input (0 idle, 1 full power)
+  category: Driving
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Brake
-ValueType: Axis1D
-TriggerBehavior: WhileHeld
-Tags:
-  ActionTags:
+name: Brake
+valueType: Axis1D
+triggerBehavior: WhileHeld
+tags:
+  actionTags:
     - Input.Type.Driving
-Metadata:
-  DisplayName: Brake
-  Description: Analog brake input (0 no braking, 1 full braking)
-  Category: Driving
+metadata:
+  displayName: Brake
+  description: Analog brake input (0 no braking, 1 full braking)
+  category: Driving
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Boost
-ValueType: Digital
-TriggerBehavior: OnPressed
-Tags:
-  ActionTags:
+name: Boost
+valueType: Digital
+triggerBehavior: OnPressed
+tags:
+  actionTags:
     - Ability.Type.Boost
-Metadata:
-  DisplayName: Boost
-  Description: Activate nitro boost
-  Category: Driving
+metadata:
+  displayName: Boost
+  description: Activate nitro boost
+  category: Driving
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Drift
-ValueType: Digital
-TriggerBehavior: WhileHeld
-Tags:
-  ActionTags:
+name: Drift
+valueType: Digital
+triggerBehavior: WhileHeld
+tags:
+  actionTags:
     - Ability.Type.Handling
-Metadata:
-  DisplayName: Drift
-  Description: Hold to initiate and sustain a drift through corners
-  Category: Driving
+metadata:
+  displayName: Drift
+  description: Hold to initiate and sustain a drift through corners
+  category: Driving
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Look
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-Tags:
-  ActionTags:
+name: Look
+valueType: Axis2D
+triggerBehavior: WhileHeld
+tags:
+  actionTags:
     - Input.Type.Driving
-Metadata:
-  DisplayName: Look
-  Description: Free-look camera axis for glancing around while driving
-  Category: Driving
+metadata:
+  displayName: Look
+  description: Free-look camera axis for glancing around while driving
+  category: Driving

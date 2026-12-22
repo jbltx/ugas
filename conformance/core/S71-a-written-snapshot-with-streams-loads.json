@@ -12,25 +12,25 @@
     "seed": "42",
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Hail",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Period": {
-          "Period": 1
+        "name": "Hail",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "period": {
+          "period": 1
         },
-        "Executions": [
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ]
@@ -47,41 +47,41 @@
       "at": 5,
       "id": "written",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Health",
-                "BaseValue": 98
+                "name": "Health",
+                "baseValue": 98
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "4",
-            "EffectClass": "Hail",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1.5,
-            "PeriodicState": {
-              "PeriodElapsed": 0.5,
-              "ExecutionCount": 2
+            "handle": "4",
+            "effectClass": "Hail",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1.5,
+            "periodicState": {
+              "periodElapsed": 0.5,
+              "executionCount": 2
             },
-            "Stream": {
-              "Profile": "ugas-pcg32-v1",
-              "State": "6594675440590357916",
-              "Increment": "1",
-              "Draws": 2
+            "stream": {
+              "profile": "ugas-pcg32-v1",
+              "state": "6594675440590357916",
+              "increment": "1",
+              "draws": 2
             }
           }
         ],
-        "LastEffectHandle": "4",
-        "GrantedAbilities": []
+        "lastEffectHandle": "4",
+        "grantedAbilities": []
       }
     },
     {
@@ -101,27 +101,27 @@
       "at": 12,
       "id": "seeded",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Health",
-                "BaseValue": 50
+                "name": "Health",
+                "baseValue": 50
               }
             ]
           }
         ],
-        "ActiveEffects": [],
-        "LastEffectHandle": "9",
-        "GrantedAbilities": [],
-        "Stream": {
-          "Profile": "ugas-pcg32-v1",
-          "State": "11128187739024068158",
-          "Increment": "1",
-          "Draws": 2
+        "activeEffects": [],
+        "lastEffectHandle": "9",
+        "grantedAbilities": [],
+        "stream": {
+          "profile": "ugas-pcg32-v1",
+          "state": "11128187739024068158",
+          "increment": "1",
+          "draws": 2
         }
       }
     },
@@ -173,8 +173,8 @@
         "Health": 91
       },
       "stream": {
-        "State": "11128187739024068158",
-        "Draws": 2
+        "state": "11128187739024068158",
+        "draws": 2
       },
       "effects": []
     },

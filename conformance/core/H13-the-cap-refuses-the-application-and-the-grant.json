@@ -1,28 +1,28 @@
 {
   "id": "H13-the-cap-refuses-the-application-and-the-grant",
   "series": "H",
-  "title": "An application over MaxInstances fails and makes no grant",
+  "title": "An application over maxInstances fails and makes no grant",
   "spec": [
     "9.6",
     "9.8"
   ],
-  "comment": "Totem lasts 3, runs in parallel with MaxInstances 1, and grants Zap. a at 0 holds one grant. The application at 1 is over the cap and fails (9.6), so it makes no grant (9.8 rule 1). a expires at 3.",
+  "comment": "Totem lasts 3, runs in parallel with maxInstances 1, and grants Zap. a at 0 holds one grant. The application at 1 is over the cap and fails (9.6), so it makes no grant (9.8 rule 1). a expires at 3.",
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Totem",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "MaxInstances": 1,
-        "GrantedAbilities": [
+        "name": "Totem",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "maxInstances": 1,
+        "grantedAbilities": [
           {
-            "AbilityClass": "Zap"
+            "abilityClass": "Zap"
           }
         ]
       }

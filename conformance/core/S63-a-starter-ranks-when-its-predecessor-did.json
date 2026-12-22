@@ -1,41 +1,41 @@
 {
   "id": "S63-a-starter-ranks-when-its-predecessor-did",
   "series": "S",
-  "title": "A record that starts in the gap gets an ActivationOrder when the record it follows had one, and none otherwise",
+  "title": "A record that starts in the gap gets an activationOrder when the record it follows had one, and none otherwise",
   "spec": [
     "14.3.5",
     "14.5"
   ],
-  "comment": "Two written documents: Ward (1 left) and Aura running, a second Ward waiting. In the first the running records carry ActivationOrder 5 and 6, in the second none. Advanced by 1.5, the first Ward expires and the second starts at 1, behind Aura, with 1.5 left. It gets an ActivationOrder in the first document, above 6, and none in the second (14.5): every running record carries one in the first, none in the second. A starter that took none would leave Aura ranked and itself not, which is malformed (14.4.1); one that always took one would make the second document malformed the same way.",
+  "comment": "Two written documents: Ward (1 left) and Aura running, a second Ward waiting. In the first the running records carry activationOrder 5 and 6, in the second none. Advanced by 1.5, the first Ward expires and the second starts at 1, behind Aura, with 1.5 left. It gets an activationOrder in the first document, above 6, and none in the second (14.5): every running record carries one in the first, none in the second. A starter that took none would leave Aura ranked and itself not, which is malformed (14.4.1); one that always took one would make the second document malformed the same way.",
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 0
+        "name": "Armor",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Ward",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ExecutionPolicy": "RunInSequence",
-        "Modifiers": [
+        "name": "Ward",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "executionPolicy": "RunInSequence",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       },
       {
-        "Name": "Aura",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Aura",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 1
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 1
           }
         ]
       }
@@ -45,54 +45,54 @@
     {
       "at": 0,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 0
+                "name": "Armor",
+                "baseValue": 0
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Ward",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1,
-            "ExecutionPolicyState": {
-              "QueueIndex": 0
+            "handle": "1",
+            "effectClass": "Ward",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1,
+            "executionPolicyState": {
+              "queueIndex": 0
             },
-            "ActivationOrder": 5
+            "activationOrder": 5
           },
           {
-            "Handle": "2",
-            "EffectClass": "Aura",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "ActivationOrder": 6
+            "handle": "2",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller",
+            "activationOrder": 6
           },
           {
-            "Handle": "3",
-            "EffectClass": "Ward",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 2,
-            "ExecutionPolicyState": {
-              "QueueIndex": 1
+            "handle": "3",
+            "effectClass": "Ward",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 2,
+            "executionPolicyState": {
+              "queueIndex": 1
             }
           }
         ],
-        "GrantedAbilities": [],
-        "LastEffectHandle": "3"
+        "grantedAbilities": [],
+        "lastEffectHandle": "3"
       },
       "by": 1.5,
       "as": "ranked"
@@ -100,52 +100,52 @@
     {
       "at": 0,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 0
+                "name": "Armor",
+                "baseValue": 0
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Ward",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1,
-            "ExecutionPolicyState": {
-              "QueueIndex": 0
+            "handle": "1",
+            "effectClass": "Ward",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1,
+            "executionPolicyState": {
+              "queueIndex": 0
             }
           },
           {
-            "Handle": "2",
-            "EffectClass": "Aura",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller"
+            "handle": "2",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
           },
           {
-            "Handle": "3",
-            "EffectClass": "Ward",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 2,
-            "ExecutionPolicyState": {
-              "QueueIndex": 1
+            "handle": "3",
+            "effectClass": "Ward",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 2,
+            "executionPolicyState": {
+              "queueIndex": 1
             }
           }
         ],
-        "GrantedAbilities": [],
-        "LastEffectHandle": "3"
+        "grantedAbilities": [],
+        "lastEffectHandle": "3"
       },
       "by": 1.5,
       "as": "unranked"
@@ -159,18 +159,18 @@
       "activation_order": true,
       "effects": [
         {
-          "EffectClass": "Aura",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller"
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
         },
         {
-          "EffectClass": "Ward",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1.5,
-          "QueueIndex": 0
+          "effectClass": "Ward",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1.5,
+          "queueIndex": 0
         }
       ]
     },
@@ -180,18 +180,18 @@
       "activation_order": false,
       "effects": [
         {
-          "EffectClass": "Aura",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller"
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
         },
         {
-          "EffectClass": "Ward",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1.5,
-          "QueueIndex": 0
+          "effectClass": "Ward",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1.5,
+          "queueIndex": 0
         }
       ]
     }

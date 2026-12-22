@@ -10,47 +10,47 @@
   "world": {
     "attributes": [
       {
-        "Name": "Heat",
-        "BaseValue": 80
+        "name": "Heat",
+        "baseValue": 80
       }
     ],
     "effects": [
       {
-        "Name": "Reset",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1.0
+        "name": "Reset",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1.0
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Heat",
-            "Operation": "Override",
-            "Magnitude": 50
+            "attribute": "Heat",
+            "operation": "Override",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Trickle",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1.0
+        "name": "Trickle",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1.0
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Heat",
-            "Operation": "AddPost",
-            "Magnitude": 3
+            "attribute": "Heat",
+            "operation": "AddPost",
+            "magnitude": 3
           }
         ]
       },
       {
-        "Name": "Spike",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Spike",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Heat",
-            "Operation": "Add",
-            "Magnitude": 20
+            "attribute": "Heat",
+            "operation": "Add",
+            "magnitude": 20
           }
         ]
       }

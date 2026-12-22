@@ -27,28 +27,28 @@ tasks/<id>/
 
 A prompt describes a mechanic in plain words and numbers, names the entities to create, and
 names the output directory, `ugas/<pack>/entities/`. It does not say which fields to use:
-choosing `RunInMerge`, a `Channel` or an attribute-referenced `Max` is the task.
+choosing `RunInMerge`, a `channel` or an attribute-referenced `max` is the task.
 
 | Task | What it asks for | The decision it tests |
 |---|---|---|
-| `poison-dot` | Damage over time that stacks | `Period` without an execution on application; `RunInParallel` |
-| `regen-and-cap` | Regeneration the hero starts with | Startup `StartupEffects`; clamping a periodic write |
-| `haste-and-chill` | Percentages that add within a kind and multiply across kinds | `Multiply` with a shared `Channel` |
+| `poison-dot` | Damage over time that stacks | `period` without an execution on application; `RunInParallel` |
+| `regen-and-cap` | Regeneration the hero starts with | Startup `startupEffects`; clamping a periodic write |
+| `haste-and-chill` | Percentages that add within a kind and multiply across kinds | `Multiply` with a shared `channel` |
 | `petrify` | A state that forces a value | `Override` on a durational effect |
-| `vigor` | A resource bounded by an attribute a buff raises | `Clamping.Max` naming an attribute |
-| `bleed` | Stacks with a cap | `MaxInstances` |
+| `vigor` | A resource bounded by an attribute a buff raises | `max` naming an attribute |
+| `bleed` | Stacks with a cap | `maxInstances` |
 | `burn` | A refresh that never stacks | `RunInMerge` |
-| `potion-queue` | Applications that wait their turn | `RunInSequence` with `MaxInstances` |
-| `stun-immunity` | An effect that fails on a tag | `ApplicationRequiredTags`, `ApplicationBlockedTags`, a tag the controller always has |
+| `potion-queue` | Applications that wait their turn | `RunInSequence` with `maxInstances` |
+| `stun-immunity` | An effect that fails on a tag | `applicationRequiredTags`, `applicationBlockedTags`, a tag the controller always has |
 | `fireball` | An ability with a cost and a cooldown | Instant cost, durational cooldown, ability wiring |
 | `knight-loadout` | A controller that starts equipped | Owned tags and a startup effect, not baked base values |
 | `permanent-upgrade` | A change made for good | `Instant` effects writing the Base Value |
 | `arena-brawler` | A whole fighter with two abilities | All of the above in one coherent set |
 | `gear-and-blessing` | A flat bonus percentages scale, and one they never scale | `Add` against `AddPost` |
-| `freeze-beats-slow` | Two states that force a value, one of which always wins | `Override` with a `Priority` |
-| `renew` | A heal counted in heals, the first on landing, the last at the end | `ExecuteOnApplication` and a `Duration` one period short of the count |
-| `ward` | Immunity to a family of effects, and an effect that needs any member of it | A tag test on a parent tag; `ApplicationBlockedTags` on each debuff |
-| `undying` | A lower bound that a buff raises | An attribute the prompt does not name, used as `Clamping.Min` |
+| `freeze-beats-slow` | Two states that force a value, one of which always wins | `Override` with a `priority` |
+| `renew` | A heal counted in heals, the first on landing, the last at the end | `executeOnApplication` and a `duration` one period short of the count |
+| `ward` | Immunity to a family of effects, and an effect that needs any member of it | A tag test on a parent tag; `applicationBlockedTags` on each debuff |
+| `undying` | A lower bound that a buff raises | An attribute the prompt does not name, used as `min` |
 | `mage-duel` | A whole duelist with fifteen effects | The six rows above and the first batch in one coherent set |
 
 `arena-brawler` and `mage-duel` are aimed at the `gameplay-creator-assistant` skill; the
@@ -84,7 +84,7 @@ behaviour is left to the author, so two different correct solutions both pass.
 ### What these tasks do not measure
 
 A scenario models effects on one controller, so ability task sequences, cues, targeting and
-anything behind an engine seam (`Executions`, a `CustomCalculation`) are outside the checks.
+anything behind an engine seam (`executions`, a `CustomCalculation`) are outside the checks.
 An ability's tasks are written out in a scenario as the applications they would make.
 
 ## Running an agent

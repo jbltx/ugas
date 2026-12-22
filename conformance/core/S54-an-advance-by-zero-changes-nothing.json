@@ -5,27 +5,27 @@
   "spec": [
     "14.5"
   ],
-  "comment": "Poison executes at 1, 2, ... 10. The save at 2.5 holds 7.5 left, 0.5 of the period elapsed, two executions and a CurrentValue copy. An advance by 0 changes nothing (14.5): the list is empty and the document is the save, its CurrentValue copy kept, since no record ended or started. An advance that removed the copies whenever it ran would hold none; one that treated 0 as a gap would list an execution or move the phase. The restore of the advanced document executes at 3 as the save would.",
+  "comment": "Poison executes at 1, 2, ... 10. The save at 2.5 holds 7.5 left, 0.5 of the period elapsed, two executions and a currentValue copy. An advance by 0 changes nothing (14.5): the list is empty and the document is the save, its CurrentValue copy kept, since no record ended or started. An advance that removed the copies whenever it ran would hold none; one that treated 0 as a gap would list an execution or move the phase. The restore of the advanced document executes at 3 as the save would.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Poison",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Period": {
-          "Period": 1
+        "name": "Poison",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       }
@@ -76,14 +76,14 @@
       "capture_timestamp": null,
       "effects": [
         {
-          "EffectClass": "Poison",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 7.5,
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 2
+          "effectClass": "Poison",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 7.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 2
           }
         }
       ]

@@ -1,7 +1,7 @@
 # Level phase: the three mutually exclusive phases of a level, each an Infinite effect that grants
 # its Puzzle.Phase.* tag for as long as it is active. A tag only exists while an effect grants it
 # (core spec §9.7), so a phase change is "remove one effect, apply another".
-#   GE_PhasePlaying   startup effect of the board (gameplay_controller.yaml StartupEffects).
+#   GE_PhasePlaying   startup effect of the board (gameplay_controller.yaml startupEffects).
 #   GE_PhaseCleared   applied by the title when the board has settled with Score >= TargetScore.
 #   GE_PhaseGameOver  applied by the title when the board has settled with MovesRemaining 0 (or, in
 #                     timed modes, TimeRemaining 0) and Score < TargetScore.
@@ -10,19 +10,19 @@
 # closes the move abilities and the BoardControls action set.
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PhasePlaying
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_PhasePlaying
+durationPolicy: Infinite
+grantedTags:
   - Puzzle.Phase.Playing
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PhaseCleared
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_PhaseCleared
+durationPolicy: Infinite
+grantedTags:
   - Puzzle.Phase.Cleared
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PhaseGameOver
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_PhaseGameOver
+durationPolicy: Infinite
+grantedTags:
   - Puzzle.Phase.GameOver

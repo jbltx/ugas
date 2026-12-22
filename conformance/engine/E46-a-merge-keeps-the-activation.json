@@ -11,57 +11,55 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Bless",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "ExecutionPolicy": "RunInMerge",
-        "GrantedAbilities": [
+        "name": "Bless",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "executionPolicy": "RunInMerge",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Smite"
+            "abilityClass": "Smite"
           }
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Smite",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Smiting"
-          ]
-        },
-        "Tasks": [
+        "name": "Smite",
+        "activationOwnedTags": [
+          "State.Smiting"
+        ],
+        "tasks": [
           {
-            "Type": "WaitDelay",
-            "Params": {
-              "Duration": 3
+            "type": "WaitDelay",
+            "params": {
+              "duration": 3
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Hit"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Hit"
             }
           }
         ]

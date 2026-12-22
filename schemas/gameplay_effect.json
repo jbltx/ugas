@@ -5,34 +5,34 @@
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Appendix B",
   "type": "object",
   "required": [
-    "Name",
-    "DurationPolicy"
+    "name",
+    "durationPolicy"
   ],
   "allOf": [
     {
       "if": {
         "required": [
-          "DurationPolicy"
+          "durationPolicy"
         ],
         "properties": {
-          "DurationPolicy": {
+          "durationPolicy": {
             "const": "HasDuration"
           }
         }
       },
       "then": {
         "required": [
-          "Duration"
+          "duration"
         ]
       }
     },
     {
       "if": {
         "required": [
-          "DurationPolicy"
+          "durationPolicy"
         ],
         "properties": {
-          "DurationPolicy": {
+          "durationPolicy": {
             "const": "Instant"
           }
         }
@@ -42,12 +42,12 @@
           "anyOf": [
             {
               "required": [
-                "GrantedTags"
+                "grantedTags"
               ]
             },
             {
               "required": [
-                "GrantedAbilities"
+                "grantedAbilities"
               ]
             }
           ]
@@ -57,24 +57,24 @@
     {
       "if": {
         "required": [
-          "OverflowPolicy"
+          "overflowPolicy"
         ]
       },
       "then": {
         "required": [
-          "MaxInstances"
+          "maxInstances"
         ]
       }
     },
     {
       "if": {
         "required": [
-          "ExpirationEffects"
+          "expirationEffects"
         ]
       },
       "then": {
         "properties": {
-          "DurationPolicy": {
+          "durationPolicy": {
             "const": "HasDuration"
           }
         }
@@ -87,11 +87,15 @@
       "type": "string",
       "description": "Schema URL this document declares; ignored by runtimes"
     },
-    "Name": {
+    "kind": {
+      "const": "GameplayEffect",
+      "description": "Type of this document (GameplayEffect); optional when $schema names it, and decides when both are present"
+    },
+    "name": {
       "type": "string",
       "description": "Unique effect identifier"
     },
-    "DurationPolicy": {
+    "durationPolicy": {
       "type": "string",
       "enum": [
         "Instant",
@@ -99,8 +103,8 @@
         "Infinite"
       ]
     },
-    "Duration": {
-      "description": "Duration in tick-time units (§9.2), evaluated once at application. A static Value, or a number, must be positive.",
+    "duration": {
+      "description": "Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive.",
       "allOf": [
         {
           "$ref": "#/$defs/MagnitudeDefinition"
@@ -108,33 +112,33 @@
         {
           "exclusiveMinimum": 0,
           "properties": {
-            "Value": {
+            "value": {
               "exclusiveMinimum": 0
             }
           }
         }
       ]
     },
-    "Period": {
+    "period": {
       "type": "object",
       "required": [
-        "Period"
+        "period"
       ],
       "additionalProperties": false,
       "properties": {
-        "Period": {
+        "period": {
           "type": "number",
           "exclusiveMinimum": 0,
           "description": "Time interval for periodic execution"
         },
-        "ExecuteOnApplication": {
+        "executeOnApplication": {
           "type": "boolean",
           "default": false,
           "description": "Whether to execute immediately on application"
         }
       }
     },
-    "ExecutionPolicy": {
+    "executionPolicy": {
       "type": "string",
       "enum": [
         "RunInParallel",
@@ -142,14 +146,14 @@
         "RunInMerge"
       ],
       "default": "RunInParallel",
-      "description": "How instances of this effect on one target interact; instances are keyed by (target GC, effect Name) (§9.6)"
+      "description": "How instances of this effect on one target interact; instances are keyed by (target GC, effect name) (§9.6)"
     },
-    "MaxInstances": {
+    "maxInstances": {
       "type": "integer",
       "minimum": 1,
-      "description": "Cap on concurrent instances (running and queued) on one target. What an application at the cap does is OverflowPolicy. Absent = unbounded; no effect under RunInMerge (§9.6)"
+      "description": "Cap on concurrent instances (running and queued) on one target. What an application at the cap does is overflowPolicy. Absent = unbounded; no effect under RunInMerge (§9.6)"
     },
-    "OverflowPolicy": {
+    "overflowPolicy": {
       "type": "string",
       "enum": [
         "Reject",
@@ -157,36 +161,36 @@
         "ReplaceOldest"
       ],
       "default": "Reject",
-      "description": "What an application does when the effect is at its MaxInstances on the target (§9.6). Reject - it fails. RefreshDuration - no new instance; every running instance restarts its duration. ReplaceOldest - the new instance is made and the oldest one is removed. Requires MaxInstances."
+      "description": "What an application does when the effect is at its maxInstances on the target (§9.6). Reject - it fails. RefreshDuration - no new instance; every running instance restarts its duration. ReplaceOldest - the new instance is made and the oldest one is removed. Requires maxInstances."
     },
-    "Priority": {
+    "priority": {
       "type": "integer",
       "default": 0,
-      "description": "Override conflict resolution priority. When multiple active effects apply an Override modifier to the same Attribute, the effect with the highest Priority value wins. On equal Priority, last-applied wins (LIFO). Negative values are valid."
+      "description": "Override conflict resolution priority. When multiple active effects apply an Override modifier to the same Attribute, the effect with the highest priority value wins. On equal priority, last-applied wins (LIFO). Negative values are valid."
     },
-    "Modifiers": {
+    "modifiers": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/Modifier"
       }
     },
-    "Executions": {
+    "executions": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "CalculatorClass"
+          "calculatorClass"
         ],
         "properties": {
-          "CalculatorClass": {
+          "calculatorClass": {
             "type": "string",
             "description": "Custom calculation class reference (an engine seam, §15.5)"
           }
         }
       }
     },
-    "GrantedTags": {
+    "grantedTags": {
       "type": "array",
       "items": {
         "type": "string",
@@ -194,7 +198,7 @@
       },
       "description": "Tags granted to the target while this effect is active. Not permitted on an Instant effect (§9.7)"
     },
-    "EffectTags": {
+    "effectTags": {
       "type": "array",
       "items": {
         "type": "string",
@@ -202,7 +206,7 @@
       },
       "description": "Tags describing the effect itself; never granted to the target (§9.1)"
     },
-    "ApplicationRequiredTags": {
+    "applicationRequiredTags": {
       "type": "array",
       "items": {
         "type": "string",
@@ -210,7 +214,7 @@
       },
       "description": "Application fails unless the target has all of these tags when the effect is applied (§9.1)"
     },
-    "ApplicationBlockedTags": {
+    "applicationBlockedTags": {
       "type": "array",
       "items": {
         "type": "string",
@@ -218,41 +222,41 @@
       },
       "description": "Application fails if the target has any of these tags when the effect is applied (immunity, §9.1)"
     },
-    "RemoveEffectsWithTags": {
+    "removeEffectsWithTags": {
       "type": "array",
       "items": {
         "type": "string",
         "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       },
-      "description": "When this effect is applied to a target, every instance on that target of another effect whose GrantedTags or EffectTags match one of these tags (or a descendant) is removed, after the application (§9.1). Absent = none."
+      "description": "When this effect is applied to a target, every instance on that target of another effect whose grantedTags or effectTags match one of these tags (or a descendant) is removed, after the application (§9.1). Absent = none."
     },
-    "ExpirationEffects": {
+    "expirationEffects": {
       "type": "array",
       "items": {
         "type": "string"
       },
       "description": "Names of effects applied to the target when an instance of this effect expires (§9.2). Not applied when the instance is removed. Only on a HasDuration effect. Absent = none."
     },
-    "GrantedAbilities": {
+    "grantedAbilities": {
       "type": "array",
       "items": {
         "type": "object",
         "required": [
-          "AbilityClass"
+          "abilityClass"
         ],
         "additionalProperties": false,
         "properties": {
-          "AbilityClass": {
+          "abilityClass": {
             "type": "string",
             "description": "Name of the ability to grant"
           },
-          "Level": {
+          "level": {
             "type": "integer",
             "default": 1,
             "minimum": 1,
             "description": "Level of the grant. The level the effect was applied at plays no part (§9.8)"
           },
-          "InputID": {
+          "inputId": {
             "type": "string",
             "description": "Optional input binding. References an Action Name from the input layer (§11.2)"
           }
@@ -260,7 +264,7 @@
       },
       "description": "Abilities granted to the target while an instance of this effect runs: the running instance holds one grant per entry, and the grants go when the instance ends. Not permitted on an Instant effect (§9.8)"
     },
-    "GameplayCues": {
+    "gameplayCues": {
       "type": "array",
       "items": {
         "type": "string",
@@ -268,15 +272,15 @@
       },
       "description": "Visual/audio cues to trigger"
     },
-    "Area": {
+    "area": {
       "type": "object",
-      "description": "Optional area application (§17.3). When present, every application of the effect is an area application: the effect is applied to every GC a §17.2 query returns around its origin (a supplied WorldOrigin, otherwise the anchor of the GC it is made to), each as a single-target application. Not allowed on an ability's Cost or Cooldown effect (§8.3) or on an effect a region applies (§17.4).",
+      "description": "Optional area application (§17.3). When present, every application of the effect is an area application: the effect is applied to every GC a §17.2 query returns around its origin (a supplied WorldOrigin, otherwise the anchor of the GC it is made to), each as a single-target application. Not allowed on an ability's cost or cooldown effect (§8.3) or on an effect a region applies (§17.4).",
       "required": [
-        "Shape"
+        "shape"
       ],
       "additionalProperties": false,
       "properties": {
-        "Shape": {
+        "shape": {
           "type": "string",
           "enum": [
             "Sphere",
@@ -284,8 +288,8 @@
           ],
           "description": "Query shape at the origin of the area application: EffectContext.WorldOrigin (§9.9) when supplied, otherwise the anchor of the GC the application is made to (§17.3). A Cone points along the instigator's facing (§17.1)."
         },
-        "Radius": {
-          "description": "Sphere radius / cone range, evaluated once per area application, before its query. May be AttributeBased to scale with an attribute (§9.4.2): Source reads the instigator, Target the GC the application is made to. A static Value, or a number, must be positive; when an evaluated one is not finite and positive, the area application is not made.",
+        "radius": {
+          "description": "Sphere radius / cone range, evaluated once per area application, before its query. May be AttributeBased to scale with an attribute (§9.4.2): Source reads the instigator, Target the GC the application is made to. A static value, or a number, must be positive; when an evaluated one is not finite and positive, the area application is not made.",
           "allOf": [
             {
               "$ref": "#/$defs/MagnitudeDefinition"
@@ -293,20 +297,20 @@
             {
               "exclusiveMinimum": 0,
               "properties": {
-                "Value": {
+                "value": {
                   "exclusiveMinimum": 0
                 }
               }
             }
           ]
         },
-        "HalfAngleDeg": {
+        "halfAngleDeg": {
           "type": "number",
           "minimum": 0,
           "maximum": 180,
           "description": "Cone half-angle in degrees (Cone shape only)."
         },
-        "RequireTags": {
+        "requireTags": {
           "type": "array",
           "items": {
             "type": "string",
@@ -314,7 +318,7 @@
           },
           "description": "Candidate must own all these tags (§7, hierarchical). Empty = no requirement."
         },
-        "ExcludeTags": {
+        "excludeTags": {
           "type": "array",
           "items": {
             "type": "string",
@@ -322,7 +326,7 @@
           },
           "description": "Candidate must own none of these tags."
         },
-        "Affiliation": {
+        "affiliation": {
           "type": "string",
           "enum": [
             "Any",
@@ -335,7 +339,7 @@
           "default": "ExcludeSelf",
           "description": "Affiliation of candidates relative to the instigator (§17.2, §17.3)."
         },
-        "MaxTargets": {
+        "maxTargets": {
           "type": "integer",
           "minimum": 0,
           "description": "Cap on affected targets (0 = unbounded), applied after ordering."
@@ -345,46 +349,46 @@
         {
           "if": {
             "properties": {
-              "Shape": {
+              "shape": {
                 "const": "Sphere"
               }
             }
           },
           "then": {
             "required": [
-              "Radius"
+              "radius"
             ]
           }
         },
         {
           "if": {
             "properties": {
-              "Shape": {
+              "shape": {
                 "const": "Cone"
               }
             }
           },
           "then": {
             "required": [
-              "Radius",
-              "HalfAngleDeg"
+              "radius",
+              "halfAngleDeg"
             ]
           }
         }
       ]
     },
-    "Metadata": {
+    "metadata": {
       "type": "object",
       "description": "Display data for tools and UI (§9.1). Never changes how the effect applies.",
       "additionalProperties": false,
       "properties": {
-        "DisplayName": {
+        "displayName": {
           "type": "string"
         },
-        "Description": {
+        "description": {
           "type": "string"
         },
-        "Icon": {
+        "icon": {
           "type": "string"
         }
       }
@@ -396,13 +400,13 @@
         "object",
         "number"
       ],
-      "description": "A number n is the short form of {Type: ScalableFloat, Value: n} (§9.4.2)",
+      "description": "A number n is the short form of {type: ScalableFloat, value: n} (§9.4.2)",
       "required": [
-        "Type"
+        "type"
       ],
       "additionalProperties": false,
       "properties": {
-        "Type": {
+        "type": {
           "type": "string",
           "enum": [
             "ScalableFloat",
@@ -411,15 +415,15 @@
             "SetByCaller"
           ]
         },
-        "Value": {
+        "value": {
           "type": "number",
-          "description": "Static value for ScalableFloat. A ScalableFloat needs Value, Curve, or both; with both the result is Value × Curve(x) (§9.4.2)."
+          "description": "Static value for ScalableFloat. A ScalableFloat needs value, curve, or both; with both the result is value × curve(x) (§9.4.2)."
         },
-        "Curve": {
+        "curve": {
           "type": "string",
           "description": "Curve table reference"
         },
-        "CurveInput": {
+        "curveInput": {
           "type": "string",
           "enum": [
             "Level"
@@ -427,11 +431,11 @@
           "default": "Level",
           "description": "Input parameter for curve evaluation. Level (the EffectSpec level) is the only defined input (§9.4.2)"
         },
-        "BackingAttribute": {
+        "backingAttribute": {
           "type": "string",
           "description": "Attribute to use for AttributeBased magnitude"
         },
-        "Source": {
+        "source": {
           "type": "string",
           "enum": [
             "Source",
@@ -440,31 +444,31 @@
           "default": "Source",
           "description": "Which GC to read the backing attribute from. Source is the instigator (§9.4.2)"
         },
-        "Snapshot": {
+        "snapshot": {
           "type": "boolean",
           "default": false,
           "description": "AttributeBased only. False (default) keeps a durational modifier live; true captures the value at application (§9.4.2)"
         },
-        "Coefficient": {
+        "coefficient": {
           "type": "number",
           "default": 1,
           "description": "Multiplicative coefficient"
         },
-        "PreMultiplyAdditive": {
+        "preMultiplyAdditive": {
           "type": "number",
           "default": 0,
           "description": "Value added before multiplication"
         },
-        "PostMultiplyAdditive": {
+        "postMultiplyAdditive": {
           "type": "number",
           "default": 0,
           "description": "Value added after multiplication"
         },
-        "CalculatorClass": {
+        "calculatorClass": {
           "type": "string",
           "description": "Custom calculation class for CustomCalculation type"
         },
-        "DataTag": {
+        "dataTag": {
           "type": "string",
           "description": "Tag for SetByCaller data lookup"
         }
@@ -473,7 +477,7 @@
         {
           "if": {
             "properties": {
-              "Type": {
+              "type": {
                 "const": "ScalableFloat"
               }
             }
@@ -482,12 +486,12 @@
             "anyOf": [
               {
                 "required": [
-                  "Value"
+                  "value"
                 ]
               },
               {
                 "required": [
-                  "Curve"
+                  "curve"
                 ]
               }
             ]
@@ -496,42 +500,42 @@
         {
           "if": {
             "properties": {
-              "Type": {
+              "type": {
                 "const": "AttributeBased"
               }
             }
           },
           "then": {
             "required": [
-              "BackingAttribute"
+              "backingAttribute"
             ]
           }
         },
         {
           "if": {
             "properties": {
-              "Type": {
+              "type": {
                 "const": "CustomCalculation"
               }
             }
           },
           "then": {
             "required": [
-              "CalculatorClass"
+              "calculatorClass"
             ]
           }
         },
         {
           "if": {
             "properties": {
-              "Type": {
+              "type": {
                 "const": "SetByCaller"
               }
             }
           },
           "then": {
             "required": [
-              "DataTag"
+              "dataTag"
             ]
           }
         }
@@ -540,17 +544,17 @@
     "Modifier": {
       "type": "object",
       "required": [
-        "Attribute",
-        "Operation",
-        "Magnitude"
+        "attribute",
+        "operation",
+        "magnitude"
       ],
       "additionalProperties": false,
       "properties": {
-        "Attribute": {
+        "attribute": {
           "type": "string",
           "description": "Target attribute to modify"
         },
-        "Operation": {
+        "operation": {
           "type": "string",
           "enum": [
             "Add",
@@ -558,12 +562,12 @@
             "Multiply",
             "Override"
           ],
-          "description": "Mathematical operation to apply. Add: pre-multiply flat additive (pipeline step 2, before the multiply steps). Multiply: signed bonus aggregated per Channel at step 4 — the channel factor is (1 + sum of magnitudes), so +0.25 means +25% and -0.25 means -25%. There is no Divide operation: express a 50% reduction as Multiply with magnitude -0.5. AddPost: post-multiply flat additive (pipeline step 5, after all multiply steps; very rare). Override: replaces the computed result at step 6. Step numbers refer to the Current-Value pipeline (§5.3). On an Instant effect each modifier instead writes the Base Value directly in authored order, where Multiply scales the base by (1 + magnitude) with no channel grouping — so magnitude 0 is the identity (§5.2)."
+          "description": "Mathematical operation to apply. Add: pre-multiply flat additive (pipeline step 2, before the multiply steps). Multiply: signed bonus aggregated per channel at step 4 — the channel factor is (1 + sum of magnitudes), so +0.25 means +25% and -0.25 means -25%. There is no Divide operation: express a 50% reduction as Multiply with magnitude -0.5. AddPost: post-multiply flat additive (pipeline step 5, after all multiply steps; very rare). Override: replaces the computed result at step 6. Step numbers refer to the Current-Value pipeline (§5.3). On an Instant effect each modifier instead writes the Base Value directly in authored order, where Multiply scales the base by (1 + magnitude) with no channel grouping — so magnitude 0 is the identity (§5.2)."
         },
-        "Magnitude": {
+        "magnitude": {
           "$ref": "#/$defs/MagnitudeDefinition"
         },
-        "Channel": {
+        "channel": {
           "type": "string",
           "description": "Optional named aggregation channel for Multiply modifiers. Modifiers sharing a channel sum their magnitudes into a single factor of (1 + sum); distinct channels produce factors that multiply against each other. Used for damage-bucket systems (see §5.3 Channel Aggregation). Omit to place the modifier in its own implicit singleton channel, contributing (1 + magnitude) independently of every other modifier — omission does NOT pool modifiers into a shared global channel. Ignored on Add, AddPost, and Override modifiers."
         }

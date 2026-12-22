@@ -1,22 +1,22 @@
 {
   "id": "E55-a-supplied-target-that-no-longer-exists",
   "series": "E",
-  "title": "An activation that names a destroyed target fails the Range check when the ability has a MaxRange, and without one commits, pays and selects nothing",
+  "title": "An activation that names a destroyed target fails the Range check when the ability has a maxRange, and without one commits, pays and selects nothing",
   "spec": [
     "4.3",
     "8.3",
     "10.8",
     "17.3"
   ],
-  "comment": "hero (Mana 100) holds Strike and Bolt through its startup effect Kit; goblin is 3 away and orc 4 away, both Hostile. Hit is Instant, Health -10. At 0.5 Bolt (MaxRange 10, cost 10 Mana) hits goblin, in range: Mana 90, goblin's Health 90, written to its Base Value. At 1 goblin is destroyed (4.3): it reads its Base Values (Health 90) and has no anchor (4.3 step 5). At 2 Strike (no MaxRange, cost 5 Mana) is activated with goblin as its target: it passes every check of 8.3 (check 8 applies only with a MaxRange) and commits, Mana 85 (10.8 rule 1: an activation that names a target that no longer exists is made like any other). Its ApplyEffectToTarget has goblin as its only candidate, which is not selected, and rule 2 does not apply (10.8 rule 1): orc, Hostile and nearest, is not hit. The sequence goes on: Mark gives hero State.Marked. At 3 Bolt is activated with goblin as its target: goblin has no anchor, so it is out of range (17.3) and the Range check fails (8.3 check 8, 10.8 rule 1): rejected, nothing spent, Mana 85. At 4 Bolt on orc, in range, commits: Mana 75, orc's Health 90.",
+  "comment": "hero (Mana 100) holds Strike and Bolt through its startup effect Kit; goblin is 3 away and orc 4 away, both Hostile. Hit is Instant, Health -10. At 0.5 Bolt (maxRange 10, cost 10 Mana) hits goblin, in range: Mana 90, goblin's Health 90, written to its Base Value. At 1 goblin is destroyed (4.3): it reads its Base Values (Health 90) and has no anchor (4.3 step 5). At 2 Strike (no maxRange, cost 5 Mana) is activated with goblin as its target: it passes every check of 8.3 (check 8 applies only with a maxRange) and commits, Mana 85 (10.8 rule 1: an activation that names a target that no longer exists is made like any other). Its ApplyEffectToTarget has goblin as its only candidate, which is not selected, and rule 2 does not apply (10.8 rule 1): orc, Hostile and nearest, is not hit. The sequence goes on: Mark gives hero State.Marked. At 3 Bolt is activated with goblin as its target: goblin has no anchor, so it is out of range (17.3) and the Range check fails (8.3 check 8, 10.8 rule 1): rejected, nothing spent, Mana 85. At 4 Bolt on orc, in range, commits: Mana 75, orc's Health 90.",
   "world": {
     "configurations": [
       {
         "name": "Hero",
         "attributes": [
           {
-            "Name": "Mana",
-            "BaseValue": 100
+            "name": "Mana",
+            "baseValue": 100
           }
         ],
         "startup_effects": [
@@ -28,8 +28,8 @@
         "name": "Monster",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "monsters"
@@ -37,118 +37,118 @@
     ],
     "effects": [
       {
-        "Name": "Kit",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           },
           {
-            "AbilityClass": "Bolt"
+            "abilityClass": "Bolt"
           }
         ]
       },
       {
-        "Name": "StrikeCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "StrikeCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       },
       {
-        "Name": "BoltCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "BoltCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       },
       {
-        "Name": "Mark",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Mark",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Marked"
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Strike",
-        "Cost": "StrikeCost",
-        "Tasks": [
+        "name": "Strike",
+        "cost": "StrikeCost",
+        "tasks": [
           {
-            "Type": "ApplyEffectToTarget",
-            "Params": {
-              "EffectClass": "Hit",
-              "Affiliation": "Hostile"
+            "type": "ApplyEffectToTarget",
+            "params": {
+              "effectClass": "Hit",
+              "affiliation": "Hostile"
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Mark"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Mark"
             }
           }
         ]
       },
       {
-        "Name": "Bolt",
-        "Cost": "BoltCost",
-        "MaxRange": 10,
-        "Tasks": [
+        "name": "Bolt",
+        "cost": "BoltCost",
+        "maxRange": 10,
+        "tasks": [
           {
-            "Type": "ApplyEffectToTarget",
-            "Params": {
-              "EffectClass": "Hit",
-              "Affiliation": "Hostile"
+            "type": "ApplyEffectToTarget",
+            "params": {
+              "effectClass": "Hit",
+              "affiliation": "Hostile"
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Yard",
-      "Placements": [
+      "name": "Yard",
+      "placements": [
         {
-          "Controller": "Hero",
-          "InstanceId": "hero",
-          "Position": [
+          "controller": "Hero",
+          "instanceId": "hero",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Monster",
-          "InstanceId": "goblin",
-          "Position": [
+          "controller": "Monster",
+          "instanceId": "goblin",
+          "position": [
             3,
             0,
             0
           ]
         },
         {
-          "Controller": "Monster",
-          "InstanceId": "orc",
-          "Position": [
+          "controller": "Monster",
+          "instanceId": "orc",
+          "position": [
             0,
             4,
             0

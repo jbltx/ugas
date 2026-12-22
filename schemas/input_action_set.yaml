@@ -3,73 +3,76 @@
 
 type: object
 required:
-  - Name
-  - Actions
+  - name
+  - actions
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: InputActionSet
+    description: Type of this document (InputActionSet); optional when $schema names it, and decides when both are present
+  name:
     type: string
     description: Unique identifier for this action set
-  Actions:
+  actions:
     type: array
     items:
       type: string
       description: Reference to an Action Name
     minItems: 1
     description: Actions available when this set is active
-  Priority:
+  priority:
     type: integer
     default: 0
     description: >-
       When multiple sets are active and contain the same Action, the highest
       priority wins. Enables layering (e.g. a Dialogue set overlays OnFoot).
-  ActivationTags:
+  activationTags:
     type: object
     additionalProperties: false
     properties:
-      RequiredTags:
+      requiredTags:
         type: array
         items:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
         description: Tags required on the owning GC for this set to be active (AND logic)
-      BlockedTags:
+      blockedTags:
         type: array
         items:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
         description: Tags that deactivate this set if any are present on the GC
-  Exclusive:
+  exclusive:
     type: boolean
     default: false
     description: >-
       If true, activating this set deactivates all other non-exclusive sets at
       the same or lower priority. Useful for modal contexts like vehicles or cutscenes.
-  InputBuffer:
+  inputBuffer:
     type: object
     description: Input buffering configuration of this set (§11.7). A set without one does not buffer.
     additionalProperties: false
     properties:
-      Enabled:
+      enabled:
         type: boolean
         default: false
-      BufferWindow:
+      bufferWindow:
         type: number
         minimum: 0
         default: 0.15
         description: Buffer window in seconds
-      MaxBufferSize:
+      maxBufferSize:
         type: integer
         minimum: 1
         default: 3
-  Metadata:
+  metadata:
     type: object
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
-      Description:
+      description:
         type: string

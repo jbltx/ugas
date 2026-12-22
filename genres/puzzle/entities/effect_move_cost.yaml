@@ -2,11 +2,11 @@
 # pay it, which is what ends the level.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MoveCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: MovesRemaining
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -1.0
+name: GE_MoveCost
+durationPolicy: Instant
+modifiers:
+  - attribute: MovesRemaining
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -1.0

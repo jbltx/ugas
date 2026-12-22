@@ -9,36 +9,36 @@
   "world": {
     "attributes": [
       {
-        "Name": "Score",
-        "BaseValue": 0
+        "name": "Score",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Plain",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Plain",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Score",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Curve": "DamageByLevel"
+            "attribute": "Score",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "DamageByLevel"
             }
           }
         ]
       },
       {
-        "Name": "Half",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Half",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Score",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Value": 0.5,
-              "Curve": "DamageByLevel"
+            "attribute": "Score",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": 0.5,
+              "curve": "DamageByLevel"
             }
           }
         ]
@@ -46,19 +46,19 @@
     ],
     "curves": [
       {
-        "Name": "DamageByLevel",
-        "Points": [
+        "name": "DamageByLevel",
+        "points": [
           {
-            "In": 1,
-            "Out": 25
+            "in": 1,
+            "out": 25
           },
           {
-            "In": 5,
-            "Out": 60
+            "in": 5,
+            "out": 60
           },
           {
-            "In": 10,
-            "Out": 90
+            "in": 10,
+            "out": 90
           }
         ]
       }

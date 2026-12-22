@@ -12,55 +12,55 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Scroll",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Scroll",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "Item.Scroll"
         ],
-        "GrantedAbilities": [
+        "grantedAbilities": [
           {
-            "AbilityClass": "Blast"
+            "abilityClass": "Blast"
           }
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Blast",
-        "Tasks": [
+        "name": "Blast",
+        "tasks": [
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Hit"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Hit"
             }
           },
           {
-            "Type": "RemoveEffectFromOwner",
-            "Params": {
-              "EffectClass": "Scroll"
+            "type": "RemoveEffectFromOwner",
+            "params": {
+              "effectClass": "Scroll"
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Hit"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Hit"
             }
           }
         ]

@@ -4,7 +4,7 @@
 # (engine seam). ExecCalc_VehicleTraction is an engine seam too; core spec §16.2 has a reference body.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Traction_Update
-DurationPolicy: Instant
-Executions:
-  - CalculatorClass: ExecCalc_VehicleTraction
+name: GE_Traction_Update
+durationPolicy: Instant
+executions:
+  - calculatorClass: ExecCalc_VehicleTraction

@@ -45,7 +45,7 @@ ammo, a guard meter and a stagger meter instead of reloads and falloff.
    states, the cancel tags, the Block damage channel, and the poise → stagger threshold).
 2. Copy the entity files in `entities/` into your project and adapt them — tune the fighter base
    values in `attribute_set.yaml`, add moves as new Abilities + `GE_MeleeDamage` payloads, add
-   defensive layers in their own `Channel`, and implement the engine seams below.
+   defensive layers in their own `channel`, and implement the engine seams below.
 3. They validate against the core `schemas/*.yaml`, so AI agents (e.g. the `ugas-schema-author`
    skill) can load and extend them directly.
 4. Run `python scripts/validate_schema_examples.py` after changes.
@@ -60,7 +60,7 @@ The data is complete only together with these engine-side pieces (contract in `s
   victim's active abilities on a clean hit.
 - **Attribute thresholds:** `Poise` 0 → apply `GE_Stagger` and refill; `GuardHealth` 0 → guard
   break (cancel `GA_Block`); `Health` 0 → KO.
-- **Spatial queries and affiliation:** the attacks hit the nearest `Hostile` GC within `MaxRange`.
+- **Spatial queries and affiliation:** the attacks hit the nearest `Hostile` GC within `maxRange`.
 - **Title logic:** whatever grants `State.Cutscene`.
 
 No magnitude calculator, curve, presentation task, extension task, gameplay event, or

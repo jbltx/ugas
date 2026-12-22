@@ -1,51 +1,51 @@
 {
   "id": "S60-executions-due-at-the-expiry-and-at-the-end-of-the-gap",
   "series": "S",
-  "title": "An execution due at its own expiry and one due at the end of the gap are listed; PeriodElapsed is then 0",
+  "title": "An execution due at its own expiry and one due at the end of the gap are listed; periodElapsed is then 0",
   "spec": [
     "9.3",
     "14.3.3",
     "14.5"
   ],
-  "comment": "Tick (0.3, period 0.1) and Pulse (Infinite, period 0.1) are applied at 0 and saved at 0. Advanced by 0.3: Tick's third due time, 3 x 0.1, is the instant of its expiry and of the end of the gap (9.3 rule 7), so Tick is listed three times and has expired. A quotient, floor(0.3 / 0.1) = 2, would list two and leave a record with a RemainingDuration of about 0. Pulse is listed three times and remains with PeriodElapsed 0, the closed instant of 14.5. The advanced document is restored at 0, onto the clock it is given (S05): Pulse's next execution is one whole period later, Mana is 100 at 0.05 and 99 at 0.1. A PeriodElapsed of one period, or its residue, would put the next execution at once.",
+  "comment": "Tick (0.3, period 0.1) and Pulse (Infinite, period 0.1) are applied at 0 and saved at 0. Advanced by 0.3: Tick's third due time, 3 x 0.1, is the instant of its expiry and of the end of the gap (9.3 rule 7), so Tick is listed three times and has expired. A quotient, floor(0.3 / 0.1) = 2, would list two and leave a record with a remainingDuration of about 0. Pulse is listed three times and remains with periodElapsed 0, the closed instant of 14.5. The advanced document is restored at 0, onto the clock it is given (S05): Pulse's next execution is one whole period later, Mana is 100 at 0.05 and 99 at 0.1. A periodElapsed of one period, or its residue, would put the next execution at once.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Tick",
-        "DurationPolicy": "HasDuration",
-        "Duration": 0.3,
-        "Period": {
-          "Period": 0.1
+        "name": "Tick",
+        "durationPolicy": "HasDuration",
+        "duration": 0.3,
+        "period": {
+          "period": 0.1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       },
       {
-        "Name": "Pulse",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 0.1
+        "name": "Pulse",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 0.1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       }
@@ -111,13 +111,13 @@
       },
       "effects": [
         {
-          "EffectClass": "Pulse",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "PeriodicState": {
-            "PeriodElapsed": 0,
-            "ExecutionCount": 0
+          "effectClass": "Pulse",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "periodicState": {
+            "periodElapsed": 0,
+            "executionCount": 0
           }
         }
       ]

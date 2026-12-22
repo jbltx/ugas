@@ -14,8 +14,8 @@
         "id": "mage",
         "attributes": [
           {
-            "Name": "SpellPower",
-            "BaseValue": 10
+            "name": "SpellPower",
+            "baseValue": 10
           }
         ]
       },
@@ -23,8 +23,8 @@
         "id": "sage",
         "attributes": [
           {
-            "Name": "SpellPower",
-            "BaseValue": 20
+            "name": "SpellPower",
+            "baseValue": 20
           }
         ]
       },
@@ -32,55 +32,55 @@
         "id": "knight",
         "attributes": [
           {
-            "Name": "Armor",
-            "BaseValue": 0
+            "name": "Armor",
+            "baseValue": 0
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Ward",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "ExecutionPolicy": "RunInMerge",
-        "Modifiers": [
+        "name": "Ward",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "executionPolicy": "RunInMerge",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "SpellPower",
-              "Source": "Source",
-              "Coefficient": 1
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "SpellPower",
+              "source": "Source",
+              "coefficient": 1
             }
           }
         ]
       },
       {
-        "Name": "Attune",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Attune",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "SpellPower",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Armor",
-              "Source": "Source",
-              "Coefficient": 1
+            "attribute": "SpellPower",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Armor",
+              "source": "Source",
+              "coefficient": 1
             }
           }
         ]
       },
       {
-        "Name": "Empower",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Empower",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "SpellPower",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "SpellPower",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       }

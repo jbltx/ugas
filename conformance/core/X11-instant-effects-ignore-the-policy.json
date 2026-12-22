@@ -5,27 +5,27 @@
   "spec": [
     "9.6"
   ],
-  "comment": "An Instant effect is never active. Three applications at the same instant all land, in order, whatever its ExecutionPolicy and MaxInstances say: 100 - 3 x 10 = 70.",
+  "comment": "An Instant effect is never active. Three applications at the same instant all land, in order, whatever its executionPolicy and maxInstances say: 100 - 3 x 10 = 70.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "ExecutionPolicy": "RunInSequence",
-        "MaxInstances": 1
+        "executionPolicy": "RunInSequence",
+        "maxInstances": 1
       }
     ]
   },

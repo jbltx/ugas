@@ -5,11 +5,11 @@
 # engine from the passer's PassAccuracy Current Value.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PassTarget
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 2.0
-ExecutionPolicy: RunInMerge
-GrantedTags:
+name: GE_PassTarget
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 2.0
+executionPolicy: RunInMerge
+grantedTags:
   - Athlete.State.ReceivingPass

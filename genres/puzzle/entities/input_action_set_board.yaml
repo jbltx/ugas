@@ -5,23 +5,23 @@
 # the responsiveness players expect from a match-3 board.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
-Name: BoardControls
-Actions:
+name: BoardControls
+actions:
   - SelectTile
   - ActivatePowerup
   - UseHint
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - Puzzle.Phase.Playing
-  BlockedTags:
+  blockedTags:
     - Puzzle.Phase.Cleared
     - Puzzle.Phase.GameOver
-Exclusive: false
-InputBuffer:
-  Enabled: true
-  BufferWindow: 0.20
-  MaxBufferSize: 2
-Metadata:
-  DisplayName: Board Controls
-  Description: Tile-selection, swipe, powerup, and hint inputs active during a live puzzle level
+exclusive: false
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.20
+  maxBufferSize: 2
+metadata:
+  displayName: Board Controls
+  description: Tile-selection, swipe, powerup, and hint inputs active during a live puzzle level

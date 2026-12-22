@@ -1,33 +1,33 @@
 {
   "id": "S02-the-execution-on-application-is-neither-counted-nor-repeated",
   "series": "S",
-  "title": "A restore does not execute on application again, and ExecutionCount leaves that execution out",
+  "title": "A restore does not execute on application again, and executionCount leaves that execution out",
   "spec": [
     "9.3",
     "14.3.3",
     "14.4"
   ],
-  "comment": "Regen executes on application at 0 (Mana 10), then at 2, 4, ... At 1 it has made no scheduled execution: ExecutionCount 0, PeriodElapsed 1. The restore at 1 leaves Mana at 10, not 20, and the next execution is still due at 2.",
+  "comment": "Regen executes on application at 0 (Mana 10), then at 2, 4, ... At 1 it has made no scheduled execution: executionCount 0, periodElapsed 1. The restore at 1 leaves Mana at 10, not 20, and the next execution is still due at 2.",
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 0
+        "name": "Mana",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Regen",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 2,
-          "ExecuteOnApplication": true
+        "name": "Regen",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 2,
+          "executeOnApplication": true
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       }
@@ -58,13 +58,13 @@
       },
       "effects": [
         {
-          "EffectClass": "Regen",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "PeriodicState": {
-            "PeriodElapsed": 1,
-            "ExecutionCount": 0
+          "effectClass": "Regen",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "periodicState": {
+            "periodElapsed": 1,
+            "executionCount": 0
           }
         }
       ]

@@ -10,19 +10,19 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Rage",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "ExecutionPolicy": "RunInParallel",
-        "GrantedAbilities": [
+        "name": "Rage",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "executionPolicy": "RunInParallel",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Roar"
+            "abilityClass": "Roar"
           }
         ]
       }

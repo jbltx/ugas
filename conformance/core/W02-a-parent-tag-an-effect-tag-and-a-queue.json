@@ -7,53 +7,53 @@
     "9.6",
     "12.4"
   ],
-  "comment": "Burn grants State.Debuff.Burning; Slow is RunInSequence with EffectTags Dispel.Magic and grants State.Slowed; Shield grants State.Buff.Shield. Cleanse is Instant and lists State.Debuff and Dispel.Magic. Burn and Shield at 0, Slow at 1, a second Slow at 1.5 is queued. Cleanse at 2 removes the waiting Slow first, then the running instances in the order they became active: Burn, then Slow. No waiting Slow starts. Shield matches neither tag and expires at 10.",
+  "comment": "Burn grants State.Debuff.Burning; Slow is RunInSequence with effectTags Dispel.Magic and grants State.Slowed; Shield grants State.Buff.Shield. Cleanse is Instant and lists State.Debuff and Dispel.Magic. Burn and Shield at 0, Slow at 1, a second Slow at 1.5 is queued. Cleanse at 2 removes the waiting Slow first, then the running instances in the order they became active: Burn, then Slow. No waiting Slow starts. Shield matches neither tag and expires at 10.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "GrantedTags": [
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "grantedTags": [
           "State.Debuff.Burning"
         ],
-        "GameplayCues": [
+        "gameplayCues": [
           "GameplayCue.Burn"
         ]
       },
       {
-        "Name": "Slow",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "ExecutionPolicy": "RunInSequence",
-        "EffectTags": [
+        "name": "Slow",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "executionPolicy": "RunInSequence",
+        "effectTags": [
           "Dispel.Magic"
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Slowed"
         ],
-        "GameplayCues": [
+        "gameplayCues": [
           "GameplayCue.Slow"
         ]
       },
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "GrantedTags": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "grantedTags": [
           "State.Buff.Shield"
         ]
       },
       {
-        "Name": "Cleanse",
-        "DurationPolicy": "Instant",
-        "RemoveEffectsWithTags": [
+        "name": "Cleanse",
+        "durationPolicy": "Instant",
+        "removeEffectsWithTags": [
           "State.Debuff",
           "Dispel.Magic"
         ]

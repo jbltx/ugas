@@ -1,7 +1,7 @@
 {
   "id": "E32-a-region-filter-requires-and-excludes-tags",
   "series": "E",
-  "title": "A region's filter: a hierarchical RequireTags, an ExcludeTags that makes an occupant leave, and matching again",
+  "title": "A region's filter: a hierarchical requireTags, an excludeTags that makes an occupant leave, and matching again",
   "spec": [
     "17.2",
     "17.4"
@@ -13,8 +13,8 @@
         "name": "Car",
         "attributes": [
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           }
         ],
         "owned_tags": [
@@ -25,20 +25,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -48,55 +48,55 @@
     ],
     "effects": [
       {
-        "Name": "Phase",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "GrantedTags": [
+        "name": "Phase",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "grantedTags": [
           "State.Ghost"
         ]
       }
     ],
     "scene": {
-      "Name": "Road",
-      "Placements": [
+      "name": "Road",
+      "placements": [
         {
-          "Controller": "Car",
-          "InstanceId": "car",
-          "Position": [
+          "controller": "Car",
+          "instanceId": "car",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Walker",
-          "InstanceId": "walker",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "walker",
+          "position": [
             1,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Lane",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Lane",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 5,
-          "Filter": {
-            "RequireTags": [
+          "radius": 5,
+          "filter": {
+            "requireTags": [
               "Vehicle"
             ],
-            "ExcludeTags": [
+            "excludeTags": [
               "State.Ghost"
             ]
           },
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Lane"
           ]
         }

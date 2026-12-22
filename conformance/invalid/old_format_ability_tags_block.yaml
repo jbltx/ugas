@@ -1,0 +1,6 @@
+# label: invalid — the old Tags block of an ability; its lists sit at the ability's root
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+name: GA_Strike
+Tags:
+  AbilityTags:
+    - Ability.Strike

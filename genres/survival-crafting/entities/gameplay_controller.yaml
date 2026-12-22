@@ -2,10 +2,10 @@
 # playable starting state - every need full, body temperature 37 C, nothing gathered, two food and
 # two water rations - and the always-on startup effects of the needs loop.
 #
-# OwnedTags lists only what the survivor ALWAYS has (State.Alive). Every Survival.State.* tag comes
+# ownedTags lists only what the survivor ALWAYS has (State.Alive). Every Survival.State.* tag comes
 # from the effect that grants it, applied by an ability, a region or an engine seam (see the pack
 # spec's "Engine seams" section), so none is listed here. A configuration holds no saved state (core
-# spec 4.6); attributes not listed keep their DefaultBaseValue from SurvivorVitalsSet.
+# spec 4.6); attributes not listed keep their defaultBaseValue from SurvivorVitalsSet.
 #
 # Startup effects, applied in this order at initialisation (their order is also their per-step
 # execution order, core spec 9.3 rule 4):
@@ -17,45 +17,45 @@
 # the pack spec, computed from this starting state.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: GC_PlayerCharacter
-OwnerActor:
-  ActorID: Survivor_01
-  ActorType: PlayerCharacter
-AttributeSets:
-  - Name: SurvivorVitalsSet
-    Attributes:
-      - Name: Food
-        BaseValue: 2.0
-      - Name: Water
-        BaseValue: 2.0
-GrantedAbilities:
-  - AbilityClass: GA_Gather
-    Level: 1
-    InputID: Gather
-  - AbilityClass: GA_Craft
-    Level: 1
-    InputID: Craft
-  - AbilityClass: GA_Build
-    Level: 1
-    InputID: Build
-  - AbilityClass: GA_ConsumeFood
-    Level: 1
-    InputID: ConsumeFood
-  - AbilityClass: GA_Drink
-    Level: 1
-    InputID: Drink
-  - AbilityClass: GA_Sprint
-    Level: 1
-    InputID: Sprint
-StartupEffects:
-  - EffectClass: GE_HungerDecay
-  - EffectClass: GE_ThirstDecay
-  - EffectClass: GE_StaminaRegen
-  - EffectClass: GE_Thermoregulation
-OwnedTags:
+name: GC_PlayerCharacter
+ownerActor:
+  actorId: Survivor_01
+  actorType: PlayerCharacter
+attributeSets:
+  - name: SurvivorVitalsSet
+    attributes:
+      - name: Food
+        baseValue: 2.0
+      - name: Water
+        baseValue: 2.0
+abilities:
+  - abilityClass: GA_Gather
+    level: 1
+    inputId: Gather
+  - abilityClass: GA_Craft
+    level: 1
+    inputId: Craft
+  - abilityClass: GA_Build
+    level: 1
+    inputId: Build
+  - abilityClass: GA_ConsumeFood
+    level: 1
+    inputId: ConsumeFood
+  - abilityClass: GA_Drink
+    level: 1
+    inputId: Drink
+  - abilityClass: GA_Sprint
+    level: 1
+    inputId: Sprint
+startupEffects:
+  - effectClass: GE_HungerDecay
+  - effectClass: GE_ThirstDecay
+  - effectClass: GE_StaminaRegen
+  - effectClass: GE_Thermoregulation
+ownedTags:
   - State.Alive
-ReplicationMode: Mixed
-Metadata:
-  DisplayName: Survivor
-  Description: Starting survivor with full needs, two food and two water rations, and the always-on needs loop
-  DebugCategory: survival-crafting-pack
+replicationMode: Mixed
+metadata:
+  displayName: Survivor
+  description: Starting survivor with full needs, two food and two water rations, and the always-on needs loop
+  debugCategory: survival-crafting-pack

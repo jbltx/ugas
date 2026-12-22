@@ -1,6 +1,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: FighterAttributes
-Attributes:
-  - Name: Attack
-    DefaultBaseValue: 100.0
-    Category: Statistic
+name: FighterAttributes
+attributes:
+  - name: Attack
+    defaultBaseValue: 100.0
+    category: Statistic

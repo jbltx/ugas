@@ -22,7 +22,7 @@ temperature that all drain over time — who stays in the world by *gathering* r
 *crafting* tools, and *building* shelter, all while an inventory weight limit (*encumbrance*) pushes
 back against hoarding.
 
-The signature mechanic is a *needs / vitals decay loop*: each need is a `Period`ic, `Infinite`
+The signature mechanic is a *needs / vitals decay loop*: each need is a periodic (`period`), `Infinite`
 Effect that drains its Attribute on every execution, and when a need bottoms out a *threshold* —
 an engine seam (§15.5) — applies a *cascading penalty* Effect: starvation, dehydration, or
 hypothermia that drains `Health`. This persistent decay-and-cascade loop is what makes the genre distinct: where an action
@@ -39,8 +39,8 @@ Survival / Crafting fourth, as a high-engagement, fast-growing category.
 
 The core specification ships no dedicated survival case study, so this pack is designed from first
 principles. It still leans entirely on core constructs: *periodic* Effects
-(link:../../SPEC.adoc[core spec] §9.3) for the decay loop, the modifier `Channel` mechanism (§5.3)
-for combining movement modifiers, attribute `Clamping` (§5.4) and an `AttributeBased` periodic
+(link:../../SPEC.adoc[core spec] §9.3) for the decay loop, the modifier `channel` mechanism (§5.3)
+for combining movement modifiers, an attribute's `min` and `max` (§5.4) and an `AttributeBased` periodic
 magnitude (§9.4.2) for body temperature, effect-granted tags (§9.7) for the survival state machine,
 data-authored task sequences (§10.7) for the abilities, and an optional `ExecutionCalculation`
 (§9.5) for the aggregated-penalty seam. What the data cannot express — reacting to an Attribute
@@ -62,12 +62,12 @@ Effects on top of the core Universal Gameplay Ability System specification.
 * It MUST NOT redefine, override, or contradict any concept in the core spec.
 * All entities in `entities/` validate against the same `schemas/*.json` as the core.
 * It *reuses* the core lifecycle tag `State.Alive` by reference — the survivor configuration in
-  `entities/gameplay_controller.yaml` lists it in `OwnedTags`, so the GC holds it for its lifetime
+  `entities/gameplay_controller.yaml` lists it in `ownedTags`, so the GC holds it for its lifetime
   (§4.3) — and adds survival-specific states (`Survival.State.Starving`, `Survival.State.Cold`, …)
   *granted by Effects* (§9.7), never written directly by abilities.
 * The decay loop is the core *periodic* Effect (§9.3); the movement penalties stack through the core
-  modifier `Channel` mechanism (§5.3); the survivable body-temperature range is core attribute
-  `Clamping` (§5.4) — the technique the Racing pack uses for `TireTemperature`. None of these
+  modifier `channel` mechanism (§5.3); the survivable body-temperature range is a core attribute's
+  `min` and `max` (§5.4) — the technique the Racing pack uses for `TireTemperature`. None of these
   is a new construct.
 
 [[genre-attributes]]
@@ -109,7 +109,7 @@ penalty. The split between the two is the pack's central design seam.
 
 === Decay — periodic infinite Effects
 
-Each need is a `DurationPolicy: Infinite` Effect with a `Period`. Per core spec §9.3 a periodic
+Each need is a `durationPolicy: Infinite` Effect with a `period`. Per core spec §9.3 a periodic
 Effect's Modifiers are not temporary: each execution writes them to the need's *Base Value* (§5.2).
 The controller configuration lists four of them as startup effects (§4.6), applied once at
 initialisation and never removed:
@@ -128,9 +128,9 @@ the difference is only that survival needs run for the whole session rather than
 
 . `ApplyEffectToOwner` `GE_Sprinting` — `Infinite`, not periodic: `+50%` `MoveSpeed` in the `Sprint`
   channel and `Survival.State.Sprinting`, for as long as the Effect is active.
-. `ApplyEffectToOwner` `GE_SprintDrain` — `Infinite` + `Period`: `-10` `Stamina` per `1.0`, with one
+. `ApplyEffectToOwner` `GE_SprintDrain` — `Infinite` + `period`: `-10` `Stamina` per `1.0`, with one
   execution on application.
-. `WaitAny` of `WaitInputRelease { InputID: Sprint }` and `WaitTagAdded { Tag: Survival.State.Exhausted }`.
+. `WaitAny` of `WaitInputRelease { inputId: Sprint }` and `WaitTagAdded { tag: Survival.State.Exhausted }`.
 . `RemoveEffectFromOwner` `GE_SprintDrain`.
 . `RemoveEffectFromOwner` `GE_Sprinting`.
 
@@ -153,7 +153,7 @@ per `1.0`. Starting at `Stamina` `100` and pressing Sprint at `t = 0`:
 
 At `Stamina` `0` the exhaustion seam applies `GE_Exhaustion`; the tag it grants completes the
 `WaitTagAdded` branch, both sprint Effects are removed and `MoveSpeed` returns from `450` to `300`.
-`ActivationBlockedTags` is only tested on activation (§8.3), which is why the running sprint needs
+`activationBlockedTags` is only tested on activation (§8.3), which is why the running sprint needs
 that wait. With the sprint ended, regen alone refills `Stamina`: it reaches the recovery margin of
 `25` at `t = 23`, the seam removes `GE_Exhaustion`, and a still-held Sprint input (`WhileHeld`)
 starts the next sprint.
@@ -169,8 +169,8 @@ becomes true and removes it when it becomes false. Each penalty Effect grants it
 |===
 | Condition (engine seam) | Effect applied while it holds | What the Effect does
 
-| `Hunger == 0` | `GE_Starvation` | `Infinite` + `Period`: `-2` `Health` per `1.0` and on application; grants `Survival.State.Starving`
-| `Thirst == 0` | `GE_Dehydration` | `Infinite` + `Period`: `-3` `Health` per `1.0` and on application; grants `Survival.State.Dehydrated`
+| `Hunger == 0` | `GE_Starvation` | `Infinite` + `period`: `-2` `Health` per `1.0` and on application; grants `Survival.State.Starving`
+| `Thirst == 0` | `GE_Dehydration` | `Infinite` + `period`: `-3` `Health` per `1.0` and on application; grants `Survival.State.Dehydrated`
 | `BodyTemperature < 36` | `GE_Hypothermia` and `GE_HypothermiaSlow` | `-1` `Health` per `1.0` and on application, grants `Survival.State.Hypothermic`; `-25%` `MoveSpeed` (`Cold` channel)
 | `CarryWeight > MaxCarryWeight` | `GE_Overencumbered` | `Infinite`: `-40%` `MoveSpeed` (`Encumbrance` channel); grants `Survival.State.Overencumbered`
 | `Stamina == 0`, until `Stamina >= 25` | `GE_Exhaustion` | `Infinite`: grants `Survival.State.Exhausted`, which ends and blocks `GA_Sprint`
@@ -188,7 +188,7 @@ Three Effects, one job each:
 * *Push.* `GE_Exposure_Cold` (`entities/effect_exposure_cold.yaml`) writes `-0.4` `BodyTemperature`
   per `1.0` and grants `Survival.State.Cold`; its desert mirror `GE_Exposure_Heat` writes `+0.4` and
   grants `Survival.State.Hot`. Neither is applied by an ability: a Region (§17.4) lists the Effect in
-  `AppliedEffects`, so it is applied when the survivor's anchor enters the region and removed on exit.
+  `appliedEffects`, so it is applied when the survivor's anchor enters the region and removed on exit.
 * *Recovery.* `GE_Thermoregulation` (`entities/effect_thermoregulation.yaml`) is an always-on
   periodic Effect whose magnitude is `AttributeBased` on the target's own `BodyTemperature`, evaluated
   at each execution (§9.4.2): latexmath:[\Delta T = -0.1 \times (T - 37)]. It closes 10% of the gap
@@ -200,14 +200,14 @@ A snow-biome region is authored in a Scene (§18.3) like this:
 
 [source,yaml]
 ----
-Regions:
-  - Name: SnowField
-    Shape: Sphere
-    Origin: [0, 0, 0]
-    Radius: 200
-    AppliedEffects:
+regions:
+  - name: SnowField
+    shape: Sphere
+    origin: [0, 0, 0]
+    radius: 200
+    appliedEffects:
       - GE_Exposure_Cold
-    GrantedTags:
+    grantedTags:
       - Biome.Snow
 ----
 
@@ -260,7 +260,7 @@ loop of Abilities over the `Materials`, `CarryWeight`, `Food` and `Water` resour
   `Survival.State.Gathering`), waits `2.5` (`WaitDelay`), removes `GE_Gathering`, then applies the
   instant `GE_GatherResource`: `+5` `Materials` *and* `+5` `CarryWeight`. That second modifier is the
   link between gathering and encumbrance.
-* `GA_Craft` (`entities/ability_craft.yaml`) — gated by its `Cost` (`GE_CraftCost`: `-20` `Materials`,
+* `GA_Craft` (`entities/ability_craft.yaml`) — gated by its `cost` (`GE_CraftCost`: `-20` `Materials`,
   `-20` `CarryWeight`); an ability cannot activate if it cannot pay its cost (§8.3), so no
   resource-check tag is needed. It applies `GE_Crafting`, waits `3.0`, removes it, then applies
   `GE_CraftedTool` (an infinite buff: `+25` `MaxCarryWeight`, granting `Item.Type.Tool`). It is
@@ -307,8 +307,8 @@ Defined in `entities/tag_registry.yaml` (additive only):
   logic; `Item.Type.Tool` is granted to the survivor by `GE_CraftedTool`. Resource nodes
   `Resource.Node.Tree|Rock|Bush|Water` tag gatherable world actors.
 * *Ability types* — `Ability.Type.Gather|Craft|Consume|Build|Movement`.
-* *Biomes* — `Biome.Temperate|Snow|Desert`, granted by a Region's `GrantedTags` (§17.4).
-* *Lifecycle* — `State.Alive`, from the controller's `OwnedTags`.
+* *Biomes* — `Biome.Temperate|Snow|Desert`, granted by a Region's `grantedTags` (§17.4).
+* *Lifecycle* — `State.Alive`, from the controller's `ownedTags`.
 
 [[genre-abilities]]
 == Genre Abilities
@@ -344,7 +344,7 @@ Applied by a Region:
 * `entities/effect_exposure_cold.yaml` — `GE_Exposure_Cold`: periodic `BodyTemperature` push down; grants `Survival.State.Cold`.
 * `entities/effect_exposure_heat.yaml` — `GE_Exposure_Heat`: periodic `BodyTemperature` push up; grants `Survival.State.Hot`.
 
-Applied by abilities (as a task, or as their `Cost`):
+Applied by abilities (as a task, or as their `cost`):
 
 * `entities/effect_sprinting.yaml` — `GE_Sprinting`: infinite `Sprint`-channel `MoveSpeed` bonus; grants `Survival.State.Sprinting`.
 * `entities/effect_sprint_drain.yaml` — `GE_SprintDrain`: periodic infinite `Stamina` drain while sprinting.
@@ -392,7 +392,7 @@ described. Everything not listed here is data.
 | Attribute threshold | `BodyTemperature`, `GE_Hypothermia`, `GE_HypothermiaSlow` | Apply both when `BodyTemperature < 36`; remove both when `BodyTemperature >= 36`.
 | Attribute threshold | `CarryWeight`, `MaxCarryWeight`, `GE_Overencumbered` | Apply `GE_Overencumbered` when `CarryWeight > MaxCarryWeight` (Current Values); remove it when `CarryWeight <= MaxCarryWeight`.
 | Attribute threshold | `Health` | Death at `Health` `0`: tear down or deactivate the GC (§4.3). The pack defines no dead state.
-| Spatial / regions | `GE_Exposure_Cold`, `GE_Exposure_Heat`, `Biome.*` | Provide the spatial index and Regions (§17.4) that list an exposure Effect in `AppliedEffects` and a biome tag in `GrantedTags`. The pack ships no Scene.
+| Spatial / regions | `GE_Exposure_Cold`, `GE_Exposure_Heat`, `Biome.*` | Provide the spatial index and Regions (§17.4) that list an exposure Effect in `appliedEffects` and a biome tag in `grantedTags`. The pack ships no Scene.
 | Title logic: pickups | `GE_PickupFood`, `GE_PickupWater`, `Item.Type.Food`, `Item.Type.Water` | Apply the pickup Effect to the survivor when a food / water item is collected.
 | Title logic: gather target | `GA_Gather`, `Resource.Node.*` | Request `GA_Gather` only when the interaction trace hits a resource node in reach; the ability itself does not test for a target.
 | Title logic: structure spawn | `GA_Build` | Spawn the structure when `GA_Build` ends without being cancelled.

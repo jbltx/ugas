@@ -12,79 +12,75 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Sword",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike",
-            "InputID": "Fire"
+            "abilityClass": "Strike",
+            "inputId": "Fire"
           }
         ]
       },
       {
-        "Name": "StrikeCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "StrikeCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -60
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -60
           }
         ]
       },
       {
-        "Name": "AttackCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "AttackCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -60
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -60
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Strike",
-        "Cost": "StrikeCost",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Striking"
-          ]
-        },
-        "Tasks": [
+        "name": "Strike",
+        "cost": "StrikeCost",
+        "activationOwnedTags": [
+          "State.Striking"
+        ],
+        "tasks": [
           {
-            "Type": "WaitDelay",
-            "Params": {
-              "Duration": 1
+            "type": "WaitDelay",
+            "params": {
+              "duration": 1
             }
           }
         ]
       },
       {
-        "Name": "Attack",
-        "Cost": "AttackCost",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Attacking"
-          ]
-        },
-        "Tasks": [
+        "name": "Attack",
+        "cost": "AttackCost",
+        "activationOwnedTags": [
+          "State.Attacking"
+        ],
+        "tasks": [
           {
-            "Type": "WaitDelay",
-            "Params": {
-              "Duration": 1
+            "type": "WaitDelay",
+            "params": {
+              "duration": 1
             }
           }
         ]

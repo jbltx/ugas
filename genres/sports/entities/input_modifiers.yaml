@@ -4,35 +4,35 @@
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: StickDeadzone
-Type: DeadZone
-Params:
-  DeadZoneShape: Radial
-  InnerThreshold: 0.15
-  OuterThreshold: 0.95
-UserConfigurable: true
-Metadata:
-  DisplayName: Stick Dead Zone
-  Description: Radial dead zone for analog sticks - ignores drift below 15% and saturates above 95%
+name: StickDeadzone
+type: DeadZone
+params:
+  deadZoneShape: Radial
+  innerThreshold: 0.15
+  outerThreshold: 0.95
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Radial dead zone for analog sticks - ignores drift below 15% and saturates above 95%
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: RadialScaling
-Type: RadialScaling
-Params:
-  MaxRadius: 1.0
-UserConfigurable: false
-Metadata:
-  DisplayName: Radial Scaling
-  Description: Normalizes stick input to a maximum radius of 1.0 so diagonal runs match cardinal speed
+name: RadialScaling
+type: RadialScaling
+params:
+  maxRadius: 1.0
+userConfigurable: false
+metadata:
+  displayName: Radial Scaling
+  description: Normalizes stick input to a maximum radius of 1.0 so diagonal runs match cardinal speed
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: TriggerThreshold
-Type: TriggerThreshold
-Params:
-  PressThreshold: 0.5
-UserConfigurable: false
-Metadata:
-  DisplayName: Trigger Threshold
-  Description: Analog trigger press threshold - sprint engages only past a half-pull so light touches don't drain stamina
+name: TriggerThreshold
+type: TriggerThreshold
+params:
+  pressThreshold: 0.5
+userConfigurable: false
+metadata:
+  displayName: Trigger Threshold
+  description: Analog trigger press threshold - sprint engages only past a half-pull so light touches don't drain stamina

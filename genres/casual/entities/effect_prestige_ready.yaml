@@ -3,7 +3,7 @@
 # requirement and removes it as part of the prestige reset. Meta.State.PrestigeReady is the tag
 # GA_Prestige requires.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PrestigeReady
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_PrestigeReady
+durationPolicy: Infinite
+grantedTags:
   - Meta.State.PrestigeReady

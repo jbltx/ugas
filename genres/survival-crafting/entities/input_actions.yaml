@@ -1,139 +1,139 @@
 # Survival / Crafting genre input actions. Each document defines a single action that an ability or
 # movement system listens for. Actions are grouped into Action Sets (see input_action_set_survival.yaml)
-# and bound to hardware in Input Mappings. The action Names are the InputIDs the GrantedAbilities in
+# and bound to hardware in Input Mappings. The action Names are the inputId values the abilities in
 # gameplay_controller.yaml reference (Gather -> GA_Gather, Sprint -> GA_Sprint, etc.).
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Move
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Move
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Move
-  Description: Omnidirectional ground movement
-  Icon: ui/icons/move.png
-  Category: Movement
+metadata:
+  displayName: Move
+  description: Omnidirectional ground movement
+  icon: ui/icons/move.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Look
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Look
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Look
-  Description: Camera / aim direction
-  Icon: ui/icons/look.png
-  Category: Movement
+metadata:
+  displayName: Look
+  description: Camera / aim direction
+  icon: ui/icons/look.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Jump
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Jump
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Jump
-  Description: Jump or vault over obstacles
-  Icon: ui/icons/jump.png
-  Category: Movement
+metadata:
+  displayName: Jump
+  description: Jump or vault over obstacles
+  icon: ui/icons/jump.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Sprint
-ValueType: Digital
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Sprint
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Sprint
-  Description: Hold to sprint at increased speed, draining stamina
-  Icon: ui/icons/sprint.png
-  Category: Movement
+metadata:
+  displayName: Sprint
+  description: Hold to sprint at increased speed, draining stamina
+  icon: ui/icons/sprint.png
+  category: Movement
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Gather
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Gather
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Gather
-Metadata:
-  DisplayName: Gather / Interact
-  Description: Harvest the targeted resource node or interact with the world
-  Icon: ui/icons/gather.png
-  Category: Survival
+metadata:
+  displayName: Gather / Interact
+  description: Harvest the targeted resource node or interact with the world
+  icon: ui/icons/gather.png
+  category: Survival
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Craft
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Craft
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Craft
-Metadata:
-  DisplayName: Open Crafting
-  Description: Open the crafting menu / craft the selected recipe
-  Icon: ui/icons/craft.png
-  Category: Survival
+metadata:
+  displayName: Open Crafting
+  description: Open the crafting menu / craft the selected recipe
+  icon: ui/icons/craft.png
+  category: Survival
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Build
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Build
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Build
-Metadata:
-  DisplayName: Build
-  Description: Enter build mode and place a structure
-  Icon: ui/icons/build.png
-  Category: Survival
+metadata:
+  displayName: Build
+  description: Enter build mode and place a structure
+  icon: ui/icons/build.png
+  category: Survival
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: ConsumeFood
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: ConsumeFood
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Consume
-Metadata:
-  DisplayName: Eat
-  Description: Eat the selected food item to restore satiation
-  Icon: ui/icons/eat.png
-  Category: Survival
+metadata:
+  displayName: Eat
+  description: Eat the selected food item to restore satiation
+  icon: ui/icons/eat.png
+  category: Survival
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Drink
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Drink
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Consume
-Metadata:
-  DisplayName: Drink
-  Description: Drink from the selected water container to restore hydration
-  Icon: ui/icons/drink.png
-  Category: Survival
+metadata:
+  displayName: Drink
+  description: Drink from the selected water container to restore hydration
+  icon: ui/icons/drink.png
+  category: Survival

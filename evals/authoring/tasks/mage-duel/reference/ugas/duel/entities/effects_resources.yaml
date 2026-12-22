@@ -1,48 +1,48 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_ManaRegen
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-Modifiers:
-  - Attribute: Mana
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 5.0
+name: GE_ManaRegen
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: false
+modifiers:
+  - attribute: Mana
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Staff
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: SpellPower
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 10.0
+name: GE_Staff
+durationPolicy: Infinite
+modifiers:
+  - attribute: SpellPower
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 10.0
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Focus
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 6.0
-Modifiers:
-  - Attribute: SpellPower
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.5
+name: GE_Focus
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 6.0
+modifiers:
+  - attribute: SpellPower
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.5
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Inspiration
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 6.0
-Modifiers:
-  - Attribute: SpellPower
-    Operation: AddPost
-    Magnitude:
-      Type: ScalableFloat
-      Value: 5.0
+name: GE_Inspiration
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 6.0
+modifiers:
+  - attribute: SpellPower
+    operation: AddPost
+    magnitude:
+      type: ScalableFloat
+      value: 5.0

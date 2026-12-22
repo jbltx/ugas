@@ -1,0 +1,8 @@
+# label: valid — typed by $schema alone, without kind
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_SchemaOnly
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: -10

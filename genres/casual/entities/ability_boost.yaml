@@ -5,16 +5,15 @@
 # grants the reward (the ad SDK, the chest UI) is engine logic; it fires the Boost action when done.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Boost
-Tags:
-  AbilityTags:
-    - Ability.Type.Boost
-Cooldown: GE_BoostCooldown
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_DoubleIncome
-Metadata:
-  DisplayName: Boost
-  Description: Double passive income for 60 seconds; usable once every 5 minutes
-  Icon: ui/icons/boost.png
+name: GA_Boost
+abilityTags:
+  - Ability.Type.Boost
+cooldown: GE_BoostCooldown
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_DoubleIncome
+metadata:
+  displayName: Boost
+  description: Double passive income for 60 seconds; usable once every 5 minutes
+  icon: ui/icons/boost.png

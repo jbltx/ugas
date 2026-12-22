@@ -7,30 +7,30 @@
     "14.2",
     "14.3"
   ],
-  "comment": "The configuration grants Attack, bound to Fire. Kit, applied at 1, grants Bandage and Splint. The snapshot at 2 lists Attack in GrantedAbilities, and Kit's record carries two GrantHandles: Bandage and Splint are not in GrantedAbilities (14.2). The restore gives the three grants back in the same order.",
+  "comment": "The configuration grants Attack, bound to Fire. Kit, applied at 1, grants Bandage and Splint. The snapshot at 2 lists Attack in grantedAbilities, and Kit's record carries two grantHandles: Bandage and Splint are not in grantedAbilities (14.2). The restore gives the three grants back in the same order.",
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "grants": [
       {
-        "AbilityClass": "Attack",
-        "InputID": "Fire"
+        "abilityClass": "Attack",
+        "inputId": "Fire"
       }
     ],
     "effects": [
       {
-        "Name": "Kit",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Bandage"
+            "abilityClass": "Bandage"
           },
           {
-            "AbilityClass": "Splint"
+            "abilityClass": "Splint"
           }
         ]
       }
@@ -59,18 +59,18 @@
       "save": "mid",
       "grants": [
         {
-          "AbilityClass": "Attack",
-          "Level": 1,
-          "InputID": "Fire"
+          "abilityClass": "Attack",
+          "level": 1,
+          "inputId": "Fire"
         }
       ],
       "effects": [
         {
-          "EffectClass": "Kit",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "GrantHandles": 2
+          "effectClass": "Kit",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "grantHandles": 2
         }
       ]
     },

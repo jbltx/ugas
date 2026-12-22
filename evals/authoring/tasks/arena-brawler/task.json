@@ -13,63 +13,63 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "FighterAttributes"
+      "name": "FighterAttributes"
     },
     {
       "kind": "gameplay_ability",
-      "Name": "GA_Dash",
+      "name": "GA_Dash",
       "fields": {
-        "Cost": "GE_DashCost",
-        "Cooldown": "GE_DashCooldown"
+        "cost": "GE_DashCost",
+        "cooldown": "GE_DashCooldown"
       }
     },
     {
       "kind": "gameplay_ability",
-      "Name": "GA_Guard",
+      "name": "GA_Guard",
       "fields": {
-        "Cost": "GE_GuardCost",
-        "Cooldown": "GE_GuardCooldown"
+        "cost": "GE_GuardCost",
+        "cooldown": "GE_GuardCooldown"
       }
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_StaminaRegen"
+      "name": "GE_StaminaRegen"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_DashCost"
+      "name": "GE_DashCost"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_DashCooldown"
+      "name": "GE_DashCooldown"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_DashSpeed"
+      "name": "GE_DashSpeed"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_GuardCost"
+      "name": "GE_GuardCost"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_GuardCooldown"
+      "name": "GE_GuardCooldown"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Guard"
+      "name": "GE_Guard"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Hit"
+      "name": "GE_Hit"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Stagger"
+      "name": "GE_Stagger"
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Fighter"
+      "name": "GC_Fighter"
     }
   ]
 }

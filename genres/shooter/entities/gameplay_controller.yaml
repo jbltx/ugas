@@ -1,8 +1,8 @@
 # Soldier controller CONFIGURATION (core spec 4.6): what a shooter character GC is created from.
 # Every attribute starts at its ShooterCombatSet default (Health 100, Shield 50, Ammo 30,
-# ReserveAmmo 90), so no BaseValue override is listed, and snapshot fields are omitted.
+# ReserveAmmo 90), so no baseValue override is listed, and snapshot fields are omitted.
 #
-# OwnedTags lists only what the soldier ALWAYS has (State.Alive). Weapon.*, State.Aiming and
+# ownedTags lists only what the soldier ALWAYS has (State.Alive). Weapon.*, State.Aiming and
 # State.Reloading come from the effects that grant them; which team the soldier is on is the
 # engine's affiliation model (core spec 17.2), not a tag.
 #
@@ -14,30 +14,30 @@
 # MoveSpeed 600. While GA_Aim holds GE_ADS: Spread 2.0 x 0.25 x 0.50 = 0.25, MoveSpeed 600 x 0.70 = 420.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: GC_PlayerCharacter
-OwnerActor:
-  ActorID: Soldier_FPS_01
-  ActorType: PlayerCharacter
-AttributeSets:
-  - Name: ShooterCombatSet
-GrantedAbilities:
-  - AbilityClass: GA_Fire
-    Level: 1
-    InputID: Fire
-  - AbilityClass: GA_Reload
-    Level: 1
-    InputID: Reload
-  - AbilityClass: GA_Aim
-    Level: 1
-    InputID: Aim
-StartupEffects:
-  - EffectClass: GE_EquipRifle
-  - EffectClass: GE_AttachmentBarrel
-  - EffectClass: GE_ShieldRegen
-OwnedTags:
+name: GC_PlayerCharacter
+ownerActor:
+  actorId: Soldier_FPS_01
+  actorType: PlayerCharacter
+attributeSets:
+  - name: ShooterCombatSet
+abilities:
+  - abilityClass: GA_Fire
+    level: 1
+    inputId: Fire
+  - abilityClass: GA_Reload
+    level: 1
+    inputId: Reload
+  - abilityClass: GA_Aim
+    level: 1
+    inputId: Aim
+startupEffects:
+  - effectClass: GE_EquipRifle
+  - effectClass: GE_AttachmentBarrel
+  - effectClass: GE_ShieldRegen
+ownedTags:
   - State.Alive
-ReplicationMode: Mixed
-Metadata:
-  DisplayName: FPS Soldier (rifle + barrel)
-  Description: Starting shooter character with an automatic rifle, a barrel attachment and a regenerating shield
-  DebugCategory: shooter-pack
+replicationMode: Mixed
+metadata:
+  displayName: FPS Soldier (rifle + barrel)
+  description: Starting shooter character with an automatic rifle, a barrel attachment and a regenerating shield
+  debugCategory: shooter-pack

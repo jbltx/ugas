@@ -48,7 +48,7 @@ an entity from its name:
 
 [cols="2,2,3",options="header"]
 |===
-| Entity | `Name` | File
+| Entity | `name` | File
 
 | Attribute Set | `<Genre><Purpose>Set` or `<Genre>Attributes` | `attribute_set.yaml`
 | Tag registry | — | `tag_registry.yaml`
@@ -101,7 +101,7 @@ The skeleton shows one effect of each kind:
 
 * `GE_ExampleDamage` and `GE_ExampleCost` — `Instant`: write the Base Value, grant no tags.
 * `GE_ExampleCooldown` and `GE_ExampleStunned` — `HasDuration`: grant a tag while active.
-* `GE_EnergyRegen` — `Infinite` with a `Period`: `+5` `Energy` per `1.0`, written to the Base Value.
+* `GE_EnergyRegen` — `Infinite` with a `period`: `+5` `Energy` per `1.0`, written to the Base Value.
 
 [[engine-seams]]
 == Engine seams
@@ -121,8 +121,8 @@ The skeleton shows one effect of each kind:
 | Decide what happens when `Health` reaches 0 (cancel abilities, tear down the GC).
 
 | Spatial queries and affiliation
-| `MaxRange`, `Affiliation: Hostile` on `GA_Example`
-| Provide the core spec §17.2 spatial index, and give each side its own `Team` (core spec §17.2).
+| `maxRange`, `affiliation: Hostile` on `GA_Example`
+| Provide the core spec §17.2 spatial index, and give each side its own `team` (core spec §17.2).
 
 | Title logic
 | `GE_ExampleStunned`

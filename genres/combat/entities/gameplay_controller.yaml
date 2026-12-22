@@ -1,7 +1,7 @@
 # A fighter at the start of a round: the configuration (§4.6) both duelists are created from.
 # Base Values are the FighterCombatSet defaults. No startup effects: every state in this pack is
 # applied during play (GE_Blocking by GA_Block, stuns by the hit resolution, GE_Stagger by the
-# Poise threshold seam). OwnedTags lists only what a fighter in a match always has; which fighter is
+# Poise threshold seam). ownedTags lists only what a fighter in a match always has; which fighter is
 # hostile to which follows from the Team of each fighter (core spec 17.2), not from a tag.
 #
 # Worked example - this fighter holds Block and takes one heavy hit (attacker AttackPower 20 x the
@@ -17,57 +17,57 @@
 #     MoveSpeed:       500 x Block(1 - 0.5 = 0.50)                          = 250.0
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: GC_PlayerCharacter
-OwnerActor:
-  ActorID: Fighter_Brawler_01
-  ActorType: PlayerCharacter
-AttributeSets:
-  - Name: FighterCombatSet
-    Attributes:
-      - Name: MaxHealth
-        BaseValue: 200.0
-      - Name: Health
-        BaseValue: 200.0
-      - Name: MaxPoise
-        BaseValue: 100.0
-      - Name: Poise
-        BaseValue: 100.0
-      - Name: MaxSuper
-        BaseValue: 100.0
-      - Name: Super
-        BaseValue: 0.0
-      - Name: AttackPower
-        BaseValue: 20.0
-      - Name: Defense
-        BaseValue: 10.0
-      - Name: MaxGuardHealth
-        BaseValue: 80.0
-      - Name: GuardHealth
-        BaseValue: 80.0
-      - Name: MoveSpeed
-        BaseValue: 500.0
-      - Name: IncomingDamage
-        BaseValue: 0.0
-      - Name: EffectiveDamage
-        BaseValue: 0.0
-GrantedAbilities:
-  - AbilityClass: GA_LightAttack
-    Level: 1
-    InputID: LightAttack
-  - AbilityClass: GA_HeavyAttack
-    Level: 1
-    InputID: HeavyAttack
-  - AbilityClass: GA_Block
-    Level: 1
-    InputID: Block
-  - AbilityClass: GA_Special
-    Level: 1
-    InputID: Special
-OwnedTags:
+name: GC_PlayerCharacter
+ownerActor:
+  actorId: Fighter_Brawler_01
+  actorType: PlayerCharacter
+attributeSets:
+  - name: FighterCombatSet
+    attributes:
+      - name: MaxHealth
+        baseValue: 200.0
+      - name: Health
+        baseValue: 200.0
+      - name: MaxPoise
+        baseValue: 100.0
+      - name: Poise
+        baseValue: 100.0
+      - name: MaxSuper
+        baseValue: 100.0
+      - name: Super
+        baseValue: 0.0
+      - name: AttackPower
+        baseValue: 20.0
+      - name: Defense
+        baseValue: 10.0
+      - name: MaxGuardHealth
+        baseValue: 80.0
+      - name: GuardHealth
+        baseValue: 80.0
+      - name: MoveSpeed
+        baseValue: 500.0
+      - name: IncomingDamage
+        baseValue: 0.0
+      - name: EffectiveDamage
+        baseValue: 0.0
+abilities:
+  - abilityClass: GA_LightAttack
+    level: 1
+    inputId: LightAttack
+  - abilityClass: GA_HeavyAttack
+    level: 1
+    inputId: HeavyAttack
+  - abilityClass: GA_Block
+    level: 1
+    inputId: Block
+  - abilityClass: GA_Special
+    level: 1
+    inputId: Special
+ownedTags:
   - State.Alive
   - State.Combat
-ReplicationMode: Mixed
-Metadata:
-  DisplayName: Brawler
-  Description: Default all-rounder fighter at the start of a round
-  DebugCategory: combat-pack-example
+replicationMode: Mixed
+metadata:
+  displayName: Brawler
+  description: Default all-rounder fighter at the start of a round
+  debugCategory: combat-pack-example

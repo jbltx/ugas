@@ -1,5 +1,5 @@
-# Reload. On Commit it cancels an aim in progress (CancelAbilitiesWithTags matches GA_Aim's
-# AbilityTags, core spec 8.4; GA_Aim's cleanup task then removes GE_ADS). Tasks:
+# Reload. On Commit it cancels an aim in progress (cancelAbilitiesWithTags matches GA_Aim's
+# abilityTags, core spec 8.4; GA_Aim's cleanup task then removes GE_ADS). Tasks:
 #   1. apply GE_Reloading - HasDuration = the ReloadTime attribute (2.0), grants State.Reloading
 #   2. WaitTagRemoved State.Reloading - completes when GE_Reloading expires
 #   3. remove GE_Reloading - a cleanup task: a no-op after a full reload, but if the reload is
@@ -11,30 +11,29 @@
 # and ExecCalc_MagazineReload moves 0 rounds when there is nothing to move.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Reload
-Tags:
-  AbilityTags:
-    - Ability.Type.Reload
-  CancelAbilitiesWithTags:
-    - Ability.Type.Aim
-  ActivationRequiredTags:
-    - Weapon.Equipped
-  ActivationBlockedTags:
-    - State.Reloading
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Reloading
-  - Type: WaitTagRemoved
-    Params:
-      Tag: State.Reloading
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_Reloading
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Reload
-Metadata:
-  DisplayName: Reload
-  Description: Reload the equipped weapon, drawing rounds from the reserve
-  Icon: ui/icons/reload.png
+name: GA_Reload
+abilityTags:
+  - Ability.Type.Reload
+cancelAbilitiesWithTags:
+  - Ability.Type.Aim
+activationRequiredTags:
+  - Weapon.Equipped
+activationBlockedTags:
+  - State.Reloading
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Reloading
+  - type: WaitTagRemoved
+    params:
+      tag: State.Reloading
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_Reloading
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Reload
+metadata:
+  displayName: Reload
+  description: Reload the equipped weapon, drawing rounds from the reserve
+  icon: ui/icons/reload.png

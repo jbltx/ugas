@@ -1,35 +1,35 @@
 {
   "id": "X08-max-instances-rejects-in-parallel",
   "series": "X",
-  "title": "At MaxInstances a RunInParallel application fails and changes nothing",
+  "title": "At maxInstances a RunInParallel application fails and changes nothing",
   "spec": [
     "9.6",
     "9.1"
   ],
-  "comment": "MaxInstances 2, Duration 5. Applications at 0 and 1 succeed; the one at 2 fails (two instances are held) and adds no modifier. After the first expires at 5 there is room again: the application at 5.5 succeeds.",
+  "comment": "maxInstances 2, Duration 5. Applications at 0 and 1 succeed; the one at 2 fails (two instances are held) and adds no modifier. After the first expires at 5 there is room again: the application at 5.5 succeeds.",
   "world": {
     "attributes": [
       {
-        "Name": "Power",
-        "BaseValue": 100
+        "name": "Power",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Might",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "Modifiers": [
+        "name": "Might",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": 10
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Buff.Might"
         ],
-        "MaxInstances": 2
+        "maxInstances": 2
       }
     ]
   },

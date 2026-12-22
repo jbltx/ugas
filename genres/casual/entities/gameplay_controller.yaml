@@ -3,7 +3,7 @@
 # (the two periodic ticks, the installed generators and the earned prestige). Timed state such as a
 # running booster or its cooldown is not part of a configuration.
 #
-# OwnedTags holds the one tag the profile always has: State.Alive, which is what activates the Idle
+# ownedTags holds the one tag the profile always has: State.Alive, which is what activates the Idle
 # action set (input_action_set_idle.yaml). Every other tag comes from an effect: Generator.Type.*
 # from the generator effects, Meta.State.Prestiged from GE_PrestigeBoost.
 #
@@ -16,59 +16,59 @@
 # After GA_Boost (GE_DoubleIncome, 60):
 #   CurrencyPerSecond:      65.0 x Prestige(3.0) x Booster(1 + 1.0)     = 390.0 -> +390 per tick
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: GC_PlayerProfile
-OwnerActor:
-  ActorID: IdleProfile_01
-  ActorType: PlayerProfile
-AttributeSets:
-  - Name: IdleEconomySet
-    Attributes:
-      - Name: Currency
-        BaseValue: 125000.0
-      - Name: CurrencyPerSecond
-        BaseValue: 0.0
-      - Name: PrestigeMultiplier
-        BaseValue: 1.0
-      - Name: MaxEnergy
-        BaseValue: 100.0
-      - Name: Energy
-        BaseValue: 40.0
-      - Name: Stage
-        BaseValue: 3.0
-      - Name: Level
-        BaseValue: 12.0
-      - Name: LifetimeCurrency
-        BaseValue: 2400000.0
-      - Name: OfflineSeconds
-        BaseValue: 0.0
-GrantedAbilities:
-  - AbilityClass: GA_Tap
-    Level: 1
-    InputID: Tap
-  - AbilityClass: GA_BuyGenerator
-    Level: 1
-    InputID: BuyGenerator
-  - AbilityClass: GA_Prestige
-    Level: 1
-    InputID: Prestige
-  - AbilityClass: GA_Play
-    Level: 1
-    InputID: Play
-  - AbilityClass: GA_Boost
-    Level: 1
-    InputID: Boost
-StartupEffects:
-  - EffectClass: GE_PassiveIncome
-  - EffectClass: GE_EnergyRegen
-  - EffectClass: GE_Generator_Mine
-  - EffectClass: GE_Generator_Mine
-  - EffectClass: GE_Generator_Mine
-  - EffectClass: GE_Generator_Factory
-  - EffectClass: GE_PrestigeBoost
-OwnedTags:
+name: GC_PlayerProfile
+ownerActor:
+  actorId: IdleProfile_01
+  actorType: PlayerProfile
+attributeSets:
+  - name: IdleEconomySet
+    attributes:
+      - name: Currency
+        baseValue: 125000.0
+      - name: CurrencyPerSecond
+        baseValue: 0.0
+      - name: PrestigeMultiplier
+        baseValue: 1.0
+      - name: MaxEnergy
+        baseValue: 100.0
+      - name: Energy
+        baseValue: 40.0
+      - name: Stage
+        baseValue: 3.0
+      - name: Level
+        baseValue: 12.0
+      - name: LifetimeCurrency
+        baseValue: 2400000.0
+      - name: OfflineSeconds
+        baseValue: 0.0
+abilities:
+  - abilityClass: GA_Tap
+    level: 1
+    inputId: Tap
+  - abilityClass: GA_BuyGenerator
+    level: 1
+    inputId: BuyGenerator
+  - abilityClass: GA_Prestige
+    level: 1
+    inputId: Prestige
+  - abilityClass: GA_Play
+    level: 1
+    inputId: Play
+  - abilityClass: GA_Boost
+    level: 1
+    inputId: Boost
+startupEffects:
+  - effectClass: GE_PassiveIncome
+  - effectClass: GE_EnergyRegen
+  - effectClass: GE_Generator_Mine
+  - effectClass: GE_Generator_Mine
+  - effectClass: GE_Generator_Mine
+  - effectClass: GE_Generator_Factory
+  - effectClass: GE_PrestigeBoost
+ownedTags:
   - State.Alive
-ReplicationMode: Full
-Metadata:
-  DisplayName: Idle Player Profile (3 mines, 1 factory, prestiged)
-  Description: Profile configuration showing CurrencyPerSecond = (generators) x Prestige aggregation, and x Booster once GA_Boost is used
-  DebugCategory: casual-pack-example
+replicationMode: Full
+metadata:
+  displayName: Idle Player Profile (3 mines, 1 factory, prestiged)
+  description: Profile configuration showing CurrencyPerSecond = (generators) x Prestige aggregation, and x Booster once GA_Boost is used
+  debugCategory: casual-pack-example

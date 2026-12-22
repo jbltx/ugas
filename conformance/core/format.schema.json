@@ -59,7 +59,7 @@
               "if": {"properties": {"check": {"const": "saved"}}},
               "then": {
                 "not": {"anyOf": [{"required": ["time"]}, {"required": ["instances"]}, {"required": ["order"]}, {"required": ["regions"]}]},
-                "properties": {"effects": {"items": {"required": ["InstigatorGC"], "properties": {"InstigatorGC": {"const": "controller"}}}}}
+                "properties": {"effects": {"items": {"required": ["instigatorGC"], "properties": {"instigatorGC": {"const": "controller"}}}}}
               },
               "else": {"properties": {"list": {"items": {"not": {"required": ["owner"]}}}}}
             }
@@ -244,7 +244,7 @@
       "then": {
         "required": ["configurations"],
         "not": {"anyOf": [{"required": ["attributes"]}, {"required": ["owned_tags"]}, {"required": ["controllers"]}, {"required": ["grants"]}, {"required": ["seed"]}]},
-        "if": {"required": ["effects"], "properties": {"effects": {"contains": {"required": ["Executions"]}}}},
+        "if": {"required": ["effects"], "properties": {"effects": {"contains": {"required": ["executions"]}}}},
         "then": {"properties": {"configurations": {"items": {"required": ["seed"]}}}}
       },
       "else": {
@@ -252,12 +252,12 @@
         "if": {"required": ["controllers"]},
         "then": {
           "not": {"anyOf": [{"required": ["attributes"]}, {"required": ["owned_tags"]}, {"required": ["grants"]}, {"required": ["seed"]}]},
-          "if": {"required": ["effects"], "properties": {"effects": {"contains": {"required": ["Executions"]}}}},
+          "if": {"required": ["effects"], "properties": {"effects": {"contains": {"required": ["executions"]}}}},
           "then": {"properties": {"controllers": {"items": {"required": ["seed"]}}}}
         },
         "else": {
           "required": ["attributes"],
-          "if": {"required": ["effects"], "properties": {"effects": {"contains": {"required": ["Executions"]}}}},
+          "if": {"required": ["effects"], "properties": {"effects": {"contains": {"required": ["executions"]}}}},
           "then": {"required": ["seed"]}
         }
       },
@@ -281,7 +281,7 @@
           "items": {"$ref": "#/definitions/ability"}
         },
         "grants": {
-          "description": "The controller configuration's GrantedAbilities (4.6): grants made when the controller is created, in listed order (4.3 step 4), before its owned tags. One controller only.",
+          "description": "The controller configuration's abilities (4.6): grants made when the controller is created, in listed order (4.3 step 4), before its owned tags. One controller only.",
           "type": "array",
           "items": {"$ref": "#/definitions/grant"}
         },
@@ -308,7 +308,7 @@
           "items": {"$ref": "#/definitions/configuration"}
         },
         "scene": {
-          "description": "A scene (18.3) with the `scene` entity's field names. Its placements are the controllers, created in declared order, each named by its `InstanceId`.",
+          "description": "A scene (18.3) with the `scene` entity's field names. Its placements are the controllers, created in declared order, each named by its `instanceId`.",
           "$ref": "#/definitions/scene"
         }
       }
@@ -328,7 +328,7 @@
       "items": {"type": "number"}
     },
     "configuration": {
-      "description": "A controller configuration that a placement names, in the format's own keys: its attributes, its OwnedTags, its startup effects (`startup_effects`, applied by itself to itself at level 1 in listed order, 4.3 step 6) and its Team.",
+      "description": "A controller configuration that a placement names, in the format's own keys: its attributes, its ownedTags, its startup effects (`startup_effects`, applied by itself to itself at level 1 in listed order, 4.3 step 6) and its Team.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "attributes"],
@@ -342,74 +342,74 @@
       }
     },
     "scene": {
-      "description": "A scene entity (schemas/scene.yaml) without `$schema`, `Extends`, `SpawnPoints` and `Metadata`.",
+      "description": "A scene entity (schemas/scene.yaml) without `$schema`, `extends`, `spawnPoints` and `metadata`.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["Name", "Placements"],
+      "required": ["name", "placements"],
       "properties": {
-        "Name": {"$ref": "#/definitions/name"},
-        "Placements": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/placement"}},
-        "Regions": {"type": "array", "items": {"$ref": "#/definitions/region"}}
+        "name": {"$ref": "#/definitions/name"},
+        "placements": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/placement"}},
+        "regions": {"type": "array", "items": {"$ref": "#/definitions/region"}}
       }
     },
     "placement": {
-      "description": "A placement (18.2) without `PlayerIndex` and `Enabled`. `InstanceId` is required: it is the controller's id in the rest of the scenario.",
+      "description": "A placement (18.2) without `playerIndex` and `enabled`. `instanceId` is required: it is the controller's id in the rest of the scenario.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["Controller", "InstanceId"],
+      "required": ["controller", "instanceId"],
       "properties": {
-        "Controller": {"$ref": "#/definitions/name"},
-        "InstanceId": {"$ref": "#/definitions/id"},
-        "Position": {"$ref": "#/definitions/vec3"},
-        "Rotation": {"description": "The Orientation of the instance's anchor (17.1, 18.2), x, y, z, w. Needs `Position`. A scenario with a `Rotation` has no `save`. Engine part.", "$ref": "#/definitions/quat"},
-        "Team": {"type": "string", "minLength": 1},
-        "StartupTags": {"$ref": "#/definitions/tags"},
-        "StartupEffects": {
-          "description": "The placement's startup effects (18.2): an EffectClass and a Level, 1 when absent, as a configuration's StartupEffects (4.6).",
+        "controller": {"$ref": "#/definitions/name"},
+        "instanceId": {"$ref": "#/definitions/id"},
+        "position": {"$ref": "#/definitions/vec3"},
+        "rotation": {"description": "The Orientation of the instance's anchor (17.1, 18.2), x, y, z, w. Needs `Position`. A scenario with a `Rotation` has no `save`. Engine part.", "$ref": "#/definitions/quat"},
+        "team": {"type": "string", "minLength": 1},
+        "startupTags": {"$ref": "#/definitions/tags"},
+        "startupEffects": {
+          "description": "The placement's startup effects (18.2): an effectClass and a Level, 1 when absent, as a configuration's startupEffects (4.6).",
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["EffectClass"],
+            "required": ["effectClass"],
             "properties": {
-              "EffectClass": {"$ref": "#/definitions/name"},
-              "Level": {"type": "integer", "minimum": 1}
+              "effectClass": {"$ref": "#/definitions/name"},
+              "level": {"type": "integer", "minimum": 1}
             }
           }
         },
-        "AttributeOverrides": {"type": "object", "additionalProperties": {"type": "number"}}
+        "attributeOverrides": {"type": "object", "additionalProperties": {"type": "number"}}
       }
     },
     "region": {
-      "description": "A region (17.4) with the `scene` entity's field names. A `Filter` has `RequireTags` and `ExcludeTags` only.",
+      "description": "A region (17.4) with the `scene` entity's field names. A `filter` has `requireTags` and `excludeTags` only.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["Name", "Shape", "Origin"],
-      "anyOf": [{"required": ["AppliedEffects"]}, {"required": ["GrantedTags"]}],
+      "required": ["name", "shape", "origin"],
+      "anyOf": [{"required": ["appliedEffects"]}, {"required": ["grantedTags"]}],
       "properties": {
-        "Name": {"$ref": "#/definitions/name"},
-        "Shape": {"enum": ["Sphere", "Box", "Capsule"]},
-        "Origin": {"$ref": "#/definitions/vec3"},
-        "Radius": {"type": "number", "exclusiveMinimum": 0},
-        "HalfExtents": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": 0}},
-        "Orientation": {"$ref": "#/definitions/quat"},
-        "P0": {"$ref": "#/definitions/vec3"},
-        "P1": {"$ref": "#/definitions/vec3"},
-        "Filter": {
+        "name": {"$ref": "#/definitions/name"},
+        "shape": {"enum": ["Sphere", "Box", "Capsule"]},
+        "origin": {"$ref": "#/definitions/vec3"},
+        "radius": {"type": "number", "exclusiveMinimum": 0},
+        "halfExtents": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": 0}},
+        "orientation": {"$ref": "#/definitions/quat"},
+        "p0": {"$ref": "#/definitions/vec3"},
+        "p1": {"$ref": "#/definitions/vec3"},
+        "filter": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "RequireTags": {"$ref": "#/definitions/tags"},
-            "ExcludeTags": {"$ref": "#/definitions/tags"}
+            "requireTags": {"$ref": "#/definitions/tags"},
+            "excludeTags": {"$ref": "#/definitions/tags"}
           }
         },
-        "AppliedEffects": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/name"}},
-        "GrantedTags": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/tag"}}
+        "appliedEffects": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/name"}},
+        "grantedTags": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/tag"}}
       },
       "allOf": [
-        {"if": {"properties": {"Shape": {"const": "Sphere"}}}, "then": {"required": ["Radius"]}},
-        {"if": {"properties": {"Shape": {"const": "Box"}}}, "then": {"required": ["HalfExtents"]}},
-        {"if": {"properties": {"Shape": {"const": "Capsule"}}}, "then": {"required": ["P0", "P1", "Radius"]}}
+        {"if": {"properties": {"shape": {"const": "Sphere"}}}, "then": {"required": ["radius"]}},
+        {"if": {"properties": {"shape": {"const": "Box"}}}, "then": {"required": ["halfExtents"]}},
+        {"if": {"properties": {"shape": {"const": "Capsule"}}}, "then": {"required": ["p0", "p1", "radius"]}}
       ]
     },
     "attributes": {
@@ -418,52 +418,46 @@
       "items": {"$ref": "#/definitions/attribute"}
     },
     "grant": {
-      "description": "A grant entry (AbilityGrant, 9.8, and a controller configuration's GrantedAbilities, 4.6) with the entity schemas' field names: the ability's Name, the grant's Level (1 when absent) and the Input Action bound to it.",
+      "description": "A grant entry (AbilityGrant, 9.8, and a controller configuration's abilities, 4.6) with the entity schemas' field names: the ability's Name, the grant's Level (1 when absent) and the Input Action bound to it.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["AbilityClass"],
+      "required": ["abilityClass"],
       "properties": {
-        "AbilityClass": {"$ref": "#/definitions/name"},
-        "Level": {"type": "integer", "minimum": 1},
-        "InputID": {"$ref": "#/definitions/name"}
+        "abilityClass": {"$ref": "#/definitions/name"},
+        "level": {"type": "integer", "minimum": 1},
+        "inputId": {"$ref": "#/definitions/name"}
       }
     },
     "ability": {
-      "description": "A Gameplay Ability (8.7) with the entity schema's field names, without `$schema`, `AsyncValidation` and `Metadata`. `Cost`, `Cooldown` and the `EffectClass` of a task name effects of the world. A scenario may hold an ability a runtime must refuse to grant (8.3, 10.7).",
+      "description": "A Gameplay Ability (8.7) with the entity schema's field names, without `$schema`, `asyncValidation` and `Metadata`. `Cost`, `Cooldown` and the `effectClass` of a task name effects of the world. A scenario may hold an ability a runtime must refuse to grant (8.3, 10.7).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["Name"],
+      "required": ["name"],
       "properties": {
-        "Name": {"$ref": "#/definitions/name"},
-        "Tags": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "AbilityTags": {"$ref": "#/definitions/tags"},
-            "BlockAbilitiesWithTags": {"$ref": "#/definitions/tags"},
-            "CancelAbilitiesWithTags": {"$ref": "#/definitions/tags"},
-            "ActivationRequiredTags": {"$ref": "#/definitions/tags"},
-            "ActivationBlockedTags": {"$ref": "#/definitions/tags"},
-            "ActivationOwnedTags": {"$ref": "#/definitions/tags"}
-          }
-        },
-        "Cost": {"$ref": "#/definitions/name"},
-        "Cooldown": {"$ref": "#/definitions/name"},
-        "Instancing": {"enum": ["Single", "Multiple"]},
-        "MaxRange": {"type": "number", "minimum": 0},
-        "Tasks": {"type": "array", "items": {"$ref": "#/definitions/task"}}
+        "name": {"$ref": "#/definitions/name"},
+        "abilityTags": {"$ref": "#/definitions/tags"},
+        "blockAbilitiesWithTags": {"$ref": "#/definitions/tags"},
+        "cancelAbilitiesWithTags": {"$ref": "#/definitions/tags"},
+        "activationRequiredTags": {"$ref": "#/definitions/tags"},
+        "activationBlockedTags": {"$ref": "#/definitions/tags"},
+        "activationOwnedTags": {"$ref": "#/definitions/tags"},
+        "cost": {"$ref": "#/definitions/name"},
+        "cooldown": {"$ref": "#/definitions/name"},
+        "instancing": {"enum": ["Single", "Multiple"]},
+        "maxRange": {"type": "number", "minimum": 0},
+        "tasks": {"type": "array", "items": {"$ref": "#/definitions/task"}}
       }
     },
     "task": {
-      "description": "One task of an ability (10.7, 10.8): a Type and its Params. A `WaitAny` holds its children in `Params.Tasks`.",
+      "description": "One task of an ability (10.7, 10.8): a Type and its Params. A `WaitAny` holds its children in `params.tasks`.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["Type"],
+      "required": ["type"],
       "properties": {
-        "Type": {"$ref": "#/definitions/name"},
-        "Params": {
+        "type": {"$ref": "#/definitions/name"},
+        "params": {
           "type": "object",
-          "properties": {"Tasks": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/task"}}}
+          "properties": {"tasks": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/task"}}}
         }
       }
     },
@@ -480,25 +474,18 @@
       }
     },
     "owned_tags": {
-      "description": "Tags the controller holds for its whole life (controller OwnedTags): one generated Infinite effect applied first at t = 0.",
+      "description": "Tags the controller holds for its whole life (controller ownedTags): one generated Infinite effect applied first at t = 0.",
       "$ref": "#/definitions/tags"
     },
     "attribute": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["Name", "BaseValue"],
+      "required": ["name", "baseValue"],
       "properties": {
-        "Name": {"$ref": "#/definitions/name"},
-        "BaseValue": {"type": "number"},
-        "Clamping": {
-          "type": "object",
-          "additionalProperties": false,
-          "minProperties": 1,
-          "properties": {
-            "Min": {"$ref": "#/definitions/bound"},
-            "Max": {"$ref": "#/definitions/bound"}
-          }
-        }
+        "name": {"$ref": "#/definitions/name"},
+        "baseValue": {"type": "number"},
+        "min": {"$ref": "#/definitions/bound"},
+        "max": {"$ref": "#/definitions/bound"}
       }
     },
     "bound": {
@@ -509,130 +496,130 @@
       "description": "A Gameplay Effect with the entity schema's field names. Duration and Magnitude are plain numbers (the value a ScalableFloat with a static Value resolves to), or a ScalableFloat object that reads a curve, or an AttributeBased object. On a Duration, Snapshot is allowed and changes nothing: a Duration is evaluated once, at application (9.4.2).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["Name", "DurationPolicy"],
-      "dependencies": {"OverflowPolicy": ["MaxInstances"]},
+      "required": ["name", "durationPolicy"],
+      "dependencies": {"overflowPolicy": ["maxInstances"]},
       "properties": {
-        "Name": {"$ref": "#/definitions/name"},
-        "DurationPolicy": {"enum": ["Instant", "HasDuration", "Infinite"]},
-        "Duration": {
+        "name": {"$ref": "#/definitions/name"},
+        "durationPolicy": {"enum": ["Instant", "HasDuration", "Infinite"]},
+        "duration": {
           "type": ["number", "object"],
           "if": {"type": "object"},
           "then": {
-            "if": {"required": ["Type"], "properties": {"Type": {"const": "ScalableFloat"}}},
+            "if": {"required": ["type"], "properties": {"type": {"const": "ScalableFloat"}}},
             "then": {"$ref": "#/definitions/scalable"},
             "else": {"$ref": "#/definitions/attribute_based"}
           },
           "else": {"exclusiveMinimum": 0}
         },
-        "Period": {
+        "period": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["Period"],
+          "required": ["period"],
           "properties": {
-            "Period": {"type": "number", "exclusiveMinimum": 0},
-            "ExecuteOnApplication": {"type": "boolean"}
+            "period": {"type": "number", "exclusiveMinimum": 0},
+            "executeOnApplication": {"type": "boolean"}
           }
         },
-        "Modifiers": {
+        "modifiers": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["Attribute", "Operation", "Magnitude"],
+            "required": ["attribute", "operation", "magnitude"],
             "properties": {
-              "Attribute": {"$ref": "#/definitions/name"},
-              "Operation": {"enum": ["Add", "Multiply", "AddPost", "Override"]},
-              "Magnitude": {
+              "attribute": {"$ref": "#/definitions/name"},
+              "operation": {"enum": ["Add", "Multiply", "AddPost", "Override"]},
+              "magnitude": {
                 "type": ["number", "object"],
                 "if": {"type": "object"},
                 "then": {
-                  "if": {"required": ["Type"], "properties": {"Type": {"const": "ScalableFloat"}}},
+                  "if": {"required": ["type"], "properties": {"type": {"const": "ScalableFloat"}}},
                   "then": {"$ref": "#/definitions/scalable"},
                   "else": {"$ref": "#/definitions/attribute_based"}
                 }
               },
-              "Channel": {"type": "string", "minLength": 1}
+              "channel": {"type": "string", "minLength": 1}
             }
           }
         },
-        "GrantedTags": {"$ref": "#/definitions/tags"},
-        "ApplicationRequiredTags": {"$ref": "#/definitions/tags"},
-        "ApplicationBlockedTags": {"$ref": "#/definitions/tags"},
-        "EffectTags": {
+        "grantedTags": {"$ref": "#/definitions/tags"},
+        "applicationRequiredTags": {"$ref": "#/definitions/tags"},
+        "applicationBlockedTags": {"$ref": "#/definitions/tags"},
+        "effectTags": {
           "description": "Tags that describe the effect (9.1). Never granted: read only to match a removal on application.",
           "$ref": "#/definitions/tags"
         },
-        "RemoveEffectsWithTags": {
-          "description": "Each successful application removes, from its target, the instances of other effects whose GrantedTags or EffectTags match one of these tags or a descendant (9.1 \"Removal on application\"). Not a runtime-generated effect's.",
+        "removeEffectsWithTags": {
+          "description": "Each successful application removes, from its target, the instances of other effects whose grantedTags or effectTags match one of these tags or a descendant (9.1 \"Removal on application\"). Not a runtime-generated effect's.",
           "$ref": "#/definitions/tags"
         },
-        "ExpirationEffects": {
+        "expirationEffects": {
           "description": "Names of effects of `world.effects` applied to the target when an instance of this one expires, in listed order (9.2 \"Expiration effects\"). Not when it is removed. Only on a HasDuration effect.",
           "type": "array",
           "items": {"$ref": "#/definitions/name"}
         },
-        "ExecutionPolicy": {"enum": ["RunInParallel", "RunInSequence", "RunInMerge"]},
-        "MaxInstances": {"type": "integer", "minimum": 1},
-        "OverflowPolicy": {
-          "description": "What an application at `MaxInstances` does (9.6): `Reject` (default), `RefreshDuration` or `ReplaceOldest`. Written with `MaxInstances`.",
+        "executionPolicy": {"enum": ["RunInParallel", "RunInSequence", "RunInMerge"]},
+        "maxInstances": {"type": "integer", "minimum": 1},
+        "overflowPolicy": {
+          "description": "What an application at `maxInstances` does (9.6): `Reject` (default), `RefreshDuration` or `ReplaceOldest`. Written with `maxInstances`.",
           "enum": ["Reject", "RefreshDuration", "ReplaceOldest"]
         },
-        "Priority": {"type": "integer"},
-        "GameplayCues": {
+        "priority": {"type": "integer"},
+        "gameplayCues": {
           "description": "The cue tags of the effect (12.3), as in the entity schema: a tag may be listed twice and counts once (12.4). Each application, execution and instance sends its notifications: a `cues` and an `active_cues` check observe them.",
           "type": "array",
           "items": {"$ref": "#/definitions/tag"}
         },
-        "Area": {
-          "description": "An area application (17.3) with the entity schema's field names and defaults: the effect is applied to each controller the query returns, nearest first, each as a single-target application. `Radius` has the three forms of `Duration`. `HalfAngleDeg` is written with `Cone` and not with `Sphere`. Engine part: the reference adapter does not run it.",
+        "area": {
+          "description": "An area application (17.3) with the entity schema's field names and defaults: the effect is applied to each controller the query returns, nearest first, each as a single-target application. `radius` has the three forms of `duration`. `halfAngleDeg` is written with `Cone` and not with `Sphere`. Engine part: the reference adapter does not run it.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["Shape", "Radius"],
+          "required": ["shape", "radius"],
           "properties": {
-            "Shape": {"enum": ["Sphere", "Cone"]},
-            "Radius": {
+            "shape": {"enum": ["Sphere", "Cone"]},
+            "radius": {
               "type": ["number", "object"],
               "if": {"type": "object"},
               "then": {
-                "if": {"required": ["Type"], "properties": {"Type": {"const": "ScalableFloat"}}},
+                "if": {"required": ["type"], "properties": {"type": {"const": "ScalableFloat"}}},
                 "then": {"$ref": "#/definitions/scalable"},
                 "else": {"$ref": "#/definitions/attribute_based"}
               },
               "else": {"exclusiveMinimum": 0}
             },
-            "HalfAngleDeg": {"type": "number", "minimum": 0, "maximum": 180},
-            "RequireTags": {"$ref": "#/definitions/tags"},
-            "ExcludeTags": {"$ref": "#/definitions/tags"},
-            "Affiliation": {"enum": ["Any", "ExcludeSelf", "SelfOnly", "Allied", "Hostile", "Neutral"]},
-            "MaxTargets": {"type": "integer", "minimum": 0}
+            "halfAngleDeg": {"type": "number", "minimum": 0, "maximum": 180},
+            "requireTags": {"$ref": "#/definitions/tags"},
+            "excludeTags": {"$ref": "#/definitions/tags"},
+            "affiliation": {"enum": ["Any", "ExcludeSelf", "SelfOnly", "Allied", "Hostile", "Neutral"]},
+            "maxTargets": {"type": "integer", "minimum": 0}
           },
-          "if": {"properties": {"Shape": {"const": "Cone"}}},
-          "then": {"required": ["HalfAngleDeg"]},
-          "else": {"not": {"required": ["HalfAngleDeg"]}}
+          "if": {"properties": {"shape": {"const": "Cone"}}},
+          "then": {"required": ["halfAngleDeg"]},
+          "else": {"not": {"required": ["halfAngleDeg"]}}
         },
-        "GrantedAbilities": {
+        "grantedAbilities": {
           "description": "The abilities a running instance grants (9.8): one grant per entry, in declaration order, each at the entry's Level.",
           "type": "array",
           "items": {"$ref": "#/definitions/grant"}
         },
-        "Executions": {
+        "executions": {
           "description": "The effect's Execution Calculations (9.5), in declaration order. `Roll` is the one calculation the format defines: on each execution it draws NextInt(Min, Max) from context.RNG, the instance's effect stream (9.5 rule 3), and adds Scale × the roll to the Base Value of Attribute. An Instant effect runs it once at application, a periodic effect at each execution. A world whose effects have Executions has a `seed`.",
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["Roll"],
+            "required": ["roll"],
             "properties": {
-              "Roll": {
+              "roll": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["Attribute", "Min", "Max", "Scale"],
+                "required": ["attribute", "min", "max", "scale"],
                 "properties": {
-                  "Attribute": {"$ref": "#/definitions/name"},
-                  "Min": {"description": "NextInt's inclusive lower bound.", "type": "integer", "minimum": -2147483648, "maximum": 2147483647},
-                  "Max": {"description": "NextInt's exclusive upper bound, above Min.", "type": "integer", "minimum": -2147483647, "maximum": 2147483648},
-                  "Scale": {"type": "number"}
+                  "attribute": {"$ref": "#/definitions/name"},
+                  "min": {"description": "NextInt's inclusive lower bound.", "type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+                  "max": {"description": "NextInt's exclusive upper bound, above Min.", "type": "integer", "minimum": -2147483647, "maximum": 2147483648},
+                  "scale": {"type": "number"}
                 }
               }
             }
@@ -642,21 +629,21 @@
       "allOf": [
         {
           "description": "`Roll` is defined for an Instant effect and a periodic one: when a non-periodic durational effect executes is not said.",
-          "if": {"required": ["Executions"]},
-          "then": {"anyOf": [{"properties": {"DurationPolicy": {"const": "Instant"}}}, {"required": ["Period"]}]}
+          "if": {"required": ["executions"]},
+          "then": {"anyOf": [{"properties": {"durationPolicy": {"const": "Instant"}}}, {"required": ["period"]}]}
         },
         {
-          "if": {"properties": {"DurationPolicy": {"const": "HasDuration"}}},
-          "then": {"required": ["Duration"]},
-          "else": {"not": {"required": ["Duration"]}}
+          "if": {"properties": {"durationPolicy": {"const": "HasDuration"}}},
+          "then": {"required": ["duration"]},
+          "else": {"not": {"required": ["duration"]}}
         },
         {
-          "if": {"properties": {"DurationPolicy": {"const": "Instant"}}},
-          "then": {"not": {"anyOf": [{"required": ["Period"]}, {"required": ["GrantedTags"]}, {"required": ["GrantedAbilities"]}]}}
+          "if": {"properties": {"durationPolicy": {"const": "Instant"}}},
+          "then": {"not": {"anyOf": [{"required": ["period"]}, {"required": ["grantedTags"]}, {"required": ["grantedAbilities"]}]}}
         },
         {
-          "if": {"required": ["ExpirationEffects"]},
-          "then": {"properties": {"DurationPolicy": {"const": "HasDuration"}}}
+          "if": {"required": ["expirationEffects"]},
+          "then": {"properties": {"durationPolicy": {"const": "HasDuration"}}}
         }
       ]
     },
@@ -664,28 +651,28 @@
       "description": "A ScalableFloat magnitude that reads a curve (9.4.2), with the entity schema's field names: Curve(level), or Value × Curve(level) when Value is present. The level is the one the application is made at. A static value is written as a plain number instead.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["Type", "Curve"],
+      "required": ["type", "curve"],
       "properties": {
-        "Type": {"const": "ScalableFloat"},
-        "Value": {"type": "number"},
-        "Curve": {"$ref": "#/definitions/name"}
+        "type": {"const": "ScalableFloat"},
+        "value": {"type": "number"},
+        "curve": {"$ref": "#/definitions/name"}
       }
     },
     "curve": {
       "description": "A curve with the entity schema's field names (9.4.2). The schema does not require the points to ascend or the names to differ: a scenario may hold a curve a runtime refuses.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["Name", "Points"],
+      "required": ["name", "points"],
       "properties": {
-        "Name": {"$ref": "#/definitions/name"},
-        "Points": {
+        "name": {"$ref": "#/definitions/name"},
+        "points": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["In", "Out"],
-            "properties": {"In": {"type": "number"}, "Out": {"type": "number"}}
+            "required": ["in", "out"],
+            "properties": {"in": {"type": "number"}, "out": {"type": "number"}}
           }
         }
       }
@@ -694,15 +681,15 @@
       "description": "An AttributeBased magnitude (9.4.2) with the entity schema's field names and defaults: Source reads the instigator, Coefficient 1, both additives 0, Snapshot false. The reference implementation does not run it when written inline.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["Type", "BackingAttribute"],
+      "required": ["type", "backingAttribute"],
       "properties": {
-        "Type": {"const": "AttributeBased"},
-        "BackingAttribute": {"$ref": "#/definitions/name"},
-        "Source": {"enum": ["Source", "Target"]},
-        "Coefficient": {"type": "number"},
-        "PreMultiplyAdditive": {"type": "number"},
-        "PostMultiplyAdditive": {"type": "number"},
-        "Snapshot": {"type": "boolean"}
+        "type": {"const": "AttributeBased"},
+        "backingAttribute": {"$ref": "#/definitions/name"},
+        "source": {"enum": ["Source", "Target"]},
+        "coefficient": {"type": "number"},
+        "preMultiplyAdditive": {"type": "number"},
+        "postMultiplyAdditive": {"type": "number"},
+        "snapshot": {"type": "boolean"}
       }
     },
     "pack": {
@@ -795,7 +782,7 @@
       "additionalProperties": {"type": "number"}
     },
     "pack_startup_effects": {
-      "description": "Apply the controller's StartupEffects at t = 0, in declared order (default true).",
+      "description": "Apply the controller's startupEffects at t = 0, in declared order (default true).",
       "type": "boolean"
     },
     "step": {
@@ -1006,7 +993,7 @@
           "$ref": "#/definitions/name"
         },
         "input": {
-          "description": "With `grant`: the Input Action bound to the grant (InputID). Omitted: none.",
+          "description": "With `grant`: the Input Action bound to the grant (inputId). Omitted: none.",
           "$ref": "#/definitions/name"
         },
         "ungrant_at": {
@@ -1019,7 +1006,7 @@
           "$ref": "#/definitions/name"
         },
         "trigger": {
-          "description": "Name of an Input Action that triggers on the controller at this time (11.9 rule 4): the controller attempts each of its grants whose InputID names the Action, in grant order (8.1), every one of them whether or not an earlier one activated. No device and no buffer: the trigger itself is the input. Processed with the applications and activations of its instant, in file order. Engine part, with abilities.",
+          "description": "Name of an Input Action that triggers on the controller at this time (11.9 rule 4): the controller attempts each of its grants whose inputId names the Action, in grant order (8.1), every one of them whether or not an earlier one activated. No device and no buffer: the trigger itself is the input. Processed with the applications and activations of its instant, in file order. Engine part, with abilities.",
           "$ref": "#/definitions/name"
         },
         "ungrant": {
@@ -1096,7 +1083,7 @@
           "$ref": "#/definitions/id"
         },
         "timestamp": {
-          "description": "With `advance`: the title's clock reading the advance writes as CaptureTimestamp (14.5). Omitted: the advance removes CaptureTimestamp.",
+          "description": "With `advance`: the title's clock reading the advance writes as captureTimestamp (14.5). Omitted: the advance removes captureTimestamp.",
           "type": "number"
         },
         "load": {
@@ -1118,46 +1105,46 @@
       "additionalProperties": {"type": "integer", "minimum": 0}
     },
     "saved_record": {
-      "description": "An expected ActiveEffectRecord (14.3) with the schema's field names, QueueIndex written flat for ExecutionPolicyState. Every application of a one-controller scenario is self-applied, so InstigatorGC is the controller's fixed identity, `controller`. With several controllers or a scene it is the id of the instigator, and a record without one (a region's, 14.3.2) leaves it out.",
+      "description": "An expected ActiveEffectRecord (14.3) with the schema's field names, queueIndex written flat for executionPolicyState. Every application of a one-controller scenario is self-applied, so instigatorGC is the controller's fixed identity, `controller`. With several controllers or a scene it is the id of the instigator, and a record without one (a region's, 14.3.2) leaves it out.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["EffectClass", "DurationPolicy", "Level"],
+      "required": ["effectClass", "durationPolicy", "level"],
       "properties": {
-        "EffectClass": {"$ref": "#/definitions/name"},
-        "DurationPolicy": {"enum": ["HasDuration", "Infinite"]},
-        "Level": {"type": "integer", "minimum": 1},
-        "InstigatorGC": {"description": "Left out: the record has none.", "$ref": "#/definitions/id"},
-        "SourceLastValues": {"description": "The values the record keeps of its instigator for a late Source read (9.4.2, 14.3.2), each within the tolerance, exactly these keys. Left out: asserts nothing.", "$ref": "#/definitions/values"},
-        "CapturedAttributes": {
+        "effectClass": {"$ref": "#/definitions/name"},
+        "durationPolicy": {"enum": ["HasDuration", "Infinite"]},
+        "level": {"type": "integer", "minimum": 1},
+        "instigatorGC": {"description": "Left out: the record has none.", "$ref": "#/definitions/id"},
+        "sourceLastValues": {"description": "The values the record keeps of its instigator for a late Source read (9.4.2, 14.3.2), each within the tolerance, exactly these keys. Left out: asserts nothing.", "$ref": "#/definitions/values"},
+        "capturedAttributes": {
           "description": "The values captured at application (14.3.2), by side, each within the tolerance. Left out: the record has none.",
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
-          "properties": {"Source": {"$ref": "#/definitions/values"}, "Target": {"$ref": "#/definitions/values"}}
+          "properties": {"source": {"$ref": "#/definitions/values"}, "target": {"$ref": "#/definitions/values"}}
         },
-        "RemainingDuration": {"type": "number", "exclusiveMinimum": 0},
-        "PeriodicState": {
+        "remainingDuration": {"type": "number", "exclusiveMinimum": 0},
+        "periodicState": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["PeriodElapsed", "ExecutionCount"],
+          "required": ["periodElapsed", "executionCount"],
           "properties": {
-            "PeriodElapsed": {"type": "number", "minimum": 0},
-            "ExecutionCount": {"type": "integer", "minimum": 0}
+            "periodElapsed": {"type": "number", "minimum": 0},
+            "executionCount": {"type": "integer", "minimum": 0}
           }
         },
-        "QueueIndex": {"type": "integer", "minimum": 0},
-        "GrantHandles": {"description": "How many grants the record holds (9.8): GrantHandles is compared by count, never by number.", "type": "integer", "minimum": 1},
-        "Stream": {"description": "The record's Stream, the instance's effect stream (14.3.6): its State and Draws, or null, the record has none (an effect without Executions). Left out: asserts nothing.", "oneOf": [{"$ref": "#/definitions/saved_stream"}, {"type": "null"}]}
+        "queueIndex": {"type": "integer", "minimum": 0},
+        "grantHandles": {"description": "How many grants the record holds (9.8): grantHandles is compared by count, never by number.", "type": "integer", "minimum": 1},
+        "stream": {"description": "The record's Stream, the instance's effect stream (14.3.6): its State and Draws, or null, the record has none (an effect without Executions). Left out: asserts nothing.", "oneOf": [{"$ref": "#/definitions/saved_stream"}, {"type": "null"}]}
       }
     },
     "saved_stream": {
       "description": "A saved stream (StreamState, 9.5.1): State as unsigned 64-bit decimal text and Draws, the raw words drawn, compared exactly. Profile and Increment are not compared.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["State", "Draws"],
+      "required": ["state", "draws"],
       "properties": {
-        "State": {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"},
-        "Draws": {"type": "integer", "minimum": 0}
+        "state": {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"},
+        "draws": {"type": "integer", "minimum": 0}
       }
     },
     "expectation": {
@@ -1437,7 +1424,7 @@
               }
             },
             "order": {
-              "description": "The running records of every snapshot of a world save, in ascending ActivationOrder, each by its instance and its EffectClass, exactly.",
+              "description": "The running records of every snapshot of a world save, in ascending activationOrder, each by its instance and its effectClass, exactly.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -1447,42 +1434,42 @@
               }
             },
             "regions": {
-              "description": "With `controller`: the snapshot's Regions in order, absent read as []. Each AppliedEffects entry is the position, from 0, of the record in ActiveEffects whose Handle the membership names.",
+              "description": "With `controller`: the snapshot's Regions in order, absent read as []. Each appliedEffects entry is the position, from 0, of the record in activeEffects whose Handle the membership names.",
               "type": "array",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["Region", "AppliedEffects"],
+                "required": ["region", "appliedEffects"],
                 "properties": {
-                  "Region": {"$ref": "#/definitions/name"},
-                  "AppliedEffects": {"type": "array", "items": {"type": "integer", "minimum": 0}}
+                  "region": {"$ref": "#/definitions/name"},
+                  "appliedEffects": {"type": "array", "items": {"type": "integer", "minimum": 0}}
                 }
               }
             },
             "report": {"description": "The observation is reported and asserts nothing by itself: the runner compares it with other observations of the run (the advance pass). In place of the asserted values.", "const": true},
-            "copies": {"description": "Whether the document holds CurrentValue copies (14.2, 14.5); for a world save, whether any of its snapshots does.", "type": "boolean"},
-            "activation_order": {"description": "true: every running record carries an ActivationOrder; false: none does (14.3.5).", "type": "boolean"},
-            "capture_timestamp": {"description": "The document's CaptureTimestamp; null: it has none (14.5). For a world save: it and every one of its snapshots have this value, or, null, none has one.", "type": ["number", "null"]},
-            "last_handles": {"description": "The document's LastEffectHandle (effect) and LastGrantHandle (grant) (14.5): an integer, the value written, or null, the member is absent. A key left out asserts nothing.", "type": "object", "additionalProperties": false, "minProperties": 1, "properties": {"effect": {"type": ["integer", "null"], "minimum": 1}, "grant": {"type": ["integer", "null"], "minimum": 1}}},
+            "copies": {"description": "Whether the document holds currentValue copies (14.2, 14.5); for a world save, whether any of its snapshots does.", "type": "boolean"},
+            "activation_order": {"description": "true: every running record carries an activationOrder; false: none does (14.3.5).", "type": "boolean"},
+            "capture_timestamp": {"description": "The document's captureTimestamp; null: it has none (14.5). For a world save: it and every one of its snapshots have this value, or, null, none has one.", "type": ["number", "null"]},
+            "last_handles": {"description": "The document's lastEffectHandle (effect) and lastGrantHandle (grant) (14.5): an integer, the value written, or null, the member is absent. A key left out asserts nothing.", "type": "object", "additionalProperties": false, "minProperties": 1, "properties": {"effect": {"type": ["integer", "null"], "minimum": 1}, "grant": {"type": ["integer", "null"], "minimum": 1}}},
             "stream": {"description": "The snapshot's Stream, the controller stream (14.3.6): its State and Draws. Left out: asserts nothing. A scenario whose world has no `seed` does not assert it: that Seed is the runtime's choice (9.5 rule 5).", "$ref": "#/definitions/saved_stream"},
             "save": {"$ref": "#/definitions/id"},
-            "base": {"description": "BaseValue of the named attributes.", "$ref": "#/definitions/values"},
+            "base": {"description": "baseValue of the named attributes.", "$ref": "#/definitions/values"},
             "grants": {
-              "description": "The document's GrantedAbilities, the grants no effect instance holds, in order, each compared on AbilityClass, Level and InputID; Handle is not compared.",
+              "description": "The document's grantedAbilities, the grants no effect instance holds, in order, each compared on abilityClass, Level and inputId; Handle is not compared.",
               "type": "array",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["AbilityClass", "Level"],
+                "required": ["abilityClass", "level"],
                 "properties": {
-                  "AbilityClass": {"$ref": "#/definitions/name"},
-                  "Level": {"type": "integer", "minimum": 1},
-                  "InputID": {"$ref": "#/definitions/name"}
+                  "abilityClass": {"$ref": "#/definitions/name"},
+                  "level": {"type": "integer", "minimum": 1},
+                  "inputId": {"$ref": "#/definitions/name"}
                 }
               }
             },
             "effects": {
-              "description": "Every record of ActiveEffects, in order. A field a record leaves out must be absent from the document, except Handle and ActivationOrder, which are not written here, and Stream and SourceLastValues, which then assert nothing.",
+              "description": "Every record of activeEffects, in order. A field a record leaves out must be absent from the document, except Handle and activationOrder, which are not written here, and Stream and sourceLastValues, which then assert nothing.",
               "type": "array",
               "items": {"$ref": "#/definitions/saved_record"}
             },
@@ -1515,7 +1502,7 @@
             "as": {"$ref": "#/definitions/id"},
             "outcome": {"enum": ["advanced", "refused"]},
             "reason": {"enum": ["unsupported-version", "malformed", "unknown-reference", "content-mismatch"]},
-            "issues_grant_handles": {"description": "Whether the advanced document's LastGrantHandle is above the greatest grant handle of the document it was advanced from (14.5: a record that starts takes its grant handles).", "type": "boolean"},
+            "issues_grant_handles": {"description": "Whether the advanced document's lastGrantHandle is above the greatest grant handle of the document it was advanced from (14.5: a record that starts takes its grant handles).", "type": "boolean"},
             "comment": {"type": "string"}
           },
           "if": {"properties": {"outcome": {"const": "advanced"}}},
@@ -1541,7 +1528,7 @@
                 "required": ["effect", "apply", "first_at", "period", "count", "on_application"],
                 "properties": {
                   "owner": {"description": "In a scenario with a scene: the controller the entry's Owner names. Required there, absent with one controller.", "$ref": "#/definitions/id"},
-                  "effect": {"description": "The EffectClass of the entry's Record.", "$ref": "#/definitions/name"},
+                  "effect": {"description": "The effectClass of the entry's Record.", "$ref": "#/definitions/name"},
                   "apply": {"description": "The `id` of the `apply` entry whose application made the instance; null for an instance no timeline entry applied (a startup effect's, or a record of a document written in the scenario).", "oneOf": [{"$ref": "#/definitions/id"}, {"type": "null"}]},
                   "first_at": {"description": "FirstAt: the tick time after the capture of the first listed execution, not a scenario time.", "type": "number", "exclusiveMinimum": 0},
                   "period": {"type": "number", "exclusiveMinimum": 0},
@@ -1551,7 +1538,7 @@
               }
             },
             "expirations": {
-              "description": "The second list an `advance` entry returned (14.5 MissedExpiration): one entry per record that expired in the gap and whose effect lists ExpirationEffects (9.2), in the order the expiries were processed. Optional: a check without it asserts nothing of that list. Not with `report`.",
+              "description": "The second list an `advance` entry returned (14.5 MissedExpiration): one entry per record that expired in the gap and whose effect lists expirationEffects (9.2), in the order the expiries were processed. Optional: a check without it asserts nothing of that list. Not with `report`.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -1559,10 +1546,10 @@
                 "required": ["effect", "apply", "at", "effects"],
                 "properties": {
                   "owner": {"description": "In a scenario with a scene: the controller the entry's Owner names. Required there, absent with one controller.", "$ref": "#/definitions/id"},
-                  "effect": {"description": "The EffectClass of the entry's Record.", "$ref": "#/definitions/name"},
+                  "effect": {"description": "The effectClass of the entry's Record.", "$ref": "#/definitions/name"},
                   "apply": {"description": "The `id` of the `apply` entry whose application made the instance; null for an instance no timeline entry applied.", "oneOf": [{"$ref": "#/definitions/id"}, {"type": "null"}]},
                   "at": {"description": "At: the tick time after the capture of the expiry, not a scenario time.", "type": "number", "exclusiveMinimum": 0},
-                  "effects": {"description": "Effects: the record's ExpirationEffects, in listed order.", "type": "array", "minItems": 1, "items": {"$ref": "#/definitions/name"}}
+                  "effects": {"description": "Effects: the record's expirationEffects, in listed order.", "type": "array", "minItems": 1, "items": {"$ref": "#/definitions/name"}}
                 }
               }
             },

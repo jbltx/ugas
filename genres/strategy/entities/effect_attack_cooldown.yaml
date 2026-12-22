@@ -3,12 +3,12 @@
 # reads the current AttackSpeed: an attack-speed buff shortens the cooldown.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_AttackCooldown
-DurationPolicy: HasDuration
-Duration:
-  Type: CustomCalculation
-  CalculatorClass: MMC_ReciprocalRate
-  BackingAttribute: AttackSpeed
-  Source: Source
-GrantedTags:
+name: GE_AttackCooldown
+durationPolicy: HasDuration
+duration:
+  type: CustomCalculation
+  calculatorClass: MMC_ReciprocalRate
+  backingAttribute: AttackSpeed
+  source: Source
+grantedTags:
   - Cooldown.Ability.Attack

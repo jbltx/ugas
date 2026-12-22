@@ -296,9 +296,9 @@ Throttling trades responsiveness for cost. The interval SHOULD be chosen per tas
 
 Throttling bounds the cost of an individual task but not the aggregate cost across many actors. Implementations SHOULD additionally support a _per-frame tick budget_: an upper bound on the number of task ticks, or on accumulated tick time, that the runtime executes in a single frame.
 
-When the budget is exhausted in a given frame, the runtime SHOULD defer the remaining ticking tasks to a subsequent frame rather than exceeding the budget. Tasks SHOULD declare a `Priority`; when deferring, the runtime SHOULD tick higher-priority tasks first and SHOULD avoid starving any task indefinitely (for example, by ageing deferred tasks toward a higher effective priority). Gameplay-critical tasks, such as player hit detection and targeting, SHOULD be assigned a higher priority than ambient ones.
+When the budget is exhausted in a given frame, the runtime SHOULD defer the remaining ticking tasks to a subsequent frame rather than exceeding the budget. Tasks SHOULD declare a `priority`; when deferring, the runtime SHOULD tick higher-priority tasks first and SHOULD avoid starving any task indefinitely (for example, by ageing deferred tasks toward a higher effective priority). Gameplay-critical tasks, such as player hit detection and targeting, SHOULD be assigned a higher priority than ambient ones.
 
-`TickInterval` and `Priority` are conventional, optional parameters applicable to any task; they appear on the Ability schema's task entries (see Appendix B, Ability Schema Definition).
+`tickInterval` and `priority` are conventional, optional parameters applicable to any task; they appear on the Ability schema's task entries (see Appendix B, Ability Schema Definition).
 
 ===== Profiling Hooks
 
@@ -308,12 +308,12 @@ To make expensive tasks identifiable in production, implementations SHOULD expos
 - Aggregate and per-instance tick time
 - Effective tick frequency (after throttling)
 
-These metrics SHOULD be surfaced through the host engine's profiler or an equivalent instrumentation channel, so that integrators can attribute frame cost to specific task types and tune `TickInterval`, `Priority`, and the per-frame budget accordingly.
+These metrics SHOULD be surfaced through the host engine's profiler or an equivalent instrumentation channel, so that integrators can attribute frame cost to specific task types and tune `tickInterval`, `priority`, and the per-frame budget accordingly.
 
 [[task-sequences]]
 ==== 10.7 Data-Authored Task Sequences
 
-An ability definition (§8.7) carries a `Tasks` array. It is the complete, portable description of
+An ability definition (§8.7) carries a `tasks` array. It is the complete, portable description of
 what the ability does after Commit (§8.4): a runtime needs no per-ability code to execute it. This
 section defines how the array runs; §10.8 defines the task types every runtime understands.
 
@@ -326,7 +326,7 @@ section defines how the array runs; §10.8 defines the task types every runtime 
   task completes when its condition is met; if the condition already holds when the task activates,
   it completes immediately.
 . *End.* When the last task completes the runtime ends the ability with `EndAbility(false)`. An
-  ability with no `Tasks` ends immediately after Commit: it is a pure cost / cooldown / owned-tags
+  ability with no `tasks` ends immediately after Commit: it is a pure cost / cooldown / owned-tags
   pulse.
 . *No implicit cleanup.* Ending removes only the owned-tags effect (§8.4). An Effect applied by a
   task stays active for its own duration unless a later task removes it.
@@ -336,7 +336,7 @@ section defines how the array runs; §10.8 defines the task types every runtime 
   in the core vocabulary. A cancelled ability therefore never leaves behind an Effect that its own
   sequence was going to remove.
 . *Per-attempt state.* The position in the sequence (`TaskCursor`, §8.1) belongs to the activation
-  attempt. With `Instancing: Multiple` each attempt advances independently.
+  attempt. With `instancing: Multiple` each attempt advances independently.
 . *Time.* Task durations are measured in the runtime's tick time, the same clock as Effect
   durations (§9.2). A task activates at a time: the time of the activation attempt for the first
   task, and otherwise the time at which the task before it completed. A `WaitDelay` of duration
@@ -373,7 +373,7 @@ section defines how the array runs; §10.8 defines the task types every runtime 
 ----
 // Called after Commit, and again whenever the waiting task completes.
 function AdvanceTasks(attempt: AbilityAttempt): void {
-  const tasks = attempt.Spec.AbilityClass.Tasks;
+  const tasks = attempt.Spec.AbilityClass.tasks;
   while (attempt.TaskCursor < tasks.length) {
     const task = Instantiate(tasks[attempt.TaskCursor], attempt);
     task.Activate();
@@ -384,9 +384,9 @@ function AdvanceTasks(attempt: AbilityAttempt): void {
 }
 
 function RunRemainingCleanupTasks(attempt: AbilityAttempt): void {
-  const tasks = attempt.Spec.AbilityClass.Tasks;
+  const tasks = attempt.Spec.AbilityClass.tasks;
   for (let i = attempt.TaskCursor + 1; i < tasks.length; i++) {
-    if (IsCleanupTask(tasks[i].Type)) Instantiate(tasks[i], attempt).Activate();
+    if (IsCleanupTask(tasks[i].type)) Instantiate(tasks[i], attempt).Activate();
   }
 }
 ----
@@ -403,9 +403,9 @@ ability whose control flow cannot be written as a sequence with `WaitAny` is imp
 [NOTE]
 ====
 A step that is taken only in some state needs no branch. It is an `Instant` effect whose
-`ApplicationRequiredTags` and `ApplicationBlockedTags` say when it applies (§9.1), applied by an
+`applicationRequiredTags` and `applicationBlockedTags` say when it applies (§9.1), applied by an
 ordinary task: a failed application does not stop the sequence (§10.8). To remove something only in
-some state, that effect lists `RemoveEffectsWithTags` (§9.1, "Removal on application"). Each such
+some state, that effect lists `removeEffectsWithTags` (§9.1, "Removal on application"). Each such
 step is tested against the state the steps before it left. Steps that exclude one another are
 therefore ordered so that none leaves a state a later one accepts: for levels lost one at a time,
 the step of the lowest level comes first.
@@ -420,7 +420,7 @@ it: the children after it are not activated.
 
 ===== Task classes and unknown types
 
-Every task `Type` falls in exactly one class:
+Every task `type` falls in exactly one class:
 
 [cols="2,3,4",options="header"]
 |===
@@ -433,13 +433,13 @@ Every task `Type` falls in exactly one class:
 
 | Presentation
 | `PlayMontage`, `PlayMontageAndWait`, `SpawnProjectile`, `WaitTargetData`, `WaitConfirm`
-| Engine-bound (§15.5). `Params` are engine-defined. A runtime that does not support one — a
+| Engine-bound (§15.5). `params` are engine-defined. A runtime that does not support one — a
   headless server, a simulator, a test harness — MUST complete it immediately and continue the
   sequence. A presentation task MUST NOT mutate Attributes or Tags; gameplay consequences are
   expressed by the core tasks around it.
 
 | Extension
-| Any other `Type`
+| Any other `type`
 | Title- or engine-defined (§10.4). A runtime that does not implement an extension task used by an
   ability MUST refuse to grant that ability and report the unknown type. It MUST NOT grant it and
   silently skip the task.
@@ -456,9 +456,9 @@ type that is neither core nor presentation.
 [[core-tasks]]
 ==== 10.8 Core Task Vocabulary
 
-Each task is authored as `{ Type, Params }`. The table lists every `Params` key; keys marked
-_required_ MUST be present, and no other keys are permitted on a core task. `EffectClass` is the
-`Name` of a Gameplay Effect. Effects are applied at the ability's level, with the owning GC as
+Each task is authored as `{ type, params }`. The table lists every `params` key; keys marked
+_required_ MUST be present, and no other keys are permitted on a core task. `effectClass` is the
+`name` of a Gameplay Effect. Effects are applied at the ability's level, with the owning GC as
 instigator and the ability as `SourceAbility` (§9.9).
 
 [cols="3,4,6",options="header"]
@@ -466,72 +466,72 @@ instigator and the ability as `SourceAbility` (§9.9).
 | Type | Params | Semantics
 
 | `WaitDelay`
-| `Duration` (required, number ≥ 0)
-| Waits `Duration` tick-time units: due at the task's activation time plus `Duration` (§10.7). A
-  `Duration` of `0` is no wait: the task completes during its own activation (§10.7 rule 2), before
+| `duration` (required, number ≥ 0)
+| Waits `duration` tick-time units: due at the task's activation time plus `duration` (§10.7). A
+  `duration` of `0` is no wait: the task completes during its own activation (§10.7 rule 2), before
   any other event of that instant.
 
 | `WaitInputRelease`
-| `InputID` (required)
-| Waits until the Input Action named `InputID` (§11) is not held. Completes immediately if it is
+| `inputId` (required)
+| Waits until the Input Action named `inputId` (§11) is not held. Completes immediately if it is
   not held when the task activates.
 
 | `WaitGameplayEvent`
-| `EventTag` (required)
-| Waits for the next gameplay event delivered to the owner whose tag matches `EventTag`
+| `eventTag` (required)
+| Waits for the next gameplay event delivered to the owner whose tag matches `eventTag`
   (hierarchically). Events are transient signals sent by title or engine logic (§15.5); one that
   arrived before the task activated does not count.
 
 | `WaitTagAdded`
-| `Tag` (required)
-| Waits until the owner matches `Tag` (§7.3 `MatchesTag`). Completes immediately if it already does.
+| `tag` (required)
+| Waits until the owner matches `tag` (§7.3 `MatchesTag`). Completes immediately if it already does.
 
 | `WaitTagRemoved`
-| `Tag` (required)
-| Waits until the owner no longer matches `Tag`. Completes immediately if it does not.
+| `tag` (required)
+| Waits until the owner no longer matches `tag`. Completes immediately if it does not.
 
 | `ApplyEffectToOwner`
-| `EffectClass` (required)
+| `effectClass` (required)
 | Instantaneous. Applies the effect to the owning GC. A failed application (§9.1) does not stop the
   sequence.
 
 | `RemoveEffectFromOwner`
-| `EffectClass` (required)
+| `effectClass` (required)
 | Instantaneous, *cleanup task*. Removes every active and queued instance of the effect from the
   owning GC, whoever applied it (the §9.6 instance key), in the order of §9.6 rule 5. No-op when there is none.
 
 | `ApplyEffectToTarget`
-| `EffectClass` (required), `MaxRange`, `Affiliation`, `RequireTags`, `ExcludeTags`
+| `effectClass` (required), `maxRange`, `affiliation`, `requireTags`, `excludeTags`
 | Instantaneous. Applies the effect to one target, selected as described below. If no target is
   selected, nothing is applied and the sequence continues.
 
 | `ApplyEffectToActorsInRadius`
-| `EffectClass` (required), `Radius` (required, number > 0), `Affiliation`, `RequireTags`,
-  `ExcludeTags`, `MaxTargets`
+| `effectClass` (required), `radius` (required, number > 0), `affiliation`, `requireTags`,
+  `excludeTags`, `maxTargets`
 | Instantaneous. Applies the effect to every GC returned by `OverlapSphere` (§17.2) around the
-  owner's anchor, ordered by distance then creation order and truncated to `MaxTargets` when it is
+  owner's anchor, ordered by distance then creation order and truncated to `maxTargets` when it is
   greater than `0` (the §17.3 order). An owner without an anchor affects nobody.
 
 | `WaitAny`
-| `Tasks` (required, one or more task definitions)
+| `tasks` (required, one or more task definitions)
 | Activates every child, completes when the first one completes, cancels the rest (§10.7).
 |===
 
 ===== Target selection
 
-`ApplyEffectToTarget` and `ApplyEffectToActorsInRadius` filter candidates with the §17.2
-`SpatialFilter` fields `RequireTags`, `ExcludeTags` and `Affiliation`. `Affiliation` is relative to
-the owning GC and defaults to `ExcludeSelf`. An ability that must only hit enemies says
-`Affiliation: Hostile`; it does not test for an absolute tag such as `Team.Hostile`, which would be
+`ApplyEffectToTarget` and `ApplyEffectToActorsInRadius` filter candidates with their
+`requireTags`, `excludeTags` and `affiliation` params, the §17.2 `SpatialFilter` fields
+`RequireTags`, `ExcludeTags` and `Affiliation`. `affiliation` is relative to the owning GC and
+defaults to `ExcludeSelf`. An ability that must only hit enemies says `affiliation: Hostile`; it does not test for an absolute tag such as `Team.Hostile`, which would be
 wrong the moment the ability is granted to the other team. Who is hostile to the owner follows from
-the `Team` of each GC (§17.2).
+the `team` of each GC (§17.2).
 
 A task that applies an effect makes one application to each GC it selects. When the effect declares
-an `Area`, each is an area application (§17.3), made to that GC, so its anchor is the origin: the
+an `area`, each is an area application (§17.3), made to that GC, so its anchor is the origin: the
 task says where, the effect says who around there. `ApplyEffectToOwner` and `ApplyEffectToTarget`
 then make one area application, and `ApplyEffectToActorsInRadius` makes one for each GC it selects,
 so a GC in reach of several of them is hit once by each. An author who wants one blast around the
-owner uses `ApplyEffectToOwner` with an effect that declares an `Area`, or
+owner uses `ApplyEffectToOwner` with an effect that declares an `area`, or
 `ApplyEffectToActorsInRadius` with an effect that declares none.
 
 `ApplyEffectToTarget` selects its single target by the first rule that applies:
@@ -542,13 +542,13 @@ owner uses `ApplyEffectToOwner` with an effect that declares an `Area`, or
   selected, and rule 2 does not apply. A supplied target that no longer exists, destroyed (§4.3) or replaced by a world load
   (§14.6), is not selected: nothing is applied and the sequence continues, as for a target that fails
   the filter; the attempt is not cancelled. This holds from the activation on. An activation that
-  names a target that no longer exists is made like any other: with a `MaxRange` it fails the Range
+  names a target that no longer exists is made like any other: with a `maxRange` it fails the Range
   check (§8.3), since such a target has no anchor (§17.3); without one it commits, and its tasks
   select nothing.
 . *Nearest candidate.* When the activation carries no target data, the target is the first result
   of `Nearest(ownerAnchor, 1, filter)` (§17.2) that lies within range.
 
-Range is the task's `MaxRange`, falling back to the ability's `MaxRange` (§8.7); when neither is
+Range is the task's `maxRange`, falling back to the ability's `maxRange` (§8.7); when neither is
 set or the value is `0`, range is unbounded. With an unbounded range no distance is measured: rule 1
 selects a supplied target even when it or the owner has no anchor, and rule 2 selects the nearest
 candidate at any distance. With a range, a missing anchor on either side is out of range (§17.3).

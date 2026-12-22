@@ -91,10 +91,10 @@ fifth execution lands — and 10 from `t = 10` on, after all ten executions. Arm
 | `granted_abilities` | no | Abilities a running instance grants (§9.8): a list of `{ability, level, input}`, `level` 1 when absent, `input` optional. One grant per entry, in order, made when the instance starts and removed when it ends; a merge or a waiting instance makes none. Not allowed on `Instant`. The CLI does not print grants; `run_trace` records them on each event. |
 
 Every key is lowercase snake_case and the modifier magnitude key is `value`. The full
-`GameplayEffect` schema and the genre packs use PascalCase (`DurationPolicy`,
-`Attribute`, `Magnitude`) and a magnitude *object*; copying one in is an error with a
+`GameplayEffect` schema and the genre packs use camelCase (`durationPolicy`,
+`grantedTags`, `magnitude`) and a magnitude *object*; copying one in is an error with a
 hint naming the difference. Fields of the full schema that this format does not model
-(`Executions`, `EffectTags`, `GameplayCues`, `Area`) are reported as
+(`executions`, `effectTags`, `gameplayCues`, `area`) are reported as
 unsupported rather than as typos.
 
 ## Operations

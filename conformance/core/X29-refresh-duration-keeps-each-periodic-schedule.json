@@ -6,29 +6,29 @@
     "9.2",
     "9.6"
   ],
-  "comment": "Burn lasts 3 with a Period of 1 and adds -5 Health; MaxInstances 2, RefreshDuration. Applied at 0 and 1; the application at 2.5 is refreshed and both ends become 5.5. The first instance executes at 1, 2, 3, 4, 5, the second at 2, 3, 4, 5: 9 executions, 100 - 45 = 55 (without the refresh, 6 executions and 70). Both expire at 5.5.",
+  "comment": "Burn lasts 3 with a Period of 1 and adds -5 Health; maxInstances 2, RefreshDuration. Applied at 0 and 1; the application at 2.5 is refreshed and both ends become 5.5. The first instance executes at 1, 2, 3, 4, 5, the second at 2, 3, 4, 5: 9 executions, 100 - 45 = 55 (without the refresh, 6 executions and 70). Both expire at 5.5.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "Period": {
-          "Period": 1
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "period": {
+          "period": 1
         },
-        "MaxInstances": 2,
-        "OverflowPolicy": "RefreshDuration",
-        "Modifiers": [
+        "maxInstances": 2,
+        "overflowPolicy": "RefreshDuration",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       }

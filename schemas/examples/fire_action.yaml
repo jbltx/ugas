@@ -2,14 +2,14 @@
 # Demonstrates a digital combat action with press-to-activate trigger behavior
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Fire
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Fire
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Input.Type.Combat
-Metadata:
-  DisplayName: Fire Weapon
-  Description: Pull the trigger on the equipped weapon
-  Category: Combat
+metadata:
+  displayName: Fire Weapon
+  description: Pull the trigger on the equipped weapon
+  category: Combat

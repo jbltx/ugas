@@ -6,71 +6,71 @@
     "17.2",
     "17.4"
   ],
-  "comment": "Turned: box at [400, 0, 0], HalfExtents [10, 1, 1], Orientation [0, 0, 0.6, 0.8] as x, y, z, w: a rotation about z by theta with cos(theta/2) = 0.8 and sin(theta/2) = 0.6, so cos theta = 0.64 - 0.36 = 0.28 and sin theta = 2 x 0.6 x 0.8 = 0.96, applied as q v q*. A point is inside when its offset from Origin, rotated back by the inverse, is within the half extents. The box's long axis points along (0.28, 0.96, 0). `along` at [401.4, 4.8, 0]: offset (1.4, 4.8, 0), rotated back (0.28 x 1.4 + 0.96 x 4.8, -0.96 x 1.4 + 0.28 x 4.8, 0) = (5, 0, 0): in. `mirror` at [401.4, -4.8, 0]: rotated back (-4.216, -2.688, 0), |y| > 1: out (it is the one inside if the rotation is applied the other way). `unturned` at [405, 0, 0]: rotated back (1.4, -4.8, 0): out, though inside the unrotated box. No point is near the surface.",
+  "comment": "Turned: box at [400, 0, 0], halfExtents [10, 1, 1], Orientation [0, 0, 0.6, 0.8] as x, y, z, w: a rotation about z by theta with cos(theta/2) = 0.8 and sin(theta/2) = 0.6, so cos theta = 0.64 - 0.36 = 0.28 and sin theta = 2 x 0.6 x 0.8 = 0.96, applied as q v q*. A point is inside when its offset from Origin, rotated back by the inverse, is within the half extents. The box's long axis points along (0.28, 0.96, 0). `along` at [401.4, 4.8, 0]: offset (1.4, 4.8, 0), rotated back (0.28 x 1.4 + 0.96 x 4.8, -0.96 x 1.4 + 0.28 x 4.8, 0) = (5, 0, 0): in. `mirror` at [401.4, -4.8, 0]: rotated back (-4.216, -2.688, 0), |y| > 1: out (it is the one inside if the rotation is applied the other way). `unturned` at [405, 0, 0]: rotated back (1.4, -4.8, 0): out, though inside the unrotated box. No point is near the surface.",
   "world": {
     "configurations": [
       {
         "name": "Marker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 1
+            "name": "Health",
+            "baseValue": 1
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Rotated",
-      "Placements": [
+      "name": "Rotated",
+      "placements": [
         {
-          "Controller": "Marker",
-          "InstanceId": "along",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "along",
+          "position": [
             401.4,
             4.8,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "mirror",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "mirror",
+          "position": [
             401.4,
             -4.8,
             0
           ]
         },
         {
-          "Controller": "Marker",
-          "InstanceId": "unturned",
-          "Position": [
+          "controller": "Marker",
+          "instanceId": "unturned",
+          "position": [
             405,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Turned",
-          "Shape": "Box",
-          "Origin": [
+          "name": "Turned",
+          "shape": "Box",
+          "origin": [
             400,
             0,
             0
           ],
-          "HalfExtents": [
+          "halfExtents": [
             10,
             1,
             1
           ],
-          "Orientation": [
+          "orientation": [
             0,
             0,
             0.6,
             0.8
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Turned"
           ]
         }

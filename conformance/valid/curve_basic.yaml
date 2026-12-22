@@ -1,9 +1,9 @@
 # label: valid — a curve is a named table of points in ascending In (§9.4.2)
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/curve.json
-Name: DamageCurve
-Points:
-  - { In: 1, Out: 25 }
-  - { In: 5, Out: 60 }
-  - { In: 10, Out: 90.5 }
-Metadata:
-  DisplayName: Damage by level
+name: DamageCurve
+points:
+  - { in: 1, out: 25 }
+  - { in: 5, out: 60 }
+  - { in: 10, out: 90.5 }
+metadata:
+  displayName: Damage by level

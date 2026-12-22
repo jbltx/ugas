@@ -4,23 +4,22 @@
 # Commit, so a cancelled meal is lost (core spec 8.6: no refund). Blocked while crafting.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_ConsumeFood
-Tags:
-  AbilityTags:
-    - Ability.Type.Consume
-  ActivationRequiredTags:
-    - State.Alive
-  ActivationBlockedTags:
-    - Survival.State.Crafting
-Cost: GE_EatCost
-Tasks:
-  - Type: WaitDelay
-    Params:
-      Duration: 1.5
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_EatFood
-Metadata:
-  DisplayName: Eat Food
-  Description: Eat a carried food ration to restore satiation
-  Icon: ui/icons/eat.png
+name: GA_ConsumeFood
+abilityTags:
+  - Ability.Type.Consume
+activationRequiredTags:
+  - State.Alive
+activationBlockedTags:
+  - Survival.State.Crafting
+cost: GE_EatCost
+tasks:
+  - type: WaitDelay
+    params:
+      duration: 1.5
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_EatFood
+metadata:
+  displayName: Eat Food
+  description: Eat a carried food ration to restore satiation
+  icon: ui/icons/eat.png

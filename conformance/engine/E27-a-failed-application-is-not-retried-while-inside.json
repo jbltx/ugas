@@ -6,27 +6,27 @@
     "9.1",
     "17.4"
   ],
-  "comment": "Shrine (sphere [10, 0, 0], r 2) applies Blessing (Infinite, Armor +5, ApplicationRequiredTags Faith) and grants Zone.Shrine. `pilgrim` (Armor 10) starts at the origin. At 1 it enters without Faith: Blessing fails (9.1), Zone.Shrine is granted. At 2 the timeline applies Convert (Infinite, grants Faith). The evaluation at 3 finds it still inside: no retry (17.4 rule 3), Armor 10. At 4 it steps out (nothing of Blessing to remove; Zone.Shrine removed), and at 5 back in: Blessing applies, Armor 15.",
+  "comment": "Shrine (sphere [10, 0, 0], r 2) applies Blessing (Infinite, Armor +5, applicationRequiredTags Faith) and grants Zone.Shrine. `pilgrim` (Armor 10) starts at the origin. At 1 it enters without Faith: Blessing fails (9.1), Zone.Shrine is granted. At 2 the timeline applies Convert (Infinite, grants Faith). The evaluation at 3 finds it still inside: no retry (17.4 rule 3), Armor 10. At 4 it steps out (nothing of Blessing to remove; Zone.Shrine removed), and at 5 back in: Blessing applies, Armor 15.",
   "world": {
     "configurations": [
       {
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -36,54 +36,54 @@
     ],
     "effects": [
       {
-        "Name": "Blessing",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Blessing",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "Faith"
         ]
       },
       {
-        "Name": "Convert",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Convert",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "Faith"
         ]
       }
     ],
     "scene": {
-      "Name": "Temple",
-      "Placements": [
+      "name": "Temple",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "pilgrim",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "pilgrim",
+          "position": [
             0,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Shrine",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Shrine",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 2,
-          "AppliedEffects": [
+          "radius": 2,
+          "appliedEffects": [
             "Blessing"
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Shrine"
           ]
         }

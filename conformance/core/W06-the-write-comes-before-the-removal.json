@@ -6,48 +6,46 @@
     "5.4",
     "9.1"
   ],
-  "comment": "Health 100 with Max: MaxHealth. Fortify is Infinite, adds 50 MaxHealth and has EffectTags Buff.Fortify. Purge at 1 is Instant, adds 30 Health and lists Buff. The write comes first, under a Max of 150: Base Value 130. Then Fortify is removed: Max 100, Health reads 100 and its Base Value stays 130 (as B07). Had the removal come first, the Base Value would be 100.",
+  "comment": "Health 100 with Max: MaxHealth. Fortify is Infinite, adds 50 MaxHealth and has effectTags Buff.Fortify. Purge at 1 is Instant, adds 30 Health and lists Buff. The write comes first, under a Max of 150: Base Value 130. Then Fortify is removed: Max 100, Health reads 100 and its Base Value stays 130 (as B07). Had the removal come first, the Base Value would be 100.",
   "world": {
     "attributes": [
       {
-        "Name": "MaxHealth",
-        "BaseValue": 100
+        "name": "MaxHealth",
+        "baseValue": 100
       },
       {
-        "Name": "Health",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": "MaxHealth"
-        }
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
       }
     ],
     "effects": [
       {
-        "Name": "Fortify",
-        "DurationPolicy": "Infinite",
-        "EffectTags": [
+        "name": "Fortify",
+        "durationPolicy": "Infinite",
+        "effectTags": [
           "Buff.Fortify"
         ],
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "MaxHealth",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "MaxHealth",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Purge",
-        "DurationPolicy": "Instant",
-        "RemoveEffectsWithTags": [
+        "name": "Purge",
+        "durationPolicy": "Instant",
+        "removeEffectsWithTags": [
           "Buff"
         ],
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 30
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 30
           }
         ]
       }

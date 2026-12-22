@@ -11,40 +11,38 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Stance",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ExecutionPolicy": "RunInSequence",
-        "GrantedAbilities": [
+        "name": "Stance",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "executionPolicy": "RunInSequence",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Parry"
+            "abilityClass": "Parry"
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Parry",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Parrying"
-          ]
-        },
-        "Tasks": [
+        "name": "Parry",
+        "activationOwnedTags": [
+          "State.Parrying"
+        ],
+        "tasks": [
           {
-            "Type": "WaitDelay",
-            "Params": {
-              "Duration": 5
+            "type": "WaitDelay",
+            "params": {
+              "duration": 5
             }
           }
         ]

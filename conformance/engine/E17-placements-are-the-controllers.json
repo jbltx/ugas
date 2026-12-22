@@ -7,36 +7,36 @@
     "17.2",
     "18.2"
   ],
-  "comment": "genres/rpg, the shipped Barbarian placed three times by an inline scene: Health 200 and WeaponDamage 10 x 1.5 x 1.2 = 18 each (G10, E04). Each placement is a controller named by its InstanceId, created in declared order (18.3). `hero` stands at the origin on team heroes. `ghost` is on team rivals and has no Position, so it is a non-spatial controller (18.2 rule 2, 17.1) that no query returns (17.2 rule 4). `rival` stands 2 units away on team rivals. GA_BasicAttack is activated with no target: its task's MaxRange 2.5 and Affiliation Hostile select the nearest Hostile anchor within 2.5 (10.8), which is `rival`, not the ghost (a runtime that put the ghost at the origin would find it nearer, at 0). The hit lands after the 0.25 wait: rival 200 - 18 = 182 at 1.25. The ghost and the hero keep 200.",
+  "comment": "genres/rpg, the shipped Barbarian placed three times by an inline scene: Health 200 and WeaponDamage 10 x 1.5 x 1.2 = 18 each (G10, E04). Each placement is a controller named by its instanceId, created in declared order (18.3). `hero` stands at the origin on team heroes. `ghost` is on team rivals and has no Position, so it is a non-spatial controller (18.2 rule 2, 17.1) that no query returns (17.2 rule 4). `rival` stands 2 units away on team rivals. GA_BasicAttack is activated with no target: its task's maxRange 2.5 and Affiliation Hostile select the nearest Hostile anchor within 2.5 (10.8), which is `rival`, not the ghost (a runtime that put the ghost at the origin would find it nearer, at 0). The hit lands after the 0.25 wait: rival 200 - 18 = 182 at 1.25. The ghost and the hero keep 200.",
   "pack": {
     "name": "rpg",
     "scene": {
-      "Name": "Duel",
-      "Placements": [
+      "name": "Duel",
+      "placements": [
         {
-          "Controller": "GC_PlayerCharacter",
-          "InstanceId": "hero",
-          "Position": [
+          "controller": "GC_PlayerCharacter",
+          "instanceId": "hero",
+          "position": [
             0,
             0,
             0
           ],
-          "Team": "heroes"
+          "team": "heroes"
         },
         {
-          "Controller": "GC_PlayerCharacter",
-          "InstanceId": "ghost",
-          "Team": "rivals"
+          "controller": "GC_PlayerCharacter",
+          "instanceId": "ghost",
+          "team": "rivals"
         },
         {
-          "Controller": "GC_PlayerCharacter",
-          "InstanceId": "rival",
-          "Position": [
+          "controller": "GC_PlayerCharacter",
+          "instanceId": "rival",
+          "position": [
             2,
             0,
             0
           ],
-          "Team": "rivals"
+          "team": "rivals"
         }
       ]
     }

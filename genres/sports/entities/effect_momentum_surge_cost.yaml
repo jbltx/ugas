@@ -2,11 +2,11 @@
 # cost is affordable only when Momentum is at 100, so the cost check IS the "meter is full" gate.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MomentumSurgeCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Momentum
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -100.0
+name: GE_MomentumSurgeCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Momentum
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -100.0

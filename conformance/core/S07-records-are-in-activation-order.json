@@ -12,43 +12,41 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": 100
-        }
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": 100
       }
     ],
     "effects": [
       {
-        "Name": "Chain",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ExecutionPolicy": "RunInSequence",
-        "Period": {
-          "Period": 1
+        "name": "Chain",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "executionPolicy": "RunInSequence",
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -30
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -30
           }
         ]
       },
       {
-        "Name": "Regen",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Period": {
-          "Period": 1
+        "name": "Regen",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 40
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 40
           }
         ]
       }
@@ -89,27 +87,27 @@
       },
       "effects": [
         {
-          "EffectClass": "Regen",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 7.5,
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 2
+          "effectClass": "Regen",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 7.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 2
           }
         },
         {
-          "EffectClass": "Chain",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1.5,
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 0
+          "effectClass": "Chain",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 0
           },
-          "QueueIndex": 0
+          "queueIndex": 0
         }
       ]
     },

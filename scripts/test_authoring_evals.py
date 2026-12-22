@@ -20,69 +20,69 @@ VERSION = checkout_version()
 
 # (task, reference file, text to replace, replacement, stages that must fail)
 WRONG_ANSWERS = [
-    ("poison-dot", "effect_poison.yaml", "ExecuteOnApplication: false", "ExecuteOnApplication: true", {"behaviour"}),
+    ("poison-dot", "effect_poison.yaml", "executeOnApplication: false", "executeOnApplication: true", {"behaviour"}),
     ("poison-dot", "effect_poison.yaml", "RunInParallel", "RunInMerge", {"behaviour"}),
-    ("poison-dot", "attribute_set.yaml", "      Min: 0\n", "      Min: -100\n", {"behaviour"}),
-    ("regen-and-cap", "gameplay_controller.yaml", "StartupEffects:\n  - EffectClass: GE_HealthRegen\n", "", {"behaviour"}),
-    ("regen-and-cap", "gameplay_controller.yaml", "BaseValue: 80.0", "BaseValue: 100.0", {"behaviour"}),
-    ("regen-and-cap", "effect_health_regen.yaml", "ExecuteOnApplication: false", "ExecuteOnApplication: true", {"behaviour"}),
-    ("haste-and-chill", "effect_haste.yaml", "    Channel: Haste\n", "", {"behaviour"}),
-    ("haste-and-chill", "effect_chill.yaml", "Channel: Chill", "Channel: Haste", {"behaviour"}),
-    ("haste-and-chill", "effect_haste.yaml", "Operation: Multiply", "Operation: Add", {"behaviour"}),
-    ("petrify", "effect_petrify.yaml", "Operation: Override\n", "Operation: Multiply\n", {"behaviour"}),
-    ("petrify", "effect_petrify.yaml", "DurationPolicy: HasDuration\nDuration:\n  Type: ScalableFloat\n  Value: 3.0\n",
-     "DurationPolicy: Infinite\n", {"behaviour"}),
-    ("vigor", "attribute_set.yaml", "Max: MaxHealth", "Max: 100", {"behaviour"}),
-    ("vigor", "effect_vigor.yaml", "Attribute: MaxHealth", "Attribute: Health", {"behaviour"}),
-    ("bleed", "effect_bleed.yaml", "MaxInstances: 3\n", "", {"behaviour"}),
+    ("poison-dot", "attribute_set.yaml", "    min: 0\n", "    min: -100\n", {"behaviour"}),
+    ("regen-and-cap", "gameplay_controller.yaml", "startupEffects:\n  - effectClass: GE_HealthRegen\n", "", {"behaviour"}),
+    ("regen-and-cap", "gameplay_controller.yaml", "baseValue: 80.0", "baseValue: 100.0", {"behaviour"}),
+    ("regen-and-cap", "effect_health_regen.yaml", "executeOnApplication: false", "executeOnApplication: true", {"behaviour"}),
+    ("haste-and-chill", "effect_haste.yaml", "    channel: Haste\n", "", {"behaviour"}),
+    ("haste-and-chill", "effect_chill.yaml", "channel: Chill", "channel: Haste", {"behaviour"}),
+    ("haste-and-chill", "effect_haste.yaml", "operation: Multiply", "operation: Add", {"behaviour"}),
+    ("petrify", "effect_petrify.yaml", "operation: Override\n", "operation: Multiply\n", {"behaviour"}),
+    ("petrify", "effect_petrify.yaml", "durationPolicy: HasDuration\nduration:\n  type: ScalableFloat\n  value: 3.0\n",
+     "durationPolicy: Infinite\n", {"behaviour"}),
+    ("vigor", "attribute_set.yaml", "max: MaxHealth", "max: 100", {"behaviour"}),
+    ("vigor", "effect_vigor.yaml", "attribute: MaxHealth", "attribute: Health", {"behaviour"}),
+    ("bleed", "effect_bleed.yaml", "maxInstances: 3\n", "", {"behaviour"}),
     ("bleed", "effect_bleed.yaml", "RunInParallel", "RunInSequence", {"behaviour"}),
     ("burn", "effect_burn.yaml", "RunInMerge", "RunInParallel", {"behaviour"}),
     ("burn", "effect_burn.yaml", "RunInMerge", "RunInSequence", {"behaviour"}),
     ("potion-queue", "effect_healing_potion.yaml", "RunInSequence", "RunInParallel", {"behaviour"}),
-    ("potion-queue", "effect_healing_potion.yaml", "MaxInstances: 2", "MaxInstances: 3", {"behaviour"}),
-    ("potion-queue", "effect_healing_potion.yaml", "MaxInstances: 2", "MaxInstances: 1", {"behaviour"}),
-    ("stun-immunity", "effect_stun.yaml", "ApplicationBlockedTags:\n  - Status.Immune.Stun\n", "", {"entities", "behaviour"}),
-    ("stun-immunity", "gameplay_controller.yaml", "OwnedTags:\n  - State.Alive\n", "", {"behaviour"}),
-    ("fireball", "effect_fireball_cost.yaml", "Value: -30.0", "Value: -20.0", {"behaviour"}),
-    ("fireball", "effect_fireball_cost.yaml", "Attribute: Mana", "Attribute: Health", {"behaviour"}),
-    ("fireball", "gameplay_controller.yaml", "GrantedAbilities:\n  - AbilityClass: GA_Fireball\n    Level: 1\n", "", {"entities"}),
-    ("fireball", "ability_fireball.yaml", "Cost: GE_FireballCost\n", "", {"entities"}),
-    ("knight-loadout", "gameplay_controller.yaml", "StartupEffects:\n  - EffectClass: GE_PlateArmor\n", "", {"entities", "behaviour"}),
-    ("knight-loadout", "gameplay_controller.yaml", "BaseValue: 10.0", "BaseValue: 30.0", {"behaviour"}),
-    ("permanent-upgrade", "effect_toughness.yaml", "DurationPolicy: Instant", "DurationPolicy: Infinite", {"entities", "behaviour"}),
-    ("permanent-upgrade", "effect_toughness.yaml", "Operation: Multiply", "Operation: Add", {"behaviour"}),
-    ("arena-brawler", "effects_combat.yaml", "ApplicationBlockedTags:\n  - State.Guarding\n", "", {"behaviour"}),
-    ("arena-brawler", "gameplay_controller.yaml", "StartupEffects:\n  - EffectClass: GE_StaminaRegen\n", "", {"behaviour"}),
-    ("arena-brawler", "effects_dash.yaml", "Value: 0.5\n", "Value: 5.0\n", {"behaviour"}),
-    ("arena-brawler", "abilities.yaml", "Cooldown: GE_GuardCooldown", "Cooldown: GE_DashCooldown", {"entities"}),
-    ("gear-and-blessing", "effect_blessing.yaml", "Operation: AddPost", "Operation: Add", {"behaviour"}),
-    ("gear-and-blessing", "effect_rage.yaml", "Operation: Multiply", "Operation: Add", {"behaviour"}),
-    ("gear-and-blessing", "effect_sword.yaml", "DurationPolicy: Infinite", "DurationPolicy: Instant", {"behaviour"}),
-    ("freeze-beats-slow", "effect_frozen.yaml", "Priority: 10\n", "", {"behaviour"}),
-    ("freeze-beats-slow", "effect_frozen.yaml", "Priority: 10", "Priority: -1", {"behaviour"}),
-    ("freeze-beats-slow", "effect_slowed.yaml", "Operation: Override", "Operation: Multiply", {"behaviour"}),
-    ("renew", "effect_renew.yaml", "ExecuteOnApplication: true", "ExecuteOnApplication: false", {"behaviour"}),
-    ("renew", "effect_renew.yaml", "Value: 4.0", "Value: 5.0", {"behaviour"}),
+    ("potion-queue", "effect_healing_potion.yaml", "maxInstances: 2", "maxInstances: 3", {"behaviour"}),
+    ("potion-queue", "effect_healing_potion.yaml", "maxInstances: 2", "maxInstances: 1", {"behaviour"}),
+    ("stun-immunity", "effect_stun.yaml", "applicationBlockedTags:\n  - Status.Immune.Stun\n", "", {"entities", "behaviour"}),
+    ("stun-immunity", "gameplay_controller.yaml", "ownedTags:\n  - State.Alive\n", "", {"behaviour"}),
+    ("fireball", "effect_fireball_cost.yaml", "value: -30.0", "value: -20.0", {"behaviour"}),
+    ("fireball", "effect_fireball_cost.yaml", "attribute: Mana", "attribute: Health", {"behaviour"}),
+    ("fireball", "gameplay_controller.yaml", "abilities:\n  - abilityClass: GA_Fireball\n    level: 1\n", "", {"entities"}),
+    ("fireball", "ability_fireball.yaml", "cost: GE_FireballCost\n", "", {"entities"}),
+    ("knight-loadout", "gameplay_controller.yaml", "startupEffects:\n  - effectClass: GE_PlateArmor\n", "", {"entities", "behaviour"}),
+    ("knight-loadout", "gameplay_controller.yaml", "baseValue: 10.0", "baseValue: 30.0", {"behaviour"}),
+    ("permanent-upgrade", "effect_toughness.yaml", "durationPolicy: Instant", "durationPolicy: Infinite", {"entities", "behaviour"}),
+    ("permanent-upgrade", "effect_toughness.yaml", "operation: Multiply", "operation: Add", {"behaviour"}),
+    ("arena-brawler", "effects_combat.yaml", "applicationBlockedTags:\n  - State.Guarding\n", "", {"behaviour"}),
+    ("arena-brawler", "gameplay_controller.yaml", "startupEffects:\n  - effectClass: GE_StaminaRegen\n", "", {"behaviour"}),
+    ("arena-brawler", "effects_dash.yaml", "value: 0.5\n", "value: 5.0\n", {"behaviour"}),
+    ("arena-brawler", "abilities.yaml", "cooldown: GE_GuardCooldown", "cooldown: GE_DashCooldown", {"entities"}),
+    ("gear-and-blessing", "effect_blessing.yaml", "operation: AddPost", "operation: Add", {"behaviour"}),
+    ("gear-and-blessing", "effect_rage.yaml", "operation: Multiply", "operation: Add", {"behaviour"}),
+    ("gear-and-blessing", "effect_sword.yaml", "durationPolicy: Infinite", "durationPolicy: Instant", {"behaviour"}),
+    ("freeze-beats-slow", "effect_frozen.yaml", "priority: 10\n", "", {"behaviour"}),
+    ("freeze-beats-slow", "effect_frozen.yaml", "priority: 10", "priority: -1", {"behaviour"}),
+    ("freeze-beats-slow", "effect_slowed.yaml", "operation: Override", "operation: Multiply", {"behaviour"}),
+    ("renew", "effect_renew.yaml", "executeOnApplication: true", "executeOnApplication: false", {"behaviour"}),
+    ("renew", "effect_renew.yaml", "value: 4.0", "value: 5.0", {"behaviour"}),
     ("renew", "effect_renew.yaml", "RunInParallel", "RunInMerge", {"behaviour"}),
-    ("renew", "gameplay_controller.yaml", "BaseValue: 40.0", "BaseValue: 100.0", {"behaviour"}),
+    ("renew", "gameplay_controller.yaml", "baseValue: 40.0", "baseValue: 100.0", {"behaviour"}),
     ("ward", "effect_exploit_weakness.yaml", "  - State.Debuff\n",
      "  - State.Debuff.Poisoned\n  - State.Debuff.Weakened\n", {"entities", "behaviour"}),
     ("ward", "effect_exploit_weakness.yaml", "  - State.Debuff\n", "  - State.Debuff.Poisoned\n", {"entities", "behaviour"}),
-    ("ward", "effect_weakened.yaml", "ApplicationBlockedTags:\n  - State.Buff.Warded\n", "", {"behaviour"}),
-    ("ward", "effect_ward.yaml", "Value: 5.0", "Value: 50.0", {"behaviour"}),
-    ("undying", "attribute_set.yaml", "Min: HealthFloor", "Min: 0", {"behaviour"}),
-    ("undying", "attribute_set.yaml", "Min: HealthFloor", "Min: 1", {"behaviour"}),
-    ("undying", "effect_undying.yaml", "Attribute: HealthFloor", "Attribute: Health", {"behaviour"}),
-    ("undying", "effect_undying.yaml", "DurationPolicy: HasDuration\nDuration:\n  Type: ScalableFloat\n  Value: 5.0\n",
-     "DurationPolicy: Infinite\n", {"behaviour"}),
-    ("mage-duel", "effects_mend.yaml", "ExecuteOnApplication: true", "ExecuteOnApplication: false", {"behaviour"}),
-    ("mage-duel", "effects_debuffs.yaml", "Priority: 10\n", "", {"behaviour"}),
-    ("mage-duel", "effects_resources.yaml", "Operation: AddPost", "Operation: Add", {"behaviour"}),
+    ("ward", "effect_weakened.yaml", "applicationBlockedTags:\n  - State.Buff.Warded\n", "", {"behaviour"}),
+    ("ward", "effect_ward.yaml", "value: 5.0", "value: 50.0", {"behaviour"}),
+    ("undying", "attribute_set.yaml", "min: HealthFloor", "min: 0", {"behaviour"}),
+    ("undying", "attribute_set.yaml", "min: HealthFloor", "min: 1", {"behaviour"}),
+    ("undying", "effect_undying.yaml", "attribute: HealthFloor", "attribute: Health", {"behaviour"}),
+    ("undying", "effect_undying.yaml", "durationPolicy: HasDuration\nduration:\n  type: ScalableFloat\n  value: 5.0\n",
+     "durationPolicy: Infinite\n", {"behaviour"}),
+    ("mage-duel", "effects_mend.yaml", "executeOnApplication: true", "executeOnApplication: false", {"behaviour"}),
+    ("mage-duel", "effects_debuffs.yaml", "priority: 10\n", "", {"behaviour"}),
+    ("mage-duel", "effects_resources.yaml", "operation: AddPost", "operation: Add", {"behaviour"}),
     ("mage-duel", "effects_debuffs.yaml", "RunInMerge", "RunInParallel", {"behaviour"}),
     ("mage-duel", "effects_barrier.yaml", "  - State.Debuff\n", "  - State.Debuff.Burning\n", {"entities", "behaviour"}),
-    ("mage-duel", "gameplay_controller.yaml", "StartupEffects:\n  - EffectClass: GE_ManaRegen\n", "", {"behaviour"}),
-    ("mage-duel", "gameplay_controller.yaml", "OwnedTags:\n  - Class.Mage\n", "", {"behaviour"}),
-    ("mage-duel", "abilities.yaml", "Cooldown: GE_MendCooldown", "Cooldown: GE_FireballCooldown", {"entities"}),
+    ("mage-duel", "gameplay_controller.yaml", "startupEffects:\n  - effectClass: GE_ManaRegen\n", "", {"behaviour"}),
+    ("mage-duel", "gameplay_controller.yaml", "ownedTags:\n  - Class.Mage\n", "", {"behaviour"}),
+    ("mage-duel", "abilities.yaml", "cooldown: GE_MendCooldown", "cooldown: GE_FireballCooldown", {"entities"}),
 ]
 
 
@@ -154,50 +154,68 @@ class AuthoringEvalTests(unittest.TestCase):
         self.assertEqual(run()["version"], PLACEHOLDER)
 
     def test_a_startup_effect_entry_is_read_for_its_effect_class_only(self):
-        """Seen in agent runs: `Level: 1`, and `DurationPolicy: Infinite`, on a startup effect.
+        """Seen in agent runs: `level: 1`, and `durationPolicy: Infinite`, on a startup effect.
 
-        §4.6: a startup effect entry is EffectClass and optionally Level. `Level: 1` changes
+        §4.6: a startup effect entry is effectClass and optionally level. `level: 1` changes
         nothing. A configuration holds no saved state (a save is a gc_snapshot, §14), so a
-        saved-state field such as `DurationPolicy` or `Handle` fails the schema stage only.
+        saved-state field such as `durationPolicy` or `handle` fails the schema stage only.
         """
         outputs = self.outputs()
         path = self.entity_file(outputs, "knight-loadout", "gameplay_controller.yaml")
-        entry = "  - EffectClass: GE_PlateArmor\n"
+        entry = "  - effectClass: GE_PlateArmor\n"
         original = path.read_text()
         self.assertEqual(original.count(entry), 1)
-        path.write_text(original.replace(entry, entry + "    Level: 1\n"))
+        path.write_text(original.replace(entry, entry + "    level: 1\n"))
         result = run(outputs=outputs, only=["knight-loadout"])["tasks"][0]
         self.assertTrue(result["passed"], result["stages"])
-        for extra in ("    DurationPolicy: Infinite\n    Level: 1\n", "    Handle: h1\n"):
+        for extra in ("    durationPolicy: Infinite\n    level: 1\n", "    handle: h1\n"):
             with self.subTest(extra=extra.strip()):
                 path.write_text(original.replace(entry, entry + extra))
                 result = run(outputs=outputs, only=["knight-loadout"])["tasks"][0]
                 self.assertEqual(failed_stages(result), {"schema"})
         # An entry that names another effect is still a different answer.
-        path.write_text(original.replace(entry, "  - EffectClass: GE_Missing\n"))
+        path.write_text(original.replace(entry, "  - effectClass: GE_Missing\n"))
         result = run(outputs=outputs, only=["knight-loadout"])["tasks"][0]
         self.assertEqual(failed_stages(result), {"references", "entities", "behaviour"})
 
     def test_a_tag_the_controller_always_has_may_come_from_a_startup_effect(self):
         """Seen in an agent run: `State.Alive` granted by an Infinite startup effect.
 
-        The prompt asks for a controller that always has the tag, not for `OwnedTags`.
+        The prompt asks for a controller that always has the tag, not for `ownedTags`.
         The behaviour checks read the tag at time 0, so either way of having it passes
         and having it in neither fails.
         """
         outputs = self.outputs()
         path = self.entity_file(outputs, "stun-immunity", "gameplay_controller.yaml")
-        owned = "OwnedTags:\n  - State.Alive\n"
+        owned = "ownedTags:\n  - State.Alive\n"
         original = path.read_text()
         self.assertEqual(original.count(owned), 1)
-        path.write_text(original.replace(owned, "StartupEffects:\n  - EffectClass: GE_Alive\n"))
+        path.write_text(original.replace(owned, "startupEffects:\n  - effectClass: GE_Alive\n"))
         result = run(outputs=outputs, only=["stun-immunity"])["tasks"][0]
         self.assertEqual(failed_stages(result), {"references", "behaviour"})
         schema = original.splitlines()[0].replace("gameplay_controller", "gameplay_effect")
         path.with_name("effect_alive.yaml").write_text(
-            f"{schema}\nName: GE_Alive\nDurationPolicy: Infinite\nGrantedTags:\n  - State.Alive\n")
+            f"{schema}\nname: GE_Alive\ndurationPolicy: Infinite\ngrantedTags:\n  - State.Alive\n")
         result = run(outputs=outputs, only=["stun-immunity"])["tasks"][0]
         self.assertTrue(result["passed"], result["stages"])
+
+    def test_a_solution_typed_by_kind_alone_passes(self):
+        kinds = {"attribute_set": "AttributeSet", "gameplay_effect": "GameplayEffect",
+                 "gameplay_controller": "GameplayController", "gameplay_tag": "TagRegistry"}
+        outputs = self.outputs()
+        directory = self.entity_file(outputs, "poison-dot", "effect_poison.yaml").parent
+        for path in directory.iterdir():
+            lines = path.read_text().splitlines(keepends=True)
+            self.assertTrue(lines[0].startswith("$schema:"), path.name)
+            lines[0] = f"kind: {kinds[lines[0].rsplit('/', 1)[1].strip().removesuffix('.json')]}\n"
+            path.write_text("".join(lines))
+        result = run(outputs=outputs, only=["poison-dot"])["tasks"][0]
+        self.assertTrue(result["passed"], result["stages"])
+        # A kind that does not match the content fails the schema stage.
+        effect = directory / "effect_poison.yaml"
+        effect.write_text(effect.read_text().replace("kind: GameplayEffect", "kind: AttributeSet"))
+        result = run(outputs=outputs, only=["poison-dot"])["tasks"][0]
+        self.assertIn("schema", failed_stages(result))
 
     def test_every_wrong_answer_fails_where_it_should(self):
         outputs = self.outputs()
@@ -230,15 +248,15 @@ class AuthoringEvalTests(unittest.TestCase):
 
         outputs = self.outputs()
         cases = {
-            "not yaml": ("effect_poison.yaml", "Name: [unclosed\n", {"files", "entities", "behaviour"}),
+            "not yaml": ("effect_poison.yaml", "name: [unclosed\n", {"files", "entities", "behaviour"}),
             "a list": ("effect_poison.yaml", "- one\n- two\n", {"files", "entities", "behaviour"}),
-            "no schema": ("effect_poison.yaml", "Name: GE_Poison\nDurationPolicy: Instant\n", {"schema", "entities", "behaviour"}),
+            "no schema": ("effect_poison.yaml", "name: GE_Poison\ndurationPolicy: Instant\n", {"schema", "entities", "behaviour"}),
             "wrong shapes": ("gameplay_controller.yaml",
                              f"$schema: https://ugas.jbltx.com/{VERSION}/schemas/gameplay_controller.json\n"
-                             "Name: GC_Hero\nOwnerActor: 3\nAttributeSets: HeroAttributes\n",
+                             "name: GC_Hero\nownerActor: 3\nattributeSets: HeroAttributes\n",
                              {"schema", "behaviour"}),
             "unknown field": ("effect_poison.yaml",
-                              self.entity_file(outputs, "poison-dot", "effect_poison.yaml").read_text() + "Stacks: 3\n",
+                              self.entity_file(outputs, "poison-dot", "effect_poison.yaml").read_text() + "stacks: 3\n",
                               {"schema"}),
             "mixed versions": ("tag_registry.yaml",
                                self.entity_file(outputs, "poison-dot", "tag_registry.yaml").read_text().replace(VERSION, "0.9.0"),
@@ -271,7 +289,7 @@ class AuthoringEvalTests(unittest.TestCase):
         self.assertTrue(run(outputs=outputs, only=["burn"])["tasks"][0]["passed"])
         # A dangling reference is caught even though every file is schema-valid.
         path = self.entity_file(outputs, "fireball", "ability_fireball.yaml")
-        path.write_text(path.read_text().replace("EffectClass: GE_FireballDamage", "EffectClass: GE_Missing"))
+        path.write_text(path.read_text().replace("effectClass: GE_FireballDamage", "effectClass: GE_Missing"))
         result = run(outputs=outputs, only=["fireball"])["tasks"][0]
         self.assertEqual(failed_stages(result), {"references"})
 

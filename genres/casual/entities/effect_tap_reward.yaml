@@ -4,13 +4,13 @@
 # Tuned per game; a curve-backed magnitude could scale it with Stage.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_TapReward
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Currency
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.0
-GameplayCues:
+name: GE_TapReward
+durationPolicy: Instant
+modifiers:
+  - attribute: Currency
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 1.0
+gameplayCues:
   - GameplayCue.Idle.Tap

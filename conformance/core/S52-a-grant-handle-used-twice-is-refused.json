@@ -1,7 +1,7 @@
 {
   "id": "S52-a-grant-handle-used-twice-is-refused",
   "series": "S",
-  "title": "A grant handle in GrantedAbilities and in a record's GrantHandles: the load is refused as malformed",
+  "title": "A grant handle in grantedAbilities and in a record's grantHandles: the load is refused as malformed",
   "spec": [
     "8.1",
     "14.4.1"
@@ -10,22 +10,22 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "grants": [
       {
-        "AbilityClass": "Attack"
+        "abilityClass": "Attack"
       }
     ],
     "effects": [
       {
-        "Name": "Sword",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       }
@@ -41,36 +41,36 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Mana",
-                "BaseValue": 100
+                "name": "Mana",
+                "baseValue": 100
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Sword",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "GrantHandles": [
+            "handle": "1",
+            "effectClass": "Sword",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller",
+            "grantHandles": [
               "1"
             ]
           }
         ],
-        "GrantedAbilities": [
+        "grantedAbilities": [
           {
-            "AbilityClass": "Attack",
-            "Level": 1,
-            "Handle": "1"
+            "abilityClass": "Attack",
+            "level": 1,
+            "handle": "1"
           }
         ]
       }

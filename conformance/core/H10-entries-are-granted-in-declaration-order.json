@@ -10,30 +10,30 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "grants": [
       {
-        "AbilityClass": "Bandage"
+        "abilityClass": "Bandage"
       }
     ],
     "effects": [
       {
-        "Name": "Kit",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Bandage",
-            "Level": 1
+            "abilityClass": "Bandage",
+            "level": 1
           },
           {
-            "AbilityClass": "Splint"
+            "abilityClass": "Splint"
           },
           {
-            "AbilityClass": "Bandage",
-            "Level": 2
+            "abilityClass": "Bandage",
+            "level": 2
           }
         ]
       }

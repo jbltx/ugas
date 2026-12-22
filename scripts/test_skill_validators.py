@@ -84,12 +84,12 @@ class ValidatorTests(Workspace):
             ("burn", "tag_registry.yaml", None, None, "no tag registry"),
             ("stun-immunity", "tag_registry.yaml", "Status.Immune.Stun", "Status.Immune.Root",
              "tag 'Status.Immune.Stun' is not in the tag registry"),
-            ("fireball", "ability_fireball.yaml", "Cost: GE_FireballCost", "Cost: GE_Missing",
-             "Cost 'GE_Missing' names no effect"),
-            ("knight-loadout", "gameplay_controller.yaml", "EffectClass: GE_PlateArmor", "EffectClass: GE_Missing",
-             "StartupEffects.EffectClass 'GE_Missing' names no effect"),
-            ("poison-dot", "effect_poison.yaml", "Attribute: Health", "Attribute: Vitality",
-             "Modifiers.Attribute 'Vitality' names no attribute"),
+            ("fireball", "ability_fireball.yaml", "cost: GE_FireballCost", "cost: GE_Missing",
+             "cost 'GE_Missing' names no effect"),
+            ("knight-loadout", "gameplay_controller.yaml", "effectClass: GE_PlateArmor", "effectClass: GE_Missing",
+             "startupEffects.effectClass 'GE_Missing' names no effect"),
+            ("poison-dot", "effect_poison.yaml", "attribute: Health", "attribute: Vitality",
+             "modifiers.attribute 'Vitality' names no attribute"),
         ]
         for skill in SKILLS:
             for task, name, old, new, expected in cases:
@@ -110,12 +110,12 @@ class ValidatorTests(Workspace):
             with self.subTest(skill=skill):
                 directory = self.entities("knight-loadout")
                 controller = directory / "gameplay_controller.yaml"
-                self.edit(controller, "OwnerActor:\n  ActorID: Knight_01\n  ActorType: Knight\n", "")
-                self.edit(controller, "  - EffectClass: GE_PlateArmor", "  - GE_PlateArmor")
-                self.edit(directory / "tag_registry.yaml", "  - Tag: Class.Knight\n    Description: Owned by every knight",
+                self.edit(controller, "ownerActor:\n  actorId: Knight_01\n  actorType: Knight\n", "")
+                self.edit(controller, "  - effectClass: GE_PlateArmor", "  - GE_PlateArmor")
+                self.edit(directory / "tag_registry.yaml", "  - tag: Class.Knight\n    description: Owned by every knight",
                           "  - Class.Knight")
                 self.edit(directory / "effect_plate_armor.yaml",
-                          "Magnitude:\n      Type: ScalableFloat\n      Value: 20.0", "Magnitude: 20")
+                          "magnitude:\n      type: ScalableFloat\n      value: 20.0", "magnitude: 20")
                 status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
                 self.assertEqual((status, report.get("failures")), (0, []), report)
                 self.assertEqual(report["references"], "checked")
@@ -123,20 +123,20 @@ class ValidatorTests(Workspace):
                 self.edit(controller, "  - GE_PlateArmor", "  - GE_Missing")
                 status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
                 self.assertEqual(status, 1, report)
-                self.assertIn("StartupEffects.EffectClass 'GE_Missing' names no effect", self.messages(report))
+                self.assertIn("startupEffects.effectClass 'GE_Missing' names no effect", self.messages(report))
             shutil.rmtree(self.tmp / "knight-loadout")
 
     def test_a_document_must_name_its_schema_with_a_concrete_version(self):
         skill = SKILLS[1]
-        # No `$schema` anywhere: there is no version to fetch a bundle for, and the
-        # report says what to fix instead of only failing to run.
+        # No `kind` and no `$schema` anywhere: there is no version to fetch a bundle for,
+        # and the report says what to fix instead of only failing to run.
         directory = self.entities("stun-immunity")
         for path in directory.iterdir():
             lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
             path.write_text("".join(line for line in lines if not line.startswith("$schema:")), encoding="utf-8")
         status, report = self.validate(skill, directory)
         self.assertEqual(status, 1, report)
-        self.assertIn("missing $schema", self.messages(report))
+        self.assertIn("no kind and no $schema", self.messages(report))
         self.assertIn("schema validation did not run", self.messages(report))
         self.assertEqual(report["bundle"], "none")
         shutil.rmtree(self.tmp / "stun-immunity")
@@ -162,48 +162,105 @@ class ValidatorTests(Workspace):
 
     def test_a_schema_error_is_still_reported(self):
         directory = self.entities("poison-dot")
-        self.edit(directory / "effect_poison.yaml", "DurationPolicy: HasDuration", "DurationPolicy: Sometimes")
+        self.edit(directory / "effect_poison.yaml", "durationPolicy: HasDuration", "durationPolicy: Sometimes")
         status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
         self.assertEqual(status, 1, report)
-        self.assertIn("DurationPolicy", self.messages(report))
+        self.assertIn("durationPolicy", self.messages(report))
 
     def test_an_effect_may_carry_display_metadata_and_nothing_else_under_it(self):
         directory = self.entities("poison-dot")
         effect = directory / "effect_poison.yaml"
-        effect.write_text(effect.read_text() + "Metadata:\n  DisplayName: Poisoned\n  Description: Loses Health every second\n")
+        effect.write_text(effect.read_text() + "metadata:\n  displayName: Poisoned\n  description: Loses Health every second\n")
         status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
         self.assertEqual(status, 0, report)
-        effect.write_text(effect.read_text() + "  Rarity: Common\n")
+        effect.write_text(effect.read_text() + "  rarity: Common\n")
         status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
         self.assertEqual(status, 1, report)
-        self.assertIn("Rarity", self.messages(report))
+        self.assertIn("rarity", self.messages(report))
 
     def test_a_wrong_key_gets_a_did_you_mean_hint(self):
         directory = self.entities("poison-dot")
         effect = directory / "effect_poison.yaml"
-        self.edit(effect, "Name: GE_Poison", "kind: GameplayEffect\nname: GE_Poison\ncues: [A.B]")
-        self.edit(effect, "Operation: Add", "op: Add")
-        self.edit(directory / "attribute_set.yaml", "DefaultBaseValue:", "default:")
+        self.edit(effect, "name: GE_Poison", "Name: GE_Poison\ncues: [A.B]")
+        self.edit(effect, "operation: Add", "op: Add")
+        attributes = directory / "attribute_set.yaml"
+        self.edit(attributes, "    defaultBaseValue: 100.0\n", "    default: 100.0\n    Clamping: {Min: 0, Max: 100}\n")
         status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
         self.assertEqual(status, 1, report)
         self.assertEqual(set(report), {"directory", "bundle", "version", "documents", "references",
-                                       "failures", "all_valid"})
+                                       "failures", "notes", "all_valid"})
         messages = self.messages(report)
-        for expected in ("there is no 'kind': the entity type comes from $schema",
-                         "did you mean Name for 'name'",
-                         "did you mean GameplayCues for 'cues'",
-                         "did you mean Operation for 'op'",
-                         "did you mean DefaultBaseValue for 'default'"):
+        for expected in ("did you mean name for 'Name'",
+                         "did you mean gameplayCues for 'cues'",
+                         "did you mean operation for 'op'",
+                         "did you mean defaultBaseValue for 'default'",
+                         "did you mean min and max for 'Clamping' directly on the attribute; there is no clamping block"):
             self.assertIn(expected, messages)
+
+    def test_an_old_pascal_case_document_gets_the_new_names_as_hints(self):
+        directory = self.entities("stun-immunity")
+        controller = directory / "gameplay_controller.yaml"
+        text = controller.read_text(encoding="utf-8")
+        self.assertIn("\nname: ", text)
+        controller.write_text(text.replace("\nname: ", "\nName: ", 1) + "GrantedAbilities: []\n", encoding="utf-8")
+        ability = directory / "ability_strike.yaml"
+        ability.write_text(
+            f"$schema: https://ugas.jbltx.com/{VERSION}/schemas/gameplay_ability.json\n"
+            "name: GA_Strike\nTags:\n  AbilityTags: [Status.Stunned]\nbIsRebindable: true\n",
+            encoding="utf-8",
+        )
+        status, report = self.validate(SKILLS[0], directory, "--bundle", str(self.bundle))
+        self.assertEqual(status, 1, report)
+        messages = self.messages(report)
+        for expected in ("did you mean name for 'Name'",
+                         "did you mean abilities for 'GrantedAbilities', a list of {abilityClass: <ability>}",
+                         "did you mean abilityTags, cancelAbilitiesWithTags, blockAbilitiesWithTags, "
+                         "activationRequiredTags, activationBlockedTags and activationOwnedTags for 'Tags'"):
+            self.assertIn(expected, messages)
+
+    def test_a_document_may_name_its_type_by_kind(self):
+        kinds = {"attribute_set": "AttributeSet", "gameplay_effect": "GameplayEffect",
+                 "gameplay_controller": "GameplayController", "gameplay_tag": "TagRegistry"}
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("stun-immunity")
+                for path in directory.iterdir():
+                    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+                    out = []
+                    for line in lines:
+                        if line.startswith("$schema:"):
+                            line = f"kind: {kinds[line.rsplit('/', 1)[1].strip().removesuffix('.json')]}\n"
+                        out.append(line)
+                    path.write_text("".join(out), encoding="utf-8")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual((status, report.get("failures"), report.get("notes")), (0, [], []), report)
+                self.assertEqual(report["references"], "checked")
+                self.assertIsNone(report["version"])
+
+                # With kind, a $schema that names another type is a note: kind decides.
+                stun = directory / "effect_stun.yaml"
+                stun.write_text(f"$schema: https://ugas.jbltx.com/{VERSION}/schemas/curve.json\n"
+                                + stun.read_text(encoding="utf-8"), encoding="utf-8")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual((status, report.get("failures")), (0, []), report)
+                self.assertEqual(len(report["notes"]), 1, report)
+                self.assertIn("is not the canonical URL of kind GameplayEffect", report["notes"][0]["message"])
+
+                # A kind that names no type fails, whatever $schema says.
+                self.edit(stun, "kind: GameplayEffect", "kind: GameplayEfect")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual(status, 1, report)
+                self.assertIn("kind 'GameplayEfect' is not a UGAS document type", self.messages(report))
+                shutil.rmtree(self.tmp / "stun-immunity")
 
     def test_a_hint_never_turns_a_failure_into_a_pass(self):
         directory = self.entities("vigor")
-        path = next(p for p in directory.iterdir() if "DefaultBaseValue" in p.read_text())
-        path.write_text(path.read_text().replace("DefaultBaseValue:", "default_base_value:"))
+        path = next(p for p in directory.iterdir() if "defaultBaseValue" in p.read_text())
+        path.write_text(path.read_text().replace("defaultBaseValue:", "default_base_value:"))
         status, report = self.validate(SKILLS[0], directory, "--bundle", str(self.bundle))
         self.assertEqual(status, 1, report)
         self.assertFalse(report["all_valid"])
-        self.assertIn("did you mean DefaultBaseValue for 'default_base_value'", self.messages(report))
+        self.assertIn("did you mean defaultBaseValue for 'default_base_value'", self.messages(report))
 
     def test_every_alias_target_exists_in_the_bundle_where_it_is_suggested(self):
         spec = importlib.util.spec_from_file_location("validate_dir", validator(SKILLS[0]))

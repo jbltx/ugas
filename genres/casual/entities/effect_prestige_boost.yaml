@@ -9,22 +9,22 @@
 # GA_Prestige; this effect only applies the resulting permanent multiplier.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PrestigeBoost
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: CurrencyPerSecond
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 2.0
-    Channel: Prestige
-  - Attribute: PrestigeMultiplier
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 2.0
-    Channel: Prestige
-GrantedTags:
+name: GE_PrestigeBoost
+durationPolicy: Infinite
+modifiers:
+  - attribute: CurrencyPerSecond
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 2.0
+    channel: Prestige
+  - attribute: PrestigeMultiplier
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 2.0
+    channel: Prestige
+grantedTags:
   - Meta.State.Prestiged
-GameplayCues:
+gameplayCues:
   - GameplayCue.Idle.Prestige

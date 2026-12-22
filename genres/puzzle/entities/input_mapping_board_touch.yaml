@@ -3,23 +3,23 @@
 # double-tap detonates a special tile; a dedicated on-screen Hint button requests a move.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: BoardControls
-Platform: Mobile
-Bindings:
-  - Action: SelectTile
-    Inputs:
-      - Device: Touch
-        Input: Touch.Tap
+actionSet: BoardControls
+platform: Mobile
+bindings:
+  - action: SelectTile
+    inputs:
+      - device: Touch
+        input: Touch.Tap
 
-  - Action: ActivatePowerup
-    Inputs:
-      - Device: Touch
-        Input: Touch.DoubleTap
+  - action: ActivatePowerup
+    inputs:
+      - device: Touch
+        input: Touch.DoubleTap
 
-  - Action: UseHint
-    Inputs:
-      - Device: Touch
-        Input: Touch.Button.Hint
-Metadata:
-  DisplayName: Board - Touch
-  Description: Touchscreen bindings for the puzzle board (tap to select, tap adjacent to swap, double-tap for powerup)
+  - action: UseHint
+    inputs:
+      - device: Touch
+        input: Touch.Button.Hint
+metadata:
+  displayName: Board - Touch
+  description: Touchscreen bindings for the puzzle board (tap to select, tap adjacent to swap, double-tap for powerup)

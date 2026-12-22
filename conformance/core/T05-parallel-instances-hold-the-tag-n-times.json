@@ -10,30 +10,30 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Bleed",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "GrantedTags": [
+        "name": "Bleed",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "grantedTags": [
           "State.Debuff.Bleeding",
           "State.Wounded"
         ],
-        "ExecutionPolicy": "RunInParallel"
+        "executionPolicy": "RunInParallel"
       },
       {
-        "Name": "Chill",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "GrantedTags": [
+        "name": "Chill",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "grantedTags": [
           "State.Debuff.Chilled",
           "State.Cold"
         ],
-        "ExecutionPolicy": "RunInMerge"
+        "executionPolicy": "RunInMerge"
       }
     ]
   },

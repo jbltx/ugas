@@ -4,14 +4,14 @@
 # Hunger reaches its clamp floor of 0 at t = 200; the starvation seam then applies GE_Starvation.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_HungerDecay
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-Modifiers:
-  - Attribute: Hunger
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.5
+name: GE_HungerDecay
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: false
+modifiers:
+  - attribute: Hunger
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -0.5

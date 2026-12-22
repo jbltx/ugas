@@ -10,23 +10,23 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "HeroAttributes"
+      "name": "HeroAttributes"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Vigor"
+      "name": "GE_Vigor"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Potion"
+      "name": "GE_Potion"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Hit"
+      "name": "GE_Hit"
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Hero"
+      "name": "GC_Hero"
     }
   ]
 }

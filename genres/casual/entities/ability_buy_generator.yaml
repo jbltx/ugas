@@ -8,16 +8,15 @@
 # see effect_buy_generator_cost.yaml for how to make the cost follow a price attribute.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_BuyGenerator
-Tags:
-  AbilityTags:
-    - Ability.Type.Buy
-Cost: GE_BuyGeneratorCost
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Generator_Mine
-Metadata:
-  DisplayName: Buy Generator
-  Description: Spend currency to install an income generator
-  Icon: ui/icons/buy_generator.png
+name: GA_BuyGenerator
+abilityTags:
+  - Ability.Type.Buy
+cost: GE_BuyGeneratorCost
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Generator_Mine
+metadata:
+  displayName: Buy Generator
+  description: Spend currency to install an income generator
+  icon: ui/icons/buy_generator.png

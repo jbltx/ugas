@@ -1,38 +1,38 @@
 {
   "id": "S66-an-advance-writes-the-last-handles",
   "series": "S",
-  "title": "An advance writes LastEffectHandle and LastGrantHandle, so an expiry in the gap does not lower them",
+  "title": "An advance writes lastEffectHandle and lastGrantHandle, so an expiry in the gap does not lower them",
   "spec": [
     "8.1",
     "9.9",
     "14.4",
     "14.5"
   ],
-  "comment": "A written document without LastEffectHandle or LastGrantHandle: Aura (Infinite, handle 1, grant handle 1) and Charm (1 left, handle 2, grant handle 2), each granting Strike. Both last handles default to 2, held by Charm. Advanced by 2, Charm expires with its grant. The advance writes both fields, as the document as given defaults them (14.5). An advance that wrote neither would leave a document whose defaults are 1: after a load, the next application and the next grant would take handle 2 again, used along the timeline already (14.4, 9.9, 8.1).",
+  "comment": "A written document without lastEffectHandle or lastGrantHandle: Aura (Infinite, handle 1, grant handle 1) and Charm (1 left, handle 2, grant handle 2), each granting Strike. Both last handles default to 2, held by Charm. Advanced by 2, Charm expires with its grant. The advance writes both fields, as the document as given defaults them (14.5). An advance that wrote neither would leave a document whose defaults are 1: after a load, the next application and the next grant would take handle 2 again, used along the timeline already (14.4, 9.9, 8.1).",
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Aura",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Aura",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       },
       {
-        "Name": "Charm",
-        "DurationPolicy": "HasDuration",
-        "Duration": 1,
-        "GrantedAbilities": [
+        "name": "Charm",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       }
@@ -42,43 +42,43 @@
     {
       "at": 0,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Mana",
-                "BaseValue": 100
+                "name": "Mana",
+                "baseValue": 100
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Aura",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "GrantHandles": [
+            "handle": "1",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller",
+            "grantHandles": [
               "1"
             ]
           },
           {
-            "Handle": "2",
-            "EffectClass": "Charm",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1,
-            "GrantHandles": [
+            "handle": "2",
+            "effectClass": "Charm",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1,
+            "grantHandles": [
               "2"
             ]
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       },
       "by": 2,
       "as": "late"
@@ -102,11 +102,11 @@
       "grants": [],
       "effects": [
         {
-          "EffectClass": "Aura",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "GrantHandles": 1
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "grantHandles": 1
         }
       ]
     }

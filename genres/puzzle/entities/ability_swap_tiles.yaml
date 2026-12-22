@@ -22,40 +22,39 @@
 # Blocked while the board is resolving (Matching / Cascading) or has no legal move (Stuck);
 # requires the Playing phase.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_SwapTiles
-Tags:
-  AbilityTags:
-    - Ability.Type.Swap
-  ActivationRequiredTags:
-    - Puzzle.Phase.Playing
-  ActivationBlockedTags:
-    - Puzzle.State.Stuck
-    - Puzzle.State.Matching
-    - Puzzle.State.Cascading
-Cost: GE_MoveCost
-Tasks:
-  - Type: WaitConfirm
-    Params:
+name: GA_SwapTiles
+abilityTags:
+  - Ability.Type.Swap
+activationRequiredTags:
+  - Puzzle.Phase.Playing
+activationBlockedTags:
+  - Puzzle.State.Stuck
+  - Puzzle.State.Matching
+  - Puzzle.State.Cascading
+cost: GE_MoveCost
+tasks:
+  - type: WaitConfirm
+    params:
       TargetingMethod: AdjacentTilePair
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_BoardResolving
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_MatchClear
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_ComboBuild
-  - Type: WaitGameplayEvent
-    Params:
-      EventTag: Event.Puzzle.BoardSettled
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_CascadeChain
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_BoardResolving
-Metadata:
-  DisplayName: Swap Tiles
-  Description: Swap two adjacent tiles to form a match; costs one move
-  Icon: ui/icons/swap.png
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_BoardResolving
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_MatchClear
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_ComboBuild
+  - type: WaitGameplayEvent
+    params:
+      eventTag: Event.Puzzle.BoardSettled
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_CascadeChain
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_BoardResolving
+metadata:
+  displayName: Swap Tiles
+  description: Swap two adjacent tiles to form a match; costs one move
+  icon: ui/icons/swap.png

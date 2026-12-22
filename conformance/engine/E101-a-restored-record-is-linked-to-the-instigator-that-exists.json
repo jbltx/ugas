@@ -8,15 +8,15 @@
     "14.3.2",
     "14.4"
   ],
-  "comment": "E02's bard and ally. At 1 bard applies Anthem (10, Attack + 2 x the instigator's Charisma, live) to ally: 50 + 20 = 70. The save at 2 is of ally alone: its record names bard and keeps Charisma 10 in SourceLastValues, with 9 left. The restore at 2 resolves the name against the GCs that exist: bard exists, so the instance has bard as its instigator and reads it live; the kept value is not used. Inspire at 3 adds 5 to bard's Charisma: Attack follows to 50 + 30 = 80. Anthem expires at 11. A runtime that restores every record of another instigator on its kept value stays at 70.",
+  "comment": "E02's bard and ally. At 1 bard applies Anthem (10, Attack + 2 x the instigator's Charisma, live) to ally: 50 + 20 = 70. The save at 2 is of ally alone: its record names bard and keeps Charisma 10 in sourceLastValues, with 9 left. The restore at 2 resolves the name against the GCs that exist: bard exists, so the instance has bard as its instigator and reads it live; the kept value is not used. Inspire at 3 adds 5 to bard's Charisma: Attack follows to 50 + 30 = 80. Anthem expires at 11. A runtime that restores every record of another instigator on its kept value stays at 70.",
   "world": {
     "controllers": [
       {
         "id": "bard",
         "attributes": [
           {
-            "Name": "Charisma",
-            "BaseValue": 10
+            "name": "Charisma",
+            "baseValue": 10
           }
         ]
       },
@@ -24,37 +24,37 @@
         "id": "ally",
         "attributes": [
           {
-            "Name": "Attack",
-            "BaseValue": 50
+            "name": "Attack",
+            "baseValue": 50
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Anthem",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Modifiers": [
+        "name": "Anthem",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
           {
-            "Attribute": "Attack",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Charisma",
-              "Coefficient": 2
+            "attribute": "Attack",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2
             }
           }
         ]
       },
       {
-        "Name": "Inspire",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Inspire",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Charisma",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Charisma",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       }
@@ -94,12 +94,12 @@
       },
       "effects": [
         {
-          "EffectClass": "Anthem",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "bard",
-          "RemainingDuration": 9,
-          "SourceLastValues": {
+          "effectClass": "Anthem",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "bard",
+          "remainingDuration": 9,
+          "sourceLastValues": {
             "Charisma": 10
           }
         }

@@ -8,18 +8,18 @@
 # modifiers (core spec 9.2).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Hypothermia
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: true
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -1.0
-GrantedTags:
+name: GE_Hypothermia
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: true
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -1.0
+grantedTags:
   - Survival.State.Hypothermic
-GameplayCues:
+gameplayCues:
   - GameplayCue.Survival.Hypothermia

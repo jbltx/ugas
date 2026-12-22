@@ -7,14 +7,14 @@
 # bonus cannot live in the same effect.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Sprinting
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: MoveSpeed
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.5
-    Channel: Sprint
-GrantedTags:
+name: GE_Sprinting
+durationPolicy: Infinite
+modifiers:
+  - attribute: MoveSpeed
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.5
+    channel: Sprint
+grantedTags:
   - Survival.State.Sprinting

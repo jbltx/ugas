@@ -1,0 +1,6 @@
+# label: invalid — the old PascalCase Name; the property is name
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
+Name: CoreStats
+attributes:
+  - name: Health
+    defaultBaseValue: 100

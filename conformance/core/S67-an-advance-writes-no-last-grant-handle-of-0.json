@@ -1,29 +1,29 @@
 {
   "id": "S67-an-advance-writes-no-last-grant-handle-of-0",
   "series": "S",
-  "title": "An advance writes LastEffectHandle alone when no grant handle was issued, and an advance by 0 writes neither",
+  "title": "An advance writes lastEffectHandle alone when no grant handle was issued, and an advance by 0 writes neither",
   "spec": [
     "9.9",
     "14.4",
     "14.5"
   ],
-  "comment": "A written document without LastEffectHandle or LastGrantHandle and with no grant: Aura (Infinite, handle 1) and Charm (1 left, handle 2). LastEffectHandle defaults to 2, held by Charm; LastGrantHandle to 0. Advanced by 2, Charm expires. The advance writes LastEffectHandle 2, as the document as given defaults it, and no LastGrantHandle: a value of 0 stays absent (14.5). The same document advanced by 0 changes nothing and writes neither.",
+  "comment": "A written document without lastEffectHandle or lastGrantHandle and with no grant: Aura (Infinite, handle 1) and Charm (1 left, handle 2). lastEffectHandle defaults to 2, held by Charm; lastGrantHandle to 0. Advanced by 2, Charm expires. The advance writes lastEffectHandle 2, as the document as given defaults it, and no lastGrantHandle: a value of 0 stays absent (14.5). The same document advanced by 0 changes nothing and writes neither.",
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Aura",
-        "DurationPolicy": "Infinite"
+        "name": "Aura",
+        "durationPolicy": "Infinite"
       },
       {
-        "Name": "Charm",
-        "DurationPolicy": "HasDuration",
-        "Duration": 1
+        "name": "Charm",
+        "durationPolicy": "HasDuration",
+        "duration": 1
       }
     ]
   },
@@ -31,37 +31,37 @@
     {
       "at": 0,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Mana",
-                "BaseValue": 100
+                "name": "Mana",
+                "baseValue": 100
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Aura",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller"
+            "handle": "1",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
           },
           {
-            "Handle": "2",
-            "EffectClass": "Charm",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1
+            "handle": "2",
+            "effectClass": "Charm",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       },
       "by": 2,
       "as": "late"
@@ -69,37 +69,37 @@
     {
       "at": 0,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Mana",
-                "BaseValue": 100
+                "name": "Mana",
+                "baseValue": 100
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Aura",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller"
+            "handle": "1",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
           },
           {
-            "Handle": "2",
-            "EffectClass": "Charm",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1
+            "handle": "2",
+            "effectClass": "Charm",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       },
       "by": 0,
       "as": "same"
@@ -123,10 +123,10 @@
       "grants": [],
       "effects": [
         {
-          "EffectClass": "Aura",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller"
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
         }
       ]
     },
@@ -146,17 +146,17 @@
       "grants": [],
       "effects": [
         {
-          "EffectClass": "Aura",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller"
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
         },
         {
-          "EffectClass": "Charm",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1
+          "effectClass": "Charm",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1
         }
       ]
     }

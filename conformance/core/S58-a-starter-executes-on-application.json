@@ -7,29 +7,29 @@
     "14.3.3",
     "14.5"
   ],
-  "comment": "Burn (3, period 1, ExecuteOnApplication, -5) is applied twice at 0: b1 runs, b2 waits. The save at 1 has made 0 and 1: Health 90, b1 with 2 left. Advanced by 3: b1 executes at offsets 1 and 2 and expires at 2; b2 starts at 2, executes on application then (14.5), and at 3. Two entries: b1 first_at 1, count 2; b2 first_at 2, count 2, on_application true. A list without the execution on application would give b2 count 1 at 3. b2 remains with 2 left and PeriodElapsed 0, since an execution was due at the end of the gap, and ExecutionCount 0: no listed execution is counted. The restore at 4 executes nothing and the next execution is at 5. Live, Health at 4 is 70: the four listed executions are the difference.",
+  "comment": "Burn (3, period 1, executeOnApplication, -5) is applied twice at 0: b1 runs, b2 waits. The save at 1 has made 0 and 1: Health 90, b1 with 2 left. Advanced by 3: b1 executes at offsets 1 and 2 and expires at 2; b2 starts at 2, executes on application then (14.5), and at 3. Two entries: b1 first_at 1, count 2; b2 first_at 2, count 2, on_application true. A list without the execution on application would give b2 count 1 at 3. b2 remains with 2 left and periodElapsed 0, since an execution was due at the end of the gap, and executionCount 0: no listed execution is counted. The restore at 4 executes nothing and the next execution is at 5. Live, Health at 4 is 70: the four listed executions are the difference.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "ExecutionPolicy": "RunInSequence",
-        "Period": {
-          "Period": 1,
-          "ExecuteOnApplication": true
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "executionPolicy": "RunInSequence",
+        "period": {
+          "period": 1,
+          "executeOnApplication": true
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       }
@@ -94,16 +94,16 @@
       },
       "effects": [
         {
-          "EffectClass": "Burn",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 2,
-          "PeriodicState": {
-            "PeriodElapsed": 0,
-            "ExecutionCount": 0
+          "effectClass": "Burn",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 2,
+          "periodicState": {
+            "periodElapsed": 0,
+            "executionCount": 0
           },
-          "QueueIndex": 0
+          "queueIndex": 0
         }
       ]
     },

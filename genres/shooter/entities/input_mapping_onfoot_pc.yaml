@@ -3,67 +3,67 @@
 # so the player can tune X/Y sensitivity independently in the settings screen.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: OnFoot
-Platform: PC
-Bindings:
-  - Action: Fire
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.LeftButton
+actionSet: OnFoot
+platform: PC
+bindings:
+  - action: Fire
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton
 
-  - Action: Aim
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.RightButton
+  - action: Aim
+    inputs:
+      - device: Mouse
+        input: Mouse.RightButton
 
-  - Action: Reload
-    Inputs:
-      - Device: Keyboard
-        Input: Key.R
+  - action: Reload
+    inputs:
+      - device: Keyboard
+        input: Key.R
 
-  - Action: Move
-    CompositeInputs:
-      Up:
-        Device: Keyboard
-        Input: Key.W
-      Down:
-        Device: Keyboard
-        Input: Key.S
-      Left:
-        Device: Keyboard
-        Input: Key.A
-      Right:
-        Device: Keyboard
-        Input: Key.D
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W
+      down:
+        device: Keyboard
+        input: Key.S
+      left:
+        device: Keyboard
+        input: Key.A
+      right:
+        device: Keyboard
+        input: Key.D
 
-  - Action: Look
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.Axis.X
-      - Device: Mouse
-        Input: Mouse.Axis.Y
-    Modifiers:
+  - action: Look
+    inputs:
+      - device: Mouse
+        input: Mouse.Axis.X
+      - device: Mouse
+        input: Mouse.Axis.Y
+    modifiers:
       - MouseSensitivity
 
-  - Action: Jump
-    Inputs:
-      - Device: Keyboard
-        Input: Key.Space
+  - action: Jump
+    inputs:
+      - device: Keyboard
+        input: Key.Space
 
-  - Action: Sprint
-    Inputs:
-      - Device: Keyboard
-        Input: Key.LeftShift
+  - action: Sprint
+    inputs:
+      - device: Keyboard
+        input: Key.LeftShift
 
-  - Action: Interact
-    Inputs:
-      - Device: Keyboard
-        Input: Key.E
+  - action: Interact
+    inputs:
+      - device: Keyboard
+        input: Key.E
 
-  - Action: CycleWeapon
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.Scroll
-Metadata:
-  DisplayName: On Foot - PC
-  Description: Keyboard and mouse bindings for the on-foot action set
+  - action: CycleWeapon
+    inputs:
+      - device: Mouse
+        input: Mouse.Scroll
+metadata:
+  displayName: On Foot - PC
+  description: Keyboard and mouse bindings for the on-foot action set

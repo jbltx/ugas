@@ -5,11 +5,11 @@
 # bound to no ability in this pack).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_EquipRifle
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_EquipRifle
+durationPolicy: Infinite
+grantedTags:
   - Weapon.Equipped
   - Weapon.Type.Rifle
   - Weapon.FireMode.Auto
-GameplayCues:
+gameplayCues:
   - GameplayCue.Weapon.Equip

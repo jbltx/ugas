@@ -10,40 +10,40 @@
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 20
+        "name": "Armor",
+        "baseValue": 20
       },
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Mark",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Mark",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Marked"
         ]
       },
       {
-        "Name": "Strike",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Strike",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "State.Marked"
         ]
       }

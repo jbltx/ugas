@@ -1,14 +1,14 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Petrify
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 3.0
-Modifiers:
-  - Attribute: MoveSpeed
-    Operation: Override
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.0
-GrantedTags:
+name: GE_Petrify
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 3.0
+modifiers:
+  - attribute: MoveSpeed
+    operation: Override
+    magnitude:
+      type: ScalableFloat
+      value: 0.0
+grantedTags:
   - State.Debuff.Petrified

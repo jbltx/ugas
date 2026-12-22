@@ -10,31 +10,29 @@
   "world": {
     "attributes": [
       {
-        "Name": "MaxEnergy",
-        "BaseValue": 200
+        "name": "MaxEnergy",
+        "baseValue": 200
       },
       {
-        "Name": "Energy",
-        "BaseValue": 50,
-        "Clamping": {
-          "Min": 0,
-          "Max": "MaxEnergy"
-        }
+        "name": "Energy",
+        "baseValue": 50,
+        "min": 0,
+        "max": "MaxEnergy"
       }
     ],
     "effects": [
       {
-        "Name": "Regen",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 2.0,
-          "ExecuteOnApplication": false
+        "name": "Regen",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 2.0,
+          "executeOnApplication": false
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Energy",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Energy",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       }

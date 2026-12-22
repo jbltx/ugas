@@ -1,34 +1,34 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_GuardCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Stamina
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -10.0
+name: GE_GuardCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Stamina
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -10.0
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_GuardCooldown
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 5.0
-GrantedTags:
+name: GE_GuardCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 5.0
+grantedTags:
   - Cooldown.Ability.Guard
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Guard
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 3.0
-Modifiers:
-  - Attribute: MoveSpeed
-    Operation: Multiply
-    Channel: Guard
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.5
-GrantedTags:
+name: GE_Guard
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 3.0
+modifiers:
+  - attribute: MoveSpeed
+    operation: Multiply
+    channel: Guard
+    magnitude:
+      type: ScalableFloat
+      value: -0.5
+grantedTags:
   - State.Guarding

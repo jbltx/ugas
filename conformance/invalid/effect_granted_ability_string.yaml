@@ -1,6 +1,6 @@
-# label: invalid — an effect's GrantedAbilities has no string short form; only the controller lists do (§9.8)
+# label: invalid — an effect's grantedAbilities has no string short form; only the controller lists do (§9.8)
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Blessing
-DurationPolicy: Infinite
-GrantedAbilities:
+name: GE_Blessing
+durationPolicy: Infinite
+grantedAbilities:
   - GA_Smite

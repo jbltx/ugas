@@ -1,37 +1,36 @@
 # Sword skill: a single fiery strike, granted by the Fire Sword (GE_Weapon_FireSword's
-# GrantedAbilities, §9.8) and held only while the sword's effect runs. The grant is at Level 2 and
+# grantedAbilities, §9.8) and held only while the sword's effect runs. The grant is at Level 2 and
 # bound to Ability2; unequipping removes the effect, the grant with it, and cancels an activation
 # of it that is still running (§9.8 rule 4).
 # Commit applies GE_FlameStrikeCost (Instant, -10 Mana) and GE_FlameStrikeCooldown (4.0).
 # PlayMontage is a presentation task; the hit is timed in data by WaitDelay 0.3. Then
 # ApplyEffectToTarget applies GE_BasicAttackDamage to the supplied target, or the nearest Hostile
-# GC within MaxRange 2.5 (§10.8). Targets holding Immunity.Physical are refused by that effect.
+# GC within maxRange 2.5 (§10.8). Targets holding Immunity.Physical are refused by that effect.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_FlameStrike
-Tags:
-  AbilityTags:
-    - Ability.Type.Melee
-    - DamageType.Fire
-  ActivationBlockedTags:
-    - State.Dead
-    - State.Debuff.Stunned
-Cost: GE_FlameStrikeCost
-Cooldown: GE_FlameStrikeCooldown
-Tasks:
-  - Type: PlayMontage
-    Params:
+name: GA_FlameStrike
+abilityTags:
+  - Ability.Type.Melee
+  - DamageType.Fire
+activationBlockedTags:
+  - State.Dead
+  - State.Debuff.Stunned
+cost: GE_FlameStrikeCost
+cooldown: GE_FlameStrikeCooldown
+tasks:
+  - type: PlayMontage
+    params:
       MontageToPlay: Anim_FlameStrike
       PlayRate: 1.0
-  - Type: WaitDelay
-    Params:
-      Duration: 0.3
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_BasicAttackDamage
-      MaxRange: 2.5
-      Affiliation: Hostile
-Metadata:
-  DisplayName: Flame Strike
-  Description: A fiery strike on one target, available while the Fire Sword is equipped
-  Icon: ui/icons/flame_strike.png
+  - type: WaitDelay
+    params:
+      duration: 0.3
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_BasicAttackDamage
+      maxRange: 2.5
+      affiliation: Hostile
+metadata:
+  displayName: Flame Strike
+  description: A fiery strike on one target, available while the Fire Sword is equipped
+  icon: ui/icons/flame_strike.png

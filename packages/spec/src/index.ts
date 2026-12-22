@@ -1,7 +1,7 @@
 export { VERSION, ENTITY_TYPES, SCHEMA_IDS, SKILLS, schemaId } from './generated/meta.js';
 export type { EntityType } from './generated/meta.js';
 export { schemas, bundle, manifest } from './generated/data.js';
-export { checkReferences, formatIssue, schemaType } from './references.js';
+export { checkReferences, formatIssue, referenceNotes, schemaType } from './references.js';
 export type { EntitySource, ReferenceIssue, CheckReferencesOptions } from './references.js';
 export { files, fileUrl } from './files.js';
 export type { Resource, FilesFilter } from './files.js';
@@ -10,3 +10,6 @@ export { CORE_TASK_TYPES, PRESENTATION_TASK_TYPES, taskClass } from './tasks.js'
 export type { TaskClass } from './tasks.js';
 export type { GenrePack, GenreEntity } from './genres.js';
 export type * from './generated/types/index.js';
+export { camelKey, convertDocument, convertPath, documentType } from './format/convert.js';
+export type { ConvertResult, FormatType, Typed } from './format/convert.js';
+export { longForm } from './longform.js';

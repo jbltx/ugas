@@ -13,8 +13,8 @@
         "name": "Mage",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "blue"
@@ -23,8 +23,8 @@
         "name": "Grunt",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "red"
@@ -32,89 +32,89 @@
     ],
     "effects": [
       {
-        "Name": "Kit",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Chain"
+            "abilityClass": "Chain"
           }
         ]
       },
       {
-        "Name": "Blast",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Blast",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": 3,
-          "Affiliation": "Hostile"
+        "area": {
+          "shape": "Sphere",
+          "radius": 3,
+          "affiliation": "Hostile"
         }
       }
     ],
     "abilities": [
       {
-        "Name": "Chain",
-        "Tasks": [
+        "name": "Chain",
+        "tasks": [
           {
-            "Type": "ApplyEffectToActorsInRadius",
-            "Params": {
-              "EffectClass": "Blast",
-              "Radius": 5,
-              "Affiliation": "Hostile"
+            "type": "ApplyEffectToActorsInRadius",
+            "params": {
+              "effectClass": "Blast",
+              "radius": 5,
+              "affiliation": "Hostile"
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Mage",
-          "InstanceId": "caster",
-          "Position": [
+          "controller": "Mage",
+          "instanceId": "caster",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "r1",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "r1",
+          "position": [
             2,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "r2",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "r2",
+          "position": [
             4,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "r3",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "r3",
+          "position": [
             6,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "r4",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "r4",
+          "position": [
             10,
             0,
             0

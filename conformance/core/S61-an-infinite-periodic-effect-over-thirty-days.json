@@ -6,26 +6,26 @@
     "9.3",
     "14.5"
   ],
-  "comment": "Regen (Infinite, period 1) is applied at 0 and saved at 0.5. Advanced by thirty days, 2592000: its due times are 0.5, 1.5, ... 2591999.5 after the capture, so the list is one entry, first_at 0.5, count 2592000 (14.5), not 2592000 entries. The record remains with PeriodElapsed 0.5 and ExecutionCount 0, as saved. After the restore at 0.5 Regen executes at 1, as it would have.",
+  "comment": "Regen (Infinite, period 1) is applied at 0 and saved at 0.5. Advanced by thirty days, 2592000: its due times are 0.5, 1.5, ... 2591999.5 after the capture, so the list is one entry, first_at 0.5, count 2592000 (14.5), not 2592000 entries. The record remains with periodElapsed 0.5 and executionCount 0, as saved. After the restore at 0.5 Regen executes at 1, as it would have.",
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 0
+        "name": "Health",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Regen",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1
+        "name": "Regen",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 1
           }
         ]
       }
@@ -77,13 +77,13 @@
       },
       "effects": [
         {
-          "EffectClass": "Regen",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 0
+          "effectClass": "Regen",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 0
           }
         }
       ]

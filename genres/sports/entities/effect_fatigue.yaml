@@ -3,8 +3,8 @@
 # Stamina, so performance scales smoothly as the athlete tires - no calculation code, just data.
 #
 # AttributeBased magnitude formula (core spec 9.4.2):
-#   m = (BackingAttribute + PreMultiplyAdditive) * Coefficient + PostMultiplyAdditive
-# With BackingAttribute = Stamina (read from the Target) and PreMultiplyAdditive = -100:
+#   m = (backingAttribute + preMultiplyAdditive) * Coefficient + postMultiplyAdditive
+# With backingAttribute = Stamina (read from the Target) and preMultiplyAdditive = -100:
 #   Speed        : m = (Stamina - 100) * 0.005   -> 0 at Stamina 100, -0.30 at Stamina 40
 #   ShotAccuracy : m = (Stamina - 100) * 0.004   -> 0 at Stamina 100, -0.24 at Stamina 40
 # Each modifier is a Multiply in the Fatigue channel, so the pipeline factor is (1 + m):
@@ -16,27 +16,27 @@
 # (re-evaluated whenever Stamina's Current Value changes), so the penalty follows Stamina over the
 # whole 100 -> 0 range with no step. It grants no tag: the hard "cannot sprint" gate is a separate
 # effect, GE_Fatigued. The constant 100 is the default MaxStamina; a title with a different maximum
-# changes PreMultiplyAdditive to match.
+# changes preMultiplyAdditive to match.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Fatigue
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: Speed
-    Operation: Multiply
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: Stamina
-      Source: Target
-      Coefficient: 0.005
-      PreMultiplyAdditive: -100.0
-    Channel: Fatigue
-  - Attribute: ShotAccuracy
-    Operation: Multiply
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: Stamina
-      Source: Target
-      Coefficient: 0.004
-      PreMultiplyAdditive: -100.0
-    Channel: Fatigue
+name: GE_Fatigue
+durationPolicy: Infinite
+modifiers:
+  - attribute: Speed
+    operation: Multiply
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Stamina
+      source: Target
+      coefficient: 0.005
+      preMultiplyAdditive: -100.0
+    channel: Fatigue
+  - attribute: ShotAccuracy
+    operation: Multiply
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Stamina
+      source: Target
+      coefficient: 0.004
+      preMultiplyAdditive: -100.0
+    channel: Fatigue

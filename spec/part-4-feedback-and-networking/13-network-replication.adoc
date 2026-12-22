@@ -111,7 +111,7 @@ struct QuantizedHealth {
 
 A client MAY predict an owned GC's ability activation when it has the replayable state,
 server-assigned seed, and capacity required by §13.8. An ability with
-`AsyncValidation.Required: true` is predicted only when it also sets `Predicted: true`
+`asyncValidation.required: true` is predicted only when it also sets `predicted: true`
 (§8.8.4). Any other owned activation may be predicted. Prediction is optional; submitting
 an otherwise valid input to authority MUST NOT depend on being able to predict it.
 
@@ -304,7 +304,7 @@ If any check fails, the server MUST NOT apply the effect. The client learns the 
 
 When a client applies an effect locally as part of a predicted activation (under that activation's `PredictionKey`), the local application is speculative only. Nothing about it is transmitted: the server reaches its own application, or none, by executing the same activation request. Implementations MUST treat predicted effect applications as unconfirmed until the server resolves the prediction key. When the predicted effect targets a GC the predicting client does not own, the additional cross-GC rules of §13.8.4 apply.
 
-Only the authority makes grants. A predicted application of an effect that has `GrantedAbilities`
+Only the authority makes grants. A predicted application of an effect that has `grantedAbilities`
 applies the effect's modifiers and tags and makes no grant (§9.8). The grants arrive with the State
 that holds the instance (§13.8.6), under the handles the authority gave them. The reason is that an
 activation request names its grant by handle (§8.8.1), so a handle the client invented could name
@@ -314,8 +314,8 @@ This has a cost. Between a predicted application and the State that carries its 
 is not granted on the client: a trigger of its Input Action finds no grant, and nothing is sent. A
 runtime MUST NOT predict the grant to hide this.
 
-Only the authority makes the applications of `ExpirationEffects` (§9.2). A client, predicting or not, that ends an
-instance by an expiry in a simulated step removes it and applies none of its `ExpirationEffects`. The
+Only the authority makes the applications of `expirationEffects` (§9.2). A client, predicting or not, that ends an
+instance by an expiry in a simulated step removes it and applies none of its `expirationEffects`. The
 instances they start and the writes they make arrive with State (§13.8.6). The reason is that their seeds come from
 the controller stream, which State does not carry and a client never draws from (§9.5 rule 3, §13.8.6), and that
 the client may not hold the instigator. These applications are the authority's own, as a periodic execution is: the
@@ -328,7 +328,7 @@ removes those grants and cancels their attempts inside the speculation, in the o
 This is not a client cancellation of §8.8.5: nothing is recorded and nothing is sent. A rollback
 gives the instance, its grants and their attempts back with the checkpoint (§13.8.3).
 
-An application that lists `RemoveEffectsWithTags` (§9.1) is predicted as any other. On a GC the client owns, its
+An application that lists `removeEffectsWithTags` (§9.1) is predicted as any other. On a GC the client owns, its
 removals are part of the predicted application and are predicted removals, as above. On a GC the client does not
 own, the application is an overlay and removes nothing (§13.8.4): the result arrives by replication. A client that
 does not predict the applying effect because it is `AuthoritativeOnly` removes nothing.
@@ -368,7 +368,7 @@ function Server_ApplyDerivedEffect(
 
 ===== Authoritative-only effects
 
-Some effects MUST only ever be applied by the server (e.g., spawn effects, death effects, anti-cheat corrections). Such an effect SHOULD be marked by listing `Gameplay.Effect.AuthoritativeOnly` in its `EffectTags`, and implementations MUST refuse to apply an effect whose `EffectTags` contain `Gameplay.Effect.AuthoritativeOnly` on a client, even speculatively under a prediction key. A `Cost` or `Cooldown` effect refused this way does not fail the speculative Commit (§8.4). A client that refuses such an effect has still drawn its seed when the effect has `Executions` (§9.5 rule 3).
+Some effects MUST only ever be applied by the server (e.g., spawn effects, death effects, anti-cheat corrections). Such an effect SHOULD be marked by listing `Gameplay.Effect.AuthoritativeOnly` in its `effectTags`, and implementations MUST refuse to apply an effect whose `effectTags` contain `Gameplay.Effect.AuthoritativeOnly` on a client, even speculatively under a prediction key. A `Cost` or `Cooldown` effect refused this way does not fail the speculative Commit (§8.4). A client that refuses such an effect has still drawn its seed when the effect has `executions` (§9.5 rule 3).
 
 [[prediction-model]]
 ==== 13.8 Prediction Model (Normative)
@@ -477,7 +477,7 @@ checkpoint/undo journal; references to mutable live state are insufficient.
 | Attributes | Base and Current values for registered Attribute Sets.
 | Effects | Active and queued effect instances, captured magnitudes, handles, remaining duration,
 periodic phase/count, execution-policy state, and grant provenance: the handles of the grants each instance holds (§14.3).
-| Abilities | Grants with their handles, active/pending phases, attempt IDs, the reference to each attempt's `ActivationOwnedTags` effect (`ActiveOwnedTagsEffect`, §8),
+| Abilities | Grants with their handles, active/pending phases, attempt IDs, the reference to each attempt's `activationOwnedTags` effect (`ActiveOwnedTagsEffect`, §8),
 cooldown/charge state, and resumable task state.
 | Tags | Owned-tag counts and the effects and abilities responsible for those counts, generated effects included.
 | Random streams | Every stream the GC and its attempts and instances hold on this runtime:

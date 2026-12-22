@@ -7,24 +7,24 @@
     "14.2",
     "14.4"
   ],
-  "comment": "a is applied at 0 and expires at 1. The snapshot at 2 has no record and LastEffectHandle names a's handle. b is applied at 3 and gets a new handle. The removal at 3.5 is made with a's handle, which no instance has: nothing is removed, and b ends by its own expiry at 4. A restore that started its handles again above the records would give b a's handle, and the removal would take b.",
+  "comment": "a is applied at 0 and expires at 1. The snapshot at 2 has no record and lastEffectHandle names a's handle. b is applied at 3 and gets a new handle. The removal at 3.5 is made with a's handle, which no instance has: nothing is removed, and b ends by its own expiry at 4. A restore that started its handles again above the records would give b a's handle, and the removal would take b.",
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 10
+        "name": "Armor",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 1,
-        "Modifiers": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       }

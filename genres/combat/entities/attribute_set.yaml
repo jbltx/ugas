@@ -5,124 +5,120 @@
 # empty 100-point super gauge, and 80 points of guard stamina.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: FighterCombatSet
-Attributes:
+name: FighterCombatSet
+attributes:
   # --- Survivability (depleted by GE_MeleeDamage; reaching 0 Health is a KO) ---
-  - Name: MaxHealth
-    DefaultBaseValue: 200.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Health
-      UICategory: Survivability
-  - Name: Health
-    DefaultBaseValue: 200.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxHealth
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Health
-      Description: Hit points; reaching 0 is a KO (threshold seam). ExecCalc_MeleeResolution writes the per-hit loss
-      UICategory: Survivability
+  - name: MaxHealth
+    defaultBaseValue: 200.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Health
+      uiCategory: Survivability
+  - name: Health
+    defaultBaseValue: 200.0
+    category: Resource
+    min: 0
+    max: MaxHealth
+    replicationMode: All
+    metadata:
+      displayName: Health
+      description: Hit points; reaching 0 is a KO (threshold seam). ExecCalc_MeleeResolution writes the per-hit loss
+      uiCategory: Survivability
 
   # --- Poise / stagger meter (the signature stagger system) ---
-  - Name: MaxPoise
-    DefaultBaseValue: 100.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Poise
-      UICategory: Stagger
-  - Name: Poise
-    DefaultBaseValue: 100.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxPoise
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Poise
-      Description: Stagger meter drained by poise damage; at 0 the Poise threshold seam applies GE_Stagger
-      UICategory: Stagger
+  - name: MaxPoise
+    defaultBaseValue: 100.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Poise
+      uiCategory: Stagger
+  - name: Poise
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0
+    max: MaxPoise
+    replicationMode: All
+    metadata:
+      displayName: Poise
+      description: Stagger meter drained by poise damage; at 0 the Poise threshold seam applies GE_Stagger
+      uiCategory: Stagger
 
   # --- Super meter (built by landing/taking hits, spent by GA_Special) ---
-  - Name: MaxSuper
-    DefaultBaseValue: 100.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Super
-      UICategory: Super
-  - Name: Super
-    DefaultBaseValue: 0.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxSuper
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Super Meter
-      Description: Gauge built by dealing and taking damage (ExecCalc_MeleeResolution); spent by GE_SuperCost
-      UICategory: Super
+  - name: MaxSuper
+    defaultBaseValue: 100.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Super
+      uiCategory: Super
+  - name: Super
+    defaultBaseValue: 0.0
+    category: Resource
+    min: 0
+    max: MaxSuper
+    replicationMode: All
+    metadata:
+      displayName: Super Meter
+      description: Gauge built by dealing and taking damage (ExecCalc_MeleeResolution); spent by GE_SuperCost
+      uiCategory: Super
 
   # --- Offense & defense (read by the melee-resolution calc) ---
-  - Name: AttackPower
-    DefaultBaseValue: 20.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Attack Power
-      Description: Base offensive stat; scaled by each attack's move multiplier before mitigation
-      UICategory: Offense
-  - Name: Defense
-    DefaultBaseValue: 10.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Defense
-      Description: Flat pre-mitigation damage reduction subtracted by ExecCalc_MeleeResolution
-      UICategory: Defense
+  - name: AttackPower
+    defaultBaseValue: 20.0
+    category: Statistic
+    metadata:
+      displayName: Attack Power
+      description: Base offensive stat; scaled by each attack's move multiplier before mitigation
+      uiCategory: Offense
+  - name: Defense
+    defaultBaseValue: 10.0
+    category: Statistic
+    metadata:
+      displayName: Defense
+      description: Flat pre-mitigation damage reduction subtracted by ExecCalc_MeleeResolution
+      uiCategory: Defense
 
   # --- Guard / block stamina (depletes while blocking; empties into a guard break) ---
-  - Name: MaxGuardHealth
-    DefaultBaseValue: 80.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Guard Health
-      UICategory: Defense
-  - Name: GuardHealth
-    DefaultBaseValue: 80.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxGuardHealth
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Guard Health
-      Description: Block stamina; chipped by guard damage while blocking. At 0 the guard breaks (threshold seam)
-      UICategory: Defense
+  - name: MaxGuardHealth
+    defaultBaseValue: 80.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Guard Health
+      uiCategory: Defense
+  - name: GuardHealth
+    defaultBaseValue: 80.0
+    category: Resource
+    min: 0
+    max: MaxGuardHealth
+    replicationMode: All
+    metadata:
+      displayName: Guard Health
+      description: Block stamina; chipped by guard damage while blocking. At 0 the guard breaks (threshold seam)
+      uiCategory: Defense
 
   # --- Movement ---
-  - Name: MoveSpeed
-    DefaultBaseValue: 500.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Movement Speed
-      Description: Ground movement speed; slowed while blocking (GE_Blocking, Block channel)
-      UICategory: Movement
+  - name: MoveSpeed
+    defaultBaseValue: 500.0
+    category: Statistic
+    metadata:
+      displayName: Movement Speed
+      description: Ground movement speed; slowed while blocking (GE_Blocking, Block channel)
+      uiCategory: Movement
 
   # --- Runtime state (written by the melee-resolution calc each time a hit lands) ---
-  - Name: IncomingDamage
-    DefaultBaseValue: 0.0
-    Category: Meta
-    Metadata:
-      DisplayName: Incoming Damage
-      Description: Per-hit raw damage written by ExecCalc_MeleeResolution; its Current Value carries the Block channel reduction
-      UICategory: Telemetry
-  - Name: EffectiveDamage
-    DefaultBaseValue: 0.0
-    Category: Meta
-    Metadata:
-      DisplayName: Effective Damage
-      Description: Output of ExecCalc_MeleeResolution after Defense and the Block channel; for telemetry/UI
-      UICategory: Telemetry
-Metadata:
-  DisplayName: Fighter Combat Set
-  Description: Survivability, poise/stagger and guard meters, the super gauge, and frame-data stats for a melee fighter
+  - name: IncomingDamage
+    defaultBaseValue: 0.0
+    category: Meta
+    metadata:
+      displayName: Incoming Damage
+      description: Per-hit raw damage written by ExecCalc_MeleeResolution; its Current Value carries the Block channel reduction
+      uiCategory: Telemetry
+  - name: EffectiveDamage
+    defaultBaseValue: 0.0
+    category: Meta
+    metadata:
+      displayName: Effective Damage
+      description: Output of ExecCalc_MeleeResolution after Defense and the Block channel; for telemetry/UI
+      uiCategory: Telemetry
+metadata:
+  displayName: Fighter Combat Set
+  description: Survivability, poise/stagger and guard meters, the super gauge, and frame-data stats for a melee fighter

@@ -6,18 +6,18 @@
 # (Resource.Node.Tree/Rock/Bush); this is the baseline haul.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_GatherResource
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Materials
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 5.0
-  - Attribute: CarryWeight
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 5.0
-GameplayCues:
+name: GE_GatherResource
+durationPolicy: Instant
+modifiers:
+  - attribute: Materials
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0
+  - attribute: CarryWeight
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0
+gameplayCues:
   - GameplayCue.Survival.Harvest

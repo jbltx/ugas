@@ -1,6 +1,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
-Tags:
-  - Tag: Class.Knight
-    Description: Owned by every knight
-  - Tag: Equipment.Armor.Plate
-    Description: Held while GE_PlateArmor is worn
+tags:
+  - tag: Class.Knight
+    description: Owned by every knight
+  - tag: Equipment.Armor.Plate
+    description: Held while GE_PlateArmor is worn

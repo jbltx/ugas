@@ -3,21 +3,21 @@
 # out (Vehicle.State.SpunOut, from GE_SpunOut).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
-Name: RacingOnTrack
-Actions:
+name: RacingOnTrack
+actions:
   - Steer
   - Throttle
   - Brake
   - Boost
   - Drift
   - Look
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - Vehicle
     - Race.Phase.Racing
-  BlockedTags:
+  blockedTags:
     - Vehicle.State.SpunOut
-Metadata:
-  DisplayName: Racing
-  Description: Core driving input set active during on-track racing
+metadata:
+  displayName: Racing
+  description: Core driving input set active during on-track racing

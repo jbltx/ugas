@@ -6,19 +6,19 @@
     "14.4.1",
     "14.6"
   ],
-  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, ActivationOrder 1) and b with Shield (3 left, ActivationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here names the scene Elsewhere, which the data does not have. This is the one refusal a scene causes: a load is not refused for the scene the world has (Part A decision 2). The load is refused as a whole and changes nothing (14.4.1): a's Shield goes on and expires at 4, and b never has one: Armor 10 at 2, where D would give 60.",
+  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, activationOrder 1) and b with Shield (3 left, activationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here names the scene Elsewhere, which the data does not have. This is the one refusal a scene causes: a load is not refused for the scene the world has (Part A decision 2). The load is refused as a whole and changes nothing (14.4.1): a's Shield goes on and expires at 4, and b never has one: Armor 10 at 2, where D would give 60.",
   "world": {
     "configurations": [
       {
         "name": "Unit",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           }
         ],
         "owned_tags": [
@@ -28,34 +28,34 @@
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Yard",
-      "Placements": [
+      "name": "Yard",
+      "placements": [
         {
-          "Controller": "Unit",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Unit",
+          "instanceId": "a",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Unit",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Unit",
+          "instanceId": "b",
+          "position": [
             5,
             0,
             0
@@ -74,86 +74,86 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "Scene": "Elsewhere",
-        "Time": 1,
-        "Instances": [
+        "version": 1,
+        "scene": "Elsewhere",
+        "time": 1,
+        "instances": [
           {
-            "InstanceId": "a",
-            "Position": [
+            "instanceId": "a",
+            "position": [
               0,
               0,
               0
             ],
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "a",
-              "AttributeSets": [
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "a",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 100
+                      "name": "Health",
+                      "baseValue": 100
                     },
                     {
-                      "Name": "Armor",
-                      "BaseValue": 10
+                      "name": "Armor",
+                      "baseValue": 10
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [
+              "activeEffects": [
                 {
-                  "Handle": "1",
-                  "EffectClass": "Shield",
-                  "DurationPolicy": "HasDuration",
-                  "Level": 1,
-                  "InstigatorGC": "a",
-                  "RemainingDuration": 2,
-                  "ActivationOrder": 1
+                  "handle": "1",
+                  "effectClass": "Shield",
+                  "durationPolicy": "HasDuration",
+                  "level": 1,
+                  "instigatorGC": "a",
+                  "remainingDuration": 2,
+                  "activationOrder": 1
                 }
               ],
-              "GrantedAbilities": []
+              "grantedAbilities": []
             }
           },
           {
-            "InstanceId": "b",
-            "Position": [
+            "instanceId": "b",
+            "position": [
               5,
               0,
               0
             ],
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "b",
-              "AttributeSets": [
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "b",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 100
+                      "name": "Health",
+                      "baseValue": 100
                     },
                     {
-                      "Name": "Armor",
-                      "BaseValue": 10
+                      "name": "Armor",
+                      "baseValue": 10
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [
+              "activeEffects": [
                 {
-                  "Handle": "1",
-                  "EffectClass": "Shield",
-                  "DurationPolicy": "HasDuration",
-                  "Level": 1,
-                  "InstigatorGC": "b",
-                  "RemainingDuration": 3,
-                  "ActivationOrder": 2
+                  "handle": "1",
+                  "effectClass": "Shield",
+                  "durationPolicy": "HasDuration",
+                  "level": 1,
+                  "instigatorGC": "b",
+                  "remainingDuration": 3,
+                  "activationOrder": 2
                 }
               ],
-              "GrantedAbilities": []
+              "grantedAbilities": []
             }
           }
         ]

@@ -6,29 +6,28 @@
 # expressed here - the title only requests activation when its interaction trace hits a node.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Gather
-Tags:
-  AbilityTags:
-    - Ability.Type.Gather
-  ActivationRequiredTags:
-    - State.Alive
-  ActivationBlockedTags:
-    - Survival.State.Gathering
-    - Survival.State.Crafting
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Gathering
-  - Type: WaitDelay
-    Params:
-      Duration: 2.5
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_Gathering
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_GatherResource
-Metadata:
-  DisplayName: Gather
-  Description: Harvest the targeted resource node, adding materials to your inventory
-  Icon: ui/icons/gather.png
+name: GA_Gather
+abilityTags:
+  - Ability.Type.Gather
+activationRequiredTags:
+  - State.Alive
+activationBlockedTags:
+  - Survival.State.Gathering
+  - Survival.State.Crafting
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Gathering
+  - type: WaitDelay
+    params:
+      duration: 2.5
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_Gathering
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_GatherResource
+metadata:
+  displayName: Gather
+  description: Harvest the targeted resource node, adding materials to your inventory
+  icon: ui/icons/gather.png

@@ -5,28 +5,28 @@
   "spec": [
     "9.6"
   ],
-  "comment": "MaxInstances 2, Duration 4. At 0 one runs; at 1 one is queued (count 2); at 2 the application fails. At 4 the first ends and the queued one runs (count 1), so the application at 5 is queued.",
+  "comment": "maxInstances 2, Duration 4. At 0 one runs; at 1 one is queued (count 2); at 2 the application fails. At 4 the first ends and the queued one runs (count 1), so the application at 5 is queued.",
   "world": {
     "attributes": [
       {
-        "Name": "MoveSpeed",
-        "BaseValue": 300
+        "name": "MoveSpeed",
+        "baseValue": 300
       }
     ],
     "effects": [
       {
-        "Name": "Stun",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "Stun",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Add",
-            "Magnitude": -100
+            "attribute": "MoveSpeed",
+            "operation": "Add",
+            "magnitude": -100
           }
         ],
-        "ExecutionPolicy": "RunInSequence",
-        "MaxInstances": 2
+        "executionPolicy": "RunInSequence",
+        "maxInstances": 2
       }
     ]
   },

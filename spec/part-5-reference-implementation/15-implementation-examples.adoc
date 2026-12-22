@@ -7,15 +7,15 @@
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
-Name: "GE_BasicDamage"
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: "Health"
-    Operation: Add
-    Magnitude:
-      Type: SetByCaller
-      DataTag: "Damage.Amount"
-GameplayCues:
+name: "GE_BasicDamage"
+durationPolicy: Instant
+modifiers:
+  - attribute: "Health"
+    operation: Add
+    magnitude:
+      type: SetByCaller
+      dataTag: "Damage.Amount"
+gameplayCues:
   - "GameplayCue.Impact.Generic"
 ----
 
@@ -77,21 +77,21 @@ class HealthObserver implements IAttributeChangeObserver {
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
-Name: "GE_StrengthBuff"
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 30.0
-ExecutionPolicy: RunInMerge  # Refresh duration on reapplication
-Modifiers:
-  - Attribute: "AttackPower"
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.25  # +25% damage
-GrantedTags:
+name: "GE_StrengthBuff"
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 30.0
+executionPolicy: RunInMerge  # Refresh duration on reapplication
+modifiers:
+  - attribute: "AttackPower"
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.25  # +25% damage
+grantedTags:
   - "Status.Buff.Strength"
-GameplayCues:
+gameplayCues:
   - "GameplayCue.Status.StrengthBuff"
 ----
 
@@ -131,19 +131,18 @@ class GC_Status_StrengthBuff extends GameplayCueLooping {
 [source,yaml]
 ----
 Ability:
-  Name: "GA_Fireball"
+  name: "GA_Fireball"
 
-  Tags:
-    AbilityTags:
-      - "Ability.Type.Spell"
-      - "Ability.Element.Fire"
-    ActivationOwnedTags:
-      - "State.Casting"
-    ActivationBlockedTags:
-      - "State.Silenced"
+  abilityTags:
+    - "Ability.Type.Spell"
+    - "Ability.Element.Fire"
+  activationOwnedTags:
+    - "State.Casting"
+  activationBlockedTags:
+    - "State.Silenced"
 
-  Cost: "GE_Fireball_Cost"
-  Cooldown: "GE_Fireball_Cooldown"
+  cost: "GE_Fireball_Cost"
+  cooldown: "GE_Fireball_Cooldown"
 ----
 
 ===== Task-Based Implementation
@@ -278,33 +277,33 @@ the dependency must be visible rather than implied.
 
 | Execution calculations
 | The `Execute` body of each calculation (§9.5).
-| `Executions[].CalculatorClass` (`ExecCalc_*`)
+| `executions[].calculatorClass` (`ExecCalc_*`)
 
 | Magnitude calculators
 | The body of each custom magnitude calculation (§9.4.2).
-| `Magnitude.CalculatorClass` (`MMC_*`)
+| `magnitude.calculatorClass` (`MMC_*`)
 
 | Input-modifier calculators
 | The body of a `Custom` input modifier (§11).
-| `CalculatorClass` on the modifier
+| `calculatorClass` on the modifier
 
 | Presentation tasks
 | Montages, projectiles, targeting reticles and confirmation UI (§10.7).
-| `Tasks[].Type`
+| `tasks[].type`
 
 | Extension tasks
 | The implementation of any task type outside §10.8.
-| `Tasks[].Type`
+| `tasks[].type`
 
 | Gameplay events
 | Sending the transient events that `WaitGameplayEvent` waits for (a landing, an animation notify, a
   match-state change).
-| `Params.EventTag`
+| `params.eventTag`
 
 | Spatial queries and affiliation
 | The spatial index that answers §17.2, and a team model when the title replaces the default one
   (§17.2).
-| `Area`, `MaxRange`, `Affiliation`, regions
+| `area`, `maxRange`, `affiliation`, regions
 
 | Physics-owned state
 | Effects the engine applies and removes from simulation state it alone knows — grounded, in

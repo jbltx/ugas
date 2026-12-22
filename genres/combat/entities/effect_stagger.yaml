@@ -6,12 +6,12 @@
 # Poise. The state itself is still granted by this Effect, never written directly.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Stagger
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 1.5
-GrantedTags:
+name: GE_Stagger
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 1.5
+grantedTags:
   - Combat.State.Staggered
-GameplayCues:
+gameplayCues:
   - GameplayCue.Combat.Stagger

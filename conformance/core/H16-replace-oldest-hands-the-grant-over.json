@@ -6,24 +6,24 @@
     "9.6",
     "9.8"
   ],
-  "comment": "Armed lasts 5, grants Strike; MaxInstances 1, ReplaceOldest. Applied at 0 (a) and at 2 (b). At 2 the new instance makes its grant, then the instance of a is removed with its grant (9.8 rules 1 and 4): one grant of Strike, held by b, which expires at 7.",
+  "comment": "Armed lasts 5, grants Strike; maxInstances 1, ReplaceOldest. Applied at 0 (a) and at 2 (b). At 2 the new instance makes its grant, then the instance of a is removed with its grant (9.8 rules 1 and 4): one grant of Strike, held by b, which expires at 7.",
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Armed",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "MaxInstances": 1,
-        "OverflowPolicy": "ReplaceOldest",
-        "GrantedAbilities": [
+        "name": "Armed",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "maxInstances": 1,
+        "overflowPolicy": "ReplaceOldest",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       }

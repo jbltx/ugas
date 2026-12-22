@@ -162,7 +162,7 @@ class ActiveEffect:
     # The Level of the application (§9.9). The magnitudes above are already
     # evaluated at it; a snapshot records it so a restore can evaluate them again.
     level: int = 1
-    # A runtime-generated effect (a controller's OwnedTags, §9.7): it takes no
+    # A runtime-generated effect (a controller's ownedTags, §9.7): it takes no
     # handle, is never captured, and a restore generates it again (§14.2).
     generated: bool = False
     # The abilities a running instance grants (§9.8): `(ability, level, input)` per
@@ -172,7 +172,7 @@ class ActiveEffect:
     # `execute` callback given to `Engine` runs each one. Not a key of the YAML
     # config; a caller passes them to `Engine` by config entry.
     executions: tuple = ()
-    # The effect's GameplayCues (§12.4), in declared order with a tag listed twice
+    # The effect's gameplayCues (§12.4), in declared order with a tag listed twice
     # kept once. Not a key of the YAML config either: a caller passes them to
     # `Engine` by config entry.
     gameplay_cues: tuple = ()
@@ -221,18 +221,18 @@ class Stream:
 
     def saved(self) -> Dict[str, Any]:
         """The stream as a `StreamState` (§9.5.1, §14.3.6)."""
-        return {"Profile": self.PROFILE, "State": str(self.state),
-                "Increment": str(self.increment), "Draws": self.draws}
+        return {"profile": self.PROFILE, "state": str(self.state),
+                "increment": str(self.increment), "draws": self.draws}
 
     @classmethod
     def from_saved(cls, saved: Dict[str, Any]) -> "Stream":
         """A saved `StreamState` installed as is: no seed is drawn (§14.4)."""
-        if saved["Profile"] != cls.PROFILE:
-            raise ConfigError(f"stream profile {saved['Profile']!r} is not implemented")
+        if saved["profile"] != cls.PROFILE:
+            raise ConfigError(f"stream profile {saved['profile']!r} is not implemented")
         stream = cls.__new__(cls)
-        stream.state = int(saved["State"])
-        stream.increment = int(saved["Increment"])
-        stream.draws = saved["Draws"]
+        stream.state = int(saved["state"])
+        stream.increment = int(saved["increment"])
+        stream.draws = saved["draws"]
         return stream
 
     def derive(self) -> int:
@@ -286,7 +286,7 @@ class EffectInstance:
     executions: int = 0
     # The instance's effect stream (§9.5 rule 3), when its effect has executions.
     stream: Optional[Stream] = None
-    # The time of the expiry whose ExpirationEffects applied this instance, if
+    # The time of the expiry whose expirationEffects applied this instance, if
     # one did (§9.2 "Chains").
     expiry_applied_at: Optional[float] = None
 
@@ -298,7 +298,7 @@ class Queued:
     definition: ActiveEffect
     handle: int
     stream: Optional[Stream] = None
-    # The time of the expiry whose ExpirationEffects applied it, if one did; the
+    # The time of the expiry whose expirationEffects applied it, if one did; the
     # instance it starts as keeps it (§9.2 "Chains"). A save does not carry it.
     expiry_applied_at: Optional[float] = None
 
@@ -380,10 +380,10 @@ class ConfigError(ValueError):
 def canon(key: Any) -> Optional[str]:
     """Case- and underscore-insensitive form of a key, for hint matching only.
 
-    `schemas/gameplay_effect.json` and the genre packs write keys in PascalCase
-    (`DurationPolicy`, `Attribute`, `Magnitude`), so a config copied from either
-    arrives with every key unknown; canonicalising both sides lets the error say
-    why. Stripping underscores is what makes it work — `"DurationPolicy".lower()`
+    `schemas/gameplay_effect.json` and the genre packs write keys in camelCase
+    (`durationPolicy`, `executeOnApplication`, `magnitude`), so a config copied from
+    either arrives with those keys unknown; canonicalising both sides lets the error
+    say why. Stripping underscores is what makes it work — `"durationPolicy".lower()`
     is not `"duration_policy"`. Non-string keys canonicalise to None, because
     `.lower()` on a raw YAML key crashes on `1:` or a bare `no:`.
     """
@@ -416,7 +416,7 @@ def casing_hint(unknown: List[Any], allowed: Iterable[str]) -> Optional[str]:
     if not hits:
         return None
     example = f" — e.g. {hits[0]!r} is {wanted[canon(hits[0])]!r}"
-    return (f"keys here are lowercase snake_case, unlike the PascalCase the spec's "
+    return (f"keys here are lowercase snake_case, unlike the camelCase the spec's "
             f"schemas use{example}")
 
 
@@ -663,7 +663,7 @@ def parse_effects(effect_defs: List[Dict[str, Any]]) -> List[ActiveEffect]:
             unknown, shown = unknown_keys(mdef, MODIFIER_KEYS)
             if unknown:
                 renamed = (
-                    "the magnitude key here is 'value', not the spec's 'Magnitude'"
+                    "the magnitude key here is 'value', not the spec's 'magnitude'"
                     if any(canon(k) == "magnitude" for k in unknown)
                     else None
                 )
@@ -1564,7 +1564,7 @@ class Engine:
         a derived seed from it before the tests of §9.1, whatever their result,
         and the instance holds the stream of that seed (§9.5 rule 3).
 
-        `cues[i]` lists the GameplayCues of config entry `i` (§12.4). The engine
+        `cues[i]` lists the gameplayCues of config entry `i` (§12.4). The engine
         counts them per tag over its running instances and emits a `cue` event
         for each notification.
 
@@ -1839,8 +1839,8 @@ class Engine:
             self._remove_with_tags(effect, now)
 
     def _remove_with_tags(self, effect: ActiveEffect, now: float) -> None:
-        """The instances, held now, of other effects whose GrantedTags or
-        EffectTags match a listed tag (§7.3, a descendant included). Never the
+        """The instances, held now, of other effects whose grantedTags or
+        effectTags match a listed tag (§7.3, a descendant included). Never the
         applying effect's own instances and never a generated effect. They are
         removed together (§9.6 rule 5): the waiting ones in the order they were
         applied, then the running ones in the order they became active."""
@@ -2057,7 +2057,7 @@ class Engine:
         ):
             return
         self._end(inst, inst.expire_at, now, "expire")
-        # Then its ExpirationEffects, in listed order, each an ordinary
+        # Then its expirationEffects, in listed order, each an ordinary
         # application complete before the next, at the instance's level (§9.2).
         # A removal never gets here: only an expiry applies them. They belong to
         # no config entry, so their events carry no `application`.
@@ -2149,21 +2149,21 @@ class Engine:
         `now` has been processed, so the instant is closed (§14.2). `sets` is
         `[(set name, [attribute names])]`, in registration order; default one set
         named `attributes` holding every attribute. Every application is
-        self-applied, so `owner` is also every record's `InstigatorGC`.
+        self-applied, so `owner` is also every record's `instigatorGC`.
         """
         if sets is None:
             sets = [("attributes", list(self.attributes))]
         current = self.current_values()
         attribute_sets = [
-            {"Name": set_name, "Attributes": [
-                {"Name": name, "BaseValue": self.attributes[name].base_value,
-                 "CurrentValue": current[name]}
+            {"name": set_name, "attributes": [
+                {"name": name, "baseValue": self.attributes[name].base_value,
+                 "currentValue": current[name]}
                 for name in names]}
             for set_name, names in sets
         ]
         records = [self._running_record(inst, now, owner) for inst in self._record_order()]
         # Waiting records, grouped by queue: the queues in the order of their running
-        # instances, each in ascending QueueIndex (§14.3).
+        # instances, each in ascending queueIndex (§14.3).
         seen: set = set()
         for inst in self._record_order():
             name = inst.definition.name
@@ -2173,23 +2173,23 @@ class Engine:
             for index, queued in enumerate(self.queues.get(name, []), start=1):
                 records.append(self._waiting_record(queued, index, owner))
         document: Dict[str, Any] = {
-            "Version": SNAPSHOT_VERSION,
-            "OwnerActorID": owner,
-            "AttributeSets": attribute_sets,
-            "ActiveEffects": records,
+            "version": SNAPSHOT_VERSION,
+            "ownerActorId": owner,
+            "attributeSets": attribute_sets,
+            "activeEffects": records,
             # The controller stream, whether or not anything has drawn (§14.3.6).
-            "Stream": self.stream.saved(),
+            "stream": self.stream.saved(),
         }
         if self._last_handle:
-            document["LastEffectHandle"] = str(self._last_handle)
+            document["lastEffectHandle"] = str(self._last_handle)
         if self._last_grant_handle:
-            document["LastGrantHandle"] = str(self._last_grant_handle)
+            document["lastGrantHandle"] = str(self._last_grant_handle)
         # The grants no instance holds, in grant order (§14.2); an instance's
         # grants are on its record.
-        document["GrantedAbilities"] = [
-            {"AbilityClass": g.ability, "Level": g.level,
-             **({"InputID": g.input} if g.input is not None else {}),
-             "Handle": str(g.handle)}
+        document["grantedAbilities"] = [
+            {"abilityClass": g.ability, "level": g.level,
+             **({"inputId": g.input} if g.input is not None else {}),
+             "handle": str(g.handle)}
             for g in self.grants if not g.holder]
         return document
 
@@ -2200,19 +2200,19 @@ class Engine:
         return [inst for inst in self.instances if not inst.definition.generated]
 
     def _period_state(self, inst: EffectInstance, now: float) -> tuple:
-        """`(ExecutionCount, PeriodElapsed)` of a running periodic instance (§14.3.3)."""
+        """`(executionCount, periodElapsed)` of a running periodic instance (§14.3.3)."""
         period = inst.definition.period
         elapsed = now - (inst.start + inst.executions * period)
         # An execution due at `now` has run (the instant is closed), so what is left
-        # of the difference is float residue: 0 <= PeriodElapsed < Period.
+        # of the difference is float residue: 0 <= periodElapsed < Period.
         if elapsed < 0 or same_instant(elapsed, 0.0) or same_instant(elapsed, period):
             elapsed = 0.0
         return inst.executions, elapsed
 
     def _remaining(self, inst: EffectInstance, now: float, elapsed: Optional[float]) -> float:
-        """`RemainingDuration` (§14.3.1). When the expiry is the instant of one of the
+        """`remainingDuration` (§14.3.1). When the expiry is the instant of one of the
         instance's own executions, the two fields are made to agree exactly:
-        `(Period - PeriodElapsed) + k * Period` (§14.3.3). Only this field moves."""
+        `(Period - periodElapsed) + k * Period` (§14.3.3). Only this field moves."""
         remaining = inst.expire_at - now
         period = inst.definition.period
         if period is not None:
@@ -2224,49 +2224,49 @@ class Engine:
     def _running_record(self, inst: EffectInstance, now: float, owner: str) -> Dict[str, Any]:
         definition = inst.definition
         record: Dict[str, Any] = {
-            "Handle": str(inst.handle),
-            "EffectClass": definition.name,
-            "DurationPolicy": definition.duration_policy,
-            "Level": definition.level,
-            "InstigatorGC": owner,
+            "handle": str(inst.handle),
+            "effectClass": definition.name,
+            "durationPolicy": definition.duration_policy,
+            "level": definition.level,
+            "instigatorGC": owner,
         }
         elapsed = None
         if definition.period is not None:
             count, elapsed = self._period_state(inst, now)
         if inst.expire_at is not None:
-            record["RemainingDuration"] = self._remaining(inst, now, elapsed)
+            record["remainingDuration"] = self._remaining(inst, now, elapsed)
         if definition.period is not None:
-            record["PeriodicState"] = {"PeriodElapsed": elapsed, "ExecutionCount": count}
+            record["periodicState"] = {"periodElapsed": elapsed, "executionCount": count}
         if definition.execution_policy == "RunInSequence":
-            record["ExecutionPolicyState"] = {"QueueIndex": 0}
+            record["executionPolicyState"] = {"queueIndex": 0}
         # The grants it holds, in declaration order, which is grant order (§14.3).
         held = [str(g.handle) for g in self.grants if inst.handle and g.holder == inst.handle]
         if held:
-            record["GrantHandles"] = held
+            record["grantHandles"] = held
         # The instance's effect stream, exactly when its effect has executions
         # (§14.3.6); a merged instance's is that of its first application.
         if inst.stream is not None:
-            record["Stream"] = inst.stream.saved()
+            record["stream"] = inst.stream.saved()
         return record
 
     def _waiting_record(self, queued: Queued, index: int, owner: str) -> Dict[str, Any]:
         """A queued instance: its whole duration left and no progress (§14.3.4)."""
         definition = queued.definition
         record: Dict[str, Any] = {
-            "Handle": str(queued.handle),
-            "EffectClass": definition.name,
-            "DurationPolicy": definition.duration_policy,
-            "Level": definition.level,
-            "InstigatorGC": owner,
+            "handle": str(queued.handle),
+            "effectClass": definition.name,
+            "durationPolicy": definition.duration_policy,
+            "level": definition.level,
+            "instigatorGC": owner,
         }
         if definition.duration_policy == "HasDuration":
-            record["RemainingDuration"] = definition.duration
+            record["remainingDuration"] = definition.duration
         if definition.period is not None:
-            record["PeriodicState"] = {"PeriodElapsed": 0.0, "ExecutionCount": 0}
-        record["ExecutionPolicyState"] = {"QueueIndex": index}
+            record["periodicState"] = {"periodElapsed": 0.0, "executionCount": 0}
+        record["executionPolicyState"] = {"queueIndex": index}
         # The stream it took when it was applied, with no draw (§14.3.6).
         if queued.stream is not None:
-            record["Stream"] = queued.stream.saved()
+            record["stream"] = queued.stream.saved()
         return record
 
     def restore(self, document: Dict[str, Any], now: float, definition: Any) -> None:
@@ -2295,17 +2295,17 @@ class Engine:
         self._restore_base_values(document)
         # Step 1: the controller stream, when the snapshot has one; without it the
         # controller stream is left as it is (§14.3.6).
-        if "Stream" in document:
-            self.stream = Stream.from_saved(document["Stream"])
-        for record in self._in_queue_order(document["ActiveEffects"]):
+        if "stream" in document:
+            self.stream = Stream.from_saved(document["stream"])
+        for record in self._in_queue_order(document["activeEffects"]):
             self._restore_record(record, now, definition)
-        handles = [int(record["Handle"]) for record in document["ActiveEffects"]]
+        handles = [int(record["handle"]) for record in document["activeEffects"]]
         self._last_handle = self._restored_last_handle(document, handles)
         # Step 3: the grants no instance holds, each with its handle, then every
         # grant in grant order by its handle, whichever step restored it (§14.4).
-        for grant in document["GrantedAbilities"]:
-            self.grants.append(Grant(int(grant["Handle"]), grant["AbilityClass"],
-                                     grant["Level"], grant.get("InputID")))
+        for grant in document["grantedAbilities"]:
+            self.grants.append(Grant(int(grant["handle"]), grant["abilityClass"],
+                                     grant["level"], grant.get("inputId")))
         self._order_grants()
         self._last_grant_handle = self._restored_last_grant_handle(document)
         for effect in generated:
@@ -2316,13 +2316,13 @@ class Engine:
 
     def _restore_base_values(self, document: Dict[str, Any]) -> None:
         restored = set()
-        for attribute_set in document["AttributeSets"]:
-            for attribute in attribute_set["Attributes"]:
-                if attribute["Name"] not in self.attributes:
-                    raise ConfigError(f"snapshot names unknown attribute {attribute['Name']!r}")
+        for attribute_set in document["attributeSets"]:
+            for attribute in attribute_set["attributes"]:
+                if attribute["name"] not in self.attributes:
+                    raise ConfigError(f"snapshot names unknown attribute {attribute['name']!r}")
                 # Verbatim: a Base Value is never clamped on load (§14.4 step 1).
-                self.attributes[attribute["Name"]].base_value = float(attribute["BaseValue"])
-                restored.add(attribute["Name"])
+                self.attributes[attribute["name"]].base_value = float(attribute["baseValue"])
+                restored.add(attribute["name"])
         missing = sorted(set(self.attributes) - restored)
         if missing:
             raise ConfigError(f"snapshot has no Base Value for {missing}")
@@ -2330,57 +2330,57 @@ class Engine:
     @staticmethod
     def _in_queue_order(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """`InQueueOrder` (§14.4): the running records in snapshot order, then the
-        waiting records of each queue in ascending `QueueIndex`."""
+        waiting records of each queue in ascending `queueIndex`."""
         def index(record):
-            return record.get("ExecutionPolicyState", {}).get("QueueIndex", 0)
+            return record.get("executionPolicyState", {}).get("queueIndex", 0)
         running = [r for r in records if index(r) == 0]
         waiting = sorted((r for r in records if index(r) > 0), key=index)
         return running + waiting
 
     @staticmethod
     def _restored_last_handle(document: Dict[str, Any], handles: List[int]) -> int:
-        """After a restore the GC issues handles above `LastEffectHandle` (§14.4 step 2)."""
-        if "LastEffectHandle" in document:
-            return int(document["LastEffectHandle"])
+        """After a restore the GC issues handles above `lastEffectHandle` (§14.4 step 2)."""
+        if "lastEffectHandle" in document:
+            return int(document["lastEffectHandle"])
         return max(handles, default=0)
 
     @staticmethod
     def _restored_last_grant_handle(document: Dict[str, Any]) -> int:
-        """After a restore the GC issues grant handles above `LastGrantHandle`, or
+        """After a restore the GC issues grant handles above `lastGrantHandle`, or
         above the greatest grant handle of the snapshot when it is absent (§14.4)."""
-        if "LastGrantHandle" in document:
-            return int(document["LastGrantHandle"])
-        handles = [int(g["Handle"]) for g in document["GrantedAbilities"]]
-        handles += [int(h) for r in document["ActiveEffects"] for h in r.get("GrantHandles", [])]
+        if "lastGrantHandle" in document:
+            return int(document["lastGrantHandle"])
+        handles = [int(g["handle"]) for g in document["grantedAbilities"]]
+        handles += [int(h) for r in document["activeEffects"] for h in r.get("grantHandles", [])]
         return max(handles, default=0)
 
     def _restore_record(self, record: Dict[str, Any], now: float, definition: Any) -> None:
-        effect = definition(record["EffectClass"], record["Level"])
-        handle = int(record["Handle"])
+        effect = definition(record["effectClass"], record["level"])
+        handle = int(record["handle"])
         # The record's stream, installed as is: no seed is drawn (§14.4 step 2).
-        stream = Stream.from_saved(record["Stream"]) if "Stream" in record else None
-        if record.get("ExecutionPolicyState", {}).get("QueueIndex", 0) > 0:
-            if "RemainingDuration" in record:
-                effect = dataclasses.replace(effect, duration=record["RemainingDuration"])
+        stream = Stream.from_saved(record["stream"]) if "stream" in record else None
+        if record.get("executionPolicyState", {}).get("queueIndex", 0) > 0:
+            if "remainingDuration" in record:
+                effect = dataclasses.replace(effect, duration=record["remainingDuration"])
             self.queues.setdefault(effect.name, []).append(Queued(effect, handle, stream))
             return
         inst = EffectInstance(uid=self._next_uid, definition=effect, start=now,
                               expire_at=None, handle=handle, stream=stream)
         self._next_uid += 1
-        periodic = record.get("PeriodicState")
+        periodic = record.get("periodicState")
         if effect.period is not None and periodic is not None:
             # The activation time on the restoring clock (§14.3.3 item 3).
-            inst.executions = periodic["ExecutionCount"]
-            inst.start = now - periodic["PeriodElapsed"] - inst.executions * effect.period
-        if "RemainingDuration" in record:
-            inst.expire_at = now + record["RemainingDuration"]
+            inst.executions = periodic["executionCount"]
+            inst.start = now - periodic["periodElapsed"] - inst.executions * effect.period
+        if "remainingDuration" in record:
+            inst.expire_at = now + record["remainingDuration"]
         self.instances.append(inst)
         for tag in effect.granted_tags:
             self.tag_counts[tag] = self.tag_counts.get(tag, 0) + 1
-        # A running record's grants take the handles of its GrantHandles, in
+        # A running record's grants take the handles of its grantHandles, in
         # declaration order (§14.4 step 2). A waiting record made none above.
         for (ability, level, bound), granted in zip(effect.granted_abilities,
-                                                    record.get("GrantHandles", [])):
+                                                    record.get("grantHandles", [])):
             self.grants.append(Grant(int(granted), ability, level, bound, handle))
         if effect.period is None:
             add_duration_modifiers(inst.uid, effect.modifiers, self.attributes, effect.priority)

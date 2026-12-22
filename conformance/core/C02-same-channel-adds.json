@@ -10,44 +10,44 @@
   "world": {
     "attributes": [
       {
-        "Name": "Damage",
-        "BaseValue": 100
+        "name": "Damage",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "GearA",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "GearA",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Multiply",
-            "Magnitude": 0.2,
-            "Channel": "Gear"
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 0.2,
+            "channel": "Gear"
           }
         ]
       },
       {
-        "Name": "GearB",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "GearB",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Multiply",
-            "Magnitude": 0.2,
-            "Channel": "Gear"
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 0.2,
+            "channel": "Gear"
           }
         ]
       },
       {
-        "Name": "Legendary",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Legendary",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Multiply",
-            "Magnitude": 0.3,
-            "Channel": "Legendary"
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 0.3,
+            "channel": "Legendary"
           }
         ]
       }

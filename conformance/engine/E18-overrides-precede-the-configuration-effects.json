@@ -1,7 +1,7 @@
 {
   "id": "E18-overrides-precede-the-configuration-effects",
   "series": "E",
-  "title": "Placement AttributeOverrides replace Base Values before the configuration's startup effects",
+  "title": "Placement attributeOverrides replace Base Values before the configuration's startup effects",
   "spec": [
     "4.3",
     "18.2"
@@ -13,16 +13,14 @@
         "name": "Soldier",
         "attributes": [
           {
-            "Name": "MaxHealth",
-            "BaseValue": 100
+            "name": "MaxHealth",
+            "baseValue": 100
           },
           {
-            "Name": "Health",
-            "BaseValue": 100,
-            "Clamping": {
-              "Min": 0,
-              "Max": "MaxHealth"
-            }
+            "name": "Health",
+            "baseValue": 100,
+            "min": 0,
+            "max": "MaxHealth"
           }
         ],
         "startup_effects": [
@@ -32,38 +30,38 @@
     ],
     "effects": [
       {
-        "Name": "Wound",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Wound",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -30
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -30
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Barracks",
-      "Placements": [
+      "name": "Barracks",
+      "placements": [
         {
-          "Controller": "Soldier",
-          "InstanceId": "plain",
-          "Position": [
+          "controller": "Soldier",
+          "instanceId": "plain",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Soldier",
-          "InstanceId": "elite",
-          "Position": [
+          "controller": "Soldier",
+          "instanceId": "elite",
+          "position": [
             5,
             0,
             0
           ],
-          "AttributeOverrides": {
+          "attributeOverrides": {
             "MaxHealth": 300,
             "Health": 300
           }

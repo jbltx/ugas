@@ -6,42 +6,42 @@
     "9.1",
     "9.6"
   ],
-  "comment": "Bleed with MaxInstances 3, ReplaceOldest and ApplicationBlockedTags State.Warded. Ward is Infinite and grants State.Warded. Three Bleeds at 0, 1, 2 fill the cap; Ward is applied at 2.5. The Bleed at 3 fails test 2 of 9.1 before the cap is read: it is rejected, nothing is replaced, and the three instances expire at 6, 7 and 8.",
+  "comment": "Bleed with maxInstances 3, ReplaceOldest and applicationBlockedTags State.Warded. Ward is Infinite and grants State.Warded. Three Bleeds at 0, 1, 2 fill the cap; Ward is applied at 2.5. The Bleed at 3 fails test 2 of 9.1 before the cap is read: it is rejected, nothing is replaced, and the three instances expire at 6, 7 and 8.",
   "world": {
     "attributes": [
       {
-        "Name": "Damage",
-        "BaseValue": 0
+        "name": "Damage",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Bleed",
-        "DurationPolicy": "HasDuration",
-        "Duration": 6,
-        "MaxInstances": 3,
-        "OverflowPolicy": "ReplaceOldest",
-        "Modifiers": [
+        "name": "Bleed",
+        "durationPolicy": "HasDuration",
+        "duration": 6,
+        "maxInstances": 3,
+        "overflowPolicy": "ReplaceOldest",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Damage",
+            "operation": "Add",
+            "magnitude": 10
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Bleeding"
         ],
-        "GameplayCues": [
+        "gameplayCues": [
           "Cue.Bleed"
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "State.Warded"
         ]
       },
       {
-        "Name": "Ward",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Ward",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Warded"
         ]
       }

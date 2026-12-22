@@ -5,115 +5,108 @@
 # playable as shipped: ten plain matches, or far fewer with a combo or a cascade, clear it.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: PuzzleBoardSet
-Attributes:
+name: PuzzleBoardSet
+attributes:
   # --- Score (the win resource; large headroom, never negative) ---
-  - Name: Score
-    DefaultBaseValue: 0.0
-    Category: Resource
-    Clamping:
-      Min: 0
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Score
-      Description: Accumulated level score; raised by GE_MatchClear through ExecCalc_MatchScore. Clearing the level needs Score >= TargetScore
-      UICategory: Scoring
-  - Name: TargetScore
-    DefaultBaseValue: 1000.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Target Score
-      Description: The score goal for the current level; when the board settles at or above it the title applies GE_PhaseCleared (engine seam)
-      UICategory: Scoring
-  - Name: BaseMatchValue
-    DefaultBaseValue: 100.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Base Match Value
-      Description: Points awarded per match before the Combo and Chain multipliers are applied
-      UICategory: Scoring
+  - name: Score
+    defaultBaseValue: 0.0
+    category: Resource
+    min: 0
+    replicationMode: All
+    metadata:
+      displayName: Score
+      description: Accumulated level score; raised by GE_MatchClear through ExecCalc_MatchScore. Clearing the level needs Score >= TargetScore
+      uiCategory: Scoring
+  - name: TargetScore
+    defaultBaseValue: 1000.0
+    category: Statistic
+    metadata:
+      displayName: Target Score
+      description: The score goal for the current level; when the board settles at or above it the title applies GE_PhaseCleared (engine seam)
+      uiCategory: Scoring
+  - name: BaseMatchValue
+    defaultBaseValue: 100.0
+    category: Statistic
+    metadata:
+      displayName: Base Match Value
+      description: Points awarded per match before the Combo and Chain multipliers are applied
+      uiCategory: Scoring
 
   # --- Move economy (each swap spends one move; 0 moves with Score < TargetScore is game over,
   #     detected by the title - an engine seam - which applies GE_PhaseGameOver) ---
-  - Name: MaxMoves
-    DefaultBaseValue: 25.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Moves
-      Description: Move budget for the level; the upper clamp on MovesRemaining
-      UICategory: Economy
-  - Name: MovesRemaining
-    DefaultBaseValue: 25.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxMoves
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Moves Remaining
-      Description: Spendable moves; GA_SwapTiles costs 1 (GE_MoveCost). At 0 the swap can no longer pay its cost, ending the level
-      UICategory: Economy
+  - name: MaxMoves
+    defaultBaseValue: 25.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Moves
+      description: Move budget for the level; the upper clamp on MovesRemaining
+      uiCategory: Economy
+  - name: MovesRemaining
+    defaultBaseValue: 25.0
+    category: Resource
+    min: 0
+    max: MaxMoves
+    replicationMode: All
+    metadata:
+      displayName: Moves Remaining
+      description: Spendable moves; GA_SwapTiles costs 1 (GE_MoveCost). At 0 the swap can no longer pay its cost, ending the level
+      uiCategory: Economy
 
   # --- Time economy (optional alternative/secondary fail condition for timed modes) ---
-  - Name: MaxTime
-    DefaultBaseValue: 90.0
-    Category: Statistic
-    Metadata:
-      DisplayName: Maximum Time
-      Description: Starting time budget in seconds; the upper clamp on TimeRemaining
-      UICategory: Economy
-  - Name: TimeRemaining
-    DefaultBaseValue: 90.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxTime
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Time Remaining
-      Description: Seconds left in timed modes; drained by the title's level clock (engine seam, not shipped as data), topped up by GE_TimeBonus. Ignored by move-limited levels
-      UICategory: Economy
+  - name: MaxTime
+    defaultBaseValue: 90.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Time
+      description: Starting time budget in seconds; the upper clamp on TimeRemaining
+      uiCategory: Economy
+  - name: TimeRemaining
+    defaultBaseValue: 90.0
+    category: Resource
+    min: 0
+    max: MaxTime
+    replicationMode: All
+    metadata:
+      displayName: Time Remaining
+      description: Seconds left in timed modes; drained by the title's level clock (engine seam, not shipped as data), topped up by GE_TimeBonus. Ignored by move-limited levels
+      uiCategory: Economy
 
   # --- Scoring multipliers (the two factors of the match-scoring pipeline) ---
-  - Name: ComboMultiplier
-    DefaultBaseValue: 1.0
-    Category: Statistic
-    Clamping:
-      Min: 1.0
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Combo Multiplier
-      Description: Consecutive-match multiplier (>= 1). Each scored match adds +1 for 2.5 through its own GE_ComboBuild instance, so it reads 1 + the matches scored in the last 2.5
-      UICategory: Scoring
-  - Name: ChainLength
-    DefaultBaseValue: 0.0
-    Category: Meta
-    Clamping:
-      Min: 0
-    Metadata:
-      DisplayName: Chain Length
-      Description: Cascade depth of the current resolution (0 for the player-initiated match, +1 per active GE_CascadeChain instance; back to 0 when they are removed on settle). The Chain multiplier is 1 + ChainLength
-      UICategory: Scoring
+  - name: ComboMultiplier
+    defaultBaseValue: 1.0
+    category: Statistic
+    min: 1.0
+    replicationMode: All
+    metadata:
+      displayName: Combo Multiplier
+      description: Consecutive-match multiplier (>= 1). Each scored match adds +1 for 2.5 through its own GE_ComboBuild instance, so it reads 1 + the matches scored in the last 2.5
+      uiCategory: Scoring
+  - name: ChainLength
+    defaultBaseValue: 0.0
+    category: Meta
+    min: 0
+    metadata:
+      displayName: Chain Length
+      description: Cascade depth of the current resolution (0 for the player-initiated match, +1 per active GE_CascadeChain instance; back to 0 when they are removed on settle). The Chain multiplier is 1 + ChainLength
+      uiCategory: Scoring
 
   # --- Match telemetry (written by ExecCalc_MatchScore each resolution; for UI and cues) ---
-  - Name: TilesCleared
-    DefaultBaseValue: 0.0
-    Category: Meta
-    Clamping:
-      Min: 0
-    Metadata:
-      DisplayName: Tiles Cleared (Last Match)
-      Description: Number of tiles removed by the most recent match; telemetry written by ExecCalc_MatchScore, not a factor of the score
-      UICategory: Telemetry
-  - Name: LastMatchScore
-    DefaultBaseValue: 0.0
-    Category: Meta
-    Clamping:
-      Min: 0
-    Metadata:
-      DisplayName: Last Match Score
-      Description: Points the most recent match contributed (base x combo x chain factor); written by ExecCalc_MatchScore for the floating-score popup
-      UICategory: Telemetry
-Metadata:
-  DisplayName: Puzzle Board Set
-  Description: Score resource, move/time economy, combo and chain multipliers, and match telemetry for a tile-matching puzzle board
+  - name: TilesCleared
+    defaultBaseValue: 0.0
+    category: Meta
+    min: 0
+    metadata:
+      displayName: Tiles Cleared (Last Match)
+      description: Number of tiles removed by the most recent match; telemetry written by ExecCalc_MatchScore, not a factor of the score
+      uiCategory: Telemetry
+  - name: LastMatchScore
+    defaultBaseValue: 0.0
+    category: Meta
+    min: 0
+    metadata:
+      displayName: Last Match Score
+      description: Points the most recent match contributed (base x combo x chain factor); written by ExecCalc_MatchScore for the floating-score popup
+      uiCategory: Telemetry
+metadata:
+  displayName: Puzzle Board Set
+  description: Score resource, move/time economy, combo and chain multipliers, and match telemetry for a tile-matching puzzle board

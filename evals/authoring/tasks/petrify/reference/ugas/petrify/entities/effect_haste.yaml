@@ -1,13 +1,13 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Haste
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 10.0
-Modifiers:
-  - Attribute: MoveSpeed
-    Operation: Multiply
-    Channel: Haste
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.5
+name: GE_Haste
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 10.0
+modifiers:
+  - attribute: MoveSpeed
+    operation: Multiply
+    channel: Haste
+    magnitude:
+      type: ScalableFloat
+      value: 0.5

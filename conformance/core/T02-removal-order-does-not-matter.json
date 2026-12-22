@@ -9,22 +9,22 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Torch",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Torch",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Debuff.Burning"
         ]
       },
       {
-        "Name": "Lava",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Lava",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Debuff.Burning"
         ]
       }

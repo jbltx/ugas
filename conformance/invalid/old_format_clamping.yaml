@@ -1,0 +1,9 @@
+# label: invalid — the old Clamping block of an attribute; min and max sit on the attribute
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
+name: CoreStats
+attributes:
+  - name: Health
+    defaultBaseValue: 100
+    Clamping:
+      Min: 0
+      Max: 100

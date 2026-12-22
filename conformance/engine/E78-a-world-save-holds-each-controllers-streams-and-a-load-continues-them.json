@@ -18,8 +18,8 @@
         "seed": "42",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "owned_tags": [
@@ -31,8 +31,8 @@
         "seed": "2429506107436103504",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "owned_tags": [
@@ -42,57 +42,57 @@
     ],
     "effects": [
       {
-        "Name": "Hail",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Period": {
-          "Period": 1
+        "name": "Hail",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "period": {
+          "period": 1
         },
-        "Executions": [
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Moor",
-      "Placements": [
+      "name": "Moor",
+      "placements": [
         {
-          "Controller": "Alpha",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Alpha",
+          "instanceId": "a",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Beta",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Beta",
+          "instanceId": "b",
+          "position": [
             1,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Squall",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Squall",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 5,
-          "AppliedEffects": [
+          "radius": 5,
+          "appliedEffects": [
             "Hail"
           ]
         }
@@ -147,29 +147,29 @@
         "Health": 98
       },
       "stream": {
-        "State": "11128187739024068158",
-        "Draws": 2
+        "state": "11128187739024068158",
+        "draws": 2
       },
       "effects": [
         {
-          "EffectClass": "Hail",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "RemainingDuration": 1.5,
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 2
+          "effectClass": "Hail",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "remainingDuration": 1.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 2
           },
-          "Stream": {
-            "State": "6594675440590357916",
-            "Draws": 2
+          "stream": {
+            "state": "6594675440590357916",
+            "draws": 2
           }
         }
       ],
       "regions": [
         {
-          "Region": "Squall",
-          "AppliedEffects": [
+          "region": "Squall",
+          "appliedEffects": [
             0
           ]
         }
@@ -183,29 +183,29 @@
         "Health": 90
       },
       "stream": {
-        "State": "6594675440590357916",
-        "Draws": 2
+        "state": "6594675440590357916",
+        "draws": 2
       },
       "effects": [
         {
-          "EffectClass": "Hail",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "RemainingDuration": 1.5,
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 2
+          "effectClass": "Hail",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "remainingDuration": 1.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 2
           },
-          "Stream": {
-            "State": "8043887976848067452",
-            "Draws": 2
+          "stream": {
+            "state": "8043887976848067452",
+            "draws": 2
           }
         }
       ],
       "regions": [
         {
-          "Region": "Squall",
-          "AppliedEffects": [
+          "region": "Squall",
+          "appliedEffects": [
             0
           ]
         }

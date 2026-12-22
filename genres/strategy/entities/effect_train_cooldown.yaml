@@ -2,10 +2,10 @@
 # Matches the ability's 15 WaitDelay, so Cooldown.Ability.Train lasts for the whole build.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_TrainCooldown
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 15.0
-GrantedTags:
+name: GE_TrainCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 15.0
+grantedTags:
   - Cooldown.Ability.Train

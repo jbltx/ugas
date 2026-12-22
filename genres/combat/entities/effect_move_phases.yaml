@@ -2,19 +2,19 @@
 # for its tail, and removes each with a RemoveEffectFromOwner task. Both are Infinite: the ability's
 # WaitDelay tasks time the phases, and because RemoveEffectFromOwner is a cleanup task (§10.7) a
 # cancelled attack never leaves a phase tag behind.
-# The tags are what the other abilities gate on (ActivationBlockedTags):
+# The tags are what the other abilities gate on (activationBlockedTags):
 #   Combat.Move.Startup  blocks every other action - a wind-up cannot be cancelled.
 #   Combat.Move.Recovery blocks Light and Block, but not Heavy or Special - those two cancel the
-#                        recovering normal instead (their CancelAbilitiesWithTags).
+#                        recovering normal instead (their cancelAbilitiesWithTags).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MoveStartup
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_MoveStartup
+durationPolicy: Infinite
+grantedTags:
   - Combat.Move.Startup
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MoveRecovery
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_MoveRecovery
+durationPolicy: Infinite
+grantedTags:
   - Combat.Move.Recovery

@@ -1,6 +1,6 @@
-# label: invalid — an attribute missing required DefaultBaseValue
+# label: invalid — an attribute missing required defaultBaseValue
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: CoreStats
-Attributes:
-  - Name: Health
-    Category: Resource
+name: CoreStats
+attributes:
+  - name: Health
+    category: Resource

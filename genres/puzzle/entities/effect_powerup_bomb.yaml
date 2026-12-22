@@ -8,15 +8,15 @@
 # applies GE_CascadeChain, which is what grants Puzzle.State.Cascading. Powerup classification is
 # carried by tags (Powerup.Type.Bomb) on the special tile, not by this effect.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PowerupBomb
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Score
-    Operation: Add
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: BaseMatchValue
-      Source: Source
-      Coefficient: 20.0
-GameplayCues:
+name: GE_PowerupBomb
+durationPolicy: Instant
+modifiers:
+  - attribute: Score
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: BaseMatchValue
+      source: Source
+      coefficient: 20.0
+gameplayCues:
   - GameplayCue.Puzzle.BombBlast

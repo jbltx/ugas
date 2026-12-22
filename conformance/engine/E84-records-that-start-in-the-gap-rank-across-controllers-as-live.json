@@ -16,44 +16,44 @@
         "name": "Unit",
         "attributes": [
           {
-            "Name": "Speed",
-            "BaseValue": 0
+            "name": "Speed",
+            "baseValue": 0
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "March",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "ExecutionPolicy": "RunInSequence",
-        "Modifiers": [
+        "name": "March",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "executionPolicy": "RunInSequence",
+        "modifiers": [
           {
-            "Attribute": "Speed",
-            "Operation": "Add",
-            "Magnitude": 1
+            "attribute": "Speed",
+            "operation": "Add",
+            "magnitude": 1
           }
         ]
       },
       {
-        "Name": "Ward",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Ward",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Warded"
         ]
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Unit",
-          "InstanceId": "g1"
+          "controller": "Unit",
+          "instanceId": "g1"
         },
         {
-          "Controller": "Unit",
-          "InstanceId": "g2"
+          "controller": "Unit",
+          "instanceId": "g2"
         }
       ]
     }
@@ -146,26 +146,26 @@
       "controller": "g1",
       "effects": [
         {
-          "EffectClass": "March",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "g1",
-          "RemainingDuration": 4,
-          "QueueIndex": 0
+          "effectClass": "March",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "g1",
+          "remainingDuration": 4,
+          "queueIndex": 0
         },
         {
-          "EffectClass": "Ward",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "g1"
+          "effectClass": "Ward",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "g1"
         },
         {
-          "EffectClass": "March",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "g1",
-          "RemainingDuration": 5,
-          "QueueIndex": 1
+          "effectClass": "March",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "g1",
+          "remainingDuration": 5,
+          "queueIndex": 1
         }
       ]
     },
@@ -204,18 +204,18 @@
       "controller": "g1",
       "effects": [
         {
-          "EffectClass": "Ward",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "g1"
+          "effectClass": "Ward",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "g1"
         },
         {
-          "EffectClass": "March",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "g1",
-          "RemainingDuration": 3,
-          "QueueIndex": 0
+          "effectClass": "March",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "g1",
+          "remainingDuration": 3,
+          "queueIndex": 0
         }
       ]
     },
@@ -225,12 +225,12 @@
       "controller": "g2",
       "effects": [
         {
-          "EffectClass": "March",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "g2",
-          "RemainingDuration": 3,
-          "QueueIndex": 0
+          "effectClass": "March",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "g2",
+          "remainingDuration": 3,
+          "queueIndex": 0
         }
       ]
     },

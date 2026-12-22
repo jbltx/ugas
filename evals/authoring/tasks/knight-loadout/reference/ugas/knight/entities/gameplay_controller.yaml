@@ -1,20 +1,20 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: GC_Knight
-OwnerActor:
-  ActorID: Knight_01
-  ActorType: Knight
-AttributeSets:
-  - Name: KnightAttributes
-    Attributes:
-      - Name: MaxHealth
-        BaseValue: 120.0
-      - Name: Health
-        BaseValue: 120.0
-      - Name: Armor
-        BaseValue: 10.0
-      - Name: MoveSpeed
-        BaseValue: 500.0
-StartupEffects:
-  - EffectClass: GE_PlateArmor
-OwnedTags:
+name: GC_Knight
+ownerActor:
+  actorId: Knight_01
+  actorType: Knight
+attributeSets:
+  - name: KnightAttributes
+    attributes:
+      - name: MaxHealth
+        baseValue: 120.0
+      - name: Health
+        baseValue: 120.0
+      - name: Armor
+        baseValue: 10.0
+      - name: MoveSpeed
+        baseValue: 500.0
+startupEffects:
+  - effectClass: GE_PlateArmor
+ownedTags:
   - Class.Knight

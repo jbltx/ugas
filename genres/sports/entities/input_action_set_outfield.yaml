@@ -5,8 +5,8 @@
 # same convention the shooter pack uses for its on-foot set.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
-Name: Outfield
-Actions:
+name: Outfield
+actions:
   - Move
   - Look
   - Sprint
@@ -14,15 +14,15 @@ Actions:
   - Shoot
   - Tackle
   - SkillMove
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - State.Alive
-Exclusive: false
-InputBuffer:
-  Enabled: true
-  BufferWindow: 0.12
-  MaxBufferSize: 2
-Metadata:
-  DisplayName: Outfield
-  Description: Default outfield input context covering movement, on-ball, and off-ball actions
+exclusive: false
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.12
+  maxBufferSize: 2
+metadata:
+  displayName: Outfield
+  description: Default outfield input context covering movement, on-ball, and off-ball actions

@@ -12,33 +12,33 @@
         "name": "Grunt",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Camp",
-      "Placements": [
+      "name": "Camp",
+      "placements": [
         {
-          "Controller": "Grunt",
-          "InstanceId": "first",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "first",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "second",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "second",
+          "position": [
             5,
             0,
             0
           ],
-          "AttributeOverrides": {
+          "attributeOverrides": {
             "Mana": 50
           }
         }

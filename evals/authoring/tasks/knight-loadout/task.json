@@ -10,18 +10,18 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "KnightAttributes"
+      "name": "KnightAttributes"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_PlateArmor"
+      "name": "GE_PlateArmor"
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Knight",
+      "name": "GC_Knight",
       "contains": {
-        "StartupEffects": {
-          "EffectClass": "GE_PlateArmor"
+        "startupEffects": {
+          "effectClass": "GE_PlateArmor"
         }
       }
     }

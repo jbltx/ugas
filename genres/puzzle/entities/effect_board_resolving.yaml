@@ -3,7 +3,7 @@
 # cleanup task that also runs on cancel) when the board resolver reports Event.Puzzle.BoardSettled.
 # While it is active the board has Puzzle.State.Matching, which blocks both move abilities.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_BoardResolving
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_BoardResolving
+durationPolicy: Infinite
+grantedTags:
   - Puzzle.State.Matching

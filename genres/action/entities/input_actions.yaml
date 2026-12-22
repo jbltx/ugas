@@ -3,46 +3,46 @@
 # Jump is digital OnPressed; the ability itself (GA_Jump) uses a WaitInputRelease task
 # to implement variable jump height, so the action only needs to fire the initial trigger.
 # GroundPound is digital OnPressed; it is gated to State.InAir twice - by the binding's
-# RequiredTags in the input mappings and by GA_GroundPound's ActivationRequiredTags.
+# requiredTags in the input mappings and by GA_GroundPound's activationRequiredTags.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Move
-ValueType: Axis2D
-TriggerBehavior: WhileHeld
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Move
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Move
-  Description: Horizontal movement along the ground or in the air
-  Category: Movement
+metadata:
+  displayName: Move
+  description: Horizontal movement along the ground or in the air
+  category: Movement
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Jump
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Jump
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Jump
-  Description: Leap upward; hold for a higher arc, release early to cut short
-  Icon: ui/icons/jump.png
-  Category: Movement
+metadata:
+  displayName: Jump
+  description: Leap upward; hold for a higher arc, release early to cut short
+  icon: ui/icons/jump.png
+  category: Movement
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: GroundPound
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: GroundPound
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Attack
     - Ability.Type.Movement
-Metadata:
-  DisplayName: Ground Pound
-  Description: Slam downward while airborne, dealing damage on impact
-  Icon: ui/icons/ground_pound.png
-  Category: Movement
+metadata:
+  displayName: Ground Pound
+  description: Slam downward while airborne, dealing damage on impact
+  icon: ui/icons/ground_pound.png
+  category: Movement

@@ -4,19 +4,19 @@
 # smooths out rapid jump-chains and coyote-time sequences typical of the genre.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
-Name: OnFoot
-Actions:
+name: OnFoot
+actions:
   - Move
   - Jump
   - GroundPound
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - State.Alive
-InputBuffer:
-  Enabled: true
-  BufferWindow: 0.15
-  MaxBufferSize: 3
-Metadata:
-  DisplayName: On Foot
-  Description: Default movement and combat inputs for a grounded or airborne platformer hero
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.15
+  maxBufferSize: 3
+metadata:
+  displayName: On Foot
+  description: Default movement and combat inputs for a grounded or airborne platformer hero

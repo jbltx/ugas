@@ -15,20 +15,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -38,47 +38,47 @@
     ],
     "effects": [
       {
-        "Name": "Slow",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Slow",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Speed",
-            "Operation": "Add",
-            "Magnitude": -4
+            "attribute": "Speed",
+            "operation": "Add",
+            "magnitude": -4
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Slowed"
         ]
       }
     ],
     "scene": {
-      "Name": "Marsh",
-      "Placements": [
+      "name": "Marsh",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "inside",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "inside",
+          "position": [
             10,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Swamp",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Swamp",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 5,
-          "AppliedEffects": [
+          "radius": 5,
+          "appliedEffects": [
             "Slow"
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Swamp"
           ]
         }
@@ -90,40 +90,40 @@
       "at": 1,
       "id": "adrift",
       "load": {
-        "Version": 1,
-        "Scene": "Marsh",
-        "Time": 1,
-        "Instances": [
+        "version": 1,
+        "scene": "Marsh",
+        "time": 1,
+        "instances": [
           {
-            "InstanceId": "inside",
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "inside",
-              "AttributeSets": [
+            "instanceId": "inside",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "inside",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 100
+                      "name": "Health",
+                      "baseValue": 100
                     },
                     {
-                      "Name": "Armor",
-                      "BaseValue": 10
+                      "name": "Armor",
+                      "baseValue": 10
                     },
                     {
-                      "Name": "Speed",
-                      "BaseValue": 10
+                      "name": "Speed",
+                      "baseValue": 10
                     },
                     {
-                      "Name": "Vigor",
-                      "BaseValue": 12
+                      "name": "Vigor",
+                      "baseValue": 12
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [],
-              "GrantedAbilities": []
+              "activeEffects": [],
+              "grantedAbilities": []
             }
           }
         ]

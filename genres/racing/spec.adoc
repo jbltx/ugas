@@ -50,7 +50,7 @@ Effects on top of the core Universal Gameplay Ability System specification.
   one detail: asphalt is the baseline and carries no grip modifier, rather than an `Override`.
 * Every lasting state is a durational Effect that something removes (§9.7); what the data leaves to
   the engine is listed under <<engine-seams>> (§15.5).
-* The grip stacking it relies on is the core modifier `Channel` mechanism
+* The grip stacking it relies on is the core modifier `channel` mechanism
   (link:../../SPEC.adoc[core spec] §5.3 and §16.2), and the non-linear physics coupling is a core
   `ExecutionCalculation` — neither is a new construct.
 
@@ -98,7 +98,7 @@ Because channels are part of the core modifier pipeline, surface and tuning effe
 === Surfaces are regions
 
 A surface is not a property of the car. Each stretch of track is a region (core spec §17.4) that
-lists its biome effect under `AppliedEffects`: the region applies the effect when the vehicle's
+lists its biome effect under `appliedEffects`: the region applies the effect when the vehicle's
 anchor enters and removes that instance when it leaves. `Surface.*` tags are granted by those
 effects and by nothing else — the vehicle configuration does not list them. Leaving the mud
 restores grip because the mud effect is gone, not because another effect overrides it.
@@ -150,7 +150,7 @@ Defined in `entities/tag_registry.yaml` (additive only):
 * *Surfaces* — `Surface.Asphalt|Mud` (granted by the region-applied biome effects), plus
   `Surface.Gravel|Ice|Wet` as vocabulary for biome effects a title adds.
 * *Vehicle classification* — the base `Vehicle` tag and `Vehicle.Class.Sport|Kart|Formula` (listed
-  in a vehicle configuration's `OwnedTags`), and `Vehicle.Tuned` (granted by `GE_Tuning_Sport`).
+  in a vehicle configuration's `ownedTags`), and `Vehicle.Tuned` (granted by `GE_Tuning_Sport`).
 * *Vehicle states* — `Vehicle.State.Boosting` (`GE_NitroBoost`), `Vehicle.State.Drifting` (held
   while `GA_Drift` is active), `Vehicle.State.SpunOut` (`GE_SpunOut`, applied by physics).
 * *Ability types* — `Ability.Type.Boost|Handling`.
@@ -162,7 +162,7 @@ Defined in `entities/tag_registry.yaml` (additive only):
 == Genre Abilities
 
 * `entities/ability_nitro_boost.yaml` — `GA_NitroBoost`: spends `25` `Boost`
-  (`Cost: GE_NitroCost`) on a `3` cooldown (`GE_NitroCooldown`) and applies `GE_NitroBoost` to the
+  (`cost: GE_NitroCost`) on a `3` cooldown (`GE_NitroCooldown`) and applies `GE_NitroBoost` to the
   vehicle. Blocked while `Vehicle.State.SpunOut`; requires `Race.Phase.Racing`.
 * `entities/ability_drift.yaml` — `GA_Drift`: hold-to-slide handling technique. Holds
   `Vehicle.State.Drifting` while active. Its task sequence applies the periodic `GE_DriftCharge`,
@@ -187,7 +187,7 @@ still `30` at `t = 5`. One burst (`25`) is affordable again.
   baseline); grants `Surface.Asphalt`. Requires the `Vehicle` tag.
 * `entities/effect_nitro_boost.yaml` — `GE_NitroBoost`: `HasDuration` burst; flat
   `+EngineTorque` / `+MaxSpeed`; grants `Vehicle.State.Boosting`.
-* `entities/effect_drift_charge.yaml` — `GE_DriftCharge`: `Infinite` + `Period`; `+10` `Boost`
+* `entities/effect_drift_charge.yaml` — `GE_DriftCharge`: `Infinite` + `period`; `+10` `Boost`
   every `0.5` until `GA_Drift` removes it.
 * `entities/effect_nitro_cost.yaml`, `entities/effect_nitro_cooldown.yaml` — `GE_NitroCost`
   (instant `−25` `Boost`) and `GE_NitroCooldown` (`HasDuration` `3`, grants `Cooldown.Ability.Nitro`).
@@ -205,11 +205,11 @@ still `30` at `t = 5`. One burst (`25`) is affordable again.
   `ugas-schema-author` skill).
 . Keep, rename, or extend the `VehiclePerformanceSet`; add vehicle classes/parts as new
   Effects, and driver techniques as new Abilities.
-. Author new grip modifiers by choosing the right `Channel` — surface conditions go in
+. Author new grip modifiers by choosing the right `channel` — surface conditions go in
   `Surface`, parts and compounds in `Upgrades`; reserve `ExecutionCalculation`s for non-linear
   physics coupling. Use `Multiply`, never `Override`, for a surface: an `Override` replaces the
   whole computed value, upgrades included.
-. Lay surfaces out as regions with `AppliedEffects` (see `entities/scene_test_track.yaml`); do not
+. Lay surfaces out as regions with `appliedEffects` (see `entities/scene_test_track.yaml`); do not
   put `Surface.*` tags on a vehicle.
 . Implement the engine seams listed below.
 . Validate with `python scripts/validate_schema_examples.py` before committing.
@@ -243,7 +243,7 @@ pack to play as intended.
 | Change the tire model while the vehicle has the tag. The data ships no grip modifier for a drift.
 
 | Spatial queries: regions
-| `Regions[].AppliedEffects` in `scene_test_track.yaml`
+| `regions[].appliedEffects` in `scene_test_track.yaml`
 | Track each vehicle's anchor, apply a region's effects on entry and remove them on exit (§17.4).
 
 | Race director (title logic)

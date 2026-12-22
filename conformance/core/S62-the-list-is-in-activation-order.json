@@ -10,36 +10,36 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Slow",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1
+        "name": "Slow",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       },
       {
-        "Name": "Fast",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 0.25
+        "name": "Fast",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 0.25
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       }
@@ -96,23 +96,23 @@
       "save": "late",
       "effects": [
         {
-          "EffectClass": "Slow",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "PeriodicState": {
-            "PeriodElapsed": 0.75,
-            "ExecutionCount": 0
+          "effectClass": "Slow",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "periodicState": {
+            "periodElapsed": 0.75,
+            "executionCount": 0
           }
         },
         {
-          "EffectClass": "Fast",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "PeriodicState": {
-            "PeriodElapsed": 0.125,
-            "ExecutionCount": 1
+          "effectClass": "Fast",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "periodicState": {
+            "periodElapsed": 0.125,
+            "executionCount": 1
           }
         }
       ]

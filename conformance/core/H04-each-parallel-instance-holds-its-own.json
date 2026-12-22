@@ -10,19 +10,19 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Totem",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "ExecutionPolicy": "RunInParallel",
-        "GrantedAbilities": [
+        "name": "Totem",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "executionPolicy": "RunInParallel",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Zap"
+            "abilityClass": "Zap"
           }
         ]
       }

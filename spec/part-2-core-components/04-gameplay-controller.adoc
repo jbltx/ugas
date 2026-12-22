@@ -58,7 +58,7 @@ flowchart LR
 
 ===== Identity
 
-A GC that a document or a message names has an _identity_: a non-empty string, given when the GC is created. For a scene placement it is the `InstanceId` (§18.2); for a GC created by code it is the identity that code gives. It is what `OwnerActorID`, `InstanceId` and `InstigatorGC` hold in a save (§14) and what `GCIdentity` is on the wire (§13.8.1).
+A GC that a document or a message names has an _identity_: a non-empty string, given when the GC is created. For a scene placement it is the `instanceId` (§18.2); for a GC created by code it is the identity that code gives. It is what `ownerActorId`, `instanceId` and `instigatorGC` hold in a save (§14) and what `GCIdentity` is on the wire (§13.8.1).
 
 . Among the GCs that exist in one world, an identity names at most one.
 . An identity is not the GC. When a GC is destroyed (§4.3) its identity is free. A GC created later with it, by a respawn, a chunk loaded again (§18.5) or a world load (§14.6), is another GC.
@@ -74,7 +74,7 @@ A GC that a document or a message names has an _identity_: a non-empty string, g
 2. AttributeSets are registered with GC
 3. Owner and Avatar references are set
 4. Initial Abilities are granted
-5. The configuration's `OwnedTags`, if any, are granted through one runtime-generated `Infinite`
+5. The configuration's `ownedTags`, if any, are granted through one runtime-generated `Infinite`
    Effect (§9.7) that lasts for the GC's lifetime
 6. Initial Effects are applied
 7. Replication is configured (if networked)
@@ -83,13 +83,13 @@ A GC has its anchor, when it has one, its team and its place in creation order (
 step 6.
 
 A grant the runtime refuses at step 4 — an ability with an extension task the runtime does not
-implement (§10.7), or with a cost or cooldown effect that §8.3 does not allow (the wrong duration policy, or an `Area`) — does not stop the
+implement (§10.7), or with a cost or cooldown effect that §8.3 does not allow (the wrong duration policy, or an `area`) — does not stop the
 initialisation. The GC is created without that ability, the runtime reports the ability and the
 reason, and an attempt to activate it fails the Granted check (§8.3 check 1). Everything that does
 not involve the ability behaves as if the configuration had not listed it. The same holds for a
 grant made later with `GrantAbility`: it returns an invalid handle and changes nothing.
 
-`OwnedTags` in a controller configuration therefore means "tags this GC always has". They are
+`ownedTags` in a controller configuration therefore means "tags this GC always has". They are
 re-created from the configuration every time the GC is initialised and are never part of a saved
 snapshot (§14).
 
@@ -98,7 +98,7 @@ snapshot (§14).
 When Avatar possession changes:
 
 1. Previous Avatar reference is cleared
-2. Active Effects targeting Avatar location are re-evaluated. An `Area` is not queried again: it is
+2. Active Effects targeting Avatar location are re-evaluated. An `area` is not queried again: it is
    read only when its effect is applied (§17.3 rule 2)
 3. New Avatar reference is set
 4. Avatar-dependent Abilities are re-validated
@@ -145,9 +145,9 @@ supplied `WorldOrigin`, or at its anchor while it has one (§17.3 rule 4). The c
 3. Every effect instance on it is removed, as instances removed together (§9.6): the waiting ones
    first, then the running ones in the order they became active, then the generated ones (§9.7).
    The generated ones have no rank a save could keep (§14.2), so their order is fixed: the
-   `GrantedTags` effect of each region the GC is a member of, in the order the regions are
-   declared (§17.4), then its placement's `StartupTags` effect, then its configuration's
-   `OwnedTags` effect. No `ActivationOwnedTags` effect is left: step 1 removed it with each
+   `grantedTags` effect of each region the GC is a member of, in the order the regions are
+   declared (§17.4), then its placement's `startupTags` effect, then its configuration's
+   `ownedTags` effect. No `activationOwnedTags` effect is left: step 1 removed it with each
    cancelled attempt (§8.6), and a pending attempt has none (§8.8.5). Each is an ordinary removal,
    with its events and cue notifications (§9.8 rule 4).
 4. The grants that remain are removed, in grant order (§8.1).
@@ -224,7 +224,7 @@ MakeOutgoingSpec(
  * @param spec - The effect spec to apply
  * @param predictionKey - Optional prediction key for client-side prediction
  * @returns Handle to the active effect, or invalid handle if application failed; always the
- *   invalid handle for an effect that declares an Area (see below)
+ *   invalid handle for an effect that declares an `area` (see below)
  */
 ApplyGameplayEffectToSelf(
   spec: EffectSpecHandle,
@@ -243,7 +243,7 @@ ApplyGameplayEffectToSelf(
  * @param spec - The effect spec to apply
  * @param predictionKey - Optional prediction key for client-side prediction
  * @returns Handle to the active effect, or invalid handle if application failed; always the
- *   invalid handle for an effect that declares an Area (see below)
+ *   invalid handle for an effect that declares an `area` (see below)
  */
 ApplyGameplayEffectToTarget(
   target: GameplayController,
@@ -252,7 +252,7 @@ ApplyGameplayEffectToTarget(
 ): ActiveEffectHandle;
 ----
 
-An effect that declares an `Area` is applied by the same two calls, and each such call is an area
+An effect that declares an `area` is applied by the same two calls, and each such call is an area
 application (§17.3): `ApplyGameplayEffectToSelf` makes it to this GC, `ApplyGameplayEffectToTarget`
 to `target`. An area application has no handle of its own, so both return the invalid handle for it,
 made or not made. Its result is what `ApplyGameplayEffectInArea` returns:
@@ -268,9 +268,9 @@ interface AreaApplicationResult {
 }
 
 /**
- * Makes the area application of an effect that declares an `Area`, to `target`, and returns its
+ * Makes the area application of an effect that declares an `area`, to `target`, and returns its
  * result. It is the same application as `ApplyGameplayEffectToTarget` makes for such an effect.
- * For an effect with no `Area` it makes one ordinary application to `target`. Its result is
+ * For an effect with no `area` it makes one ordinary application to `target`. Its result is
  * `Made: true` with that one target and the handle the application returned, the invalid handle
  * when it failed. When §9.1 says no application is made, the result is `Made: false` with no target.
  */
@@ -335,7 +335,7 @@ TryActivateAbility(handle: AbilitySpecHandle, target?: GameplayController): bool
 /**
  * Attempts to activate one grant of the named ability: its grants in grant order
  * (§8.1), stopping at the first that activates (§8.3).
- * @param abilityName - The ability's Name
+ * @param abilityName - The ability's `name`
  * @param target - As for TryActivateAbility
  * @returns True if one grant activated
  */
@@ -359,31 +359,35 @@ GetGrantedAbilities(): AbilitySpec[];
 
 ==== 4.6 Configuration
 
-The schema `gameplay_controller` describes a GC _configuration_: `Name`, `OwnerActor`, `AvatarActor`,
-`AttributeSets` (set names and Base Values), `GrantedAbilities` (`AbilityClass`, `Level`, `InputID`),
-`StartupEffects` (the _startup effects_), `OwnedTags`, `Team`, `ReplicationMode` and `Metadata`. It is
+The schema `gameplay_controller` describes a GC _configuration_: `name`, `ownerActor`, `avatarActor`,
+`attributeSets` (set names and Base Values), `abilities` (`abilityClass`, `level`, `inputId`),
+`startupEffects` (the _startup effects_), `ownedTags`, `team`, `replicationMode` and `metadata`. It is
 what a GC is created from: what a genre pack ships and what a scene placement (§18.2) references by
-`Name`.
+`name`.
+
+`abilities` is the configuration's key for the abilities it grants. Elsewhere the key is
+`grantedAbilities`: an effect grants abilities with `grantedAbilities` (§9), and a snapshot records
+the grants of a GC in `grantedAbilities` (§14).
 
 A controller configuration holds no saved state: the state of a running GC is saved as a
 `gc_snapshot` document, and that of a world as a `world_save` document (§14).
 
-`Name` is required and identifies the configuration. A `StartupEffects` entry names an `EffectClass`
-and optionally a `Level` (`1` when absent): the effect is applied at initialisation step 6, in
-listed order. A scene placement's `StartupEffects` take the same entries and are applied after
-these, once the placement's `StartupTags` are granted (§18.2, rule "Startup state order").
+`name` is required and identifies the configuration. A `startupEffects` entry names an `effectClass`
+and optionally a `level` (`1` when absent): the effect is applied at initialisation step 6, in
+listed order. A scene placement's `startupEffects` take the same entries and are applied after
+these, once the placement's `startupTags` are granted (§18.2, rule "Startup state order").
 
-`OwnerActor` is optional: a configuration without it is the same as one with `OwnerActor: {}`. An
-`AttributeSets`, `GrantedAbilities` or `StartupEffects` entry, a placement's included, MAY be written as a string, the short
-form of an entry with only `Name`, `AbilityClass` or `EffectClass`: `- GE_Regen` is
-`- EffectClass: GE_Regen`. A short form is the same document as its long form, so a runtime MUST
+`ownerActor` is optional: a configuration without it is the same as one with `ownerActor: {}`. An
+`attributeSets`, `abilities` or `startupEffects` entry, a placement's included, MAY be written as a string, the short
+form of an entry with only `name`, `abilityClass` or `effectClass`: `- GE_Regen` is
+`- effectClass: GE_Regen`. A short form is the same document as its long form, so a runtime MUST
 read them alike.
 
-`Team` is the team every GC created from the configuration is on, unless a scene placement or the
+`team` is the team every GC created from the configuration is on, unless a scene placement or the
 creating code names another (§17.2). It decides who is `Allied`, `Hostile` and `Neutral` to the GC
 in spatial queries, and it is never part of a save (§14).
 
-`ReplicationMode: None` declares a GC that is never replicated — a server-only or single-player GC.
+`replicationMode: None` declares a GC that is never replicated — a server-only or single-player GC.
 The replication modes of §13.2 apply only to GCs that replicate; `None` is the absence of one.
 
 '''

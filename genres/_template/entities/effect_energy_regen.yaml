@@ -5,14 +5,14 @@
 # pool is full again 5 time units later.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_EnergyRegen
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-Modifiers:
-  - Attribute: Energy
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 5.0
+name: GE_EnergyRegen
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: false
+modifiers:
+  - attribute: Energy
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0

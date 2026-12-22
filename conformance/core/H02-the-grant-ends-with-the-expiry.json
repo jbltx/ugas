@@ -9,18 +9,18 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Rage",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "GrantedAbilities": [
+        "name": "Rage",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedAbilities": [
           {
-            "AbilityClass": "Roar"
+            "abilityClass": "Roar"
           }
         ]
       }

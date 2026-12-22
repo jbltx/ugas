@@ -15,8 +15,8 @@
         "id": "mage",
         "attributes": [
           {
-            "Name": "Power",
-            "BaseValue": 30
+            "name": "Power",
+            "baseValue": 30
           }
         ]
       },
@@ -24,37 +24,37 @@
         "id": "dummy",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Power",
-            "BaseValue": 5
+            "name": "Power",
+            "baseValue": 5
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Bomb",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "ExpirationEffects": [
+        "name": "Bomb",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "expirationEffects": [
           "Explosion"
         ]
       },
       {
-        "Name": "Explosion",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Explosion",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Power",
-              "Source": "Source",
-              "Coefficient": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Power",
+              "source": "Source",
+              "coefficient": -1
             }
           }
         ]

@@ -10,30 +10,30 @@
   "world": {
     "attributes": [
       {
-        "Name": "Power",
-        "BaseValue": 100
+        "name": "Power",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Rage",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Rage",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Multiply",
-            "Magnitude": 0.5
+            "attribute": "Power",
+            "operation": "Multiply",
+            "magnitude": 0.5
           }
         ]
       },
       {
-        "Name": "Train",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Train",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Add",
-            "Magnitude": 20
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": 20
           }
         ]
       }

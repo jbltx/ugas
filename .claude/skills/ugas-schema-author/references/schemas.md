@@ -13,11 +13,12 @@ How to read it:
 - **The schemas are closed.** Objects set `additionalProperties: false`, so a field
   that is not listed below is a validation error, not an extension point. The only
   open objects are the ones that say otherwise: maps keyed by a name (their
-  `additionalProperties` gives the value type) and the scene's `Metadata`.
-- **Keys are PascalCase** (`DurationPolicy`, `GrantedTags`) and enum values are
-  case-sensitive.
-- **Every document starts with `$schema`**, the URL of its schema. A document without
-  one is invalid.
+  `additionalProperties` gives the value type) and the scene's `metadata`.
+- **Keys are camelCase** (`durationPolicy`, `grantedTags`) and enum values are
+  case-sensitive PascalCase (`HasDuration`).
+- **Every document names its type**, by `kind` (`kind: GameplayEffect`) or by
+  `$schema`, the URL of its schema. With both, `kind` decides. A document with
+  neither is invalid.
 - **`%%UGAS_VERSION%%`** is the repository's version placeholder, copied through from
   the sources. Inside the UGAS repository it is what a `$schema` URL must contain; in
   any other project replace it with the concrete version being targeted: `latest` in
@@ -32,8 +33,8 @@ How to read it:
   `python3 <this skill's directory>/scripts/validate_dir.py <directory of the entity files>`.
   It checks every document against these schemas and every name against the set, and
   the set is done when it reports `all_valid: true`. A field that reads as natural can
-  still be missing from a schema (a tag registry has no `Metadata`; each tag carries
-  its own `Description`): the validator tells.
+  still be missing from a schema (a tag registry has no `metadata`; each tag carries
+  its own `description`): the validator tells.
 
 ## Contents
 
@@ -69,79 +70,78 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json`.
 
 type: object
 required:
-  - Name
-  - Attributes
+  - name
+  - attributes
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: AttributeSet
+    description: Type of this document (AttributeSet); optional when $schema names it, and decides when both are present
+  name:
     type: string
     description: Unique set identifier
-  Dependencies:
+  dependencies:
     type: array
     items:
       type: string
     description: Required attribute sets
-  Attributes:
+  attributes:
     type: array
     items:
       $ref: "#/$defs/Attribute"
-  Metadata:
+  metadata:
     type: object
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
-      Description:
+      description:
         type: string
 
 $defs:
   Attribute:
     type: object
     required:
-      - Name
-      - DefaultBaseValue
+      - name
+      - defaultBaseValue
     additionalProperties: false
     properties:
-      Name:
+      name:
         type: string
         description: Unique identifier for this attribute
-      DefaultBaseValue:
+      defaultBaseValue:
         type: number
         description: Initial base value
-      Category:
+      category:
         type: string
         enum: [Resource, Statistic, Meta]
         default: Statistic
-      Clamping:
-        type: object
-        additionalProperties: false
-        properties:
-          Min:
-            oneOf:
-              - type: number
-              - type: string
-          Max:
-            oneOf:
-              - type: number
-              - type: string
-      ReplicationMode:
+      min:
+        oneOf:
+          - type: number
+          - type: string
+      max:
+        oneOf:
+          - type: number
+          - type: string
+      replicationMode:
         type: string
         enum: [None, OwnerOnly, All]
         default: All
-      Metadata:
+      metadata:
         type: object
         additionalProperties: false
         properties:
-          DisplayName:
+          displayName:
             type: string
-          Description:
+          description:
             type: string
-          UICategory:
+          uiCategory:
             type: string
-          Icon:
+          icon:
             type: string
 ```
 
@@ -152,19 +152,18 @@ $defs:
 # A small set of combat statistics shared by the example controllers.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: CombatStatsSet
-Attributes:
-  - Name: AttackPower
-    DefaultBaseValue: 10.0
-    Category: Statistic
-  - Name: Armor
-    DefaultBaseValue: 0.0
-    Category: Statistic
-    Clamping:
-      Min: 0.0
-Metadata:
-  DisplayName: Combat Stats
-  Description: Offensive and defensive statistics
+name: CombatStatsSet
+attributes:
+  - name: AttackPower
+    defaultBaseValue: 10.0
+    category: Statistic
+  - name: Armor
+    defaultBaseValue: 0.0
+    category: Statistic
+    min: 0.0
+metadata:
+  displayName: Combat Stats
+  description: Offensive and defensive statistics
 ```
 
 ---
@@ -183,33 +182,36 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json`. 
 
 type: object
 required:
-  - Tags
+  - tags
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Tags:
+  kind:
+    const: TagRegistry
+    description: Type of this document (TagRegistry); optional when $schema names it, and decides when both are present
+  tags:
     type: array
     items:
       type: [object, string]
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-      description: "A string is the short form of {Tag: <string>} (§7)"
+      description: "A string is the short form of {tag: <string>} (§7)"
       required:
-        - Tag
+        - tag
       additionalProperties: false
       properties:
-        Tag:
+        tag:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           description: Hierarchical tag in dot notation (e.g., State.Debuff.Stunned)
-        Description:
+        description:
           type: string
-        AllowMultiple:
+        allowMultiple:
           type: boolean
           default: false
           description: Authoring hint that several concurrent grants are expected. Never changes reference counting (§7.6).
-        DevComment:
+        devComment:
           type: string
 ```
 
@@ -220,126 +222,126 @@ properties:
 # Demonstrates hierarchical tag definitions for a game
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
-Tags:
+tags:
   # State tags
-  - Tag: State.Alive
-    Description: Entity is alive and active
-    AllowMultiple: false
+  - tag: State.Alive
+    description: Entity is alive and active
+    allowMultiple: false
 
-  - Tag: State.Dead
-    Description: Entity is dead
-    AllowMultiple: false
+  - tag: State.Dead
+    description: Entity is dead
+    allowMultiple: false
 
-  - Tag: State.Combat
-    Description: Entity is in combat
-    AllowMultiple: false
+  - tag: State.Combat
+    description: Entity is in combat
+    allowMultiple: false
 
   # Debuff tags
-  - Tag: State.Debuff.Stunned
-    Description: Entity is stunned and cannot act
-    AllowMultiple: false
+  - tag: State.Debuff.Stunned
+    description: Entity is stunned and cannot act
+    allowMultiple: false
 
-  - Tag: State.Debuff.Silenced
-    Description: Entity cannot cast spells
-    AllowMultiple: false
+  - tag: State.Debuff.Silenced
+    description: Entity cannot cast spells
+    allowMultiple: false
 
   # Buff tags
-  - Tag: State.Buff.Regenerating
-    Description: Entity is regenerating health over time
-    AllowMultiple: false
+  - tag: State.Buff.Regenerating
+    description: Entity is regenerating health over time
+    allowMultiple: false
 
   # Ability tags
-  - Tag: Ability.Magic.Fireball
-    Description: Fireball spell ability
-    AllowMultiple: false
+  - tag: Ability.Magic.Fireball
+    description: Fireball spell ability
+    allowMultiple: false
 
-  - Tag: Ability.Offensive
-    Description: Ability that deals damage
-    AllowMultiple: true
+  - tag: Ability.Offensive
+    description: Ability that deals damage
+    allowMultiple: true
 
   # Ability activation tags (fireball_ability.yaml)
-  - Tag: State.CanCast
-    Description: Entity is able to cast spells
-    AllowMultiple: false
+  - tag: State.CanCast
+    description: Entity is able to cast spells
+    allowMultiple: false
 
-  - Tag: State.Silenced
-    Description: Entity is silenced and cannot activate magic abilities
-    AllowMultiple: false
+  - tag: State.Silenced
+    description: Entity is silenced and cannot activate magic abilities
+    allowMultiple: false
 
-  - Tag: State.Stunned
-    Description: Entity is stunned and cannot activate abilities
-    AllowMultiple: false
+  - tag: State.Stunned
+    description: Entity is stunned and cannot activate abilities
+    allowMultiple: false
 
-  - Tag: State.Disarmed.Magic
-    Description: Entity cannot use magic abilities
-    AllowMultiple: false
+  - tag: State.Disarmed.Magic
+    description: Entity cannot use magic abilities
+    allowMultiple: false
 
-  - Tag: State.Casting
-    Description: Entity is casting a spell
-    AllowMultiple: false
+  - tag: State.Casting
+    description: Entity is casting a spell
+    allowMultiple: false
 
-  - Tag: State.Busy
-    Description: Entity is performing an action
-    AllowMultiple: false
+  - tag: State.Busy
+    description: Entity is performing an action
+    allowMultiple: false
 
   # Effect tags (damage_effect.yaml)
-  - Tag: State.Damaged
-    Description: Entity has just taken damage
-    AllowMultiple: false
+  - tag: State.Damaged
+    description: Entity has just taken damage
+    allowMultiple: false
 
   # Cooldown tags (fireball_cooldown_effect.yaml)
-  - Tag: Cooldown.Ability.Fireball
-    Description: Fireball is on cooldown
-    AllowMultiple: false
+  - tag: Cooldown.Ability.Fireball
+    description: Fireball is on cooldown
+    allowMultiple: false
 
   # Event tags
-  - Tag: Event.Montage.CastPoint
-    Description: Cast animation reached the point where the spell is released
-    AllowMultiple: false
+  - tag: Event.Montage.CastPoint
+    description: Cast animation reached the point where the spell is released
+    allowMultiple: false
 
   # Gameplay cue tags
-  - Tag: GameplayCue.Character.Damage
-    Description: Plays hit feedback when a character takes damage
-    AllowMultiple: false
+  - tag: GameplayCue.Character.Damage
+    description: Plays hit feedback when a character takes damage
+    allowMultiple: false
 
   # Input action set tags (onfoot_action_set.yaml)
-  - Tag: State.InVehicle
-    Description: Entity is driving or riding a vehicle
-    AllowMultiple: false
+  - tag: State.InVehicle
+    description: Entity is driving or riding a vehicle
+    allowMultiple: false
 
-  - Tag: State.Cutscene
-    Description: A cutscene has taken control of the entity
-    AllowMultiple: false
+  - tag: State.Cutscene
+    description: A cutscene has taken control of the entity
+    allowMultiple: false
 
   # Input action tags (fire_action.yaml, onfoot_actions.yaml)
-  - Tag: Input.Type.Combat
-    Description: Combat input, disabled in bulk when combat is not allowed
-    AllowMultiple: false
+  - tag: Input.Type.Combat
+    description: Combat input, disabled in bulk when combat is not allowed
+    allowMultiple: false
 
-  - Tag: Input.Type.Movement
-    Description: Movement input
-    AllowMultiple: false
+  - tag: Input.Type.Movement
+    description: Movement input
+    allowMultiple: false
 
   # Scene tags (arena_scene.yaml)
-  - Tag: Rank.Runt
-    Description: A weaker instance of its kind
-    AllowMultiple: false
+  - tag: Rank.Runt
+    description: A weaker instance of its kind
+    allowMultiple: false
 
-  - Tag: Zone.Hazard.Fire
-    Description: Occupant is standing in a fire hazard
-    AllowMultiple: false
+  - tag: Zone.Hazard.Fire
+    description: Occupant is standing in a fire hazard
+    allowMultiple: false
 
-  - Tag: Spawn.Player
-    Description: Spawn point usable by the player
-    AllowMultiple: false
+  - tag: Spawn.Player
+    description: Spawn point usable by the player
+    allowMultiple: false
 
   # Region-applied burn (lava_burn_effect.yaml)
-  - Tag: State.Debuff.Burning
-    Description: Taking periodic fire damage
-    AllowMultiple: true
+  - tag: State.Debuff.Burning
+    description: Taking periodic fire damage
+    allowMultiple: true
 
-  - Tag: DamageType.Fire
-    Description: Effect-level tag (EffectTags) classifying fire damage; never granted to a target
+  - tag: DamageType.Fire
+    description: Effect-level tag (effectTags) classifying fire damage; never granted to a target
 ```
 
 ---
@@ -358,93 +360,96 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 
 type: object
 required:
-  - Name
-  - DurationPolicy
+  - name
+  - durationPolicy
 allOf:
   - if:
       required:
-        - DurationPolicy
+        - durationPolicy
       properties:
-        DurationPolicy:
+        durationPolicy:
           const: HasDuration
     then:
       required:
-        - Duration
+        - duration
   - if:
       required:
-        - DurationPolicy
+        - durationPolicy
       properties:
-        DurationPolicy:
+        durationPolicy:
           const: Instant
     then:
       not:
         anyOf:
           - required:
-              - GrantedTags
+              - grantedTags
           - required:
-              - GrantedAbilities
+              - grantedAbilities
   - if:
       required:
-        - OverflowPolicy
+        - overflowPolicy
     then:
       required:
-        - MaxInstances
+        - maxInstances
   - if:
       required:
-        - ExpirationEffects
+        - expirationEffects
     then:
       properties:
-        DurationPolicy:
+        durationPolicy:
           const: HasDuration
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: GameplayEffect
+    description: Type of this document (GameplayEffect); optional when $schema names it, and decides when both are present
+  name:
     type: string
     description: Unique effect identifier
-  DurationPolicy:
+  durationPolicy:
     type: string
     enum:
       - Instant
       - HasDuration
       - Infinite
-  Duration:
-    description: Duration in tick-time units (§9.2), evaluated once at application. A static Value, or a number, must be positive.
+  duration:
+    description: Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive.
     allOf:
       - $ref: "#/$defs/MagnitudeDefinition"
       - exclusiveMinimum: 0
         properties:
-          Value:
+          value:
             exclusiveMinimum: 0
-  Period:
+  period:
     type: object
     required:
-      - Period
+      - period
     additionalProperties: false
     properties:
-      Period:
+      period:
         type: number
         exclusiveMinimum: 0
         description: Time interval for periodic execution
-      ExecuteOnApplication:
+      executeOnApplication:
         type: boolean
         default: false
         description: Whether to execute immediately on application
-  ExecutionPolicy:
+  executionPolicy:
     type: string
     enum:
       - RunInParallel
       - RunInSequence
       - RunInMerge
     default: RunInParallel
-    description: How instances of this effect on one target interact; instances are keyed by (target GC, effect Name) (§9.6)
-  MaxInstances:
+    description: How instances of this effect on one target interact; instances are keyed by (target GC, effect name) (§9.6)
+  maxInstances:
     type: integer
     minimum: 1
-    description: Cap on concurrent instances (running and queued) on one target. What an application at the cap does is OverflowPolicy. Absent = unbounded; no effect under RunInMerge (§9.6)
-  OverflowPolicy:
+    description: Cap on concurrent instances (running and queued) on one target. What an application at the cap does is overflowPolicy. Absent = unbounded; no effect under RunInMerge (§9.6)
+  overflowPolicy:
     type: string
     enum:
       - Reject
@@ -452,131 +457,131 @@ properties:
       - ReplaceOldest
     default: Reject
     description: >-
-      What an application does when the effect is at its MaxInstances on the target (§9.6).
+      What an application does when the effect is at its maxInstances on the target (§9.6).
       Reject - it fails. RefreshDuration - no new instance; every running instance restarts its
-      duration. ReplaceOldest - the new instance is made and the oldest one is removed. Requires MaxInstances.
-  Priority:
+      duration. ReplaceOldest - the new instance is made and the oldest one is removed. Requires maxInstances.
+  priority:
     type: integer
     default: 0
     description: >-
       Override conflict resolution priority. When multiple active effects apply an Override
-      modifier to the same Attribute, the effect with the highest Priority value wins.
-      On equal Priority, last-applied wins (LIFO). Negative values are valid.
-  Modifiers:
+      modifier to the same Attribute, the effect with the highest priority value wins.
+      On equal priority, last-applied wins (LIFO). Negative values are valid.
+  modifiers:
     type: array
     items:
       $ref: "#/$defs/Modifier"
-  Executions:
+  executions:
     type: array
     items:
       type: object
       additionalProperties: false
       required:
-        - CalculatorClass
+        - calculatorClass
       properties:
-        CalculatorClass:
+        calculatorClass:
           type: string
           description: Custom calculation class reference (an engine seam, §15.5)
-  GrantedTags:
+  grantedTags:
     type: array
     items:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
     description: Tags granted to the target while this effect is active. Not permitted on an Instant effect (§9.7)
-  EffectTags:
+  effectTags:
     type: array
     items:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
     description: Tags describing the effect itself; never granted to the target (§9.1)
-  ApplicationRequiredTags:
+  applicationRequiredTags:
     type: array
     items:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
     description: Application fails unless the target has all of these tags when the effect is applied (§9.1)
-  ApplicationBlockedTags:
+  applicationBlockedTags:
     type: array
     items:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
     description: Application fails if the target has any of these tags when the effect is applied (immunity, §9.1)
-  RemoveEffectsWithTags:
+  removeEffectsWithTags:
     type: array
     items:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-    description: When this effect is applied to a target, every instance on that target of another effect whose GrantedTags or EffectTags match one of these tags (or a descendant) is removed, after the application (§9.1). Absent = none.
-  ExpirationEffects:
+    description: When this effect is applied to a target, every instance on that target of another effect whose grantedTags or effectTags match one of these tags (or a descendant) is removed, after the application (§9.1). Absent = none.
+  expirationEffects:
     type: array
     items:
       type: string
     description: Names of effects applied to the target when an instance of this effect expires (§9.2). Not applied when the instance is removed. Only on a HasDuration effect. Absent = none.
-  GrantedAbilities:
+  grantedAbilities:
     type: array
     items:
       type: object
       required:
-        - AbilityClass
+        - abilityClass
       additionalProperties: false
       properties:
-        AbilityClass:
+        abilityClass:
           type: string
           description: Name of the ability to grant
-        Level:
+        level:
           type: integer
           default: 1
           minimum: 1
           description: Level of the grant. The level the effect was applied at plays no part (§9.8)
-        InputID:
+        inputId:
           type: string
           description: Optional input binding. References an Action Name from the input layer (§11.2)
     description: "Abilities granted to the target while an instance of this effect runs: the running instance holds one grant per entry, and the grants go when the instance ends. Not permitted on an Instant effect (§9.8)"
-  GameplayCues:
+  gameplayCues:
     type: array
     items:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
     description: Visual/audio cues to trigger
-  Area:
+  area:
     type: object
-    description: "Optional area application (§17.3). When present, every application of the effect is an area application: the effect is applied to every GC a §17.2 query returns around its origin (a supplied WorldOrigin, otherwise the anchor of the GC it is made to), each as a single-target application. Not allowed on an ability's Cost or Cooldown effect (§8.3) or on an effect a region applies (§17.4)."
+    description: "Optional area application (§17.3). When present, every application of the effect is an area application: the effect is applied to every GC a §17.2 query returns around its origin (a supplied WorldOrigin, otherwise the anchor of the GC it is made to), each as a single-target application. Not allowed on an ability's cost or cooldown effect (§8.3) or on an effect a region applies (§17.4)."
     required:
-      - Shape
+      - shape
     additionalProperties: false
     properties:
-      Shape:
+      shape:
         type: string
         enum:
           - Sphere
           - Cone
         description: "Query shape at the origin of the area application: EffectContext.WorldOrigin (§9.9) when supplied, otherwise the anchor of the GC the application is made to (§17.3). A Cone points along the instigator's facing (§17.1)."
-      Radius:
-        description: "Sphere radius / cone range, evaluated once per area application, before its query. May be AttributeBased to scale with an attribute (§9.4.2): Source reads the instigator, Target the GC the application is made to. A static Value, or a number, must be positive; when an evaluated one is not finite and positive, the area application is not made."
+      radius:
+        description: "Sphere radius / cone range, evaluated once per area application, before its query. May be AttributeBased to scale with an attribute (§9.4.2): Source reads the instigator, Target the GC the application is made to. A static value, or a number, must be positive; when an evaluated one is not finite and positive, the area application is not made."
         allOf:
           - $ref: "#/$defs/MagnitudeDefinition"
           - exclusiveMinimum: 0
             properties:
-              Value:
+              value:
                 exclusiveMinimum: 0
-      HalfAngleDeg:
+      halfAngleDeg:
         type: number
         minimum: 0
         maximum: 180
         description: "Cone half-angle in degrees (Cone shape only)."
-      RequireTags:
+      requireTags:
         type: array
         items:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
         description: "Candidate must own all these tags (§7, hierarchical). Empty = no requirement."
-      ExcludeTags:
+      excludeTags:
         type: array
         items:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
         description: "Candidate must own none of these tags."
-      Affiliation:
+      affiliation:
         type: string
         enum:
           - Any
@@ -587,142 +592,142 @@ properties:
           - ExcludeSelf
         default: ExcludeSelf
         description: "Affiliation of candidates relative to the instigator (§17.2, §17.3)."
-      MaxTargets:
+      maxTargets:
         type: integer
         minimum: 0
         description: "Cap on affected targets (0 = unbounded), applied after ordering."
     allOf:
       - if:
           properties:
-            Shape:
+            shape:
               const: Sphere
         then:
           required:
-            - Radius
+            - radius
       - if:
           properties:
-            Shape:
+            shape:
               const: Cone
         then:
           required:
-            - Radius
-            - HalfAngleDeg
-  Metadata:
+            - radius
+            - halfAngleDeg
+  metadata:
     type: object
     description: "Display data for tools and UI (§9.1). Never changes how the effect applies."
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
-      Description:
+      description:
         type: string
-      Icon:
+      icon:
         type: string
 
 $defs:
   MagnitudeDefinition:
     type: [object, number]
-    description: "A number n is the short form of {Type: ScalableFloat, Value: n} (§9.4.2)"
+    description: "A number n is the short form of {type: ScalableFloat, value: n} (§9.4.2)"
     required:
-      - Type
+      - type
     additionalProperties: false
     properties:
-      Type:
+      type:
         type: string
         enum:
           - ScalableFloat
           - AttributeBased
           - CustomCalculation
           - SetByCaller
-      Value:
+      value:
         type: number
-        description: Static value for ScalableFloat. A ScalableFloat needs Value, Curve, or both; with both the result is Value × Curve(x) (§9.4.2).
-      Curve:
+        description: Static value for ScalableFloat. A ScalableFloat needs value, curve, or both; with both the result is value × curve(x) (§9.4.2).
+      curve:
         type: string
         description: Curve table reference
-      CurveInput:
+      curveInput:
         type: string
         enum:
           - Level
         default: Level
         description: Input parameter for curve evaluation. Level (the EffectSpec level) is the only defined input (§9.4.2)
-      BackingAttribute:
+      backingAttribute:
         type: string
         description: Attribute to use for AttributeBased magnitude
-      Source:
+      source:
         type: string
         enum:
           - Source
           - Target
         default: Source
         description: Which GC to read the backing attribute from. Source is the instigator (§9.4.2)
-      Snapshot:
+      snapshot:
         type: boolean
         default: false
         description: AttributeBased only. False (default) keeps a durational modifier live; true captures the value at application (§9.4.2)
-      Coefficient:
+      coefficient:
         type: number
         default: 1
         description: Multiplicative coefficient
-      PreMultiplyAdditive:
+      preMultiplyAdditive:
         type: number
         default: 0
         description: Value added before multiplication
-      PostMultiplyAdditive:
+      postMultiplyAdditive:
         type: number
         default: 0
         description: Value added after multiplication
-      CalculatorClass:
+      calculatorClass:
         type: string
         description: Custom calculation class for CustomCalculation type
-      DataTag:
+      dataTag:
         type: string
         description: Tag for SetByCaller data lookup
     allOf:
       - if:
           properties:
-            Type:
+            type:
               const: ScalableFloat
         then:
           anyOf:
             - required:
-                - Value
+                - value
             - required:
-                - Curve
+                - curve
       - if:
           properties:
-            Type:
+            type:
               const: AttributeBased
         then:
           required:
-            - BackingAttribute
+            - backingAttribute
       - if:
           properties:
-            Type:
+            type:
               const: CustomCalculation
         then:
           required:
-            - CalculatorClass
+            - calculatorClass
       - if:
           properties:
-            Type:
+            type:
               const: SetByCaller
         then:
           required:
-            - DataTag
+            - dataTag
 
   Modifier:
     type: object
     required:
-      - Attribute
-      - Operation
-      - Magnitude
+      - attribute
+      - operation
+      - magnitude
     additionalProperties: false
     properties:
-      Attribute:
+      attribute:
         type: string
         description: Target attribute to modify
-      Operation:
+      operation:
         type: string
         enum:
           - Add
@@ -732,7 +737,7 @@ $defs:
         description: >-
           Mathematical operation to apply.
           Add: pre-multiply flat additive (pipeline step 2, before the multiply steps).
-          Multiply: signed bonus aggregated per Channel at step 4 — the channel factor is
+          Multiply: signed bonus aggregated per channel at step 4 — the channel factor is
           (1 + sum of magnitudes), so +0.25 means +25% and -0.25 means -25%. There is no Divide
           operation: express a 50% reduction as Multiply with magnitude -0.5.
           AddPost: post-multiply flat additive (pipeline step 5, after all multiply steps; very rare).
@@ -741,9 +746,9 @@ $defs:
           modifier instead writes the Base Value directly in authored order, where Multiply scales
           the base by (1 + magnitude) with no channel grouping — so magnitude 0 is the identity
           (§5.2).
-      Magnitude:
+      magnitude:
         $ref: "#/$defs/MagnitudeDefinition"
-      Channel:
+      channel:
         type: string
         description: >-
           Optional named aggregation channel for Multiply modifiers. Modifiers sharing a channel
@@ -764,25 +769,25 @@ $defs:
 # long as the effect does.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: LavaBurnEffect
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: true
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -5.0
-GrantedTags:
+name: LavaBurnEffect
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: true
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -5.0
+grantedTags:
   - State.Debuff.Burning
-EffectTags:
+effectTags:
   - DamageType.Fire
-Metadata:
-  DisplayName: Burning
-  Description: Standing in lava burns for 5 Health every second
-  Icon: ui/icons/burning.png
+metadata:
+  displayName: Burning
+  description: Standing in lava burns for 5 Health every second
+  icon: ui/icons/burning.png
 ```
 
 ---
@@ -801,45 +806,48 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/curve.json`. Spec: �
 
 type: object
 required:
-  - Name
-  - Points
+  - name
+  - points
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: Curve
+    description: Type of this document (Curve); optional when $schema names it, and decides when both are present
+  name:
     type: string
     minLength: 1
-    description: Unique identifier for this curve. A ScalableFloat magnitude names it in Curve (§9.4.2)
-  Points:
+    description: Unique identifier for this curve. A ScalableFloat magnitude names it in curve (§9.4.2)
+  points:
     type: array
     minItems: 1
     description: >-
-      The points of the curve, in strictly ascending In. The curve is evaluated by linear
-      interpolation between the two neighbouring points, and is the first or last point's Out
+      The points of the curve, in strictly ascending in. The curve is evaluated by linear
+      interpolation between the two neighbouring points, and is the first or last point's out
       outside their range. One point is a constant (§9.4.2).
     items:
       type: object
       required:
-        - In
-        - Out
+        - in
+        - out
       additionalProperties: false
       properties:
-        In:
+        in:
           type: number
-          description: The input value of this point. With CurveInput Level, the level
-        Out:
+          description: The input value of this point. With curveInput Level, the level
+        out:
           type: number
-          description: The value of the curve at In
-  Metadata:
+          description: The value of the curve at in
+  metadata:
     type: object
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
         description: Name shown in tools
-      Description:
+      description:
         type: string
 ```
 
@@ -852,14 +860,14 @@ properties:
 # points around it) and 90 from level 10 up.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/curve.json
-Name: DamageByLevel
-Points:
-  - { In: 1, Out: 25 }
-  - { In: 5, Out: 60 }
-  - { In: 10, Out: 90 }
-Metadata:
-  DisplayName: Damage by level
-  Description: Damage dealt by a spell at each ability level
+name: DamageByLevel
+points:
+  - { in: 1, out: 25 }
+  - { in: 5, out: 60 }
+  - { in: 10, out: 90 }
+metadata:
+  displayName: Damage by level
+  description: Damage dealt by a spell at each ability level
 ```
 
 ---
@@ -878,292 +886,291 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.jso
 
 type: object
 required:
-  - Name
+  - name
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: GameplayAbility
+    description: Type of this document (GameplayAbility); optional when $schema names it, and decides when both are present
+  name:
     type: string
     description: Unique identifier for this ability
-  Tags:
-    type: object
-    additionalProperties: false
-    properties:
-      AbilityTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: Tags that describe this ability
-      BlockAbilitiesWithTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: While this ability is active, abilities on the same GC whose AbilityTags match any of these cannot activate; a grant never blocks its own attempts (§8.4)
-      CancelAbilitiesWithTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: On Commit, active abilities on the same GC whose AbilityTags match any of these are cancelled; a grant never cancels its own attempts (§8.4)
-      ActivationRequiredTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: Tags required on the GC to activate this ability
-      ActivationBlockedTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: Activation fails if the GC has any of these tags (§8.3)
-      ActivationOwnedTags:
-        type: array
-        items:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        description: Tags granted to the GC while this ability is active
-  Cost:
+  abilityTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Tags that describe this ability
+  blockAbilitiesWithTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: While this ability is active, abilities on the same GC whose abilityTags match any of these cannot activate; a grant never blocks its own attempts (§8.4)
+  cancelAbilitiesWithTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: On Commit, active abilities on the same GC whose abilityTags match any of these are cancelled; a grant never cancels its own attempts (§8.4)
+  activationRequiredTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Tags required on the GC to activate this ability
+  activationBlockedTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Activation fails if the GC has any of these tags (§8.3)
+  activationOwnedTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Tags granted to the GC while this ability is active
+  cost:
     type: string
     description: Name of the Instant GameplayEffect applied as the cost on Commit (§8.3 cost check)
-  Cooldown:
+  cooldown:
     type: string
     description: Name of the durational GameplayEffect applied on Commit; the ability is on cooldown while the GC has any tag it grants (§8.3)
-  Instancing:
+  instancing:
     type: string
     enum:
       - Single
       - Multiple
     default: Single
     description: Single allows one active or pending attempt per grant; Multiple gives every activation its own attempt state (§8.3)
-  MaxRange:
+  maxRange:
     type: number
     minimum: 0
     description: "Maximum targeting range in engine units (§17.3). Absent or 0 means self-targeted / no range gate; a target-requiring activation MUST be within range (§17.2 Distance), validated server-side per §13.7."
-  AsyncValidation:
+  asyncValidation:
     type: object
-    description: Optional asynchronous server-side validation for activation (§8.8). When present and Required is true, an activation that passes the synchronous checks enters PendingConfirmation before Commit instead of committing synchronously.
+    description: Optional asynchronous server-side validation for activation (§8.8). When present and required is true, an activation that passes the synchronous checks enters PendingConfirmation before Commit instead of committing synchronously.
     additionalProperties: false
     properties:
-      Required:
+      required:
         type: boolean
         description: If true, route activation through the PendingConfirmation state and await server validation before Commit. Absent or false keeps the synchronous Validating -> Commit behaviour.
-      Kind:
+      kind:
         type: string
         description: Category of asynchronous validation, e.g. AntiCheat | RemoteInventory | Entitlement | Custom.
-      TimeoutMs:
+      timeoutMs:
         type: number
         exclusiveMinimum: 0
         description: "Positive server monotonic timeout in milliseconds (§8.8). When omitted the adapter MUST supply a documented finite positive default; expiry fails without commit."
-      Predicted:
+      predicted:
         type: boolean
-        description: "If true, Required MUST be true. Lets the owning client predict an activation that requires asynchronous validation; inability to predict still submits the same authority request (§8.8). An ability without asynchronous validation is predictable without this flag (§13.4)."
+        description: "If true, required MUST be true. Lets the owning client predict an activation that requires asynchronous validation; inability to predict still submits the same authority request (§8.8). An ability without asynchronous validation is predictable without this flag (§13.4)."
     allOf:
       - if:
-          required: [Predicted]
+          required: [predicted]
           properties:
-            Predicted:
+            predicted:
               const: true
         then:
-          required: [Required]
+          required: [required]
           properties:
-            Required:
+            required:
               const: true
-  Tasks:
+  tasks:
     type: array
-    description: Task sequence run in declaration order after Commit (§10.7). Core task types and their Params are defined in §10.8.
+    description: Task sequence run in declaration order after Commit (§10.7). Core task types and their params are defined in §10.8.
     items:
       $ref: "#/$defs/Task"
-  Metadata:
+  metadata:
     type: object
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
-      Description:
+      description:
         type: string
-      Icon:
+      icon:
         type: string
 
 $defs:
   Task:
     type: object
     description: >-
-      One task of an ability's sequence. The core gameplay types (§10.8) have a fixed Params
+      One task of an ability's sequence. The core gameplay types (§10.8) have a fixed params
       shape, validated below. Presentation types (PlayMontage, PlayMontageAndWait,
-      SpawnProjectile, WaitTargetData, WaitConfirm) and extension types take engine-defined Params.
+      SpawnProjectile, WaitTargetData, WaitConfirm) and extension types take engine-defined params.
     required:
-      - Type
+      - type
     additionalProperties: false
     properties:
-      Type:
+      type:
         type: string
         description: Task type identifier
-      Params:
+      params:
         type: object
         description: Task-specific parameters
-      TickInterval:
+      tickInterval:
         type: number
         minimum: 0
         description: Seconds between task ticks; 0 means every frame. Only meaningful for ticking tasks.
-      Priority:
+      priority:
         type: integer
         description: Tick scheduling priority when the per-frame tick budget is exhausted; higher ticks first.
     allOf:
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitDelay
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - Duration
+                - duration
               properties:
-                Duration:
+                duration:
                   type: number
                   minimum: 0
                   description: Tick-time units to wait
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitInputRelease
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - InputID
+                - inputId
               properties:
-                InputID:
+                inputId:
                   type: string
                   description: Name of an Input Action
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitGameplayEvent
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - EventTag
+                - eventTag
               properties:
-                EventTag:
+                eventTag:
                   type: string
                   pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitTagAdded
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - Tag
+                - tag
               properties:
-                Tag:
+                tag:
                   type: string
                   pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitTagRemoved
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - Tag
+                - tag
               properties:
-                Tag:
+                tag:
                   type: string
                   pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: ApplyEffectToOwner
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - EffectClass
+                - effectClass
               properties:
-                EffectClass:
+                effectClass:
                   type: string
                   description: Name of a Gameplay Effect
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: RemoveEffectFromOwner
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - EffectClass
+                - effectClass
               properties:
-                EffectClass:
+                effectClass:
                   type: string
                   description: Name of a Gameplay Effect
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: ApplyEffectToTarget
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - EffectClass
+                - effectClass
               properties:
-                EffectClass:
+                effectClass:
                   type: string
                   description: Name of a Gameplay Effect
-                MaxRange:
+                maxRange:
                   type: number
                   minimum: 0
-                  description: Range limit; falls back to the ability MaxRange, 0 or absent = unbounded
-                Affiliation:
+                  description: Range limit; falls back to the ability maxRange, 0 or absent = unbounded
+                affiliation:
                   type: string
                   enum:
                     - Any
@@ -1174,39 +1181,39 @@ $defs:
                     - ExcludeSelf
                   default: ExcludeSelf
                   description: Relative to the owning GC (§17.2)
-                RequireTags:
+                requireTags:
                   type: array
                   items:
                     type: string
                     pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-                ExcludeTags:
+                excludeTags:
                   type: array
                   items:
                     type: string
                     pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: ApplyEffectToActorsInRadius
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - EffectClass
-                - Radius
+                - effectClass
+                - radius
               properties:
-                EffectClass:
+                effectClass:
                   type: string
                   description: Name of a Gameplay Effect
-                Radius:
+                radius:
                   type: number
                   exclusiveMinimum: 0
-                Affiliation:
+                affiliation:
                   type: string
                   enum:
                     - Any
@@ -1217,36 +1224,36 @@ $defs:
                     - ExcludeSelf
                   default: ExcludeSelf
                   description: Relative to the owning GC (§17.2)
-                RequireTags:
+                requireTags:
                   type: array
                   items:
                     type: string
                     pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-                ExcludeTags:
+                excludeTags:
                   type: array
                   items:
                     type: string
                     pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-                MaxTargets:
+                maxTargets:
                   type: integer
                   minimum: 0
                   description: Cap after ordering by distance then creation order; 0 = unbounded
       - if:
           required:
-            - Type
+            - type
           properties:
-            Type:
+            type:
               const: WaitAny
         then:
           required:
-            - Params
+            - params
           properties:
-            Params:
+            params:
               additionalProperties: false
               required:
-                - Tasks
+                - tasks
               properties:
-                Tasks:
+                tasks:
                   type: array
                   minItems: 1
                   description: Children activated together; the first to complete wins and the rest are cancelled. A child is a task that can wait, never an instantaneous core task (§10.7)
@@ -1255,9 +1262,9 @@ $defs:
                       - $ref: "#/$defs/Task"
                       - not:
                           required:
-                            - Type
+                            - type
                           properties:
-                            Type:
+                            type:
                               enum:
                                 - ApplyEffectToOwner
                                 - RemoveEffectFromOwner
@@ -1276,45 +1283,44 @@ $defs:
 # answered by the team model (§17.2).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: FireballAbility
-Tags:
-  AbilityTags:
-    - Ability.Magic.Fireball
-    - Ability.Offensive
-  ActivationRequiredTags:
-    - State.CanCast
-  ActivationBlockedTags:
-    - State.Dead
-    - State.Silenced
-    - State.Stunned
-    - State.Disarmed.Magic
-  ActivationOwnedTags:
-    - State.Casting
-    - State.Busy
-Cost: ManaCostEffect_25
-Cooldown: FireballCooldown_5s
-Tasks:
-  - Type: PlayMontage
-    Params:
+name: FireballAbility
+abilityTags:
+  - Ability.Magic.Fireball
+  - Ability.Offensive
+activationRequiredTags:
+  - State.CanCast
+activationBlockedTags:
+  - State.Dead
+  - State.Silenced
+  - State.Stunned
+  - State.Disarmed.Magic
+activationOwnedTags:
+  - State.Casting
+  - State.Busy
+cost: ManaCostEffect_25
+cooldown: FireballCooldown_5s
+tasks:
+  - type: PlayMontage
+    params:
       MontageToPlay: Anim_CastFireball
       PlayRate: 1.0
-  - Type: WaitDelay
-    Params:
-      Duration: 0.5  # cast time, in tick-time units
-  - Type: SpawnProjectile
-    Params:
+  - type: WaitDelay
+    params:
+      duration: 0.5  # cast time, in tick-time units
+  - type: SpawnProjectile
+    params:
       ProjectileClass: Projectile_Fireball
       Speed: 2000.0
       Gravity: -980.0
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: SimpleDamageEffect
-      Affiliation: Hostile
-      MaxRange: 20
-Metadata:
-  DisplayName: Fireball
-  Description: Launch a ball of fire at the target, dealing damage on impact
-  Icon: ui/icons/fireball.png
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: SimpleDamageEffect
+      affiliation: Hostile
+      maxRange: 20
+metadata:
+  displayName: Fireball
+  description: Launch a ball of fire at the target, dealing damage on impact
+  icon: ui/icons/fireball.png
 ```
 
 ---
@@ -1336,82 +1342,85 @@ type: object
 # a gc_snapshot or world_save document (§14).
 
 required:
-  - Name
-  - AttributeSets
+  - name
+  - attributeSets
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: GameplayController
+    description: Type of this document (GameplayController); optional when $schema names it, and decides when both are present
+  name:
     type: string
     description: "Unique identifier of this controller configuration; scene placements reference it (§18.2)"
-  OwnerActor:
+  ownerActor:
     type: object
     description: "Logical owner of the GC (responsible for lifecycle, network authority, persistence). Optional: absent is the same as {} (§4.6)"
     additionalProperties: false
     properties:
-      ActorID:
+      actorId:
         type: string
         description: Unique identifier for the owner actor
-      ActorType:
+      actorType:
         type: string
         description: Type of the owner actor
 
-  AvatarActor:
+  avatarActor:
     type: object
     description: World spatial representation (optional, can be same as Owner)
     additionalProperties: false
     properties:
-      ActorID:
+      actorId:
         type: string
         description: Unique identifier for the avatar actor
-      ActorType:
+      actorType:
         type: string
         description: Type of the avatar actor
 
-  AttributeSets:
+  attributeSets:
     type: array
     items:
       type: [object, string]
-      description: "A string is the short form of {Name: <string>} (§4.6)"
+      description: "A string is the short form of {name: <string>} (§4.6)"
       additionalProperties: false
       properties:
-        Name:
+        name:
           type: string
           description: AttributeSet identifier
-        Attributes:
+        attributes:
           type: array
           items:
             type: object
             additionalProperties: false
             properties:
-              Name:
+              name:
                 type: string
-              BaseValue:
+              baseValue:
                 type: number
-                description: Overrides the attribute's DefaultBaseValue
+                description: Overrides the attribute's defaultBaseValue
     minItems: 1
     description: Registered attribute containers
 
-  GrantedAbilities:
+  abilities:
     type: array
     items:
       type: [object, string]
-      description: "A string is the short form of {AbilityClass: <string>} (§4.6)"
+      description: "A string is the short form of {abilityClass: <string>} (§4.6)"
       required:
-        - AbilityClass
+        - abilityClass
       additionalProperties: false
       properties:
-        AbilityClass:
+        abilityClass:
           type: string
           description: Ability class identifier
-        Level:
+        level:
           type: integer
           default: 1
           minimum: 1
           description: Ability level
-        InputID:
+        inputId:
           type: string
           description: >-
             Input binding identifier. References an Action Name from the input
@@ -1419,56 +1428,56 @@ properties:
             for this grant.
     description: All abilities granted to this GC
 
-  StartupEffects:
+  startupEffects:
     type: array
     items:
       type: [object, string]
-      description: "A string is the short form of {EffectClass: <string>} (§4.6)"
+      description: "A string is the short form of {effectClass: <string>} (§4.6)"
       required:
-        - EffectClass
+        - effectClass
       additionalProperties: false
       properties:
-        EffectClass:
+        effectClass:
           type: string
           description: GameplayEffect class reference
-        Level:
+        level:
           type: integer
           minimum: 1
           default: 1
-    description: Startup effects, applied in listed order at initialisation step 6 (§4.3, §4.6); a placement's StartupEffects follow them (§18.2)
+    description: Startup effects, applied in listed order at initialisation step 6 (§4.3, §4.6); a placement's startupEffects follow them (§18.2)
 
-  OwnedTags:
+  ownedTags:
     type: array
     items:
       type: string
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
     description: "Tags this GC always has, granted through one runtime-generated Infinite effect at initialisation (§4.3). Never part of a save (§14)"
 
-  Team:
+  team:
     type: string
     minLength: 1
     description: "The team every GC created from this configuration is on, unless a scene placement names another (§17.2). Two GCs of one team are Allied, of two teams Hostile; a GC without a team is Neutral to every other. Never part of a save"
 
-  ReplicationMode:
+  replicationMode:
     type: string
     enum: [Minimal, Mixed, Full, None]
     default: Mixed
     description: "Replication strategy: Minimal (only cues & tags for AI), Mixed (full to owner, minimal to others for players), Full (complete to all for single-player/spectators), None (the GC does not replicate at all: server-only or single-player; the §13.2 modes do not apply)"
 
-  Metadata:
+  metadata:
     type: object
     description: Optional metadata for display and debugging
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
-      Description:
+      description:
         type: string
-      Tags:
+      tags:
         type: array
         items:
           type: string
-      DebugCategory:
+      debugCategory:
         type: string
 ```
 
@@ -1477,48 +1486,48 @@ properties:
 ```yaml
 # Example: Gameplay Controller configurations (§4.6)
 # The two controllers the arena scene places (arena_scene.yaml references them by Name).
-# These are configurations, not snapshots: no handles, no current values. OwnedTags are tags the
+# These are configurations, not snapshots: no handles, no current values. ownedTags are tags the
 # controller always has; they are granted through a runtime-generated Infinite effect (§4.3).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: PlayerCharacter
-OwnerActor:
-  ActorType: PlayerState
-AvatarActor:
-  ActorType: PlayerCharacter
-AttributeSets:
-  - Name: VitalStatsSet
-  - Name: SpellcastingSet
-  - Name: CombatStatsSet
-    Attributes:
-      - Name: AttackPower
-        BaseValue: 15.0
-GrantedAbilities:
-  - AbilityClass: FireballAbility
-    Level: 1
-    InputID: Fire
-OwnedTags:
+name: PlayerCharacter
+ownerActor:
+  actorType: PlayerState
+avatarActor:
+  actorType: PlayerCharacter
+attributeSets:
+  - name: VitalStatsSet
+  - name: SpellcastingSet
+  - name: CombatStatsSet
+    attributes:
+      - name: AttackPower
+        baseValue: 15.0
+abilities:
+  - abilityClass: FireballAbility
+    level: 1
+    inputId: Fire
+ownedTags:
   - State.Alive
   - State.CanCast
-ReplicationMode: Mixed
-Metadata:
-  DisplayName: Player Character
+replicationMode: Mixed
+metadata:
+  displayName: Player Character
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: Goblin
-OwnerActor:
-  ActorType: Enemy
-AttributeSets:
-  - Name: VitalStatsSet
-  - Name: CombatStatsSet
-    Attributes:
-      - Name: Armor
-        BaseValue: 5.0
-OwnedTags:
+name: Goblin
+ownerActor:
+  actorType: Enemy
+attributeSets:
+  - name: VitalStatsSet
+  - name: CombatStatsSet
+    attributes:
+      - name: Armor
+        baseValue: 5.0
+ownedTags:
   - State.Alive
-ReplicationMode: Minimal
-Metadata:
-  DisplayName: Goblin
+replicationMode: Minimal
+metadata:
+  displayName: Goblin
 ```
 
 ---
@@ -1537,17 +1546,20 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json`. 
 
 type: object
 required:
-  - Name
-  - ValueType
+  - name
+  - valueType
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: InputAction
+    description: Type of this document (InputAction); optional when $schema names it, and decides when both are present
+  name:
     type: string
-    description: Unique identifier for this action, referenced by InputID on granted abilities
-  ValueType:
+    description: Unique identifier for this action, referenced by inputId on granted abilities
+  valueType:
     type: string
     enum:
       - Digital
@@ -1558,7 +1570,7 @@ properties:
       Semantic value type this action produces. Digital actions emit trigger events
       (Started/Ongoing/Completed). Axis actions emit a continuous value each frame
       while nonzero.
-  TriggerBehavior:
+  triggerBehavior:
     type: string
     enum:
       - OnPressed
@@ -1568,43 +1580,43 @@ properties:
       - OnDoubleTap
     default: OnPressed
     description: >-
-      When this action fires its trigger event. OnPressed fires once on activation. WhileHeld fires every frame while input is nonzero. OnTap fires at a release at most TapThreshold after its press; OnDoubleTap at the release of a second tap (§11.2).
-  TapThreshold:
+      When this action fires its trigger event. OnPressed fires once on activation. WhileHeld fires every frame while input is nonzero. OnTap fires at a release at most tapThreshold after its press; OnDoubleTap at the release of a second tap (§11.2).
+  tapThreshold:
     type: number
     minimum: 0
     default: 0.2
     description: Maximum seconds of tick time from press to release, inclusive, for a tap of OnTap and OnDoubleTap
-  DoubleTapWindow:
+  doubleTapWindow:
     type: number
     minimum: 0
     default: 0.3
     description: Maximum seconds of tick time, inclusive, from the release of the first tap to the press of the second for OnDoubleTap
-  ConsumeInput:
+  consumeInput:
     type: boolean
     default: true
-    description: Whether an on binding of this action hides each Device Input it uses from the bindings of other actions with a strictly lower binding Priority (§11.2)
-  Tags:
+    description: Whether an on binding of this action hides each Device Input it uses from the bindings of other actions with a strictly lower binding priority (§11.2)
+  tags:
     type: object
     additionalProperties: false
     properties:
-      ActionTags:
+      actionTags:
         type: array
         items:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
         description: Tags describing this action for bulk queries (e.g. disable all combat inputs)
-  Metadata:
+  metadata:
     type: object
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
         description: Localization-friendly name shown in control remapping UI
-      Description:
+      description:
         type: string
-      Icon:
+      icon:
         type: string
-      Category:
+      category:
         type: string
         description: UI grouping for settings screens (e.g. Movement, Combat)
 ```
@@ -1616,17 +1628,17 @@ properties:
 # Demonstrates a digital combat action with press-to-activate trigger behavior
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Fire
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Fire
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Input.Type.Combat
-Metadata:
-  DisplayName: Fire Weapon
-  Description: Pull the trigger on the equipped weapon
-  Category: Combat
+metadata:
+  displayName: Fire Weapon
+  description: Pull the trigger on the equipped weapon
+  category: Combat
 ```
 
 ---
@@ -1645,31 +1657,34 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json`
 
 type: object
 required:
-  - Name
-  - Type
+  - name
+  - type
 allOf:
   - if:
       required:
-        - Type
+        - type
       properties:
-        Type:
+        type:
           const: Custom
     then:
       required:
-        - Params
+        - params
       properties:
-        Params:
+        params:
           required:
-            - CalculatorClass
+            - calculatorClass
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: InputModifier
+    description: Type of this document (InputModifier); optional when $schema names it, and decides when both are present
+  name:
     type: string
     description: Unique identifier for this modifier
-  Type:
+  type:
     type: string
     enum:
       - DeadZone
@@ -1684,40 +1699,40 @@ properties:
       - Clamp
       - Custom
     description: The processing operation this modifier performs
-  Params:
+  params:
     type: object
     description: Type-specific parameters
     additionalProperties: false
     properties:
-      InnerThreshold:
+      innerThreshold:
         type: number
         minimum: 0
         maximum: 1
-        description: "DeadZone: length at or below which the output is zero; between it and OuterThreshold the output is rescaled continuously from 0 to 1 (§11.6)"
-      OuterThreshold:
+        description: "DeadZone: length at or below which the output is zero; between it and outerThreshold the output is rescaled continuously from 0 to 1 (§11.6)"
+      outerThreshold:
         type: number
         minimum: 0
         maximum: 1
         description: "DeadZone: length at or above which the output is full (sign, or unit vector); the output is continuous (§11.6)"
-      DeadZoneShape:
+      deadZoneShape:
         type: string
         enum:
           - Axial
           - Radial
         description: "DeadZone: Axial rescales each component, Radial rescales the length of the whole vector (§11.6)"
-      Multiplier:
+      multiplier:
         type: number
         description: "Sensitivity: linear multiplier (1.0 = no change)"
-      MultiplierX:
+      multiplierX:
         type: number
-        description: "Sensitivity: multiplier of the X component (defaults to Multiplier)"
-      MultiplierY:
+        description: "Sensitivity: multiplier of the X component (defaults to multiplier)"
+      multiplierY:
         type: number
-        description: "Sensitivity: multiplier of the Y component (defaults to Multiplier)"
-      MultiplierZ:
+        description: "Sensitivity: multiplier of the Y component (defaults to multiplier)"
+      multiplierZ:
         type: number
-        description: "Sensitivity: multiplier of the Z component (defaults to Multiplier)"
-      CurveType:
+        description: "Sensitivity: multiplier of the Z component (defaults to multiplier)"
+      curveType:
         type: string
         enum:
           - Linear
@@ -1725,41 +1740,41 @@ properties:
           - SCurve
           - Custom
         description: "ResponseCurve: curve shape"
-      Exponent:
+      exponent:
         type: number
         description: "ResponseCurve: exponent for Exponential curves (1.0 = linear, 2.0 = quadratic)"
-      CurvePoints:
+      curvePoints:
         type: array
         items:
           type: object
           additionalProperties: false
           required:
-            - In
-            - Out
+            - in
+            - out
           properties:
-            In:
+            in:
               type: number
-            Out:
+            out:
               type: number
-        description: "ResponseCurve: input-to-output points of a Custom curve, read in ascending In whatever their written order. The curve is linear between two points and takes the first or last Out outside them; one point makes it constant. It applies to the length of the value and keeps the direction. Two points with the same In are an authoring error (§11.6)"
-      InvertX:
+        description: "ResponseCurve: input-to-output points of a Custom curve, read in ascending in whatever their written order. The curve is linear between two points and takes the first or last out outside them; one point makes it constant. It applies to the length of the value and keeps the direction. Two points with the same in are an authoring error (§11.6)"
+      invertX:
         type: boolean
         default: false
         description: "AxisInvert: invert horizontal axis"
-      InvertY:
+      invertY:
         type: boolean
         default: false
         description: "AxisInvert: invert vertical axis"
-      ScaleX:
+      scaleX:
         type: number
         description: "AxisScale: horizontal scale factor"
-      ScaleY:
+      scaleY:
         type: number
         description: "AxisScale: vertical scale factor"
-      ScaleZ:
+      scaleZ:
         type: number
         description: "AxisScale: depth scale factor (for Axis3D)"
-      SwizzleOrder:
+      swizzleOrder:
         type: string
         enum:
           - XYZ
@@ -1771,39 +1786,39 @@ properties:
           - XY
           - YX
         description: "AxisSwizzle: letter i names the input component that output component i takes (e.g. YXZ swaps X and Y)"
-      MaxRadius:
+      maxRadius:
         type: number
         description: "RadialScaling: maximum radius for normalization"
-      PressThreshold:
+      pressThreshold:
         type: number
         minimum: 0
         maximum: 1
         default: 0.5
         description: "TriggerThreshold: analog value above which a trigger counts as pressed"
-      Min:
+      min:
         type: number
         description: "Clamp: minimum value"
-      Max:
+      max:
         type: number
         description: "Clamp: maximum value"
-      CalculatorClass:
+      calculatorClass:
         type: string
         description: "Custom: engine-specific class implementing the modifier logic"
-  UserConfigurable:
+  userConfigurable:
     type: boolean
     default: false
     description: >-
       Whether this modifier's params are exposed in the player's settings screen.
       When true, the runtime SHOULD present relevant params (e.g. sensitivity
       slider, invert-Y toggle) in the controls menu.
-  Metadata:
+  metadata:
     type: object
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
-        description: Name shown in settings UI when UserConfigurable
-      Description:
+        description: Name shown in settings UI when userConfigurable
+      description:
         type: string
 ```
 
@@ -1814,16 +1829,16 @@ properties:
 # Demonstrates a user-configurable radial dead zone for gamepad analog sticks
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: StickDeadzone
-Type: DeadZone
-Params:
-  InnerThreshold: 0.15
-  OuterThreshold: 0.95
-  DeadZoneShape: Radial
-UserConfigurable: true
-Metadata:
-  DisplayName: Stick Dead Zone
-  Description: Inner dead zone radius for analog sticks
+name: StickDeadzone
+type: DeadZone
+params:
+  innerThreshold: 0.15
+  outerThreshold: 0.95
+  deadZoneShape: Radial
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Inner dead zone radius for analog sticks
 ```
 
 ---
@@ -1842,17 +1857,20 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json`.
 
 type: object
 required:
-  - ActionSet
-  - Bindings
+  - actionSet
+  - bindings
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  ActionSet:
+  kind:
+    const: InputMapping
+    description: Type of this document (InputMapping); optional when $schema names it, and decides when both are present
+  actionSet:
     type: string
-    description: The ActionSet this mapping belongs to
-  Platform:
+    description: The actionSet this mapping belongs to
+  platform:
     type: string
     enum:
       - PC
@@ -1862,29 +1880,29 @@ properties:
     description: >-
       Optional platform filter. When set, these bindings only apply on the
       specified platform. Omit for universal bindings.
-  Bindings:
+  bindings:
     type: array
     items:
       $ref: "#/$defs/Binding"
     minItems: 1
-  Metadata:
+  metadata:
     type: object
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
-      Description:
+      description:
         type: string
 
 $defs:
   DeviceInput:
     type: object
     required:
-      - Device
-      - Input
+      - device
+      - input
     additionalProperties: false
     properties:
-      Device:
+      device:
         type: string
         enum:
           - Keyboard
@@ -1894,62 +1912,62 @@ $defs:
           - Gyro
           - Custom
         description: Device family
-      Input:
+      input:
         type: string
         description: "Canonical input identifier (§11.4). For Keyboard, Mouse, Gamepad and Gyro it must be a catalogued name; for Touch it follows the Touch. notation; for Custom it is free."
-      CustomDeviceName:
+      customDeviceName:
         type: string
-        description: When Device is Custom, the specific hardware identifier (e.g. FlightStick, SteeringWheel)
+        description: When device is Custom, the specific hardware identifier (e.g. FlightStick, SteeringWheel)
     allOf:
       - if:
           required:
-            - Device
+            - device
           properties:
-            Device:
+            device:
               const: Keyboard
         then:
           properties:
-            Input:
+            input:
               $ref: "#/$defs/KeyboardInput"
       - if:
           required:
-            - Device
+            - device
           properties:
-            Device:
+            device:
               const: Mouse
         then:
           properties:
-            Input:
+            input:
               $ref: "#/$defs/MouseInput"
       - if:
           required:
-            - Device
+            - device
           properties:
-            Device:
+            device:
               const: Gamepad
         then:
           properties:
-            Input:
+            input:
               $ref: "#/$defs/GamepadInput"
       - if:
           required:
-            - Device
+            - device
           properties:
-            Device:
+            device:
               const: Gyro
         then:
           properties:
-            Input:
+            input:
               $ref: "#/$defs/GyroInput"
       - if:
           required:
-            - Device
+            - device
           properties:
-            Device:
+            device:
               const: Touch
         then:
           properties:
-            Input:
+            input:
               pattern: "^Touch\\.[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
 
   KeyboardInput:
@@ -2108,37 +2126,37 @@ $defs:
   CompositeInputs:
     type: object
     description: >-
-      Composes digital inputs into an axis value: X is Right - Left, Y is Up - Down, Z is Forward - Backward, scaled to length 1 when longer (§11.5). Forward and Backward are for Axis3D actions only; on an Axis2D action they are an authoring error. Used for WASD-to-2D-vector, arrow-keys-to-axis, etc.
+      Composes digital inputs into an axis value: X is right - left, Y is up - down, Z is forward - backward, scaled to length 1 when longer (§11.5). forward and backward are for Axis3D actions only; on an Axis2D action they are an authoring error. Used for WASD-to-2D-vector, arrow-keys-to-axis, etc.
     additionalProperties: false
     properties:
-      Up:
+      up:
         $ref: "#/$defs/DeviceInput"
-      Down:
+      down:
         $ref: "#/$defs/DeviceInput"
-      Left:
+      left:
         $ref: "#/$defs/DeviceInput"
-      Right:
+      right:
         $ref: "#/$defs/DeviceInput"
-      Forward:
+      forward:
         $ref: "#/$defs/DeviceInput"
-      Backward:
+      backward:
         $ref: "#/$defs/DeviceInput"
 
   Binding:
     type: object
     required:
-      - Action
+      - action
     oneOf:
       - required:
-          - Inputs
+          - inputs
       - required:
-          - CompositeInputs
+          - compositeInputs
     additionalProperties: false
     properties:
-      Action:
+      action:
         type: string
         description: Reference to an Action Name
-      Inputs:
+      inputs:
         type: array
         items:
           $ref: "#/$defs/DeviceInput"
@@ -2148,39 +2166,39 @@ $defs:
           For a Digital action several entries form a chord (all must be active
           simultaneously); for an Axis2D / Axis3D action they are the value's
           components in declaration order (§11.5).
-      CompositeInputs:
+      compositeInputs:
         $ref: "#/$defs/CompositeInputs"
-      Modifiers:
+      modifiers:
         type: array
         items:
           type: string
         description: Ordered list of Modifier references applied to the raw input value (pipeline order)
-      Priority:
+      priority:
         type: integer
         default: 0
         description: >-
-          When several bindings of the same Action are on, the Action takes the value of the one with the highest Priority, on a tie the first in mapping and declaration order (§11.10); values are never summed. An on binding of an Action with ConsumeInput hides its Device Inputs from the bindings of other Actions with a strictly lower Priority (§11.2).
-      HoldThreshold:
+          When several bindings of the same Action are on, the Action takes the value of the one with the highest priority, on a tie the first in mapping and declaration order (§11.10); values are never summed. An on binding of an Action with consumeInput hides its Device Inputs from the bindings of other Actions with a strictly lower priority (§11.2).
+      holdThreshold:
         type: number
         minimum: 0
         description: >-
           Seconds of tick time the value must stay nonzero, after modifiers and
           without interruption, before the binding turns on (§11.10).
           Useful for distinguishing tap (interact) from hold (pick up).
-      bIsRebindable:
+      isRebindable:
         type: boolean
         default: true
         description: Whether the player can change this binding in controls settings
-      Tags:
+      tags:
         type: object
         additionalProperties: false
         properties:
-          RequiredTags:
+          requiredTags:
             type: array
             items:
               type: string
               pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-            description: Additional tag requirements beyond the ActionSet's ActivationTags
+            description: Additional tag requirements beyond the actionSet's activationTags
 ```
 
 ### Example (`schemas/examples/onfoot_pc_mapping.yaml`)
@@ -2190,70 +2208,70 @@ $defs:
 # Demonstrates keyboard+mouse bindings with WASD composition and modifier references
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: OnFoot
-Platform: PC
-Bindings:
-  - Action: Fire
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.LeftButton
+actionSet: OnFoot
+platform: PC
+bindings:
+  - action: Fire
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton
 
-  - Action: Aim
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.RightButton
+  - action: Aim
+    inputs:
+      - device: Mouse
+        input: Mouse.RightButton
 
-  - Action: Reload
-    Inputs:
-      - Device: Keyboard
-        Input: Key.R
+  - action: Reload
+    inputs:
+      - device: Keyboard
+        input: Key.R
 
-  - Action: Move
-    CompositeInputs:
-      Up:
-        Device: Keyboard
-        Input: Key.W
-      Down:
-        Device: Keyboard
-        Input: Key.S
-      Left:
-        Device: Keyboard
-        Input: Key.A
-      Right:
-        Device: Keyboard
-        Input: Key.D
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W
+      down:
+        device: Keyboard
+        input: Key.S
+      left:
+        device: Keyboard
+        input: Key.A
+      right:
+        device: Keyboard
+        input: Key.D
 
-  - Action: Look
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.Axis.X
-      - Device: Mouse
-        Input: Mouse.Axis.Y
-    Modifiers:
+  - action: Look
+    inputs:
+      - device: Mouse
+        input: Mouse.Axis.X
+      - device: Mouse
+        input: Mouse.Axis.Y
+    modifiers:
       - MouseSensitivity
 
-  - Action: Jump
-    Inputs:
-      - Device: Keyboard
-        Input: Key.Space
+  - action: Jump
+    inputs:
+      - device: Keyboard
+        input: Key.Space
 
-  - Action: Sprint
-    Inputs:
-      - Device: Keyboard
-        Input: Key.LeftShift
+  - action: Sprint
+    inputs:
+      - device: Keyboard
+        input: Key.LeftShift
 
-  - Action: Interact
-    Inputs:
-      - Device: Keyboard
-        Input: Key.E
+  - action: Interact
+    inputs:
+      - device: Keyboard
+        input: Key.E
 
-  - Action: CycleWeapon
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.Scroll
-Metadata:
-  DisplayName: On Foot (Keyboard + Mouse)
-  Description: Default PC bindings for on-foot shooter gameplay
+  - action: CycleWeapon
+    inputs:
+      - device: Mouse
+        input: Mouse.Scroll
+metadata:
+  displayName: On Foot (Keyboard + Mouse)
+  description: Default PC bindings for on-foot shooter gameplay
 ```
 
 ---
@@ -2272,75 +2290,78 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.jso
 
 type: object
 required:
-  - Name
-  - Actions
+  - name
+  - actions
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: InputActionSet
+    description: Type of this document (InputActionSet); optional when $schema names it, and decides when both are present
+  name:
     type: string
     description: Unique identifier for this action set
-  Actions:
+  actions:
     type: array
     items:
       type: string
       description: Reference to an Action Name
     minItems: 1
     description: Actions available when this set is active
-  Priority:
+  priority:
     type: integer
     default: 0
     description: >-
       When multiple sets are active and contain the same Action, the highest
       priority wins. Enables layering (e.g. a Dialogue set overlays OnFoot).
-  ActivationTags:
+  activationTags:
     type: object
     additionalProperties: false
     properties:
-      RequiredTags:
+      requiredTags:
         type: array
         items:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
         description: Tags required on the owning GC for this set to be active (AND logic)
-      BlockedTags:
+      blockedTags:
         type: array
         items:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
         description: Tags that deactivate this set if any are present on the GC
-  Exclusive:
+  exclusive:
     type: boolean
     default: false
     description: >-
       If true, activating this set deactivates all other non-exclusive sets at
       the same or lower priority. Useful for modal contexts like vehicles or cutscenes.
-  InputBuffer:
+  inputBuffer:
     type: object
     description: Input buffering configuration of this set (§11.7). A set without one does not buffer.
     additionalProperties: false
     properties:
-      Enabled:
+      enabled:
         type: boolean
         default: false
-      BufferWindow:
+      bufferWindow:
         type: number
         minimum: 0
         default: 0.15
         description: Buffer window in seconds
-      MaxBufferSize:
+      maxBufferSize:
         type: integer
         minimum: 1
         default: 3
-  Metadata:
+  metadata:
     type: object
     additionalProperties: false
     properties:
-      DisplayName:
+      displayName:
         type: string
-      Description:
+      description:
         type: string
 ```
 
@@ -2351,8 +2372,8 @@ properties:
 # Demonstrates tag-driven activation with input buffering
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
-Name: OnFoot
-Actions:
+name: OnFoot
+actions:
   - Move
   - Look
   - Fire
@@ -2362,20 +2383,20 @@ Actions:
   - Sprint
   - Interact
   - CycleWeapon
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - State.Alive
-  BlockedTags:
+  blockedTags:
     - State.InVehicle
     - State.Cutscene
-InputBuffer:
-  Enabled: true
-  BufferWindow: 0.12
-  MaxBufferSize: 2
-Metadata:
-  DisplayName: On Foot
-  Description: Standard FPS controls while on foot
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.12
+  maxBufferSize: 2
+metadata:
+  displayName: On Foot
+  description: Standard FPS controls while on foot
 ```
 
 ---
@@ -2394,127 +2415,130 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json`. Spec: �
 
 type: object
 required:
-  - Name
-  - Placements
+  - name
+  - placements
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Name:
+  kind:
+    const: Scene
+    description: Type of this document (Scene); optional when $schema names it, and decides when both are present
+  name:
     type: string
     description: Unique scene identifier
-  Extends:
+  extends:
     type: array
     description: Names of parent scenes this scene composes on top of, additively
     items:
       type: string
-  Placements:
+  placements:
     type: array
     description: Gameplay Controller instances placed into the world
     items:
       type: object
       required:
-        - Controller
+        - controller
       additionalProperties: false
       properties:
-        Controller:
+        controller:
           type: string
           description: Name of the gameplay_controller configuration to instantiate (§18.2)
-        InstanceId:
+        instanceId:
           type: string
           description: Stable identity for this instance, used as the persistence key
-        PlayerIndex:
+        playerIndex:
           type: integer
           minimum: 0
           description: The local player whose input is routed to this instance, numbered from 0 (§11.9). Omitted = the instance receives no input. Unique among the enabled placements of a loaded world
-        Position:
+        position:
           type: array
           description: World position as x, y, z
           items:
             type: number
           minItems: 3
           maxItems: 3
-        Rotation:
+        rotation:
           type: array
           description: World rotation as a quaternion x, y, z, w
           items:
             type: number
           minItems: 4
           maxItems: 4
-        Team:
+        team:
           type: string
           minLength: 1
           description: The instance's team, in place of the one its controller configuration names (§17.2). Two instances of one team are Allied, of two teams Hostile; without a team, Neutral
-        StartupTags:
+        startupTags:
           type: array
           description: Tags held by the instance for its lifetime, granted through one runtime-generated Infinite effect (§18.2)
           items:
             type: string
             pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        StartupEffects:
+        startupEffects:
           type: array
-          description: Effects applied to the instance on spawn, in listed order, after its configuration's startup effects and the placement's StartupTags (§18.2 rule 3); the same entries as a configuration's StartupEffects (§4.6)
+          description: Effects applied to the instance on spawn, in listed order, after its configuration's startup effects and the placement's startupTags (§18.2 rule 3); the same entries as a configuration's startupEffects (§4.6)
           items:
             type: [object, string]
-            description: "A string is the short form of {EffectClass: <string>} (§4.6)"
+            description: "A string is the short form of {effectClass: <string>} (§4.6)"
             required:
-              - EffectClass
+              - effectClass
             additionalProperties: false
             properties:
-              EffectClass:
+              effectClass:
                 type: string
                 description: GameplayEffect class reference
-              Level:
+              level:
                 type: integer
                 minimum: 1
                 default: 1
-        AttributeOverrides:
+        attributeOverrides:
           type: object
           description: Base Values that replace the configuration's, before any effect is applied (§18.2 rule 3); each key names an attribute the controller registers
           additionalProperties:
             type: number
-        Enabled:
+        enabled:
           type: boolean
           description: Whether the instance spawns active (default true)
-  Regions:
+  regions:
     type: array
     description: Standing zones active while the scene is loaded
     items:
       type: object
       required:
-        - Name
-        - Shape
-        - Origin
+        - name
+        - shape
+        - origin
       anyOf:
         - required:
-            - AppliedEffects
+            - appliedEffects
         - required:
-            - GrantedTags
+            - grantedTags
       additionalProperties: false
       properties:
-        Name:
+        name:
           type: string
           description: Region identifier
-        Shape:
+        shape:
           type: string
           description: Volume shape (§17.2)
           enum:
             - Sphere
             - Box
             - Capsule
-        Origin:
+        origin:
           type: array
-          description: World position as x, y, z. Sphere or box centre; for a capsule, the point P0 and P1 are measured from (§17.4)
+          description: World position as x, y, z. Sphere or box centre; for a capsule, the point p0 and p1 are measured from (§17.4)
           items:
             type: number
           minItems: 3
           maxItems: 3
-        Radius:
+        radius:
           type: number
           exclusiveMinimum: 0
           description: Sphere or capsule radius
-        HalfExtents:
+        halfExtents:
           type: array
           description: Box half extents as x, y, z
           items:
@@ -2522,51 +2546,51 @@ properties:
             minimum: 0
           minItems: 3
           maxItems: 3
-        Orientation:
+        orientation:
           type: array
           description: Box rotation as a quaternion x, y, z, w; identity if absent
           items:
             type: number
           minItems: 4
           maxItems: 4
-        P0:
+        p0:
           type: array
-          description: First capsule end point, as an x, y, z offset from Origin (§17.4)
+          description: First capsule end point, as an x, y, z offset from origin (§17.4)
           items:
             type: number
           minItems: 3
           maxItems: 3
-        P1:
+        p1:
           type: array
-          description: Second capsule end point, as an x, y, z offset from Origin (§17.4)
+          description: Second capsule end point, as an x, y, z offset from origin (§17.4)
           items:
             type: number
           minItems: 3
           maxItems: 3
-        Filter:
+        filter:
           type: object
-          description: Which GCs the region acts on (§17.4). Only RequireTags and ExcludeTags, since a region is not a GC and has no Affiliation or result cap; omitted = all spatial GCs
+          description: Which GCs the region acts on (§17.4). Only requireTags and excludeTags, since a region is not a GC and has no affiliation or result cap; omitted = all spatial GCs
           additionalProperties: false
           properties:
-            RequireTags:
+            requireTags:
               type: array
               description: Candidate must own all these tags (§7, hierarchical)
               items:
                 type: string
                 pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-            ExcludeTags:
+            excludeTags:
               type: array
               description: Candidate must own none of these tags
               items:
                 type: string
                 pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-        AppliedEffects:
+        appliedEffects:
           type: array
           description: Names of effects applied to a GC on entry and removed on exit (§17.4)
           minItems: 1
           items:
             type: string
-        GrantedTags:
+        grantedTags:
           type: array
           description: Tags held by occupants while inside the region; shorthand for one runtime-generated Infinite effect (§17.4)
           minItems: 1
@@ -2576,61 +2600,61 @@ properties:
       allOf:
         - if:
             properties:
-              Shape:
+              shape:
                 const: Sphere
           then:
             required:
-              - Radius
+              - radius
         - if:
             properties:
-              Shape:
+              shape:
                 const: Box
           then:
             required:
-              - HalfExtents
+              - halfExtents
         - if:
             properties:
-              Shape:
+              shape:
                 const: Capsule
           then:
             required:
-              - P0
-              - P1
-              - Radius
-  SpawnPoints:
+              - p0
+              - p1
+              - radius
+  spawnPoints:
     type: array
     description: Named poses for dynamic spawning at runtime
     items:
       type: object
       required:
-        - Name
-        - Position
+        - name
+        - position
       additionalProperties: false
       properties:
-        Name:
+        name:
           type: string
           description: Spawn point identifier
-        Position:
+        position:
           type: array
           description: Spawn position as x, y, z
           items:
             type: number
           minItems: 3
           maxItems: 3
-        Rotation:
+        rotation:
           type: array
           description: Spawn rotation as a quaternion x, y, z, w
           items:
             type: number
           minItems: 4
           maxItems: 4
-        Tags:
+        tags:
           type: array
           description: Classification tags for spawn selection
           items:
             type: string
             pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-  Metadata:
+  metadata:
     type: object
     description: Non-normative authoring metadata
     additionalProperties: true
@@ -2643,43 +2667,43 @@ properties:
 # A small combat arena — a player, two enemies, a hazard zone, and a respawn point.
 # PlayerCharacter and Goblin name the controller configurations in arena_controllers.yaml (§18.2).
 # Team puts each instance on a side (§17.2): the goblins are Hostile to the player and Allied with
-# each other. StartupTags classify an instance; they do not decide who is hostile.
+# each other. startupTags classify an instance; they do not decide who is hostile.
 # The lava pit shows both region forms (§17.4): an effect applied on entry and removed on exit,
-# and the GrantedTags shorthand.
+# and the grantedTags shorthand.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
-Name: Arena
-Placements:
-  - Controller: PlayerCharacter
-    InstanceId: player-1
-    PlayerIndex: 0  # the first local player's input is routed to this instance (§11.9)
-    Position: [0, 0, 0]
-    Team: Player
-  - Controller: Goblin
-    InstanceId: goblin-1
-    Position: [5, 0, 3]
-    Team: Enemy
-    StartupTags:
+name: Arena
+placements:
+  - controller: PlayerCharacter
+    instanceId: player-1
+    playerIndex: 0  # the first local player's input is routed to this instance (§11.9)
+    position: [0, 0, 0]
+    team: Player
+  - controller: Goblin
+    instanceId: goblin-1
+    position: [5, 0, 3]
+    team: Enemy
+    startupTags:
       - Rank.Runt
-    AttributeOverrides:
+    attributeOverrides:
       Health: 60
-  - Controller: Goblin
-    InstanceId: goblin-2
-    Position: [-4, 0, 6]
-    Team: Enemy
-Regions:
-  - Name: LavaPit
-    Shape: Sphere
-    Origin: [0, 0, 10]
-    Radius: 4
-    AppliedEffects:
+  - controller: Goblin
+    instanceId: goblin-2
+    position: [-4, 0, 6]
+    team: Enemy
+regions:
+  - name: LavaPit
+    shape: Sphere
+    origin: [0, 0, 10]
+    radius: 4
+    appliedEffects:
       - LavaBurnEffect
-    GrantedTags:
+    grantedTags:
       - Zone.Hazard.Fire
-SpawnPoints:
-  - Name: PlayerRespawn
-    Position: [0, 0, -8]
-    Tags:
+spawnPoints:
+  - name: PlayerRespawn
+    position: [0, 0, -8]
+    tags:
       - Spawn.Player
 ```
 
@@ -2699,102 +2723,105 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gc_snapshot.json`. S
 
 type: object
 required:
-- Version
-- OwnerActorID
-- AttributeSets
-- ActiveEffects
-- GrantedAbilities
+- version
+- ownerActorId
+- attributeSets
+- activeEffects
+- grantedAbilities
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Version:
+  kind:
+    const: GCSnapshot
+    description: Type of this document (GCSnapshot); optional when $schema names it, and decides when both are present
+  version:
     type: integer
     description: Monotonic snapshot version for forward-compatibility checks. A version the runtime does
       not read refuses the load (unsupported-version, §14.4.1)
-  OwnerActorID:
+  ownerActorId:
     type: string
-    description: 'Reference to the snapshotted GC: in a world save, its InstanceId (§14.6)'
-  CaptureTimestamp:
+    description: 'Reference to the snapshotted GC: in a world save, its instanceId (§14.6)'
+  captureTimestamp:
     type: number
     description: 'Title-defined clock reading at capture, when the title keeps one. Not a duration and
       not tick time: only the reference point for §14.5'
-  AttributeSets:
+  attributeSets:
     type: array
     description: Base Values, one entry per registered AttributeSet
     items:
       type: object
       required:
-      - Name
-      - Attributes
+      - name
+      - attributes
       additionalProperties: false
       properties:
-        Name:
+        name:
           type: string
           description: AttributeSet name (§6)
-        Attributes:
+        attributes:
           type: array
           description: One entry per attribute registered in the set
           items:
             type: object
             required:
-            - Name
-            - BaseValue
+            - name
+            - baseValue
             additionalProperties: false
             properties:
-              Name:
+              name:
                 type: string
                 description: Attribute name, unique within its set
-              BaseValue:
+              baseValue:
                 type: number
                 description: Authoritative Base Value at capture, restored verbatim (§14.4)
-              CurrentValue:
+              currentValue:
                 type: number
                 description: Debug/validation copy of the Current Value at capture. Never restored (§14.4
                   step 6)
-  ActiveEffects:
+  activeEffects:
     type: array
     description: 'Every serialized effect instance: running instances in the order they became active,
       then waiting ones grouped by queue (§14.3); a running record after a waiting one is malformed (§14.4.1;
       not checked by the schema)'
     items:
       $ref: '#/$defs/ActiveEffectRecord'
-  LastEffectHandle:
+  lastEffectHandle:
     type: string
     pattern: ^[1-9][0-9]*$
-    description: 'The greatest effect handle the GC has issued. Absent: the greatest Handle in ActiveEffects'
-  LastGrantHandle:
+    description: 'The greatest effect handle the GC has issued. Absent: the greatest handle in activeEffects'
+  lastGrantHandle:
     type: string
     pattern: ^[1-9][0-9]*$
     description: 'The greatest grant handle the GC has issued. Absent: the greatest grant handle in the
       snapshot. Not below any grant handle of the snapshot (§14.4.1; not checked by the schema)'
-  GrantedAbilities:
+  grantedAbilities:
     type: array
     description: The grants no effect instance holds, in grant order (§8.1)
     items:
       type: object
       required:
-      - AbilityClass
-      - Level
-      - Handle
+      - abilityClass
+      - level
+      - handle
       additionalProperties: false
       properties:
-        AbilityClass:
+        abilityClass:
           type: string
           description: Name of the ability definition
-        Level:
+        level:
           type: integer
           minimum: 1
           description: Level of the grant (>= 1)
-        InputID:
+        inputId:
           type: string
           description: Input Action bound to the grant (§11.2), when it has one
-        Handle:
+        handle:
           type: string
-          description: "Grant handle (§8.1), written like an effect handle: the decimal digits of a positive integer. Preserved across save and load. Unique within the snapshot, GrantHandles entries included (§14.4.1; not checked by the schema)"
+          description: "Grant handle (§8.1), written like an effect handle: the decimal digits of a positive integer. Preserved across save and load. Unique within the snapshot, grantHandles entries included (§14.4.1; not checked by the schema)"
           pattern: ^[1-9][0-9]*$
-  Regions:
+  regions:
     type: array
     description: 'The regions the GC is a member of, in the order the regions are declared (§18.3). Absent:
       none. A region listed twice is malformed; a runtime checks it (§14.4.1).'
@@ -2802,14 +2829,14 @@ properties:
       type: object
       description: One region membership (§14.2)
       required:
-      - Region
-      - AppliedEffects
+      - region
+      - appliedEffects
       additionalProperties: false
       properties:
-        Region:
+        region:
           type: string
           description: Name of the region (§17.4)
-        AppliedEffects:
+        appliedEffects:
           type: array
           description: Handles of the instances the region applied to this GC that are still running or
             waiting, in the order it applied them
@@ -2817,7 +2844,7 @@ properties:
             type: string
             pattern: ^[1-9][0-9]*$
             description: An effect handle (§9.9), written as the decimal digits of a positive integer
-  Stream:
+  stream:
     $ref: '#/$defs/StreamState'
     description: 'The GC''s controller stream (§14.3.6). Absent: a restore of this snapshot alone leaves the controller stream as it is; in a world load the instance has the stream of its Seed with no word drawn (§14.6)'
 $defs:
@@ -2825,174 +2852,174 @@ $defs:
     type: object
     description: One serialized effect instance (§14.3)
     required:
-    - Handle
-    - EffectClass
-    - DurationPolicy
-    - Level
+    - handle
+    - effectClass
+    - durationPolicy
+    - level
     additionalProperties: false
     properties:
-      Handle:
+      handle:
         type: string
         pattern: ^[1-9][0-9]*$
         description: This instance's handle (§9.9), written as the decimal digits of a positive integer.
           Preserved across save and load. Unique within the snapshot (§14.4.1; not checked by the schema)
-      EffectClass:
+      effectClass:
         type: string
         description: Name of the GameplayEffect definition this instance was created from
-      DurationPolicy:
+      durationPolicy:
         type: string
         enum:
         - HasDuration
         - Infinite
         description: Duration policy of the originating effect. Instant effects leave no record
-      Level:
+      level:
         type: integer
         minimum: 1
         description: 'Effect level at time of application: an integer >= 1 (§9.9)'
-      InstigatorGC:
+      instigatorGC:
         type: string
         description: 'Stable identity of the instance''s instigator. Absent: the instance has none; never
           read as self-applied (§14.3.2)'
-      SourceAbility:
+      sourceAbility:
         type: string
         description: Name of the ability that applied this instance, whenever one did (§14.3.2)
-      RemainingDuration:
+      remainingDuration:
         type: number
         exclusiveMinimum: 0
         description: Remaining duration in tick-time units, greater than zero (§14.3.1). Present if and
-          only if DurationPolicy is HasDuration
-      PeriodicState:
+          only if durationPolicy is HasDuration
+      periodicState:
         type: object
-        description: Periodic execution state (§14.3.3). Present if and only if the effect has a Period
+        description: Periodic execution state (§14.3.3). Present if and only if the effect has a period
         required:
-        - PeriodElapsed
-        - ExecutionCount
+        - periodElapsed
+        - executionCount
         additionalProperties: false
         properties:
-          PeriodElapsed:
+          periodElapsed:
             type: number
             minimum: 0
             description: Tick time elapsed since the last periodic execution (or since application, before
-              the first); 0 <= PeriodElapsed < Period. 0 on a waiting record
-          ExecutionCount:
+              the first); 0 <= periodElapsed < period. 0 on a waiting record
+          executionCount:
             type: integer
             minimum: 0
             description: 'Scheduled executions performed: n of §9.3 rule 1. The execution on application
               is not counted. 0 on a waiting record'
-      ExecutionPolicyState:
+      executionPolicyState:
         type: object
         description: Execution policy state (§14.3.4). Present if and only if the effect's policy is RunInSequence
         required:
-        - QueueIndex
+        - queueIndex
         additionalProperties: false
         properties:
-          QueueIndex:
+          queueIndex:
             type: integer
             minimum: 0
             description: 0-based position in the RunInSequence queue of its instance key. 0 is the running
               instance; higher values are waiting, in order
-      ActivationOrder:
+      activationOrder:
         type: integer
         description: Rank among the running instances of the world, in the order they became active; only
           comparisons matter (§14.3.5). Never on a waiting record. In a snapshot, on every running record
           or on none (§14.4.1; not checked by the schema)
-      CapturedAttributes:
+      capturedAttributes:
         type: object
-        description: 'Attribute values captured at application (Snapshot: true magnitudes, §9.4.2; OnApplication
+        description: 'Attribute values captured at application (snapshot: true magnitudes, §9.4.2; OnApplication
           captures, §9.5), keyed by the side the magnitude or capture names, then by attribute name'
         additionalProperties: false
         properties:
-          Source:
+          source:
             type: object
             additionalProperties: &id001
               type: number
             description: Captured values read from the source side, by attribute name
-          Target:
+          target:
             type: object
             additionalProperties: *id001
             description: Captured values read from the target, by attribute name
-      SourceLastValues:
+      sourceLastValues:
         type: object
         additionalProperties: *id001
         description: 'Value of each Attribute the instance reads from an instigator that is another GC by a late Source read (live or execution-time Source magnitude, OnExecution Source capture), keyed by attribute name. Required, for every Attribute those reads read, on a record whose instigator is another GC; a load refuses a record that lacks one (§9.4.2, §14.3.2, §14.4.1). Absent on a record whose effect makes no late Source read; an empty object reads as absent'
-      SetByCallerMagnitudes:
+      setByCallerMagnitudes:
         type: object
         additionalProperties: *id001
         description: SetByCaller magnitudes supplied at application time, keyed by data tag
-      GrantHandles:
+      grantHandles:
         type: array
         minItems: 1
-        description: "Handles of the grants this instance holds (§9.8): one for each entry of its effect's GrantedAbilities that was granted, in declaration order, skipping the entries whose ability the runtime refused. Present if and only if the instance is running and holds at least one grant; a waiting record carries none. Each unique within the snapshot, GrantedAbilities handles included (§14.4.1; not checked by the schema)"
+        description: "Handles of the grants this instance holds (§9.8): one for each entry of its effect's grantedAbilities that was granted, in declaration order, skipping the entries whose ability the runtime refused. Present if and only if the instance is running and holds at least one grant; a waiting record carries none. Each unique within the snapshot, grantedAbilities handles included (§14.4.1; not checked by the schema)"
         items:
           type: string
           pattern: ^[1-9][0-9]*$
-      Stream:
+      stream:
         $ref: '#/$defs/StreamState'
-        description: The instance's effect stream (§14.3.6). Present if and only if the effect has Executions
+        description: The instance's effect stream (§14.3.6). Present if and only if the effect has executions
     allOf:
     - if:
         properties:
-          DurationPolicy:
+          durationPolicy:
             const: HasDuration
       then:
         required:
-        - RemainingDuration
+        - remainingDuration
       else:
         not:
           required:
-          - RemainingDuration
+          - remainingDuration
     - if:
         required:
-        - ExecutionPolicyState
+        - executionPolicyState
         properties:
-          ExecutionPolicyState:
+          executionPolicyState:
             properties:
-              QueueIndex:
+              queueIndex:
                 minimum: 1
       then:
         not:
           anyOf:
           - required:
-            - ActivationOrder
+            - activationOrder
           - required:
-            - GrantHandles
+            - grantHandles
         properties:
-          PeriodicState:
+          periodicState:
             properties:
-              PeriodElapsed:
+              periodElapsed:
                 const: 0
-              ExecutionCount:
+              executionCount:
                 const: 0
-          Stream:
+          stream:
             properties:
-              Draws:
+              draws:
                 const: 0
   StreamState:
     type: object
     description: One random stream, saved with its holder (§9.5.1, §14.3.6)
     required:
-    - Profile
-    - State
-    - Increment
-    - Draws
+    - profile
+    - state
+    - increment
+    - draws
     additionalProperties: false
     properties:
-      Profile:
+      profile:
         type: string
         description: 'RNG profile name (§9.5.1): ugas-pcg32-v1 for the reference profile'
-      State:
+      state:
         type: string
         pattern: ^(0|[1-9][0-9]*)$
         description: 'Generator state: unsigned 64-bit, as a canonical decimal string (no leading zero),
           never a JSON number. A value above 2^64-1 is malformed (§14.4.1); the schema does not check
           the bound'
-      Increment:
+      increment:
         type: string
         pattern: ^([1-9][0-9]*)?[13579]$
         description: 'Stream increment: unsigned 64-bit and odd, as a canonical decimal string (no leading
           zero), never a JSON number. A value above 2^64-1 is malformed (§14.4.1); the schema does not
           check the bound'
-      Draws:
+      draws:
         type: integer
         minimum: 0
         description: Raw words drawn so far. The two initialization steps are not counted
@@ -3014,193 +3041,199 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/world_save.json`. Sp
 
 type: object
 required:
-- Version
-- Scene
-- Time
-- Instances
+- version
+- scene
+- time
+- instances
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
-  Version:
+  kind:
+    const: WorldSave
+    description: Type of this document (WorldSave); optional when $schema names it, and decides when both are present
+  version:
     type: integer
     description: Version of the save format, as in GCSnapshot
-  ContentVersion:
+  contentVersion:
     type: string
     description: Title-defined name of the data the world was captured against. A runtime does not read
       it
-  CaptureTimestamp:
+  captureTimestamp:
     type: number
     description: 'Title-defined clock reading at capture (§14.5). Not tick time. A world capture given one writes it here and on every snapshot, the same value; a load does not compare them (§14.6)'
-  Scene:
+  scene:
     type: string
     description: 'Name of the scene the world was loaded from (§18.3). A world load gives the world the regions of this scene and no other (§14.6)'
-  Time:
+  time:
     type: number
     minimum: 0
     description: The world's tick-time clock at capture (§9.2). Never negative.
-  Instances:
+  instances:
     type: array
     description: Every GC of the world, in creation order (§17.2)
     items:
       type: object
       required:
-      - InstanceId
-      - Snapshot
+      - instanceId
+      - snapshot
       dependencies:
-        Rotation:
-        - Position
+        rotation:
+        - position
       additionalProperties: false
       properties:
-        InstanceId:
+        instanceId:
           type: string
-          description: 'The instance''s stable identity: the placement''s InstanceId (§18.2), or the identity
+          description: 'The instance''s stable identity: the placement''s instanceId (§18.2), or the identity
             the title gave a spawned instance. Unique in the save (§14.4.1; not checked by the schema)'
-        Controller:
+        controller:
           type: string
           description: Name of the controller configuration. Required when the instance is not a placement
             of the scene
-        Team:
+        team:
           type: string
           description: The instance's team (§17.2). Written when the instance is not a placement of the
             scene and has one
-        Position:
+        position:
           type: array
-          description: 'The instance''s anchor position as x, y, z (§17.1), when it has an anchor. Absent: the loaded instance has none; the placement''s Position is not read (§14.6)'
+          description: 'The instance''s anchor position as x, y, z (§17.1), when it has an anchor. Absent: the loaded instance has none; the placement''s position is not read (§14.6)'
           items:
             type: number
           minItems: 3
           maxItems: 3
-        Rotation:
+        rotation:
           type: array
-          description: 'The anchor''s Orientation as a quaternion x, y, z, w; identity if absent, as for a placement (§18.2). Only with Position (§14.4.1)'
+          description: 'The anchor''s orientation as a quaternion x, y, z, w; identity if absent, as for a placement (§18.2). Only with position (§14.4.1)'
           items:
             type: number
           minItems: 4
           maxItems: 4
-        Snapshot:
-          description: The instance's state (§14.2). Its OwnerActorID equals InstanceId. Every running
-            record carries an ActivationOrder (§14.3.5)
+        snapshot:
+          description: The instance's state (§14.2). Its ownerActorId equals instanceId. Every running
+            record carries an activationOrder (§14.3.5)
           allOf:
           - $ref: '#/$defs/GCSnapshot'
           - properties:
-              ActiveEffects:
+              activeEffects:
                 items:
                   if:
                     required:
-                    - ExecutionPolicyState
+                    - executionPolicyState
                     properties:
-                      ExecutionPolicyState:
+                      executionPolicyState:
                         properties:
-                          QueueIndex:
+                          queueIndex:
                             minimum: 1
                   else:
                     required:
-                    - ActivationOrder
-  Extensions:
+                    - activationOrder
+  extensions:
     type: object
     description: Runtime-specific data, by runtime name. A loader ignores what it does not know
 $defs:
   GCSnapshot:
     type: object
     required:
-    - Version
-    - OwnerActorID
-    - AttributeSets
-    - ActiveEffects
-    - GrantedAbilities
+    - version
+    - ownerActorId
+    - attributeSets
+    - activeEffects
+    - grantedAbilities
     additionalProperties: false
     properties:
       $schema:
         type: string
         description: Schema URL this document declares; ignored by runtimes
-      Version:
+      kind:
+        const: GCSnapshot
+        description: Type of this document (GCSnapshot); optional when $schema names it, and decides when both are present
+      version:
         type: integer
         description: Monotonic snapshot version for forward-compatibility checks. A version the runtime
           does not read refuses the load (unsupported-version, §14.4.1)
-      OwnerActorID:
+      ownerActorId:
         type: string
-        description: 'Reference to the snapshotted GC: in a world save, its InstanceId (§14.6)'
-      CaptureTimestamp:
+        description: 'Reference to the snapshotted GC: in a world save, its instanceId (§14.6)'
+      captureTimestamp:
         type: number
         description: 'Title-defined clock reading at capture, when the title keeps one. Not a duration
           and not tick time: only the reference point for §14.5'
-      AttributeSets:
+      attributeSets:
         type: array
         description: Base Values, one entry per registered AttributeSet
         items:
           type: object
           required:
-          - Name
-          - Attributes
+          - name
+          - attributes
           additionalProperties: false
           properties:
-            Name:
+            name:
               type: string
               description: AttributeSet name (§6)
-            Attributes:
+            attributes:
               type: array
               description: One entry per attribute registered in the set
               items:
                 type: object
                 required:
-                - Name
-                - BaseValue
+                - name
+                - baseValue
                 additionalProperties: false
                 properties:
-                  Name:
+                  name:
                     type: string
                     description: Attribute name, unique within its set
-                  BaseValue:
+                  baseValue:
                     type: number
                     description: Authoritative Base Value at capture, restored verbatim (§14.4)
-                  CurrentValue:
+                  currentValue:
                     type: number
                     description: Debug/validation copy of the Current Value at capture. Never restored
                       (§14.4 step 6)
-      ActiveEffects:
+      activeEffects:
         type: array
         description: 'Every serialized effect instance: running instances in the order they became active,
           then waiting ones grouped by queue (§14.3); a running record after a waiting one is malformed
           (§14.4.1; not checked by the schema)'
         items:
           $ref: '#/$defs/ActiveEffectRecord'
-      LastEffectHandle:
+      lastEffectHandle:
         type: string
         pattern: ^[1-9][0-9]*$
-        description: 'The greatest effect handle the GC has issued. Absent: the greatest Handle in ActiveEffects'
-      LastGrantHandle:
+        description: 'The greatest effect handle the GC has issued. Absent: the greatest handle in activeEffects'
+      lastGrantHandle:
         type: string
         pattern: ^[1-9][0-9]*$
         description: 'The greatest grant handle the GC has issued. Absent: the greatest grant handle in
           the snapshot. Not below any grant handle of the snapshot (§14.4.1; not checked by the schema)'
-      GrantedAbilities:
+      grantedAbilities:
         type: array
         description: The grants no effect instance holds, in grant order (§8.1)
         items:
           type: object
           required:
-          - AbilityClass
-          - Level
-          - Handle
+          - abilityClass
+          - level
+          - handle
           additionalProperties: false
           properties:
-            AbilityClass:
+            abilityClass:
               type: string
               description: Name of the ability definition
-            Level:
+            level:
               type: integer
               minimum: 1
               description: Level of the grant (>= 1)
-            InputID:
+            inputId:
               type: string
               description: Input Action bound to the grant (§11.2), when it has one
-            Handle:
+            handle:
               type: string
-              description: "Grant handle (§8.1), written like an effect handle: the decimal digits of a positive integer. Preserved across save and load. Unique within the snapshot, GrantHandles entries included (§14.4.1; not checked by the schema)"
+              description: "Grant handle (§8.1), written like an effect handle: the decimal digits of a positive integer. Preserved across save and load. Unique within the snapshot, grantHandles entries included (§14.4.1; not checked by the schema)"
               pattern: ^[1-9][0-9]*$
-      Regions:
+      regions:
         type: array
         description: 'The regions the GC is a member of, in the order the regions are declared (§18.3).
           Absent: none. A region listed twice is malformed; a runtime checks it (§14.4.1).'
@@ -3208,14 +3241,14 @@ $defs:
           type: object
           description: One region membership (§14.2)
           required:
-          - Region
-          - AppliedEffects
+          - region
+          - appliedEffects
           additionalProperties: false
           properties:
-            Region:
+            region:
               type: string
               description: Name of the region (§17.4)
-            AppliedEffects:
+            appliedEffects:
               type: array
               description: Handles of the instances the region applied to this GC that are still running
                 or waiting, in the order it applied them
@@ -3223,181 +3256,181 @@ $defs:
                 type: string
                 pattern: ^[1-9][0-9]*$
                 description: An effect handle (§9.9), written as the decimal digits of a positive integer
-      Stream:
+      stream:
         $ref: '#/$defs/StreamState'
         description: 'The GC''s controller stream (§14.3.6). Absent: a restore of this snapshot alone leaves the controller stream as it is; in a world load the instance has the stream of its Seed with no word drawn (§14.6)'
   ActiveEffectRecord:
     type: object
     description: One serialized effect instance (§14.3)
     required:
-    - Handle
-    - EffectClass
-    - DurationPolicy
-    - Level
+    - handle
+    - effectClass
+    - durationPolicy
+    - level
     additionalProperties: false
     properties:
-      Handle:
+      handle:
         type: string
         pattern: ^[1-9][0-9]*$
         description: This instance's handle (§9.9), written as the decimal digits of a positive integer.
           Preserved across save and load. Unique within the snapshot (§14.4.1; not checked by the schema)
-      EffectClass:
+      effectClass:
         type: string
         description: Name of the GameplayEffect definition this instance was created from
-      DurationPolicy:
+      durationPolicy:
         type: string
         enum:
         - HasDuration
         - Infinite
         description: Duration policy of the originating effect. Instant effects leave no record
-      Level:
+      level:
         type: integer
         minimum: 1
         description: 'Effect level at time of application: an integer >= 1 (§9.9)'
-      InstigatorGC:
+      instigatorGC:
         type: string
         description: 'Stable identity of the instance''s instigator. Absent: the instance has none; never
           read as self-applied (§14.3.2)'
-      SourceAbility:
+      sourceAbility:
         type: string
         description: Name of the ability that applied this instance, whenever one did (§14.3.2)
-      RemainingDuration:
+      remainingDuration:
         type: number
         exclusiveMinimum: 0
         description: Remaining duration in tick-time units, greater than zero (§14.3.1). Present if and
-          only if DurationPolicy is HasDuration
-      PeriodicState:
+          only if durationPolicy is HasDuration
+      periodicState:
         type: object
-        description: Periodic execution state (§14.3.3). Present if and only if the effect has a Period
+        description: Periodic execution state (§14.3.3). Present if and only if the effect has a period
         required:
-        - PeriodElapsed
-        - ExecutionCount
+        - periodElapsed
+        - executionCount
         additionalProperties: false
         properties:
-          PeriodElapsed:
+          periodElapsed:
             type: number
             minimum: 0
             description: Tick time elapsed since the last periodic execution (or since application, before
-              the first); 0 <= PeriodElapsed < Period. 0 on a waiting record
-          ExecutionCount:
+              the first); 0 <= periodElapsed < period. 0 on a waiting record
+          executionCount:
             type: integer
             minimum: 0
             description: 'Scheduled executions performed: n of §9.3 rule 1. The execution on application
               is not counted. 0 on a waiting record'
-      ExecutionPolicyState:
+      executionPolicyState:
         type: object
         description: Execution policy state (§14.3.4). Present if and only if the effect's policy is RunInSequence
         required:
-        - QueueIndex
+        - queueIndex
         additionalProperties: false
         properties:
-          QueueIndex:
+          queueIndex:
             type: integer
             minimum: 0
             description: 0-based position in the RunInSequence queue of its instance key. 0 is the running
               instance; higher values are waiting, in order
-      ActivationOrder:
+      activationOrder:
         type: integer
         description: Rank among the running instances of the world, in the order they became active; only
           comparisons matter (§14.3.5). Never on a waiting record. In a snapshot, on every running record
           or on none (§14.4.1; not checked by the schema)
-      CapturedAttributes:
+      capturedAttributes:
         type: object
-        description: 'Attribute values captured at application (Snapshot: true magnitudes, §9.4.2; OnApplication
+        description: 'Attribute values captured at application (snapshot: true magnitudes, §9.4.2; OnApplication
           captures, §9.5), keyed by the side the magnitude or capture names, then by attribute name'
         additionalProperties: false
         properties:
-          Source:
+          source:
             type: object
             additionalProperties: &id001
               type: number
             description: Captured values read from the source side, by attribute name
-          Target:
+          target:
             type: object
             additionalProperties: *id001
             description: Captured values read from the target, by attribute name
-      SourceLastValues:
+      sourceLastValues:
         type: object
         additionalProperties: *id001
         description: 'Value of each Attribute the instance reads from an instigator that is another GC by a late Source read (live or execution-time Source magnitude, OnExecution Source capture), keyed by attribute name. Required, for every Attribute those reads read, on a record whose instigator is another GC; a load refuses a record that lacks one (§9.4.2, §14.3.2, §14.4.1). Absent on a record whose effect makes no late Source read; an empty object reads as absent'
-      SetByCallerMagnitudes:
+      setByCallerMagnitudes:
         type: object
         additionalProperties: *id001
         description: SetByCaller magnitudes supplied at application time, keyed by data tag
-      GrantHandles:
+      grantHandles:
         type: array
         minItems: 1
-        description: "Handles of the grants this instance holds (§9.8): one for each entry of its effect's GrantedAbilities that was granted, in declaration order, skipping the entries whose ability the runtime refused. Present if and only if the instance is running and holds at least one grant; a waiting record carries none. Each unique within the snapshot, GrantedAbilities handles included (§14.4.1; not checked by the schema)"
+        description: "Handles of the grants this instance holds (§9.8): one for each entry of its effect's grantedAbilities that was granted, in declaration order, skipping the entries whose ability the runtime refused. Present if and only if the instance is running and holds at least one grant; a waiting record carries none. Each unique within the snapshot, grantedAbilities handles included (§14.4.1; not checked by the schema)"
         items:
           type: string
           pattern: ^[1-9][0-9]*$
-      Stream:
+      stream:
         $ref: '#/$defs/StreamState'
-        description: The instance's effect stream (§14.3.6). Present if and only if the effect has Executions
+        description: The instance's effect stream (§14.3.6). Present if and only if the effect has executions
     allOf:
     - if:
         properties:
-          DurationPolicy:
+          durationPolicy:
             const: HasDuration
       then:
         required:
-        - RemainingDuration
+        - remainingDuration
       else:
         not:
           required:
-          - RemainingDuration
+          - remainingDuration
     - if:
         required:
-        - ExecutionPolicyState
+        - executionPolicyState
         properties:
-          ExecutionPolicyState:
+          executionPolicyState:
             properties:
-              QueueIndex:
+              queueIndex:
                 minimum: 1
       then:
         not:
           anyOf:
           - required:
-            - ActivationOrder
+            - activationOrder
           - required:
-            - GrantHandles
+            - grantHandles
         properties:
-          PeriodicState:
+          periodicState:
             properties:
-              PeriodElapsed:
+              periodElapsed:
                 const: 0
-              ExecutionCount:
+              executionCount:
                 const: 0
-          Stream:
+          stream:
             properties:
-              Draws:
+              draws:
                 const: 0
   StreamState:
     type: object
     description: One random stream, saved with its holder (§9.5.1, §14.3.6)
     required:
-    - Profile
-    - State
-    - Increment
-    - Draws
+    - profile
+    - state
+    - increment
+    - draws
     additionalProperties: false
     properties:
-      Profile:
+      profile:
         type: string
         description: 'RNG profile name (§9.5.1): ugas-pcg32-v1 for the reference profile'
-      State:
+      state:
         type: string
         pattern: ^(0|[1-9][0-9]*)$
         description: 'Generator state: unsigned 64-bit, as a canonical decimal string (no leading zero),
           never a JSON number. A value above 2^64-1 is malformed (§14.4.1); the schema does not check
           the bound'
-      Increment:
+      increment:
         type: string
         pattern: ^([1-9][0-9]*)?[13579]$
         description: 'Stream increment: unsigned 64-bit and odd, as a canonical decimal string (no leading
           zero), never a JSON number. A value above 2^64-1 is malformed (§14.4.1); the schema does not
           check the bound'
-      Draws:
+      draws:
         type: integer
         minimum: 0
         description: Raw words drawn so far. The two initialization steps are not counted

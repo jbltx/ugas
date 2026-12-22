@@ -5,8 +5,8 @@
 # sequences feel responsive without swallowing unintended repeats.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
-Name: OnFoot
-Actions:
+name: OnFoot
+actions:
   - Fire
   - Aim
   - Reload
@@ -16,15 +16,15 @@ Actions:
   - Sprint
   - Interact
   - CycleWeapon
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - State.Alive
-Exclusive: false
-InputBuffer:
-  Enabled: true
-  BufferWindow: 0.12
-  MaxBufferSize: 2
-Metadata:
-  DisplayName: On Foot
-  Description: Default on-foot input context covering combat, movement, and general interactions
+exclusive: false
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.12
+  maxBufferSize: 2
+metadata:
+  displayName: On Foot
+  description: Default on-foot input context covering combat, movement, and general interactions

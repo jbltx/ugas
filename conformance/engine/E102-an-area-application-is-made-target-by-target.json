@@ -1,21 +1,21 @@
 {
   "id": "E102-an-area-application-is-made-target-by-target",
   "series": "E",
-  "title": "An area application is made once its query has run: the targets are taken nearest first, MaxTargets counts the ones that then fail, and one target that fails stops no other",
+  "title": "An area application is made once its query has run: the targets are taken nearest first, maxTargets counts the ones that then fail, and one target that fails stops no other",
   "spec": [
     "9.1",
     "17.2",
     "17.3"
   ],
-  "comment": "Blast is Instant, Health -10, refused by a target with State.Shielded, with an Area: a sphere of Radius 10, Affiliation Hostile, MaxTargets 3. caster is on team blue at the origin; g1 to g5 are on team red, created in that order, at 9, 2, 5, 8 and 20 units; g2 has the startup tag State.Shielded. At 1 caster applies Blast to itself: the origin is its own anchor (17.3 rule 3). The query returns the Hostile anchors within 10: g1, g2, g3, g4 (g5 is at 20; caster is not Hostile to itself). Ordered by distance (rule 5): g2 at 2, g3 at 5, g4 at 8, g1 at 9. MaxTargets 3 keeps g2, g3, g4. The applications are made in that order, each as a single-target application (rule 6): g2 has State.Shielded and its application fails (9.1 test 2), which changes nothing on g2 and stops nothing; g3 reads 90, g4 reads 90. g1 was cut by MaxTargets and reads 100. The area application is made, with three targets. caster holds nothing of it: no event of Blast is on caster. A runtime that cut in creation order hits g1 and g3 and leaves g4 at 100. One that dropped g2 before it cut hits g3, g4 and g1. One that failed the whole application because a target refused it leaves all at 100 and reports rejected.",
+  "comment": "Blast is Instant, Health -10, refused by a target with State.Shielded, with an Area: a sphere of Radius 10, Affiliation Hostile, maxTargets 3. caster is on team blue at the origin; g1 to g5 are on team red, created in that order, at 9, 2, 5, 8 and 20 units; g2 has the startup tag State.Shielded. At 1 caster applies Blast to itself: the origin is its own anchor (17.3 rule 3). The query returns the Hostile anchors within 10: g1, g2, g3, g4 (g5 is at 20; caster is not Hostile to itself). Ordered by distance (rule 5): g2 at 2, g3 at 5, g4 at 8, g1 at 9. maxTargets 3 keeps g2, g3, g4. The applications are made in that order, each as a single-target application (rule 6): g2 has State.Shielded and its application fails (9.1 test 2), which changes nothing on g2 and stops nothing; g3 reads 90, g4 reads 90. g1 was cut by maxTargets and reads 100. The area application is made, with three targets. caster holds nothing of it: no event of Blast is on caster. A runtime that cut in creation order hits g1 and g3 and leaves g4 at 100. One that dropped g2 before it cut hits g3, g4 and g1. One that failed the whole application because a target refused it leaves all at 100 and reports rejected.",
   "world": {
     "configurations": [
       {
         "name": "Mage",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "blue"
@@ -24,8 +24,8 @@
         "name": "Grunt",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "red"
@@ -33,81 +33,81 @@
     ],
     "effects": [
       {
-        "Name": "Blast",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Blast",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "State.Shielded"
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": 10,
-          "Affiliation": "Hostile",
-          "MaxTargets": 3
+        "area": {
+          "shape": "Sphere",
+          "radius": 10,
+          "affiliation": "Hostile",
+          "maxTargets": 3
         }
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Mage",
-          "InstanceId": "caster",
-          "Position": [
+          "controller": "Mage",
+          "instanceId": "caster",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g1",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g1",
+          "position": [
             9,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g2",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g2",
+          "position": [
             2,
             0,
             0
           ],
-          "StartupTags": [
+          "startupTags": [
             "State.Shielded"
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g3",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g3",
+          "position": [
             5,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g4",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g4",
+          "position": [
             8,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g5",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g5",
+          "position": [
             20,
             0,
             0

@@ -43,8 +43,8 @@ Effects on top of the core Universal Gameplay Ability System specification.
 * All entities in `entities/` validate against the same `schemas/*.json` as the core.
 * It *reuses* core state tags (`State.Alive`, `State.Dead`, `State.Debuff.Stunned`,
   `State.Buff.Regenerating`) with their core meaning; each has a source in this pack (the
-  controller's `OwnedTags`, `GE_Dead`, `GE_Stunned`, `GE_Regeneration`).
-* The damage-bucket stacking it relies on is the core modifier `Channel` mechanism
+  controller's `ownedTags`, `GE_Dead`, `GE_Stunned`, `GE_Regeneration`).
+* The damage-bucket stacking it relies on is the core modifier `channel` mechanism
   (link:../../index.html[core spec] §5.3 and §16.3), not a new construct.
 
 [[genre-attributes]]
@@ -108,8 +108,8 @@ Defined in `entities/tag_registry.yaml` (additive only):
 * *Items* — `Item.Equipped.*`, `Item.Type.*`, `Item.Rarity.Legendary`.
 * *Classes* — `Class.Barbarian|Sorcerer|Rogue`.
 
-There are no team tags: who is hostile to whom follows from the `Team` of each GC (core spec
-§17.2), queried through `Affiliation` (core spec §10.8).
+There are no team tags: who is hostile to whom follows from the `team` of each GC (core spec
+§17.2), queried through `affiliation` (core spec §10.8).
 
 [[genre-abilities]]
 == Genre Abilities
@@ -121,12 +121,12 @@ There are no team tags: who is hostile to whom follows from the `Team` of each G
   `Ability.Type.Melee` + `DamageType.Physical`, blocked while `State.Dead` /
   `State.Debuff.Stunned`, costs `15` `Mana` on a `6` cooldown, and after `0.3` applies the damage
   effect to every `Hostile` within `500`. The data form of the `GA_Whirlwind` tag-query example
-  from §16.3; its immunity test is the damage effect's `ApplicationBlockedTags`.
+  from §16.3; its immunity test is the damage effect's `applicationBlockedTags`.
 * `entities/ability_flame_strike.yaml` — `GA_FlameStrike`: the Fire Sword's skill. Tagged
   `Ability.Type.Melee` + `DamageType.Fire`, blocked like the others, costs `10` `Mana` on a `4`
   cooldown, and after `0.3` applies the damage effect to the supplied target or the nearest
   `Hostile` within `2.5`. The controller does not grant it: `GE_Weapon_FireSword` does, at
-  `Level` `2` on `Ability2`, for as long as the sword's effect runs (core spec §9.8).
+  `level` `2` on `Ability2`, for as long as the sword's effect runs (core spec §9.8).
 
 All hits are timed by a `WaitDelay` in the task list rather than by an animation event, so the
 abilities resolve the same on a runtime with no animation system.
@@ -139,13 +139,13 @@ abilities resolve the same on a runtime with no animation system.
   (`AttributeBased`, live).
 * `entities/effect_weapon_firesword.yaml` — `GE_Weapon_FireSword`: infinite equip effect;
   `+20%` `WeaponDamage` in the `DamageBonuses` channel, grants item/element tags, and grants
-  `GA_FlameStrike` (`Level` `2`, `InputID` `Ability2`). The running instance holds the grant
+  `GA_FlameStrike` (`level` `2`, `inputId` `Ability2`). The running instance holds the grant
   (core spec §9.8): it is made after the controller's own two grants, and unequipping removes the
   effect, the grant with it, and cancels an activation of `GA_FlameStrike` still running.
 * `entities/effect_basic_attack_damage.yaml` — `GE_BasicAttackDamage`: instant; subtracts the
   source's fully-aggregated `WeaponDamage` from the target's `Health`; refused by targets holding
   `Immunity.Physical`.
-* `entities/effect_regeneration.yaml` — `GE_Regeneration`: `HasDuration` `5` + `Period` `1`; five
+* `entities/effect_regeneration.yaml` — `GE_Regeneration`: `HasDuration` `5` + `period` `1`; five
   executions of `+5` `Health` (`25` in total), written to the Base Value.
 * `entities/effect_whirlwind_cost.yaml`, `entities/effect_whirlwind_cooldown.yaml` — the Instant
   `-15` `Mana` cost and the `6` cooldown granting `Cooldown.Ability.Whirlwind`.
@@ -161,7 +161,7 @@ abilities resolve the same on a runtime with no animation system.
   `ugas-schema-author` skill).
 . Keep, rename, or extend the `RPGCoreAttributes` set; add classes/skills as new
   Abilities and Effects.
-. Author new damage modifiers by choosing the right `Channel` — additive bonuses go in
+. Author new damage modifiers by choosing the right `channel` — additive bonuses go in
   `DamageBonuses`, set/legendary multipliers in `LegendaryPowers`.
 . Implement the <<engine-seams>> below in your engine.
 . Validate with `python scripts/validate_schema_examples.py` before committing.
@@ -192,9 +192,9 @@ pack plays as described.
   timing does not depend on it.
 
 | Spatial queries and affiliation
-| `MaxRange`, `Radius`, `Affiliation: Hostile` on the three abilities
+| `maxRange`, `radius`, `affiliation: Hostile` on the three abilities
 | Provide the core spec §17.2 spatial index, and give the hero and the monsters two different
-  `Team` values (core spec §17.2). `GA_BasicAttack` uses a target supplied with the activation when there is one.
+  `team` values (core spec §17.2). `GA_BasicAttack` uses a target supplied with the activation when there is one.
 
 | Title logic
 | `GE_Weapon_FireSword`, `GE_Regeneration`, `GE_Stunned`

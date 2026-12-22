@@ -8,31 +8,31 @@
     "14.4.1",
     "14.5"
   ],
-  "comment": "The check needs only the document and the game data: InstigatorGC is not OwnerActorID, and Anthem reads Charisma by a late Source read, which the record does not keep. An advance checks the document as a load does, so it is refused with the same reason and names no document.",
+  "comment": "The check needs only the document and the game data: instigatorGC is not ownerActorId, and Anthem reads Charisma by a late Source read, which the record does not keep. An advance checks the document as a load does, so it is refused with the same reason and names no document.",
   "world": {
     "attributes": [
       {
-        "Name": "Attack",
-        "BaseValue": 50
+        "name": "Attack",
+        "baseValue": 50
       },
       {
-        "Name": "Charisma",
-        "BaseValue": 10
+        "name": "Charisma",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Anthem",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Modifiers": [
+        "name": "Anthem",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
           {
-            "Attribute": "Attack",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Charisma",
-              "Coefficient": 2
+            "attribute": "Attack",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2
             }
           }
         ]
@@ -43,34 +43,34 @@
     {
       "at": 1,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Attack",
-                "BaseValue": 50
+                "name": "Attack",
+                "baseValue": 50
               },
               {
-                "Name": "Charisma",
-                "BaseValue": 10
+                "name": "Charisma",
+                "baseValue": 10
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Anthem",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "bard",
-            "RemainingDuration": 6
+            "handle": "1",
+            "effectClass": "Anthem",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "bard",
+            "remainingDuration": 6
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       },
       "by": 5,
       "as": "late"

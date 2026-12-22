@@ -3,18 +3,18 @@
 # (distance vs EffectiveRange), the hitzone multiplier (x HeadshotMultiplier on a head hit) and
 # shield-before-health absorption - so it runs through a custom Execution. ENGINE SEAM (core spec
 # 15.5): the body of ExecCalc_HitResolution is not part of this pack; a runtime without it applies
-# no damage. Immunity is data: ApplicationBlockedTags makes the application fail on a target that
-# has Immunity.Ballistic (core spec 9.1), before the calculation runs. EffectTags classifies the
+# no damage. Immunity is data: applicationBlockedTags makes the application fail on a target that
+# has Immunity.Ballistic (core spec 9.1), before the calculation runs. effectTags classifies the
 # effect and is never granted to the target.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_BallisticDamage
-DurationPolicy: Instant
-Executions:
-  - CalculatorClass: ExecCalc_HitResolution
-EffectTags:
+name: GE_BallisticDamage
+durationPolicy: Instant
+executions:
+  - calculatorClass: ExecCalc_HitResolution
+effectTags:
   - DamageType.Ballistic
-ApplicationBlockedTags:
+applicationBlockedTags:
   - Immunity.Ballistic
-GameplayCues:
+gameplayCues:
   - GameplayCue.Weapon.Impact

@@ -13,8 +13,8 @@
         "id": "bard",
         "attributes": [
           {
-            "Name": "Charisma",
-            "BaseValue": 10
+            "name": "Charisma",
+            "baseValue": 10
           }
         ]
       },
@@ -22,40 +22,40 @@
         "id": "ally",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Fanfare",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Modifiers": [
+        "name": "Fanfare",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "modifiers": [
           {
-            "Attribute": "Charisma",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Charisma",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       },
       {
-        "Name": "Song",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "Period": {
-          "Period": 1.0
+        "name": "Song",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "period": {
+          "period": 1.0
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Charisma",
-              "Coefficient": 1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 1
             }
           }
         ]

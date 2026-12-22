@@ -11,24 +11,24 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "grants": [
       {
-        "AbilityClass": "Attack",
-        "InputID": "Fire"
+        "abilityClass": "Attack",
+        "inputId": "Fire"
       }
     ],
     "effects": [
       {
-        "Name": "Sword",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike",
-            "InputID": "Fire"
+            "abilityClass": "Strike",
+            "inputId": "Fire"
           }
         ]
       }

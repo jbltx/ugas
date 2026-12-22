@@ -8,20 +8,20 @@
 # adding a second -0.4, which would sum within the channel to -0.8.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Slow
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 4.0
-ExecutionPolicy: RunInMerge
-Modifiers:
-  - Attribute: MoveSpeed
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.4
-    Channel: Debuffs
-GrantedTags:
+name: GE_Slow
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 4.0
+executionPolicy: RunInMerge
+modifiers:
+  - attribute: MoveSpeed
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.4
+    channel: Debuffs
+grantedTags:
   - Unit.State.Slowed
-GameplayCues:
+gameplayCues:
   - GameplayCue.Unit.Slowed

@@ -5,40 +5,40 @@
 # and radial scaling so diagonal walk/crouch inputs read consistently.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: Brawl
-Platform: Console
-Bindings:
-  - Action: LightAttack
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.FaceBottom
+actionSet: Brawl
+platform: Console
+bindings:
+  - action: LightAttack
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceBottom
 
-  - Action: HeavyAttack
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.FaceRight
+  - action: HeavyAttack
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceRight
 
-  - Action: Special
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.RightShoulder
+  - action: Special
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightShoulder
 
-  - Action: Block
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.LeftTrigger
-    Modifiers:
+  - action: Block
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftTrigger
+    modifiers:
       - TriggerThreshold
 
-  - Action: Move
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.LeftStick.X
-      - Device: Gamepad
-        Input: Gamepad.LeftStick.Y
-    Modifiers:
+  - action: Move
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStick.X
+      - device: Gamepad
+        input: Gamepad.LeftStick.Y
+    modifiers:
       - StickDeadzone
       - RadialScaling
-Metadata:
-  DisplayName: Brawl - Gamepad
-  Description: Console gamepad bindings for the fighting action set (two attacks, special, hold-block, stick movement)
+metadata:
+  displayName: Brawl - Gamepad
+  description: Console gamepad bindings for the fighting action set (two attacks, special, hold-block, stick movement)

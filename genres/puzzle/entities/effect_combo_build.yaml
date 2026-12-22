@@ -10,17 +10,17 @@
 # (that would be RunInMerge, which holds a single instance and so could never exceed x2).
 # ExecCalc_MatchScore reads the Current Value of ComboMultiplier.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_ComboBuild
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 2.5
-ExecutionPolicy: RunInParallel
-Modifiers:
-  - Attribute: ComboMultiplier
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.0
-GameplayCues:
+name: GE_ComboBuild
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 2.5
+executionPolicy: RunInParallel
+modifiers:
+  - attribute: ComboMultiplier
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 1.0
+gameplayCues:
   - GameplayCue.Puzzle.ComboTick

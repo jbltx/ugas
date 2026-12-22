@@ -9,42 +9,42 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Bleed",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "Period": {
-          "Period": 1.0
+        "name": "Bleed",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "period": {
+          "period": 1.0
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       },
       {
-        "Name": "Drain",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "Period": {
-          "Period": 1.0
+        "name": "Drain",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "period": {
+          "period": 1.0
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       }

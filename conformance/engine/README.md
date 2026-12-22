@@ -38,19 +38,19 @@ scenario is wrong, and the specification decides which.
 | `E06` | A wait due at the instant of a periodic execution completes before it | §5.2, §9.3, §10.7 |
 | `E07` | An execution on one controller precedes an expiry on another at the same instant, whichever was created first | §9.3, §9.4.2 |
 | `E08` | Of two hostile targets equally near, an ability without a supplied target hits the one created first | §10.8, §17.2 |
-| `E09` | A supplied target exactly at the task's `MaxRange` is hit; one just beyond is not | §10.8, §17.2, §17.3 |
+| `E09` | A supplied target exactly at the task's `maxRange` is hit; one just beyond is not | §10.8, §17.2, §17.3 |
 | `E10` | Evaluate, then write: a Modifier reads an attribute as it was before its own execution | §9.4.2 |
 | `E11` | A queued `RunInSequence` instance takes its `Snapshot` magnitude when it is queued | §9.4.2, §9.6 |
 | `E12` | A `RunInMerge` re-application captures a `Snapshot` magnitude again, also from another source | §9.4.2, §9.6 |
-| `E13` | An `AttributeBased` `Duration` that evaluates to 0 fails the application | §9.1, §9.4.2 |
-| `E14` | A queued `RunInSequence` instance evaluates its `Duration` when it is queued | §9.4.2, §9.6 |
+| `E13` | An `AttributeBased` `duration` that evaluates to 0 fails the application | §9.1, §9.4.2 |
+| `E14` | A queued `RunInSequence` instance evaluates its `duration` when it is queued | §9.4.2, §9.6 |
 | `E15` | An application whose live magnitude would close a dependency cycle fails and changes nothing | §9.1, §9.4.2 |
 | `E16` | A `RunInMerge` merge that would close a cycle through another controller fails; the instance keeps its source and end time | §9.1, §9.4.2, §9.6 |
-| `E17` | Placements are the controllers; `Position` is the anchor, `Team` the team, and a placement without a `Position` is never a target | §17.1, §17.2, §18.2 |
-| `E18` | `AttributeOverrides` replace Base Values before the configuration's startup effects | §4.3, §18.2 |
+| `E17` | Placements are the controllers; `position` is the anchor, `team` the team, and a placement without a `position` is never a target | §17.1, §17.2, §18.2 |
+| `E18` | `attributeOverrides` replace Base Values before the configuration's startup effects | §4.3, §18.2 |
 | `E19` | An override is a Base Value, not a write: the first write re-clamps it | §5.2, §5.4, §18.2 |
-| `E20` | `StartupTags` come after the configuration's effects and before `StartupEffects`, as a grant of their own | §9.1, §9.7, §18.2 |
-| `E21` | `StartupEffects` in listed order, at level 1 | §9.4.2, §9.9, §18.2 |
+| `E20` | `startupTags` come after the configuration's effects and before `startupEffects`, as a grant of their own | §9.1, §9.7, §18.2 |
+| `E21` | `startupEffects` in listed order, at level 1 | §9.4.2, §9.9, §18.2 |
 | `E22` | An override on an attribute the controller does not register: the scene is not loaded | §18.2 |
 | `E23` | A region applies on entry and removes exactly its own instance on exit; it is evaluated at load | §17.4, §18.3 |
 | `E24` | Every entry of an evaluation before any exit, whichever region is declared first | §17.4 |
@@ -61,12 +61,12 @@ scenario is wrong, and the specification decides which.
 | `E29` | Region effects have no instigator and level 1; an `Instant` one is applied once per entry | §9.4.2, §9.9, §17.4 |
 | `E30` | Overlapping regions each apply their own instance and grant their own tag | §7.2, §17.4 |
 | `E31` | A `RunInMerge` effect two regions share ends when the first is left | §9.6, §17.4 |
-| `E32` | A hierarchical `RequireTags`, an `ExcludeTags`, and matching again | §17.2, §17.4 |
+| `E32` | A hierarchical `requireTags`, an `excludeTags`, and matching again | §17.2, §17.4 |
 | `E33` | An evaluation precedes the expiry due at its instant | §9.3, §17.4 |
 | `E34` | A surface is inside; a box and a capsule are not bounding spheres; capsule end points are offsets | §17.2, §17.4 |
-| `E35` | A box follows its `Orientation` | §17.2, §17.4 |
+| `E35` | A box follows its `orientation` | §17.2, §17.4 |
 | `E36` | The racing pack's `TestTrack` scene as shipped | §17.4, §18.3 |
-| `E37` | An ability an effect grants pays its cost and applies its task effects at its entry's `Level`, not the effect's level | §9.8 rule 3, §9.9 |
+| `E37` | An ability an effect grants pays its cost and applies its task effects at its entry's `level`, not the effect's level | §9.8 rule 3, §9.9 |
 | `E38` | Removing the granting effect cancels the ability in progress before the effect's tags leave: its cleanup runs while they stand, a wait on them never completes, and nothing is refunded | §8.6, §9.8 rule 4, §10.7 |
 | `E39` | A wait of a granted ability due at the instant its effect expires completes first | §9.8, §10.7 rule 8 |
 | `E40` | A removal of the granting effect at the instant a wait is due comes first and cancels | §9.3 rule 6, §9.8 rule 4, §10.7 rule 8 |
@@ -77,19 +77,19 @@ scenario is wrong, and the specification decides which.
 | `E45` | At a `RunInSequence` hand-over the ability in progress is cancelled and the next instance grants anew | §9.6, §9.8 rule 2 |
 | `E46` | A `RunInMerge` re-application keeps the grant and the ability in progress | §9.6, §9.8 rule 2 |
 | `E47` | An entry whose ability the runtime refuses makes no grant; the effect still applies and its other entries grant | §8.3, §9.8 rule 7 |
-| `E48` | A region's effect lends an ability at its entry's `Level`; leaving cancels it and takes the grant | §9.8, §17.4 |
+| `E48` | A region's effect lends an ability at its entry's `level`; leaving cancels it and takes the grant | §9.8, §17.4 |
 | `E49` | Activation by name tries the grants of the ability in grant order and stops at the first that activates | §8.1, §8.3 |
 | `E50` | `RemoveAbility` on a grant an effect instance holds returns false and changes nothing | §4.5, §9.8 rule 5 |
 | `E51` | An Input Action attempts its grants in grant order: a title grant made before an effect's grant comes first | §8.1, §11.9 rule 4 |
 | `E52` | Activation by handle runs the grant it names, not the first in grant order, and does not fall back to another grant | §8.1, §8.3 |
 | `E53` | A destroyed controller removes its waiting instances, then its running ones; no waiting instance starts, and nothing due later at that instant happens on it | §4.3, §9.3, §9.6 |
 | `E54` | A live `Source` magnitude keeps the value its destroyed instigator has once its attempts are cancelled, before its own effects are removed | §4.3, §8.6, §9.4.2, §9.9 |
-| `E55` | An activation naming a destroyed target fails the Range check with a `MaxRange`, and without one commits, pays and selects nothing | §4.3, §8.3, §10.8, §17.3 |
+| `E55` | An activation naming a destroyed target fails the Range check with a `maxRange`, and without one commits, pays and selects nothing | §4.3, §8.3, §10.8, §17.3 |
 | `E56` | A destroyed controller reads its Base Values; an application to it or in its name, and an activation on it, are rejected | §4.3, §8.3, §9.1 |
 | `E57` | Destroying the first of three equally near targets leaves the others in creation order | §4.3, §10.8, §17.2 |
 | `E58` | Instances a destroyed controller instigated on another go on with no instigator, and execute, expire and start on schedule | §4.3, §9.6, §9.9 |
-| `E59` | A record whose instigator is another GC and whose live `Source` magnitude has no `SourceLastValues` entry: the load is refused as `content-mismatch` | §9.4.2, §14.3.2, §14.4.1 |
-| `E60` | A record whose instigator no longer exists reads its `SourceLastValues` entry, and a key its effect does not read is ignored | §9.4.2, §14.3.2, §14.4.1 |
+| `E59` | A record whose instigator is another GC and whose live `Source` magnitude has no `sourceLastValues` entry: the load is refused as `content-mismatch` | §9.4.2, §14.3.2, §14.4.1 |
+| `E60` | A record whose instigator no longer exists reads its `sourceLastValues` entry, and a key its effect does not read is ignored | §9.4.2, §14.3.2, §14.4.1 |
 | `E61` | The document of `E59` given to an advance is refused as `content-mismatch` | §9.4.2, §14.3.2, §14.4.1, §14.5 |
 | `E62` | An activation with a `seed` gives each effect its tasks apply a derived seed of its activation stream, in task order; the controller stream gives nothing | §9.5, §9.5.1, §10.7 |
 | `E63` | An activation without a `seed` takes a derived seed from its controller's stream at the start of Commit, and its effects descend from it | §8.4, §9.5, §9.5.1 |
@@ -103,7 +103,7 @@ scenario is wrong, and the specification decides which.
 | `E71` | After a world load a member is still a member: the region's tag is generated again, nothing is applied again, and the exit removes the instance the region applied and no other | §14.2, §14.4, §14.6, §17.4 |
 | `E72` | A membership whose applied effect has expired is saved with no instance, and the load does not apply the effect again | §14.2, §14.4, §14.6, §17.4 |
 | `E73` | A region's application that failed is not made again by a world load, nor by the evaluation after it, while the controller stays inside | §9.1, §14.4, §14.6, §17.4 |
-| `E74` | A record without InstigatorGC restores an instance with no instigator: its live Source magnitude reads the target, and a later save writes no InstigatorGC again | §9.4.2, §14.3.2, §14.4, §17.4 |
+| `E74` | A record without instigatorGC restores an instance with no instigator: its live Source magnitude reads the target, and a later save writes no instigatorGC again | §9.4.2, §14.3.2, §14.4, §17.4 |
 | `E75` | After a world load the executions of one instant run in the order the instances became active, across controllers, not in the order of Instances | §9.3, §9.4.2, §14.3.2, §14.3.5, §14.6 |
 | `E76` | A value captured from the source and one captured from the target under the same attribute name are saved by side and restored each to its own magnitude | §9.4.2, §14.3, §14.4, §14.6 |
 | `E77` | A world capture computes the state as if every active attempt had been cancelled, for the whole world: a value another controller keeps of the caster is of that state, and the captured world goes on | §8.6, §9.4.2, §14.2, §14.3.2, §14.4, §14.6 |
@@ -112,26 +112,26 @@ scenario is wrong, and the specification decides which.
 | `E80` | A world save restored later, over a world that went on: the clock is set to Time, the anchors and memberships are the save's, a destroyed instance exists again, and every timer resumes from what it had left | §4.2, §14.3.1, §14.4, §14.6, §17.4, §18.3 |
 | `E81` | A world load instantiates no placement the save does not list, creates an entry that is no placement from its Controller and Team, generates the owned and startup tags again, applies no startup effect, and sets the clock to the save's Time | §14.2, §14.4, §14.6, §17.2, §18.2 |
 | `E82` | A world load gives each instance the anchor of its entry and none when the entry has no Position: the placement's Position is not read | §14.6, §17.1, §17.4, §18.2 |
-| `E83` | When a record of a world save ends in the gap, the advance removes every CurrentValue of the document, also from a snapshot whose own records did not change | §9.4.2, §14.2, §14.5, §14.6 |
+| `E83` | When a record of a world save ends in the gap, the advance removes every currentValue of the document, also from a snapshot whose own records did not change | §9.4.2, §14.2, §14.5, §14.6 |
 | `E84` | Records of two controllers that start at one instant of the gap rank in the order their predecessors became active, above every record that was running, as the live world ranks them | §9.3, §9.6, §14.3.5, §14.5, §14.6 |
 | `E85` | The list of an advanced world save is one list for the document, in the order the instances became active across controllers, each entry with its Owner | §9.3, §14.5, §14.6 |
 | `E86` | An advance drops a record that expires in the gap and removes its handle from the membership that names it; the membership stays, and the load does not apply the effect again | §14.5, §14.6, §17.4 |
-| `E87` | A world save that lists one InstanceId twice is refused as malformed | §14.4.1, §14.6 |
-| `E88` | A world save with a snapshot whose OwnerActorID is not its InstanceId is refused as malformed | §14.4.1, §14.6 |
-| `E89` | A world save with a running record that carries no ActivationOrder is refused as malformed | §14.3.5, §14.4.1, §14.6 |
-| `E90` | A world save in which two records of two snapshots share an ActivationOrder is refused as malformed | §14.3.5, §14.4.1, §14.6 |
+| `E87` | A world save that lists one instanceId twice is refused as malformed | §14.4.1, §14.6 |
+| `E88` | A world save with a snapshot whose ownerActorId is not its instanceId is refused as malformed | §14.4.1, §14.6 |
+| `E89` | A world save with a running record that carries no activationOrder is refused as malformed | §14.3.5, §14.4.1, §14.6 |
+| `E90` | A world save in which two records of two snapshots share an activationOrder is refused as malformed | §14.3.5, §14.4.1, §14.6 |
 | `E91` | A world save whose Time is below 0 is refused as malformed | §14.4.1, §14.6 |
 | `E92` | A world save whose own Version the runtime does not read is refused as unsupported-version, whatever the Version of its snapshots | §14.4.1, §14.6 |
 | `E93` | A world save that names a scene the data does not have is refused as unknown-reference | §14.4.1, §14.6 |
-| `E94` | A world save entry without Controller whose InstanceId is no placement of the scene is refused as unknown-reference | §14.4.1, §14.6 |
+| `E94` | A world save entry without Controller whose instanceId is no placement of the scene is refused as unknown-reference | §14.4.1, §14.6 |
 | `E95` | A world save entry that is no placement and names a controller configuration the data does not have is refused as unknown-reference | §14.4.1, §14.6 |
 | `E96` | A world save with a membership of a region that is not a region of its scene is refused as unknown-reference | §14.4.1, §14.6, §17.4 |
 | `E97` | A world save whose live magnitudes form a cycle through two controllers is refused as dependency-cycle | §9.4.2, §14.4, §14.4.1, §14.6 |
-| `E98` | A CurrentValue copy that depends on an instance listed later in the save is checked against the whole restored world: the load is accepted | §9.4.2, §14.3.2, §14.4, §14.4.1, §14.6 |
+| `E98` | A currentValue copy that depends on an instance listed later in the save is checked against the whole restored world: the load is accepted | §9.4.2, §14.3.2, §14.4, §14.4.1, §14.6 |
 | `E99` | An advance of a world save refuses a snapshot that lacks a Base Value for an Attribute its instance registers, which the advance of a lone snapshot does not check | §14.4.1, §14.5, §14.6 |
 | `E100` | A restore of one controller's snapshot into a world that runs ranks its instances after every instance already active there, whatever they were before | §9.3, §14.3.5, §14.4 |
 | `E101` | A snapshot of one controller names the other controller that instigated its effect and keeps the value it reads; restored, the instance reads that controller live again | §4.2, §9.4.2, §14.3.2, §14.4 |
-| `E102` | An area application orders its targets by distance, cuts at MaxTargets, and applies to each in turn; a target that refuses its application stops nothing and the area application is made | §9.1, §17.3 |
+| `E102` | An area application orders its targets by distance, cuts at maxTargets, and applies to each in turn; a target that refuses its application stops nothing and the area application is made | §9.1, §17.3 |
 | `E103` | An area application whose query returns nobody, or whose one target refuses it, is made | §17.3 |
 | `E104` | Each application of an area application is made in the name of its instigator: Affiliation and a `Source: Source` magnitude read the instigator, not the controller applied to | §9.4, §17.2, §17.3 |
 | `E105` | Each application of an area application is whole before the next and reads its magnitudes at its own turn | §9.8, §17.3 |
@@ -140,7 +140,7 @@ scenario is wrong, and the specification decides which.
 | `E108` | A radius read with `Source: Target` reads the controller the application is made to, once; a radius of 0 is not made | §17.2, §17.3 |
 | `E109` | A placement's startup area effect finds the instances created before it, with its own anchor as origin | §17.3, §18.2, §18.3 |
 | `E110` | An ability whose Cost or Cooldown effect declares an Area is a grant the runtime refuses | §8.3, §9.8, §17.3 |
-| `E111` | A region whose AppliedEffects names an effect with an Area is an authoring error: the scene is not loaded | §17.3, §17.4, §18.2 |
+| `E111` | A region whose appliedEffects names an effect with an Area is an authoring error: the scene is not loaded | §17.3, §17.4, §18.2 |
 | `E112` | A cone points where its instigator's anchor faces, rotated as `q v q*`; a cone whose instigator has no anchor is not made | §17.1, §17.3 |
 | `E113` | A task that applies an effect with an Area makes one area application for each controller it selects | §10.8, §17.3 |
 | `E114` | Each application of an area application draws one seed from its target's stream before its tests; the area application itself and a cut target draw none | §9.5, §17.3 |
@@ -148,11 +148,11 @@ scenario is wrong, and the specification decides which.
 | `E116` | The controller an area application is made to gives the origin and is not tested: it is a target only when the query returns it | §17.3 |
 | `E117` | An unload destroys the instances of the scene's placements in creation order, keeps any other controller, then removes the regions with an exit for each member | §14.6, §17.4, §18.3 |
 | `E118` | A world load into a world whose scene was unloaded brings back the scene's regions and the saved instances | §14.4, §14.6, §18.3 |
-| `E119` | A `Cooldown` whose `Duration` reads a curve lasts as long as the curve gives at the level of a grant a `grant` entry made | §8.3, §9.4.2, §9.9 |
-| `E120` | An ability the configuration grants at `Level` 3 pays its cost at level 3, beside one granted at level 1 | §4.6, §8.3, §9.9 |
+| `E119` | A `cooldown` whose `duration` reads a curve lasts as long as the curve gives at the level of a grant a `grant` entry made | §8.3, §9.4.2, §9.9 |
+| `E120` | An ability the configuration grants at `level` 3 pays its cost at level 3, beside one granted at level 1 | §4.6, §8.3, §9.9 |
 | `E121` | An effect a task applies is applied at the level of a grant a `grant` entry made | §9.9, §10.8 |
-| `E122` | An effect a task applies to a target removes, by `RemoveEffectsWithTags`, the matching instance of the target and not the caster's | §9.1, §10.8 |
-| `E123` | An ability whose Cost effect lists `RemoveEffectsWithTags` is a grant the runtime refuses | §8.3, §9.1, §9.8 |
+| `E122` | An effect a task applies to a target removes, by `removeEffectsWithTags`, the matching instance of the target and not the caster's | §9.1, §10.8 |
+| `E123` | An ability whose Cost effect lists `removeEffectsWithTags` is a grant the runtime refuses | §8.3, §9.1, §9.8 |
 | `E124` | An effect an expiry applies is applied with the expired instance's instigator, and with none once that instigator is destroyed: its `Source` read then reads the target | §4.3, §9.2, §9.4.2, §9.9 |
 
 `E05`, `E06` and `E28` only tell a runtime apart when the clock is advanced in large
@@ -165,7 +165,7 @@ instant. The specification states the rules some of them pin: `E22` that a scene
 authoring error is not loaded at all (§18.2 rule 11), `E26` that a region's exits are
 decided at its turn and not computed again (§17.4 rule 6), `E33` that an evaluation
 precedes the expiries of its instant (§17.4 rule 5), and `E35` that a box's
-`Orientation` is applied as `q v q*` (§17.4, "Shape placement").
+`orientation` is applied as `q v q*` (§17.4, "Shape placement").
 
 `E37` to `E52` write their abilities inline (`world.abilities`), and `E42`, `E44`, `E50`
 and `E51` use the `trigger` and `ungrant` entries: see "Ability activation" in the core
@@ -203,8 +203,8 @@ seed, the derived seed, its rolls and the values.
 save in a scenario with a scene, and `E100` and `E101` save and restore one controller of several:
 see "World saves" in the core README. `E118` saves and loads a world around an unload.
 
-The format also writes an area application (an inline effect's `Area`, an `apply`
-entry's `origin`, a placement's `Rotation` and the `made` outcome of an `application`
+The format also writes an area application (an inline effect's `area`, an `apply`
+entry's `origin`, a placement's `rotation` and the `made` outcome of an `application`
 check) and the unload of a scene (the `unload` entry), used by `E102` to `E116` and by `E117`
 and `E118`: see "An area application" and
 "Unloading a scene" in the core README. For an area entry a runtime's driver makes the

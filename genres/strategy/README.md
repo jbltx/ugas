@@ -8,7 +8,7 @@ This pack is designed from first principles (the core spec ships no strategy cas
 provides the matching Attributes, Tags, Abilities, and Effects as schema-conformant entities, plus a
 unit and a commander configuration. Its two signature mechanics are an **economy of periodic income effects** and a
 **damage-type × armor-class mitigation matrix** (`ExecCalc_ArmorMitigation`), with **tech upgrades**
-stacking declaratively through a modifier `Channel`.
+stacking declaratively through a modifier `channel`.
 
 ## What's in this pack
 
@@ -33,7 +33,7 @@ stacking declaratively through a modifier `Channel`.
 | `entities/effect_attack_cooldown.yaml` | `GE_AttackCooldown`: 1 / AttackSpeed between auto-attacks |
 | `entities/effect_area_strike_cost.yaml` | `GE_AreaStrikeCost`: instant `-75 Energy`, the cost of `GA_AreaStrike` |
 | `entities/effect_area_strike_cooldown.yaml` | `GE_AreaStrikeCooldown`: 10 s cooldown on `GA_AreaStrike` |
-| `entities/ability_auto_attack.yaml` | `GA_AutoAttack` (unit): `Affiliation: Hostile`, `MaxRange 7.0`, AttackSpeed-paced; applies `GE_UnitDamage` |
+| `entities/ability_auto_attack.yaml` | `GA_AutoAttack` (unit): `Affiliation: Hostile`, `maxRange 7.0`, AttackSpeed-paced; applies `GE_UnitDamage` |
 | `entities/ability_construct_building.yaml` | `GA_ConstructBuilding` (commander): spend Minerals, place a site, apply `GE_Constructing` to it |
 | `entities/ability_train_unit.yaml` | `GA_TrainUnit` (commander): spend Minerals + supply; produce a unit on a cooldown |
 | `entities/ability_area_strike.yaml` | `GA_AreaStrike` (unit): spend Energy to blast hostiles around the caster with Magic damage and a slow |
@@ -60,7 +60,7 @@ Summarised from the "Engine seams" section of `spec.adoc` (core spec §15.5):
 
 - **Execution calculation** `ExecCalc_ArmorMitigation`: damage-type × armor-class matrix, then flat armor.
 - **Magnitude calculator** `MMC_ReciprocalRate`: the `1 / AttackSpeed` attack cooldown.
-- **Spatial queries and affiliation**: the `Team` of each unit behind `Affiliation: Hostile` / `Allied`; there are no faction tags.
+- **Spatial queries and affiliation**: the `team` of each unit behind `Affiliation: Hostile` / `Allied`; there are no faction tags.
 - **Presentation task** `WaitTargetData`: building placement; spawns the site and supplies it as the target.
 - **Attribute thresholds**: destroy a unit at `Health` 0 and apply `GE_SupplyRelease`; hold `GE_SupplyCapped` while `Supply + 3 > MaxSupply`.
 - **Title logic**: harvesters adding / removing `GE_MineralIncome` instances, spawning trained units, driving `BuildProgress`, routing orders and re-activating `GA_AutoAttack`.

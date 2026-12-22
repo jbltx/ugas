@@ -6,9 +6,9 @@
 # Affiliation: Hostile, relative to the caster); the effect itself carries no faction test.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_AreaStrikeDamage
-DurationPolicy: Instant
-Executions:
-  - CalculatorClass: ExecCalc_ArmorMitigation
-GameplayCues:
+name: GE_AreaStrikeDamage
+durationPolicy: Instant
+executions:
+  - calculatorClass: ExecCalc_ArmorMitigation
+gameplayCues:
   - GameplayCue.Unit.AreaStrike

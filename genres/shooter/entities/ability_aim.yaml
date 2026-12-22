@@ -4,25 +4,24 @@
 # action, so a still-held aim input re-activates the ability once the reload is over.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Aim
-Tags:
-  AbilityTags:
-    - Ability.Type.Aim
-  ActivationRequiredTags:
-    - Weapon.Equipped
-  ActivationBlockedTags:
-    - State.Reloading
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_ADS
-  - Type: WaitInputRelease
-    Params:
-      InputID: Aim
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_ADS
-Metadata:
-  DisplayName: Aim Down Sights
-  Description: Hold to aim for a tighter bullet cone at the cost of movement speed
-  Icon: ui/icons/aim.png
+name: GA_Aim
+abilityTags:
+  - Ability.Type.Aim
+activationRequiredTags:
+  - Weapon.Equipped
+activationBlockedTags:
+  - State.Reloading
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_ADS
+  - type: WaitInputRelease
+    params:
+      inputId: Aim
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_ADS
+metadata:
+  displayName: Aim Down Sights
+  description: Hold to aim for a tighter bullet cone at the cost of movement speed
+  icon: ui/icons/aim.png

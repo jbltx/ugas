@@ -10,24 +10,24 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Torch",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "GrantedTags": [
+        "name": "Torch",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedTags": [
           "State.Burning"
         ]
       },
       {
-        "Name": "Lava",
-        "DurationPolicy": "HasDuration",
-        "Duration": 6,
-        "GrantedTags": [
+        "name": "Lava",
+        "durationPolicy": "HasDuration",
+        "duration": 6,
+        "grantedTags": [
           "State.Burning"
         ]
       }

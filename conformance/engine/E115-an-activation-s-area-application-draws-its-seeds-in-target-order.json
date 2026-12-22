@@ -8,15 +8,15 @@
     "10.8",
     "17.3"
   ],
-  "comment": "Spark is Instant with one Roll, Health -NextInt(1, 7), refused by a target with State.Shielded, with an Area: a sphere of Radius 10, Affiliation Hostile, MaxTargets 3. Jolt is Instant with the same Roll and no Area. hero (team blue, Seed 1) is at the origin. The reds share Seed 7 and are created in this order: ghost, with no Position; c at 6; b at 4; a at 2, with the startup tag State.Shielded; d at 8. Kit, applied to hero at 0, has no Executions and draws nothing; it grants Storm, whose tasks are ApplyEffectToTarget with Spark, ApplyEffectToOwner with Spark, ApplyEffectToOwner with Jolt. At 1 hero activates Storm with ghost as its target and the PredictionKey Seed 42, Sub 0: every application its tasks make takes its seed from the stream of (42, 0) (9.5 rule 3), whose derived seeds are, in order, 2429506107436103504, 10757034340091904653, 17295817399450435711, 13026026207152220626. First task: the supplied target ghost is selected (no range, so no anchor is needed, 10.8) and Spark is applied to it: an area application with no origin, which is not made and draws nothing. Second task: an area application to hero. Targets by distance: a at 2, b at 4, c at 6; d is cut by MaxTargets. a draws the first seed and fails on State.Shielded. b draws the second and rolls 1: 99. c draws the third and rolls 5: 95. Third task: Jolt on hero draws the fourth and rolls 1: hero 99. No controller stream has moved: at 2 the host applies Jolt to b, which takes b's first derived seed 17454036056956194106 and rolls 1: b 98. a, d and ghost read 100. A runtime that drew in creation order (c, b, a) gives c 99. One that tested a before it drew gives b 99, c 99, hero 95. One that drew a seed for the area application that was not made gives b 95, c 99, hero 94.",
+  "comment": "Spark is Instant with one Roll, Health -NextInt(1, 7), refused by a target with State.Shielded, with an Area: a sphere of Radius 10, Affiliation Hostile, maxTargets 3. Jolt is Instant with the same Roll and no Area. hero (team blue, Seed 1) is at the origin. The reds share Seed 7 and are created in this order: ghost, with no Position; c at 6; b at 4; a at 2, with the startup tag State.Shielded; d at 8. Kit, applied to hero at 0, has no Executions and draws nothing; it grants Storm, whose tasks are ApplyEffectToTarget with Spark, ApplyEffectToOwner with Spark, ApplyEffectToOwner with Jolt. At 1 hero activates Storm with ghost as its target and the PredictionKey Seed 42, Sub 0: every application its tasks make takes its seed from the stream of (42, 0) (9.5 rule 3), whose derived seeds are, in order, 2429506107436103504, 10757034340091904653, 17295817399450435711, 13026026207152220626. First task: the supplied target ghost is selected (no range, so no anchor is needed, 10.8) and Spark is applied to it: an area application with no origin, which is not made and draws nothing. Second task: an area application to hero. Targets by distance: a at 2, b at 4, c at 6; d is cut by maxTargets. a draws the first seed and fails on State.Shielded. b draws the second and rolls 1: 99. c draws the third and rolls 5: 95. Third task: Jolt on hero draws the fourth and rolls 1: hero 99. No controller stream has moved: at 2 the host applies Jolt to b, which takes b's first derived seed 17454036056956194106 and rolls 1: b 98. a, d and ghost read 100. A runtime that drew in creation order (c, b, a) gives c 99. One that tested a before it drew gives b 99, c 99, hero 95. One that drew a seed for the area application that was not made gives b 95, c 99, hero 94.",
   "world": {
     "configurations": [
       {
         "name": "Mage",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "blue",
@@ -26,8 +26,8 @@
         "name": "Grunt",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "red",
@@ -36,47 +36,47 @@
     ],
     "effects": [
       {
-        "Name": "Kit",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Storm"
+            "abilityClass": "Storm"
           }
         ]
       },
       {
-        "Name": "Spark",
-        "DurationPolicy": "Instant",
-        "Executions": [
+        "name": "Spark",
+        "durationPolicy": "Instant",
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "State.Shielded"
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": 10,
-          "Affiliation": "Hostile",
-          "MaxTargets": 3
+        "area": {
+          "shape": "Sphere",
+          "radius": 10,
+          "affiliation": "Hostile",
+          "maxTargets": 3
         }
       },
       {
-        "Name": "Jolt",
-        "DurationPolicy": "Instant",
-        "Executions": [
+        "name": "Jolt",
+        "durationPolicy": "Instant",
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ]
@@ -84,79 +84,79 @@
     ],
     "abilities": [
       {
-        "Name": "Storm",
-        "Tasks": [
+        "name": "Storm",
+        "tasks": [
           {
-            "Type": "ApplyEffectToTarget",
-            "Params": {
-              "EffectClass": "Spark"
+            "type": "ApplyEffectToTarget",
+            "params": {
+              "effectClass": "Spark"
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Spark"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Spark"
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Jolt"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Jolt"
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Mage",
-          "InstanceId": "hero",
-          "Position": [
+          "controller": "Mage",
+          "instanceId": "hero",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "ghost"
+          "controller": "Grunt",
+          "instanceId": "ghost"
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "c",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "c",
+          "position": [
             6,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "b",
+          "position": [
             4,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "a",
+          "position": [
             2,
             0,
             0
           ],
-          "StartupTags": [
+          "startupTags": [
             "State.Shielded"
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "d",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "d",
+          "position": [
             8,
             0,
             0

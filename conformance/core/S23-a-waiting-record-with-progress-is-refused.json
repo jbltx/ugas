@@ -1,45 +1,45 @@
 {
   "id": "S23-a-waiting-record-with-progress-is-refused",
   "series": "S",
-  "title": "A waiting record with an ExecutionCount: the load is refused as malformed",
+  "title": "A waiting record with an executionCount: the load is refused as malformed",
   "spec": [
     "14.3.4",
     "14.4.1"
   ],
-  "comment": "Drain is periodic and RunInSequence. The waiting record (QueueIndex 1) has ExecutionCount 1: a waiting instance has not started. The schema gc_snapshot already rejects this, and a schema fault is malformed (14.2). The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "Drain is periodic and RunInSequence. The waiting record (queueIndex 1) has executionCount 1: a waiting instance has not started. The schema gc_snapshot already rejects this, and a schema fault is malformed (14.2). The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 10
+        "name": "Armor",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Drain",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Period": {
-          "Period": 1
+        "name": "Drain",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "period": {
+          "period": 1
         },
-        "ExecutionPolicy": "RunInSequence",
-        "Modifiers": [
+        "executionPolicy": "RunInSequence",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       }
@@ -54,52 +54,52 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 10
+                "name": "Armor",
+                "baseValue": 10
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Drain",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1.5,
-            "PeriodicState": {
-              "PeriodElapsed": 0.5,
-              "ExecutionCount": 0
+            "handle": "1",
+            "effectClass": "Drain",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1.5,
+            "periodicState": {
+              "periodElapsed": 0.5,
+              "executionCount": 0
             },
-            "ExecutionPolicyState": {
-              "QueueIndex": 0
+            "executionPolicyState": {
+              "queueIndex": 0
             }
           },
           {
-            "Handle": "2",
-            "EffectClass": "Drain",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 2,
-            "PeriodicState": {
-              "PeriodElapsed": 0,
-              "ExecutionCount": 1
+            "handle": "2",
+            "effectClass": "Drain",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 2,
+            "periodicState": {
+              "periodElapsed": 0,
+              "executionCount": 1
             },
-            "ExecutionPolicyState": {
-              "QueueIndex": 1
+            "executionPolicyState": {
+              "queueIndex": 1
             }
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       }
     }
   ],

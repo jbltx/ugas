@@ -1,7 +1,7 @@
 {
   "id": "S50-a-waiting-record-with-grant-handles-is-refused",
   "series": "S",
-  "title": "A waiting record that carries GrantHandles: the load is refused as malformed",
+  "title": "A waiting record that carries grantHandles: the load is refused as malformed",
   "spec": [
     "9.8",
     "14.3",
@@ -11,19 +11,19 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Stance",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ExecutionPolicy": "RunInSequence",
-        "GrantedAbilities": [
+        "name": "Stance",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "executionPolicy": "RunInSequence",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Parry"
+            "abilityClass": "Parry"
           }
         ]
       }
@@ -39,50 +39,50 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Mana",
-                "BaseValue": 100
+                "name": "Mana",
+                "baseValue": 100
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Stance",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1,
-            "ExecutionPolicyState": {
-              "QueueIndex": 0
+            "handle": "1",
+            "effectClass": "Stance",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1,
+            "executionPolicyState": {
+              "queueIndex": 0
             },
-            "GrantHandles": [
+            "grantHandles": [
               "1"
             ]
           },
           {
-            "Handle": "2",
-            "EffectClass": "Stance",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 2,
-            "ExecutionPolicyState": {
-              "QueueIndex": 1
+            "handle": "2",
+            "effectClass": "Stance",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 2,
+            "executionPolicyState": {
+              "queueIndex": 1
             },
-            "GrantHandles": [
+            "grantHandles": [
               "2"
             ]
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       }
     }
   ],

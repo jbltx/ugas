@@ -10,17 +10,17 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "ExecutionPolicy": "RunInMerge",
-        "GameplayCues": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "executionPolicy": "RunInMerge",
+        "gameplayCues": [
           "GameplayCue.Shield"
         ]
       }

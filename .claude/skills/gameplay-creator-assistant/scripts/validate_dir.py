@@ -2,15 +2,19 @@
 """Validate a directory of authored UGAS entities in a project that consumes UGAS.
 
 Every YAML / JSON document under the directory is validated against the UGAS
-schema bundle (`schemas/bundle.json`), which dispatches on the document's own
-`$schema` and resolves offline. On top of the schema, the set must be coherent:
+schema bundle (`schemas/bundle.json`), which dispatches on the document's `kind`,
+else on its `$schema`, and resolves offline. On top of the schema, the set must be
+coherent:
 
-  * every `$schema` is `https://ugas.jbltx.com/<version>/schemas/<type>.json`
-    with a concrete version (the `%%UGAS_VERSION%%` placeholder only means
-    something inside the UGAS repository);
+  * every document names its type: by `kind` (one of the UGAS document types), or
+    by `$schema` when it has no `kind`;
+  * a `$schema` is `https://ugas.jbltx.com/<version>/schemas/<type>.json` with a
+    concrete version (the `%%UGAS_VERSION%%` placeholder only means something
+    inside the UGAS repository). With a `kind`, a `$schema` that is not the
+    canonical URL of that kind is a note, not a failure;
   * every document names the same version, and it is the bundle's version.
 
-Cross-entity references (an ability's `Cost` naming an effect that exists, a tag
+Cross-entity references (an ability's `cost` naming an effect that exists, a tag
 declared in the registry) are checked by `check_references.py`, which ships beside
 this script and needs nothing more than this script does. It reports what
 `checkReferences` from the `@ugas/spec` npm package reports. If that file is
@@ -57,6 +61,22 @@ SCHEMA_URL = re.compile(
 )
 BUNDLE_ID = re.compile(r"^https://ugas\.jbltx\.com/(?P<version>[^/]+)/schemas/bundle\.json$")
 PACKAGE_BUNDLE = Path("node_modules/@ugas/spec/schemas/bundle.json")
+# The `kind` of each document type, and the schema file it names.
+KINDS: dict[str, str] = {
+    "AttributeSet": "attribute_set",
+    "Curve": "curve",
+    "GameplayAbility": "gameplay_ability",
+    "GameplayController": "gameplay_controller",
+    "GameplayEffect": "gameplay_effect",
+    "TagRegistry": "gameplay_tag",
+    "GCSnapshot": "gc_snapshot",
+    "InputAction": "input_action",
+    "InputActionSet": "input_action_set",
+    "InputMapping": "input_mapping",
+    "InputModifier": "input_modifier",
+    "Scene": "scene",
+    "WorldSave": "world_save",
+}
 
 
 def own_package_bundle() -> Path | None:
@@ -103,20 +123,54 @@ def load_documents(directory: Path) -> tuple[list[dict], list[dict]]:
     return documents, failures
 
 
-def check_schema_ids(documents: list[dict], allow_placeholder: bool) -> tuple[list[dict], str | None]:
-    """Check each `$schema`; return (failures, the single version named or None)."""
+def document_type(entity: dict) -> str | None:
+    """The type a document names: its `kind`, else the <type> of its `$schema`."""
+    if "kind" in entity:
+        return KINDS.get(entity["kind"]) if isinstance(entity["kind"], str) else None
+    match = SCHEMA_URL.match(str(entity.get("$schema", "")))
+    return match.group("type") if match else None
+
+
+def check_schema_ids(
+    documents: list[dict], allow_placeholder: bool, notes: list[dict] | None = None
+) -> tuple[list[dict], str | None]:
+    """Check each `kind` and `$schema`; return (failures, the single version named or None).
+
+    Notes (a `$schema` that `kind` overrides) are appended to `notes`; they never fail.
+    """
     failures: list[dict] = []
     versions: dict[str, list[str]] = {}
     for doc in documents:
-        value = doc["entity"].get("$schema")
-        if not isinstance(value, str):
+        entity = doc["entity"]
+        kind = entity.get("kind")
+        has_kind = "kind" in entity
+        if has_kind and (not isinstance(kind, str) or kind not in KINDS):
             failures.append({
                 "path": doc["path"],
-                "message": f"missing $schema; every document names its schema as "
+                "message": f"kind {kind!r} is not a UGAS document type; one of {', '.join(sorted(KINDS))}",
+            })
+            continue
+        value = entity.get("$schema")
+        if not isinstance(value, str):
+            if has_kind:
+                continue
+            failures.append({
+                "path": doc["path"],
+                "message": f"no kind and no $schema; every document names its type by kind "
+                           f"(e.g. kind: GameplayEffect) or by $schema "
                            f"{HOST}/<version>/schemas/<type>.json",
             })
             continue
         match = SCHEMA_URL.match(value)
+        if has_kind and (not match or match.group("type") != KINDS[kind]):
+            if notes is not None:
+                notes.append({
+                    "path": doc["path"],
+                    "message": f"$schema {value} is not the canonical URL of kind {kind} "
+                               f"({HOST}/<version>/schemas/{KINDS[kind]}.json); kind decides",
+                })
+            if not match:
+                continue
         if not match:
             failures.append({
                 "path": doc["path"],
@@ -174,44 +228,55 @@ def find_bundle(directory: Path, explicit: str | None, version: str | None) -> t
 # Keys commonly written for a schema property under another name, per entity type and
 # place ("" is the document root, "*" any list index). A target is a dotted path from
 # that place; the test suite checks every target exists in the schema bundle.
+ABILITY_TAG_LISTS = (
+    "abilityTags", "cancelAbilitiesWithTags", "blockAbilitiesWithTags",
+    "activationRequiredTags", "activationBlockedTags", "activationOwnedTags",
+)
 ALIASES: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
     "gameplay_effect": {
-        "": {"id": ("Name",), "duration": ("DurationPolicy", "Duration"), "cues": ("GameplayCues",)},
-        "Modifiers/*": {"op": ("Operation",)},
+        "": {"id": ("name",), "cues": ("gameplayCues",)},
+        "modifiers/*": {"op": ("operation",)},
     },
     "gameplay_ability": {
         "": {
-            "id": ("Name",),
-            "effects": ("Tasks",), "onHit": ("Tasks",), "steps": ("Tasks",),
-            "activationBlockedTags": ("Tags.ActivationBlockedTags",),
-            "blockedByTags": ("Tags.ActivationBlockedTags",),
-            "activationRequiredTags": ("Tags.ActivationRequiredTags",),
+            "id": ("name",),
+            "effects": ("tasks",), "onHit": ("tasks",), "steps": ("tasks",),
+            "blockedByTags": ("activationBlockedTags",),
+            "tags": ABILITY_TAG_LISTS, "Tags": ABILITY_TAG_LISTS,
         },
     },
     "attribute_set": {
-        "": {"id": ("Name",)},
-        "Attributes/*": {
-            "id": ("Name",),
-            "default": ("DefaultBaseValue",), "base": ("DefaultBaseValue",),
-            "initial": ("DefaultBaseValue",),
-            "min": ("Clamping.Min",), "max": ("Clamping.Max",),
+        "": {"id": ("name",)},
+        "attributes/*": {
+            "id": ("name",),
+            "default": ("defaultBaseValue",), "base": ("defaultBaseValue",),
+            "initial": ("defaultBaseValue",),
+            "clamping": ("min", "max"), "Clamping": ("min", "max"),
         },
     },
     "gameplay_controller": {
-        "": {"id": ("Name",), "abilities": ("GrantedAbilities",)},
+        "": {"id": ("name",), "grantedAbilities": ("abilities",), "GrantedAbilities": ("abilities",)},
     },
 }
 # Said after an alias target, when the target alone does not show the form.
 ALIAS_NOTES = {
-    "Tasks": ", a list of tasks such as {Type: ApplyEffectToTarget, Params: {EffectClass: <effect>}}",
-    "DurationPolicy": ": DurationPolicy is Instant, HasDuration or Infinite, Duration is {Type: ScalableFloat, Value: <time>}",
-    "GrantedAbilities": ", a list of {AbilityClass: <ability>}",
+    "tasks": ", a list of tasks such as {type: ApplyEffectToTarget, params: {effectClass: <effect>}}",
+    "abilities": ", a list of {abilityClass: <ability>}",
+    "min": " directly on the attribute; there is no clamping block",
+    "abilityTags": " (and the other tag lists) at the ability's root; there is no tags block",
 }
 
 
 def canon(key: object) -> str | None:
-    """Case- and underscore-insensitive form of a key, for hints only."""
-    return key.lower().replace("_", "") if isinstance(key, str) else None
+    """Case- and underscore-insensitive form of a key, for hints only.
+
+    The old boolean prefix goes too: `bIsRebindable` reads as `isRebindable`.
+    """
+    if not isinstance(key, str):
+        return None
+    if len(key) > 1 and key[0] == "b" and key[1].isupper():
+        key = key[1:]
+    return key.lower().replace("_", "")
 
 
 def place(path: list) -> str:
@@ -219,11 +284,10 @@ def place(path: list) -> str:
 
 
 def key_hint(key: object, allowed: list[str], aliases: dict[str, tuple[str, ...]]) -> str | None:
-    if key == "kind":
-        return "there is no 'kind': the entity type comes from $schema"
     if isinstance(key, str) and key in aliases:
         targets = aliases[key]
-        return f"did you mean {' and '.join(targets)} for {key!r}" + ALIAS_NOTES.get(targets[0], "")
+        listed = " and ".join(targets) if len(targets) < 3 else ", ".join(targets[:-1]) + " and " + targets[-1]
+        return f"did you mean {listed} for {key!r}" + ALIAS_NOTES.get(targets[0], "")
     wanted = {canon(a): a for a in allowed}
     if canon(key) in wanted:
         return f"did you mean {wanted[canon(key)]} for {key!r}"
@@ -246,8 +310,7 @@ def validate_schema(documents: list[dict], bundle: dict) -> list[dict]:
     validator = Draft7Validator(bundle)
     failures: list[dict] = []
     for doc in documents:
-        match = SCHEMA_URL.match(str(doc["entity"].get("$schema", "")))
-        kind = match.group("type") if match else None
+        kind = document_type(doc["entity"])
         errors = sorted(validator.iter_errors(doc["entity"]), key=lambda e: list(e.absolute_path))
         for error in errors:
             # The bundle's dispatch wraps each type in if/then; the cause is in the context.
@@ -272,8 +335,8 @@ def check_references(directory: Path, documents: list[dict]) -> tuple[str, list[
         return "skipped: check_references.py is not beside validate_dir.py", []
     entities: dict = {}
     for doc in documents:
-        kind = checker.schema_type(doc["entity"])
-        # A document with no `$schema` is already a failure of its own.
+        kind = document_type(doc["entity"])
+        # A document with no type is already a failure of its own.
         if kind is not None:
             entities.setdefault(kind, []).append((doc["path"], doc["entity"]))
     failures = []
@@ -291,7 +354,8 @@ def run(args: argparse.Namespace) -> dict:
     if not documents and not failures:
         raise CannotRun(f"no .yaml / .yml / .json documents under {directory}")
 
-    id_failures, version = check_schema_ids(documents, args.allow_placeholder)
+    notes: list[dict] = []
+    id_failures, version = check_schema_ids(documents, args.allow_placeholder, notes)
     failures += id_failures
     try:
         bundle, bundle_source = find_bundle(directory, args.bundle, version)
@@ -321,6 +385,7 @@ def run(args: argparse.Namespace) -> dict:
         "documents": len(documents),
         "references": references,
         "failures": failures,
+        "notes": notes,
         "all_valid": not failures,
     }
 
@@ -348,6 +413,8 @@ def main() -> int:
     else:
         for failure in report["failures"]:
             print(f"FAIL {failure['path']}: {failure['message']}")
+        for note in report["notes"]:
+            print(f"NOTE {note['path']}: {note['message']}")
         print(f"bundle:     {report['bundle']}")
         print(f"documents:  {report['documents']}")
         print(f"references: {report['references']}")

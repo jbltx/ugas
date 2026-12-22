@@ -3,11 +3,11 @@
 # to 75 - five ticks, t = 10. From 0 after a cast, the next one takes 15 ticks (30).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_AreaStrikeCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Energy
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -75.0
+name: GE_AreaStrikeCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Energy
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -75.0
