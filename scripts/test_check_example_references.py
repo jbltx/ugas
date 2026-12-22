@@ -432,6 +432,24 @@ def main() -> int:
             "StartupEffects.EffectClass 'GE_MissingActive'", "OwnedTags tag 'State.MissingOwned'",
         ),
         expect(
+            "string entries of the controller lists and the tag registry are checked as their long forms",
+            run(reg=f"""
+                $schema: {BASE}gameplay_tag.json
+                Tags:
+                  - State.Alive
+                  - State.Alive
+            """, attr=ATTRIBUTE, gc=f"""
+                $schema: {BASE}gameplay_controller.json
+                Name: GC_Hero
+                AttributeSets: [Vitals, MissingSet]
+                GrantedAbilities: [GA_MissingGrant]
+                StartupEffects: [GE_MissingActive]
+                OwnedTags: [State.Alive]
+            """),
+            "AttributeSets.Name 'MissingSet'", "GrantedAbilities.AbilityClass 'GA_MissingGrant'",
+            "StartupEffects.EffectClass 'GE_MissingActive'", "tag 'State.Alive' is already defined",
+        ),
+        expect(
             "scene controllers, parents, region effects and filters are checked",
             run(reg=REGISTRY, scene=f"""
                 $schema: {BASE}scene.json
@@ -439,6 +457,7 @@ def main() -> int:
                 Extends: [MissingParent]
                 Placements:
                   - Controller: GC_Missing
+                    StartupEffects: [GE_MissingPlacementShort]
                 Regions:
                   - Name: Mud
                     Shape: Sphere
@@ -448,6 +467,7 @@ def main() -> int:
                     Filter: {{RequireTags: [State.MissingRegionRequire]}}
             """),
             "Extends 'MissingParent' names no scene", "Placements.Controller 'GC_Missing' names no controller",
+            "Placements.StartupEffects.EffectClass 'GE_MissingPlacementShort'",
             "Regions.AppliedEffects 'GE_MissingRegionEffect'",
             "Regions.Filter.RequireTags tag 'State.MissingRegionRequire'",
         ),

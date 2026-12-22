@@ -59,9 +59,10 @@ struct Placement {
 
   /**
    * Effects applied to the instance on spawn (§9) — starting buffs, passives, loadout. The same
-   * entries as a configuration's `StartupEffects` (§4.6): an `EffectClass` and a `Level`, `1` when absent.
+   * entries as a configuration's `StartupEffects` (§4.6): an `EffectClass` and a `Level`, `1` when absent,
+   * or the string short form.
    */
-  StartupEffects?: { EffectClass: string; Level?: number }[];
+  StartupEffects?: (string | { EffectClass: string; Level?: number })[];
 
   /**
    * Base Values that replace the configuration's, before any effect is applied (rule 3) — e.g. an

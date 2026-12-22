@@ -1,7 +1,0 @@
-# label: invalid — a placement's StartupEffects entry is an EffectClass and an optional Level, as a configuration's (§18.2, §4.6), not a bare name
-$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
-Name: Arena
-Placements:
-  - Controller: Goblin
-    StartupEffects:
-      - GE_Haste

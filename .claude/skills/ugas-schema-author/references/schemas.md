@@ -192,7 +192,9 @@ properties:
   Tags:
     type: array
     items:
-      type: object
+      type: [object, string]
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+      description: "A string is the short form of {Tag: <string>} (§7)"
       required:
         - Tag
       additionalProperties: false
@@ -409,10 +411,11 @@ properties:
       - HasDuration
       - Infinite
   Duration:
-    description: Duration in tick-time units (§9.2), evaluated once at application. A static Value must be positive.
+    description: Duration in tick-time units (§9.2), evaluated once at application. A static Value, or a number, must be positive.
     allOf:
       - $ref: "#/$defs/MagnitudeDefinition"
-      - properties:
+      - exclusiveMinimum: 0
+        properties:
           Value:
             exclusiveMinimum: 0
   Period:
@@ -549,10 +552,11 @@ properties:
           - Cone
         description: "Query shape at the origin of the area application: EffectContext.WorldOrigin (§9.9) when supplied, otherwise the anchor of the GC the application is made to (§17.3). A Cone points along the instigator's facing (§17.1)."
       Radius:
-        description: "Sphere radius / cone range, evaluated once per area application, before its query. May be AttributeBased to scale with an attribute (§9.4.2): Source reads the instigator, Target the GC the application is made to. A static Value must be positive; when an evaluated one is not finite and positive, the area application is not made."
+        description: "Sphere radius / cone range, evaluated once per area application, before its query. May be AttributeBased to scale with an attribute (§9.4.2): Source reads the instigator, Target the GC the application is made to. A static Value, or a number, must be positive; when an evaluated one is not finite and positive, the area application is not made."
         allOf:
           - $ref: "#/$defs/MagnitudeDefinition"
-          - properties:
+          - exclusiveMinimum: 0
+            properties:
               Value:
                 exclusiveMinimum: 0
       HalfAngleDeg:
@@ -617,7 +621,8 @@ properties:
 
 $defs:
   MagnitudeDefinition:
-    type: object
+    type: [object, number]
+    description: "A number n is the short form of {Type: ScalableFloat, Value: n} (§9.4.2)"
     required:
       - Type
     additionalProperties: false
@@ -1332,7 +1337,6 @@ type: object
 
 required:
   - Name
-  - OwnerActor
   - AttributeSets
 additionalProperties: false
 properties:
@@ -1344,7 +1348,7 @@ properties:
     description: "Unique identifier of this controller configuration; scene placements reference it (§18.2)"
   OwnerActor:
     type: object
-    description: Logical owner of the GC (responsible for lifecycle, network authority, persistence)
+    description: "Logical owner of the GC (responsible for lifecycle, network authority, persistence). Optional: absent is the same as {} (§4.6)"
     additionalProperties: false
     properties:
       ActorID:
@@ -1369,7 +1373,8 @@ properties:
   AttributeSets:
     type: array
     items:
-      type: object
+      type: [object, string]
+      description: "A string is the short form of {Name: <string>} (§4.6)"
       additionalProperties: false
       properties:
         Name:
@@ -1392,7 +1397,8 @@ properties:
   GrantedAbilities:
     type: array
     items:
-      type: object
+      type: [object, string]
+      description: "A string is the short form of {AbilityClass: <string>} (§4.6)"
       required:
         - AbilityClass
       additionalProperties: false
@@ -1416,7 +1422,8 @@ properties:
   StartupEffects:
     type: array
     items:
-      type: object
+      type: [object, string]
+      description: "A string is the short form of {EffectClass: <string>} (§4.6)"
       required:
         - EffectClass
       additionalProperties: false
@@ -2449,7 +2456,8 @@ properties:
           type: array
           description: Effects applied to the instance on spawn, in listed order, after its configuration's startup effects and the placement's StartupTags (§18.2 rule 3); the same entries as a configuration's StartupEffects (§4.6)
           items:
-            type: object
+            type: [object, string]
+            description: "A string is the short form of {EffectClass: <string>} (§4.6)"
             required:
               - EffectClass
             additionalProperties: false

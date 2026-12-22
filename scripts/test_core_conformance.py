@@ -1016,6 +1016,13 @@ check("a pack magnitude that reads a curve is kept, with its Value",
                           "CurveInput": "Level"}, "x")
       == {"Type": "ScalableFloat", "Value": 2, "Curve": "C"}
       and R.scalar_magnitude({"Type": "ScalableFloat", "Value": 2}, "x") == 2.0)
+check("a number magnitude is its long form, a static Value",
+      R.scalar_magnitude(2, "x") == R.scalar_magnitude({"Type": "ScalableFloat", "Value": 2}, "x"))
+check("a string entry of a controller list is its long form",
+      R.long_form_controller({"Name": "GC", "AttributeSets": ["S", {"Name": "T"}],
+                              "GrantedAbilities": ["GA"], "StartupEffects": ["GE"]})
+      == {"Name": "GC", "AttributeSets": [{"Name": "S"}, {"Name": "T"}],
+          "GrantedAbilities": [{"AbilityClass": "GA"}], "StartupEffects": [{"EffectClass": "GE"}]})
 try:
     R.scalar_magnitude({"Type": "SetByCaller", "DataTag": "Data.X"}, "x")
     refused = False

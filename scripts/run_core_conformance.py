@@ -493,7 +493,8 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
                 problems.append(f"{where} names unknown configuration "
                                 f"{placement.get('Controller')!r}")
             for entry in placement.get("StartupEffects", []):
-                name = entry.get("EffectClass")
+                # A string entry is the short form of {EffectClass: <string>} (§4.6).
+                name = entry if isinstance(entry, str) else entry.get("EffectClass")
                 if name not in effects:
                     problems.append(f"{where} names unknown effect {name!r}")
         for region in regions:
@@ -1644,7 +1645,10 @@ INERT_EFFECT_FIELDS = frozenset({"$schema", "Metadata"})
 
 def scalar_magnitude(magnitude, what: str):
     """A pack `ScalableFloat` in the corpus's neutral shape: a number when it is a
-    static `Value`, the object itself when it reads a `Curve`."""
+    static `Value`, the object itself when it reads a `Curve`. A number is the short
+    form of a static `Value` (§9.4.2)."""
+    if isinstance(magnitude, (int, float)) and not isinstance(magnitude, bool):
+        return float(magnitude)
     if is_scalable(magnitude) and magnitude.get("CurveInput", "Level") == "Level":
         if set(magnitude) <= {"Type", "Value"} and "Value" in magnitude:
             return float(magnitude["Value"])
@@ -1677,6 +1681,18 @@ def grant_entries(entries: list) -> list:
             for entry in entries]
 
 
+def long_form_controller(controller: dict) -> dict:
+    """A controller configuration with each string entry of its lists in the long
+    form it is short for (§4.6): `AttributeSets` `{Name}`, `GrantedAbilities`
+    `{AbilityClass}`, `StartupEffects` `{EffectClass}`."""
+    controller = dict(controller)
+    for field, key in (("AttributeSets", "Name"), ("GrantedAbilities", "AbilityClass"),
+                       ("StartupEffects", "EffectClass")):
+        if field in controller:
+            controller[field] = [{key: e} if isinstance(e, str) else e for e in controller[field]]
+    return controller
+
+
 def pack_world(scenario: dict, genres: Path) -> dict:
     """Build the neutral world of a `pack` scenario from the pack's entity files."""
     spec = scenario["pack"]
@@ -1685,6 +1701,7 @@ def pack_world(scenario: dict, genres: Path) -> dict:
     controller = pack.get("gameplay_controller", {}).get(spec["controller"])
     if controller is None:
         raise CorpusError(f"{where}: no controller named {spec['controller']!r}")
+    controller = long_form_controller(controller)
 
     # Attributes: every attribute of the sets the controller registers, at the
     # set's DefaultBaseValue unless the controller (then the scenario) overrides.

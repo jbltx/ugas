@@ -264,5 +264,9 @@ Tags:
     Description: "Actor is immune to stun effects"
 ----
 
+A `Tags` entry MAY be written as a string that follows the naming rules (§7.1):
+`- "State.Debuff.Stunned"` is the short form of `- Tag: "State.Debuff.Stunned"`. It is the same
+document as that long form, so a runtime MUST read them alike.
+
 '''
 

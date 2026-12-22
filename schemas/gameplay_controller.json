@@ -6,7 +6,6 @@
   "type": "object",
   "required": [
     "Name",
-    "OwnerActor",
     "AttributeSets"
   ],
   "additionalProperties": false,
@@ -21,7 +20,7 @@
     },
     "OwnerActor": {
       "type": "object",
-      "description": "Logical owner of the GC (responsible for lifecycle, network authority, persistence)",
+      "description": "Logical owner of the GC (responsible for lifecycle, network authority, persistence). Optional: absent is the same as {} (§4.6)",
       "additionalProperties": false,
       "properties": {
         "ActorID": {
@@ -52,7 +51,11 @@
     "AttributeSets": {
       "type": "array",
       "items": {
-        "type": "object",
+        "type": [
+          "object",
+          "string"
+        ],
+        "description": "A string is the short form of {Name: <string>} (§4.6)",
         "additionalProperties": false,
         "properties": {
           "Name": {
@@ -83,7 +86,11 @@
     "GrantedAbilities": {
       "type": "array",
       "items": {
-        "type": "object",
+        "type": [
+          "object",
+          "string"
+        ],
+        "description": "A string is the short form of {AbilityClass: <string>} (§4.6)",
         "required": [
           "AbilityClass"
         ],
@@ -110,7 +117,11 @@
     "StartupEffects": {
       "type": "array",
       "items": {
-        "type": "object",
+        "type": [
+          "object",
+          "string"
+        ],
+        "description": "A string is the short form of {EffectClass: <string>} (§4.6)",
         "required": [
           "EffectClass"
         ],

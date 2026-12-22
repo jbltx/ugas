@@ -485,6 +485,10 @@ The result is `Value` when only `Value` is present, `Curve(x)` when only `Curve`
 `Value × Curve(x)` when both are. `x` is selected by `CurveInput`; `Level` — the `EffectSpec.Level`
 of the application (§9.9) — is the default and the only input this specification defines.
 
+A magnitude MAY be written as a number, a `Duration` included: `Magnitude: 25.0` is the short form
+of `Magnitude: { Type: ScalableFloat, Value: 25.0 }`. It is the same document as that long form, so
+a runtime MUST read them alike, and every rule for a static `Value` holds for the number.
+
 A curve is a named table of points, each an input `In` and the output `Out` the curve has there. It
 is data, written as a `curve` entity (§9.10):
 
