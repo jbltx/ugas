@@ -1,0 +1,6 @@
+# label: invalid — an effects entry has effect and target only (§8)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+name: GA_Fireball
+effects:
+  - effect: GE_FireballDamage
+    level: 2

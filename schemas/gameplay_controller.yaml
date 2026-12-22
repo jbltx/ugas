@@ -14,8 +14,10 @@ properties:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayController
-    description: Type of this document (GameplayController); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayController
+      - Controller
+    description: Type of this document (GameplayController, or its short value Controller); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: "Unique identifier of this controller configuration; scene placements reference it (§18.2)"

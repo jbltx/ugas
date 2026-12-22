@@ -4,7 +4,6 @@
 type: object
 required:
   - name
-  - durationPolicy
 allOf:
   - if:
       required:
@@ -41,19 +40,47 @@ allOf:
       properties:
         durationPolicy:
           const: HasDuration
+  # Without durationPolicy, the inferred policy (§9.2): Instant when there is no duration,
+  # so no granted tags or abilities; and expirationEffects needs a duration (HasDuration).
+  - if:
+      not:
+        anyOf:
+          - required:
+              - durationPolicy
+          - required:
+              - duration
+    then:
+      not:
+        anyOf:
+          - required:
+              - grantedTags
+          - required:
+              - grantedAbilities
+  - if:
+      required:
+        - expirationEffects
+    then:
+      anyOf:
+        - required:
+            - durationPolicy
+        - required:
+            - duration
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayEffect
-    description: Type of this document (GameplayEffect); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayEffect
+      - Effect
+    description: Type of this document (GameplayEffect, or its short value Effect); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: Unique effect identifier
   durationPolicy:
     type: string
+    description: "Optional: when absent it is HasDuration if the document has duration, else Instant (§9.2). Infinite is always written."
     enum:
       - Instant
       - HasDuration
@@ -67,7 +94,11 @@ properties:
           value:
             exclusiveMinimum: 0
   period:
-    type: object
+    type:
+      - object
+      - number
+    description: "Periodic execution (§9.3). A number n is the short form of {period: n}."
+    exclusiveMinimum: 0
     required:
       - period
     additionalProperties: false

@@ -106,6 +106,7 @@ function main(argv: string[]): number {
   let changed = 0;
   let seen = 0;
   let unplaced = 0;
+  let conflicts = 0;
   let untyped = 0;
   let failed = 0;
   for (const input of inputs) {
@@ -141,6 +142,10 @@ function main(argv: string[]): number {
           unplaced++;
           console.log(`unplaced ${where}: ${u}`);
         }
+        for (const c of d.conflicts) {
+          conflicts++;
+          console.log(`warning ${where}: ${c} written in both spellings; the camelCase value is kept`);
+        }
       }
       if (r.changed) {
         changed++;
@@ -155,9 +160,9 @@ function main(argv: string[]): number {
       }
     }
   }
-  console.log(`${seen} file(s) read, ${changed} ${check ? 'to change' : 'changed'}, ${unplaced} key(s) not placed, ${untyped} document(s) not typed, ${failed} error(s)`);
+  console.log(`${seen} file(s) read, ${changed} ${check ? 'to change' : 'changed'}, ${unplaced} key(s) not placed, ${conflicts} key(s) in both spellings, ${untyped} document(s) not typed, ${failed} error(s)`);
   if (failed) return 1;
-  return check && changed ? 1 : 0;
+  return check && (changed || conflicts) ? 1 : 0;
 }
 
 process.exitCode = main(process.argv.slice(2));

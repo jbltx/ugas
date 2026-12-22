@@ -5,8 +5,7 @@
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Appendix B",
   "type": "object",
   "required": [
-    "name",
-    "durationPolicy"
+    "name"
   ],
   "allOf": [
     {
@@ -79,6 +78,61 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "durationPolicy"
+              ]
+            },
+            {
+              "required": [
+                "duration"
+              ]
+            }
+          ]
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "grantedTags"
+              ]
+            },
+            {
+              "required": [
+                "grantedAbilities"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "expirationEffects"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "durationPolicy"
+            ]
+          },
+          {
+            "required": [
+              "duration"
+            ]
+          }
+        ]
+      }
     }
   ],
   "additionalProperties": false,
@@ -88,8 +142,11 @@
       "description": "Schema URL this document declares; ignored by runtimes"
     },
     "kind": {
-      "const": "GameplayEffect",
-      "description": "Type of this document (GameplayEffect); optional when $schema names it, and decides when both are present"
+      "enum": [
+        "GameplayEffect",
+        "Effect"
+      ],
+      "description": "Type of this document (GameplayEffect, or its short value Effect); optional when $schema names it, and decides when both are present"
     },
     "name": {
       "type": "string",
@@ -97,6 +154,7 @@
     },
     "durationPolicy": {
       "type": "string",
+      "description": "Optional: when absent it is HasDuration if the document has duration, else Instant (§9.2). Infinite is always written.",
       "enum": [
         "Instant",
         "HasDuration",
@@ -120,7 +178,12 @@
       ]
     },
     "period": {
-      "type": "object",
+      "type": [
+        "object",
+        "number"
+      ],
+      "description": "Periodic execution (§9.3). A number n is the short form of {period: n}.",
+      "exclusiveMinimum": 0,
       "required": [
         "period"
       ],

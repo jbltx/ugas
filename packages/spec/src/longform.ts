@@ -36,6 +36,8 @@ function expandShort(s: Schema, v: unknown): Record<string, unknown> | undefined
   const props = (s.properties ?? {}) as Record<string, unknown>;
   if (typeof v === 'number' && (t.includes('number') || t.includes('integer'))) {
     if ('type' in props && 'value' in props) return { type: 'ScalableFloat', value: v };
+    // An effect's period (§9.3): a number n is {period: n}.
+    if (Array.isArray(s.required) && s.required.length === 1 && s.required[0] === 'period' && 'period' in props) return { period: v };
     return undefined;
   }
   if (typeof v === 'string' && t.includes('string')) {
@@ -81,14 +83,73 @@ function walk(root: Schema, schema: Schema, v: unknown, depth: number): unknown 
   return out;
 }
 
+/** Short kind values (§1.3) and the long value each stands for. */
+const SHORT_KINDS: Record<string, string> = { Effect: 'GameplayEffect', Ability: 'GameplayAbility', Controller: 'GameplayController' };
+
+/** The type a document names: its `kind` (long or short value), else its `$schema`. */
+function typeOf(document: unknown): EntityType | undefined {
+  if (!document || typeof document !== 'object' || Array.isArray(document)) return undefined;
+  const d = document as Record<string, unknown>;
+  if (typeof d.kind === 'string') {
+    const kind = SHORT_KINDS[d.kind] ?? d.kind;
+    for (const [t, s] of Object.entries(schemas)) {
+      const k = ((s as Schema).properties as Record<string, Schema> | undefined)?.kind;
+      const values = k ? (Array.isArray(k.enum) ? k.enum : [k.const]) : [];
+      if (values.includes(kind)) return t as EntityType;
+    }
+    return undefined;
+  }
+  const m = typeof d.$schema === 'string' ? /\/schemas\/([a-z_]+)\.json$/.exec(d.$schema) : null;
+  return m && Object.hasOwn(schemas, m[1]) ? (m[1] as EntityType) : undefined;
+}
+
+/** The expansions the schema walk does not make: renamed keys and inferred values. */
+function finish(doc: unknown, type: EntityType): unknown {
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return doc;
+  const d = doc as Record<string, unknown>;
+  if (typeof d.kind === 'string' && Object.hasOwn(SHORT_KINDS, d.kind)) d.kind = SHORT_KINDS[d.kind];
+  if (type === 'gameplay_effect') {
+    // §9.2: an absent durationPolicy is HasDuration with a duration, else Instant.
+    if (!('durationPolicy' in d)) {
+      const out: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(d)) {
+        out[k] = v;
+        if (k === 'name') out.durationPolicy = 'duration' in d ? 'HasDuration' : 'Instant';
+      }
+      if (!('durationPolicy' in out)) out.durationPolicy = 'duration' in d ? 'HasDuration' : 'Instant';
+      return out;
+    }
+  }
+  if (type === 'gameplay_ability' && Array.isArray(d.effects) && !('tasks' in d)) {
+    // §8, §10.8: the effects list is one ApplyEffectTo* task per entry, in listed order.
+    const tasks = d.effects.map((e) => {
+      const entry = (e && typeof e === 'object' ? e : { effect: e }) as Record<string, unknown>;
+      const type = entry.target === 'Target' ? 'ApplyEffectToTarget' : 'ApplyEffectToOwner';
+      return { type, params: { effectClass: entry.effect } };
+    });
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(d)) {
+      if (k === 'effects') out.tasks = tasks;
+      else out[k] = v;
+    }
+    return out;
+  }
+  return d;
+}
+
 /**
  * The document with every short form expanded: a number where a magnitude is taken becomes
- * `{type: ScalableFloat, value: n}`; a string entry of a controller's `attributeSets`,
- * `abilities` or `startupEffects`, of a scene placement's `startupEffects` and of a tag
- * registry's `tags` becomes its object. Returns a new value; the input is not changed.
+ * `{type: ScalableFloat, value: n}`; a number `period` of an effect becomes `{period: n}`; a
+ * string entry of a controller's `attributeSets`, `abilities` or `startupEffects`, of a scene
+ * placement's `startupEffects` and of a tag registry's `tags` becomes its object; an effect
+ * without `durationPolicy` gets the inferred one; an ability's `effects` becomes its `tasks`;
+ * a short `kind` value becomes the long one. `type` defaults to the document's own type (its
+ * `kind`, else its `$schema`). Returns a new value; the input is not changed.
  */
-export function longForm<T = unknown>(document: T, type: EntityType): T {
-  const root = schemas[type] as unknown as Schema;
-  if (!root) throw new Error(`unknown document type ${String(type)}`);
-  return walk(root, root, structuredClone(document), 0) as T;
+export function longForm<T = unknown>(document: T, type?: EntityType): T {
+  const t = type ?? typeOf(document);
+  if (!t) throw new Error('the document names no type: pass one, or give it a kind or a $schema');
+  const root = schemas[t] as unknown as Schema;
+  if (!root) throw new Error(`unknown document type ${String(t)}`);
+  return finish(walk(root, root, structuredClone(document), 0), t) as T;
 }

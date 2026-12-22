@@ -12,7 +12,7 @@
 //
 // Rules (design D1, D3, D4): a property name loses its capital first letter, with the
 // `exceptions` below; a controller configuration's `GrantedAbilities` is `abilities`; each
-// entity type takes an optional root `kind`.
+// entity type takes an optional root `kind`; an ability takes `effects`, unchanged.
 //
 // The map is frozen since the migration: the script refuses converted schemas.
 //
@@ -122,6 +122,12 @@ function buildType(type, schema, nodes, renames, moves) {
       node.properties ??= {};
       if (node.properties.kind) throw new Error(`${type}: already declares a root kind`);
       node.properties.kind = { to: 'kind', node: null, const: kind };
+    }
+    // An ability's `effects` list (a short form of its tasks, added after the migration) is
+    // a camelCase key already: declared so the converter places it and renames nothing in it.
+    if ((type === 'gameplay_ability' && ptr === '') || (type === SCENARIO.type && ptr === '/definitions/ability')) {
+      node.properties ??= {};
+      node.properties.effects = { to: 'effects', node: null };
     }
     if (sub.patternProperties) {
       node.patternProperties = {};

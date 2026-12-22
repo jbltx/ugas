@@ -11,7 +11,7 @@ same directory:
   (modifier, duration, area.radius) -> attribute (§9), curve in any magnitude
   -> curve (§9.4.2); grantedAbilities[] abilityClass -> ability, inputId ->
   input action; expirationEffects[] -> effect (§9.2)
-- ability: cost / cooldown and task params.effectClass -> effect (§8.5), task
+- ability: cost / cooldown, task params.effectClass and effects[] effect -> effect (§8.5), task
   params.inputId (WaitInputRelease, WaitInputPressed) -> input action (§10.3)
 - controller: attributeSets[] name -> attribute set, attributes[].name ->
   attribute, abilities[].abilityClass -> ability, startupEffects[].effectClass
@@ -130,6 +130,10 @@ KINDS = {
     "Curve": "curve",
     "GCSnapshot": "gc_snapshot",
     "WorldSave": "world_save",
+    # Short kind values (§1.3).
+    "Effect": "gameplay_effect",
+    "Ability": "gameplay_ability",
+    "Controller": "gameplay_controller",
 }
 
 # The root properties of each type ($schema and kind aside), from schemas/. A typed
@@ -145,7 +149,7 @@ ROOT_PROPERTIES = {
     "gameplay_ability": (
         "name", "abilityTags", "blockAbilitiesWithTags", "cancelAbilitiesWithTags",
         "activationRequiredTags", "activationBlockedTags", "activationOwnedTags", "cost",
-        "cooldown", "instancing", "maxRange", "asyncValidation", "tasks", "metadata",
+        "cooldown", "instancing", "maxRange", "asyncValidation", "tasks", "effects", "metadata",
     ),
     "gameplay_tag": ("tags",),
     "gameplay_controller": (
@@ -352,6 +356,12 @@ def check_entities(entities: dict, scope: str) -> list[str]:
 
     effects_by_name = {e.get("name"): e for _, e in entities.get("gameplay_effect", [])}
 
+    def policy(effect: dict):
+        """The effect's durationPolicy; absent, HasDuration with a duration, else Instant (§9.2)."""
+        if "durationPolicy" in effect:
+            return effect["durationPolicy"]
+        return "HasDuration" if "duration" in effect else "Instant"
+
     def task_refs(src: str, task_list) -> None:
         for task in items(task_list):
             for key, value in mapping(mapping(task).get("params")).items():
@@ -373,11 +383,11 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         # §8.3: a Cost effect is Instant; a Cooldown effect is durational and grants a
         # Cooldown.* tag, because that tag is the cooldown check.
         cost = effects_by_name.get(ability.get("cost")) if ability.get("cost") is not None else None
-        if cost is not None and cost.get("durationPolicy") != "Instant":
+        if cost is not None and policy(cost) != "Instant":
             errors.append(f"{src}: cost '{ability['cost']}' must be an Instant effect (§8.3)")
         cooldown = effects_by_name.get(ability.get("cooldown")) if ability.get("cooldown") is not None else None
         if cooldown is not None:
-            if cooldown.get("durationPolicy") == "Instant":
+            if policy(cooldown) == "Instant":
                 errors.append(f"{src}: cooldown '{ability['cooldown']}' must be a durational effect (§8.3)")
             if not any(isinstance(t, str) and t.startswith("Cooldown.") for t in items(cooldown.get("grantedTags"))):
                 errors.append(f"{src}: cooldown '{ability['cooldown']}' grants no Cooldown.* tag (§8.3)")
@@ -388,6 +398,9 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         for field in ABILITY_TAG_FIELDS:
             tags(src, field, ability.get(field))
         task_refs(src, ability.get("tasks"))
+        # The effects list is the short form of ApplyEffectTo* tasks (§8, §10.8).
+        for entry in entries(ability.get("effects"), "effect"):
+            expect(src, "effects.effect", mapping(entry).get("effect"), "effect")
 
     set_attributes = {
         aset.get("name"): {a.get("name") for a in items(aset.get("attributes"))}

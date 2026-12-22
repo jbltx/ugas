@@ -1,0 +1,9 @@
+# label: valid — an ability's effects list is its tasks: a string is {effect: <string>}, target Self (ApplyEffectToOwner) by default, Target is ApplyEffectToTarget (§8, §10.8)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+name: GA_Fireball
+effects:
+  - GE_ManaSurge
+  - effect: GE_FireballDamage
+    target: Target
+  - effect: GE_Warmth
+    target: Self

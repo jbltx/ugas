@@ -1,0 +1,10 @@
+# label: valid — a number period n is {period: n} (§9.3)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Poison
+durationPolicy: HasDuration
+duration: 6
+period: 1
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: -3

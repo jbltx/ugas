@@ -79,6 +79,10 @@ KINDS: dict[str, str] = {
     "InputModifier": "input_modifier",
     "Scene": "scene",
     "WorldSave": "world_save",
+    # Short kind values (§1.3).
+    "Effect": "gameplay_effect",
+    "Ability": "gameplay_ability",
+    "Controller": "gameplay_controller",
 }
 
 
@@ -243,7 +247,7 @@ ALIASES: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
     "gameplay_ability": {
         "": {
             "id": ("name",),
-            "effects": ("tasks",), "onHit": ("tasks",), "steps": ("tasks",),
+            "onHit": ("tasks",), "steps": ("tasks",),
             "blockedByTags": ("activationBlockedTags",),
             "tags": ABILITY_TAG_LISTS, "Tags": ABILITY_TAG_LISTS,
         },
@@ -309,12 +313,27 @@ def hint(error, kind: str | None) -> str | None:
     return None
 
 
+def schema_url_type(entity: dict) -> str | None:
+    """The <type> the document's `$schema` names, whatever its `kind` says."""
+    match = SCHEMA_URL.match(str(entity.get("$schema", "")))
+    return match.group("type") if match else None
+
+
 def validate_schema(documents: list[dict], bundle: dict) -> list[dict]:
     validator = Draft7Validator(bundle)
     failures: list[dict] = []
     for doc in documents:
-        kind = document_type(doc["entity"])
-        errors = sorted(validator.iter_errors(doc["entity"]), key=lambda e: list(e.absolute_path))
+        entity = doc["entity"]
+        kind = document_type(entity)
+        errors = sorted(validator.iter_errors(entity), key=lambda e: list(e.absolute_path))
+        # An unknown `kind` is the file's error (check_schema_ids), but when `$schema` names
+        # a type the body is also checked against it, so one round shows every error.
+        body_type = schema_url_type(entity)
+        if kind is None and "kind" in entity and body_type in bundle.get("$defs", {}):
+            body = {k: v for k, v in entity.items() if k != "kind"}
+            body_validator = Draft7Validator({"$ref": f"#/$defs/{body_type}", "$defs": bundle["$defs"]})
+            errors += sorted(body_validator.iter_errors(body), key=lambda e: list(e.absolute_path))
+            kind = body_type
         for error in errors:
             # The bundle's dispatch wraps each type in if/then; the cause is in the context.
             leaf = error

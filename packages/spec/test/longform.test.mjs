@@ -18,6 +18,13 @@ const SHORT_FORMS = [
   ['effect_number_magnitudes.yaml', 'gameplay_effect'],
   ['scene_placement_short_forms.yaml', 'scene'],
   ['tag_registry_short_forms.yaml', 'gameplay_tag'],
+  ['ability_effects_list.yaml', 'gameplay_ability'],
+  ['effect_inferred_has_duration.yaml', 'gameplay_effect'],
+  ['effect_inferred_instant.yaml', 'gameplay_effect'],
+  ['effect_number_period.yaml', 'gameplay_effect'],
+  ['kind_short_effect.yaml', 'gameplay_effect'],
+  ['kind_short_ability.yaml', 'gameplay_ability'],
+  ['kind_short_controller.yaml', 'gameplay_controller'],
 ];
 
 /** Paths of values that are still a short form: a number magnitude or a string list entry. */
@@ -28,10 +35,15 @@ function shortForms(type, doc) {
     gameplay_tag: [doc.tags],
     scene: (doc.placements ?? []).map((p) => p.startupEffects),
     gameplay_effect: [],
+    gameplay_ability: [doc.effects],
   }[type];
   for (const list of lists) for (const e of list ?? []) if (typeof e === 'string') found.push(e);
-  JSON.stringify(doc, (k, v) => {
-    if (['magnitude', 'duration', 'period'].includes(k) && typeof v === 'number') found.push(`${k}=${v}`);
+  if (type === 'gameplay_effect' && !('durationPolicy' in doc)) found.push('no durationPolicy');
+  if (type === 'gameplay_ability' && 'effects' in doc) found.push('effects');
+  if (['Effect', 'Ability', 'Controller'].includes(doc.kind)) found.push(`kind=${doc.kind}`);
+  JSON.stringify(doc, function (k, v) {
+    // A number `period` is a short form at an effect's root only: inside {period: n} it is the long form.
+    if ((['magnitude', 'duration'].includes(k) || (k === 'period' && this === doc)) && typeof v === 'number') found.push(`${k}=${v}`);
     return v;
   });
   return found;
@@ -68,4 +80,29 @@ test('longForm leaves long-form documents and other numbers and strings alone', 
     const type = doc.$schema.match(/schemas\/([a-z_]+)\.json$/)[1];
     assert.deepEqual(longForm(doc, type), doc, file);
   }
+});
+
+test('longForm writes the step-three long forms', () => {
+  const ga = longForm({ kind: 'Ability', name: 'GA_F', effects: ['GE_A', { effect: 'GE_B', target: 'Target' }, { effect: 'GE_C', target: 'Self' }] });
+  assert.deepEqual(ga, {
+    kind: 'GameplayAbility',
+    name: 'GA_F',
+    tasks: [
+      { type: 'ApplyEffectToOwner', params: { effectClass: 'GE_A' } },
+      { type: 'ApplyEffectToTarget', params: { effectClass: 'GE_B' } },
+      { type: 'ApplyEffectToOwner', params: { effectClass: 'GE_C' } },
+    ],
+  });
+  assert.equal(longForm({ name: 'GE', duration: 2 }, 'gameplay_effect').durationPolicy, 'HasDuration');
+  assert.equal(longForm({ name: 'GE' }, 'gameplay_effect').durationPolicy, 'Instant');
+  assert.equal(longForm({ name: 'GE', durationPolicy: 'Infinite' }, 'gameplay_effect').durationPolicy, 'Infinite');
+  assert.deepEqual(longForm({ kind: 'Effect', name: 'GE', duration: 2, period: 0.5 }).period, { period: 0.5 });
+  assert.equal(longForm({ kind: 'Controller', name: 'GC', attributeSets: ['S'] }).kind, 'GameplayController');
+});
+
+test('longForm takes its type from kind, else $schema, and throws when neither names one', () => {
+  const ge = { $schema: 'https://ugas.jbltx.com/v1/schemas/gameplay_effect.json', name: 'GE', duration: 3 };
+  assert.deepEqual(longForm(ge), longForm(ge, 'gameplay_effect'));
+  assert.throws(() => longForm({ name: 'GE' }), /names no type/);
+  assert.throws(() => longForm({ kind: 'Cue', name: 'X' }), /names no type/);
 });

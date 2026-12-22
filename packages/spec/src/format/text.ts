@@ -24,6 +24,8 @@ export interface DocumentReport {
   moved: number;
   /** Paths (old keys) of keys no schema place declares, kept as they are. */
   unplaced: string[];
+  /** Keys written in both spellings (old path -> new key): the old one is removed, the camelCase value kept. */
+  conflicts: string[];
 }
 
 export interface TextResult {
@@ -99,6 +101,25 @@ function dedent(lines: string[], delta: number): string[] {
     while (n < delta && l[n] === ' ') n++;
     return l.slice(n);
   });
+}
+
+/** Remove a pair (a key written again in its new spelling), with its separating comma in flow. */
+function dropEdit(text: string, ref: PairRef): Edit {
+  const { pair, parent } = ref;
+  const keyStart = ((pair.key as YNode).range as number[])[0];
+  const valueEnd = ((pair.value ?? pair.key) as YNode).range![1];
+  if (parent.flow) {
+    let s = keyStart;
+    let e = valueEnd;
+    const after = /^\s*,\s*/.exec(text.slice(e));
+    if (after) e += after[0].length;
+    else {
+      const before = /,\s*$/.exec(text.slice(0, s));
+      if (before) s -= before[0].length;
+    }
+    return { start: s, end: e, text: '' };
+  }
+  return { start: lineStart(text, keyStart), end: Math.min(text.length, lineEnd(text, valueEnd - 1) + 1), text: '' };
 }
 
 /** Replace a moved pair by the entries of its mapping value. */
@@ -190,20 +211,22 @@ export function convertText(text: string, options: ConvertTextOptions = {}): Tex
     const tree = toTree(doc.contents as YNode, null);
     const t = typed(tree.js);
     if (!t.type) {
-      reports.push({ index, type: null, by: null, ...(t.note ? { note: t.note } : {}), renamed: 0, moved: 0, unplaced: [] });
+      reports.push({ index, type: null, by: null, ...(t.note ? { note: t.note } : {}), renamed: 0, moved: 0, unplaced: [], conflicts: [] });
       return;
     }
     const p = plan(tree, t.type);
     const renames = p.actions.filter((a): a is Extract<Action<PairRef>, { kind: 'rename' }> => a.kind === 'rename');
     for (const a of renames) edits.push(renameEdit(text, a));
+    for (const a of p.actions) if (a.kind === 'drop') edits.push(dropEdit(text, a.ref));
     reports.push({
       index,
       type: t.type,
       by: t.by,
       ...('note' in t && t.note ? { note: t.note } : {}),
       renamed: renames.length,
-      moved: p.actions.length - renames.length,
+      moved: p.actions.filter((a) => a.kind === 'move').length,
       unplaced: p.unplaced,
+      conflicts: p.conflicts,
     });
   });
   if (errors.length) return { text, changed: false, documents: reports, errors };

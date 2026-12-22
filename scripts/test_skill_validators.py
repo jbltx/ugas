@@ -126,6 +126,44 @@ class ValidatorTests(Workspace):
                 self.assertIn("startupEffects.effectClass 'GE_Missing' names no effect", self.messages(report))
             shutil.rmtree(self.tmp / "knight-loadout")
 
+    def test_the_step_three_short_forms_are_valid_and_their_names_are_checked(self):
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("fireball")
+                ability = directory / "ability_fireball.yaml"
+                self.edit(ability, "tasks:\n  - type: ApplyEffectToTarget\n    params:\n      effectClass: GE_FireballDamage",
+                          "effects:\n  - {effect: GE_FireballDamage, target: Target}")
+                self.edit(ability, f"$schema: https://ugas.jbltx.com/{VERSION}/schemas/gameplay_ability.json",
+                          "kind: Ability")
+                cost = directory / "effect_fireball_cost.yaml"
+                self.edit(cost, "durationPolicy: Instant\n", "")
+                self.edit(cost, f"$schema: https://ugas.jbltx.com/{VERSION}/schemas/gameplay_effect.json",
+                          "kind: Effect")
+                self.edit(directory / "effect_fireball_cooldown.yaml", "durationPolicy: HasDuration\n", "")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual((status, report.get("failures")), (0, []), report)
+                self.assertEqual(report["references"], "checked")
+
+                self.edit(ability, "effect: GE_FireballDamage", "effect: GE_Missing")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual(status, 1, report)
+                self.assertIn("effects.effect 'GE_Missing' names no effect", self.messages(report))
+            shutil.rmtree(self.tmp / "fireball")
+
+    def test_an_unknown_kind_still_gets_its_body_checked_against_its_schema(self):
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("fireball")
+                cost = directory / "effect_fireball_cost.yaml"
+                self.edit(cost, "name: GE_FireballCost", "kind: Cue\nname: GE_FireballCost")
+                self.edit(cost, "operation: Add", "operation: Plus")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual(status, 1, report)
+                messages = self.messages(report)
+                self.assertIn("kind 'Cue' is not a UGAS document type", messages)
+                self.assertIn("'Plus' is not one of", messages)
+            shutil.rmtree(self.tmp / "fireball")
+
     def test_a_document_must_name_its_schema_with_a_concrete_version(self):
         skill = SKILLS[1]
         # No `kind` and no `$schema` anywhere: there is no version to fetch a bundle for,

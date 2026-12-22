@@ -1,0 +1,7 @@
+# label: valid — with no durationPolicy and no duration, an effect is Instant (§9.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Hit
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: -10

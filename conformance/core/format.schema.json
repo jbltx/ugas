@@ -429,7 +429,7 @@
       }
     },
     "ability": {
-      "description": "A Gameplay Ability (8.7) with the entity schema's field names, without `$schema`, `asyncValidation` and `Metadata`. `Cost`, `Cooldown` and the `effectClass` of a task name effects of the world. A scenario may hold an ability a runtime must refuse to grant (8.3, 10.7).",
+      "description": "A Gameplay Ability (8.7) with the entity schema's field names, without `$schema`, `asyncValidation` and `Metadata`. `Cost`, `Cooldown`, the `effectClass` of a task and each `effects` entry name effects of the world. `effects` is the short form of `tasks` (10.8) and is not written beside them. A scenario may hold an ability a runtime must refuse to grant (8.3, 10.7).",
       "type": "object",
       "additionalProperties": false,
       "required": ["name"],
@@ -445,8 +445,22 @@
         "cooldown": {"$ref": "#/definitions/name"},
         "instancing": {"enum": ["Single", "Multiple"]},
         "maxRange": {"type": "number", "minimum": 0},
-        "tasks": {"type": "array", "items": {"$ref": "#/definitions/task"}}
-      }
+        "tasks": {"type": "array", "items": {"$ref": "#/definitions/task"}},
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": ["object", "string"],
+            "additionalProperties": false,
+            "required": ["effect"],
+            "properties": {
+              "effect": {"$ref": "#/definitions/name"},
+              "target": {"enum": ["Self", "Target"]}
+            }
+          }
+        }
+      },
+      "not": {"required": ["effects", "tasks"]}
     },
     "task": {
       "description": "One task of an ability (10.7, 10.8): a Type and its Params. A `WaitAny` holds its children in `params.tasks`.",
@@ -493,10 +507,10 @@
       "oneOf": [{"type": "number"}, {"$ref": "#/definitions/name"}]
     },
     "effect": {
-      "description": "A Gameplay Effect with the entity schema's field names. Duration and Magnitude are plain numbers (the value a ScalableFloat with a static Value resolves to), or a ScalableFloat object that reads a curve, or an AttributeBased object. On a Duration, Snapshot is allowed and changes nothing: a Duration is evaluated once, at application (9.4.2).",
+      "description": "A Gameplay Effect with the entity schema's field names. `durationPolicy` may be left out: it is then HasDuration with a `duration`, else Instant (9.2). `period` may be a number n, short for {period: n} (9.3). Duration and Magnitude are plain numbers (the value a ScalableFloat with a static Value resolves to), or a ScalableFloat object that reads a curve, or an AttributeBased object. On a Duration, Snapshot is allowed and changes nothing: a Duration is evaluated once, at application (9.4.2).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "durationPolicy"],
+      "required": ["name"],
       "dependencies": {"overflowPolicy": ["maxInstances"]},
       "properties": {
         "name": {"$ref": "#/definitions/name"},
@@ -512,7 +526,8 @@
           "else": {"exclusiveMinimum": 0}
         },
         "period": {
-          "type": "object",
+          "type": ["object", "number"],
+          "exclusiveMinimum": 0,
           "additionalProperties": false,
           "required": ["period"],
           "properties": {
@@ -603,7 +618,7 @@
           "items": {"$ref": "#/definitions/grant"}
         },
         "executions": {
-          "description": "The effect's Execution Calculations (9.5), in declaration order. `Roll` is the one calculation the format defines: on each execution it draws NextInt(Min, Max) from context.RNG, the instance's effect stream (9.5 rule 3), and adds Scale × the roll to the Base Value of Attribute. An Instant effect runs it once at application, a periodic effect at each execution. A world whose effects have Executions has a `seed`.",
+          "description": "The effect's Execution Calculations (9.5), in declaration order. `Roll` is the one calculation the format defines: on each execution it draws NextInt(min, max) from context.RNG, the instance's effect stream (9.5 rule 3), and adds scale × the roll to the Base Value of attribute. An Instant effect runs it once at application, a periodic effect at each execution. A world whose effects have Executions has a `seed`.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -628,22 +643,33 @@
       },
       "allOf": [
         {
-          "description": "`Roll` is defined for an Instant effect and a periodic one: when a non-periodic durational effect executes is not said.",
+          "description": "`Roll` is defined for an Instant effect and a periodic one: when a non-periodic durational effect executes is not said. Without durationPolicy, an effect with no duration is Instant.",
           "if": {"required": ["executions"]},
-          "then": {"anyOf": [{"properties": {"durationPolicy": {"const": "Instant"}}}, {"required": ["period"]}]}
+          "then": {"anyOf": [{"required": ["durationPolicy"], "properties": {"durationPolicy": {"const": "Instant"}}}, {"required": ["period"]}, {"not": {"anyOf": [{"required": ["durationPolicy"]}, {"required": ["duration"]}]}}]}
         },
         {
-          "if": {"properties": {"durationPolicy": {"const": "HasDuration"}}},
+          "description": "A written durationPolicy: HasDuration has a duration, the others none. Without one, the duration decides the policy (9.2).",
+          "if": {"required": ["durationPolicy"], "properties": {"durationPolicy": {"const": "HasDuration"}}},
           "then": {"required": ["duration"]},
-          "else": {"not": {"required": ["duration"]}}
+          "else": {"anyOf": [{"not": {"required": ["durationPolicy"]}}, {"not": {"required": ["duration"]}}]}
         },
         {
-          "if": {"properties": {"durationPolicy": {"const": "Instant"}}},
+          "if": {"required": ["durationPolicy"], "properties": {"durationPolicy": {"const": "Instant"}}},
           "then": {"not": {"anyOf": [{"required": ["period"]}, {"required": ["grantedTags"]}, {"required": ["grantedAbilities"]}]}}
         },
         {
           "if": {"required": ["expirationEffects"]},
           "then": {"properties": {"durationPolicy": {"const": "HasDuration"}}}
+        },
+        {
+          "description": "Without durationPolicy and duration, the effect is Instant (9.2).",
+          "if": {"not": {"anyOf": [{"required": ["durationPolicy"]}, {"required": ["duration"]}]}},
+          "then": {"not": {"anyOf": [{"required": ["period"]}, {"required": ["grantedTags"]}, {"required": ["grantedAbilities"]}]}}
+        },
+        {
+          "description": "Without durationPolicy, expirationEffects needs a duration (an inferred HasDuration).",
+          "if": {"required": ["expirationEffects"]},
+          "then": {"anyOf": [{"required": ["durationPolicy"]}, {"required": ["duration"]}]}
         }
       ]
     },

@@ -1,0 +1,6 @@
+# label: invalid — an effects entry's target is Self or Target, written as such (§8)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+name: GA_Fireball
+effects:
+  - effect: GE_ManaSurge
+    target: self
