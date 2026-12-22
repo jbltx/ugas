@@ -34,6 +34,23 @@ SCHEMA_FILES = {
     "world_save": "schemas/world_save.json",
 }
 
+# A document names its type by kind, else by $schema (kind decides when both).
+KINDS = {
+    "AttributeSet": "attribute_set",
+    "Curve": "curve",
+    "GameplayAbility": "gameplay_ability",
+    "GameplayController": "gameplay_controller",
+    "GameplayEffect": "gameplay_effect",
+    "TagRegistry": "gameplay_tag",
+    "GCSnapshot": "gc_snapshot",
+    "InputAction": "input_action",
+    "InputActionSet": "input_action_set",
+    "InputMapping": "input_mapping",
+    "InputModifier": "input_modifier",
+    "Scene": "scene",
+    "WorldSave": "world_save",
+}
+
 SCHEMA_SUFFIXES = {
     "/schemas/attribute_set.json": "attribute_set",
     "/schemas/gameplay_effect.json": "gameplay_effect",
@@ -70,13 +87,21 @@ def normalize_candidate(data: Any) -> Optional[Tuple[str, Any]]:
     if not isinstance(data, dict):
         return None
 
-    schema_id = data.get("$schema")
-    schema_key = schema_key_from_schema_id(schema_id)
+    schema_key = document_type(data)
     if schema_key:
         payload = {key: value for key, value in data.items() if key != "$schema"}
         return schema_key, payload
 
     return None
+
+
+def document_type(doc: Any) -> Optional[str]:
+    """The type a document names: its kind, else its $schema."""
+    if not isinstance(doc, dict):
+        return None
+    if "kind" in doc:
+        return KINDS.get(doc["kind"]) if isinstance(doc["kind"], str) else None
+    return schema_key_from_schema_id(doc.get("$schema"))
 
 
 def schema_key_from_schema_id(schema_id: Any) -> Optional[str]:
@@ -174,9 +199,9 @@ def validate_example_file(
     for index, doc in enumerate(docs, start=1):
         if doc is None:
             continue
-        schema_key = schema_key_from_schema_id(doc.get("$schema"))
+        schema_key = document_type(doc)
         if schema_key is None:
-            errors.append(f"{path}: missing or unknown $schema for document {index}")
+            errors.append(f"{path}: missing or unknown kind or $schema for document {index}")
             continue
 
         payload = {key: value for key, value in doc.items() if key != "$schema"}
@@ -262,21 +287,22 @@ def main() -> int:
                 if doc is None:
                     continue
                 source = f"{rel}:{start_line} (doc {index})"
-                # A snippet that carries a $schema line claims to be a complete entity.
-                # It is validated in full: an unknown schema, a placeholder value or a
-                # missing required field is a broken example, not a "partial snippet".
-                # Only snippets WITHOUT $schema (shape sketches, fragments) are skipped.
-                if not isinstance(doc, dict) or "$schema" not in doc:
+                # A snippet that carries a kind or $schema line claims to be a complete
+                # entity. It is validated in full: an unknown type, a placeholder value or
+                # a missing required field is a broken example, not a "partial snippet".
+                # Only snippets with neither (shape sketches, fragments) are skipped.
+                if not isinstance(doc, dict) or ("$schema" not in doc and "kind" not in doc):
                     skipped_spec += 1
                     continue
                 normalized = normalize_candidate(doc)
                 if normalized is None or normalized[0] not in validators:
-                    errors.append(f"{source}: $schema {doc.get('$schema')!r} names no UGAS schema")
+                    named = f"kind {doc['kind']!r}" if "kind" in doc else f"$schema {doc.get('$schema')!r}"
+                    errors.append(f"{source}: {named} names no UGAS schema")
                     continue
 
                 schema_key, payload = normalized
                 if has_placeholder(payload):
-                    errors.append(f"{source}: placeholder values in a snippet that declares $schema")
+                    errors.append(f"{source}: placeholder values in a snippet that declares its type")
                     continue
                 validate_document(validators[schema_key], payload, source, errors)
                 validated_count += 1

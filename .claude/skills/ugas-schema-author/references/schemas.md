@@ -13,11 +13,12 @@ How to read it:
 - **The schemas are closed.** Objects set `additionalProperties: false`, so a field
   that is not listed below is a validation error, not an extension point. The only
   open objects are the ones that say otherwise: maps keyed by a name (their
-  `additionalProperties` gives the value type) and the scene's `Metadata`.
-- **Keys are PascalCase** (`DurationPolicy`, `GrantedTags`) and enum values are
-  case-sensitive.
-- **Every document starts with `$schema`**, the URL of its schema. A document without
-  one is invalid.
+  `additionalProperties` gives the value type) and the scene's `metadata`.
+- **Keys are camelCase** (`durationPolicy`, `grantedTags`) and enum values are
+  case-sensitive PascalCase (`HasDuration`).
+- **Every document names its type**, by `kind` (`kind: GameplayEffect`) or by
+  `$schema`, the URL of its schema. With both, `kind` decides. A document with
+  neither is invalid.
 - **`%%UGAS_VERSION%%`** is the repository's version placeholder, copied through from
   the sources. Inside the UGAS repository it is what a `$schema` URL must contain; in
   any other project replace it with the concrete version being targeted: `latest` in
@@ -32,8 +33,8 @@ How to read it:
   `python3 <this skill's directory>/scripts/validate_dir.py <directory of the entity files>`.
   It checks every document against these schemas and every name against the set, and
   the set is done when it reports `all_valid: true`. A field that reads as natural can
-  still be missing from a schema (a tag registry has no `Metadata`; each tag carries
-  its own `Description`): the validator tells.
+  still be missing from a schema (a tag registry has no `metadata`; each tag carries
+  its own `description`): the validator tells.
 
 ## Contents
 
@@ -151,19 +152,18 @@ $defs:
 # A small set of combat statistics shared by the example controllers.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: CombatStatsSet
-Attributes:
-  - Name: AttackPower
-    DefaultBaseValue: 10.0
-    Category: Statistic
-  - Name: Armor
-    DefaultBaseValue: 0.0
-    Category: Statistic
-    Clamping:
-      Min: 0.0
-Metadata:
-  DisplayName: Combat Stats
-  Description: Offensive and defensive statistics
+name: CombatStatsSet
+attributes:
+  - name: AttackPower
+    defaultBaseValue: 10.0
+    category: Statistic
+  - name: Armor
+    defaultBaseValue: 0.0
+    category: Statistic
+    min: 0.0
+metadata:
+  displayName: Combat Stats
+  description: Offensive and defensive statistics
 ```
 
 ---
@@ -222,126 +222,126 @@ properties:
 # Demonstrates hierarchical tag definitions for a game
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
-Tags:
+tags:
   # State tags
-  - Tag: State.Alive
-    Description: Entity is alive and active
-    AllowMultiple: false
+  - tag: State.Alive
+    description: Entity is alive and active
+    allowMultiple: false
 
-  - Tag: State.Dead
-    Description: Entity is dead
-    AllowMultiple: false
+  - tag: State.Dead
+    description: Entity is dead
+    allowMultiple: false
 
-  - Tag: State.Combat
-    Description: Entity is in combat
-    AllowMultiple: false
+  - tag: State.Combat
+    description: Entity is in combat
+    allowMultiple: false
 
   # Debuff tags
-  - Tag: State.Debuff.Stunned
-    Description: Entity is stunned and cannot act
-    AllowMultiple: false
+  - tag: State.Debuff.Stunned
+    description: Entity is stunned and cannot act
+    allowMultiple: false
 
-  - Tag: State.Debuff.Silenced
-    Description: Entity cannot cast spells
-    AllowMultiple: false
+  - tag: State.Debuff.Silenced
+    description: Entity cannot cast spells
+    allowMultiple: false
 
   # Buff tags
-  - Tag: State.Buff.Regenerating
-    Description: Entity is regenerating health over time
-    AllowMultiple: false
+  - tag: State.Buff.Regenerating
+    description: Entity is regenerating health over time
+    allowMultiple: false
 
   # Ability tags
-  - Tag: Ability.Magic.Fireball
-    Description: Fireball spell ability
-    AllowMultiple: false
+  - tag: Ability.Magic.Fireball
+    description: Fireball spell ability
+    allowMultiple: false
 
-  - Tag: Ability.Offensive
-    Description: Ability that deals damage
-    AllowMultiple: true
+  - tag: Ability.Offensive
+    description: Ability that deals damage
+    allowMultiple: true
 
   # Ability activation tags (fireball_ability.yaml)
-  - Tag: State.CanCast
-    Description: Entity is able to cast spells
-    AllowMultiple: false
+  - tag: State.CanCast
+    description: Entity is able to cast spells
+    allowMultiple: false
 
-  - Tag: State.Silenced
-    Description: Entity is silenced and cannot activate magic abilities
-    AllowMultiple: false
+  - tag: State.Silenced
+    description: Entity is silenced and cannot activate magic abilities
+    allowMultiple: false
 
-  - Tag: State.Stunned
-    Description: Entity is stunned and cannot activate abilities
-    AllowMultiple: false
+  - tag: State.Stunned
+    description: Entity is stunned and cannot activate abilities
+    allowMultiple: false
 
-  - Tag: State.Disarmed.Magic
-    Description: Entity cannot use magic abilities
-    AllowMultiple: false
+  - tag: State.Disarmed.Magic
+    description: Entity cannot use magic abilities
+    allowMultiple: false
 
-  - Tag: State.Casting
-    Description: Entity is casting a spell
-    AllowMultiple: false
+  - tag: State.Casting
+    description: Entity is casting a spell
+    allowMultiple: false
 
-  - Tag: State.Busy
-    Description: Entity is performing an action
-    AllowMultiple: false
+  - tag: State.Busy
+    description: Entity is performing an action
+    allowMultiple: false
 
   # Effect tags (damage_effect.yaml)
-  - Tag: State.Damaged
-    Description: Entity has just taken damage
-    AllowMultiple: false
+  - tag: State.Damaged
+    description: Entity has just taken damage
+    allowMultiple: false
 
   # Cooldown tags (fireball_cooldown_effect.yaml)
-  - Tag: Cooldown.Ability.Fireball
-    Description: Fireball is on cooldown
-    AllowMultiple: false
+  - tag: Cooldown.Ability.Fireball
+    description: Fireball is on cooldown
+    allowMultiple: false
 
   # Event tags
-  - Tag: Event.Montage.CastPoint
-    Description: Cast animation reached the point where the spell is released
-    AllowMultiple: false
+  - tag: Event.Montage.CastPoint
+    description: Cast animation reached the point where the spell is released
+    allowMultiple: false
 
   # Gameplay cue tags
-  - Tag: GameplayCue.Character.Damage
-    Description: Plays hit feedback when a character takes damage
-    AllowMultiple: false
+  - tag: GameplayCue.Character.Damage
+    description: Plays hit feedback when a character takes damage
+    allowMultiple: false
 
   # Input action set tags (onfoot_action_set.yaml)
-  - Tag: State.InVehicle
-    Description: Entity is driving or riding a vehicle
-    AllowMultiple: false
+  - tag: State.InVehicle
+    description: Entity is driving or riding a vehicle
+    allowMultiple: false
 
-  - Tag: State.Cutscene
-    Description: A cutscene has taken control of the entity
-    AllowMultiple: false
+  - tag: State.Cutscene
+    description: A cutscene has taken control of the entity
+    allowMultiple: false
 
   # Input action tags (fire_action.yaml, onfoot_actions.yaml)
-  - Tag: Input.Type.Combat
-    Description: Combat input, disabled in bulk when combat is not allowed
-    AllowMultiple: false
+  - tag: Input.Type.Combat
+    description: Combat input, disabled in bulk when combat is not allowed
+    allowMultiple: false
 
-  - Tag: Input.Type.Movement
-    Description: Movement input
-    AllowMultiple: false
+  - tag: Input.Type.Movement
+    description: Movement input
+    allowMultiple: false
 
   # Scene tags (arena_scene.yaml)
-  - Tag: Rank.Runt
-    Description: A weaker instance of its kind
-    AllowMultiple: false
+  - tag: Rank.Runt
+    description: A weaker instance of its kind
+    allowMultiple: false
 
-  - Tag: Zone.Hazard.Fire
-    Description: Occupant is standing in a fire hazard
-    AllowMultiple: false
+  - tag: Zone.Hazard.Fire
+    description: Occupant is standing in a fire hazard
+    allowMultiple: false
 
-  - Tag: Spawn.Player
-    Description: Spawn point usable by the player
-    AllowMultiple: false
+  - tag: Spawn.Player
+    description: Spawn point usable by the player
+    allowMultiple: false
 
   # Region-applied burn (lava_burn_effect.yaml)
-  - Tag: State.Debuff.Burning
-    Description: Taking periodic fire damage
-    AllowMultiple: true
+  - tag: State.Debuff.Burning
+    description: Taking periodic fire damage
+    allowMultiple: true
 
-  - Tag: DamageType.Fire
-    Description: Effect-level tag (EffectTags) classifying fire damage; never granted to a target
+  - tag: DamageType.Fire
+    description: Effect-level tag (EffectTags) classifying fire damage; never granted to a target
 ```
 
 ---
@@ -769,25 +769,25 @@ $defs:
 # long as the effect does.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: LavaBurnEffect
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: true
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -5.0
-GrantedTags:
+name: LavaBurnEffect
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: true
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -5.0
+grantedTags:
   - State.Debuff.Burning
-EffectTags:
+effectTags:
   - DamageType.Fire
-Metadata:
-  DisplayName: Burning
-  Description: Standing in lava burns for 5 Health every second
-  Icon: ui/icons/burning.png
+metadata:
+  displayName: Burning
+  description: Standing in lava burns for 5 Health every second
+  icon: ui/icons/burning.png
 ```
 
 ---
@@ -860,14 +860,14 @@ properties:
 # points around it) and 90 from level 10 up.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/curve.json
-Name: DamageByLevel
-Points:
-  - { In: 1, Out: 25 }
-  - { In: 5, Out: 60 }
-  - { In: 10, Out: 90 }
-Metadata:
-  DisplayName: Damage by level
-  Description: Damage dealt by a spell at each ability level
+name: DamageByLevel
+points:
+  - { in: 1, out: 25 }
+  - { in: 5, out: 60 }
+  - { in: 10, out: 90 }
+metadata:
+  displayName: Damage by level
+  description: Damage dealt by a spell at each ability level
 ```
 
 ---
@@ -1283,45 +1283,44 @@ $defs:
 # answered by the team model (§17.2).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: FireballAbility
-Tags:
-  AbilityTags:
-    - Ability.Magic.Fireball
-    - Ability.Offensive
-  ActivationRequiredTags:
-    - State.CanCast
-  ActivationBlockedTags:
-    - State.Dead
-    - State.Silenced
-    - State.Stunned
-    - State.Disarmed.Magic
-  ActivationOwnedTags:
-    - State.Casting
-    - State.Busy
-Cost: ManaCostEffect_25
-Cooldown: FireballCooldown_5s
-Tasks:
-  - Type: PlayMontage
-    Params:
+name: FireballAbility
+abilityTags:
+  - Ability.Magic.Fireball
+  - Ability.Offensive
+activationRequiredTags:
+  - State.CanCast
+activationBlockedTags:
+  - State.Dead
+  - State.Silenced
+  - State.Stunned
+  - State.Disarmed.Magic
+activationOwnedTags:
+  - State.Casting
+  - State.Busy
+cost: ManaCostEffect_25
+cooldown: FireballCooldown_5s
+tasks:
+  - type: PlayMontage
+    params:
       MontageToPlay: Anim_CastFireball
       PlayRate: 1.0
-  - Type: WaitDelay
-    Params:
-      Duration: 0.5  # cast time, in tick-time units
-  - Type: SpawnProjectile
-    Params:
+  - type: WaitDelay
+    params:
+      duration: 0.5  # cast time, in tick-time units
+  - type: SpawnProjectile
+    params:
       ProjectileClass: Projectile_Fireball
       Speed: 2000.0
       Gravity: -980.0
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: SimpleDamageEffect
-      Affiliation: Hostile
-      MaxRange: 20
-Metadata:
-  DisplayName: Fireball
-  Description: Launch a ball of fire at the target, dealing damage on impact
-  Icon: ui/icons/fireball.png
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: SimpleDamageEffect
+      affiliation: Hostile
+      maxRange: 20
+metadata:
+  displayName: Fireball
+  description: Launch a ball of fire at the target, dealing damage on impact
+  icon: ui/icons/fireball.png
 ```
 
 ---
@@ -1491,44 +1490,44 @@ properties:
 # controller always has; they are granted through a runtime-generated Infinite effect (§4.3).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: PlayerCharacter
-OwnerActor:
-  ActorType: PlayerState
-AvatarActor:
-  ActorType: PlayerCharacter
-AttributeSets:
-  - Name: VitalStatsSet
-  - Name: SpellcastingSet
-  - Name: CombatStatsSet
-    Attributes:
-      - Name: AttackPower
-        BaseValue: 15.0
-GrantedAbilities:
-  - AbilityClass: FireballAbility
-    Level: 1
-    InputID: Fire
-OwnedTags:
+name: PlayerCharacter
+ownerActor:
+  actorType: PlayerState
+avatarActor:
+  actorType: PlayerCharacter
+attributeSets:
+  - name: VitalStatsSet
+  - name: SpellcastingSet
+  - name: CombatStatsSet
+    attributes:
+      - name: AttackPower
+        baseValue: 15.0
+abilities:
+  - abilityClass: FireballAbility
+    level: 1
+    inputId: Fire
+ownedTags:
   - State.Alive
   - State.CanCast
-ReplicationMode: Mixed
-Metadata:
-  DisplayName: Player Character
+replicationMode: Mixed
+metadata:
+  displayName: Player Character
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: Goblin
-OwnerActor:
-  ActorType: Enemy
-AttributeSets:
-  - Name: VitalStatsSet
-  - Name: CombatStatsSet
-    Attributes:
-      - Name: Armor
-        BaseValue: 5.0
-OwnedTags:
+name: Goblin
+ownerActor:
+  actorType: Enemy
+attributeSets:
+  - name: VitalStatsSet
+  - name: CombatStatsSet
+    attributes:
+      - name: Armor
+        baseValue: 5.0
+ownedTags:
   - State.Alive
-ReplicationMode: Minimal
-Metadata:
-  DisplayName: Goblin
+replicationMode: Minimal
+metadata:
+  displayName: Goblin
 ```
 
 ---
@@ -1629,17 +1628,17 @@ properties:
 # Demonstrates a digital combat action with press-to-activate trigger behavior
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Fire
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Fire
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Input.Type.Combat
-Metadata:
-  DisplayName: Fire Weapon
-  Description: Pull the trigger on the equipped weapon
-  Category: Combat
+metadata:
+  displayName: Fire Weapon
+  description: Pull the trigger on the equipped weapon
+  category: Combat
 ```
 
 ---
@@ -1830,16 +1829,16 @@ properties:
 # Demonstrates a user-configurable radial dead zone for gamepad analog sticks
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: StickDeadzone
-Type: DeadZone
-Params:
-  InnerThreshold: 0.15
-  OuterThreshold: 0.95
-  DeadZoneShape: Radial
-UserConfigurable: true
-Metadata:
-  DisplayName: Stick Dead Zone
-  Description: Inner dead zone radius for analog sticks
+name: StickDeadzone
+type: DeadZone
+params:
+  innerThreshold: 0.15
+  outerThreshold: 0.95
+  deadZoneShape: Radial
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Inner dead zone radius for analog sticks
 ```
 
 ---
@@ -2209,70 +2208,70 @@ $defs:
 # Demonstrates keyboard+mouse bindings with WASD composition and modifier references
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: OnFoot
-Platform: PC
-Bindings:
-  - Action: Fire
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.LeftButton
+actionSet: OnFoot
+platform: PC
+bindings:
+  - action: Fire
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton
 
-  - Action: Aim
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.RightButton
+  - action: Aim
+    inputs:
+      - device: Mouse
+        input: Mouse.RightButton
 
-  - Action: Reload
-    Inputs:
-      - Device: Keyboard
-        Input: Key.R
+  - action: Reload
+    inputs:
+      - device: Keyboard
+        input: Key.R
 
-  - Action: Move
-    CompositeInputs:
-      Up:
-        Device: Keyboard
-        Input: Key.W
-      Down:
-        Device: Keyboard
-        Input: Key.S
-      Left:
-        Device: Keyboard
-        Input: Key.A
-      Right:
-        Device: Keyboard
-        Input: Key.D
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W
+      down:
+        device: Keyboard
+        input: Key.S
+      left:
+        device: Keyboard
+        input: Key.A
+      right:
+        device: Keyboard
+        input: Key.D
 
-  - Action: Look
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.Axis.X
-      - Device: Mouse
-        Input: Mouse.Axis.Y
-    Modifiers:
+  - action: Look
+    inputs:
+      - device: Mouse
+        input: Mouse.Axis.X
+      - device: Mouse
+        input: Mouse.Axis.Y
+    modifiers:
       - MouseSensitivity
 
-  - Action: Jump
-    Inputs:
-      - Device: Keyboard
-        Input: Key.Space
+  - action: Jump
+    inputs:
+      - device: Keyboard
+        input: Key.Space
 
-  - Action: Sprint
-    Inputs:
-      - Device: Keyboard
-        Input: Key.LeftShift
+  - action: Sprint
+    inputs:
+      - device: Keyboard
+        input: Key.LeftShift
 
-  - Action: Interact
-    Inputs:
-      - Device: Keyboard
-        Input: Key.E
+  - action: Interact
+    inputs:
+      - device: Keyboard
+        input: Key.E
 
-  - Action: CycleWeapon
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.Scroll
-Metadata:
-  DisplayName: On Foot (Keyboard + Mouse)
-  Description: Default PC bindings for on-foot shooter gameplay
+  - action: CycleWeapon
+    inputs:
+      - device: Mouse
+        input: Mouse.Scroll
+metadata:
+  displayName: On Foot (Keyboard + Mouse)
+  description: Default PC bindings for on-foot shooter gameplay
 ```
 
 ---
@@ -2373,8 +2372,8 @@ properties:
 # Demonstrates tag-driven activation with input buffering
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
-Name: OnFoot
-Actions:
+name: OnFoot
+actions:
   - Move
   - Look
   - Fire
@@ -2384,20 +2383,20 @@ Actions:
   - Sprint
   - Interact
   - CycleWeapon
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - State.Alive
-  BlockedTags:
+  blockedTags:
     - State.InVehicle
     - State.Cutscene
-InputBuffer:
-  Enabled: true
-  BufferWindow: 0.12
-  MaxBufferSize: 2
-Metadata:
-  DisplayName: On Foot
-  Description: Standard FPS controls while on foot
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.12
+  maxBufferSize: 2
+metadata:
+  displayName: On Foot
+  description: Standard FPS controls while on foot
 ```
 
 ---
@@ -2673,38 +2672,38 @@ properties:
 # and the GrantedTags shorthand.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
-Name: Arena
-Placements:
-  - Controller: PlayerCharacter
-    InstanceId: player-1
-    PlayerIndex: 0  # the first local player's input is routed to this instance (§11.9)
-    Position: [0, 0, 0]
-    Team: Player
-  - Controller: Goblin
-    InstanceId: goblin-1
-    Position: [5, 0, 3]
-    Team: Enemy
-    StartupTags:
+name: Arena
+placements:
+  - controller: PlayerCharacter
+    instanceId: player-1
+    playerIndex: 0  # the first local player's input is routed to this instance (§11.9)
+    position: [0, 0, 0]
+    team: Player
+  - controller: Goblin
+    instanceId: goblin-1
+    position: [5, 0, 3]
+    team: Enemy
+    startupTags:
       - Rank.Runt
-    AttributeOverrides:
+    attributeOverrides:
       Health: 60
-  - Controller: Goblin
-    InstanceId: goblin-2
-    Position: [-4, 0, 6]
-    Team: Enemy
-Regions:
-  - Name: LavaPit
-    Shape: Sphere
-    Origin: [0, 0, 10]
-    Radius: 4
-    AppliedEffects:
+  - controller: Goblin
+    instanceId: goblin-2
+    position: [-4, 0, 6]
+    team: Enemy
+regions:
+  - name: LavaPit
+    shape: Sphere
+    origin: [0, 0, 10]
+    radius: 4
+    appliedEffects:
       - LavaBurnEffect
-    GrantedTags:
+    grantedTags:
       - Zone.Hazard.Fire
-SpawnPoints:
-  - Name: PlayerRespawn
-    Position: [0, 0, -8]
-    Tags:
+spawnPoints:
+  - name: PlayerRespawn
+    position: [0, 0, -8]
+    tags:
       - Spawn.Player
 ```
 

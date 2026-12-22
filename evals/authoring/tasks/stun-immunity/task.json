@@ -10,23 +10,23 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "HeroAttributes"
+      "name": "HeroAttributes"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Stun",
+      "name": "GE_Stun",
       "contains": {
-        "ApplicationRequiredTags": "State.Alive",
-        "ApplicationBlockedTags": "Status.Immune.Stun"
+        "applicationRequiredTags": "State.Alive",
+        "applicationBlockedTags": "Status.Immune.Stun"
       }
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Unstoppable"
+      "name": "GE_Unstoppable"
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Hero"
+      "name": "GC_Hero"
     }
   ]
 }

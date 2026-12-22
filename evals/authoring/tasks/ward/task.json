@@ -11,30 +11,30 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "HeroAttributes"
+      "name": "HeroAttributes"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Poisoned"
+      "name": "GE_Poisoned"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Weakened"
+      "name": "GE_Weakened"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Ward"
+      "name": "GE_Ward"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_ExploitWeakness",
+      "name": "GE_ExploitWeakness",
       "contains": {
-        "ApplicationRequiredTags": "State.Debuff"
+        "applicationRequiredTags": "State.Debuff"
       }
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Hero"
+      "name": "GC_Hero"
     }
   ]
 }

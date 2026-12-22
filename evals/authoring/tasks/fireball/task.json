@@ -10,34 +10,34 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "MageAttributes"
+      "name": "MageAttributes"
     },
     {
       "kind": "gameplay_ability",
-      "Name": "GA_Fireball",
+      "name": "GA_Fireball",
       "fields": {
-        "Cost": "GE_FireballCost",
-        "Cooldown": "GE_FireballCooldown"
+        "cost": "GE_FireballCost",
+        "cooldown": "GE_FireballCooldown"
       }
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_FireballCost"
+      "name": "GE_FireballCost"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_FireballCooldown"
+      "name": "GE_FireballCooldown"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_FireballDamage"
+      "name": "GE_FireballDamage"
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Mage",
+      "name": "GC_Mage",
       "contains": {
-        "GrantedAbilities": {
-          "AbilityClass": "GA_Fireball"
+        "abilities": {
+          "abilityClass": "GA_Fireball"
         }
       }
     }

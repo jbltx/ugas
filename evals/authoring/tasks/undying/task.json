@@ -10,19 +10,19 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "HeroAttributes"
+      "name": "HeroAttributes"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Hit"
+      "name": "GE_Hit"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Undying"
+      "name": "GE_Undying"
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Hero"
+      "name": "GC_Hero"
     }
   ]
 }

@@ -9,23 +9,23 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "FighterAttributes"
+      "name": "FighterAttributes"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Sword"
+      "name": "GE_Sword"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Rage"
+      "name": "GE_Rage"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Blessing"
+      "name": "GE_Blessing"
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Fighter"
+      "name": "GC_Fighter"
     }
   ]
 }

@@ -10,25 +10,25 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "HeroAttributes"
+      "name": "HeroAttributes"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Toughness",
+      "name": "GE_Toughness",
       "fields": {
-        "DurationPolicy": "Instant"
+        "durationPolicy": "Instant"
       }
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_IronSkin",
+      "name": "GE_IronSkin",
       "fields": {
-        "DurationPolicy": "Instant"
+        "durationPolicy": "Instant"
       }
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Hero"
+      "name": "GC_Hero"
     }
   ]
 }

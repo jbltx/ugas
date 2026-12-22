@@ -9,19 +9,19 @@
   "entities": [
     {
       "kind": "attribute_set",
-      "Name": "MovementAttributes"
+      "name": "MovementAttributes"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Haste"
+      "name": "GE_Haste"
     },
     {
       "kind": "gameplay_effect",
-      "Name": "GE_Chill"
+      "name": "GE_Chill"
     },
     {
       "kind": "gameplay_controller",
-      "Name": "GC_Runner"
+      "name": "GC_Runner"
     }
   ]
 }

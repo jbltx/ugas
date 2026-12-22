@@ -140,15 +140,22 @@ def check_bundle(version_dir: Path, errors: list[str]) -> None:
 
     # Validating `{}` never reaches a `then` branch, so it would pass with every
     # $defs entry broken. Validate the instances that ship in the tree instead:
-    # each one dispatches on its $schema into #/$defs/<type> and follows the
-    # rewritten $refs there. A dangling $ref raises, which is reported.
+    # each one dispatches on its kind, else its $schema, into #/$defs/<type> and
+    # follows the rewritten $refs there. A dangling $ref raises, which is reported.
     def problems(doc) -> list[str]:
         try:
             return [e.message for e in validator.iter_errors(doc)]
         except Exception as e:
             return [f"unresolved $ref: {e}"]
 
+    kinds = {
+        body.get("properties", {}).get("kind", {}).get("const"): name
+        for name, body in bundle.get("$defs", {}).items()
+    }
+
     def type_of(doc) -> str | None:
+        if isinstance(doc, dict) and "kind" in doc:
+            return kinds.get(doc["kind"])
         ref = doc.get("$schema") if isinstance(doc, dict) else None
         return ref.rsplit("/", 1)[-1].removesuffix(".json") if isinstance(ref, str) else None
 

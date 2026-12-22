@@ -18,9 +18,10 @@ A task passes when all five stages pass:
 
   files       `ugas/<pack>/entities/` exists and holds at least one `.yaml` document
   schema      every document validates against the entity schemas of this checkout,
-              and every `$schema` names the UGAS version being graded (`--ugas-version`,
-              by default this checkout's, e.g. `v1.0.0-draft.15`): `latest`, `<VERSION>`,
-              a guess, or the version without its `v` all fail
+              names its type by `kind` or `$schema`, and every `$schema` of a document
+              typed by it names the UGAS version being graded (`--ugas-version`, by
+              default this checkout's, e.g. `v1.0.0-draft.15`): `latest`, `<VERSION>`, a
+              guess, or the version without its `v` all fail
   references  every cross-entity reference resolves (`check_example_references.py`)
   entities    the entities `task.json` requires exist, with the fields it names
   behaviour   every scenario under `checks/` passes on the reference implementation
@@ -52,11 +53,16 @@ import run_core_conformance as core  # noqa: E402
 DEFAULT_TASKS = ROOT / "evals" / "authoring" / "tasks"
 STAGES = ("files", "schema", "references", "entities", "behaviour")
 SKILLS = ("ugas-schema-author", "gameplay-creator-assistant")
+# kind value -> type name, from the root kind each entity schema declares.
+KIND_TYPES = {
+    body["properties"]["kind"]["const"]: name
+    for name, body in build_schema_bundle.build(ROOT / "schemas", "v0")["$defs"].items()
+}
 PLACEHOLDER = "%%UGAS_VERSION%%"
 SCHEMA_URL = re.compile(r"^https://ugas\.jbltx\.com/(?P<version>[^/]+)/schemas/(?P<type>[a-z_]+)\.json$")
 TASK_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 TASK_FIELDS = {"id", "title", "skill", "pack", "spec", "entities"}
-ENTITY_FIELDS = {"kind", "Name", "fields", "contains"}
+ENTITY_FIELDS = {"kind", "name", "fields", "contains"}
 
 
 class TaskError(Exception):
@@ -99,11 +105,11 @@ def load_tasks(tasks_dir: Path) -> list:
             problems.append(f"{where}: entities must list at least one required entity")
         else:
             for number, entity in enumerate(task["entities"], start=1):
-                if (not isinstance(entity, dict) or not {"kind", "Name"} <= set(entity)
+                if (not isinstance(entity, dict) or not {"kind", "name"} <= set(entity)
                         or set(entity) - ENTITY_FIELDS
                         or not isinstance(entity.get("fields", {}), dict)
                         or not isinstance(entity.get("contains", {}), dict)):
-                    problems.append(f"{where}: entities[{number}] must hold kind, Name and "
+                    problems.append(f"{where}: entities[{number}] must hold kind, name and "
                                     f"optionally fields and contains")
 
         prompt = directory / "prompt.md"
@@ -194,11 +200,15 @@ def grade_schema(documents: list, validator, version: str) -> list:
     for label, document in documents:
         url = document.get("$schema")
         match = SCHEMA_URL.match(url) if isinstance(url, str) else None
-        if not match:
+        if "kind" in document and url is None:
+            pass  # typed by kind alone: no version to grade; the bundle checks the kind
+        elif "kind" in document and not match:
+            pass  # kind decides; a $schema that is not a UGAS URL is not graded (design D4)
+        elif not match:
             failures.append(f"{label}: $schema is not https://ugas.jbltx.com/<version>/"
                             f"schemas/<type>.json: {url!r}")
             continue
-        if match.group("version") != version:
+        elif match.group("version") != version:
             what = ("carries the placeholder" if match.group("version") == PLACEHOLDER
                     else f"names version {match.group('version')!r}")
             failures.append(f"{label}: $schema {what}, expected {version!r}")
@@ -211,13 +221,20 @@ def grade_schema(documents: list, validator, version: str) -> list:
     return failures
 
 
+def document_type(document) -> str:
+    """The type a document names: its `kind`, else the <type> of its `$schema`."""
+    if isinstance(document, dict) and "kind" in document:
+        return KIND_TYPES.get(document["kind"], "")
+    return core.schema_kind(document)
+
+
 def grade_entities(task: dict, documents: list) -> list:
     """The entities the task requires: present, and carrying the fields it names."""
     failures = []
     for required in task["entities"]:
-        kind, name = required["kind"], required["Name"]
+        kind, name = required["kind"], required["name"]
         found = [doc for _, doc in documents
-                 if core.schema_kind(doc) == kind and doc.get("Name") == name]
+                 if document_type(doc) == kind and doc.get("name") == name]
         if not found:
             failures.append(f"no {kind} named {name!r}")
             continue

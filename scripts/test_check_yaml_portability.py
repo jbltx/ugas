@@ -53,17 +53,17 @@ def expect(name: str, ok: bool, detail: object = "") -> bool:
 def main() -> int:
     results = []
     for s in NOT_PORTABLE:
-        errs = check_text(f"Value: {s}\n", "t.yaml")
+        errs = check_text(f"value: {s}\n", "t.yaml")
         results.append(expect(f"value {s!r} is flagged", len(errs) == 1 and "t.yaml:1:8" in errs[0], errs))
     for s in PORTABLE:
-        errs = check_text(f"Value: {s}\n", "t.yaml")
+        errs = check_text(f"value: {s}\n", "t.yaml")
         results.append(expect(f"value {s!r} passes", not errs, errs))
 
-    errs = check_text("Points:\n  - {X: 1, Y: 2}\n", "t.yaml")
-    results.append(expect("key Y is flagged with its line", len(errs) == 1 and "t.yaml:2:12: 'Y'" in errs[0], errs))
+    errs = check_text("points:\n  - {x: 1, y: 2}\n", "t.yaml")
+    results.append(expect("key y is flagged with its line", len(errs) == 1 and "t.yaml:2:12: 'y'" in errs[0], errs))
     errs = check_text("base: &b {a: 1}\nother:\n  <<: *b\n", "t.yaml")
     results.append(expect("merge key << is flagged", len(errs) == 1 and "merge key" in errs[0], errs))
-    errs = check_text("Tags: ['<<', <<]\n", "t.yaml")
+    errs = check_text("tags: ['<<', <<]\n", "t.yaml")
     results.append(expect("<< as a plain value is flagged (PyYAML cannot read it)", len(errs) == 1 and ":1:14:" in errs[0], errs))
 
     quoted = "a: '010'\nb: \"yes\"\n'Y': 1\nc: !!str 1:30\nd: |\n  yes\n"
@@ -71,10 +71,10 @@ def main() -> int:
     results.append(expect("unreadable YAML is reported", bool(check_text("a: [1\n", "t.yaml"))))
 
     with tempfile.TemporaryDirectory() as tmp:
-        Path(tmp, "good.yaml").write_text("Name: Health\nDefaultBaseValue: 100\n", encoding="utf-8")
+        Path(tmp, "good.yaml").write_text("name: Health\ndefaultBaseValue: 100\n", encoding="utf-8")
         Path(tmp, "data.json").write_text('{"a": "yes"}', encoding="utf-8")
         results.append(expect("CLI exits 0 on portable data, JSON ignored", checker_main([tmp]) == 0))
-        Path(tmp, "bad.yml").write_text("Enabled: yes\n", encoding="utf-8")
+        Path(tmp, "bad.yml").write_text("enabled: yes\n", encoding="utf-8")
         results.append(expect("CLI exits 1 on a non-portable scalar", checker_main([tmp]) == 1))
         results.append(expect("CLI exits 2 on a missing path", checker_main([str(Path(tmp, "nope"))]) == 2))
 
