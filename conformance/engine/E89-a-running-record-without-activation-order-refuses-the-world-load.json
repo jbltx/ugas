@@ -75,85 +75,85 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "Scene": "Yard",
-        "Time": 1,
-        "Instances": [
+        "version": 1,
+        "scene": "Yard",
+        "time": 1,
+        "instances": [
           {
-            "InstanceId": "a",
-            "Position": [
+            "instanceId": "a",
+            "position": [
               0,
               0,
               0
             ],
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "a",
-              "AttributeSets": [
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "a",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 100
+                      "name": "Health",
+                      "baseValue": 100
                     },
                     {
-                      "Name": "Armor",
-                      "BaseValue": 10
+                      "name": "Armor",
+                      "baseValue": 10
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [
+              "activeEffects": [
                 {
-                  "Handle": "1",
-                  "EffectClass": "Shield",
-                  "DurationPolicy": "HasDuration",
-                  "Level": 1,
-                  "InstigatorGC": "a",
-                  "RemainingDuration": 2,
-                  "ActivationOrder": 1
+                  "handle": "1",
+                  "effectClass": "Shield",
+                  "durationPolicy": "HasDuration",
+                  "level": 1,
+                  "instigatorGC": "a",
+                  "remainingDuration": 2,
+                  "activationOrder": 1
                 }
               ],
-              "GrantedAbilities": []
+              "grantedAbilities": []
             }
           },
           {
-            "InstanceId": "b",
-            "Position": [
+            "instanceId": "b",
+            "position": [
               5,
               0,
               0
             ],
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "b",
-              "AttributeSets": [
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "b",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 100
+                      "name": "Health",
+                      "baseValue": 100
                     },
                     {
-                      "Name": "Armor",
-                      "BaseValue": 10
+                      "name": "Armor",
+                      "baseValue": 10
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [
+              "activeEffects": [
                 {
-                  "Handle": "1",
-                  "EffectClass": "Shield",
-                  "DurationPolicy": "HasDuration",
-                  "Level": 1,
-                  "InstigatorGC": "b",
-                  "RemainingDuration": 3
+                  "handle": "1",
+                  "effectClass": "Shield",
+                  "durationPolicy": "HasDuration",
+                  "level": 1,
+                  "instigatorGC": "b",
+                  "remainingDuration": 3
                 }
               ],
-              "GrantedAbilities": []
+              "grantedAbilities": []
             }
           }
         ]

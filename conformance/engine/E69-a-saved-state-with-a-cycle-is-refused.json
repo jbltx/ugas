@@ -75,40 +75,40 @@
       "at": 1,
       "id": "cyclic",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Strength",
-                "BaseValue": 10
+                "name": "Strength",
+                "baseValue": 10
               },
               {
-                "Name": "Might",
-                "BaseValue": 0
+                "name": "Might",
+                "baseValue": 0
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Derive",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller"
+            "handle": "1",
+            "effectClass": "Derive",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
           },
           {
-            "Handle": "2",
-            "EffectClass": "Feedback",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller"
+            "handle": "2",
+            "effectClass": "Feedback",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       }
     },
     {

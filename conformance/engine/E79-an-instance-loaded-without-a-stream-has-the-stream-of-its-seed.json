@@ -68,28 +68,28 @@
       "at": 5,
       "id": "bare",
       "load": {
-        "Version": 1,
-        "Scene": "Moor",
-        "Time": 5,
-        "Instances": [
+        "version": 1,
+        "scene": "Moor",
+        "time": 5,
+        "instances": [
           {
-            "InstanceId": "a",
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "a",
-              "AttributeSets": [
+            "instanceId": "a",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "a",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 91
+                      "name": "Health",
+                      "baseValue": 91
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [],
-              "GrantedAbilities": []
+              "activeEffects": [],
+              "grantedAbilities": []
             }
           }
         ]

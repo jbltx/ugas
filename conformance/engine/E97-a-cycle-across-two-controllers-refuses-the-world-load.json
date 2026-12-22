@@ -96,80 +96,80 @@
       "at": 1,
       "id": "cyclic",
       "load": {
-        "Version": 1,
-        "Scene": "Yard",
-        "Time": 1,
-        "Instances": [
+        "version": 1,
+        "scene": "Yard",
+        "time": 1,
+        "instances": [
           {
-            "InstanceId": "a",
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "a",
-              "AttributeSets": [
+            "instanceId": "a",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "a",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Strength",
-                      "BaseValue": 10
+                      "name": "Strength",
+                      "baseValue": 10
                     },
                     {
-                      "Name": "Might",
-                      "BaseValue": 0
+                      "name": "Might",
+                      "baseValue": 0
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [
+              "activeEffects": [
                 {
-                  "Handle": "1",
-                  "EffectClass": "Lend",
-                  "DurationPolicy": "Infinite",
-                  "Level": 1,
-                  "InstigatorGC": "b",
-                  "SourceLastValues": {
+                  "handle": "1",
+                  "effectClass": "Lend",
+                  "durationPolicy": "Infinite",
+                  "level": 1,
+                  "instigatorGC": "b",
+                  "sourceLastValues": {
                     "Strength": 10
                   },
-                  "ActivationOrder": 1
+                  "activationOrder": 1
                 }
               ],
-              "GrantedAbilities": []
+              "grantedAbilities": []
             }
           },
           {
-            "InstanceId": "b",
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "b",
-              "AttributeSets": [
+            "instanceId": "b",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "b",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Strength",
-                      "BaseValue": 10
+                      "name": "Strength",
+                      "baseValue": 10
                     },
                     {
-                      "Name": "Might",
-                      "BaseValue": 0
+                      "name": "Might",
+                      "baseValue": 0
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [
+              "activeEffects": [
                 {
-                  "Handle": "1",
-                  "EffectClass": "Borrow",
-                  "DurationPolicy": "Infinite",
-                  "Level": 1,
-                  "InstigatorGC": "a",
-                  "SourceLastValues": {
+                  "handle": "1",
+                  "effectClass": "Borrow",
+                  "durationPolicy": "Infinite",
+                  "level": 1,
+                  "instigatorGC": "a",
+                  "sourceLastValues": {
                     "Might": 10
                   },
-                  "ActivationOrder": 2
+                  "activationOrder": 2
                 }
               ],
-              "GrantedAbilities": []
+              "grantedAbilities": []
             }
           }
         ]

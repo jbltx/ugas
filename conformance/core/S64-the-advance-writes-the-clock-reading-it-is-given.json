@@ -32,31 +32,31 @@
     {
       "at": 0,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 0,
-                "CurrentValue": 1
+                "name": "Armor",
+                "baseValue": 0,
+                "currentValue": 1
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Aura",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller"
+            "handle": "1",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
           }
         ],
-        "GrantedAbilities": [],
-        "CaptureTimestamp": 1000
+        "grantedAbilities": [],
+        "captureTimestamp": 1000
       },
       "by": 5,
       "timestamp": 1600,
@@ -65,31 +65,31 @@
     {
       "at": 0,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 0,
-                "CurrentValue": 1
+                "name": "Armor",
+                "baseValue": 0,
+                "currentValue": 1
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Aura",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller"
+            "handle": "1",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
           }
         ],
-        "GrantedAbilities": [],
-        "CaptureTimestamp": 1000
+        "grantedAbilities": [],
+        "captureTimestamp": 1000
       },
       "by": 5,
       "as": "none"
@@ -97,31 +97,31 @@
     {
       "at": 0,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 0,
-                "CurrentValue": 1
+                "name": "Armor",
+                "baseValue": 0,
+                "currentValue": 1
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Aura",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller"
+            "handle": "1",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
           }
         ],
-        "GrantedAbilities": [],
-        "CaptureTimestamp": 1000
+        "grantedAbilities": [],
+        "captureTimestamp": 1000
       },
       "by": 0,
       "as": "zero"

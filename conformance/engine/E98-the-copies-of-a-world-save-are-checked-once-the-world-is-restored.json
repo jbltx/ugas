@@ -80,73 +80,73 @@
       "at": 1,
       "id": "good",
       "load": {
-        "Version": 1,
-        "Scene": "Stage",
-        "Time": 1,
-        "Instances": [
+        "version": 1,
+        "scene": "Stage",
+        "time": 1,
+        "instances": [
           {
-            "InstanceId": "ally",
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "ally",
-              "AttributeSets": [
+            "instanceId": "ally",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "ally",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Attack",
-                      "BaseValue": 50,
-                      "CurrentValue": 90
+                      "name": "Attack",
+                      "baseValue": 50,
+                      "currentValue": 90
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [
+              "activeEffects": [
                 {
-                  "Handle": "1",
-                  "EffectClass": "Anthem",
-                  "DurationPolicy": "HasDuration",
-                  "Level": 1,
-                  "InstigatorGC": "bard",
-                  "RemainingDuration": 9,
-                  "SourceLastValues": {
+                  "handle": "1",
+                  "effectClass": "Anthem",
+                  "durationPolicy": "HasDuration",
+                  "level": 1,
+                  "instigatorGC": "bard",
+                  "remainingDuration": 9,
+                  "sourceLastValues": {
                     "Charisma": 20
                   },
-                  "ActivationOrder": 2
+                  "activationOrder": 2
                 }
               ],
-              "GrantedAbilities": []
+              "grantedAbilities": []
             }
           },
           {
-            "InstanceId": "bard",
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "bard",
-              "AttributeSets": [
+            "instanceId": "bard",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "bard",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Charisma",
-                      "BaseValue": 10,
-                      "CurrentValue": 20
+                      "name": "Charisma",
+                      "baseValue": 10,
+                      "currentValue": 20
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [
+              "activeEffects": [
                 {
-                  "Handle": "1",
-                  "EffectClass": "Fanfare",
-                  "DurationPolicy": "HasDuration",
-                  "Level": 1,
-                  "InstigatorGC": "bard",
-                  "RemainingDuration": 1,
-                  "ActivationOrder": 1
+                  "handle": "1",
+                  "effectClass": "Fanfare",
+                  "durationPolicy": "HasDuration",
+                  "level": 1,
+                  "instigatorGC": "bard",
+                  "remainingDuration": 1,
+                  "activationOrder": 1
                 }
               ],
-              "GrantedAbilities": []
+              "grantedAbilities": []
             }
           }
         ]

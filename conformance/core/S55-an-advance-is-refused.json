@@ -52,29 +52,29 @@
     {
       "at": 2.5,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Health",
-                "BaseValue": 100
+                "name": "Health",
+                "baseValue": 100
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "EffectClass": "Ghost",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "Handle": "1"
+            "effectClass": "Ghost",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller",
+            "handle": "1"
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       },
       "by": 5,
       "as": "ghost",

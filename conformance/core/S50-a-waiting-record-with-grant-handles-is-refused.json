@@ -39,50 +39,50 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Mana",
-                "BaseValue": 100
+                "name": "Mana",
+                "baseValue": 100
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Stance",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1,
-            "ExecutionPolicyState": {
-              "QueueIndex": 0
+            "handle": "1",
+            "effectClass": "Stance",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1,
+            "executionPolicyState": {
+              "queueIndex": 0
             },
-            "GrantHandles": [
+            "grantHandles": [
               "1"
             ]
           },
           {
-            "Handle": "2",
-            "EffectClass": "Stance",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 2,
-            "ExecutionPolicyState": {
-              "QueueIndex": 1
+            "handle": "2",
+            "effectClass": "Stance",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 2,
+            "executionPolicyState": {
+              "queueIndex": 1
             },
-            "GrantHandles": [
+            "grantHandles": [
               "2"
             ]
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       }
     }
   ],

@@ -37,21 +37,21 @@
     {
       "at": 1,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "another-controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "another-controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 10
+                "name": "Armor",
+                "baseValue": 10
               }
             ]
           }
         ],
-        "ActiveEffects": [],
-        "GrantedAbilities": []
+        "activeEffects": [],
+        "grantedAbilities": []
       },
       "by": 5,
       "as": "later"
@@ -60,21 +60,21 @@
       "at": 2,
       "id": "other",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "another-controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "another-controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 10
+                "name": "Armor",
+                "baseValue": 10
               }
             ]
           }
         ],
-        "ActiveEffects": [],
-        "GrantedAbilities": []
+        "activeEffects": [],
+        "grantedAbilities": []
       }
     }
   ],

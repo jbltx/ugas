@@ -41,38 +41,38 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Mana",
-                "BaseValue": 100
+                "name": "Mana",
+                "baseValue": 100
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Sword",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "GrantHandles": [
+            "handle": "1",
+            "effectClass": "Sword",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller",
+            "grantHandles": [
               "2"
             ]
           }
         ],
-        "LastEffectHandle": "1",
-        "LastGrantHandle": "1",
-        "GrantedAbilities": [
+        "lastEffectHandle": "1",
+        "lastGrantHandle": "1",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Attack",
-            "Level": 1,
-            "Handle": "1"
+            "abilityClass": "Attack",
+            "level": 1,
+            "handle": "1"
           }
         ]
       }

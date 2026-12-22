@@ -99,96 +99,96 @@
       "at": 1,
       "id": "game",
       "load": {
-        "Version": 1,
-        "Scene": "Camp",
-        "Time": 1,
-        "Instances": [
+        "version": 1,
+        "scene": "Camp",
+        "time": 1,
+        "instances": [
           {
-            "InstanceId": "a",
-            "Position": [
+            "instanceId": "a",
+            "position": [
               0,
               0,
               0
             ],
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "a",
-              "AttributeSets": [
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "a",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 100
+                      "name": "Health",
+                      "baseValue": 100
                     },
                     {
-                      "Name": "Armor",
-                      "BaseValue": 0
+                      "name": "Armor",
+                      "baseValue": 0
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [],
-              "GrantedAbilities": []
+              "activeEffects": [],
+              "grantedAbilities": []
             }
           },
           {
-            "InstanceId": "b",
-            "Position": [
+            "instanceId": "b",
+            "position": [
               1,
               0,
               0
             ],
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "b",
-              "AttributeSets": [
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "b",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 100
+                      "name": "Health",
+                      "baseValue": 100
                     },
                     {
-                      "Name": "Armor",
-                      "BaseValue": 0
+                      "name": "Armor",
+                      "baseValue": 0
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [],
-              "GrantedAbilities": []
+              "activeEffects": [],
+              "grantedAbilities": []
             }
           },
           {
-            "InstanceId": "summon",
-            "Controller": "Soldier",
-            "Position": [
+            "instanceId": "summon",
+            "controller": "Soldier",
+            "position": [
               2,
               0,
               0
             ],
-            "Snapshot": {
-              "Version": 1,
-              "OwnerActorID": "summon",
-              "AttributeSets": [
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "summon",
+              "attributeSets": [
                 {
-                  "Name": "attributes",
-                  "Attributes": [
+                  "name": "attributes",
+                  "attributes": [
                     {
-                      "Name": "Health",
-                      "BaseValue": 100
+                      "name": "Health",
+                      "baseValue": 100
                     },
                     {
-                      "Name": "Armor",
-                      "BaseValue": 0
+                      "name": "Armor",
+                      "baseValue": 0
                     }
                   ]
                 }
               ],
-              "ActiveEffects": [],
-              "GrantedAbilities": []
+              "activeEffects": [],
+              "grantedAbilities": []
             }
           }
         ]

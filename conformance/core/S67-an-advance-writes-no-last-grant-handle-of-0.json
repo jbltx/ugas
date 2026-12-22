@@ -31,37 +31,37 @@
     {
       "at": 0,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Mana",
-                "BaseValue": 100
+                "name": "Mana",
+                "baseValue": 100
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Aura",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller"
+            "handle": "1",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
           },
           {
-            "Handle": "2",
-            "EffectClass": "Charm",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1
+            "handle": "2",
+            "effectClass": "Charm",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       },
       "by": 2,
       "as": "late"
@@ -69,37 +69,37 @@
     {
       "at": 0,
       "advance": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Mana",
-                "BaseValue": 100
+                "name": "Mana",
+                "baseValue": 100
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Aura",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "InstigatorGC": "controller"
+            "handle": "1",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
           },
           {
-            "Handle": "2",
-            "EffectClass": "Charm",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1
+            "handle": "2",
+            "effectClass": "Charm",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       },
       "by": 0,
       "as": "same"

@@ -42,36 +42,36 @@
       "at": 5,
       "id": "written",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Health",
-                "BaseValue": 62,
-                "CurrentValue": 62
+                "name": "Health",
+                "baseValue": 62,
+                "currentValue": 62
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "7",
-            "EffectClass": "Poison",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 2.5,
-            "PeriodicState": {
-              "PeriodElapsed": 0.5,
-              "ExecutionCount": 7
+            "handle": "7",
+            "effectClass": "Poison",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 2.5,
+            "periodicState": {
+              "periodElapsed": 0.5,
+              "executionCount": 7
             }
           }
         ],
-        "LastEffectHandle": "9",
-        "GrantedAbilities": []
+        "lastEffectHandle": "9",
+        "grantedAbilities": []
       }
     }
   ],

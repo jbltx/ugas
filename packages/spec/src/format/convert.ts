@@ -279,6 +279,14 @@ export function plan<R>(tree: TreeNode<R>, type: FormatType): Plan<R> {
     }
     for (const pair of t.pairs) {
       const here = pointer(path, pair.key);
+      // A scenario step's `load` or `advance` written inline is a free object in the
+      // scenario format, but it is a GCSnapshot, or a WorldSave when it has instances.
+      if (type === 'scenario' && (pair.key === 'load' || pair.key === 'advance') && pair.value.pairs) {
+        const keys = pair.value.pairs.map((p) => p.key);
+        const embedded: FormatType = keys.includes('Instances') || keys.includes('instances') ? 'world_save' : 'gc_snapshot';
+        walk(pair.value, [TYPES[embedded].root], here);
+        continue;
+      }
       let entry: Entry | null = null;
       let from: string | null = null;
       const children: string[] = [];

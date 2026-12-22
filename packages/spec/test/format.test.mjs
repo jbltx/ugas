@@ -453,3 +453,19 @@ test('the old-format snapshot converts to a document the converted repository wo
   const now = JSON.parse(readFileSync(path.join(REPO, 'conformance/valid/gc_snapshot_full.json'), 'utf8'));
   assert.deepEqual(convertDocument(old, 'gc_snapshot').document, now);
 });
+
+test('a scenario step loads or advances an inline GCSnapshot or WorldSave, which is converted', () => {
+  const scenario = {
+    id: 'X01', series: 'X', timeline: [
+      { at: 1, load: { Version: 1, OwnerActorID: 'c', ActiveEffects: [{ Handle: 1, EffectClass: 'GE_A' }] } },
+      { at: 2, advance: { Version: 1, Time: 3, Instances: [{ InstanceId: 'a', Controller: 'C', Snapshot: { Version: 1 } }] } },
+      { at: 3, advance: 'saved' },
+    ],
+  };
+  const { document, unplaced } = convertDocument(scenario, 'scenario');
+  assert.deepEqual(unplaced, []);
+  assert.deepEqual(document.timeline[0].load, { version: 1, ownerActorId: 'c', activeEffects: [{ handle: 1, effectClass: 'GE_A' }] });
+  assert.deepEqual(document.timeline[1].advance, { version: 1, time: 3, instances: [{ instanceId: 'a', controller: 'C', snapshot: { version: 1 } }] });
+  assert.equal(document.timeline[2].advance, 'saved');
+  assert.deepEqual(convertDocument(document, 'scenario').changes, 0);
+});

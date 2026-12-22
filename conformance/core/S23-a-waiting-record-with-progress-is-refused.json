@@ -54,52 +54,52 @@
       "at": 1,
       "id": "bad",
       "load": {
-        "Version": 1,
-        "OwnerActorID": "controller",
-        "AttributeSets": [
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
           {
-            "Name": "attributes",
-            "Attributes": [
+            "name": "attributes",
+            "attributes": [
               {
-                "Name": "Armor",
-                "BaseValue": 10
+                "name": "Armor",
+                "baseValue": 10
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "1",
-            "EffectClass": "Drain",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 1.5,
-            "PeriodicState": {
-              "PeriodElapsed": 0.5,
-              "ExecutionCount": 0
+            "handle": "1",
+            "effectClass": "Drain",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1.5,
+            "periodicState": {
+              "periodElapsed": 0.5,
+              "executionCount": 0
             },
-            "ExecutionPolicyState": {
-              "QueueIndex": 0
+            "executionPolicyState": {
+              "queueIndex": 0
             }
           },
           {
-            "Handle": "2",
-            "EffectClass": "Drain",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "controller",
-            "RemainingDuration": 2,
-            "PeriodicState": {
-              "PeriodElapsed": 0,
-              "ExecutionCount": 1
+            "handle": "2",
+            "effectClass": "Drain",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 2,
+            "periodicState": {
+              "periodElapsed": 0,
+              "executionCount": 1
             },
-            "ExecutionPolicyState": {
-              "QueueIndex": 1
+            "executionPolicyState": {
+              "queueIndex": 1
             }
           }
         ],
-        "GrantedAbilities": []
+        "grantedAbilities": []
       }
     }
   ],
