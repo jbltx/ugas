@@ -105,6 +105,27 @@ class ValidatorTests(Workspace):
                     self.assertIn(expected, self.messages(report))
                 shutil.rmtree(self.tmp / task)
 
+    def test_the_short_forms_are_valid_and_their_names_are_checked(self):
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("knight-loadout")
+                controller = directory / "gameplay_controller.yaml"
+                self.edit(controller, "OwnerActor:\n  ActorID: Knight_01\n  ActorType: Knight\n", "")
+                self.edit(controller, "  - EffectClass: GE_PlateArmor", "  - GE_PlateArmor")
+                self.edit(directory / "tag_registry.yaml", "  - Tag: Class.Knight\n    Description: Owned by every knight",
+                          "  - Class.Knight")
+                self.edit(directory / "effect_plate_armor.yaml",
+                          "Magnitude:\n      Type: ScalableFloat\n      Value: 20.0", "Magnitude: 20")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual((status, report.get("failures")), (0, []), report)
+                self.assertEqual(report["references"], "checked")
+
+                self.edit(controller, "  - GE_PlateArmor", "  - GE_Missing")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual(status, 1, report)
+                self.assertIn("StartupEffects.EffectClass 'GE_Missing' names no effect", self.messages(report))
+            shutil.rmtree(self.tmp / "knight-loadout")
+
     def test_a_document_must_name_its_schema_with_a_concrete_version(self):
         skill = SKILLS[1]
         # No `$schema` anywhere: there is no version to fetch a bundle for, and the
@@ -162,7 +183,6 @@ class ValidatorTests(Workspace):
         effect = directory / "effect_poison.yaml"
         self.edit(effect, "Name: GE_Poison", "kind: GameplayEffect\nname: GE_Poison\ncues: [A.B]")
         self.edit(effect, "Operation: Add", "op: Add")
-        self.edit(effect, "Magnitude:\n      Type: ScalableFloat\n      Value: -8.0", "Magnitude: -8")
         self.edit(directory / "attribute_set.yaml", "DefaultBaseValue:", "default:")
         status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
         self.assertEqual(status, 1, report)
@@ -173,7 +193,6 @@ class ValidatorTests(Workspace):
                          "did you mean Name for 'name'",
                          "did you mean GameplayCues for 'cues'",
                          "did you mean Operation for 'op'",
-                         "Magnitude is an object: {Type: ScalableFloat, Value: -8}",
                          "did you mean DefaultBaseValue for 'default'"):
             self.assertIn(expected, messages)
 

@@ -373,6 +373,12 @@ and optionally a `Level` (`1` when absent): the effect is applied at initialisat
 listed order. A scene placement's `StartupEffects` take the same entries and are applied after
 these, once the placement's `StartupTags` are granted (§18.2, rule "Startup state order").
 
+`OwnerActor` is optional: a configuration without it is the same as one with `OwnerActor: {}`. An
+`AttributeSets`, `GrantedAbilities` or `StartupEffects` entry MAY be written as a string, the short
+form of an entry with only `Name`, `AbilityClass` or `EffectClass`: `- GE_Regen` is
+`- EffectClass: GE_Regen`. A short form is the same document as its long form, so a runtime MUST
+read them alike.
+
 `Team` is the team every GC created from the configuration is on, unless a scene placement or the
 creating code names another (§17.2). It decides who is `Allied`, `Hostile` and `Neutral` to the GC
 in spatial queries, and it is never part of a save (§14).

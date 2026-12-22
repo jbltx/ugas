@@ -140,6 +140,11 @@ def mapping(value) -> dict:
     return value if isinstance(value, dict) else {}
 
 
+def entries(value, key: str) -> list:
+    """A list whose entries may be a string, the short form of {key: <string>} (§4.6, §7)."""
+    return [{key: e} if isinstance(e, str) else e for e in items(value)]
+
+
 def check(directory: Path) -> list[str]:
     return check_entities(load(directory), directory.name)
 
@@ -174,7 +179,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     registered = {
         t.get("Tag")
         for _, reg in entities.get("gameplay_tag", [])
-        for t in items(reg.get("Tags"))
+        for t in entries(reg.get("Tags"), "Tag")
     }
 
     errors: list[str] = []
@@ -204,7 +209,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     duplicates("tag", [
         (src, t.get("Tag"))
         for src, reg in entities.get("gameplay_tag", [])
-        for t in items(reg.get("Tags"))
+        for t in entries(reg.get("Tags"), "Tag")
     ])
 
     def expect(src: str, field: str, name, kind: str) -> None:
@@ -318,7 +323,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     controller_attributes: dict = {}
     for src, gc in entities.get("gameplay_controller", []):
         registered_here = controller_attributes.setdefault(gc.get("Name"), set())
-        for aset in items(gc.get("AttributeSets")):
+        for aset in entries(gc.get("AttributeSets"), "Name"):
             set_name = aset.get("Name")
             registered_here |= set_attributes.get(set_name, set())
             expect(src, "AttributeSets.Name", set_name, "attribute set")
@@ -330,8 +335,8 @@ def check_entities(entities: dict, scope: str) -> list[str]:
                     errors.append(
                         f"{src}: AttributeSets.Attributes.Name '{attr.get('Name')}' is not in attribute set '{set_name}'"
                     )
-        grants(src, "GrantedAbilities", gc.get("GrantedAbilities"))
-        for startup in items(gc.get("StartupEffects")):
+        grants(src, "GrantedAbilities", entries(gc.get("GrantedAbilities"), "AbilityClass"))
+        for startup in entries(gc.get("StartupEffects"), "EffectClass"):
             expect(src, "StartupEffects.EffectClass", startup.get("EffectClass"), "effect")
         tags(src, "OwnedTags", gc.get("OwnedTags"))
 

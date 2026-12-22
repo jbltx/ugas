@@ -242,9 +242,6 @@ def hint(error, kind: str | None) -> str | None:
         hints = [key_hint(k, allowed, aliases) for k in error.instance if k not in allowed]
         hints = [h for h in hints if h]
         return "; ".join(hints) or None
-    if (error.validator == "type" and path and path[-1] in ("Magnitude", "Duration")
-            and isinstance(error.instance, (int, float)) and not isinstance(error.instance, bool)):
-        return f"{path[-1]} is an object: {{Type: ScalableFloat, Value: {error.instance}}}"
     return None
 
 

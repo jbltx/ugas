@@ -147,6 +147,10 @@
     "keyword": "additionalProperties",
     "path": "GrantedAbilities/0"
   },
+  "effect_granted_ability_string.yaml": {
+    "keyword": "type",
+    "path": "GrantedAbilities/0"
+  },
   "effect_has_duration_missing_duration.yaml": {
     "keyword": "required",
     "path": ""
@@ -170,6 +174,10 @@
   "effect_negative_duration.yaml": {
     "keyword": "exclusiveMinimum",
     "path": "Duration/Value"
+  },
+  "effect_number_duration_zero.yaml": {
+    "keyword": "exclusiveMinimum",
+    "path": "Duration"
   },
   "effect_overflow_policy_without_max_instances.yaml": {
     "keyword": "required",
@@ -390,6 +398,10 @@
   "tag_registry_missing_tags.yaml": {
     "keyword": "required",
     "path": ""
+  },
+  "tag_registry_string_bad_pattern.yaml": {
+    "keyword": "pattern",
+    "path": "Tags/0"
   },
   "world_save_instance_without_snapshot.json": {
     "keyword": "required",

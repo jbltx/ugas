@@ -7,7 +7,6 @@ type: object
 
 required:
   - Name
-  - OwnerActor
   - AttributeSets
 additionalProperties: false
 properties:
@@ -19,7 +18,7 @@ properties:
     description: "Unique identifier of this controller configuration; scene placements reference it (§18.2)"
   OwnerActor:
     type: object
-    description: Logical owner of the GC (responsible for lifecycle, network authority, persistence)
+    description: "Logical owner of the GC (responsible for lifecycle, network authority, persistence). Optional: absent is the same as {} (§4.6)"
     additionalProperties: false
     properties:
       ActorID:
@@ -44,7 +43,8 @@ properties:
   AttributeSets:
     type: array
     items:
-      type: object
+      type: [object, string]
+      description: "A string is the short form of {Name: <string>} (§4.6)"
       additionalProperties: false
       properties:
         Name:
@@ -67,7 +67,8 @@ properties:
   GrantedAbilities:
     type: array
     items:
-      type: object
+      type: [object, string]
+      description: "A string is the short form of {AbilityClass: <string>} (§4.6)"
       required:
         - AbilityClass
       additionalProperties: false
@@ -91,7 +92,8 @@ properties:
   StartupEffects:
     type: array
     items:
-      type: object
+      type: [object, string]
+      description: "A string is the short form of {EffectClass: <string>} (§4.6)"
       required:
         - EffectClass
       additionalProperties: false

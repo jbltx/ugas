@@ -95,6 +95,9 @@ const NAMED_SCHEMAS: [string, string][] = [
 const isDict = (v: unknown): v is Dict => typeof v === 'object' && v !== null && !Array.isArray(v);
 const items = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const mapping = (v: unknown): Dict => (isDict(v) ? v : {});
+/** A list whose entries may be a string, the short form of {key: <string>} (§4.6, §7). */
+const entries = (v: unknown, key: string): unknown[] =>
+  items(v).map((e) => (typeof e === 'string' ? { [key]: e } : e));
 /** Python's dict.get: a missing key and an explicit null are both None. */
 const get = (d: unknown, key: string): unknown => (isDict(d) && d[key] !== undefined ? d[key] : null);
 
@@ -161,7 +164,7 @@ export function checkReferences(
   };
   const registered = new Set<unknown>();
   for (const [, reg] of of('gameplay_tag')) {
-    for (const t of items(get(reg, 'Tags'))) registered.add(get(t, 'Tag'));
+    for (const t of entries(get(reg, 'Tags'), 'Tag')) registered.add(get(t, 'Tag'));
   }
 
   const issues: ReferenceIssue[] = [];
@@ -195,7 +198,7 @@ export function checkReferences(
   }
   const tagSources: [string, unknown][] = [];
   for (const [src, reg] of of('gameplay_tag')) {
-    for (const t of items(get(reg, 'Tags'))) tagSources.push([src, get(t, 'Tag')]);
+    for (const t of entries(get(reg, 'Tags'), 'Tag')) tagSources.push([src, get(t, 'Tag')]);
   }
   duplicates('tag', tagSources);
 
@@ -344,7 +347,7 @@ export function checkReferences(
     const gcName = get(gc, 'Name');
     if (!controllerAttributes.has(gcName)) controllerAttributes.set(gcName, new Set());
     const registeredHere = controllerAttributes.get(gcName)!;
-    for (const aset of items(get(gc, 'AttributeSets'))) {
+    for (const aset of entries(get(gc, 'AttributeSets'), 'Name')) {
       const setName = get(aset, 'Name');
       for (const member of setAttributes.get(setName) ?? []) registeredHere.add(member);
       expect(src, 'AttributeSets.Name', setName, 'attribute set');
@@ -361,8 +364,8 @@ export function checkReferences(
         }
       }
     }
-    grants(src, 'GrantedAbilities', get(gc, 'GrantedAbilities'));
-    for (const startup of items(get(gc, 'StartupEffects'))) {
+    grants(src, 'GrantedAbilities', entries(get(gc, 'GrantedAbilities'), 'AbilityClass'));
+    for (const startup of entries(get(gc, 'StartupEffects'), 'EffectClass')) {
       expect(src, 'StartupEffects.EffectClass', get(startup, 'EffectClass'), 'effect');
     }
     tags(src, 'OwnedTags', get(gc, 'OwnedTags'));
