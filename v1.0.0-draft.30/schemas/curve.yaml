@@ -1,0 +1,45 @@
+# Curve Definition Schema
+# Based on UGAS Specification v1.0.0-draft.30 - Section 9.4.2
+
+type: object
+required:
+  - Name
+  - Points
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
+  Name:
+    type: string
+    minLength: 1
+    description: Unique identifier for this curve. A ScalableFloat magnitude names it in Curve (§9.4.2)
+  Points:
+    type: array
+    minItems: 1
+    description: >-
+      The points of the curve, in strictly ascending In. The curve is evaluated by linear
+      interpolation between the two neighbouring points, and is the first or last point's Out
+      outside their range. One point is a constant (§9.4.2).
+    items:
+      type: object
+      required:
+        - In
+        - Out
+      additionalProperties: false
+      properties:
+        In:
+          type: number
+          description: The input value of this point. With CurveInput Level, the level
+        Out:
+          type: number
+          description: The value of the curve at In
+  Metadata:
+    type: object
+    additionalProperties: false
+    properties:
+      DisplayName:
+        type: string
+        description: Name shown in tools
+      Description:
+        type: string

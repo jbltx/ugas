@@ -1,0 +1,9 @@
+# label: invalid — OverflowPolicy is Reject, RefreshDuration or ReplaceOldest (§9.6)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.30/schemas/gameplay_effect.json
+Name: GE_Bleed
+DurationPolicy: HasDuration
+Duration:
+  Type: ScalableFloat
+  Value: 6
+MaxInstances: 3
+OverflowPolicy: Refresh

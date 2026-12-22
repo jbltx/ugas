@@ -1,0 +1,130 @@
+{
+  "id": "X23-modifier-on-an-unregistered-attribute-is-skipped",
+  "series": "X",
+  "title": "A Modifier on an attribute the target does not register is skipped, and the rest of the effect applies",
+  "spec": [
+    "9.1",
+    "9.4.2"
+  ],
+  "comment": "The controller is a crate: it registers Durability and no Health. Lava lasts 4 with a Period of 1 and has two Modifiers: Health -5, whose magnitude names a curve that does not exist, and Durability -1. The Health Modifier is skipped (9.1): it contributes nothing, and its magnitude is not evaluated, so the unresolved curve cannot fail the application (test 3). The application succeeds, the tag is granted, and every execution writes Durability: executions at 1, 2, 3 and 4 (4 / 1, the one at expiry counted, 9.3 rule 2), 100 - 4 = 96. The tag is gone at 4.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Durability",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Lava",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "ScalableFloat",
+              "Value": -5,
+              "Curve": "Missing"
+            }
+          },
+          {
+            "Attribute": "Durability",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ],
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "burn",
+      "at": 0,
+      "apply": "Lava"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "application",
+      "id": "burn",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Durability": 100
+      },
+      "tags": {
+        "State.Debuff.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Durability": 98
+      },
+      "base": {
+        "Durability": 98
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "Lava",
+      "count": 4
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Durability": 96
+      },
+      "base": {
+        "Durability": 96
+      },
+      "tags": {
+        "State.Debuff.Burning": 0
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Lava",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "executed",
+          "at": 1
+        },
+        {
+          "event": "executed",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

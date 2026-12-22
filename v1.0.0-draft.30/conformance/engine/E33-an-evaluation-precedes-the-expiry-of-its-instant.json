@@ -1,0 +1,180 @@
+{
+  "id": "E33-an-evaluation-precedes-the-expiry-of-its-instant",
+  "series": "E",
+  "title": "An evaluation is processed before the expiries due at its instant",
+  "spec": [
+    "9.3",
+    "17.4"
+  ],
+  "comment": "E32's world. Phase (HasDuration 2, State.Ghost) is applied to the car at 1 and the evaluation at 1 finds it no longer matching Lane: Zone.Lane 0. Phase is due to expire at 3. The evaluation at 3 is a call made from outside any ability, processed before the expiries of its instant (17.4 rule 5, 9.3 rules 4 and 6): it still sees State.Ghost, so the car stays out. Immediately after it: State.Ghost 1, Zone.Lane 0. Then Phase expires: at 3, State.Ghost 0 and Zone.Lane still 0. The evaluation at 3.5 lets it in: Zone.Lane 1. A runtime that expired Phase first would show Zone.Lane 1 at 3.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Car",
+        "attributes": [
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          }
+        ],
+        "owned_tags": [
+          "Vehicle.Car"
+        ]
+      },
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Phase",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "GrantedTags": [
+          "State.Ghost"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Road",
+      "Placements": [
+        {
+          "Controller": "Car",
+          "InstanceId": "car",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Walker",
+          "InstanceId": "walker",
+          "Position": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Lane",
+          "Shape": "Sphere",
+          "Origin": [
+            0,
+            0,
+            0
+          ],
+          "Radius": 5,
+          "Filter": {
+            "RequireTags": [
+              "Vehicle"
+            ],
+            "ExcludeTags": [
+              "State.Ghost"
+            ]
+          },
+          "GrantedTags": [
+            "Zone.Lane"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Phase",
+      "target": "car"
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 3,
+      "evaluate": "regions",
+      "id": "at-expiry"
+    },
+    {
+      "at": 3.5,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "car",
+      "at": 1,
+      "tags": {
+        "Zone.Lane": 0,
+        "State.Ghost": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "car",
+      "after": "at-expiry",
+      "tags": {
+        "Zone.Lane": 0,
+        "State.Ghost": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "car",
+      "at": 3,
+      "tags": {
+        "Zone.Lane": 0,
+        "State.Ghost": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "car",
+      "at": 3.5,
+      "tags": {
+        "Zone.Lane": 1,
+        "State.Ghost": 0
+      }
+    },
+    {
+      "check": "events",
+      "controller": "car",
+      "effect": "Phase",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 3
+        }
+      ]
+    }
+  ]
+}

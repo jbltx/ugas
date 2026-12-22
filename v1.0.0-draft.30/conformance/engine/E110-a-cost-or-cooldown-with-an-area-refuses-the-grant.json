@@ -1,0 +1,187 @@
+{
+  "id": "E110-a-cost-or-cooldown-with-an-area-refuses-the-grant",
+  "series": "E",
+  "title": "An ability whose Cost or Cooldown effect declares an Area is an authoring error: the runtime refuses to grant it",
+  "spec": [
+    "8.1",
+    "8.3",
+    "9.8",
+    "17.3"
+  ],
+  "comment": "E47 with two more broken abilities. Burst is Instant, Mana -10, with an Area; Frost is HasDuration 5, grants Cooldown.Chill, with an Area. Nova's Cost is Burst and Chill's Cooldown is Frost: a Cost or a Cooldown is paid by and applied to the owner (8.3), and an effect with an Area is applied to whoever its query returns, so each is an authoring error and the runtime refuses the grant. Relic grants Nova, Chill, then Known. At 0 Relic is applied (9.8 rule 7): the Nova and Chill entries make no grant, the effect is applied without them (Item.Relic 1), and Known is granted. At 1 and 2 the controller holds no grant of Nova or of Chill: each activation by name fails the Granted check (8.3) and changes nothing; Mana reads 100 and Cooldown.Chill is not held. At 3 Known commits and hits: Health 90. A runtime that granted Nova and paid its cost as an area application around the owner activates it at 1.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Relic",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Item.Relic"
+        ],
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Nova"
+          },
+          {
+            "AbilityClass": "Chill"
+          },
+          {
+            "AbilityClass": "Known"
+          }
+        ]
+      },
+      {
+        "Name": "Burst",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 5
+        }
+      },
+      {
+        "Name": "Frost",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "GrantedTags": [
+          "Cooldown.Chill"
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 5
+        }
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Nova",
+        "Cost": "Burst"
+      },
+      {
+        "Name": "Chill",
+        "Cooldown": "Frost"
+      },
+      {
+        "Name": "Known",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "relic",
+      "at": 0,
+      "apply": "Relic"
+    },
+    {
+      "id": "nova",
+      "at": 1,
+      "activate": "Nova"
+    },
+    {
+      "id": "chill",
+      "at": 2,
+      "activate": "Chill"
+    },
+    {
+      "id": "known",
+      "at": 3,
+      "activate": "Known"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "application",
+      "id": "relic",
+      "outcome": "applied"
+    },
+    {
+      "check": "grants",
+      "after": "relic",
+      "grants": [
+        {
+          "ability": "Known",
+          "level": 1,
+          "held_by": "relic"
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "nova",
+      "outcome": "rejected"
+    },
+    {
+      "check": "activation",
+      "id": "chill",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "after": "chill",
+      "current": {
+        "Mana": 100
+      },
+      "tags": {
+        "Cooldown.Chill": 0,
+        "Item.Relic": 1
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Burst",
+      "sequence": []
+    },
+    {
+      "check": "events",
+      "effect": "Frost",
+      "sequence": []
+    },
+    {
+      "check": "activation",
+      "id": "known",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "known",
+      "current": {
+        "Health": 90
+      }
+    }
+  ]
+}

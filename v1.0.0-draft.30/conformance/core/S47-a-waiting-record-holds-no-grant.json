@@ -1,0 +1,108 @@
+{
+  "id": "S47-a-waiting-record-holds-no-grant",
+  "series": "S",
+  "title": "Only the running record of a queue holds grants; the waiting one grants when it starts after the restore",
+  "spec": [
+    "9.6",
+    "9.8",
+    "14.3",
+    "14.4"
+  ],
+  "comment": "Stance lasts 2, runs in sequence and grants Parry. a runs from 0, b waits. The snapshot at 1 has a's record with one grant handle and b's waiting record with none (14.3: present only on a running record that holds a grant). After the restore b starts at 2, when a expires, and makes its grant then; it expires at 4.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stance",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "ExecutionPolicy": "RunInSequence",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Parry"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Stance",
+      "id": "a"
+    },
+    {
+      "at": 0,
+      "apply": "Stance",
+      "id": "b"
+    },
+    {
+      "at": 1,
+      "save": "mid"
+    },
+    {
+      "at": 1,
+      "restore": "mid",
+      "id": "load"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "grants": [],
+      "effects": [
+        {
+          "EffectClass": "Stance",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 1,
+          "QueueIndex": 0,
+          "GrantHandles": 1
+        },
+        {
+          "EffectClass": "Stance",
+          "DurationPolicy": "HasDuration",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "RemainingDuration": 2,
+          "QueueIndex": 1
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "after": "load",
+      "grants": [
+        {
+          "ability": "Parry",
+          "level": 1,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 2,
+      "grants": [
+        {
+          "ability": "Parry",
+          "level": 1,
+          "held_by": "b"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 4,
+      "grants": []
+    }
+  ]
+}

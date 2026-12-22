@@ -1,0 +1,76 @@
+{
+  "id": "T02-removal-order-does-not-matter",
+  "series": "T",
+  "title": "The effect applied last may be removed first: the count just decrements",
+  "spec": [
+    "7.2"
+  ],
+  "comment": "Lava is applied second and removed first (t = 3); the tag is still held by Torch until it is removed at t = 6. A set instead of a count would drop the tag at t = 3.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Torch",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      },
+      {
+        "Name": "Lava",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Debuff.Burning"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Torch",
+      "remove_at": 6
+    },
+    {
+      "at": 1,
+      "apply": "Lava",
+      "remove_at": 3
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "state",
+      "at": 2,
+      "tags": {
+        "State.Debuff.Burning": 2
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "tags": {
+        "State.Debuff.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5.9,
+      "tags": {
+        "State.Debuff.Burning": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "tags": {
+        "State.Debuff.Burning": 0
+      }
+    }
+  ]
+}

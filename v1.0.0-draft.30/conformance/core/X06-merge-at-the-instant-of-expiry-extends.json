@@ -1,0 +1,90 @@
+{
+  "id": "X06-merge-at-the-instant-of-expiry-extends",
+  "series": "X",
+  "title": "A re-application landing exactly on a merged instance's end extends it",
+  "spec": [
+    "9.3",
+    "9.6"
+  ],
+  "comment": "9.3 rule 4: the application at t = 4 is processed before the expiry due at t = 4, so the instance is merged and now ends at 8. It does not expire and re-apply: there is a single applied event and the modifier is never absent.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Power",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Might",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Power",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedTags": [
+          "State.Buff.Might"
+        ],
+        "ExecutionPolicy": "RunInMerge"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Might"
+    },
+    {
+      "id": "again",
+      "at": 4,
+      "apply": "Might"
+    }
+  ],
+  "duration": 9,
+  "expect": [
+    {
+      "check": "application",
+      "id": "again",
+      "outcome": "merged"
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Power": 110
+      },
+      "tags": {
+        "State.Buff.Might": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 8,
+      "current": {
+        "Power": 100
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Might",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "merged",
+          "at": 4
+        },
+        {
+          "event": "expired",
+          "at": 8
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "id": "S28-a-period-elapsed-past-the-period-is-refused",
+  "series": "S",
+  "title": "A PeriodElapsed that is not below the Period: the load is refused as content-mismatch",
+  "spec": [
+    "14.3.3",
+    "14.4.1"
+  ],
+  "comment": "Poison has a Period of 1. Its record has PeriodElapsed 1.5. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Armor",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Shield",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Poison",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "Period": {
+          "Period": 1
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield"
+    },
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Armor",
+                "BaseValue": 10
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Poison",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 5,
+            "PeriodicState": {
+              "PeriodElapsed": 1.5,
+              "ExecutionCount": 3
+            }
+          }
+        ],
+        "GrantedAbilities": []
+      }
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "content-mismatch"
+    },
+    {
+      "check": "state",
+      "after": "bad",
+      "current": {
+        "Armor": 60
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Shield",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

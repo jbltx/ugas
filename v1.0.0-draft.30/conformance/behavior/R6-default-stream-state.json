@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "R6-default-stream-state",
+  "description": "Seed 42/Sub 54 initializes increment 109; the two initialization steps are not gameplay draws.",
+  "model": "rng",
+  "steps": [
+    {
+      "op": "observe",
+      "expect": {
+        "output": [],
+        "draws": 0,
+        "state": "1753877967969059832",
+        "increment": "109"
+      }
+    },
+    {
+      "op": "next",
+      "expect": {
+        "output": [
+          2707161783
+        ],
+        "draws": 1,
+        "state": "3118741472915405573",
+        "increment": "109"
+      }
+    },
+    {
+      "op": "next",
+      "expect": {
+        "output": [
+          2707161783,
+          2068313097
+        ],
+        "draws": 2,
+        "state": "10030406343644371790"
+      }
+    }
+  ]
+}

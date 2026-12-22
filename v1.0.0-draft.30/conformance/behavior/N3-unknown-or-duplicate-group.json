@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "id": "N3-unknown-or-duplicate-group",
+  "description": "Outcomes for an unknown Base or two groups for one Base are malformed; a repeat for a retired Base is ignored.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 2,
+            "accepted": [
+              false
+            ]
+          }
+        ]
+      },
+      "error": "unknown or duplicate outcome group",
+      "expect": {
+        "revision": 0,
+        "ready": false,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "pending": [
+          1
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              false
+            ]
+          },
+          {
+            "base": 1,
+            "accepted": [
+              false
+            ]
+          }
+        ],
+        "resolved_through": 1
+      },
+      "error": "unknown or duplicate outcome group",
+      "expect": {
+        "revision": 0,
+        "watermark": 0,
+        "ready": false,
+        "pending": [
+          1
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              false
+            ]
+          }
+        ],
+        "resolved_through": 1
+      },
+      "expect": {
+        "revision": 1,
+        "watermark": 1,
+        "ready": true,
+        "pending": []
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 2,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              true
+            ]
+          }
+        ],
+        "resolved_through": 1
+      },
+      "expect": {
+        "revision": 2,
+        "watermark": 1,
+        "ready": true,
+        "pending": [],
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        }
+      }
+    },
+    {
+      "op": "receipt",
+      "args": {
+        "base": 1
+      },
+      "error": "unknown request",
+      "expect": {
+        "watermark": 1,
+        "ready": true
+      }
+    }
+  ]
+}

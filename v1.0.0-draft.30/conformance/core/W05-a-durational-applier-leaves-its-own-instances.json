@@ -1,0 +1,112 @@
+{
+  "id": "W05-a-durational-applier-leaves-its-own-instances",
+  "series": "W",
+  "title": "A durational effect removes another effect's instance and leaves its own",
+  "spec": [
+    "9.1",
+    "9.6"
+  ],
+  "comment": "Burn grants State.Element.Fire. Chill lasts 4, grants State.Element.Frost and lists State.Element. Chill at 1 becomes active, then removes Burn: State.Element counts 1 after it. Chill at 2 matches its own first instance through State.Element.Frost, but an instance of the applying effect never matches: both run, and expire at 5 and 6.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Burn",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "GrantedTags": [
+          "State.Element.Fire"
+        ]
+      },
+      {
+        "Name": "Chill",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "GrantedTags": [
+          "State.Element.Frost"
+        ],
+        "RemoveEffectsWithTags": [
+          "State.Element"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn"
+    },
+    {
+      "id": "a",
+      "at": 1,
+      "apply": "Chill"
+    },
+    {
+      "id": "b",
+      "at": 2,
+      "apply": "Chill"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "Burn",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Chill",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 5
+        },
+        {
+          "event": "expired",
+          "at": 6
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "a",
+      "tags": {
+        "State.Element.Fire": 0,
+        "State.Element.Frost": 1
+      },
+      "all_tags": {
+        "State.Element": 1
+      }
+    },
+    {
+      "check": "state",
+      "after": "b",
+      "tags": {
+        "State.Element.Frost": 2
+      }
+    }
+  ]
+}

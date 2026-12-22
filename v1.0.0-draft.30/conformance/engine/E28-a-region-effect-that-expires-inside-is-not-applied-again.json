@@ -1,0 +1,213 @@
+{
+  "id": "E28-a-region-effect-that-expires-inside-is-not-applied-again",
+  "series": "E",
+  "title": "A region's HasDuration effect starts at the evaluation instant, is not applied again after it expires inside, and is removed on exit",
+  "spec": [
+    "9.3",
+    "17.4"
+  ],
+  "comment": "Spring (sphere [10, 0, 0], r 2) applies Soak (HasDuration 2, Armor +5). `bather` (Armor 10) starts at the origin. At 1 it enters: Soak starts at the evaluation instant and runs [1, 3): Armor 15 until 3, then it expires, 10. The evaluation at 4 finds it still inside: no new application (17.4 rule 3), 10. At 5 it steps out (nothing to remove) and at 6 back in: Soak runs from 6, Armor 15. At 7 it steps out before the expiry at 8: the region removes the instance, 10. The times hold whatever the update step: run it in one update and in many.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Soak",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Baths",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "bather",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Spring",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "AppliedEffects": [
+            "Soak"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "bather",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 4,
+      "evaluate": "regions"
+    },
+    {
+      "at": 5,
+      "move": "bather",
+      "to": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 5,
+      "evaluate": "regions"
+    },
+    {
+      "at": 6,
+      "move": "bather",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 6,
+      "evaluate": "regions"
+    },
+    {
+      "at": 7,
+      "move": "bather",
+      "to": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 7,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 9,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 1,
+      "current": {
+        "Armor": 15
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 2.9,
+      "current": {
+        "Armor": 15
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 3,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 6,
+      "current": {
+        "Armor": 15
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bather",
+      "at": 7,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "controller": "bather",
+      "effect": "Soak",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 3
+        },
+        {
+          "event": "applied",
+          "at": 6
+        },
+        {
+          "event": "removed",
+          "at": 7
+        }
+      ]
+    }
+  ]
+}

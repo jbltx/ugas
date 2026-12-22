@@ -1,0 +1,66 @@
+{
+  "id": "Q01-an-instant-effect-sends-one-execute",
+  "series": "Q",
+  "title": "An Instant effect sends Execute once, on application, and is never an active cue",
+  "spec": [
+    "12.4"
+  ],
+  "comment": "Hit is Instant and lists GameplayCue.Hit. Applied at 1: one Execute at 1, after the application (12.4, 'Which notification an effect produces'). An Instant effect has no active instance, so the count of GameplayCue.Hit never leaves 0: no Add, no Remove, and GetActiveCues is empty at 1.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "GameplayCues": [
+          "GameplayCue.Hit"
+        ],
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Hit",
+      "id": "a"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "cues",
+      "sequence": [
+        {
+          "at": 1,
+          "cue": "GameplayCue.Hit",
+          "type": "Execute",
+          "effect": "Hit"
+        }
+      ]
+    },
+    {
+      "check": "active_cues",
+      "after": "a",
+      "cues": []
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 90
+      }
+    }
+  ]
+}

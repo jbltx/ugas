@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "A6-request-budget-boundary",
+  "description": "The identity budget admits exactly max_requests attempts; a retransmit consumes none of it.",
+  "model": "async",
+  "initial": {
+    "max_requests": 2
+  },
+  "steps": [
+    {
+      "op": "start",
+      "args": {
+        "id": "A"
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B",
+        "ability": "Other"
+      },
+      "expect": {
+        "pending": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "pending": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "C",
+        "ability": "Third"
+      },
+      "error": "request budget exhausted",
+      "expect": {
+        "pending": [
+          "A",
+          "B"
+        ],
+        "terminal": {},
+        "trace": [
+          "pending:A",
+          "pending:B"
+        ]
+      }
+    }
+  ]
+}

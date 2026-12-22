@@ -1,0 +1,236 @@
+{
+  "id": "E73-a-failed-region-application-is-not-retried-by-a-load",
+  "series": "E",
+  "title": "A region's application that failed is not made again by a world load, nor by the evaluation after it, while the controller stays inside",
+  "spec": [
+    "9.1",
+    "14.4",
+    "14.6",
+    "17.4"
+  ],
+  "comment": "E27's Shrine. pilgrim enters at 1 without Faith: Blessing fails (9.1), Zone.Shrine is granted and pilgrim is a member with no instance. At 2 the host applies Convert, which grants Faith. The world save at 3 holds Convert and the membership of Shrine with no instance. After the restore pilgrim holds Faith, and Blessing would now pass its test, but a load evaluates no region (17.4 rule 8) and the evaluation at 4 finds a member inside (rule 3): Armor 10 at 3 and at 4. At 5 pilgrim steps out (Zone.Shrine 0) and at 6 back in: this is an entry, Blessing applies, Armor 15. A runtime that evaluates at the load, or that lost the membership, applies Blessing at 3 or at 4.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Walker",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Speed",
+            "BaseValue": 10
+          },
+          {
+            "Name": "Vigor",
+            "BaseValue": 12
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Blessing",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ],
+        "ApplicationRequiredTags": [
+          "Faith"
+        ]
+      },
+      {
+        "Name": "Convert",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "Faith"
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Temple",
+      "Placements": [
+        {
+          "Controller": "Walker",
+          "InstanceId": "pilgrim",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "Regions": [
+        {
+          "Name": "Shrine",
+          "Shape": "Sphere",
+          "Origin": [
+            10,
+            0,
+            0
+          ],
+          "Radius": 2,
+          "AppliedEffects": [
+            "Blessing"
+          ],
+          "GrantedTags": [
+            "Zone.Shrine"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "pilgrim",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "at": 2,
+      "apply": "Convert",
+      "target": "pilgrim"
+    },
+    {
+      "at": 3,
+      "save": "w"
+    },
+    {
+      "at": 3,
+      "restore": "w",
+      "id": "back"
+    },
+    {
+      "at": 4,
+      "evaluate": "regions"
+    },
+    {
+      "at": 5,
+      "move": "pilgrim",
+      "to": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 5,
+      "evaluate": "regions"
+    },
+    {
+      "at": 6,
+      "move": "pilgrim",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 6,
+      "evaluate": "regions"
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "w",
+      "controller": "pilgrim",
+      "effects": [
+        {
+          "EffectClass": "Convert",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "pilgrim"
+        }
+      ],
+      "regions": [
+        {
+          "Region": "Shrine",
+          "AppliedEffects": []
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "pilgrim",
+      "after": "back",
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Shrine": 1,
+        "Faith": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "pilgrim",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Shrine": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "pilgrim",
+      "at": 5,
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "Zone.Shrine": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "pilgrim",
+      "at": 6,
+      "current": {
+        "Armor": 15
+      },
+      "tags": {
+        "Zone.Shrine": 1
+      }
+    },
+    {
+      "check": "events",
+      "controller": "pilgrim",
+      "effect": "Blessing",
+      "sequence": [
+        {
+          "event": "rejected",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 6
+        }
+      ]
+    }
+  ]
+}

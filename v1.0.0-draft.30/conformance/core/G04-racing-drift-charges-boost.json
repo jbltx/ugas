@@ -1,0 +1,85 @@
+{
+  "id": "G04-racing-drift-charges-boost",
+  "series": "G",
+  "title": "Racing: a 1.6-long drift charges 30 Boost and stops charging on release",
+  "spec": [
+    "9.3",
+    "9.2"
+  ],
+  "comment": "genres/racing, GC_PlayerVehicle with its Boost spent (Base Value 0 instead of the shipped 100). The timeline stands for GA_Drift held from t = 0 and released at t = 1.6: ApplyEffectToOwner GE_DriftCharge, WaitInputRelease, RemoveEffectFromOwner GE_DriftCharge. GE_DriftCharge is Infinite with Period 0.5 and no execution on application: executions at 0.5, 1.0 and 1.5 write +10 each. After the removal there is no further execution, and the 30 stays (Base Value writes).",
+  "pack": {
+    "name": "racing",
+    "controller": "GC_PlayerVehicle",
+    "attributes": [
+      "Boost",
+      "MaxBoost"
+    ],
+    "base_values": {
+      "Boost": 0
+    }
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "GE_DriftCharge",
+      "remove_at": 1.6,
+      "comment": "GA_Drift: task 1 applies the charge, task 3 removes it when the Drift input is released."
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Boost": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 0.4,
+      "current": {
+        "Boost": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 0.5,
+      "current": {
+        "Boost": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 1.5,
+      "current": {
+        "Boost": 30
+      }
+    },
+    {
+      "check": "state",
+      "at": 1.6,
+      "current": {
+        "Boost": 30
+      },
+      "base": {
+        "Boost": 30
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Boost": 30
+      },
+      "base": {
+        "Boost": 30
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_DriftCharge",
+      "count": 3
+    }
+  ]
+}

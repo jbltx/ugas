@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "R4-invalid-seed-text",
+  "description": "A seed that is not unsigned decimal text is a missing seed (\u00a713.4): the request is not predicted and draws nothing.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10,
+            "draws": 1
+          }
+        ],
+        "seed": "0x2A"
+      },
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "journal": [],
+        "trace": [
+          "authority:1",
+          "send:1"
+        ],
+        "rolls": {}
+      }
+    }
+  ]
+}

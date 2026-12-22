@@ -1,0 +1,142 @@
+{
+  "id": "X18-tag-tests-match-whole-segments",
+  "series": "X",
+  "title": "Application tag tests use MatchesTag: a tag or its descendants, by whole segments",
+  "spec": [
+    "9.1",
+    "7.3"
+  ],
+  "comment": "The target holds State.Stunned. Blocked by State.Stun: applies (State.Stun is a different tag, not a prefix match). Requires State.Stun: fails. Requires State.Stunned.Magic: fails (holding a parent does not satisfy a test for its child). Requires State: applies (a held descendant matches). 100 - 10 - 10 = 80.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Stunned",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Stunned"
+        ]
+      },
+      {
+        "Name": "Jab",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "ApplicationBlockedTags": [
+          "State.Stun"
+        ]
+      },
+      {
+        "Name": "Finisher",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "ApplicationRequiredTags": [
+          "State.Stun"
+        ]
+      },
+      {
+        "Name": "MagicBreak",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "ApplicationRequiredTags": [
+          "State.Stunned.Magic"
+        ]
+      },
+      {
+        "Name": "Opportunist",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "ApplicationRequiredTags": [
+          "State"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Stunned"
+    },
+    {
+      "id": "jab",
+      "at": 1,
+      "apply": "Jab"
+    },
+    {
+      "id": "finisher",
+      "at": 1,
+      "apply": "Finisher"
+    },
+    {
+      "id": "magic",
+      "at": 1,
+      "apply": "MagicBreak"
+    },
+    {
+      "id": "opportunist",
+      "at": 1,
+      "apply": "Opportunist"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "application",
+      "id": "jab",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "finisher",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "magic",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "opportunist",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 80
+      },
+      "base": {
+        "Health": 80
+      }
+    }
+  ]
+}
