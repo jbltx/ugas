@@ -157,6 +157,71 @@ class ValidatorTests(Workspace):
         self.assertEqual(status, 1, report)
         self.assertIn("Rarity", self.messages(report))
 
+    def test_a_wrong_key_gets_a_did_you_mean_hint(self):
+        directory = self.entities("poison-dot")
+        effect = directory / "effect_poison.yaml"
+        self.edit(effect, "Name: GE_Poison", "kind: GameplayEffect\nname: GE_Poison\ncues: [A.B]")
+        self.edit(effect, "Operation: Add", "op: Add")
+        self.edit(effect, "Magnitude:\n      Type: ScalableFloat\n      Value: -8.0", "Magnitude: -8")
+        self.edit(directory / "attribute_set.yaml", "DefaultBaseValue:", "default:")
+        status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
+        self.assertEqual(status, 1, report)
+        self.assertEqual(set(report), {"directory", "bundle", "version", "documents", "references",
+                                       "failures", "all_valid"})
+        messages = self.messages(report)
+        for expected in ("there is no 'kind': the entity type comes from $schema",
+                         "did you mean Name for 'name'",
+                         "did you mean GameplayCues for 'cues'",
+                         "did you mean Operation for 'op'",
+                         "Magnitude is an object: {Type: ScalableFloat, Value: -8}",
+                         "did you mean DefaultBaseValue for 'default'"):
+            self.assertIn(expected, messages)
+
+    def test_a_hint_never_turns_a_failure_into_a_pass(self):
+        directory = self.entities("vigor")
+        path = next(p for p in directory.iterdir() if "DefaultBaseValue" in p.read_text())
+        path.write_text(path.read_text().replace("DefaultBaseValue:", "default_base_value:"))
+        status, report = self.validate(SKILLS[0], directory, "--bundle", str(self.bundle))
+        self.assertEqual(status, 1, report)
+        self.assertFalse(report["all_valid"])
+        self.assertIn("did you mean DefaultBaseValue for 'default_base_value'", self.messages(report))
+
+    def test_every_alias_target_exists_in_the_bundle_where_it_is_suggested(self):
+        spec = importlib.util.spec_from_file_location("validate_dir", validator(SKILLS[0]))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        bundle = json.loads(self.bundle.read_text())
+
+        def child(schema, key):
+            schema = deref(schema)
+            if key == "*":
+                return deref(schema["items"])
+            props = dict(schema.get("properties", {}))
+            for part in schema.get("allOf", []):
+                props.update(deref(part).get("properties", {}))
+            self.assertIn(key, props)
+            return props[key]
+
+        def deref(schema):
+            while "$ref" in schema:
+                target = bundle
+                for part in schema["$ref"].lstrip("#/").split("/"):
+                    target = target[part]
+                schema = target
+            return schema
+
+        for kind, places in module.ALIASES.items():
+            for where, aliases in places.items():
+                base = bundle["$defs"][kind]
+                for part in filter(None, where.split("/")):
+                    base = child(base, part)
+                for key, targets in aliases.items():
+                    for target in targets:
+                        with self.subTest(kind=kind, where=where, key=key, target=target):
+                            node = base
+                            for part in target.split("."):
+                                node = child(node, part)
+
     def test_the_reference_check_is_never_reported_as_passed_when_it_did_not_run(self):
         alone = self.tmp / "alone" / "validate_dir.py"
         alone.parent.mkdir()

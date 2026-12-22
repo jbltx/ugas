@@ -174,10 +174,86 @@ def find_bundle(directory: Path, explicit: str | None, version: str | None) -> t
         ) from exc
 
 
+# Keys commonly written for a schema property under another name, per entity type and
+# place ("" is the document root, "*" any list index). A target is a dotted path from
+# that place; the test suite checks every target exists in the schema bundle.
+ALIASES: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
+    "gameplay_effect": {
+        "": {"id": ("Name",), "duration": ("DurationPolicy", "Duration"), "cues": ("GameplayCues",)},
+        "Modifiers/*": {"op": ("Operation",)},
+    },
+    "gameplay_ability": {
+        "": {
+            "id": ("Name",),
+            "effects": ("Tasks",), "onHit": ("Tasks",), "steps": ("Tasks",),
+            "activationBlockedTags": ("Tags.ActivationBlockedTags",),
+            "blockedByTags": ("Tags.ActivationBlockedTags",),
+            "activationRequiredTags": ("Tags.ActivationRequiredTags",),
+        },
+    },
+    "attribute_set": {
+        "": {"id": ("Name",)},
+        "Attributes/*": {
+            "id": ("Name",),
+            "default": ("DefaultBaseValue",), "base": ("DefaultBaseValue",),
+            "initial": ("DefaultBaseValue",),
+            "min": ("Clamping.Min",), "max": ("Clamping.Max",),
+        },
+    },
+    "gameplay_controller": {
+        "": {"id": ("Name",), "abilities": ("GrantedAbilities",)},
+    },
+}
+# Said after an alias target, when the target alone does not show the form.
+ALIAS_NOTES = {
+    "Tasks": ", a list of tasks such as {Type: ApplyEffectToTarget, Params: {EffectClass: <effect>}}",
+    "DurationPolicy": ": DurationPolicy is Instant, HasDuration or Infinite, Duration is {Type: ScalableFloat, Value: <time>}",
+    "GrantedAbilities": ", a list of {AbilityClass: <ability>}",
+}
+
+
+def canon(key: object) -> str | None:
+    """Case- and underscore-insensitive form of a key, for hints only."""
+    return key.lower().replace("_", "") if isinstance(key, str) else None
+
+
+def place(path: list) -> str:
+    return "/".join("*" if isinstance(part, int) else str(part) for part in path)
+
+
+def key_hint(key: object, allowed: list[str], aliases: dict[str, tuple[str, ...]]) -> str | None:
+    if key == "kind":
+        return "there is no 'kind': the entity type comes from $schema"
+    if isinstance(key, str) and key in aliases:
+        targets = aliases[key]
+        return f"did you mean {' and '.join(targets)} for {key!r}" + ALIAS_NOTES.get(targets[0], "")
+    wanted = {canon(a): a for a in allowed}
+    if canon(key) in wanted:
+        return f"did you mean {wanted[canon(key)]} for {key!r}"
+    return None
+
+
+def hint(error, kind: str | None) -> str | None:
+    """A "did you mean" for a schema error, or None. Never changes pass or fail."""
+    path = list(error.absolute_path)
+    if error.validator == "additionalProperties" and isinstance(error.instance, dict):
+        allowed = list(error.schema.get("properties", {}))
+        aliases = ALIASES.get(kind or "", {}).get(place(path), {})
+        hints = [key_hint(k, allowed, aliases) for k in error.instance if k not in allowed]
+        hints = [h for h in hints if h]
+        return "; ".join(hints) or None
+    if (error.validator == "type" and path and path[-1] in ("Magnitude", "Duration")
+            and isinstance(error.instance, (int, float)) and not isinstance(error.instance, bool)):
+        return f"{path[-1]} is an object: {{Type: ScalableFloat, Value: {error.instance}}}"
+    return None
+
+
 def validate_schema(documents: list[dict], bundle: dict) -> list[dict]:
     validator = Draft7Validator(bundle)
     failures: list[dict] = []
     for doc in documents:
+        match = SCHEMA_URL.match(str(doc["entity"].get("$schema", "")))
+        kind = match.group("type") if match else None
         errors = sorted(validator.iter_errors(doc["entity"]), key=lambda e: list(e.absolute_path))
         for error in errors:
             # The bundle's dispatch wraps each type in if/then; the cause is in the context.
@@ -185,7 +261,11 @@ def validate_schema(documents: list[dict], bundle: dict) -> list[dict]:
             while leaf.context:
                 leaf = sorted(leaf.context, key=lambda e: len(list(e.absolute_path)))[-1]
             at = "/".join(str(part) for part in leaf.absolute_path) or "(root)"
-            failures.append({"path": doc["path"], "message": f"{at}: {leaf.message}"})
+            message = f"{at}: {leaf.message}"
+            extra = hint(leaf, kind)
+            if extra:
+                message += f" ({extra})"
+            failures.append({"path": doc["path"], "message": message})
     return failures
 
 
