@@ -260,7 +260,9 @@ Use this as the completeness checklist:
    Values, `GrantedAbilities`, startup effects under `StartupEffects` (`EffectClass` and
    optionally `Level` only), and `OwnedTags`. It holds no saved state (no `CurrentValue`,
    `Handle` or `RemainingDuration`): a save is a `gc_snapshot` document (§14). Provide at least the
-   player; add enemies/NPCs when the brief calls for combat targets.
+   player; add enemies/NPCs when the brief calls for combat targets. A controller configuration
+   requires `Name`, `OwnerActor` and at least one `AttributeSets` entry; the smallest
+   `OwnerActor` is `OwnerActor: {}`.
 6. **Engine seams** — the list of what the engine must supply for the data to play (§15.5).
    See *Name the engine seams* below.
 

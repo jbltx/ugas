@@ -162,6 +162,16 @@ When the user asks you to create a gameplay entity:
    `https://ugas.jbltx.com/<version>/schemas/<type>.json`
    (use the concrete resolved version outside the repo — see the note above; only inside the
    UGAS repo is the `%%UGAS_VERSION%%` placeholder correct).
+   Common wrong guesses: keys are PascalCase (`Name`, `Modifiers`, `GrantedTags`), and there
+   is no `kind` or `id` key. `Magnitude` and `Duration` are objects (`{Type: ScalableFloat,
+   Value: -30}`), never a bare number; an effect has `DurationPolicy` and `Duration`, not one
+   `duration`. An ability acts through `Tasks` (`{Type: ApplyEffectToTarget, Params:
+   {EffectClass: GE_X}}`), not `effects` or `onHit`, and its activation tags sit under `Tags`.
+   An attribute starts at `DefaultBaseValue` and is clamped by `Clamping: {Min, Max}`. A
+   modifier's `Attribute` is the bare attribute name (`Health`). A controller lists
+   `GrantedAbilities`, an effect lists `GameplayCues`. A controller configuration requires
+   `Name`, `OwnerActor` and at least one `AttributeSets` entry; the smallest `OwnerActor` is
+   `OwnerActor: {}`.
 
 4. **Generate YAML** — Produce clean, commented YAML files. Use the examples in
    `references/schemas.md` as style guides. Inside the UGAS repo, place output files in
