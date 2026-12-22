@@ -1,5 +1,11 @@
 # ugas
 
+## 1.0.0-draft.30
+
+### Patch Changes
+
+- 592d82c: [Changed] The skills' directory validator adds a "did you mean" hint to a schema failure for common wrong guesses (a lowercase key, `kind`, `id`, a bare-number `Magnitude`, `effects` on an ability, `default` on an attribute), and `ugas-schema-author` lists those guesses where it teaches the entity format, and both skills say a controller configuration needs `OwnerActor`.
+
 ## 1.0.0-draft.29
 
 ### Patch Changes
