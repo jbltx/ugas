@@ -37,7 +37,7 @@ GC.GetAttributeSet<T extends AttributeSet>(): T | null;
 A GC holds an Attribute only as a member of a registered set. A controller configuration lists the
 sets it registers (§4.2), and nothing else gives it an Attribute. An Attribute is therefore authored
 inside the set that owns it: there is no schema for an Attribute as a document of its own, and the
-`Attributes` of the Attribute Set schema are the definition of §5.7.
+`attributes` of the Attribute Set schema are the definition of §5.7.
 
 ==== 6.3 Modular Design Patterns
 
@@ -187,12 +187,12 @@ Cross-set references are resolved at runtime. Implementations MUST:
 [source,yaml]
 ----
 AttributeSet:
-  Name: string                    # Required: Unique set identifier
-  Dependencies: [string]          # Optional: Required attribute sets
-  Attributes: [Attribute]         # Required: List of attributes
-  Metadata:                       # Optional: Additional configuration
-    DisplayName: string
-    Description: string
+  name: string                    # Required: Unique set identifier
+  dependencies: [string]          # Optional: Required attribute sets
+  attributes: [Attribute]         # Required: List of attributes
+  metadata:                       # Optional: Additional configuration
+    displayName: string
+    description: string
 ----
 
 '''
