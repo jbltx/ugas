@@ -32,18 +32,40 @@ ENTITY_SUFFIXES = {".yaml", ".yml", ".json"}
 TITLE_RE = re.compile(r"^= UGAS Genre Pack:\s*(.+?)\s*$", re.MULTILINE)
 
 
+# A document's kind names its schema file (design: kind first, then $schema).
+KIND_STEMS = {
+    "AttributeSet": "attribute_set",
+    "Curve": "curve",
+    "GameplayAbility": "gameplay_ability",
+    "GameplayController": "gameplay_controller",
+    "GameplayEffect": "gameplay_effect",
+    "TagRegistry": "gameplay_tag",
+    "GCSnapshot": "gc_snapshot",
+    "InputAction": "input_action",
+    "InputActionSet": "input_action_set",
+    "InputMapping": "input_mapping",
+    "InputModifier": "input_modifier",
+    "Scene": "scene",
+    "WorldSave": "world_save",
+}
+
+
 def schema_type(doc: dict) -> str | None:
-    """Short entity type from a document's $schema (gameplay_effect.json -> effect)."""
-    ref = doc.get("$schema") if isinstance(doc, dict) else None
-    if not ref:
+    """Short entity type from a document's kind, else its $schema (gameplay_effect.json -> effect)."""
+    if not isinstance(doc, dict):
         return None
-    stem = ref.rsplit("/", 1)[-1].removesuffix(".json")
+    stem = KIND_STEMS.get(doc.get("kind"))
+    if stem is None:
+        ref = doc.get("$schema")
+        if not ref:
+            return None
+        stem = ref.rsplit("/", 1)[-1].removesuffix(".json")
     return stem.removeprefix("gameplay_") if stem.startswith("gameplay_") else stem
 
 
 def entity_id(doc: dict, fallback: str) -> str:
     if isinstance(doc, dict):
-        for key in ("Name", "name", "Id", "id"):
+        for key in ("name", "id"):
             if doc.get(key):
                 return str(doc[key])
     return fallback

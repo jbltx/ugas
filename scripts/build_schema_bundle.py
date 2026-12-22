@@ -4,9 +4,12 @@
 Consumers (browser builds, CI, air-gapped) get one-file, network-free
 validation: every entity type lives under ``#/$defs/<type>`` with all internal
 ``$ref``s rewritten to resolve inside the bundle. A top-level ``allOf`` of
-``if``/``then`` clauses dispatches on the entity's own ``$schema`` — a document
-whose ``$schema`` names ``<type>`` is validated against that type's schema, and
-a document with a missing or unknown ``$schema`` is rejected.
+``if``/``then`` clauses dispatches on the document's ``kind`` first, then on its
+``$schema``: a document whose ``kind`` is the kind of ``<type>`` is validated
+against that type's schema whatever its ``$schema`` says; a document without
+``kind`` whose ``$schema`` names ``<type>`` is validated against it. A document
+with an unknown ``kind``, or with no ``kind`` and a missing or unknown
+``$schema``, is rejected.
 
 Usage:
     build_schema_bundle.py <schemas-dir> <version> [--out schemas/bundle.json]
@@ -44,6 +47,14 @@ def load_type_body(path: Path, type_name: str) -> dict:
     return rewrite_refs(schema, type_name)
 
 
+def kind_of(body: dict) -> str:
+    """The fixed ``kind`` an entity schema declares at its root."""
+    kind = body.get("properties", {}).get("kind", {}).get("const")
+    if not isinstance(kind, str):
+        raise ValueError(f"schema {body.get('title')!r} declares no root kind const")
+    return kind
+
+
 def build(schemas_dir: Path, version: str) -> dict:
     defs: dict[str, dict] = {}
     for path in sorted(schemas_dir.glob("*.json")):
@@ -52,24 +63,39 @@ def build(schemas_dir: Path, version: str) -> dict:
             continue
         defs[type_name] = load_type_body(path, type_name)
 
-    dispatch = [
-        {
-            "if": {
-                "required": ["$schema"],
-                "properties": {"$schema": {"pattern": rf"/schemas/{t}\.json$"}},
-            },
-            "then": {"$ref": f"#/$defs/{t}"},
-        }
-        for t in defs
-    ]
+    kinds = {t: kind_of(body) for t, body in defs.items()}
+    dispatch = []
+    for t in defs:
+        # kind decides; $schema types the document only when it has no kind.
+        dispatch.append(
+            {
+                "if": {"required": ["kind"], "properties": {"kind": {"const": kinds[t]}}},
+                "then": {"$ref": f"#/$defs/{t}"},
+            }
+        )
+        dispatch.append(
+            {
+                "if": {
+                    "not": {"required": ["kind"]},
+                    "required": ["$schema"],
+                    "properties": {"$schema": {"pattern": rf"/schemas/{t}\.json$"}},
+                },
+                "then": {"$ref": f"#/$defs/{t}"},
+            }
+        )
     # Without this, a document matching no if-clause passes every then-clause
-    # vacuously: a missing or unknown $schema would validate as anything.
+    # vacuously: an unknown kind, or a missing or unknown $schema without kind,
+    # would validate as anything.
     known = "|".join(re.escape(t) for t in defs)
     dispatch.append(
         {
-            "required": ["$schema"],
-            "properties": {
-                "$schema": {"type": "string", "pattern": rf"/schemas/({known})\.json$"}
+            "if": {"required": ["kind"]},
+            "then": {"properties": {"kind": {"enum": sorted(kinds.values())}}},
+            "else": {
+                "required": ["$schema"],
+                "properties": {
+                    "$schema": {"type": "string", "pattern": rf"/schemas/({known})\.json$"}
+                },
             },
         }
     )
@@ -80,9 +106,9 @@ def build(schemas_dir: Path, version: str) -> dict:
         "title": "UGAS schema bundle",
         "description": (
             "Self-contained bundle of every UGAS entity schema. Validate an entity "
-            "against #/$defs/<type> (type = the <type> in its $schema), or against the "
-            "whole bundle to dispatch on $schema automatically; the whole bundle rejects a "
-            "missing or unknown $schema. Resolves offline."
+            "against #/$defs/<type>, or against the whole bundle to dispatch on its kind, "
+            "else on the <type> its $schema names; the whole bundle rejects an unknown "
+            "kind, and without kind a missing or unknown $schema. Resolves offline."
         ),
         "$defs": defs,
         "allOf": dispatch,
