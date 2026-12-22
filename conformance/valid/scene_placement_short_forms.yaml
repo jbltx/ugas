@@ -1,0 +1,9 @@
+# label: valid — a placement's StartupEffects entries: "GE_X" is {EffectClass: GE_X}; a list may mix both forms (§4.6, §18.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
+Name: Meadow
+Placements:
+  - Controller: GC_Slime
+    StartupEffects:
+      - GE_Passive_Regen
+      - EffectClass: GE_Slime_Armor
+        Level: 2

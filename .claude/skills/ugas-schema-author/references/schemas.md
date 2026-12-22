@@ -2456,7 +2456,8 @@ properties:
           type: array
           description: Effects applied to the instance on spawn, in listed order, after its configuration's startup effects and the placement's StartupTags (§18.2 rule 3); the same entries as a configuration's StartupEffects (§4.6)
           items:
-            type: object
+            type: [object, string]
+            description: "A string is the short form of {EffectClass: <string>} (§4.6)"
             required:
               - EffectClass
             additionalProperties: false

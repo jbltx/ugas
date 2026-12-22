@@ -493,7 +493,8 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
                 problems.append(f"{where} names unknown configuration "
                                 f"{placement.get('Controller')!r}")
             for entry in placement.get("StartupEffects", []):
-                name = entry.get("EffectClass")
+                # A string entry is the short form of {EffectClass: <string>} (§4.6).
+                name = entry if isinstance(entry, str) else entry.get("EffectClass")
                 if name not in effects:
                     problems.append(f"{where} names unknown effect {name!r}")
         for region in regions:

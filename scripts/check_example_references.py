@@ -345,7 +345,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         for placement in items(scene.get("Placements")):
             expect(src, "Placements.Controller", placement.get("Controller"), "controller")
             tags(src, "Placements.StartupTags", placement.get("StartupTags"))
-            for startup in items(placement.get("StartupEffects")):
+            for startup in entries(placement.get("StartupEffects"), "EffectClass"):
                 expect(src, "Placements.StartupEffects.EffectClass", startup.get("EffectClass"), "effect")
             controller = placement.get("Controller")
             for name in mapping(placement.get("AttributeOverrides")):

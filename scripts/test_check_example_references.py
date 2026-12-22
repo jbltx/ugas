@@ -457,6 +457,7 @@ def main() -> int:
                 Extends: [MissingParent]
                 Placements:
                   - Controller: GC_Missing
+                    StartupEffects: [GE_MissingPlacementShort]
                 Regions:
                   - Name: Mud
                     Shape: Sphere
@@ -466,6 +467,7 @@ def main() -> int:
                     Filter: {{RequireTags: [State.MissingRegionRequire]}}
             """),
             "Extends 'MissingParent' names no scene", "Placements.Controller 'GC_Missing' names no controller",
+            "Placements.StartupEffects.EffectClass 'GE_MissingPlacementShort'",
             "Regions.AppliedEffects 'GE_MissingRegionEffect'",
             "Regions.Filter.RequireTags tag 'State.MissingRegionRequire'",
         ),

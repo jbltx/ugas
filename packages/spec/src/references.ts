@@ -376,7 +376,7 @@ export function checkReferences(
     for (const placement of items(get(scene, 'Placements'))) {
       expect(src, 'Placements.Controller', get(placement, 'Controller'), 'controller');
       tags(src, 'Placements.StartupTags', get(placement, 'StartupTags'));
-      for (const startup of items(get(placement, 'StartupEffects'))) {
+      for (const startup of entries(get(placement, 'StartupEffects'), 'EffectClass')) {
         expect(src, 'Placements.StartupEffects.EffectClass', get(startup, 'EffectClass'), 'effect');
       }
       const controller = get(placement, 'Controller');

@@ -374,7 +374,7 @@ listed order. A scene placement's `StartupEffects` take the same entries and are
 these, once the placement's `StartupTags` are granted (§18.2, rule "Startup state order").
 
 `OwnerActor` is optional: a configuration without it is the same as one with `OwnerActor: {}`. An
-`AttributeSets`, `GrantedAbilities` or `StartupEffects` entry MAY be written as a string, the short
+`AttributeSets`, `GrantedAbilities` or `StartupEffects` entry, a placement's included, MAY be written as a string, the short
 form of an entry with only `Name`, `AbilityClass` or `EffectClass`: `- GE_Regen` is
 `- EffectClass: GE_Regen`. A short form is the same document as its long form, so a runtime MUST
 read them alike.
