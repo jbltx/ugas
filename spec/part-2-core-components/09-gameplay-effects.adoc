@@ -592,7 +592,7 @@ made at application is therefore final: nothing can fail when the instance start
 
 An effect's `duration` and `area.radius` are evaluated once, at application, whatever their type.
 `snapshot` therefore changes nothing on them. An `area.radius` is evaluated once for the whole area
-application, before its query (§17.3 rule 2): `Source: Target` reads the GC the application is made
+application, before its query (§17.3 rule 2): `source: Target` reads the GC the application is made
 to, since its targets are not known yet. Like a `duration`, it has to come out finite and greater
 than zero; when it does not, the area application is not made. A `duration` has to come out finite and greater than
 zero: the schema requires it of a static `value`, and an evaluated one that is not — a backing
