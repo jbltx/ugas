@@ -10,3 +10,5 @@ export { CORE_TASK_TYPES, PRESENTATION_TASK_TYPES, taskClass } from './tasks.js'
 export type { TaskClass } from './tasks.js';
 export type { GenrePack, GenreEntity } from './genres.js';
 export type * from './generated/types/index.js';
+export { camelKey, convertDocument, convertPath, documentType } from './format/convert.js';
+export type { ConvertResult, FormatType, Typed } from './format/convert.js';
