@@ -280,14 +280,14 @@ expect_failure("an unknown attribute field", unknown(lambda s: s["world"]["attri
 expect_failure("an unknown effect field (a typo of Priority is not a default)",
                unknown(lambda s: s["world"]["effects"][0], "Priorty"), "world/effects/0")
 expect_failure("an unknown modifier field",
-               unknown(lambda s: s["world"]["effects"][0]["Modifiers"][0]),
-               "world/effects/0/Modifiers/0")
+               unknown(lambda s: s["world"]["effects"][0]["modifiers"][0]),
+               "world/effects/0/modifiers/0")
 expect_failure("an unknown timeline field", unknown(lambda s: s["timeline"][0]), "timeline/0")
 expect_failure("an unknown expectation field", unknown(lambda s: s["expect"][0]), "expect/0")
-expect_failure("an unknown clamping key",
+expect_failure("a clamping block, which the format does not have (min and max sit on the attribute)",
                edit("B01-static-bounds-on-write",
-                    lambda s: s["world"]["attributes"][0]["Clamping"].update({"min": 0})),
-               "world/attributes/0/Clamping")
+                    lambda s: s["world"]["attributes"][0].update({"clamping": {"min": 0}})),
+               "'clamping' was unexpected")
 expect_failure("an unknown pack field",
                edit("G16-combat-block-slows-movement", lambda s: s["pack"].update({"x": 1})),
                "pack")
@@ -309,11 +309,11 @@ expect_failure("both a world and a pack",
                "C08-override-priority.json")
 expect_failure("an Instant effect that grants tags (9.7)",
                edit("C10-instant-add-writes-base",
-                    lambda s: s["world"]["effects"][0].update({"GrantedTags": ["State.Hit"]})),
+                    lambda s: s["world"]["effects"][0].update({"grantedTags": ["State.Hit"]})),
                "world/effects/0")
 expect_failure("a HasDuration effect without a Duration",
                edit("C10-instant-add-writes-base",
-                    lambda s: s["world"]["effects"][1].pop("Duration")),
+                    lambda s: s["world"]["effects"][1].pop("duration")),
                "world/effects/1")
 
 print("== 7. References inside a scenario ==")
@@ -342,11 +342,11 @@ expect_failure("an expectation past the scenario's duration",
 # typo'd attribute is not a corpus error; the expectations it no longer meets catch it.
 expect_failure("a modifier on an attribute the world does not declare is skipped",
                edit("C08-override-priority",
-                    lambda s: s["world"]["effects"][0]["Modifiers"][0].update({"Attribute": "Speed"})),
+                    lambda s: s["world"]["effects"][0]["modifiers"][0].update({"attribute": "Speed"})),
                "current.MoveSpeed: expected 0, got 300")
 expect_failure("two effects with one name",
                edit("C08-override-priority",
-                    lambda s: s["world"]["effects"][1].update({"Name": "Freeze"})),
+                    lambda s: s["world"]["effects"][1].update({"name": "Freeze"})),
                "duplicate effect name 'Freeze'")
 
 print("== 8. The genre-pack adapter refuses what it cannot model ==")
@@ -360,7 +360,7 @@ expect_failure("an unknown controller",
 expect_failure("an effect that scores through an Execution Calculation (engine seam)",
                edit("G08-puzzle-combo-and-cascade",
                     lambda s: s["timeline"].insert(0, {"at": 0, "apply": "GE_MatchClear"})),
-               "GE_MatchClear", "['Executions']", "cannot model")
+               "GE_MatchClear", "['executions']", "cannot model")
 expect_failure("a live AttributeBased magnitude whose backing attribute changes",
                edit("G09-casual-income-rate",
                     lambda s: s["pack"].update({"attributes": ["CurrencyPerSecond", "Currency"]})),
@@ -374,17 +374,17 @@ expect_failure("a base_values entry for an unknown attribute",
                     lambda s: s["pack"].update({"base_values": {"Sheild": 20}})),
                "unknown attribute 'Sheild'")
 check("the scope really drops other modifiers: the survival world has three attributes",
-      [a["Name"] for a in R.pack_world(read(CORPUS, "G03-survival-sprint-drains-stamina"),
+      [a["name"] for a in R.pack_world(read(CORPUS, "G03-survival-sprint-drains-stamina"),
                                        GENRES)["attributes"]]
       == ["MaxStamina", "Stamina", "MoveSpeed"],
-      str([a["Name"] for a in R.pack_world(read(CORPUS, "G03-survival-sprint-drains-stamina"),
+      str([a["name"] for a in R.pack_world(read(CORPUS, "G03-survival-sprint-drains-stamina"),
                                            GENRES)["attributes"]]))
 rpg = R.pack_world(read(CORPUS, "G10-rpg-weapon-damage"), GENRES)
-strength = next(e for e in rpg["effects"] if e["Name"] == "GE_MainStat_Strength")
+strength = next(e for e in rpg["effects"] if e["name"] == "GE_MainStat_Strength")
 check("a constant AttributeBased magnitude is evaluated from the pack's numbers",
-      strength["Modifiers"] == [{"Attribute": "WeaponDamage", "Operation": "Multiply",
-                                 "Magnitude": 0.5, "Channel": "MainStat"}],
-      str(strength["Modifiers"]))
+      strength["modifiers"] == [{"attribute": "WeaponDamage", "operation": "Multiply",
+                                 "magnitude": 0.5, "channel": "MainStat"}],
+      str(strength["modifiers"]))
 check("startup effects come from the controller file, in declared order",
       rpg["startup"] == ["GE_MainStat_Strength", "GE_Weapon_FireSword"]
       and rpg["owned_tags"] == ["State.Alive", "Class.Barbarian"], str(rpg["startup"]))
@@ -394,8 +394,8 @@ def edit_pack_file(corpus):
     shutil.copytree(GENRES / "combat", genres / "combat")
     path = genres / "combat" / "entities" / "effect_blocking.yaml"
     text = path.read_text(encoding="utf-8")
-    assert "Value: -0.5" in text
-    path.write_text(text.replace("Value: -0.5", "Value: -0.25"), encoding="utf-8")
+    assert "value: -0.5" in text
+    path.write_text(text.replace("value: -0.5", "value: -0.25"), encoding="utf-8")
 with tempfile.TemporaryDirectory(prefix="ugas-core-") as tmp:
     corpus = Path(tmp) / "conformance" / "core"
     shutil.copytree(CORPUS, corpus)
@@ -596,11 +596,11 @@ check("the engine scenarios cover every engine part",
 by_id_engine = {s["id"]: s for s in engine}
 by_id_all = {**{s["id"]: s for s in scenarios}, **by_id_engine}
 check("an AttributeBased Duration written inline is an engine part, a curve Duration is not",
-      R.engine_parts({"world": {"effects": [{"Duration": {"Type": "AttributeBased",
-                                                          "BackingAttribute": "Focus"}}]},
+      R.engine_parts({"world": {"effects": [{"duration": {"type": "AttributeBased",
+                                                          "backingAttribute": "Focus"}}]},
                       "timeline": [], "expect": []}) == ["an AttributeBased Duration written inline"]
-      and R.engine_parts({"world": {"effects": [{"Duration": {"Type": "ScalableFloat",
-                                                              "Curve": "C"}}]},
+      and R.engine_parts({"world": {"effects": [{"duration": {"type": "ScalableFloat",
+                                                              "curve": "C"}}]},
                           "timeline": [], "expect": []}) == [])
 check("the reference refuses an AttributeBased Duration by name",
       any("E13" in f and "an AttributeBased Duration written inline" in f
@@ -707,17 +707,17 @@ expect_engine_failure("a controller entry needs an id",
 expect_engine_failure("one controller is not several",
                       BOLT, lambda s: s["world"]["controllers"].pop(), "world/controllers")
 expect_engine_failure("`controllers` and `attributes` do not go together",
-                      BOLT, lambda s: s["world"].update({"attributes": [{"Name": "A", "BaseValue": 1}]}),
+                      BOLT, lambda s: s["world"].update({"attributes": [{"name": "A", "baseValue": 1}]}),
                       "world")
 expect_engine_failure("an inline scenario cannot activate an ability",
                       BOLT, lambda s: s["timeline"].append({"at": 3.5, "activate": "GA_X", "controller": "mage"}),
                       "timeline/3")
 expect_engine_failure("an inline AttributeBased magnitude is closed",
-                      BOLT, lambda s: s["world"]["effects"][0]["Modifiers"][0]["Magnitude"].update({"Curve": "C"}),
-                      "world/effects/0/Modifiers/0/Magnitude")
+                      BOLT, lambda s: s["world"]["effects"][0]["modifiers"][0]["magnitude"].update({"curve": "C"}),
+                      "world/effects/0/modifiers/0/magnitude")
 expect_engine_failure("and it is AttributeBased, not another type",
-                      BOLT, lambda s: s["world"]["effects"][0]["Modifiers"][0]["Magnitude"].update({"Type": "SetByCaller"}),
-                      "world/effects/0/Modifiers/0/Magnitude")
+                      BOLT, lambda s: s["world"]["effects"][0]["modifiers"][0]["magnitude"].update({"type": "SetByCaller"}),
+                      "world/effects/0/modifiers/0/magnitude")
 expect_engine_failure("a source that is not a declared controller",
                       BOLT, lambda s: s["timeline"][0].update({"source": "wizard"}),
                       "source names unknown controller 'wizard'")
@@ -783,9 +783,9 @@ def seeded_grant_sources(scenario, step):
     world, ability = scenario["world"], step["activate"]
     single = "controllers" not in world and "scene" not in world
     who = step.get("controller")
-    count = sum(g["AbilityClass"] == ability for g in world.get("grants", []))
+    count = sum(g["abilityClass"] == ability for g in world.get("grants", []))
     count += sum(e.get("grant") == ability for e in scenario["timeline"])
-    granting = {e["Name"]: sum(g["AbilityClass"] == ability for g in e.get("GrantedAbilities", []))
+    granting = {e["name"]: sum(g["abilityClass"] == ability for g in e.get("grantedAbilities", []))
                 for e in world.get("effects", [])}
     granting = {name: n for name, n in granting.items() if n}
     for entry in scenario["timeline"]:
@@ -806,7 +806,7 @@ check("a seeded `activate` has a `handle` or names an ability granted to its con
       str([f"{sid} timeline[{n}]" for sid, n, step in seeded
            if "handle" not in step and seeded_grant_sources(by_id_all[sid], step) > 1]))
 check("and a second grant source fails it",
-      seeded_grant_sources({"world": {"grants": [{"AbilityClass": "A"}]},
+      seeded_grant_sources({"world": {"grants": [{"abilityClass": "A"}]},
                             "timeline": [{"at": 0, "grant": "A"}]},
                            {"activate": "A", "seed": "1"}) == 2)
 expect_engine_failure("with Executions every controller entry has a seed",
@@ -997,34 +997,34 @@ with tempfile.TemporaryDirectory() as tmp:
           any(f.startswith("notes.txt") for f in failures))
 
 print("== 15. Levels and curves (series M) ==")
-DAMAGE = [{"In": 1, "Out": 25}, {"In": 5, "Out": 60}, {"In": 10, "Out": 90}]
+DAMAGE = [{"in": 1, "out": 25}, {"in": 5, "out": 60}, {"in": 10, "out": 90}]
 check("a curve is linear between two points and flat outside them",
       [R.curve_value(DAMAGE, x) for x in (0, 1, 3, 5, 7, 10, 40)]
       == [25.0, 25.0, 42.5, 60.0, 72.0, 90.0, 90.0],
       str([R.curve_value(DAMAGE, x) for x in (0, 1, 3, 5, 7, 10, 40)]))
 check("a curve with one point is a constant",
-      [R.curve_value([{"In": 4, "Out": 7}], x) for x in (1, 4, 20)] == [7.0, 7.0, 7.0])
+      [R.curve_value([{"in": 4, "out": 7}], x) for x in (1, 4, 20)] == [7.0, 7.0, 7.0])
 check("a curve out of order, and every curve of a repeated name, resolves nothing",
       sorted(R.usable_curves([
-          {"Name": "Good", "Points": DAMAGE},
-          {"Name": "Falling", "Points": [{"In": 5, "Out": 1}, {"In": 1, "Out": 2}]},
-          {"Name": "Level", "Points": [{"In": 1, "Out": 1}, {"In": 1, "Out": 2}]},
-          {"Name": "Twice", "Points": [{"In": 1, "Out": 3}]},
-          {"Name": "Twice", "Points": [{"In": 1, "Out": 4}]}])) == ["Good"])
+          {"name": "Good", "points": DAMAGE},
+          {"name": "Falling", "points": [{"in": 5, "out": 1}, {"in": 1, "out": 2}]},
+          {"name": "Level", "points": [{"in": 1, "out": 1}, {"in": 1, "out": 2}]},
+          {"name": "Twice", "points": [{"in": 1, "out": 3}]},
+          {"name": "Twice", "points": [{"in": 1, "out": 4}]}])) == ["Good"])
 check("a pack magnitude that reads a curve is kept, with its Value",
-      R.scalar_magnitude({"Type": "ScalableFloat", "Value": 2, "Curve": "C",
-                          "CurveInput": "Level"}, "x")
-      == {"Type": "ScalableFloat", "Value": 2, "Curve": "C"}
-      and R.scalar_magnitude({"Type": "ScalableFloat", "Value": 2}, "x") == 2.0)
+      R.scalar_magnitude({"type": "ScalableFloat", "value": 2, "curve": "C",
+                          "curveInput": "Level"}, "x")
+      == {"type": "ScalableFloat", "value": 2, "curve": "C"}
+      and R.scalar_magnitude({"type": "ScalableFloat", "value": 2}, "x") == 2.0)
 check("a number magnitude is its long form, a static Value",
-      R.scalar_magnitude(2, "x") == R.scalar_magnitude({"Type": "ScalableFloat", "Value": 2}, "x"))
+      R.scalar_magnitude(2, "x") == R.scalar_magnitude({"type": "ScalableFloat", "value": 2}, "x"))
 check("a string entry of a controller list is its long form",
-      R.long_form_controller({"Name": "GC", "AttributeSets": ["S", {"Name": "T"}],
-                              "GrantedAbilities": ["GA"], "StartupEffects": ["GE"]})
-      == {"Name": "GC", "AttributeSets": [{"Name": "S"}, {"Name": "T"}],
-          "GrantedAbilities": [{"AbilityClass": "GA"}], "StartupEffects": [{"EffectClass": "GE"}]})
+      R.long_form_controller({"name": "GC", "attributeSets": ["S", {"name": "T"}],
+                              "abilities": ["GA"], "startupEffects": ["GE"]})
+      == {"name": "GC", "attributeSets": [{"name": "S"}, {"name": "T"}],
+          "abilities": [{"abilityClass": "GA"}], "startupEffects": [{"effectClass": "GE"}]})
 try:
-    R.scalar_magnitude({"Type": "SetByCaller", "DataTag": "Data.X"}, "x")
+    R.scalar_magnitude({"type": "SetByCaller", "dataTag": "Data.X"}, "x")
     refused = False
 except R.CorpusError:
     refused = True
@@ -1041,30 +1041,30 @@ expect_failure("a merge at another level changes the magnitude",
                "current.Power: expected 120, got 130.0")
 expect_failure("a curve the world holds is resolved (the failure in M11 is the missing curve)",
                edit(M11, lambda s: s["world"]["curves"].append(
-                   {"Name": "NoSuchCurve", "Points": [{"In": 1, "Out": 1}]})),
+                   {"name": "NoSuchCurve", "points": [{"in": 1, "out": 1}]})),
                "outcome: expected 'rejected', got 'applied'")
 expect_failure("points in ascending order are accepted (the failure in M12 is their order)",
-               edit(M12, lambda s: s["world"]["curves"][0]["Points"].reverse()),
+               edit(M12, lambda s: s["world"]["curves"][0]["points"].reverse()),
                "outcome: expected 'rejected', got 'applied'")
 expect_failure("a level is a whole number",
                edit(M01, lambda s: s["timeline"][1].update({"level": 2.5})), "timeline/1/level")
 expect_failure("a level is at least 1",
                edit(M01, lambda s: s["timeline"][1].update({"level": 0})), "timeline/1/level")
 expect_failure("a curve magnitude is closed",
-               edit(M01, lambda s: s["world"]["effects"][0]["Modifiers"][0]["Magnitude"]
-                    .update({"CurveInput": "Level"})),
-               "world/effects/0/Modifiers/0/Magnitude")
+               edit(M01, lambda s: s["world"]["effects"][0]["modifiers"][0]["magnitude"]
+                    .update({"curveInput": "Level"})),
+               "world/effects/0/modifiers/0/magnitude")
 expect_failure("a curve magnitude names a curve",
-               edit(M01, lambda s: s["world"]["effects"][0]["Modifiers"][0]["Magnitude"]
-                    .pop("Curve")),
-               "world/effects/0/Modifiers/0/Magnitude")
+               edit(M01, lambda s: s["world"]["effects"][0]["modifiers"][0]["magnitude"]
+                    .pop("curve")),
+               "world/effects/0/modifiers/0/magnitude")
 expect_failure("a curve point is written In and Out",
-               edit(M01, lambda s: s["world"]["curves"][0]["Points"][0].update({"X": 1})),
-               "world/curves/0/Points/0")
+               edit(M01, lambda s: s["world"]["curves"][0]["points"][0].update({"X": 1})),
+               "world/curves/0/points/0")
 expect_failure("a static Duration is still greater than zero",
                edit("X05-merge-end-is-the-latest",
-                    lambda s: s["world"]["effects"][0].update({"Duration": 0})),
-               "world/effects/0/Duration")
+                    lambda s: s["world"]["effects"][0].update({"duration": 0})),
+               "world/effects/0/duration")
 expect_engine_failure("an activation has no level",
                       NITRO, lambda s: s["timeline"][0].update({"level": 2}), "timeline/0")
 
@@ -1083,13 +1083,13 @@ def curve_in_a_pack(level):
         shutil.copytree(GENRES / "combat", entities.parent)
         path = entities / "effect_blocking.yaml"
         text = path.read_text(encoding="utf-8")
-        line = next(l for l in text.splitlines() if l.strip() == "Value: -0.5")
+        line = next(l for l in text.splitlines() if l.strip() == "value: -0.5")
         indent = line[:len(line) - len(line.lstrip())]
-        path.write_text(text.replace(line, f"{indent}Value: -1.0\n{indent}Curve: BlockByLevel"),
+        path.write_text(text.replace(line, f"{indent}value: -1.0\n{indent}curve: BlockByLevel"),
                         encoding="utf-8")
         (entities / "curves.yaml").write_text(
             "$schema: https://ugas.jbltx.com/0/schemas/curve.json\nName: BlockByLevel\n"
-            "Points:\n  - {In: 1, Out: 0.5}\n  - {In: 3, Out: 0.25}\n", encoding="utf-8")
+            "points:\n  - {in: 1, out: 0.5}\n  - {in: 3, out: 0.25}\n", encoding="utf-8")
         scenario = read(corpus, "G16-combat-block-slows-movement")
         for step in scenario["timeline"]:
             if level is not None:
@@ -1123,48 +1123,48 @@ check("as does an answer that is not a boolean",
 
 # The schema: what the format's scene leaves out, and where a scene may be.
 expect_engine_failure("a scene in the format has no Extends",
-                      SWAMP, lambda s: s["world"]["scene"].update({"Extends": ["Base"]}), "world/scene")
-expect_engine_failure("no SpawnPoints",
-                      SWAMP, lambda s: s["world"]["scene"].update({"SpawnPoints": []}), "world/scene")
-expect_engine_failure("a placement has no PlayerIndex",
-                      SWAMP, lambda s: s["world"]["scene"]["Placements"][0].update({"PlayerIndex": 0}),
-                      "world/scene/Placements/0")
+                      SWAMP, lambda s: s["world"]["scene"].update({"extends": ["Base"]}), "world/scene")
+expect_engine_failure("no spawnPoints",
+                      SWAMP, lambda s: s["world"]["scene"].update({"spawnPoints": []}), "world/scene")
+expect_engine_failure("a placement has no playerIndex",
+                      SWAMP, lambda s: s["world"]["scene"]["placements"][0].update({"playerIndex": 0}),
+                      "world/scene/placements/0")
 expect_engine_failure("nor Enabled",
-                      SWAMP, lambda s: s["world"]["scene"]["Placements"][0].update({"Enabled": True}),
-                      "world/scene/Placements/0")
-expect_engine_failure("a placement needs an InstanceId",
-                      SWAMP, lambda s: s["world"]["scene"]["Placements"][0].pop("InstanceId"),
-                      "world/scene/Placements/0")
+                      SWAMP, lambda s: s["world"]["scene"]["placements"][0].update({"enabled": True}),
+                      "world/scene/placements/0")
+expect_engine_failure("a placement needs an instanceId",
+                      SWAMP, lambda s: s["world"]["scene"]["placements"][0].pop("instanceId"),
+                      "world/scene/placements/0")
 expect_engine_failure("that is a handle",
-                      SWAMP, lambda s: s["world"]["scene"]["Placements"][0].update({"InstanceId": "Inside"}),
-                      "world/scene/Placements/0/InstanceId")
+                      SWAMP, lambda s: s["world"]["scene"]["placements"][0].update({"instanceId": "Inside"}),
+                      "world/scene/placements/0/instanceId")
 expect_engine_failure("a scene has at least one placement",
-                      SWAMP, lambda s: s["world"]["scene"].update({"Placements": []}),
-                      "world/scene/Placements")
+                      SWAMP, lambda s: s["world"]["scene"].update({"placements": []}),
+                      "world/scene/placements")
 expect_engine_failure("a region filter has no Affiliation",
-                      LANES, lambda s: s["world"]["scene"]["Regions"][0]["Filter"].update({"Affiliation": "Hostile"}),
-                      "world/scene/Regions/0/Filter")
+                      LANES, lambda s: s["world"]["scene"]["regions"][0]["filter"].update({"affiliation": "Hostile"}),
+                      "world/scene/regions/0/filter")
 expect_engine_failure("a region applies an effect or grants a tag",
-                      SWAMP, lambda s: [s["world"]["scene"]["Regions"][0].pop(k)
-                                        for k in ("AppliedEffects", "GrantedTags")],
-                      "world/scene/Regions/0")
+                      SWAMP, lambda s: [s["world"]["scene"]["regions"][0].pop(k)
+                                        for k in ("appliedEffects", "grantedTags")],
+                      "world/scene/regions/0")
 expect_engine_failure("a sphere has a radius",
-                      SWAMP, lambda s: s["world"]["scene"]["Regions"][0].pop("Radius"),
-                      "world/scene/Regions/0")
+                      SWAMP, lambda s: s["world"]["scene"]["regions"][0].pop("radius"),
+                      "world/scene/regions/0")
 expect_engine_failure("a box has no negative half extent",
                       "E35-a-box-follows-its-orientation",
-                      lambda s: s["world"]["scene"]["Regions"][0].update({"HalfExtents": [10, -1, 1]}),
-                      "world/scene/Regions/0/HalfExtents/1")
+                      lambda s: s["world"]["scene"]["regions"][0].update({"halfExtents": [10, -1, 1]}),
+                      "world/scene/regions/0/halfExtents/1")
 expect_engine_failure("a scene needs configurations",
                       SWAMP, lambda s: s["world"].pop("configurations"), "world")
 expect_engine_failure("a scene does not go with controllers",
                       SWAMP, lambda s: s["world"].update({"controllers": [
-                          {"id": "x", "attributes": [{"Name": "A", "BaseValue": 1}]},
-                          {"id": "y", "attributes": [{"Name": "A", "BaseValue": 1}]}]}), "world")
+                          {"id": "x", "attributes": [{"name": "A", "baseValue": 1}]},
+                          {"id": "y", "attributes": [{"name": "A", "baseValue": 1}]}]}), "world")
 expect_engine_failure("configurations need a scene",
                       "E01-source-attribute-scales-an-instant",
                       lambda s: s["world"].update({"configurations": [
-                          {"name": "C", "attributes": [{"Name": "A", "BaseValue": 1}]}]}), "world")
+                          {"name": "C", "attributes": [{"name": "A", "baseValue": 1}]}]}), "world")
 expect_engine_failure("a pack scene does not go with pack controllers",
                       TRACK, lambda s: s["pack"].update({"controllers": [
                           {"id": "a", "controller": "GC_PlayerVehicle"},
@@ -1192,22 +1192,22 @@ check("several controllers with positions may move without a scene",
 
 # The runner: names, handles and the writing rules.
 expect_engine_failure("a placement names a configuration of the world",
-                      SWAMP, lambda s: s["world"]["scene"]["Placements"][0].update({"Controller": "Runner"}),
+                      SWAMP, lambda s: s["world"]["scene"]["placements"][0].update({"controller": "Runner"}),
                       "placement 'inside' names unknown configuration 'Runner'")
 expect_engine_failure("a startup effect names an effect of the world",
-                      SWAMP, lambda s: s["world"]["scene"]["Placements"][0].update({"StartupEffects": [{"EffectClass": "Haste"}]}),
+                      SWAMP, lambda s: s["world"]["scene"]["placements"][0].update({"startupEffects": [{"effectClass": "Haste"}]}),
                       "placement 'inside' names unknown effect 'Haste'")
 expect_engine_failure("a region names effects of the world",
-                      SWAMP, lambda s: s["world"]["scene"]["Regions"][0].update({"AppliedEffects": ["Mire"]}),
+                      SWAMP, lambda s: s["world"]["scene"]["regions"][0].update({"appliedEffects": ["Mire"]}),
                       "region 'Swamp' names unknown effect 'Mire'")
 expect_engine_failure("a configuration names effects of the world",
                       SWAMP, lambda s: s["world"]["configurations"][0].update({"startup_effects": ["Mire"]}),
                       "configuration 'Walker' names unknown effect 'Mire'")
 expect_engine_failure("a pack scene's placement names a configuration of the pack",
-                      DUELSCENE, lambda s: s["pack"]["scene"]["Placements"][0].update({"Controller": "GC_Nobody"}),
+                      DUELSCENE, lambda s: s["pack"]["scene"]["placements"][0].update({"controller": "GC_Nobody"}),
                       "placement 'hero' names unknown configuration 'GC_Nobody'")
-expect_engine_failure("two placements with one InstanceId",
-                      SWAMP, lambda s: s["world"]["scene"]["Placements"][1].update({"InstanceId": "inside"}),
+expect_engine_failure("two placements with one instanceId",
+                      SWAMP, lambda s: s["world"]["scene"]["placements"][1].update({"instanceId": "inside"}),
                       "duplicate controller id 'inside'")
 expect_engine_failure("a check names a placement",
                       SWAMP, lambda s: s["expect"][0].update({"controller": "outside"}),
@@ -1216,7 +1216,7 @@ expect_engine_failure("a move names a placement",
                       SWAMP, lambda s: s["timeline"][0].update({"move": "runner"}),
                       "move names unknown controller 'runner'")
 expect_engine_failure("a move names a placement that has a position",
-                      SWAMP, lambda s: s["world"]["scene"]["Placements"][1].pop("Position"),
+                      SWAMP, lambda s: s["world"]["scene"]["placements"][1].pop("position"),
                       "moves 'walker', which has no position")
 expect_engine_failure("the last move of an instant is followed by an evaluation",
                       SWAMP, lambda s: s["timeline"].pop(1),
@@ -1259,21 +1259,21 @@ def scene_problems(change):
 check("the shipped scene a pack scenario names is read and accepted",
       R.engine_problems(by_id[TRACK], GENRES) == [] and scene_problems(lambda d: None) == [])
 check("a pack scene that extends another is refused",
-      any("extends another scene" in p for p in scene_problems(lambda d: d.update({"Extends": ["Base"]}))))
+      any("extends another scene" in p for p in scene_problems(lambda d: d.update({"extends": ["Base"]}))))
 check("a disabled placement in a pack scene is refused",
       any("is disabled" in p for p in scene_problems(
-          lambda d: d["Placements"][0].update({"Enabled": False}))))
+          lambda d: d["placements"][0].update({"enabled": False}))))
 check("an enabled one is accepted",
-      scene_problems(lambda d: d["Placements"][0].update({"Enabled": True})) == [])
-check("a pack scene placement without an InstanceId is refused",
-      any("has no InstanceId that is a handle" in p for p in scene_problems(
-          lambda d: d["Placements"][0].pop("InstanceId"))))
-check("as is one whose InstanceId is not a handle",
-      any("has no InstanceId that is a handle" in p for p in scene_problems(
-          lambda d: d["Placements"][0].update({"InstanceId": "Player Car"}))))
+      scene_problems(lambda d: d["placements"][0].update({"enabled": True})) == [])
+check("a pack scene placement without an instanceId is refused",
+      any("has no instanceId that is a handle" in p for p in scene_problems(
+          lambda d: d["placements"][0].pop("instanceId"))))
+check("as is one whose instanceId is not a handle",
+      any("has no instanceId that is a handle" in p for p in scene_problems(
+          lambda d: d["placements"][0].update({"instanceId": "Player Car"}))))
 check("a pack scene's region names an effect of the pack",
       any("region 'MudPatch' names unknown effect 'GE_Biome_Tar'" in p for p in scene_problems(
-          lambda d: d["Regions"][1].update({"AppliedEffects": ["GE_Biome_Tar"]}))))
+          lambda d: d["regions"][1].update({"appliedEffects": ["GE_Biome_Tar"]}))))
 expect_engine_failure("a pack scenario names a scene of the pack",
                       TRACK, lambda s: s["pack"].update({"scene": "NoTrack"}),
                       "pack 'racing' has no scene named 'NoTrack'")
@@ -1288,7 +1288,7 @@ problems = [f"{i}: {e.message}" for i, scene in inline for e in SCENE_SCHEMA.ite
 check("every inline scene of the corpus is a valid scene entity (schemas/scene.yaml)",
       len(inline) >= 19 and problems == [], f"got {len(inline)} scenes, {problems[:3]}")
 check("and the parity test bites: a scene without Placements is not one",
-      bool(list(SCENE_SCHEMA.iter_errors({"Name": "S"}))))
+      bool(list(SCENE_SCHEMA.iter_errors({"name": "S"}))))
 
 # Traces of a scene scenario.
 STATE = {"current": {"Armor": 10}, "base": {"Armor": 10}, "tags": {"Unit": 1},
@@ -1371,25 +1371,25 @@ check("and breaks no rule of 14.3 that needs no game data",
       all(R.document_problems(d) == [] for d in documents.values()))
 check("the schema check bites: a snapshot without Version is not one",
       bool(list(SNAPSHOT_SCHEMA.iter_errors({k: v for k, v in documents[(S01, "mid")].items()
-                                             if k != "Version"}))))
+                                             if k != "version"}))))
 check("the generated owned-tags effect is not a record and takes no handle (S11)",
-      [r["Handle"] for r in documents[(S11, "mid")]["ActiveEffects"]] == ["1", "2"]
-      and documents[(S11, "mid")]["LastEffectHandle"] == "2")
-check("LastEffectHandle names the handle of an instance that has ended (S12)",
-      documents[(S12, "empty")]["ActiveEffects"] == []
-      and documents[(S12, "empty")]["LastEffectHandle"] == "1")
+      [r["handle"] for r in documents[(S11, "mid")]["activeEffects"]] == ["1", "2"]
+      and documents[(S11, "mid")]["lastEffectHandle"] == "2")
+check("lastEffectHandle names the handle of an instance that has ended (S12)",
+      documents[(S12, "empty")]["activeEffects"] == []
+      and documents[(S12, "empty")]["lastEffectHandle"] == "1")
 check("a waiting record keeps the handle its application returned (S06)",
-      [(r["Handle"], r["ExecutionPolicyState"]["QueueIndex"])
-       for r in documents[(S06, "mid")]["ActiveEffects"]] == [("2", 0), ("3", 1)])
+      [(r["handle"], r["executionPolicyState"]["queueIndex"])
+       for r in documents[(S06, "mid")]["activeEffects"]] == [("2", 0), ("3", 1)])
 
 
 def exact_coincidence(record, period):
-    """14.3.3: RemainingDuration is (Period - PeriodElapsed) + n x Period, exactly."""
-    elapsed = record["PeriodicState"]["PeriodElapsed"]
-    return any(record["RemainingDuration"] == (period - elapsed) + n * period for n in range(100))
+    """14.3.3: remainingDuration is (Period - periodElapsed) + n x Period, exactly."""
+    elapsed = record["periodicState"]["periodElapsed"]
+    return any(record["remainingDuration"] == (period - elapsed) + n * period for n in range(100))
 
 
-burn = documents[(S04, "mid")]["ActiveEffects"][0]
+burn = documents[(S04, "mid")]["activeEffects"][0]
 check("an expiry on the instance's own execution is written so the two agree exactly (S04)",
       exact_coincidence(burn, 0.1), f"got {burn}")
 
@@ -1456,9 +1456,9 @@ def mutation(label, target, name, replacement, *expected):
 
 
 E = R.S.Engine
-mutation("a restore that restarts the period, ignoring PeriodElapsed, fails S01",
+mutation("a restore that restarts the period, ignoring periodElapsed, fails S01",
          E, "_restore_record",
-         with_record(lambda r: r.get("PeriodicState", {}).update({"PeriodElapsed": 0})), S01)
+         with_record(lambda r: r.get("periodicState", {}).update({"periodElapsed": 0})), S01)
 
 
 def execute_again(original):
@@ -1482,7 +1482,7 @@ def count_on_application(original):
     return start
 
 
-mutation("an ExecutionCount that counts the execution on application fails S02", E, "_start",
+mutation("an executionCount that counts the execution on application fails S02", E, "_start",
          count_on_application, S02)
 mutation("a capture made before the executions and expiries of its instant fails S03",
          R.S, "PHASE_CALL", lambda original: R.S.PHASE_REMOVE + 0.25, S03)
@@ -1504,13 +1504,13 @@ finally:
 
 renumbered = iter(range(1, 10 ** 6))
 mutation("a restore that gives the records new handles fails S06 (the waiting instance)",
-         E, "_restore_record", with_record(lambda r: r.update({"Handle": str(next(renumbered))})),
+         E, "_restore_record", with_record(lambda r: r.update({"handle": str(next(renumbered))})),
          S06)
 mutation("a capture in application (handle) order fails S07",
          E, "_record_order",
          lambda original: lambda self: sorted(original(self), key=lambda i: i.handle), S07)
 mutation("a restore at the level of the first application fails S08",
-         E, "_restore_record", with_record(lambda r: r.update({"Level": 1})), S08)
+         E, "_restore_record", with_record(lambda r: r.update({"level": 1})), S08)
 mutation("a restore that installs the running records in reverse fails S09",
          E, "_in_queue_order",
          lambda original: staticmethod(lambda records: list(reversed(original(records)))), S09)
@@ -1529,7 +1529,7 @@ mutation("a restore that does not generate the owned tags again fails S11",
          E, "_regenerate", lambda original: lambda self, effect, now: None, S11)
 mutation("a capture that saves the generated owned-tags effect fails S11",
          E, "_record_order", lambda original: lambda self: list(self.instances), S11)
-mutation("a restore that issues handles above the records only, not LastEffectHandle, fails S12",
+mutation("a restore that issues handles above the records only, not lastEffectHandle, fails S12",
          E, "_restored_last_handle",
          lambda original: staticmethod(lambda document, handles: max(handles, default=0)), S12)
 E._remaining = lambda self, inst, now, elapsed: inst.expire_at - now
@@ -1539,36 +1539,36 @@ finally:
     E._remaining = correct_remaining
 check("a capture that does not make the coincidence exact breaks the S04 property above "
       "(the scenario's own values cannot see a one-ulp difference)",
-      not exact_coincidence(unadjusted["ActiveEffects"][0], 0.1),
-      f"got {unadjusted['ActiveEffects'][0]}")
+      not exact_coincidence(unadjusted["activeEffects"][0], 0.1),
+      f"got {unadjusted['activeEffects'][0]}")
 check("and the reference is left as it was", R.run(CORPUS, GENRES)["failures"] == [])
 
 # The `saved` check, against the reference and against a runtime's documents.
 expect_failure("a wrong remaining duration in a snapshot fails",
-               edit(S01, lambda s: s["expect"][0]["effects"][0].update({"RemainingDuration": 7})),
-               "RemainingDuration is 7.5, expected 7")
+               edit(S01, lambda s: s["expect"][0]["effects"][0].update({"remainingDuration": 7})),
+               "remainingDuration is 7.5, expected 7")
 expect_failure("a record field the expectation leaves out must be absent",
-               edit(S01, lambda s: s["expect"][0]["effects"][0].pop("PeriodicState")),
-               "PeriodicState is", "expected none")
+               edit(S01, lambda s: s["expect"][0]["effects"][0].pop("periodicState")),
+               "periodicState is", "expected none")
 expect_failure("a record the expectation lists must be there",
                edit(S03, lambda s: s["expect"][0]["effects"].append(
-                   {"EffectClass": "Poison", "DurationPolicy": "HasDuration", "Level": 1,
-                    "InstigatorGC": "controller", "RemainingDuration": 1})),
+                   {"effectClass": "Poison", "durationPolicy": "HasDuration", "level": 1,
+                    "instigatorGC": "controller", "remainingDuration": 1})),
                "effects: expected 1 record(s), got 0")
 expect_failure("records are compared in order",
                edit(S07, lambda s: s["expect"][0]["effects"].reverse()),
-               "effects[0] (Chain): EffectClass is 'Regen'")
-expect_failure("a QueueIndex is compared exactly",
-               edit(S06, lambda s: s["expect"][0]["effects"][1].update({"QueueIndex": 2})),
-               "ExecutionPolicyState is")
+               "effects[0] (Chain): effectClass is 'Regen'")
+expect_failure("a queueIndex is compared exactly",
+               edit(S06, lambda s: s["expect"][0]["effects"][1].update({"queueIndex": 2})),
+               "executionPolicyState is")
 expect_failure("a Base Value in a snapshot is compared",
                edit(S10, lambda s: s["expect"][0]["base"].update({"Health": 100})),
                "base.Health: expected 100, got 150.0")
 expect_failure("an expected record has no Handle: handle numbers are the runtime's",
-               edit(S01, lambda s: s["expect"][0]["effects"][0].update({"Handle": "1"})),
+               edit(S01, lambda s: s["expect"][0]["effects"][0].update({"handle": "1"})),
                "expect/0")
 expect_failure("an expected record is self-applied",
-               edit(S01, lambda s: s["expect"][0]["effects"][0].update({"InstigatorGC": "other"})),
+               edit(S01, lambda s: s["expect"][0]["effects"][0].update({"instigatorGC": "other"})),
                "expect/0")
 expect_failure("a saved check names a save of the timeline",
                edit(S01, lambda s: s["expect"][0].update({"save": "nope"})),
@@ -1613,53 +1613,53 @@ def document(results, scenario_id):
     scenario = next(s for s in scenarios if s["id"] == scenario_id)
     return next(o for e, o in zip(scenario["expect"], results[scenario_id])
                 if e["check"] == "saved")["document"]
-failures = with_results(lambda r: document(r, S01).pop("Version"))
+failures = with_results(lambda r: document(r, S01).pop("version"))
 check("a runtime's document that does not validate against gc_snapshot fails",
       len(failures) == 1 and "does not validate against schemas/gc_snapshot.json" in failures[0],
       f"got {failures!r}")
-failures = with_results(lambda r: document(r, S11)["ActiveEffects"][1].update({"Handle": "1"}))
+failures = with_results(lambda r: document(r, S11)["activeEffects"][1].update({"handle": "1"}))
 check("a handle used twice fails", len(failures) == 1 and "a Handle is used twice" in failures[0],
       f"got {failures!r}")
-failures = with_results(lambda r: document(r, S06).update({"LastEffectHandle": "2"}))
-check("a LastEffectHandle below a handle fails",
-      len(failures) == 1 and "LastEffectHandle is below a Handle" in failures[0], f"got {failures!r}")
-failures = with_results(lambda r: document(r, S06)["ActiveEffects"].reverse())
+failures = with_results(lambda r: document(r, S06).update({"lastEffectHandle": "2"}))
+check("a lastEffectHandle below a handle fails",
+      len(failures) == 1 and "lastEffectHandle is below a Handle" in failures[0], f"got {failures!r}")
+failures = with_results(lambda r: document(r, S06)["activeEffects"].reverse())
 check("a waiting record before a running one fails",
       any("a running record is listed after a waiting record" in f for f in failures),
       f"got {failures!r}")
-failures = with_results(lambda r: document(r, S06)["ActiveEffects"][1].update(
-    {"ExecutionPolicyState": {"QueueIndex": 2}}))
+failures = with_results(lambda r: document(r, S06)["activeEffects"][1].update(
+    {"executionPolicyState": {"queueIndex": 2}}))
 check("a gap in a queue fails", any("are not 0 .. n-1" in f for f in failures), f"got {failures!r}")
-failures = with_results(lambda r: document(r, S01).update({"OwnerActorID": "hero"}))
+failures = with_results(lambda r: document(r, S01).update({"ownerActorId": "hero"}))
 check("a snapshot of another controller fails",
-      len(failures) == 1 and "OwnerActorID is 'hero'" in failures[0], f"got {failures!r}")
-failures = with_results(lambda r: document(r, S01)["AttributeSets"][0].update({"Name": "Default"}))
+      len(failures) == 1 and "ownerActorId is 'hero'" in failures[0], f"got {failures!r}")
+failures = with_results(lambda r: document(r, S01)["attributeSets"][0].update({"name": "Default"}))
 check("an inline world's one Attribute Set is named attributes",
-      len(failures) == 1 and "AttributeSets are ['Default'], expected ['attributes']" in failures[0],
+      len(failures) == 1 and "attributeSets are ['Default'], expected ['attributes']" in failures[0],
       f"got {failures!r}")
 # Without a Reference (an engine scenario of one controller), the inline world still names it.
 ONE_SAVED = next(s for s in scenarios if s["id"] == S01)
 renamed = copy.deepcopy(document(good, S01))
-renamed["AttributeSets"][0]["Name"] = "Default"
+renamed["attributeSets"][0]["name"] = "Default"
 failures = R.saved_problems(check_of_saved := next(e for e in ONE_SAVED["expect"] if e["check"] == "saved"),
                             renamed, R.REL_TOL, R.ABS_TOL, None, ONE_SAVED)
 check("with one controller and no Reference, the inline world's set is still named attributes",
-      "AttributeSets are ['Default'], expected ['attributes']" in failures
+      "attributeSets are ['Default'], expected ['attributes']" in failures
       and R.saved_problems(check_of_saved, document(good, S01), R.REL_TOL, R.ABS_TOL, None, ONE_SAVED) == [],
       f"got {failures!r}")
-failures = with_results(lambda r: document(r, S01)["ActiveEffects"][0]["PeriodicState"].update(
-    {"ExecutionCount": 2.0}))
-check("an ExecutionCount must be an integer",
+failures = with_results(lambda r: document(r, S01)["activeEffects"][0]["periodicState"].update(
+    {"executionCount": 2.0}))
+check("an executionCount must be an integer",
       len(failures) == 1 and "S01" in failures[0], f"got {failures!r}")
-failures = with_results(lambda r: document(r, S01)["ActiveEffects"][0].update(
-    {"SourceAbility": "GA_Poison"}))
+failures = with_results(lambda r: document(r, S01)["activeEffects"][0].update(
+    {"sourceAbility": "GA_Poison"}))
 check("a field the core corpus never writes must be absent",
-      len(failures) == 1 and "SourceAbility is 'GA_Poison', expected none" in failures[0],
+      len(failures) == 1 and "sourceAbility is 'GA_Poison', expected none" in failures[0],
       f"got {failures!r}")
 check("the handle numbers are not compared: another runtime's numbering passes",
-      with_results(lambda r: [rec.update({"Handle": str(int(rec["Handle"]) + 40)})
-                              for rec in document(r, S07)["ActiveEffects"]]
-                   and document(r, S07).update({"LastEffectHandle": "99"})) == [])
+      with_results(lambda r: [rec.update({"handle": str(int(rec["handle"]) + 40)})
+                              for rec in document(r, S07)["activeEffects"]]
+                   and document(r, S07).update({"lastEffectHandle": "99"})) == [])
 
 print("== 18. Loading a document (14.4 step 0, 14.4.1), series S ==")
 S13 = "S13-a-written-snapshot-loads"
@@ -1683,10 +1683,10 @@ def faults(document, scenario):
     reference = R.Reference(scenario, GENRES)
     definitions = R.effect_definitions(scenario, reference.world)
     found = set()
-    version = document.get("Version")
+    version = document.get("version")
     if type(version) is int and version != R.S.SNAPSHOT_VERSION:
         found.add("unsupported-version")
-        document = {**document, "Version": R.S.SNAPSHOT_VERSION}
+        document = {**document, "version": R.S.SNAPSHOT_VERSION}
     if R.form_problems(document):
         found.add("malformed")
         return found  # nothing else can be read from it
@@ -1776,31 +1776,31 @@ def load_mutation(label, target, name, replacement, scenario_id):
 
 for label, target, needle, prefix in [
         ("a load that reads any Version", "load_refusal", "Version", "S20"),
-        ("no check of QueueIndex values", "form_problems", "are not 0 .. n-1", "S21"),
+        ("no check of queueIndex values", "form_problems", "are not 0 .. n-1", "S21"),
         ("no check of a repeated Handle", "form_problems", "a Handle is used twice", "S22"),
         ("no check of the schema", "form_problems", "does not validate against", "S23"),
         ("no check of the effects a record names", "load_refusal", "effect ", "S24"),
         ("no check of the attributes a set names", "load_refusal", "Attribute ", "S25"),
-        ("no check of a record's DurationPolicy", "load_refusal", "DurationPolicy", "S26"),
-        ("no check of PeriodicState against Period", "load_refusal", "PeriodicState and Period", "S27"),
-        ("no check of PeriodElapsed against Period", "load_refusal", "below the Period", "S28"),
+        ("no check of a record's durationPolicy", "load_refusal", "durationPolicy", "S26"),
+        ("no check of periodicState against Period", "load_refusal", "periodicState and Period", "S27"),
+        ("no check of periodElapsed against Period", "load_refusal", "below the Period", "S28"),
         ("no check of a missing Base Value", "load_refusal", "no Base Value", "S29"),
-        ("no check of LastEffectHandle", "form_problems", "LastEffectHandle is below", "S31"),
+        ("no check of lastEffectHandle", "form_problems", "lastEffectHandle is below", "S31"),
         ("no check of record order", "form_problems", "running record is listed after", "S32"),
-        ("no check of ActivationOrder on some records", "form_problems", "some but not all", "S33"),
-        ("no check of ActivationOrder order", "form_problems", "do not ascend", "S34"),
+        ("no check of activationOrder on some records", "form_problems", "some but not all", "S33"),
+        ("no check of activationOrder order", "form_problems", "do not ascend", "S34"),
         ("no check of the schema's required fields", "form_problems", "does not validate against", "S35"),
-        ("no check of OwnerActorID", "load_refusal", "OwnerActorID", "S36"),
+        ("no check of ownerActorId", "load_refusal", "ownerActorId", "S36"),
         ("no check of the Attribute Sets a document names", "load_refusal", "Attribute Set", "S37"),
         ("no check of the abilities a document grants", "load_refusal", "ability", "S38"),
-        ("no check of ExecutionPolicyState against the policy", "load_refusal", "ExecutionPolicyState", "S40"),
+        ("no check of executionPolicyState against the policy", "load_refusal", "executionPolicyState", "S40"),
         ("no check of two RunInMerge records", "load_refusal", "RunInMerge", "S42"),
         ("no check that a magnitude can be evaluated", "load_refusal", "cannot be evaluated", "S43")]:
     load_mutation(f"{label} fails {prefix}", R, target, skipping(needle), sid(prefix))
-load_mutation("no check of PeriodicState against Period fails S39 too", R, "load_refusal",
-         skipping("PeriodicState and Period"), sid("S39"))
-load_mutation("no check of ExecutionPolicyState against the policy fails S41 too", R, "load_refusal",
-         skipping("ExecutionPolicyState"), sid("S41"))
+load_mutation("no check of periodicState against Period fails S39 too", R, "load_refusal",
+         skipping("periodicState and Period"), sid("S39"))
+load_mutation("no check of executionPolicyState against the policy fails S41 too", R, "load_refusal",
+         skipping("executionPolicyState"), sid("S41"))
 load_mutation("no step 6 (value-mismatch) fails S30", R.Reference, "refusal",
          skipping("recomputes to"), S30)
 
@@ -1870,8 +1870,8 @@ check("a runtime that refuses a valid document fails",
 
 # A pack world's snapshot holds the attributes the world keeps, in the set the
 # controller registers.
-failures = with_results(lambda r: document(r, PACK_SAVE)["AttributeSets"][0]["Attributes"].append(
-    {"Name": "Health", "BaseValue": 100}))
+failures = with_results(lambda r: document(r, PACK_SAVE)["attributeSets"][0]["attributes"].append(
+    {"name": "Health", "baseValue": 100}))
 check("a pack world's snapshot that holds the whole set fails (S44)",
       len(failures) == 1 and "AttributeSet 'ShooterCombatSet' holds" in failures[0], f"got {failures!r}")
 
@@ -1978,17 +1978,17 @@ mutation("a RemoveAbility that removes another grant than the one its handle nam
 def effect_grants_listed_too(original):
     def capture(self, now, owner, sets=None):
         document = original(self, now, owner, sets)
-        document["GrantedAbilities"] = [
-            {"AbilityClass": g.ability, "Level": g.level, "Handle": str(g.handle)} for g in self.grants]
+        document["grantedAbilities"] = [
+            {"abilityClass": g.ability, "level": g.level, "handle": str(g.handle)} for g in self.grants]
         return document
     return capture
 
 
-mutation("a snapshot that writes an instance's grants in GrantedAbilities fails S45",
+mutation("a snapshot that writes an instance's grants in grantedAbilities fails S45",
          E, "capture", effect_grants_listed_too, SG["S45"])
-mutation("a record without its GrantHandles fails S45, S46 and S47",
+mutation("a record without its grantHandles fails S45, S46 and S47",
          E, "_running_record", lambda original: lambda self, inst, now, owner: {
-             k: v for k, v in original(self, inst, now, owner).items() if k != "GrantHandles"},
+             k: v for k, v in original(self, inst, now, owner).items() if k != "grantHandles"},
          SG["S45"], SG["S46"], SG["S47"])
 mutation("a restore that does not order the grants by handle fails S46",
          E, "_order_grants", lambda original: lambda self: None, SG["S46"])
@@ -1998,8 +1998,8 @@ def waiting_grants_too(original):
     def restore_record(self, record, now, definition):
         original(self, record, now, definition)
         if R.queue_index(record) > 0:
-            for ability, level, bound in definition(record["EffectClass"], record["Level"]).granted_abilities:
-                self._make_grant(ability, level, bound, int(record["Handle"]))
+            for ability, level, bound in definition(record["effectClass"], record["level"]).granted_abilities:
+                self._make_grant(ability, level, bound, int(record["handle"]))
     return restore_record
 
 
@@ -2010,9 +2010,9 @@ mutation("a restore in which a waiting record grants fails S47",
 def renumbered_grants(original):
     def restore(self, document, now, definition):
         document = copy.deepcopy(document)
-        for number, grant in enumerate(document["GrantedAbilities"]):
-            grant["Handle"] = str(100 + number)
-        document.pop("LastGrantHandle", None)
+        for number, grant in enumerate(document["grantedAbilities"]):
+            grant["handle"] = str(100 + number)
+        document.pop("lastGrantHandle", None)
         return original(self, document, now, definition)
     return restore
 
@@ -2022,10 +2022,10 @@ mutation("a restore that gives the grants new handles fails S48",
 mutation("a restore that issues grant handles from the start again fails S49",
          E, "_restored_last_grant_handle", lambda original: staticmethod(lambda document: 0), SG["S49"])
 for label, needle, prefix in [
-        ("no check of the schema (a waiting record with GrantHandles)", "does not validate against", "S50"),
-        ("no check of GrantHandles against the effect", "GrantHandles are not as many", "S51"),
+        ("no check of the schema (a waiting record with grantHandles)", "does not validate against", "S50"),
+        ("no check of grantHandles against the effect", "grantHandles are not as many", "S51"),
         ("no check of a repeated grant handle", "a grant handle is used twice", "S52"),
-        ("no check of LastGrantHandle", "LastGrantHandle is below", "S53")]:
+        ("no check of lastGrantHandle", "lastGrantHandle is below", "S53")]:
     target = "load_refusal" if prefix == "S51" else "form_problems"
     load_mutation(f"{label} fails {prefix}", R, target, skipping(needle), sid(prefix))
 check("and the reference is left as it was after the grant mutations",
@@ -2045,8 +2045,8 @@ expect_failure("a grant held by an application without an id cannot be listed",
                edit(H["H01"], lambda s: (s["timeline"][0].pop("id"), s.update(
                    {"expect": [{"check": "grants", "at": 2, "grants": []}]}))),
                "has no id to name it by")
-expect_failure("an Instant effect has no GrantedAbilities",
-               edit(H["H01"], lambda s: s["world"]["effects"][0].update({"DurationPolicy": "Instant"})),
+expect_failure("an Instant effect has no grantedAbilities",
+               edit(H["H01"], lambda s: s["world"]["effects"][0].update({"durationPolicy": "Instant"})),
                "world/effects/0")
 expect_failure("a grant entry is not an application too",
                edit(H["H14"], lambda s: s["timeline"][0].update({"apply": "Sword"})), "timeline/0")
@@ -2084,40 +2084,40 @@ check("a runtime that gives a startup effect's grant a timeline position fails (
 failures = with_results(lambda r: r[G18][2]["grants"][3].update({"held_by": None}))
 check("a runtime that reports a timeline application's grant as held by no entry fails (G18)",
       len(failures) == 1 and G18 in failures[0], f"got {failures!r}")
-failures = with_results(lambda r: document(r, PACK_SAVE)["GrantedAbilities"].pop(0))
+failures = with_results(lambda r: document(r, PACK_SAVE)["grantedAbilities"].pop(0))
 check("a runtime whose pack snapshot drops a configuration grant fails (S44)",
       len(failures) == 1 and PACK_SAVE in failures[0], f"got {failures!r}")
 expect_failure("a saved check compares the grants no instance holds",
                edit(SG["S46"], lambda s: s["expect"][0]["grants"].reverse()), "grants: expected")
 expect_failure("a saved check compares how many grants a record holds",
-               edit(SG["S45"], lambda s: s["expect"][0]["effects"][0].update({"GrantHandles": 1})),
-               "GrantHandles holds 2 handle(s), expected 1")
+               edit(SG["S45"], lambda s: s["expect"][0]["effects"][0].update({"grantHandles": 1})),
+               "grantHandles holds 2 handle(s), expected 1")
 expect_failure("and that a record holds none",
-               edit(SG["S47"], lambda s: s["expect"][0]["effects"][0].pop("GrantHandles")),
-               "GrantHandles is ['1'], expected none")
+               edit(SG["S47"], lambda s: s["expect"][0]["effects"][0].pop("grantHandles")),
+               "grantHandles is ['1'], expected none")
 expect_failure("a load names only the abilities the world knows",
-               edit(SG["S52"], lambda s: s["timeline"][1]["load"]["GrantedAbilities"][0].update(
-                   {"AbilityClass": "Nope", "Handle": "3"}) or s["expect"][0].update(
+               edit(SG["S52"], lambda s: s["timeline"][1]["load"]["grantedAbilities"][0].update(
+                   {"abilityClass": "Nope", "handle": "3"}) or s["expect"][0].update(
                    {"reason": "malformed"})), "reason: expected 'malformed', got 'unknown-reference'")
-check("the pack adapter keeps an effect's GrantedAbilities",
-      R.neutral_effect({"Name": "GE_Equip", "DurationPolicy": "Infinite",
-                        "GrantedAbilities": [{"AbilityClass": "GA_Strike", "Level": 2,
-                                              "InputID": "Strike", "Comment": "x"}]},
-                       "rpg")["GrantedAbilities"]
-      == [{"AbilityClass": "GA_Strike", "Level": 2, "InputID": "Strike"}])
+check("the pack adapter keeps an effect's grantedAbilities",
+      R.neutral_effect({"name": "GE_Equip", "durationPolicy": "Infinite",
+                        "grantedAbilities": [{"abilityClass": "GA_Strike", "level": 2,
+                                              "inputId": "Strike", "Comment": "x"}]},
+                       "rpg")["grantedAbilities"]
+      == [{"abilityClass": "GA_Strike", "level": 2, "inputId": "Strike"}])
 with tempfile.TemporaryDirectory(prefix="ugas-pack-grant-") as tmp:
     genres = Path(tmp) / "genres"
     shutil.copytree(GENRES / "rpg", genres / "rpg")
     (genres / "rpg" / "entities" / "effect_test_grant.yaml").write_text(
         "$schema: https://ugas.jbltx.com/x/schemas/gameplay_effect.json\n"
-        "Name: GE_TestGrant\nDurationPolicy: Infinite\n"
-        "GrantedAbilities:\n  - AbilityClass: GA_Whirlwind\n", encoding="utf-8")
+        "name: GE_TestGrant\ndurationPolicy: Infinite\n"
+        "grantedAbilities:\n  - abilityClass: GA_Whirlwind\n", encoding="utf-8")
     pack_scenario = copy.deepcopy(next(s for s in scenarios if s["id"] == G17))
     pack_scenario["timeline"] = [{"at": 1, "id": "w", "apply": "GE_TestGrant"}]
     pack_scenario["expect"] = [{"check": "grants", "at": 1, "grants": []}]
     reference = R.Reference(pack_scenario, genres)
     observed = reference.observe(pack_scenario["expect"][0])["grants"]
-check("a pack effect with GrantedAbilities grants after the configuration's grants",
+check("a pack effect with grantedAbilities grants after the configuration's grants",
       [(g["ability"], g.get("held_by", "free")) for g in observed]
       == [("GA_BasicAttack", "free"), ("GA_Whirlwind", "free"), ("GA_FlameStrike", None),
           ("GA_Whirlwind", "w")],
@@ -2162,19 +2162,19 @@ failures = with_results(lambda r: r[H["H03"]][0]["grants"][0].update({"level": 3
 check("a level must be an integer", len(failures) == 1, f"got {failures!r}")
 check("grant handle numbers are not compared: another runtime's numbering passes",
       with_results(lambda r: [
-          [g.update({"Handle": str(int(g["Handle"]) + 50)}) for g in document(r, SG["S46"])["GrantedAbilities"]],
-          [rec.update({"GrantHandles": [str(int(h) + 50) for h in rec["GrantHandles"]]})
-           for rec in document(r, SG["S46"])["ActiveEffects"]],
-          document(r, SG["S46"]).update({"LastGrantHandle": "99"})]) == [])
-failures = with_results(lambda r: document(r, SG["S46"])["GrantedAbilities"].reverse())
-check("a runtime's snapshot whose GrantedAbilities is not in grant order fails",
+          [g.update({"handle": str(int(g["handle"]) + 50)}) for g in document(r, SG["S46"])["grantedAbilities"]],
+          [rec.update({"grantHandles": [str(int(h) + 50) for h in rec["grantHandles"]]})
+           for rec in document(r, SG["S46"])["activeEffects"]],
+          document(r, SG["S46"]).update({"lastGrantHandle": "99"})]) == [])
+failures = with_results(lambda r: document(r, SG["S46"])["grantedAbilities"].reverse())
+check("a runtime's snapshot whose grantedAbilities is not in grant order fails",
       any("not in grant order" in f for f in failures), f"got {failures!r}")
-failures = with_results(lambda r: document(r, SG["S45"])["ActiveEffects"][0]["GrantHandles"].reverse())
-check("a runtime's record whose GrantHandles do not ascend fails (declaration order is grant order)",
+failures = with_results(lambda r: document(r, SG["S45"])["activeEffects"][0]["grantHandles"].reverse())
+check("a runtime's record whose grantHandles do not ascend fails (declaration order is grant order)",
       any("do not ascend" in f for f in failures), f"got {failures!r}")
-failures = with_results(lambda r: document(r, SG["S46"]).update({"LastGrantHandle": "1"}))
-check("a runtime's snapshot whose LastGrantHandle is below a grant handle fails",
-      any("LastGrantHandle is below a grant handle" in f for f in failures), f"got {failures!r}")
+failures = with_results(lambda r: document(r, SG["S46"]).update({"lastGrantHandle": "1"}))
+check("a runtime's snapshot whose lastGrantHandle is below a grant handle fails",
+      any("lastGrantHandle is below a grant handle" in f for f in failures), f"got {failures!r}")
 
 # Traces.
 H06 = traces[H["H06"]]
@@ -2332,27 +2332,27 @@ def restored_as(change):
 
 
 def no_phase(document):
-    for record in document["ActiveEffects"]:
-        if "PeriodicState" in record:
-            record["PeriodicState"]["PeriodElapsed"] = 0
+    for record in document["activeEffects"]:
+        if "periodicState" in record:
+            record["periodicState"]["periodElapsed"] = 0
 
 
 def reversed_records(document):
-    running = [r for r in document["ActiveEffects"]
-               if r.get("ExecutionPolicyState", {}).get("QueueIndex", 0) == 0]
-    document["ActiveEffects"] = running[::-1] + [r for r in document["ActiveEffects"]
+    running = [r for r in document["activeEffects"]
+               if r.get("executionPolicyState", {}).get("queueIndex", 0) == 0]
+    document["activeEffects"] = running[::-1] + [r for r in document["activeEffects"]
                                                  if r not in running]
 
 
 def renumbered(document):
-    for record in document["ActiveEffects"]:
-        record["Handle"] = str(int(record["Handle"]) + 100)
-    document.pop("LastEffectHandle", None)
+    for record in document["activeEffects"]:
+        record["handle"] = str(int(record["handle"]) + 100)
+    document.pop("lastEffectHandle", None)
 
 
 def no_grant_handles(document):
-    for record in document["ActiveEffects"]:
-        record.pop("GrantHandles", None)
+    for record in document["activeEffects"]:
+        record.pop("grantHandles", None)
 
 
 by_prefix = {s["id"][:3]: s["id"] for s in scenarios}
@@ -2421,27 +2421,27 @@ with tempfile.TemporaryDirectory(prefix="ugas-genres-") as tmp:
     sets_file = entities / "attribute_set.yaml"
     sets_file.write_text(sets_file.read_text(encoding="utf-8") + (
         "\n---\n$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json\n"
-        "Name: ShooterExtraSet\nAttributes:\n  - Name: Stamina\n    DefaultBaseValue: 50.0\n"),
+        "name: ShooterExtraSet\nattributes:\n  - name: Stamina\n    defaultBaseValue: 50.0\n"),
         encoding="utf-8")
     controller_file = entities / "gameplay_controller.yaml"
     controller_file.write_text(controller_file.read_text(encoding="utf-8").replace(
-        "  - Name: ShooterCombatSet\n", "  - Name: ShooterCombatSet\n  - Name: ShooterExtraSet\n", 1),
+        "  - name: ShooterCombatSet\n", "  - name: ShooterCombatSet\n  - name: ShooterExtraSet\n", 1),
         encoding="utf-8")
     two = R.run(CORPUS, genres)
     saved_doc = R.Reference(next(s for s in scenarios if s["id"] == PACK_SAVE),
                             genres).saves["mid"]
     check("a pack world's snapshot writes a registered set with no kept attribute, empty",
-          two["failures"] == [] and [(s["Name"], s["Attributes"]) for s in
-                                     saved_doc["AttributeSets"]][1:] == [("ShooterExtraSet", [])],
-          f"got {two['failures'][:2]!r} {saved_doc['AttributeSets']!r}")
+          two["failures"] == [] and [(s["name"], s["attributes"]) for s in
+                                     saved_doc["attributeSets"]][1:] == [("ShooterExtraSet", [])],
+          f"got {two['failures'][:2]!r} {saved_doc['attributeSets']!r}")
     results = {s["id"]: [R.Reference(s, genres).observe(e) for e in s["expect"]]
                for s in scenarios if not R.engine_parts(s)}
     observed = next(o for e, o in zip(read(CORPUS, PACK_SAVE)["expect"], results[PACK_SAVE])
                     if e["check"] == "saved")["document"]
-    observed["AttributeSets"].pop()
+    observed["attributeSets"].pop()
     failures = R.run(CORPUS, genres, results)["failures"]
     check("a runtime's snapshot that drops the empty set fails",
-          len(failures) == 1 and "AttributeSets are ['ShooterCombatSet']" in failures[0],
+          len(failures) == 1 and "attributeSets are ['ShooterCombatSet']" in failures[0],
           f"got {failures!r}")
 
 # Engine scenarios of abilities granted by an effect (E37 to E52): abilities written
@@ -2454,12 +2454,12 @@ check("each of them writes its abilities inline",
       all("abilities written inline" in R.engine_parts(by_id[i]) for i in GRANT_IDS.values()))
 ABILITY_SCHEMA = Draft7Validator(json.loads((ROOT / "schemas" / "gameplay_ability.json").read_text(encoding="utf-8")))
 inline_abilities = [(s["id"], a) for s in engine for a in s.get("world", {}).get("abilities", [])]
-problems = [f"{i}: {a['Name']}: {e.message}" for i, a in inline_abilities
+problems = [f"{i}: {a['name']}: {e.message}" for i, a in inline_abilities
             for e in ABILITY_SCHEMA.iter_errors(a)]
 check("every inline ability of the corpus is a valid ability entity (schemas/gameplay_ability.json)",
       len(inline_abilities) >= 14 and problems == [], f"got {len(inline_abilities)}, {problems[:3]}")
 check("and the parity test bites: a WaitDelay without a Duration is not one",
-      bool(list(ABILITY_SCHEMA.iter_errors({"Name": "A", "Tasks": [{"Type": "WaitDelay", "Params": {}}]}))))
+      bool(list(ABILITY_SCHEMA.iter_errors({"name": "A", "tasks": [{"type": "WaitDelay", "params": {}}]}))))
 check("an inline world with abilities is an engine part, and the reference refuses it by name",
       any(GRANT_IDS["E37"] in f and "abilities written inline" in f
           for f in R.run(ENGINE, GENRES)["failures"]))
@@ -2470,30 +2470,30 @@ LEVEL, CLEANUP = GRANT_IDS["E37"], GRANT_IDS["E38"]
 FIRE, PARALLEL, DROP = GRANT_IDS["E42"], GRANT_IDS["E44"], GRANT_IDS["E50"]
 REFUSED, FORGE = GRANT_IDS["E47"], GRANT_IDS["E48"]
 expect_engine_failure("an inline ability is closed", LEVEL,
-                      lambda s: s["world"]["abilities"][0].update({"AsyncValidation": {"Required": True}}),
+                      lambda s: s["world"]["abilities"][0].update({"asyncValidation": {"required": True}}),
                       "world/abilities/0")
 expect_engine_failure("an inline ability has a Name", LEVEL,
-                      lambda s: s["world"]["abilities"][0].pop("Name"), "world/abilities/0")
+                      lambda s: s["world"]["abilities"][0].pop("name"), "world/abilities/0")
 expect_engine_failure("a task has a Type", LEVEL,
-                      lambda s: s["world"]["abilities"][0]["Tasks"][0].pop("Type"), "world/abilities/0/Tasks/0")
+                      lambda s: s["world"]["abilities"][0]["tasks"][0].pop("type"), "world/abilities/0/tasks/0")
 expect_engine_failure("an inline world without abilities activates nothing", LEVEL,
                       lambda s: s["world"].pop("abilities"), "timeline/1")
 expect_engine_failure("two abilities with one name", LEVEL,
                       lambda s: s["world"]["abilities"].append(dict(s["world"]["abilities"][0])),
                       "duplicate ability name 'Strike'")
 expect_engine_failure("a Cost names an effect of the world", LEVEL,
-                      lambda s: s["world"]["abilities"][0].update({"Cost": "Nothing"}),
+                      lambda s: s["world"]["abilities"][0].update({"cost": "Nothing"}),
                       "Cost names unknown effect 'Nothing'")
 expect_engine_failure("a task names an effect of the world, inside a WaitAny too", CLEANUP,
-                      lambda s: s["world"]["abilities"][0]["Tasks"][1]["Params"]["Tasks"].append(
-                          {"Type": "WaitAny", "Params": {"Tasks": [
-                              {"Type": "ApplyEffectToOwner", "Params": {"EffectClass": "Nothing"}}]}}),
+                      lambda s: s["world"]["abilities"][0]["tasks"][1]["params"]["tasks"].append(
+                          {"type": "WaitAny", "params": {"tasks": [
+                              {"type": "ApplyEffectToOwner", "params": {"effectClass": "Nothing"}}]}}),
                       "task ApplyEffectToOwner names unknown effect 'Nothing'")
 expect_engine_failure("an effect grants an ability of the world", LEVEL,
-                      lambda s: s["world"]["effects"][0]["GrantedAbilities"][0].update({"AbilityClass": "Slash"}),
+                      lambda s: s["world"]["effects"][0]["grantedAbilities"][0].update({"abilityClass": "Slash"}),
                       "a grant names unknown ability 'Slash'")
 expect_engine_failure("so does the configuration", CLEANUP,
-                      lambda s: s["world"]["grants"][0].update({"AbilityClass": "Peek"}),
+                      lambda s: s["world"]["grants"][0].update({"abilityClass": "Peek"}),
                       "a grant names unknown ability 'Peek'")
 expect_engine_failure("an activation names an ability of the world", LEVEL,
                       lambda s: s["timeline"][1].update({"activate": "Slash"}),
@@ -2508,16 +2508,16 @@ check("a Cost that is not Instant is the runtime's to refuse, not the corpus's",
       R.engine_problems(by_id[REFUSED]) == [])
 expect_engine_failure("a trigger names an Input Action some grant binds", FIRE,
                       lambda s: s["timeline"][2].update({"trigger": "Jump"}),
-                      "trigger 'Jump' is the InputID of no grant")
+                      "trigger 'Jump' is the inputId of no grant")
 expect_engine_failure("a trigger is a trigger and nothing else", PARALLEL,
                       lambda s: s["timeline"][2].update({"activate": "Zap"}), "timeline/2")
 expect_engine_failure("a trigger has no target", PARALLEL,
                       lambda s: s["timeline"][2].update({"target": "a"}), "timeline/2")
 expect_engine_failure("with a scene a trigger names its controller", FORGE,
-                      lambda s: s["world"]["effects"][0]["GrantedAbilities"][0].update({"InputID": "Use"})
+                      lambda s: s["world"]["effects"][0]["grantedAbilities"][0].update({"inputId": "Use"})
                       or s["timeline"].append({"at": 4.5, "trigger": "Use"}), "timeline/6")
 check("and it may name one", engine_broken(edit(FORGE, lambda s: (
-    s["world"]["effects"][0]["GrantedAbilities"][0].update({"InputID": "Use"}),
+    s["world"]["effects"][0]["grantedAbilities"][0].update({"inputId": "Use"}),
     s["timeline"].append({"at": 4.5, "trigger": "Use", "controller": "smith"})))) == [])
 expect_engine_failure("an ungrant names its grant with a handle", DROP,
                       lambda s: s["timeline"][2].pop("handle"), "timeline/2")
@@ -2623,7 +2623,7 @@ check("a runtime that keeps the value at the call (95) fails E54",
       "current.Health: expected 90" in engine_results(kept(95.0)))
 check("and one that keeps the value after the effects are removed (80)",
       "current.Health: expected 90" in engine_results(kept(80.0)))
-check("a runtime that refuses an activation naming a destroyed target without a MaxRange fails E55",
+check("a runtime that refuses an activation naming a destroyed target without a maxRange fails E55",
       "outcome: expected 'activated'" in engine_results(
           lambda r: next(o for e, o in zip(by_id[GONE]["expect"], r[GONE])
                          if e.get("id") == "strike").update({"outcome": "rejected"})))
@@ -2670,15 +2670,15 @@ def by_first_time(original):
 def one_per_execution(original):
     def entries(owner, run, first_at, period, count, on_application):
         return [{"Owner": owner, "Record": run.saved, "FirstAt": first_at + k * period,
-                 "Period": period, "Count": 1, "OnApplication": on_application and k == 0}
+                 "period": period, "Count": 1, "OnApplication": on_application and k == 0}
                 for k in range(count)]
     return entries
 
 
 def by_place_in_snapshot(original):
     def ordered(pairs, document):
-        place = {r["Handle"]: n for n, r in enumerate(document["ActiveEffects"])}
-        return sorted(original(pairs, document), key=lambda p: place[p[1].record["Handle"]])
+        place = {r["handle"]: n for n, r in enumerate(document["activeEffects"])}
+        return sorted(original(pairs, document), key=lambda p: place[p[1].record["handle"]])
     return ordered
 
 
@@ -2693,15 +2693,15 @@ mutation("a list sorted by first execution, not by activation, fails S62",
          R, "ordered_missed", by_first_time, S62)
 mutation("one entry per execution, not per instance, fails S58, S60, S62 and S65",
          R, "missed_entries", one_per_execution, S58, S60, S62, S65)
-mutation("an advance that keeps the CurrentValue copies fails S56 and S65",
+mutation("an advance that keeps the currentValue copies fails S56 and S65",
          R, "drop_copies", lambda original: lambda document: None, S56, S65)
-mutation("a PeriodElapsed of a whole period at a due end of the gap fails S58 and S60",
+mutation("a periodElapsed of a whole period at a due end of the gap fails S58 and S60",
          R, "period_elapsed_after", a_whole_period, S58, S60)
 mutation("starters ordered by their place in the snapshot, not their predecessors', fail S57",
          R, "order_starters", by_place_in_snapshot, S57)
 mutation("an execution on application of a starter left out of the list fails S58",
          R, "executes_on_application", lambda original: lambda definition: False, S58)
-mutation("an advance that does not move LastGrantHandle past its starters' handles fails S59 and S65",
+mutation("an advance that does not move lastGrantHandle past its starters' handles fails S59 and S65",
          R, "write_last_handles", lambda original: lambda document, last_effect, last_grant: None,
          S59, S65)
 
@@ -2732,12 +2732,12 @@ check("an advance by 0 returns the document as it was and two empty lists",
       same == doc and same is not doc and listed == [] and expired == [])
 long_doc, long_list, _ = R.advance_document(
     R.Reference(next(s for s in scenarios if s["id"] == S61), GENRES).saves["mid"], 2592000,
-    {"Regen": {"Name": "Regen", "DurationPolicy": "Infinite", "Period": {"Period": 1}}})
+    {"Regen": {"name": "Regen", "durationPolicy": "Infinite", "period": {"period": 1}}})
 check("thirty days of a period of 1 are one entry", len(long_list) == 1
       and long_list[0]["Count"] == 2592000, f"got {[m['Count'] for m in long_list]}")
 check("the entry's Record is the record as it was before the advance",
       long_list[0]["Record"] == doc_record if (doc_record := R.Reference(
-          next(s for s in scenarios if s["id"] == S61), GENRES).saves["mid"]["ActiveEffects"][0])
+          next(s for s in scenarios if s["id"] == S61), GENRES).saves["mid"]["activeEffects"][0])
       else False)
 
 # The entry and the checks: the format and the writing rules.
@@ -2803,29 +2803,29 @@ check("an advance that issued no grant handle for a starter fails S59",
 failures = with_results(lambda r: observed(r, S55, "advance").update({"outcome": "advanced"}))
 check("an advance by a negative time that is not refused fails S55",
       len(failures) == 1 and "outcome: expected 'refused'" in failures[0], f"got {failures!r}")
-failures = with_results(lambda r: observed(r, S56, "saved", 2)["document"]["AttributeSets"][0][
-    "Attributes"][0].update({"CurrentValue": 120}))
+failures = with_results(lambda r: observed(r, S56, "saved", 2)["document"]["attributeSets"][0][
+    "attributes"][0].update({"currentValue": 120}))
 check("an advanced document that keeps a stale copy fails S56",
       len(failures) == 1 and "copies: expected False" in failures[0], f"got {failures!r}")
 failures = with_results(lambda r: observed(r, S64, "saved", 1)["document"].update(
-    {"CaptureTimestamp": 1000}))
+    {"captureTimestamp": 1000}))
 check("an advance that leaves the old clock reading fails S64",
       len(failures) == 1 and "capture_timestamp: expected None" in failures[0], f"got {failures!r}")
 failures = with_results(lambda r: observed(r, S66, "saved", 0)["document"].update(
-    {"LastGrantHandle": "1"}))
-check("a LastGrantHandle below the value the source defaults to fails S66",
-      len(failures) == 1 and "expected LastGrantHandle 2" in failures[0], f"got {failures!r}")
+    {"lastGrantHandle": "1"}))
+check("a lastGrantHandle below the value the source defaults to fails S66",
+      len(failures) == 1 and "expected lastGrantHandle 2" in failures[0], f"got {failures!r}")
 failures = with_results(lambda r: observed(r, S67, "saved", 0)["document"].update(
-    {"LastGrantHandle": "1"}))
-check("a LastGrantHandle written where the value is 0 fails S67",
-      len(failures) == 1 and "expected no LastGrantHandle" in failures[0], f"got {failures!r}")
-failures = with_results(lambda r: observed(r, S67, "saved", 0)["document"].pop("LastEffectHandle"))
-check("an advance that leaves LastEffectHandle out fails S67",
-      len(failures) == 1 and "expected LastEffectHandle 2, got None" in failures[0], f"got {failures!r}")
+    {"lastGrantHandle": "1"}))
+check("a lastGrantHandle written where the value is 0 fails S67",
+      len(failures) == 1 and "expected no lastGrantHandle" in failures[0], f"got {failures!r}")
+failures = with_results(lambda r: observed(r, S67, "saved", 0)["document"].pop("lastEffectHandle"))
+check("an advance that leaves lastEffectHandle out fails S67",
+      len(failures) == 1 and "expected lastEffectHandle 2, got None" in failures[0], f"got {failures!r}")
 failures = with_results(lambda r: observed(r, S67, "saved", 1)["document"].update(
-    {"LastEffectHandle": "2"}))
-check("an advance by 0 that writes LastEffectHandle fails S67",
-      len(failures) == 1 and "expected no LastEffectHandle" in failures[0], f"got {failures!r}")
+    {"lastEffectHandle": "2"}))
+check("an advance by 0 that writes lastEffectHandle fails S67",
+      len(failures) == 1 and "expected no lastEffectHandle" in failures[0], f"got {failures!r}")
 
 
 # The advance of a lone snapshot checks against the document and the game data only
@@ -2844,10 +2844,10 @@ S44_WORLD = R.Reference(S44_SCENARIO, GENRES).world
 
 
 def pack_document(attributes, set_name="ShooterCombatSet"):
-    return {"Version": 1, "OwnerActorID": "controller",
-            "AttributeSets": [{"Name": set_name, "Attributes": [
-                {"Name": name, "BaseValue": 1} for name in attributes]}],
-            "ActiveEffects": [], "GrantedAbilities": []}
+    return {"version": 1, "ownerActorId": "controller",
+            "attributeSets": [{"name": set_name, "attributes": [
+                {"name": name, "baseValue": 1} for name in attributes]}],
+            "activeEffects": [], "grantedAbilities": []}
 
 
 def pack_check(document, advance):
@@ -2873,11 +2873,11 @@ check("a last_handles with one key asserts that key only",
       broken(edit(S66, effect_only)) == [])
 def wrong_effect(scenario):
     next(e for e in scenario["expect"] if e["check"] == "saved")["last_handles"] = {"effect": 1}
-expect_failure("a wrong expected LastEffectHandle fails", edit(S66, wrong_effect),
-               "expected LastEffectHandle 1, got '2'")
-failures = with_results(lambda r: observed(r, S63, "saved", 0)["document"]["ActiveEffects"][1].pop(
-    "ActivationOrder"))
-check("a starter without the ActivationOrder its predecessor had fails S63",
+expect_failure("a wrong expected lastEffectHandle fails", edit(S66, wrong_effect),
+               "expected lastEffectHandle 1, got '2'")
+failures = with_results(lambda r: observed(r, S63, "saved", 0)["document"]["activeEffects"][1].pop(
+    "activationOrder"))
+check("a starter without the activationOrder its predecessor had fails S63",
       len(failures) == 1 and "some but not all running records" in failures[0], f"got {failures!r}")
 
 # The trace: one `advanced` or `refused` event, named by `advance`.
@@ -2926,15 +2926,15 @@ def pass_failing(name, replacement):
 
 found = pass_failing("period_elapsed_after", lambda original: lambda last, elapsed, period: 0.0)
 check("an advance that restarts the period fails the advance pass",
-      any("PeriodElapsed" in f for f in found), f"got {found[:3]}")
+      any("periodElapsed" in f for f in found), f"got {found[:3]}")
 found = pass_failing("scheduled_count",
                      lambda original: lambda *a: max(0, original(*a) - 1))
 check("an advance that lists one execution too few fails the advance pass",
       any("live play made" in f for f in found), f"got {found[:3]}")
 found = pass_failing("drop_copies",
-                     lambda original: lambda document: document["ActiveEffects"].clear())
+                     lambda original: lambda document: document["activeEffects"].clear())
 check("an advance that drops records fails the advance pass",
-      any("ActiveEffects" in f for f in found), f"got {found[:3]}")
+      any("activeEffects" in f for f in found), f"got {found[:3]}")
 
 # The advance pass through an adapter: the rewritten scenarios, a run of them, and
 # the check of that run's observations.
@@ -2986,17 +2986,17 @@ def advanced_documents(s, observations):
 
 def wrong_remaining(s, observations):
     for document in advanced_documents(s, observations):
-        for record in document["ActiveEffects"]:
-            if "RemainingDuration" in record:
-                record["RemainingDuration"] += 1
+        for record in document["activeEffects"]:
+            if "remainingDuration" in record:
+                record["remainingDuration"] += 1
                 return True
     return False
 
 
 def missing_record(s, observations):
     for document in advanced_documents(s, observations):
-        if document["ActiveEffects"]:
-            document["ActiveEffects"].pop()
+        if document["activeEffects"]:
+            document["activeEffects"].pop()
             return True
     return False
 
@@ -3012,12 +3012,12 @@ def short_list(s, observations):
 
 
 found = advance_mutated(wrong_remaining)
-check("an advanced document with a wrong RemainingDuration fails --results --advance",
-      found and any("RemainingDuration" in f and "live play has" in f for f in found),
+check("an advanced document with a wrong remainingDuration fails --results --advance",
+      found and any("remainingDuration" in f and "live play has" in f for f in found),
       f"got {(found or [])[:3]}")
 found = advance_mutated(missing_record)
 check("an advanced document missing a record fails --results --advance",
-      found and any("ActiveEffects: " in f and "live play has" in f for f in found),
+      found and any("activeEffects: " in f and "live play has" in f for f in found),
       f"got {(found or [])[:3]}")
 found = advance_mutated(short_list)
 check("a list with one execution too few fails --results --advance",
@@ -3047,7 +3047,7 @@ check("a failing saved check names its save",
 
 def refused_advanced(s, observations):
     for document in advanced_documents(s, observations):
-        document["Version"] = 9
+        document["version"] = 9
         return True
     return False
 
@@ -3060,14 +3060,14 @@ check("a refused advanced document prints its reason as text",
 # A runtime's saved documents carry the controller stream (§14.3.6): the pass reads
 # them, checks their form, and compares the snapshot's Stream as a kept field.
 def a_stream(state="42"):
-    return {"Profile": "ugas-pcg32-v1", "State": state, "Increment": "55", "Draws": 0}
+    return {"profile": "ugas-pcg32-v1", "state": state, "increment": "55", "draws": 0}
 
 
 streamed = copy.deepcopy(advance_observed)
 for _, s, _ in advance_plan["runs"]:
     for e, o in zip(s["expect"], streamed[s["id"]]):
         if e["check"] == "saved":
-            o["document"]["Stream"] = a_stream()
+            o["document"]["stream"] = a_stream()
 try:
     with_streams = R.check_advance_results(streamed, CORPUS, GENRES)
 except R.CorpusError as exc:
@@ -3091,7 +3091,7 @@ def stream_mutated(mutate):
 
 def other_state(s, observations):
     for document in advanced_documents(s, observations):
-        document["Stream"]["State"] = "43"
+        document["stream"]["state"] = "43"
         return True
     return False
 
@@ -3099,26 +3099,26 @@ def other_state(s, observations):
 found = stream_mutated(other_state)
 check("an advanced document whose Stream differs from the live save's fails that pair, naming Stream",
       found and len(found) == 1 and "advance pass" in found[0]
-      and "/Stream/State: is '43', live play has '42'" in found[0], f"got {(found or [])[:3]}")
+      and "/stream/state: is '43', live play has '42'" in found[0], f"got {(found or [])[:3]}")
 for label, change, needle in (
-        ("an even Increment", {"Increment": "54"}, "Increment"),
-        ("a State above 2^64 - 1", {"State": str(1 << 64)}, "State 18446744073709551616 is "
+        ("an even Increment", {"increment": "54"}, "Increment"),
+        ("a State above 2^64 - 1", {"state": str(1 << 64)}, "State 18446744073709551616 is "
                                                               "above 2^64 - 1")):
-    found = stream_mutated(lambda s, observations: advanced_documents(s, observations)[0]["Stream"]
+    found = stream_mutated(lambda s, observations: advanced_documents(s, observations)[0]["stream"]
                            .update(change) is None)
     check(f"a reported Stream with {label} fails that document's check, with no CorpusError",
           found and not any("CorpusError" in f for f in found)
           and any("saved save='advance-pass-" in f and needle in f for f in found),
           f"got {(found or [])[:3]}")
 check("a waiting record's Stream with Draws is malformed",
-      R.stream_problems({"ActiveEffects": [
-          {"Handle": "1", "ExecutionPolicyState": {"QueueIndex": 1},
-           "Stream": {**a_stream(), "Draws": 2}}]})
+      R.stream_problems({"activeEffects": [
+          {"handle": "1", "executionPolicyState": {"queueIndex": 1},
+           "stream": {**a_stream(), "draws": 2}}]})
       == ["waiting record 1 has Stream.Draws 2, not 0"])
 # A document written in a scenario of the corpus is the reference's to load: it
 # installs the snapshot's Stream (14.4 step 1) and observes the scenario as before.
 written = copy.deepcopy(LOADS[S13])
-next(st for st in written["timeline"] if "load" in st)["load"]["Stream"] = a_stream()
+next(st for st in written["timeline"] if "load" in st)["load"]["stream"] = a_stream()
 reference = R.Reference(written, GENRES)
 check("a corpus document with a snapshot Stream loads, and the scenario passes",
       all(R.compare(e, reference.observe(e), sets=reference.world["sets"]) == []
@@ -3156,25 +3156,25 @@ for kind, extra in (("saved", {"save": "s", "effects": []}),
 # §14.3.2: a record whose instigator is another GC holds the kept value of every
 # Attribute its late Source reads read. The scenarios that pin it (E59 to E61) need
 # an inline AttributeBased magnitude, so the check is tested here on its own.
-anthem = {"Name": "Anthem", "DurationPolicy": "HasDuration", "Duration": 10,
-          "Modifiers": [{"Attribute": "Attack", "Operation": "Add",
-                         "Magnitude": {"Type": "AttributeBased", "BackingAttribute": "Charisma",
-                                       "Coefficient": 2}}]}
+anthem = {"name": "Anthem", "durationPolicy": "HasDuration", "duration": 10,
+          "modifiers": [{"attribute": "Attack", "operation": "Add",
+                         "magnitude": {"type": "AttributeBased", "backingAttribute": "Charisma",
+                                       "coefficient": 2}}]}
 late_sets = [(R.ATTRIBUTE_SET, ["Attack", "Charisma"])]
 
 
 def late_document(instigator, kept=None):
-    record = {"Handle": "1", "EffectClass": "Anthem", "DurationPolicy": "HasDuration",
-              "Level": 1, "RemainingDuration": 6}
+    record = {"handle": "1", "effectClass": "Anthem", "durationPolicy": "HasDuration",
+              "level": 1, "remainingDuration": 6}
     if instigator is not None:
-        record["InstigatorGC"] = instigator
+        record["instigatorGC"] = instigator
     if kept is not None:
-        record["SourceLastValues"] = kept
-    return {"Version": 1, "OwnerActorID": R.OWNER, "GrantedAbilities": [],
-            "AttributeSets": [{"Name": R.ATTRIBUTE_SET,
-                               "Attributes": [{"Name": "Attack", "BaseValue": 50},
-                                              {"Name": "Charisma", "BaseValue": 10}]}],
-            "ActiveEffects": [record]}
+        record["sourceLastValues"] = kept
+    return {"version": 1, "ownerActorId": R.OWNER, "grantedAbilities": [],
+            "attributeSets": [{"name": R.ATTRIBUTE_SET,
+                               "attributes": [{"name": "Attack", "baseValue": 50},
+                                              {"name": "Charisma", "baseValue": 10}]}],
+            "activeEffects": [record]}
 
 
 def late_refusal(document, definitions=None, late_source=None):
@@ -3192,16 +3192,16 @@ check("a self-applied record needs no kept Source value",
       late_refusal(late_document(R.OWNER)) is None)
 check("a record with no instigator needs no kept Source value",
       late_refusal(late_document(None)) is None)
-for label, magnitude in (("a Snapshot", {"Snapshot": True}), ("a Target", {"Source": "Target"})):
+for label, magnitude in (("a Snapshot", {"snapshot": True}), ("a Target", {"source": "Target"})):
     other = copy.deepcopy(anthem)
-    other["Modifiers"][0]["Magnitude"].update(magnitude)
+    other["modifiers"][0]["magnitude"].update(magnitude)
     check(f"{label} magnitude makes no late Source read",
           late_refusal(late_document("bard"), {"Anthem": other}) is None)
-instant = {**copy.deepcopy(anthem), "DurationPolicy": "Instant"}
-del instant["Duration"]
+instant = {**copy.deepcopy(anthem), "durationPolicy": "Instant"}
+del instant["duration"]
 check("an Instant effect makes no late Source read", R.late_source_attributes(instant) == set())
 check("a pack world's late Source reads are given, not read from resolved magnitudes",
-      late_refusal(late_document("bard"), {"Anthem": {**anthem, "Modifiers": []}},
+      late_refusal(late_document("bard"), {"Anthem": {**anthem, "modifiers": []}},
                    {"Anthem": {"Charisma"}}) is not None)
 try:
     R.advance_document(late_document("bard"), 5, {"Anthem": anthem}, None, late_refusal)
@@ -3286,9 +3286,9 @@ expect_failure("a world with Executions and no seed is invalid",
 expect_failure("a seed that is not decimal text is invalid",
                edit(D01, lambda s: s["world"].update(seed="0x2a")), "seed")
 expect_failure("Executions on a non-periodic durational effect are invalid",
-               edit(D01, lambda s: s["world"]["effects"][0].pop("Period")), "Executions")
+               edit(D01, lambda s: s["world"]["effects"][0].pop("period")), "Executions")
 expect_failure("a Roll whose Min is not below its Max is refused",
-               edit(D01, lambda s: s["world"]["effects"][0]["Executions"][0]["Roll"].update(Max=1)),
+               edit(D01, lambda s: s["world"]["effects"][0]["executions"][0]["roll"].update(Max=1)),
                "is not below")
 seeded_scenario = read(CORPUS, "P01-duration-over-period-executions")
 plain = R.Reference(seeded_scenario, GENRES)
@@ -3414,15 +3414,15 @@ expect_failure("a record Stream of null fails when the record has one",
                edit(S69, saved_stream(lambda e: e["effects"][0].update(Stream=None))),
                "Stream is {")
 expect_failure("a record Stream with a wrong Draws fails",
-               edit(S70, saved_stream(lambda e: e["effects"][2]["Stream"].update(Draws=1))),
+               edit(S70, saved_stream(lambda e: e["effects"][2]["stream"].update(Draws=1))),
                "Stream.Draws is 0, expected 1")
 check("no scenario asserts the controller stream of a world without seed (its Seed is the "
       "runtime's choice, 9.5 rule 5)",
       not [s["id"] for s in scenarios if "seed" not in s.get("world", {})
            and any(e["check"] == "saved" and "stream" in e for e in s["expect"])])
 null_on_drawing = [s["id"] for s in scenarios for e in s["expect"] if e["check"] == "saved"
-                   for r in e.get("effects", []) if "Stream" in r and r["Stream"] is None
-                   and any(w["Name"] == r["EffectClass"] and "Executions" in w
+                   for r in e.get("effects", []) if "stream" in r and r["stream"] is None
+                   and any(w["name"] == r["effectClass"] and "executions" in w
                            for w in s.get("world", {}).get("effects", []))]
 check("a record Stream of null is used only for an effect without Executions",
       not null_on_drawing, f"got {null_on_drawing}")
@@ -3430,21 +3430,21 @@ check("a record Stream of null is used only for an effect without Executions",
 
 def rewound(saved):
     """A saved stream stepped back to its seed: Draws 0 (PCG32 steps are invertible)."""
-    state, increment = int(saved["State"]), int(saved["Increment"])
+    state, increment = int(saved["state"]), int(saved["increment"])
     inverse = pow(6364136223846793005, -1, 1 << 64)
-    for _ in range(saved["Draws"]):
+    for _ in range(saved["draws"]):
         state = ((state - increment) * inverse) % (1 << 64)
-    return {**saved, "State": str(state), "Draws": 0}
+    return {**saved, "state": str(state), "draws": 0}
 
 
 def new_seed_on_restore(original):
     """A restore that draws a new seed for each restored instance with a stream."""
     def restore_record(self, record, now, definition):
         original(self, record, now, definition)
-        if "Stream" in record:
+        if "stream" in record:
             fresh = Stream(self.stream.derive())
             held = self.instances[-1] if self.instances and self.instances[-1].handle == int(
-                record["Handle"]) else self.queues[record["EffectClass"]][-1]
+                record["handle"]) else self.queues[record["effectClass"]][-1]
             held.stream = fresh
     return restore_record
 
@@ -3461,7 +3461,7 @@ def keep_controller_stream(original):
 def no_waiting_stream(original):
     def waiting_record(self, queued, index, owner):
         record = original(self, queued, index, owner)
-        record.pop("Stream", None)
+        record.pop("stream", None)
         return record
     return waiting_record
 
@@ -3481,11 +3481,11 @@ failing = round_trip_failures(E, "_restore_record", new_seed_on_restore)
 check("and the round-trip pass on series D", {D01, D02, D05} <= failing, f"got {sorted(failing)}")
 mutation("a restore that resets a record's stream to its seed fails S69 and S71", E,
          "_restore_record",
-         with_record(lambda r: "Stream" in r and r.update(Stream=rewound(r["Stream"]))),
+         with_record(lambda r: "stream" in r and r.update(Stream=rewound(r["stream"]))),
          S69, S71)
 failing = round_trip_failures(E, "_restore_record",
-                              with_record(lambda r: "Stream" in r
-                                          and r.update(Stream=rewound(r["Stream"]))))
+                              with_record(lambda r: "stream" in r
+                                          and r.update(Stream=rewound(r["stream"]))))
 check("and the round-trip pass on series D", {D01, D02} <= failing, f"got {sorted(failing)}")
 mutation("a capture that omits a waiting record's Stream fails S70", E, "_waiting_record",
          no_waiting_stream, S70)
@@ -3570,7 +3570,7 @@ expect_engine_failure("an owner the scenario does not have",
                            "count": 1, "on_application": False}]}),
                       "owner names unknown controller 'ghost'")
 expect_engine_failure("a written `load` in a scene is a world save",
-                      SWAMP, lambda s: s["timeline"].append({"at": 5, "id": "l", "load": {"Version": 1}}),
+                      SWAMP, lambda s: s["timeline"].append({"at": 5, "id": "l", "load": {"version": 1}}),
                       "takes a world save")
 expect_engine_failure("a restore names an earlier world save",
                       SWAMP, lambda s: s["timeline"].append({"at": 5, "restore": "w"}),
@@ -3584,7 +3584,7 @@ expect_failure("with one controller a `missed` entry has no owner",
                edit(STARTER, lambda s: check_of(s, "missed")["list"][0].update({"owner": "controller"})),
                STARTER)
 expect_failure("with one controller an expected record still names `controller` as its instigator",
-               edit(SAVED_ONE, lambda s: check_of(s, "saved")["effects"][0].pop("InstigatorGC")),
+               edit(SAVED_ONE, lambda s: check_of(s, "saved")["effects"][0].pop("instigatorGC")),
                SAVED_ONE)
 expect_failure("and a `saved` check reads no world key",
                edit(SAVED_ONE, lambda s: check_of(s, "saved").update({"time": 1})), SAVED_ONE)
@@ -3598,35 +3598,35 @@ WORLD["expect"] += [
                {"controller": "walker", "effect": "Slow"}],
      "copies": False, "capture_timestamp": None},
     {"check": "saved", "save": "w", "controller": "walker", "base": {"Speed": 10},
-     "effects": [{"EffectClass": "Slow", "DurationPolicy": "Infinite", "Level": 1, "InstigatorGC": "walker"},
-                 {"EffectClass": "Slow", "DurationPolicy": "Infinite", "Level": 1}],
-     "regions": [{"Region": "Swamp", "AppliedEffects": [1]}]}]
+     "effects": [{"effectClass": "Slow", "durationPolicy": "Infinite", "level": 1, "instigatorGC": "walker"},
+                 {"effectClass": "Slow", "durationPolicy": "Infinite", "level": 1}],
+     "regions": [{"region": "Swamp", "appliedEffects": [1]}]}]
 WORLD_CHECK, INSTANCE_CHECK = WORLD["expect"][-2:]
 check("a scene scenario that saves its world is valid and names a world save",
       not list(R.Draft7Validator(R.load_json(R.DEFAULT_CORPUS / R.FORMAT_SCHEMA)).iter_errors(WORLD))
       and R.engine_problems(WORLD) == [] and R.persistence_problems(WORLD) == []
       and "a world save" in R.engine_parts(WORLD))
 def snapshot_of(owner, records, regions=None):
-    snapshot = {"Version": 1, "OwnerActorID": owner, "GrantedAbilities": [],
-                "AttributeSets": [{"Name": "attributes", "Attributes": [
-                    {"Name": n, "BaseValue": v} for n, v in
+    snapshot = {"version": 1, "ownerActorId": owner, "grantedAbilities": [],
+                "attributeSets": [{"name": "attributes", "attributes": [
+                    {"name": n, "baseValue": v} for n, v in
                     (("Health", 100), ("Armor", 10), ("Speed", 10), ("Vigor", 12))]}],
-                "ActiveEffects": records}
+                "activeEffects": records}
     if regions is not None:
-        snapshot["Regions"] = regions
+        snapshot["regions"] = regions
     return snapshot
 def slow(handle, rank, instigator=None):
-    record = {"Handle": handle, "EffectClass": "Slow", "DurationPolicy": "Infinite", "Level": 1,
-              "ActivationOrder": rank}
+    record = {"handle": handle, "effectClass": "Slow", "durationPolicy": "Infinite", "level": 1,
+              "activationOrder": rank}
     if instigator:
-        record["InstigatorGC"] = instigator
+        record["instigatorGC"] = instigator
     return record
-GOOD_WORLD = {"Version": 1, "Scene": "Marsh", "Time": 5, "Instances": [
-    {"InstanceId": "inside", "Position": [10, 0, 0],
-     "Snapshot": snapshot_of("inside", [slow("1", 1)], [{"Region": "Swamp", "AppliedEffects": ["1"]}])},
-    {"InstanceId": "walker", "Position": [10, 0, 0],
-     "Snapshot": snapshot_of("walker", [slow("1", 3, "walker"), slow("2", 4)],
-                             [{"Region": "Swamp", "AppliedEffects": ["2"]}])}]}
+GOOD_WORLD = {"version": 1, "scene": "Marsh", "time": 5, "instances": [
+    {"instanceId": "inside", "position": [10, 0, 0],
+     "snapshot": snapshot_of("inside", [slow("1", 1)], [{"region": "Swamp", "appliedEffects": ["1"]}])},
+    {"instanceId": "walker", "position": [10, 0, 0],
+     "snapshot": snapshot_of("walker", [slow("1", 3, "walker"), slow("2", 4)],
+                             [{"region": "Swamp", "appliedEffects": ["2"]}])}]}
 def world_problems(change, expectation=None):
     document = copy.deepcopy(GOOD_WORLD)
     change(document)
@@ -3635,94 +3635,94 @@ check("a world save that agrees passes, read whole and on one instance",
       world_problems(lambda d: None) == ""
       and world_problems(lambda d: None, INSTANCE_CHECK) == "", world_problems(lambda d: None))
 check("a world save that does not validate against schemas/world_save.json fails",
-      "does not validate against schemas/world_save.json" in world_problems(lambda d: d.update({"Time": -1})))
+      "does not validate against schemas/world_save.json" in world_problems(lambda d: d.update({"time": -1})))
 check("a world save of another scene fails",
-      "Scene is 'Elsewhere', expected 'Marsh'" in world_problems(lambda d: d.update({"Scene": "Elsewhere"})))
-check("an InstanceId listed twice fails",
-      "InstanceId 'inside' is listed twice" in world_problems(
-          lambda d: d["Instances"].append(copy.deepcopy(d["Instances"][0]))))
-check("a snapshot whose OwnerActorID is not its InstanceId fails",
-      "OwnerActorID is 'walker', expected 'inside'" in world_problems(
-          lambda d: d["Instances"][0]["Snapshot"].update({"OwnerActorID": "walker"})))
-check("a running record without ActivationOrder fails",
-      "ActivationOrder" in world_problems(
-          lambda d: d["Instances"][0]["Snapshot"]["ActiveEffects"][0].pop("ActivationOrder")))
-check("two running records of two snapshots that share an ActivationOrder fail",
-      "two running records share an ActivationOrder" in world_problems(
-          lambda d: d["Instances"][1]["Snapshot"]["ActiveEffects"][0].update({"ActivationOrder": 1})))
+      "Scene is 'Elsewhere', expected 'Marsh'" in world_problems(lambda d: d.update({"scene": "Elsewhere"})))
+check("an instanceId listed twice fails",
+      "instanceId 'inside' is listed twice" in world_problems(
+          lambda d: d["instances"].append(copy.deepcopy(d["instances"][0]))))
+check("a snapshot whose ownerActorId is not its instanceId fails",
+      "ownerActorId is 'walker', expected 'inside'" in world_problems(
+          lambda d: d["instances"][0]["snapshot"].update({"ownerActorId": "walker"})))
+check("a running record without activationOrder fails",
+      "activationOrder" in world_problems(
+          lambda d: d["instances"][0]["snapshot"]["activeEffects"][0].pop("activationOrder")))
+check("two running records of two snapshots that share an activationOrder fail",
+      "two running records share an activationOrder" in world_problems(
+          lambda d: d["instances"][1]["snapshot"]["activeEffects"][0].update({"activationOrder": 1})))
 check("a placement's entry with a Controller fails",
       "instance 'inside' is a placement and has Controller" in world_problems(
-          lambda d: d["Instances"][0].update({"Controller": "Walker"})))
+          lambda d: d["instances"][0].update({"controller": "Walker"})))
 check("an entry that is no placement and names no configuration fails",
       "instance 'summon' is no placement and names no configuration" in world_problems(
-          lambda d: d["Instances"].append({"InstanceId": "summon", "Controller": "Golem",
-                                           "Snapshot": snapshot_of("summon", [])})))
+          lambda d: d["instances"].append({"instanceId": "summon", "controller": "Golem",
+                                           "snapshot": snapshot_of("summon", [])})))
 check("an entry that is no placement with a configuration is a member of the world",
       "is no placement" not in world_problems(
-          lambda d: d["Instances"].append({"InstanceId": "summon", "Controller": "Walker",
-                                           "Snapshot": snapshot_of("summon", [])})))
-check("a wrong Time fails", "time: expected 5" in world_problems(lambda d: d.update({"Time": 4})))
+          lambda d: d["instances"].append({"instanceId": "summon", "controller": "Walker",
+                                           "snapshot": snapshot_of("summon", [])})))
+check("a wrong Time fails", "time: expected 5" in world_problems(lambda d: d.update({"time": 4})))
 check("an instance list in another order fails",
-      "instances: expected ['inside', 'walker']" in world_problems(lambda d: d["Instances"].reverse()))
+      "instances: expected ['inside', 'walker']" in world_problems(lambda d: d["instances"].reverse()))
 check("a wrong anchor fails, and so does an anchor where none is expected",
-      "Position is [9, 0, 0]" in world_problems(lambda d: d["Instances"][1].update({"Position": [9, 0, 0]}))
+      "Position is [9, 0, 0]" in world_problems(lambda d: d["instances"][1].update({"position": [9, 0, 0]}))
       and "Position is missing" not in world_problems(lambda d: None)
-      and "Position is None" in world_problems(lambda d: d["Instances"][1].pop("Position")))
+      and "Position is None" in world_problems(lambda d: d["instances"][1].pop("position")))
 SPAWNED = {**WORLD_CHECK, "instances": WORLD_CHECK["instances"] + [{"id": "summon", "controller": "Walker"}]}
 def spawned(entry):
-    return world_problems(lambda d: d["Instances"].append(
-        {"InstanceId": "summon", "Snapshot": snapshot_of("summon", []), **entry}), SPAWNED)
+    return world_problems(lambda d: d["instances"].append(
+        {"instanceId": "summon", "snapshot": snapshot_of("summon", []), **entry}), SPAWNED)
 check("an entry that is no placement is compared on its Controller and its Team, exactly",
-      spawned({"Controller": "Walker"}) == ""
-      and "Team is 'blue', expected None" in spawned({"Controller": "Walker", "Team": "blue"}))
+      spawned({"controller": "Walker"}) == ""
+      and "Team is 'blue', expected None" in spawned({"controller": "Walker", "team": "blue"}))
 check("running records in another order across controllers fail",
       "order: expected" in world_problems(
-          lambda d: d["Instances"][0]["Snapshot"]["ActiveEffects"][0].update({"ActivationOrder": 9})))
-check("a CurrentValue copy in any snapshot is a copy",
+          lambda d: d["instances"][0]["snapshot"]["activeEffects"][0].update({"activationOrder": 9})))
+check("a currentValue copy in any snapshot is a copy",
       "copies: expected False, got True" in world_problems(
-          lambda d: d["Instances"][1]["Snapshot"]["AttributeSets"][0]["Attributes"][0].update({"CurrentValue": 1})))
-check("a CaptureTimestamp on a snapshot where the check expects none fails",
+          lambda d: d["instances"][1]["snapshot"]["attributeSets"][0]["attributes"][0].update({"currentValue": 1})))
+check("a captureTimestamp on a snapshot where the check expects none fails",
       "capture_timestamp: expected None on instance 'inside'" in world_problems(
-          lambda d: d["Instances"][0]["Snapshot"].update({"CaptureTimestamp": 1000})))
+          lambda d: d["instances"][0]["snapshot"].update({"captureTimestamp": 1000})))
 STAMPED = {**WORLD_CHECK, "capture_timestamp": 1000}
-check("a CaptureTimestamp is on the world save and on every snapshot, the same",
-      world_problems(lambda d: [x.update({"CaptureTimestamp": 1000}) for x in
-                                [d] + [e["Snapshot"] for e in d["Instances"]]], STAMPED) == ""
+check("a captureTimestamp is on the world save and on every snapshot, the same",
+      world_problems(lambda d: [x.update({"captureTimestamp": 1000}) for x in
+                                [d] + [e["snapshot"] for e in d["instances"]]], STAMPED) == ""
       and "on instance 'walker', got 999" in world_problems(
-          lambda d: [x.update({"CaptureTimestamp": 1000 if x is not d["Instances"][1]["Snapshot"] else 999})
-                     for x in [d] + [e["Snapshot"] for e in d["Instances"]]], STAMPED))
+          lambda d: [x.update({"captureTimestamp": 1000 if x is not d["instances"][1]["snapshot"] else 999})
+                     for x in [d] + [e["snapshot"] for e in d["instances"]]], STAMPED))
 check("a check on an instance the world save does not list fails",
-      "the world save lists no instance 'walker'" in world_problems(lambda d: d["Instances"].pop(), INSTANCE_CHECK))
+      "the world save lists no instance 'walker'" in world_problems(lambda d: d["instances"].pop(), INSTANCE_CHECK))
 check("an instance's one Attribute Set is named `attributes`",
-      "AttributeSets are ['Walker']" in world_problems(
-          lambda d: d["Instances"][1]["Snapshot"]["AttributeSets"][0].update({"Name": "Walker"}), INSTANCE_CHECK))
+      "attributeSets are ['Walker']" in world_problems(
+          lambda d: d["instances"][1]["snapshot"]["attributeSets"][0].update({"name": "Walker"}), INSTANCE_CHECK))
 check("a membership that names another record fails, read by position",
-      "regions: expected [{'Region': 'Swamp', 'AppliedEffects': [1]}]" in world_problems(
-          lambda d: d["Instances"][1]["Snapshot"].update({"Regions": [{"Region": "Swamp", "AppliedEffects": ["1"]}]}),
+      "regions: expected [{'region': 'Swamp', 'appliedEffects': [1]}]" in world_problems(
+          lambda d: d["instances"][1]["snapshot"].update({"regions": [{"region": "Swamp", "appliedEffects": ["1"]}]}),
           INSTANCE_CHECK))
 check("a membership that names a handle no record has fails",
       "names handle(s) ['7'] that no record has" in world_problems(
-          lambda d: d["Instances"][1]["Snapshot"].update({"Regions": [{"Region": "Swamp", "AppliedEffects": ["7"]}]}),
+          lambda d: d["instances"][1]["snapshot"].update({"regions": [{"region": "Swamp", "appliedEffects": ["7"]}]}),
           INSTANCE_CHECK))
-check("an InstigatorGC on a record the check writes without one fails",
-      "InstigatorGC is 'inside', expected none" in world_problems(
-          lambda d: d["Instances"][1]["Snapshot"]["ActiveEffects"][1].update({"InstigatorGC": "inside"}),
+check("an instigatorGC on a record the check writes without one fails",
+      "instigatorGC is 'inside', expected none" in world_problems(
+          lambda d: d["instances"][1]["snapshot"]["activeEffects"][1].update({"instigatorGC": "inside"}),
           INSTANCE_CHECK))
 KEPT = copy.deepcopy(INSTANCE_CHECK)
-KEPT["effects"][0]["SourceLastValues"] = {"Vigor": 12}
-KEPT["effects"][0]["CapturedAttributes"] = {"Source": {"Vigor": 12}, "Target": {"Vigor": 5}}
+KEPT["effects"][0]["sourceLastValues"] = {"Vigor": 12}
+KEPT["effects"][0]["capturedAttributes"] = {"source": {"Vigor": 12}, "target": {"Vigor": 5}}
 def kept(values, captured):
     def change(d):
-        record = d["Instances"][1]["Snapshot"]["ActiveEffects"][0]
-        record.update({"SourceLastValues": values, "CapturedAttributes": captured})
+        record = d["instances"][1]["snapshot"]["activeEffects"][0]
+        record.update({"sourceLastValues": values, "capturedAttributes": captured})
     return world_problems(change, KEPT)
-check("SourceLastValues and CapturedAttributes are compared by side and key, within the tolerance",
-      kept({"Vigor": 12}, {"Source": {"Vigor": 12}, "Target": {"Vigor": 5}}) == ""
-      and "SourceLastValues is" in kept({"Vigor": 11}, {"Source": {"Vigor": 12}, "Target": {"Vigor": 5}})
-      and "CapturedAttributes is" in kept({"Vigor": 12}, {"Source": {"Vigor": 5}, "Target": {"Vigor": 12}}))
-check("SourceLastValues left out asserts nothing",
-      world_problems(lambda d: d["Instances"][1]["Snapshot"]["ActiveEffects"][0].update(
-          {"SourceLastValues": {"Vigor": 12}}), INSTANCE_CHECK) == "")
+check("sourceLastValues and capturedAttributes are compared by side and key, within the tolerance",
+      kept({"Vigor": 12}, {"source": {"Vigor": 12}, "target": {"Vigor": 5}}) == ""
+      and "sourceLastValues is" in kept({"Vigor": 11}, {"source": {"Vigor": 12}, "target": {"Vigor": 5}})
+      and "capturedAttributes is" in kept({"Vigor": 12}, {"source": {"Vigor": 5}, "target": {"Vigor": 12}}))
+check("sourceLastValues left out asserts nothing",
+      world_problems(lambda d: d["instances"][1]["snapshot"]["activeEffects"][0].update(
+          {"sourceLastValues": {"Vigor": 12}}), INSTANCE_CHECK) == "")
 # A world save of a scene from a pack found only under the genres root the run was
 # given is checked against that root, not this repository's genres.
 with tempfile.TemporaryDirectory(prefix="ugas-kart-") as tmp:
@@ -3738,10 +3738,10 @@ with tempfile.TemporaryDirectory(prefix="ugas-kart-") as tmp:
                        "instances": [{"id": "player-car", "position": [40, 0, 0]}]}]
     (corpus / f"{TRACK}.json").write_text(json.dumps(kart), encoding="utf-8")
     (corpus / "manifest.json").write_text(json.dumps({"scenarios": [TRACK]}), encoding="utf-8")
-    car = {"Version": 1, "OwnerActorID": "player-car", "GrantedAbilities": [],
-           "AttributeSets": [], "ActiveEffects": []}
-    save = {"Version": 1, "Scene": "TestTrack", "Time": 1, "Instances": [
-        {"InstanceId": "player-car", "Position": [40, 0, 0], "Snapshot": car}]}
+    car = {"version": 1, "ownerActorId": "player-car", "grantedAbilities": [],
+           "attributeSets": [], "activeEffects": []}
+    save = {"version": 1, "scene": "TestTrack", "time": 1, "instances": [
+        {"instanceId": "player-car", "position": [40, 0, 0], "snapshot": car}]}
     kart_failures = R.run(corpus, packs, {TRACK: [{"document": save}]})["failures"]
 check("a world save of a pack scene is checked against the genres root the run was given",
       kart_failures == [], f"got {kart_failures!r}")
@@ -3760,16 +3760,16 @@ check("a scenario with several controllers saves one of them, a snapshot of one 
       and R.engine_problems(ONE_OF_TWO) == [] and R.persistence_problems(ONE_OF_TWO) == []
       and "a snapshot of one controller among several" in R.engine_parts(ONE_OF_TWO)
       and "a world save" not in R.engine_parts(ONE_OF_TWO))
-DUMMY = {"Version": 1, "OwnerActorID": "dummy", "GrantedAbilities": [], "ActiveEffects": [],
-         "AttributeSets": [{"Name": "attributes", "Attributes": [{"Name": "Health", "BaseValue": 100}]}]}
+DUMMY = {"version": 1, "ownerActorId": "dummy", "grantedAbilities": [], "activeEffects": [],
+         "attributeSets": [{"name": "attributes", "attributes": [{"name": "Health", "baseValue": 100}]}]}
 check("its `saved` check reads the snapshot of the controller the save names",
       R.compare(ONE_OF_TWO["expect"][-1], {"document": DUMMY}, scenario=ONE_OF_TWO) == []
-      and "OwnerActorID is 'mage', expected 'dummy'" in "\n".join(R.compare(
-          ONE_OF_TWO["expect"][-1], {"document": {**DUMMY, "OwnerActorID": "mage"}}, scenario=ONE_OF_TWO)))
+      and "ownerActorId is 'mage', expected 'dummy'" in "\n".join(R.compare(
+          ONE_OF_TWO["expect"][-1], {"document": {**DUMMY, "ownerActorId": "mage"}}, scenario=ONE_OF_TWO)))
 
 SPAWN = copy.deepcopy(by_id[SWAMP])
-SPAWN["timeline"].append({"at": 5, "id": "game", "load": {"Version": 1, "Scene": "Marsh", "Time": 0, "Instances": [
-    {"InstanceId": "summon", "Controller": "Walker", "Position": [0, 0, 0], "Snapshot": {}}]}})
+SPAWN["timeline"].append({"at": 5, "id": "game", "load": {"version": 1, "scene": "Marsh", "time": 0, "instances": [
+    {"instanceId": "summon", "controller": "Walker", "position": [0, 0, 0], "snapshot": {}}]}})
 SPAWN["expect"].append({"check": "state", "controller": "summon", "after": "game", "current": {"Speed": 10}})
 check("an instance a written world save creates is a controller id of the scenario",
       R.engine_problems(SPAWN) == [] and R.persistence_problems(SPAWN) == [])
@@ -3780,7 +3780,7 @@ check("a trace event of a world save has no controller; an effect event still ne
       not list(R.trace_validator().iter_errors(TRACED))
       and list(R.trace_validator().iter_errors(
           {**TRACED, "events": [{**TRACED["events"][0], "event": "applied", "effect": "E"}]})))
-EMPTY_WORLD = {"Version": 1, "Scene": "Marsh", "Time": 5, "Instances": []}
+EMPTY_WORLD = {"version": 1, "scene": "Marsh", "time": 5, "instances": []}
 check("a world save that lists no instance is well formed",
       R.world_document_problems(EMPTY_WORLD, WORLD) == [])
 check("after a world restore that lists no instance, a trace's states are empty",
@@ -3796,12 +3796,12 @@ check("an id has three digits past 99",
 
 # A pack world knows the effects a document written in an `advance` names, as it does
 # for one written in a `load`: nothing else here names GE_FlameStrikeCooldown.
-COOLING = {"Version": 1, "OwnerActorID": "controller", "GrantedAbilities": [],
-           "AttributeSets": [{"Name": "RPGCoreAttributes",
-                              "Attributes": [{"Name": "Strength", "BaseValue": 50}]}],
-           "ActiveEffects": [{"Handle": "1", "EffectClass": "GE_FlameStrikeCooldown",
-                              "DurationPolicy": "HasDuration", "Level": 1,
-                              "InstigatorGC": "controller", "RemainingDuration": 4}]}
+COOLING = {"version": 1, "ownerActorId": "controller", "grantedAbilities": [],
+           "attributeSets": [{"name": "RPGCoreAttributes",
+                              "attributes": [{"name": "Strength", "baseValue": 50}]}],
+           "activeEffects": [{"handle": "1", "effectClass": "GE_FlameStrikeCooldown",
+                              "durationPolicy": "HasDuration", "level": 1,
+                              "instigatorGC": "controller", "remainingDuration": 4}]}
 
 
 def cooling(load):
@@ -3843,13 +3843,13 @@ def refused(label, scenario_id, change, *needles):
     problems = engine_load_problems(edit(scenario_id, change))
     text = "\n".join(problems)
     check(label, bool(problems) and all(n in text for n in needles), f"got {problems[:3]!r}")
-BLAST = {"Name": "Blast", "DurationPolicy": "Instant",
-         "Modifiers": [{"Attribute": "Health", "Operation": "Add", "Magnitude": -10}],
-         "Area": {"Shape": "Sphere", "Radius": 10, "Affiliation": "Any", "MaxTargets": 2}}
+BLAST = {"name": "Blast", "durationPolicy": "Instant",
+         "modifiers": [{"attribute": "Health", "operation": "Add", "magnitude": -10}],
+         "area": {"shape": "Sphere", "radius": 10, "affiliation": "Any", "maxTargets": 2}}
 def with_area(area=None, entry=None, expect=None):
     """E23 with the effect Blast, one `apply` of it at 4 and a check of that entry."""
     def change(s):
-        s["world"]["effects"].append({**copy.deepcopy(BLAST), **({"Area": area} if area else {})})
+        s["world"]["effects"].append({**copy.deepcopy(BLAST), **({"area": area} if area else {})})
         s["timeline"].append(entry or {"at": 4, "id": "blast", "apply": "Blast", "source": "walker",
                                        "target": "walker"})
         s["expect"].append(expect or {"check": "application", "id": "blast", "outcome": "made",
@@ -3858,9 +3858,9 @@ def with_area(area=None, entry=None, expect=None):
     return change
 loads("an inline effect declares `Area`, and the check of its entry is `made` with its targets",
       SWAMP, with_area())
-loads("a cone declares HalfAngleDeg, and a Radius may read an attribute",
-      SWAMP, with_area({"Shape": "Cone", "HalfAngleDeg": 45, "Radius": {
-          "Type": "AttributeBased", "BackingAttribute": "Vigor", "Source": "Target"}}))
+loads("a cone declares halfAngleDeg, and a Radius may read an attribute",
+      SWAMP, with_area({"shape": "Cone", "halfAngleDeg": 45, "radius": {
+          "type": "AttributeBased", "backingAttribute": "Vigor", "source": "Target"}}))
 loads("an area entry that is not made is `rejected`",
       SWAMP, with_area(expect={"check": "application", "id": "blast", "outcome": "rejected"}))
 loads("an `apply` of an effect with `Area` supplies an `origin`",
@@ -3871,12 +3871,12 @@ with_area(entry={"at": 4, "id": "blast", "apply": "Blast", "target": "walker", "
 check("an inline Area and a supplied origin are engine parts, named",
       {"an Area written inline", "a supplied `origin`"} <= set(R.engine_parts(AREA_SCENE)),
       f"got {R.engine_parts(AREA_SCENE)!r}")
-refused("an Area has a Radius", SWAMP, with_area({"Shape": "Sphere"}), "Radius")
-refused("a cone has a HalfAngleDeg", SWAMP, with_area({"Shape": "Cone", "Radius": 5}), "HalfAngleDeg")
-refused("a sphere has none", SWAMP, with_area({"Shape": "Sphere", "Radius": 5, "HalfAngleDeg": 30}),
-        "world/effects/1/Area")
-refused("a Radius written as a number is greater than 0", SWAMP, with_area({"Shape": "Sphere", "Radius": 0}),
-        "world/effects/1/Area/Radius")
+refused("an Area has a Radius", SWAMP, with_area({"shape": "Sphere"}), "Radius")
+refused("a cone has a halfAngleDeg", SWAMP, with_area({"shape": "Cone", "radius": 5}), "halfAngleDeg")
+refused("a sphere has none", SWAMP, with_area({"shape": "Sphere", "radius": 5, "halfAngleDeg": 30}),
+        "world/effects/1/area")
+refused("a Radius written as a number is greater than 0", SWAMP, with_area({"shape": "Sphere", "radius": 0}),
+        "world/effects/1/area/radius")
 refused("an area entry has no `remove_at`", SWAMP,
         with_area(entry={"at": 4, "id": "blast", "apply": "Blast", "target": "walker", "remove_at": 5}),
         "has no `remove_at`: an area application leaves no one instance to remove")
@@ -3898,16 +3898,16 @@ refused("and no other outcome does", SWAMP,
         with_area(expect={"check": "application", "id": "blast", "outcome": "rejected", "targets": []}),
         "expect/8")
 refused("a region that applies an effect with `Area` is a scene a runtime refuses", SWAMP,
-        lambda s: (with_area()(s), s["world"]["scene"]["Regions"][0].update({"AppliedEffects": ["Blast"]})),
+        lambda s: (with_area()(s), s["world"]["scene"]["regions"][0].update({"appliedEffects": ["Blast"]})),
         "region 'Swamp' applies 'Blast', which declares `Area`")
 loads("which a lone `scene` check with `loaded: false` states", SWAMP,
       lambda s: (s["world"]["effects"].append(copy.deepcopy(BLAST)),
-                 s["world"]["scene"]["Regions"][0].update({"AppliedEffects": ["Blast"]}),
+                 s["world"]["scene"]["regions"][0].update({"appliedEffects": ["Blast"]}),
                  s.update({"timeline": [], "duration": 0, "expect": [{"check": "scene", "loaded": False}]})))
 GRANTED = "E37-a-granted-ability-acts-at-the-level-of-its-grant"
 def area_cost(outcome):
     def change(s):
-        s["world"]["effects"][1]["Area"] = {"Shape": "Sphere", "Radius": 5}
+        s["world"]["effects"][1]["area"] = {"shape": "Sphere", "radius": 5}
         s["expect"] = [e for e in s["expect"] if e["check"] in ("grants", "activation")]
         s["expect"][1]["outcome"] = outcome
     return change
@@ -3917,7 +3917,7 @@ loads("which an activation of it expected `rejected` states", GRANTED, area_cost
 
 def rotated(**keys):
     def change(s):
-        s["world"]["scene"]["Placements"][0].update({"Rotation": [0, 1, 0, 0], **keys})
+        s["world"]["scene"]["placements"][0].update({"rotation": [0, 1, 0, 0], **keys})
     return change
 loads("a placement has a `Rotation`", SWAMP, rotated())
 ROTATED = copy.deepcopy(next(s for s in engine if s["id"] == SWAMP))
@@ -3925,9 +3925,9 @@ rotated()(ROTATED)
 check("a placement `Rotation` is an engine part, and keeps its scenario out of the round-trip pass",
       "a placement `Rotation`" in R.engine_parts(ROTATED)
       and R.round_trip_plan(ROTATED)[2] == R.SKIP_ROTATION, f"got {R.round_trip_plan(ROTATED)!r}")
-refused("a `Rotation` is a quaternion", SWAMP, rotated(Rotation=[0, 1, 0]), "Placements/0/Rotation")
+refused("a `Rotation` is a quaternion", SWAMP, rotated(rotation=[0, 1, 0]), "placements/0/rotation")
 refused("a `Rotation` needs a `Position`", SWAMP,
-        lambda s: (rotated()(s), s["world"]["scene"]["Placements"][0].pop("Position"),
+        lambda s: (rotated()(s), s["world"]["scene"]["placements"][0].pop("position"),
                    s["expect"].pop(0)),
         "placement 'inside' has a `Rotation` and no `Position`")
 refused("a scenario with a `Rotation` has no `save`", SWAMP,
@@ -3983,9 +3983,9 @@ refused("and no `save`: a capture is refused then", SWAMP, unloading(UNLOAD, {"a
 
 def world_doc(*entries, time=5):
     """A world save of Marsh that lists the given instances, each with an empty snapshot."""
-    return {"Version": 1, "Scene": "Marsh", "Time": time, "Instances": [
-        {"InstanceId": i, **keys, "Snapshot": {"Version": 1, "OwnerActorID": i, "AttributeSets": [],
-                                               "ActiveEffects": [], "GrantedAbilities": []}}
+    return {"version": 1, "scene": "Marsh", "time": time, "instances": [
+        {"instanceId": i, **keys, "snapshot": {"version": 1, "ownerActorId": i, "attributeSets": [],
+                                               "activeEffects": [], "grantedAbilities": []}}
         for i, keys in entries]}
 BACK = {"at": 7, "id": "back", "load": world_doc(("inside", {}), ("walker", {}))}
 MOVE_BACK = [{"at": 8, "move": "walker", "to": [0, 0, 0]}, {"at": 8, "evaluate": "regions"}]
@@ -4002,12 +4002,12 @@ REFUSED_LOAD["expect"].append({"check": "load", "id": "back", "outcome": "refuse
 check("and a refused `load` does not end the stretch: a later `unload` there is no unload of a loaded scene",
       R.unloads_of_a_loaded_scene(REFUSED_LOAD) == [7], f"got {R.unloads_of_a_loaded_scene(REFUSED_LOAD)!r}")
 SUMMON = {"at": 5, "id": "game", "load": world_doc(
-    ("inside", {}), ("walker", {}), ("summon", {"Controller": "Walker", "Position": [30, 0, 0]}))}
+    ("inside", {}), ("walker", {}), ("summon", {"controller": "Walker", "position": [30, 0, 0]}))}
 loads("a `move` of a controller that is no placement's instance is allowed after an `unload`", SWAMP,
       unloading(SUMMON, {"at": 6, "unload": "Marsh"}, {"at": 7, "move": "summon", "to": [0, 0, 0]},
                 {"at": 7, "evaluate": "regions"}))
 DISPLACED = {"at": 5, "id": "game", "load": world_doc(
-    ("inside", {}), ("walker", {"Controller": "Walker", "Position": [30, 0, 0]}))}
+    ("inside", {}), ("walker", {"controller": "Walker", "position": [30, 0, 0]}))}
 loads("an entry with `Controller` under a placement's id is the instance of no placement: it moves after an `unload`",
       SWAMP, unloading(DISPLACED, {"at": 6, "unload": "Marsh"}, {"at": 7, "move": "walker", "to": [0, 0, 0]},
                        {"at": 7, "evaluate": "regions"}))
@@ -4017,13 +4017,13 @@ refused("while the same entry without `Controller` is the placement's instance, 
                          {"at": 7, "evaluate": "regions"}),
         "a `move` names 'walker', the instance of a placement an `unload` before it destroyed")
 RUNNERS = copy.deepcopy(by_id_engine[SWAMP])
-RUNNERS["world"]["configurations"].append({"name": "Runner", "attributes": [{"Name": "Health", "BaseValue": 1}]})
+RUNNERS["world"]["configurations"].append({"name": "Runner", "attributes": [{"name": "Health", "baseValue": 1}]})
 check("the runner reads an entry with `Controller` under a placement's id as created from that `Controller`",
-      R.inline_sets(RUNNERS, {"InstanceId": "walker", "Controller": "Runner"}) == [("attributes", ["Health"])]
-      and len(R.inline_sets(RUNNERS, {"InstanceId": "walker"})[0][1]) == 4)
+      R.inline_sets(RUNNERS, {"instanceId": "walker", "controller": "Runner"}) == [("attributes", ["Health"])]
+      and len(R.inline_sets(RUNNERS, {"instanceId": "walker"})[0][1]) == 4)
 check("and a reported world save still writes no `Controller` on a placement's entry",
       "instance 'walker' is a placement and has Controller" in "\n".join(R.world_document_problems(
-          world_doc(("walker", {"Controller": "Walker"})), RUNNERS)))
+          world_doc(("walker", {"controller": "Walker"})), RUNNERS)))
 
 refused("an area entry is not `merged`", SWAMP,
         with_area(expect={"check": "application", "id": "blast", "outcome": "merged"}),
@@ -4042,9 +4042,9 @@ refused("and is listed once", SWAMP,
         "targets lists controller 'walker' twice")
 def area_held(ability_change, expect_change):
     def change(s):
-        s["world"]["effects"].append({"Name": "Field", "DurationPolicy": "Infinite",
-                                      "GrantedAbilities": [{"AbilityClass": "Strike", "Level": 1}],
-                                      "Area": {"Shape": "Sphere", "Radius": 5}})
+        s["world"]["effects"].append({"name": "Field", "durationPolicy": "Infinite",
+                                      "grantedAbilities": [{"abilityClass": "Strike", "level": 1}],
+                                      "area": {"shape": "Sphere", "radius": 5}})
         ability_change(s)
         expect_change(s)
     return change
@@ -4054,9 +4054,9 @@ refused("no `handle` names an area entry with `held_by`", GRANTED,
         "handle held_by 'f' names an `apply` of 'Field', which declares `Area`")
 def area_cooldown(expect):
     def change(s):
-        s["world"]["effects"].append({"Name": "Wait", "DurationPolicy": "HasDuration", "Duration": 2,
-                                      "Area": {"Shape": "Sphere", "Radius": 5}})
-        s["world"]["abilities"][0]["Cooldown"] = "Wait"
+        s["world"]["effects"].append({"name": "Wait", "durationPolicy": "HasDuration", "duration": 2,
+                                      "area": {"shape": "Sphere", "radius": 5}})
+        s["world"]["abilities"][0]["cooldown"] = "Wait"
         s["expect"] = expect(s)
     return change
 loads("a Cooldown with `Area` is a grant a runtime refuses, which an activation expected `rejected` states",
@@ -4075,10 +4075,10 @@ refused("an `unload` names a pack scene by its `Name`", TRACK, unloading({"at": 
         "unloads 'Oval', which is not the scenario's scene 'TestTrack'")
 loads("and the pack scene's `Name` is accepted", TRACK, unloading({"at": 5, "unload": "TestTrack"}))
 refused("a `Rotation` on an inline `pack.scene` needs a `Position`", DUEL_ID,
-        lambda s: s["pack"]["scene"]["Placements"][1].update({"Rotation": [0, 0, 0, 1]}),
+        lambda s: s["pack"]["scene"]["placements"][1].update({"rotation": [0, 0, 0, 1]}),
         "placement 'ghost' has a `Rotation` and no `Position`")
 refused("and keeps its scenario from saving", DUEL_ID,
-        lambda s: (s["pack"]["scene"]["Placements"][0].update({"Rotation": [0, 0, 0, 1]}),
+        lambda s: (s["pack"]["scene"]["placements"][0].update({"rotation": [0, 0, 0, 1]}),
                    s["timeline"].append({"at": 2, "save": "w"})),
         "a scenario with a `Rotation` has no `save`")
 
@@ -4092,7 +4092,7 @@ def pack_area_problems(change):
         shutil.copytree(GENRES / "rpg", packs / "rpgx")
         effect = packs / "rpgx" / "entities" / "effect_basic_attack_damage.yaml"
         effect.write_text(effect.read_text(encoding="utf-8")
-                          + "Area:\n  Shape: Sphere\n  Radius: 5\n", encoding="utf-8")
+                          + "area:\n  shape: Sphere\n  radius: 5\n", encoding="utf-8")
         duel = copy.deepcopy(by_id_engine[DUEL_ID])
         duel["pack"]["name"] = "rpgx"
         change(duel)
@@ -4187,11 +4187,11 @@ def scenario_valid(change):
     return not list(CUE_FORMAT.iter_errors(scenario))
 
 
-check("an inline effect may list GameplayCues, a tag twice included",
+check("an inline effect may list gameplayCues, a tag twice included",
       scenario_valid(lambda s: s["world"]["effects"][0].update(
-          {"GameplayCues": ["GameplayCue.Poison", "GameplayCue.Poison"]})))
+          {"gameplayCues": ["GameplayCue.Poison", "GameplayCue.Poison"]})))
 check("a cue tag that is not a tag is refused",
-      not scenario_valid(lambda s: s["world"]["effects"][0].update({"GameplayCues": ["poison"]})))
+      not scenario_valid(lambda s: s["world"]["effects"][0].update({"gameplayCues": ["poison"]})))
 check("a `cues` check needs its sequence",
       not scenario_valid(lambda s: s["expect"][0].pop("sequence")))
 check("a `cues` entry has one of the three types",
@@ -4366,7 +4366,7 @@ for label, change in (("type", lambda t: t["events"][1].update({"type": "Execute
     check(f"a trace differs when a cue event has another {label}", not errors and problems != [],
           f"got {errors} {problems}")
 G14_TRACE = traces["G14-shooter-aim-down-sights"]
-check("a pack effect's GameplayCues is read: its notifications are in the trace",
+check("a pack effect's gameplayCues is read: its notifications are in the trace",
       [(e["cue"], e["type"]) for e in G14_TRACE["events"] if e["event"] == "cue"]
       == [("GameplayCue.Weapon.Equip", "Add"), ("GameplayCue.Weapon.ADS", "Add"),
           ("GameplayCue.Weapon.ADS", "Remove")],
@@ -4376,12 +4376,12 @@ check("an `events` check lists no cue notification",
           R.Reference(read(CORPUS, "Q05-periodic-add-then-execute"), GENRES).observe(
               {"check": "events", "effect": "Poison", "sequence": []})["sequence"]))
 
-print("== OverflowPolicy at the cap (9.6) ==")
+print("== overflowPolicy at the cap (9.6) ==")
 
 
 def drop_overflow_policy(scenario):
     for effect in scenario["world"]["effects"]:
-        effect.pop("OverflowPolicy", None)
+        effect.pop("overflowPolicy", None)
 
 
 expect_failure("a reference that rejects at the cap fails ReplaceOldest",
@@ -4398,8 +4398,8 @@ def remove_first(scenario):
 expect_failure("ReplaceOldest applies before it removes",
                edit("X24-replace-oldest-in-parallel", remove_first), "X24")
 X25 = read(CORPUS, "X25-refresh-duration-in-parallel")
-X25["world"]["effects"][0].pop("MaxInstances")
-check("the format schema refuses OverflowPolicy without MaxInstances",
+X25["world"]["effects"][0].pop("maxInstances")
+check("the format schema refuses overflowPolicy without maxInstances",
       bool(list(format_validator.iter_errors(X25))))
 for label, edef in (("without max_instances", {}), ("with another value", {"max_instances": 2})):
     try:
@@ -4415,7 +4415,7 @@ HAS = {"check": "state", "at": 1, "has_tags": ["State.Burning"]}
 check("has_tags passes with a count of 1", R.compare(HAS, {"all_tags": {"State.Burning": 1}}) == [])
 check("has_tags passes with a count of 2", R.compare(HAS, {"all_tags": {"State.Burning": 2}}) == [])
 T08 = read(CORPUS, "T08-a-tag-held-whatever-its-count")
-PARENT = {"check": "state", "at": 4, "has_tags": ["State"]}
+PARENT = {"check": "state", "at": 4, "has_tags": ["state"]}
 check("has_tags passes on a parent tag held through its descendant",
       R.compare(PARENT, R.Reference(T08, GENRES).observe(PARENT)) == [])
 problems = R.compare(HAS, {"all_tags": {"State.Burning": 0}})
@@ -4435,25 +4435,25 @@ check("series W has the eight scenarios W01 to W08", W == [f"W{n:02}" for n in r
 
 def drop_removal(scenario):
     for effect in scenario["world"]["effects"]:
-        effect.pop("RemoveEffectsWithTags", None)
+        effect.pop("removeEffectsWithTags", None)
 
 
-expect_failure("a reference that ignores RemoveEffectsWithTags fails W01",
+expect_failure("a reference that ignores removeEffectsWithTags fails W01",
                edit("W01-a-hit-puts-out-the-fire", drop_removal), "W01")
 
 
 def drop_effect_tags(scenario):
     for effect in scenario["world"]["effects"]:
-        effect.pop("EffectTags", None)
+        effect.pop("effectTags", None)
 
 
-expect_failure("a reference that does not match EffectTags fails W02",
+expect_failure("a reference that does not match effectTags fails W02",
                edit("W02-a-parent-tag-an-effect-tag-and-a-queue", drop_effect_tags), "W02")
-expect_failure("a reference that does not match EffectTags fails W06",
+expect_failure("a reference that does not match effectTags fails W06",
                edit("W06-the-write-comes-before-the-removal", drop_effect_tags), "W06")
 W01 = read(CORPUS, "W01-a-hit-puts-out-the-fire")
-W01["world"]["effects"][1]["RemoveEffectsWithTags"] = ["state.debuff"]
-check("the format schema refuses a RemoveEffectsWithTags entry that is not a tag",
+W01["world"]["effects"][1]["removeEffectsWithTags"] = ["state.debuff"]
+check("the format schema refuses a removeEffectsWithTags entry that is not a tag",
       bool(list(format_validator.iter_errors(W01))))
 
 print("== Expiration effects (9.2), series F ==")
@@ -4463,20 +4463,20 @@ check("series F has the six scenarios F01 to F06", F == [f"F{n:02}" for n in ran
 
 def drop_expiration(scenario):
     for effect in scenario["world"]["effects"]:
-        effect.pop("ExpirationEffects", None)
+        effect.pop("expirationEffects", None)
 
 
-expect_failure("a reference that ignores ExpirationEffects fails F01",
+expect_failure("a reference that ignores expirationEffects fails F01",
                edit("F01-immune-after-the-stun", drop_expiration), "F01")
-expect_failure("an ExpirationEffects name that is not an effect of the world is refused",
+expect_failure("an expirationEffects name that is not an effect of the world is refused",
                edit("F02-expiry-only",
-                    lambda s: s["world"]["effects"][0].update({"ExpirationEffects": ["Nothing"]})),
+                    lambda s: s["world"]["effects"][0].update({"expirationEffects": ["Nothing"]})),
                "unknown effect 'Nothing'")
-expect_engine_failure("an ExpirationEffects name that is not an effect of the world is refused "
+expect_engine_failure("an expirationEffects name that is not an effect of the world is refused "
                       "in the engine corpus too",
                       "E124-an-expiry-applies-with-the-instigator-it-carries-or-with-none",
-                      lambda s: s["world"]["effects"][0].update({"ExpirationEffects": ["Nothing"]}),
-                      "ExpirationEffects names unknown effect 'Nothing'")
+                      lambda s: s["world"]["effects"][0].update({"expirationEffects": ["Nothing"]}),
+                      "expirationEffects names unknown effect 'Nothing'")
 S77 = "S77-an-advance-lists-the-expiration-effects-and-applies-none"
 failures = with_results(lambda r: observed(r, S77, "missed")["expirations"].clear())
 check("an advance that lists no expiration fails S77",
@@ -4484,14 +4484,14 @@ check("an advance that lists no expiration fails S77",
 failures = with_results(lambda r: observed(r, S77, "missed")["expirations"][0].update({"at": 4}))
 check("an expiration listed at the scenario time, not the gap's, fails S77",
       len(failures) == 1 and "at is 4" in failures[0], f"got {failures!r}")
-check("the advance pass skips a world with ExpirationEffects, by its own reason",
+check("the advance pass skips a world with expirationEffects, by its own reason",
       R.advance_plan(read(CORPUS, "F04-execution-expiry-then-application"))
       == ([], {}, R.SKIP_EXPIRATION))
 F01 = read(CORPUS, "F01-immune-after-the-stun")
-F01["world"]["effects"][1]["DurationPolicy"] = "Infinite"
-F01["world"]["effects"][1].pop("Duration")
-F01["world"]["effects"][1]["ExpirationEffects"] = ["Stun"]
-check("the format schema refuses ExpirationEffects on an effect that is not HasDuration",
+F01["world"]["effects"][1]["durationPolicy"] = "Infinite"
+F01["world"]["effects"][1].pop("duration")
+F01["world"]["effects"][1]["expirationEffects"] = ["Stun"]
+check("the format schema refuses expirationEffects on an effect that is not HasDuration",
       bool(list(format_validator.iter_errors(F01))))
 missed = read(CORPUS, S77)
 check_of(missed, "missed")["report"] = True
