@@ -994,7 +994,7 @@ def persistence_problems(scenario: dict) -> list:
             if has_scene(scenario) and isinstance(step.get(key), dict) and \
                     not isinstance(step[key].get("instances"), list):
                 problems.append(f"{where}: {article(key)} `{key}` in a scenario with a scene takes a world "
-                                f"save, a document with `Instances`")
+                                f"save, a document with `instances`")
         if "apply" in step and "remove_at" in step and any(
                 step["at"] <= load["at"] < step["remove_at"] for load in loads):
             problems.append(f"{where}: a removal after a load names a handle of the state "
@@ -2965,7 +2965,7 @@ def world_key_problems(expectation: dict, document: dict, rel_tol: float,
 
 def region_problems(want: list, snapshot: dict) -> list:
     """Differences between the `regions` of a `saved` check and a snapshot's
-    `Regions` (absent read as none). A handle a membership names is read as the
+    `regions` (absent read as none). A handle a membership names is read as the
     position, from 0, of the record of `activeEffects` that has it."""
     positions = {r["handle"]: n for n, r in enumerate(snapshot["activeEffects"])}
     got, problems = [], []

@@ -342,7 +342,7 @@
       }
     },
     "scene": {
-      "description": "A scene entity (schemas/scene.yaml) without `$schema`, `Extends`, `spawnPoints` and `Metadata`.",
+      "description": "A scene entity (schemas/scene.yaml) without `$schema`, `extends`, `spawnPoints` and `metadata`.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "placements"],
@@ -353,7 +353,7 @@
       }
     },
     "placement": {
-      "description": "A placement (18.2) without `playerIndex` and `Enabled`. `instanceId` is required: it is the controller's id in the rest of the scenario.",
+      "description": "A placement (18.2) without `playerIndex` and `enabled`. `instanceId` is required: it is the controller's id in the rest of the scenario.",
       "type": "object",
       "additionalProperties": false,
       "required": ["controller", "instanceId"],
@@ -381,7 +381,7 @@
       }
     },
     "region": {
-      "description": "A region (17.4) with the `scene` entity's field names. A `Filter` has `requireTags` and `excludeTags` only.",
+      "description": "A region (17.4) with the `scene` entity's field names. A `filter` has `requireTags` and `excludeTags` only.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "shape", "origin"],
@@ -449,7 +449,7 @@
       }
     },
     "task": {
-      "description": "One task of an ability (10.7, 10.8): a Type and its Params. A `WaitAny` holds its children in `Params.Tasks`.",
+      "description": "One task of an ability (10.7, 10.8): a Type and its Params. A `WaitAny` holds its children in `params.tasks`.",
       "type": "object",
       "additionalProperties": false,
       "required": ["type"],
@@ -571,7 +571,7 @@
           "items": {"$ref": "#/definitions/tag"}
         },
         "area": {
-          "description": "An area application (17.3) with the entity schema's field names and defaults: the effect is applied to each controller the query returns, nearest first, each as a single-target application. `Radius` has the three forms of `Duration`. `halfAngleDeg` is written with `Cone` and not with `Sphere`. Engine part: the reference adapter does not run it.",
+          "description": "An area application (17.3) with the entity schema's field names and defaults: the effect is applied to each controller the query returns, nearest first, each as a single-target application. `radius` has the three forms of `duration`. `halfAngleDeg` is written with `Cone` and not with `Sphere`. Engine part: the reference adapter does not run it.",
           "type": "object",
           "additionalProperties": false,
           "required": ["shape", "radius"],

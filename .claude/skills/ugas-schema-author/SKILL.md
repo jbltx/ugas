@@ -422,7 +422,7 @@ Use these as starting points when the user describes a mechanic:
   (`Form.Blaster`, sibling tags) is three effects applied in this order:
   ```yaml
   - { name: GE_Hit_LoseLife, durationPolicy: Instant, applicationBlockedTags: [Form],
-      Modifiers: [{ Attribute: Lives, Operation: Add, Magnitude: { Type: ScalableFloat, Value: -1 } }] }
+      modifiers: [{ attribute: Lives, operation: Add, magnitude: { type: ScalableFloat, value: -1 } }] }
   - { name: GE_Hit_LoseBig, durationPolicy: Instant, applicationRequiredTags: [Form.Big],
       applicationBlockedTags: [Form.Blaster], removeEffectsWithTags: [Form.Big] }
   - { name: GE_Hit_LoseBlaster, durationPolicy: Instant, applicationRequiredTags: [Form.Blaster],

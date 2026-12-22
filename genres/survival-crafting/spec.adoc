@@ -40,7 +40,7 @@ Survival / Crafting fourth, as a high-engagement, fast-growing category.
 The core specification ships no dedicated survival case study, so this pack is designed from first
 principles. It still leans entirely on core constructs: *periodic* Effects
 (link:../../SPEC.adoc[core spec] §9.3) for the decay loop, the modifier `channel` mechanism (§5.3)
-for combining movement modifiers, attribute `Clamping` (§5.4) and an `AttributeBased` periodic
+for combining movement modifiers, an attribute's `min` and `max` (§5.4) and an `AttributeBased` periodic
 magnitude (§9.4.2) for body temperature, effect-granted tags (§9.7) for the survival state machine,
 data-authored task sequences (§10.7) for the abilities, and an optional `ExecutionCalculation`
 (§9.5) for the aggregated-penalty seam. What the data cannot express — reacting to an Attribute
@@ -66,8 +66,8 @@ Effects on top of the core Universal Gameplay Ability System specification.
   (§4.3) — and adds survival-specific states (`Survival.State.Starving`, `Survival.State.Cold`, …)
   *granted by Effects* (§9.7), never written directly by abilities.
 * The decay loop is the core *periodic* Effect (§9.3); the movement penalties stack through the core
-  modifier `channel` mechanism (§5.3); the survivable body-temperature range is core attribute
-  `Clamping` (§5.4) — the technique the Racing pack uses for `TireTemperature`. None of these
+  modifier `channel` mechanism (§5.3); the survivable body-temperature range is a core attribute's
+  `min` and `max` (§5.4) — the technique the Racing pack uses for `TireTemperature`. None of these
   is a new construct.
 
 [[genre-attributes]]
