@@ -19,24 +19,24 @@
 # changes PreMultiplyAdditive to match.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Fatigue
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: Speed
-    Operation: Multiply
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: Stamina
-      Source: Target
-      Coefficient: 0.005
-      PreMultiplyAdditive: -100.0
-    Channel: Fatigue
-  - Attribute: ShotAccuracy
-    Operation: Multiply
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: Stamina
-      Source: Target
-      Coefficient: 0.004
-      PreMultiplyAdditive: -100.0
-    Channel: Fatigue
+name: GE_Fatigue
+durationPolicy: Infinite
+modifiers:
+  - attribute: Speed
+    operation: Multiply
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Stamina
+      source: Target
+      coefficient: 0.005
+      preMultiplyAdditive: -100.0
+    channel: Fatigue
+  - attribute: ShotAccuracy
+    operation: Multiply
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Stamina
+      source: Target
+      coefficient: 0.004
+      preMultiplyAdditive: -100.0
+    channel: Fatigue

@@ -11,23 +11,23 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 0
+        "name": "Mana",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Regen",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 2,
-          "ExecuteOnApplication": true
+        "name": "Regen",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 2,
+          "executeOnApplication": true
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       }
@@ -58,13 +58,13 @@
       },
       "effects": [
         {
-          "EffectClass": "Regen",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "PeriodicState": {
-            "PeriodElapsed": 1,
-            "ExecutionCount": 0
+          "effectClass": "Regen",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "periodicState": {
+            "periodElapsed": 1,
+            "executionCount": 0
           }
         }
       ]

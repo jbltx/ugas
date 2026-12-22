@@ -11,19 +11,19 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Aura",
-        "DurationPolicy": "Infinite"
+        "name": "Aura",
+        "durationPolicy": "Infinite"
       },
       {
-        "Name": "Charm",
-        "DurationPolicy": "HasDuration",
-        "Duration": 1
+        "name": "Charm",
+        "durationPolicy": "HasDuration",
+        "duration": 1
       }
     ]
   },
@@ -123,10 +123,10 @@
       "grants": [],
       "effects": [
         {
-          "EffectClass": "Aura",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller"
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
         }
       ]
     },
@@ -146,17 +146,17 @@
       "grants": [],
       "effects": [
         {
-          "EffectClass": "Aura",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller"
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
         },
         {
-          "EffectClass": "Charm",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1
+          "effectClass": "Charm",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1
         }
       ]
     }

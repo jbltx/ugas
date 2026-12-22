@@ -7,36 +7,36 @@
 # and the GrantedTags shorthand.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
-Name: Arena
-Placements:
-  - Controller: PlayerCharacter
-    InstanceId: player-1
-    PlayerIndex: 0  # the first local player's input is routed to this instance (§11.9)
-    Position: [0, 0, 0]
-    Team: Player
-  - Controller: Goblin
-    InstanceId: goblin-1
-    Position: [5, 0, 3]
-    Team: Enemy
-    StartupTags:
+name: Arena
+placements:
+  - controller: PlayerCharacter
+    instanceId: player-1
+    playerIndex: 0  # the first local player's input is routed to this instance (§11.9)
+    position: [0, 0, 0]
+    team: Player
+  - controller: Goblin
+    instanceId: goblin-1
+    position: [5, 0, 3]
+    team: Enemy
+    startupTags:
       - Rank.Runt
-    AttributeOverrides:
+    attributeOverrides:
       Health: 60
-  - Controller: Goblin
-    InstanceId: goblin-2
-    Position: [-4, 0, 6]
-    Team: Enemy
-Regions:
-  - Name: LavaPit
-    Shape: Sphere
-    Origin: [0, 0, 10]
-    Radius: 4
-    AppliedEffects:
+  - controller: Goblin
+    instanceId: goblin-2
+    position: [-4, 0, 6]
+    team: Enemy
+regions:
+  - name: LavaPit
+    shape: Sphere
+    origin: [0, 0, 10]
+    radius: 4
+    appliedEffects:
       - LavaBurnEffect
-    GrantedTags:
+    grantedTags:
       - Zone.Hazard.Fire
-SpawnPoints:
-  - Name: PlayerRespawn
-    Position: [0, 0, -8]
-    Tags:
+spawnPoints:
+  - name: PlayerRespawn
+    position: [0, 0, -8]
+    tags:
       - Spawn.Player

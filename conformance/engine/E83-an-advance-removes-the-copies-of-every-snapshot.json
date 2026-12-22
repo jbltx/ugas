@@ -15,8 +15,8 @@
         "name": "Bard",
         "attributes": [
           {
-            "Name": "Charisma",
-            "BaseValue": 10
+            "name": "Charisma",
+            "baseValue": 10
           }
         ]
       },
@@ -24,52 +24,52 @@
         "name": "Ally",
         "attributes": [
           {
-            "Name": "Attack",
-            "BaseValue": 50
+            "name": "Attack",
+            "baseValue": 50
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Fanfare",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Modifiers": [
+        "name": "Fanfare",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "modifiers": [
           {
-            "Attribute": "Charisma",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Charisma",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       },
       {
-        "Name": "Anthem",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Modifiers": [
+        "name": "Anthem",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
           {
-            "Attribute": "Attack",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Charisma",
-              "Coefficient": 2
+            "attribute": "Attack",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Stage",
-      "Placements": [
+      "name": "Stage",
+      "placements": [
         {
-          "Controller": "Bard",
-          "InstanceId": "bard"
+          "controller": "Bard",
+          "instanceId": "bard"
         },
         {
-          "Controller": "Ally",
-          "InstanceId": "ally"
+          "controller": "Ally",
+          "instanceId": "ally"
         }
       ]
     }
@@ -266,12 +266,12 @@
       },
       "effects": [
         {
-          "EffectClass": "Anthem",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "bard",
-          "RemainingDuration": 6,
-          "SourceLastValues": {
+          "effectClass": "Anthem",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "bard",
+          "remainingDuration": 6,
+          "sourceLastValues": {
             "Charisma": 20
           }
         }
@@ -294,11 +294,11 @@
       "controller": "bard",
       "effects": [
         {
-          "EffectClass": "Fanfare",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "bard",
-          "RemainingDuration": 0.5
+          "effectClass": "Fanfare",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "bard",
+          "remainingDuration": 0.5
         }
       ]
     },
@@ -308,12 +308,12 @@
       "controller": "ally",
       "effects": [
         {
-          "EffectClass": "Anthem",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "bard",
-          "RemainingDuration": 8.5,
-          "SourceLastValues": {
+          "effectClass": "Anthem",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "bard",
+          "remainingDuration": 8.5,
+          "sourceLastValues": {
             "Charisma": 20
           }
         }

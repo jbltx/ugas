@@ -10,23 +10,21 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 500,
-        "Clamping": {
-          "Min": 0,
-          "Max": 100
-        }
+        "name": "Health",
+        "baseValue": 500,
+        "min": 0,
+        "max": 100
       }
     ],
     "effects": [
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }

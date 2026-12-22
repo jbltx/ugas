@@ -10,71 +10,71 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Stunned",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Stunned",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Stunned"
         ]
       },
       {
-        "Name": "Jab",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Jab",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "State.Stun"
         ]
       },
       {
-        "Name": "Finisher",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Finisher",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "State.Stun"
         ]
       },
       {
-        "Name": "MagicBreak",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "MagicBreak",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "State.Stunned.Magic"
         ]
       },
       {
-        "Name": "Opportunist",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Opportunist",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "State"
         ]
       }

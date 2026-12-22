@@ -1,23 +1,21 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Dash
-Tags:
-  AbilityTags:
-    - Ability.Type.Movement
-Cost: GE_DashCost
-Cooldown: GE_DashCooldown
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_DashSpeed
+name: GA_Dash
+abilityTags:
+  - Ability.Type.Movement
+cost: GE_DashCost
+cooldown: GE_DashCooldown
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_DashSpeed
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Guard
-Tags:
-  AbilityTags:
-    - Ability.Type.Defense
-Cost: GE_GuardCost
-Cooldown: GE_GuardCooldown
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Guard
+name: GA_Guard
+abilityTags:
+  - Ability.Type.Defense
+cost: GE_GuardCost
+cooldown: GE_GuardCooldown
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Guard

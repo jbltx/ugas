@@ -5,12 +5,12 @@
 # 300 x 0.60 x 0.75 = 135.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_HypothermiaSlow
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: MoveSpeed
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.25
-    Channel: Cold
+name: GE_HypothermiaSlow
+durationPolicy: Infinite
+modifiers:
+  - attribute: MoveSpeed
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.25
+    channel: Cold

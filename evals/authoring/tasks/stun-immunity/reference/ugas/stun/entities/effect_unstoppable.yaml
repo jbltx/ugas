@@ -1,8 +1,8 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Unstoppable
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 5.0
-GrantedTags:
+name: GE_Unstoppable
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 5.0
+grantedTags:
   - Status.Immune.Stun

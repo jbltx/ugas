@@ -5,15 +5,15 @@
 # removes it; a game with tool durability removes the effect when the tool breaks.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_CraftedTool
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: MaxCarryWeight
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 25.0
-GrantedTags:
+name: GE_CraftedTool
+durationPolicy: Infinite
+modifiers:
+  - attribute: MaxCarryWeight
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 25.0
+grantedTags:
   - Item.Type.Tool
-GameplayCues:
+gameplayCues:
   - GameplayCue.Survival.Equip

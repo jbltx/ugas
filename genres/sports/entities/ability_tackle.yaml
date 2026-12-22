@@ -7,28 +7,27 @@
 # whether the challenge was a foul (GE_Injury), is the engine's. Cannot be used while holding the ball.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Tackle
-Tags:
-  AbilityTags:
-    - Ability.Type.Tackle
-  ActivationRequiredTags:
-    - State.Alive
-  ActivationBlockedTags:
-    - Athlete.State.HasBall
-    - Athlete.State.Tackled
-Cost: GE_TackleCost
-Cooldown: GE_TackleCooldown
-Tasks:
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_Tackled
-      MaxRange: 2.5
-      Affiliation: Hostile
-      RequireTags:
+name: GA_Tackle
+abilityTags:
+  - Ability.Type.Tackle
+activationRequiredTags:
+  - State.Alive
+activationBlockedTags:
+  - Athlete.State.HasBall
+  - Athlete.State.Tackled
+cost: GE_TackleCost
+cooldown: GE_TackleCooldown
+tasks:
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_Tackled
+      maxRange: 2.5
+      affiliation: Hostile
+      requireTags:
         - Athlete.State.HasBall
-      ExcludeTags:
+      excludeTags:
         - Athlete.State.Evading
-Metadata:
-  DisplayName: Tackle
-  Description: Challenge the opposing ball-carrier; the stagger scales with Tackling
-  Icon: ui/icons/tackle.png
+metadata:
+  displayName: Tackle
+  description: Challenge the opposing ball-carrier; the stagger scales with Tackling
+  icon: ui/icons/tackle.png

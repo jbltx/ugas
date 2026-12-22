@@ -1,10 +1,10 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: GC_Runner
-OwnerActor:
-  ActorID: Runner_01
-  ActorType: Runner
-AttributeSets:
-  - Name: MovementAttributes
-    Attributes:
-      - Name: MoveSpeed
-        BaseValue: 600.0
+name: GC_Runner
+ownerActor:
+  actorId: Runner_01
+  actorType: Runner
+attributeSets:
+  - name: MovementAttributes
+    attributes:
+      - name: MoveSpeed
+        baseValue: 600.0

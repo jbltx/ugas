@@ -6,18 +6,18 @@
 # GE_Hypothermia and need its own threshold seam above 38 C.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Exposure_Heat
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-Modifiers:
-  - Attribute: BodyTemperature
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.4
-GrantedTags:
+name: GE_Exposure_Heat
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: false
+modifiers:
+  - attribute: BodyTemperature
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 0.4
+grantedTags:
   - Survival.State.Hot
-GameplayCues:
+gameplayCues:
   - GameplayCue.Survival.Overheating

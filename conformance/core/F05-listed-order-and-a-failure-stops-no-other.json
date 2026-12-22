@@ -10,54 +10,54 @@
   "world": {
     "attributes": [
       {
-        "Name": "X",
-        "BaseValue": 0
+        "name": "X",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "A",
-        "DurationPolicy": "HasDuration",
-        "Duration": 1,
-        "ExpirationEffects": [
+        "name": "A",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "expirationEffects": [
           "B",
           "C",
           "D"
         ]
       },
       {
-        "Name": "B",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "B",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "X",
-            "Operation": "Add",
-            "Magnitude": 1
+            "attribute": "X",
+            "operation": "Add",
+            "magnitude": 1
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "State.Never"
         ]
       },
       {
-        "Name": "C",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "GrantedTags": [
+        "name": "C",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedTags": [
           "State.C"
         ]
       },
       {
-        "Name": "D",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "D",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "X",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "X",
+            "operation": "Add",
+            "magnitude": 10
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "State.C"
         ]
       }

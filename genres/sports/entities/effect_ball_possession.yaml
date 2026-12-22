@@ -5,7 +5,7 @@
 # GA_SkillMove require the tag; GA_Tackle only targets an opponent who has it.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_BallPossession
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_BallPossession
+durationPolicy: Infinite
+grantedTags:
   - Athlete.State.HasBall

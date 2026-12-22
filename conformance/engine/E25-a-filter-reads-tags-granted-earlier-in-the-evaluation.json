@@ -12,20 +12,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -34,87 +34,87 @@
       }
     ],
     "scene": {
-      "Name": "Keep",
-      "Placements": [
+      "name": "Keep",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "a",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Walker",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "b",
+          "position": [
             100,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Gate",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Gate",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 5,
-          "GrantedTags": [
+          "radius": 5,
+          "grantedTags": [
             "Pass.Gate"
           ]
         },
         {
-          "Name": "Vault",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Vault",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 3,
-          "Filter": {
-            "RequireTags": [
+          "radius": 3,
+          "filter": {
+            "requireTags": [
               "Pass.Gate"
             ]
           },
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Vault"
           ]
         },
         {
-          "Name": "Crypt",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Crypt",
+          "shape": "Sphere",
+          "origin": [
             100,
             0,
             0
           ],
-          "Radius": 3,
-          "Filter": {
-            "RequireTags": [
+          "radius": 3,
+          "filter": {
+            "requireTags": [
               "Pass.Yard"
             ]
           },
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Crypt"
           ]
         },
         {
-          "Name": "Yard",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Yard",
+          "shape": "Sphere",
+          "origin": [
             100,
             0,
             0
           ],
-          "Radius": 5,
-          "GrantedTags": [
+          "radius": 5,
+          "grantedTags": [
             "Pass.Yard"
           ]
         }

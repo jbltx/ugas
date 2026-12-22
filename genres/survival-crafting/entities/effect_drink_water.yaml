@@ -3,13 +3,13 @@
 # dehydration seam remove GE_Dehydration.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_DrinkWater
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Thirst
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 50.0
-GameplayCues:
+name: GE_DrinkWater
+durationPolicy: Instant
+modifiers:
+  - attribute: Thirst
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 50.0
+gameplayCues:
   - GameplayCue.Survival.Drink

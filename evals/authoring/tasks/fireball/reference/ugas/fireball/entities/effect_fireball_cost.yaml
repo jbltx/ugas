@@ -1,9 +1,9 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_FireballCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Mana
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -30.0
+name: GE_FireballCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Mana
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -30.0

@@ -5,25 +5,25 @@
 # the frame they become legal rather than being dropped, the responsiveness fighting games demand.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
-Name: Brawl
-Actions:
+name: Brawl
+actions:
   - LightAttack
   - HeavyAttack
   - Block
   - Special
   - Move
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - State.Alive
     - State.Combat
-  BlockedTags:
+  blockedTags:
     - State.Cutscene
-Exclusive: false
-InputBuffer:
-  Enabled: true
-  BufferWindow: 0.15
-  MaxBufferSize: 3
-Metadata:
-  DisplayName: Brawl
-  Description: Default fighting input context covering attacks, blocking, the special, and movement
+exclusive: false
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.15
+  maxBufferSize: 3
+metadata:
+  displayName: Brawl
+  description: Default fighting input context covering attacks, blocking, the special, and movement

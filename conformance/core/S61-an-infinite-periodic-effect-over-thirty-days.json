@@ -10,22 +10,22 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 0
+        "name": "Health",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Regen",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1
+        "name": "Regen",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 1
           }
         ]
       }
@@ -77,13 +77,13 @@
       },
       "effects": [
         {
-          "EffectClass": "Regen",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 0
+          "effectClass": "Regen",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 0
           }
         }
       ]

@@ -9,38 +9,38 @@
   "world": {
     "attributes": [
       {
-        "Name": "AddFirst",
-        "BaseValue": 100
+        "name": "AddFirst",
+        "baseValue": 100
       },
       {
-        "Name": "MultiplyFirst",
-        "BaseValue": 100
+        "name": "MultiplyFirst",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Grow",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Grow",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "AddFirst",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "AddFirst",
+            "operation": "Add",
+            "magnitude": 50
           },
           {
-            "Attribute": "AddFirst",
-            "Operation": "Multiply",
-            "Magnitude": 1.0
+            "attribute": "AddFirst",
+            "operation": "Multiply",
+            "magnitude": 1.0
           },
           {
-            "Attribute": "MultiplyFirst",
-            "Operation": "Multiply",
-            "Magnitude": 1.0
+            "attribute": "MultiplyFirst",
+            "operation": "Multiply",
+            "magnitude": 1.0
           },
           {
-            "Attribute": "MultiplyFirst",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "MultiplyFirst",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       }

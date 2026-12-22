@@ -5,14 +5,14 @@
 # WeaponDamage follows Strength as it changes. Strength 50 -> 0.01 x 50 = 0.5 -> channel factor 1.5.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MainStat_Strength
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: WeaponDamage
-    Operation: Multiply
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: Strength
-      Source: Target
-      Coefficient: 0.01
-    Channel: MainStat
+name: GE_MainStat_Strength
+durationPolicy: Infinite
+modifiers:
+  - attribute: WeaponDamage
+    operation: Multiply
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Strength
+      source: Target
+      coefficient: 0.01
+    channel: MainStat

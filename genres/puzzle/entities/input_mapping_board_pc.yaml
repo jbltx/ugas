@@ -5,23 +5,23 @@
 # TriggerBehavior (OnPressed, OnDoubleTap), not by the input they are bound to.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: BoardControls
-Platform: PC
-Bindings:
-  - Action: SelectTile
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.LeftButton
+actionSet: BoardControls
+platform: PC
+bindings:
+  - action: SelectTile
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton
 
-  - Action: ActivatePowerup
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.LeftButton
+  - action: ActivatePowerup
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton
 
-  - Action: UseHint
-    Inputs:
-      - Device: Keyboard
-        Input: Key.H
-Metadata:
-  DisplayName: Board - PC
-  Description: Mouse and keyboard bindings for the puzzle board (click to select, click adjacent to swap, double-click for powerup)
+  - action: UseHint
+    inputs:
+      - device: Keyboard
+        input: Key.H
+metadata:
+  displayName: Board - PC
+  description: Mouse and keyboard bindings for the puzzle board (click to select, click adjacent to swap, double-click for powerup)

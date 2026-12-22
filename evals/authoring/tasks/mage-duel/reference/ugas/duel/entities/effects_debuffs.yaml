@@ -1,56 +1,56 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Burn
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 4.0
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-ExecutionPolicy: RunInMerge
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -5.0
-GrantedTags:
+name: GE_Burn
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 4.0
+period:
+  period: 1.0
+  executeOnApplication: false
+executionPolicy: RunInMerge
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -5.0
+grantedTags:
   - State.Debuff.Burning
-ApplicationBlockedTags:
+applicationBlockedTags:
   - State.Buff.Barrier
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Chill
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 5.0
-Priority: 0
-Modifiers:
-  - Attribute: MoveSpeed
-    Operation: Override
-    Magnitude:
-      Type: ScalableFloat
-      Value: 100.0
-GrantedTags:
+name: GE_Chill
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 5.0
+priority: 0
+modifiers:
+  - attribute: MoveSpeed
+    operation: Override
+    magnitude:
+      type: ScalableFloat
+      value: 100.0
+grantedTags:
   - State.Debuff.Chilled
-ApplicationBlockedTags:
+applicationBlockedTags:
   - State.Buff.Barrier
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Freeze
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 2.0
-Priority: 10
-Modifiers:
-  - Attribute: MoveSpeed
-    Operation: Override
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.0
-GrantedTags:
+name: GE_Freeze
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 2.0
+priority: 10
+modifiers:
+  - attribute: MoveSpeed
+    operation: Override
+    magnitude:
+      type: ScalableFloat
+      value: 0.0
+grantedTags:
   - State.Debuff.Frozen
-ApplicationBlockedTags:
+applicationBlockedTags:
   - State.Buff.Barrier

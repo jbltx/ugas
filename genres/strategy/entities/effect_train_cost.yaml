@@ -3,16 +3,16 @@
 # attribute's Min). Supply is clamped to MaxSupply; keeping the commander from over-training is
 # GE_SupplyCapped's job (see ability_train_unit.yaml).
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_TrainCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Minerals
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -50.0
-  - Attribute: Supply
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 3.0
+name: GE_TrainCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Minerals
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -50.0
+  - attribute: Supply
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 3.0

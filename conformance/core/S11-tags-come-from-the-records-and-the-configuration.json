@@ -12,8 +12,8 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "owned_tags": [
@@ -21,10 +21,10 @@
     ],
     "effects": [
       {
-        "Name": "Burning",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "GrantedTags": [
+        "name": "Burning",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "grantedTags": [
           "State.Debuff.Burning"
         ]
       }
@@ -56,18 +56,18 @@
       "save": "mid",
       "effects": [
         {
-          "EffectClass": "Burning",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 2
+          "effectClass": "Burning",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 2
         },
         {
-          "EffectClass": "Burning",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 3
+          "effectClass": "Burning",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 3
         }
       ]
     },

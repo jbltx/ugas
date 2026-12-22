@@ -10,34 +10,34 @@
   "world": {
     "attributes": [
       {
-        "Name": "MoveSpeed",
-        "BaseValue": 300
+        "name": "MoveSpeed",
+        "baseValue": 300
       }
     ],
     "effects": [
       {
-        "Name": "Freeze",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Freeze",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Override",
-            "Magnitude": 0
+            "attribute": "MoveSpeed",
+            "operation": "Override",
+            "magnitude": 0
           }
         ],
-        "Priority": 10
+        "priority": 10
       },
       {
-        "Name": "Slow",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Slow",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Override",
-            "Magnitude": 50
+            "attribute": "MoveSpeed",
+            "operation": "Override",
+            "magnitude": 50
           }
         ],
-        "Priority": 5
+        "priority": 5
       }
     ]
   },

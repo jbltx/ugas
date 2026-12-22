@@ -10,23 +10,23 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "MagicStun",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "GrantedTags": [
+        "name": "MagicStun",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "grantedTags": [
           "State.Debuff.Stunned.Magic"
         ]
       },
       {
-        "Name": "Burning",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Burning",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Debuff.Burning"
         ]
       }

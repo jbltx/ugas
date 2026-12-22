@@ -14,8 +14,8 @@
         "name": "Cadet",
         "attributes": [
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           }
         ],
         "owned_tags": [
@@ -28,52 +28,52 @@
     ],
     "effects": [
       {
-        "Name": "Recruit",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Recruit",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
           }
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "Rank.Elite"
         ]
       },
       {
-        "Name": "EliteArmor",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "EliteArmor",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 20
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 20
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "Rank.Elite"
         ]
       }
     ],
     "scene": {
-      "Name": "Parade",
-      "Placements": [
+      "name": "Parade",
+      "placements": [
         {
-          "Controller": "Cadet",
-          "InstanceId": "elite",
-          "Position": [
+          "controller": "Cadet",
+          "instanceId": "elite",
+          "position": [
             0,
             0,
             0
           ],
-          "StartupTags": [
+          "startupTags": [
             "Rank.Elite",
             "Unit"
           ],
-          "StartupEffects": [
+          "startupEffects": [
             {
-              "EffectClass": "EliteArmor"
+              "effectClass": "EliteArmor"
             }
           ]
         }

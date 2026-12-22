@@ -1,12 +1,12 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Rage
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 10.0
-Modifiers:
-  - Attribute: Attack
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.5
+name: GE_Rage
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 10.0
+modifiers:
+  - attribute: Attack
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.5

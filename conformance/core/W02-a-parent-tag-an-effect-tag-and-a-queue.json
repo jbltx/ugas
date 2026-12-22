@@ -11,49 +11,49 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "GrantedTags": [
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "grantedTags": [
           "State.Debuff.Burning"
         ],
-        "GameplayCues": [
+        "gameplayCues": [
           "GameplayCue.Burn"
         ]
       },
       {
-        "Name": "Slow",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "ExecutionPolicy": "RunInSequence",
-        "EffectTags": [
+        "name": "Slow",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "executionPolicy": "RunInSequence",
+        "effectTags": [
           "Dispel.Magic"
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Slowed"
         ],
-        "GameplayCues": [
+        "gameplayCues": [
           "GameplayCue.Slow"
         ]
       },
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "GrantedTags": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "grantedTags": [
           "State.Buff.Shield"
         ]
       },
       {
-        "Name": "Cleanse",
-        "DurationPolicy": "Instant",
-        "RemoveEffectsWithTags": [
+        "name": "Cleanse",
+        "durationPolicy": "Instant",
+        "removeEffectsWithTags": [
           "State.Debuff",
           "Dispel.Magic"
         ]

@@ -12,40 +12,40 @@
 # removes the effect, the grant with it, and cancels an activation of it still running (§9.8).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: GC_PlayerCharacter
-OwnerActor:
-  ActorID: Hero_Barbarian_01
-  ActorType: PlayerCharacter
-AttributeSets:
-  - Name: RPGCoreAttributes
-    Attributes:
-      - Name: Strength
-        BaseValue: 50.0
-      - Name: Vitality
-        BaseValue: 20.0
-      - Name: MaxHealth
-        BaseValue: 200.0
-      - Name: Health
-        BaseValue: 200.0
-      - Name: WeaponDamage
-        BaseValue: 10.0
-      - Name: Level
-        BaseValue: 5.0
-GrantedAbilities:
-  - AbilityClass: GA_BasicAttack
-    Level: 1
-    InputID: BasicAttack
-  - AbilityClass: GA_Whirlwind
-    Level: 5
-    InputID: Ability1
-StartupEffects:
-  - EffectClass: GE_MainStat_Strength
-  - EffectClass: GE_Weapon_FireSword
-OwnedTags:
+name: GC_PlayerCharacter
+ownerActor:
+  actorId: Hero_Barbarian_01
+  actorType: PlayerCharacter
+attributeSets:
+  - name: RPGCoreAttributes
+    attributes:
+      - name: Strength
+        baseValue: 50.0
+      - name: Vitality
+        baseValue: 20.0
+      - name: MaxHealth
+        baseValue: 200.0
+      - name: Health
+        baseValue: 200.0
+      - name: WeaponDamage
+        baseValue: 10.0
+      - name: Level
+        baseValue: 5.0
+abilities:
+  - abilityClass: GA_BasicAttack
+    level: 1
+    inputId: BasicAttack
+  - abilityClass: GA_Whirlwind
+    level: 5
+    inputId: Ability1
+startupEffects:
+  - effectClass: GE_MainStat_Strength
+  - effectClass: GE_Weapon_FireSword
+ownedTags:
   - State.Alive
   - Class.Barbarian
-ReplicationMode: Mixed
-Metadata:
-  DisplayName: Barbarian (Level 5)
-  Description: Worked-example hero showing damage-bucket aggregation on WeaponDamage
-  DebugCategory: rpg-pack-example
+replicationMode: Mixed
+metadata:
+  displayName: Barbarian (Level 5)
+  description: Worked-example hero showing damage-bucket aggregation on WeaponDamage
+  debugCategory: rpg-pack-example

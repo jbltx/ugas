@@ -6,21 +6,21 @@
 # within the Surface channel, so author mud regions without overlap.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Biome_Mud
-DurationPolicy: Infinite
-ApplicationRequiredTags:
+name: GE_Biome_Mud
+durationPolicy: Infinite
+applicationRequiredTags:
   - Vehicle
-Modifiers:
-  - Attribute: TireGripMultiplier
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.6
-    Channel: Surface
-  - Attribute: MaxSpeed
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -30.0
-GrantedTags:
+modifiers:
+  - attribute: TireGripMultiplier
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.6
+    channel: Surface
+  - attribute: MaxSpeed
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -30.0
+grantedTags:
   - Surface.Mud

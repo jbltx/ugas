@@ -15,12 +15,12 @@
         "name": "Mage",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Power",
-            "BaseValue": 7
+            "name": "Power",
+            "baseValue": 7
           }
         ],
         "team": "blue"
@@ -29,12 +29,12 @@
         "name": "Grunt",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Power",
-            "BaseValue": 3
+            "name": "Power",
+            "baseValue": 3
           }
         ],
         "team": "red"
@@ -42,61 +42,61 @@
     ],
     "effects": [
       {
-        "Name": "Drain",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Drain",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Power",
-              "Source": "Source",
-              "Coefficient": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Power",
+              "source": "Source",
+              "coefficient": -1
             }
           }
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": 5,
-          "Affiliation": "Hostile"
+        "area": {
+          "shape": "Sphere",
+          "radius": 5,
+          "affiliation": "Hostile"
         }
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Mage",
-          "InstanceId": "caster",
-          "Position": [
+          "controller": "Mage",
+          "instanceId": "caster",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Mage",
-          "InstanceId": "friend",
-          "Position": [
+          "controller": "Mage",
+          "instanceId": "friend",
+          "position": [
             4,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g1",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g1",
+          "position": [
             6,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g2",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g2",
+          "position": [
             9,
             0,
             0

@@ -4,35 +4,35 @@
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: StickDeadzone
-Type: DeadZone
-Params:
-  DeadZoneShape: Radial
-  InnerThreshold: 0.2
-  OuterThreshold: 0.9
-UserConfigurable: true
-Metadata:
-  DisplayName: Stick Dead Zone
-  Description: Radial dead zone for the walk/crouch stick - ignores drift below 20% and saturates above 90%
+name: StickDeadzone
+type: DeadZone
+params:
+  deadZoneShape: Radial
+  innerThreshold: 0.2
+  outerThreshold: 0.9
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Radial dead zone for the walk/crouch stick - ignores drift below 20% and saturates above 90%
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: RadialScaling
-Type: RadialScaling
-Params:
-  MaxRadius: 1.0
-UserConfigurable: false
-Metadata:
-  DisplayName: Radial Scaling
-  Description: Normalizes stick input to a maximum radius of 1.0 for consistent diagonal walk/crouch
+name: RadialScaling
+type: RadialScaling
+params:
+  maxRadius: 1.0
+userConfigurable: false
+metadata:
+  displayName: Radial Scaling
+  description: Normalizes stick input to a maximum radius of 1.0 for consistent diagonal walk/crouch
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: TriggerThreshold
-Type: TriggerThreshold
-Params:
-  PressThreshold: 0.5
-UserConfigurable: false
-Metadata:
-  DisplayName: Trigger Threshold
-  Description: Analog trigger press threshold for the block trigger - values below 0.5 are treated as released
+name: TriggerThreshold
+type: TriggerThreshold
+params:
+  pressThreshold: 0.5
+userConfigurable: false
+metadata:
+  displayName: Trigger Threshold
+  description: Analog trigger press threshold for the block trigger - values below 0.5 are treated as released

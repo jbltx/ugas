@@ -5,17 +5,17 @@
 # changes nothing while the target holds the tag (§9.1), e.g. during GE_InvincibilityStar.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_ContactDamage
-DurationPolicy: Instant
-EffectTags:
+name: GE_ContactDamage
+durationPolicy: Instant
+effectTags:
   - DamageType.Contact
-ApplicationBlockedTags:
+applicationBlockedTags:
   - Immunity.Contact
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -1.0
-GameplayCues:
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -1.0
+gameplayCues:
   - GameplayCue.Character.Hit

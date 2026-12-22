@@ -9,23 +9,23 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 1000
+        "name": "Health",
+        "baseValue": 1000
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 1,
-        "Period": {
-          "Period": 0.016666666666666666
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "period": {
+          "period": 0.016666666666666666
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       }

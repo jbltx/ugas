@@ -10,50 +10,50 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Armor",
-        "BaseValue": 10
+        "name": "Armor",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Cursed",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "Modifiers": [
+        "name": "Cursed",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": -5
           },
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Value": -1,
-              "Curve": "NoSuchCurve"
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "NoSuchCurve"
             }
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Debuff.Cursed"
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Value": -1,
-              "Curve": "DamageByLevel"
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "DamageByLevel"
             }
           }
         ]
@@ -61,19 +61,19 @@
     ],
     "curves": [
       {
-        "Name": "DamageByLevel",
-        "Points": [
+        "name": "DamageByLevel",
+        "points": [
           {
-            "In": 1,
-            "Out": 25
+            "in": 1,
+            "out": 25
           },
           {
-            "In": 5,
-            "Out": 60
+            "in": 5,
+            "out": 60
           },
           {
-            "In": 10,
-            "Out": 90
+            "in": 10,
+            "out": 90
           }
         ]
       }

@@ -1,19 +1,19 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: GC_Mage
-OwnerActor:
-  ActorID: Mage_01
-  ActorType: Mage
-AttributeSets:
-  - Name: MageAttributes
-    Attributes:
-      - Name: MaxHealth
-        BaseValue: 100.0
-      - Name: Health
-        BaseValue: 100.0
-      - Name: MaxMana
-        BaseValue: 100.0
-      - Name: Mana
-        BaseValue: 100.0
-GrantedAbilities:
-  - AbilityClass: GA_Fireball
-    Level: 1
+name: GC_Mage
+ownerActor:
+  actorId: Mage_01
+  actorType: Mage
+attributeSets:
+  - name: MageAttributes
+    attributes:
+      - name: MaxHealth
+        baseValue: 100.0
+      - name: Health
+        baseValue: 100.0
+      - name: MaxMana
+        baseValue: 100.0
+      - name: Mana
+        baseValue: 100.0
+abilities:
+  - abilityClass: GA_Fireball
+    level: 1

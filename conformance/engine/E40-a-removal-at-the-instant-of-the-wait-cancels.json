@@ -12,55 +12,53 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Rage",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Rage",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Roar"
+            "abilityClass": "Roar"
           }
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Roar",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Roaring"
-          ]
-        },
-        "Tasks": [
+        "name": "Roar",
+        "activationOwnedTags": [
+          "State.Roaring"
+        ],
+        "tasks": [
           {
-            "Type": "WaitDelay",
-            "Params": {
-              "Duration": 2
+            "type": "WaitDelay",
+            "params": {
+              "duration": 2
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Hit"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Hit"
             }
           }
         ]

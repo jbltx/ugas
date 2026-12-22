@@ -13,16 +13,16 @@
 # GE_CascadeChain, which removes every instance at once: ChainLength falls back to 0 and the
 # Cascading tag is released. No separate reset effect is needed.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_CascadeChain
-DurationPolicy: Infinite
-ExecutionPolicy: RunInParallel
-Modifiers:
-  - Attribute: ChainLength
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.0
-GrantedTags:
+name: GE_CascadeChain
+durationPolicy: Infinite
+executionPolicy: RunInParallel
+modifiers:
+  - attribute: ChainLength
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 1.0
+grantedTags:
   - Puzzle.State.Cascading
-GameplayCues:
+gameplayCues:
   - GameplayCue.Puzzle.Cascade

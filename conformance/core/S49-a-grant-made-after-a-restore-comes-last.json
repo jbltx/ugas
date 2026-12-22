@@ -10,17 +10,17 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Sword",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       }
@@ -60,8 +60,8 @@
       "save": "mid",
       "grants": [
         {
-          "AbilityClass": "Kick",
-          "Level": 1
+          "abilityClass": "Kick",
+          "level": 1
         }
       ],
       "effects": []

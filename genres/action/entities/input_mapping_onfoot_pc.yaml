@@ -4,34 +4,34 @@
 # it only activates when airborne (prevents conflict with the downward Move axis).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: OnFoot
-Platform: PC
-Bindings:
-  - Action: Move
-    CompositeInputs:
-      Up:
-        Device: Keyboard
-        Input: Key.W
-      Down:
-        Device: Keyboard
-        Input: Key.S
-      Left:
-        Device: Keyboard
-        Input: Key.A
-      Right:
-        Device: Keyboard
-        Input: Key.D
-  - Action: Jump
-    Inputs:
-      - Device: Keyboard
-        Input: Key.Space
-  - Action: GroundPound
-    Inputs:
-      - Device: Keyboard
-        Input: Key.S
-    Tags:
-      RequiredTags:
+actionSet: OnFoot
+platform: PC
+bindings:
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W
+      down:
+        device: Keyboard
+        input: Key.S
+      left:
+        device: Keyboard
+        input: Key.A
+      right:
+        device: Keyboard
+        input: Key.D
+  - action: Jump
+    inputs:
+      - device: Keyboard
+        input: Key.Space
+  - action: GroundPound
+    inputs:
+      - device: Keyboard
+        input: Key.S
+    tags:
+      requiredTags:
         - State.InAir
-Metadata:
-  DisplayName: On Foot (Keyboard)
-  Description: WASD + Space keyboard layout for the platformer on-foot controls
+metadata:
+  displayName: On Foot (Keyboard)
+  description: WASD + Space keyboard layout for the platformer on-foot controls

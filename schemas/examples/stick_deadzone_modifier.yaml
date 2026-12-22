@@ -2,13 +2,13 @@
 # Demonstrates a user-configurable radial dead zone for gamepad analog sticks
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: StickDeadzone
-Type: DeadZone
-Params:
-  InnerThreshold: 0.15
-  OuterThreshold: 0.95
-  DeadZoneShape: Radial
-UserConfigurable: true
-Metadata:
-  DisplayName: Stick Dead Zone
-  Description: Inner dead zone radius for analog sticks
+name: StickDeadzone
+type: DeadZone
+params:
+  innerThreshold: 0.15
+  outerThreshold: 0.95
+  deadZoneShape: Radial
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Inner dead zone radius for analog sticks

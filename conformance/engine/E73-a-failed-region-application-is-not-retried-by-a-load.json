@@ -15,20 +15,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -38,54 +38,54 @@
     ],
     "effects": [
       {
-        "Name": "Blessing",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Blessing",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "Faith"
         ]
       },
       {
-        "Name": "Convert",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Convert",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "Faith"
         ]
       }
     ],
     "scene": {
-      "Name": "Temple",
-      "Placements": [
+      "name": "Temple",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "pilgrim",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "pilgrim",
+          "position": [
             0,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Shrine",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Shrine",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 2,
-          "AppliedEffects": [
+          "radius": 2,
+          "appliedEffects": [
             "Blessing"
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Shrine"
           ]
         }
@@ -159,16 +159,16 @@
       "controller": "pilgrim",
       "effects": [
         {
-          "EffectClass": "Convert",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "pilgrim"
+          "effectClass": "Convert",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "pilgrim"
         }
       ],
       "regions": [
         {
-          "Region": "Shrine",
-          "AppliedEffects": []
+          "region": "Shrine",
+          "appliedEffects": []
         }
       ]
     },

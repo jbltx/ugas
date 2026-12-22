@@ -9,41 +9,37 @@
   "world": {
     "attributes": [
       {
-        "Name": "MaxHealth",
-        "BaseValue": 100,
-        "Clamping": {
-          "Max": 200
-        }
+        "name": "MaxHealth",
+        "baseValue": 100,
+        "max": 200
       },
       {
-        "Name": "Health",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": "MaxHealth"
-        }
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
       }
     ],
     "effects": [
       {
-        "Name": "Titan",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Titan",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "MaxHealth",
-            "Operation": "Add",
-            "Magnitude": 500
+            "attribute": "MaxHealth",
+            "operation": "Add",
+            "magnitude": 500
           }
         ]
       },
       {
-        "Name": "FullHeal",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "FullHeal",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 1000
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 1000
           }
         ]
       }

@@ -10,28 +10,28 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Fever",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Period": {
-          "Period": 1.0
+        "name": "Fever",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "period": {
+          "period": 1.0
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           },
           {
-            "Attribute": "Health",
-            "Operation": "Multiply",
-            "Magnitude": 0.5
+            "attribute": "Health",
+            "operation": "Multiply",
+            "magnitude": 0.5
           }
         ]
       }

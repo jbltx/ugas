@@ -13,8 +13,8 @@
         "id": "bard",
         "attributes": [
           {
-            "Name": "Charisma",
-            "BaseValue": 10
+            "name": "Charisma",
+            "baseValue": 10
           }
         ]
       },
@@ -22,70 +22,70 @@
         "id": "ally",
         "attributes": [
           {
-            "Name": "Attack",
-            "BaseValue": 50
+            "name": "Attack",
+            "baseValue": 50
           },
           {
-            "Name": "Defense",
-            "BaseValue": 50
+            "name": "Defense",
+            "baseValue": 50
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Anthem",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Modifiers": [
+        "name": "Anthem",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
           {
-            "Attribute": "Attack",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Charisma",
-              "Coefficient": 2
+            "attribute": "Attack",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2
             }
           }
         ]
       },
       {
-        "Name": "Hymn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Modifiers": [
+        "name": "Hymn",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
           {
-            "Attribute": "Defense",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Charisma",
-              "Coefficient": 2,
-              "Snapshot": true
+            "attribute": "Defense",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2,
+              "snapshot": true
             }
           }
         ]
       },
       {
-        "Name": "Inspire",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Inspire",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Charisma",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Charisma",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       },
       {
-        "Name": "Flourish",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Modifiers": [
+        "name": "Flourish",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "modifiers": [
           {
-            "Attribute": "Charisma",
-            "Operation": "Multiply",
-            "Magnitude": 1
+            "attribute": "Charisma",
+            "operation": "Multiply",
+            "magnitude": 1
           }
         ]
       }

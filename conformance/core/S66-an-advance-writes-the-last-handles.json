@@ -12,27 +12,27 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Aura",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Aura",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       },
       {
-        "Name": "Charm",
-        "DurationPolicy": "HasDuration",
-        "Duration": 1,
-        "GrantedAbilities": [
+        "name": "Charm",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       }
@@ -102,11 +102,11 @@
       "grants": [],
       "effects": [
         {
-          "EffectClass": "Aura",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "GrantHandles": 1
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "grantHandles": 1
         }
       ]
     }

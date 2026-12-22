@@ -10,19 +10,19 @@
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 0
+        "name": "Armor",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Aura",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Aura",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 1
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 1
           }
         ]
       }

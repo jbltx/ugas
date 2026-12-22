@@ -4,9 +4,9 @@
 # state blocks conflicting actions (no crafting mid-swing).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Gathering
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_Gathering
+durationPolicy: Infinite
+grantedTags:
   - Survival.State.Gathering
-GameplayCues:
+gameplayCues:
   - GameplayCue.Survival.Gathering

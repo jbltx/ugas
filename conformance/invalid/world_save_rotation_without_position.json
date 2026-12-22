@@ -1,125 +1,125 @@
 {
   "$schema": "https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/world_save.json",
-  "Version": 1,
-  "ContentVersion": "fixture-1",
-  "CaptureTimestamp": 1766102400,
-  "Scene": "SchemaFixture",
-  "Time": 96,
-  "Instances": [
+  "version": 1,
+  "contentVersion": "fixture-1",
+  "captureTimestamp": 1766102400,
+  "scene": "SchemaFixture",
+  "time": 96,
+  "instances": [
     {
-      "InstanceId": "hero",
-      "Rotation": [
+      "instanceId": "hero",
+      "rotation": [
         0,
         0,
         0,
         1
       ],
-      "Snapshot": {
-        "Version": 1,
-        "OwnerActorID": "hero",
-        "CaptureTimestamp": 1766102400,
-        "AttributeSets": [
+      "snapshot": {
+        "version": 1,
+        "ownerActorId": "hero",
+        "captureTimestamp": 1766102400,
+        "attributeSets": [
           {
-            "Name": "VitalStatsSet",
-            "Attributes": [
+            "name": "VitalStatsSet",
+            "attributes": [
               {
-                "Name": "MaxHealth",
-                "BaseValue": 100,
-                "CurrentValue": 120
+                "name": "MaxHealth",
+                "baseValue": 100,
+                "currentValue": 120
               },
               {
-                "Name": "Health",
-                "BaseValue": 62,
-                "CurrentValue": 62
+                "name": "Health",
+                "baseValue": 62,
+                "currentValue": 62
               }
             ]
           }
         ],
-        "ActiveEffects": [
+        "activeEffects": [
           {
-            "Handle": "2",
-            "EffectClass": "GE_Vigor",
-            "DurationPolicy": "Infinite",
-            "Level": 2,
-            "InstigatorGC": "cleric",
-            "SourceAbility": "GA_Bless",
-            "ActivationOrder": 1,
-            "CapturedAttributes": {
-              "Source": {
+            "handle": "2",
+            "effectClass": "GE_Vigor",
+            "durationPolicy": "Infinite",
+            "level": 2,
+            "instigatorGC": "cleric",
+            "sourceAbility": "GA_Bless",
+            "activationOrder": 1,
+            "capturedAttributes": {
+              "source": {
                 "SpellPower": 30
               },
-              "Target": {
+              "target": {
                 "SpellPower": 5
               }
             },
-            "SourceLastValues": {
+            "sourceLastValues": {
               "Faith": 12
             },
-            "SetByCallerMagnitudes": {
+            "setByCallerMagnitudes": {
               "Buff.Bonus": 20
             }
           },
           {
-            "Handle": "3",
-            "EffectClass": "GE_Poison",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "hero",
-            "RemainingDuration": 2.5,
-            "PeriodicState": {
-              "PeriodElapsed": 0.5,
-              "ExecutionCount": 7
+            "handle": "3",
+            "effectClass": "GE_Poison",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "hero",
+            "remainingDuration": 2.5,
+            "periodicState": {
+              "periodElapsed": 0.5,
+              "executionCount": 7
             },
-            "ActivationOrder": 4
+            "activationOrder": 4
           },
           {
-            "Handle": "4",
-            "EffectClass": "GE_Stun",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "hero",
-            "RemainingDuration": 0.75,
-            "ExecutionPolicyState": {
-              "QueueIndex": 0
+            "handle": "4",
+            "effectClass": "GE_Stun",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "hero",
+            "remainingDuration": 0.75,
+            "executionPolicyState": {
+              "queueIndex": 0
             },
-            "ActivationOrder": 7
+            "activationOrder": 7
           },
           {
-            "Handle": "6",
-            "EffectClass": "GE_LavaBurn",
-            "DurationPolicy": "Infinite",
-            "Level": 1,
-            "PeriodicState": {
-              "PeriodElapsed": 0.25,
-              "ExecutionCount": 3
+            "handle": "6",
+            "effectClass": "GE_LavaBurn",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "periodicState": {
+              "periodElapsed": 0.25,
+              "executionCount": 3
             },
-            "ActivationOrder": 9
+            "activationOrder": 9
           },
           {
-            "Handle": "5",
-            "EffectClass": "GE_Stun",
-            "DurationPolicy": "HasDuration",
-            "Level": 1,
-            "InstigatorGC": "ogre",
-            "RemainingDuration": 2,
-            "ExecutionPolicyState": {
-              "QueueIndex": 1
+            "handle": "5",
+            "effectClass": "GE_Stun",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "ogre",
+            "remainingDuration": 2,
+            "executionPolicyState": {
+              "queueIndex": 1
             }
           }
         ],
-        "LastEffectHandle": "8",
-        "GrantedAbilities": [
+        "lastEffectHandle": "8",
+        "grantedAbilities": [
           {
-            "AbilityClass": "GA_Fireball",
-            "Level": 2,
-            "InputID": "Fire",
-            "Handle": "1"
+            "abilityClass": "GA_Fireball",
+            "level": 2,
+            "inputId": "Fire",
+            "handle": "1"
           }
         ],
-        "Regions": [
+        "regions": [
           {
-            "Region": "LavaPit",
-            "AppliedEffects": [
+            "region": "LavaPit",
+            "appliedEffects": [
               "6"
             ]
           }
@@ -127,54 +127,54 @@
       }
     },
     {
-      "InstanceId": "ogre",
-      "Snapshot": {
-        "Version": 1,
-        "OwnerActorID": "ogre",
-        "AttributeSets": [
+      "instanceId": "ogre",
+      "snapshot": {
+        "version": 1,
+        "ownerActorId": "ogre",
+        "attributeSets": [
           {
-            "Name": "VitalStatsSet",
-            "Attributes": [
+            "name": "VitalStatsSet",
+            "attributes": [
               {
-                "Name": "Health",
-                "BaseValue": 62
+                "name": "Health",
+                "baseValue": 62
               }
             ]
           }
         ],
-        "ActiveEffects": [],
-        "GrantedAbilities": []
+        "activeEffects": [],
+        "grantedAbilities": []
       }
     },
     {
-      "InstanceId": "summon-1",
-      "Controller": "GC_Wolf",
-      "Team": "heroes",
-      "Position": [
+      "instanceId": "summon-1",
+      "controller": "GC_Wolf",
+      "team": "heroes",
+      "position": [
         1,
         0,
         8
       ],
-      "Snapshot": {
-        "Version": 1,
-        "OwnerActorID": "summon-1",
-        "AttributeSets": [
+      "snapshot": {
+        "version": 1,
+        "ownerActorId": "summon-1",
+        "attributeSets": [
           {
-            "Name": "VitalStatsSet",
-            "Attributes": [
+            "name": "VitalStatsSet",
+            "attributes": [
               {
-                "Name": "Health",
-                "BaseValue": 62
+                "name": "Health",
+                "baseValue": 62
               }
             ]
           }
         ],
-        "ActiveEffects": [],
-        "GrantedAbilities": []
+        "activeEffects": [],
+        "grantedAbilities": []
       }
     }
   ],
-  "Extensions": {
+  "extensions": {
     "example-runtime": {
       "Tick": 96
     }

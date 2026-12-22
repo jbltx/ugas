@@ -3,90 +3,90 @@
 # Board states and level phases are GRANTED BY durational EFFECTS, never written directly.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
-Tags:
+tags:
   # --- Board resolution states (granted by scoring effects; gate the swap/cascade loop) ---
-  - Tag: Puzzle.State.Matching
-    Description: A confirmed move is being resolved (from confirmation until the board settles); granted by GE_BoardResolving
-    AllowMultiple: false
-  - Tag: Puzzle.State.Cascading
-    Description: Tiles are falling and re-matching after a clear; granted by each GE_CascadeChain instance until the board settles
-    AllowMultiple: false
-  - Tag: Puzzle.State.Stuck
-    Description: No legal swap remains on the board; granted by GE_BoardStuck (applied by the board), blocks GA_SwapTiles until the board is shuffled
-    AllowMultiple: false
+  - tag: Puzzle.State.Matching
+    description: A confirmed move is being resolved (from confirmation until the board settles); granted by GE_BoardResolving
+    allowMultiple: false
+  - tag: Puzzle.State.Cascading
+    description: Tiles are falling and re-matching after a clear; granted by each GE_CascadeChain instance until the board settles
+    allowMultiple: false
+  - tag: Puzzle.State.Stuck
+    description: No legal swap remains on the board; granted by GE_BoardStuck (applied by the board), blocks GA_SwapTiles until the board is shuffled
+    allowMultiple: false
 
   # --- Level phase (the lifecycle of a single level; drives win/lose UI and input) ---
-  - Tag: Puzzle.Phase.Playing
-    Description: Level is live; player input and the scoring pipeline are active; granted by the startup effect GE_PhasePlaying
-    AllowMultiple: false
-  - Tag: Puzzle.Phase.Cleared
-    Description: Score reached TargetScore; the level is won; granted by GE_PhaseCleared
-    AllowMultiple: false
-  - Tag: Puzzle.Phase.GameOver
-    Description: Moves (or time) ran out before TargetScore was reached; the level is lost; granted by GE_PhaseGameOver
-    AllowMultiple: false
+  - tag: Puzzle.Phase.Playing
+    description: Level is live; player input and the scoring pipeline are active; granted by the startup effect GE_PhasePlaying
+    allowMultiple: false
+  - tag: Puzzle.Phase.Cleared
+    description: Score reached TargetScore; the level is won; granted by GE_PhaseCleared
+    allowMultiple: false
+  - tag: Puzzle.Phase.GameOver
+    description: Moves (or time) ran out before TargetScore was reached; the level is lost; granted by GE_PhaseGameOver
+    allowMultiple: false
 
   # --- Tile types (the matchable pieces; Special covers powerup-bearing tiles) ---
-  - Tag: Tile.Type.Red
-    Description: Red gem tile
-    AllowMultiple: false
-  - Tag: Tile.Type.Blue
-    Description: Blue gem tile
-    AllowMultiple: false
-  - Tag: Tile.Type.Green
-    Description: Green gem tile
-    AllowMultiple: false
-  - Tag: Tile.Type.Yellow
-    Description: Yellow gem tile
-    AllowMultiple: false
-  - Tag: Tile.Type.Special
-    Description: A special tile that carries a powerup payload when matched or activated; on the board GC it means the selected tile is special (GE_SpecialTileSelected)
-    AllowMultiple: false
+  - tag: Tile.Type.Red
+    description: Red gem tile
+    allowMultiple: false
+  - tag: Tile.Type.Blue
+    description: Blue gem tile
+    allowMultiple: false
+  - tag: Tile.Type.Green
+    description: Green gem tile
+    allowMultiple: false
+  - tag: Tile.Type.Yellow
+    description: Yellow gem tile
+    allowMultiple: false
+  - tag: Tile.Type.Special
+    description: A special tile that carries a powerup payload when matched or activated; on the board GC it means the selected tile is special (GE_SpecialTileSelected)
+    allowMultiple: false
 
   # --- Powerup classification (the kind of board-clear a special tile triggers) ---
-  - Tag: Powerup.Type.Bomb
-    Description: Clears a radial area of tiles around the activation cell
-    AllowMultiple: false
-  - Tag: Powerup.Type.Line
-    Description: Clears an entire row or column through the activation cell
-    AllowMultiple: false
-  - Tag: Powerup.Type.Color
-    Description: Clears every tile of one colour on the board
-    AllowMultiple: false
+  - tag: Powerup.Type.Bomb
+    description: Clears a radial area of tiles around the activation cell
+    allowMultiple: false
+  - tag: Powerup.Type.Line
+    description: Clears an entire row or column through the activation cell
+    allowMultiple: false
+  - tag: Powerup.Type.Color
+    description: Clears every tile of one colour on the board
+    allowMultiple: false
 
   # --- Ability classification ---
-  - Tag: Ability.Type.Swap
-    Description: A tile-swap move that costs a move and may trigger a match
-    AllowMultiple: false
-  - Tag: Ability.Type.Powerup
-    Description: Activates a special tile's board-clearing payload
-    AllowMultiple: false
-  - Tag: Ability.Type.Hint
-    Description: A no-cost assist that highlights a legal move; on cooldown
-    AllowMultiple: false
+  - tag: Ability.Type.Swap
+    description: A tile-swap move that costs a move and may trigger a match
+    allowMultiple: false
+  - tag: Ability.Type.Powerup
+    description: Activates a special tile's board-clearing payload
+    allowMultiple: false
+  - tag: Ability.Type.Hint
+    description: A no-cost assist that highlights a legal move; on cooldown
+    allowMultiple: false
 
   # --- Cooldowns (granted by the abilities' cooldown Effects) ---
-  - Tag: Cooldown.Ability.Hint
-    Description: Hint was used recently and cannot be requested again yet
-    AllowMultiple: false
+  - tag: Cooldown.Ability.Hint
+    description: Hint was used recently and cannot be requested again yet
+    allowMultiple: false
 
   # --- Gameplay events (transient signals sent by the board resolver; never owned by a GC) ---
-  - Tag: Event.Puzzle.BoardSettled
-    Description: Sent to the board when gravity has finished and no further match forms; ends the resolving move ability
-    AllowMultiple: false
+  - tag: Event.Puzzle.BoardSettled
+    description: Sent to the board when gravity has finished and no further match forms; ends the resolving move ability
+    allowMultiple: false
   # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
-  - Tag: GameplayCue.Puzzle.MatchClear
-    Description: Plays the tile-clear burst and score popup
-    AllowMultiple: false
-  - Tag: GameplayCue.Puzzle.Cascade
-    Description: Plays the falling-tile cascade feedback
-    AllowMultiple: false
-  - Tag: GameplayCue.Puzzle.ComboTick
-    Description: Plays the combo-counter step-up
-    AllowMultiple: false
-  - Tag: GameplayCue.Puzzle.BombBlast
-    Description: Plays the bomb powerup explosion
-    AllowMultiple: false
-  - Tag: GameplayCue.Puzzle.TimeBonus
-    Description: Plays the bonus-time pickup feedback
-    AllowMultiple: false
+  - tag: GameplayCue.Puzzle.MatchClear
+    description: Plays the tile-clear burst and score popup
+    allowMultiple: false
+  - tag: GameplayCue.Puzzle.Cascade
+    description: Plays the falling-tile cascade feedback
+    allowMultiple: false
+  - tag: GameplayCue.Puzzle.ComboTick
+    description: Plays the combo-counter step-up
+    allowMultiple: false
+  - tag: GameplayCue.Puzzle.BombBlast
+    description: Plays the bomb powerup explosion
+    allowMultiple: false
+  - tag: GameplayCue.Puzzle.TimeBonus
+    description: Plays the bonus-time pickup feedback
+    allowMultiple: false

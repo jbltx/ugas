@@ -14,8 +14,8 @@
         "name": "Mage",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "blue",
@@ -25,8 +25,8 @@
         "name": "Alpha",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "red",
@@ -36,8 +36,8 @@
         "name": "Beta",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "red",
@@ -47,8 +47,8 @@
         "name": "Gamma",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "red",
@@ -57,80 +57,80 @@
     ],
     "effects": [
       {
-        "Name": "Spark",
-        "DurationPolicy": "Instant",
-        "Executions": [
+        "name": "Spark",
+        "durationPolicy": "Instant",
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "State.Shielded"
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": 10,
-          "Affiliation": "Hostile",
-          "MaxTargets": 2
+        "area": {
+          "shape": "Sphere",
+          "radius": 10,
+          "affiliation": "Hostile",
+          "maxTargets": 2
         }
       },
       {
-        "Name": "Jolt",
-        "DurationPolicy": "Instant",
-        "Executions": [
+        "name": "Jolt",
+        "durationPolicy": "Instant",
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Mage",
-          "InstanceId": "caster",
-          "Position": [
+          "controller": "Mage",
+          "instanceId": "caster",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Alpha",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Alpha",
+          "instanceId": "a",
+          "position": [
             2,
             0,
             0
           ],
-          "StartupTags": [
+          "startupTags": [
             "State.Shielded"
           ]
         },
         {
-          "Controller": "Beta",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Beta",
+          "instanceId": "b",
+          "position": [
             4,
             0,
             0
           ]
         },
         {
-          "Controller": "Gamma",
-          "InstanceId": "c",
-          "Position": [
+          "controller": "Gamma",
+          "instanceId": "c",
+          "position": [
             6,
             0,
             0

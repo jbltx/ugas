@@ -6,76 +6,76 @@
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Tap
-ValueType: Digital
-TriggerBehavior: OnTap
-TapThreshold: 0.2
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Tap
+valueType: Digital
+triggerBehavior: OnTap
+tapThreshold: 0.2
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Tap
-Metadata:
-  DisplayName: Tap
-  Description: Tap the screen to earn currency
-  Icon: ui/icons/tap.png
-  Category: Core
+metadata:
+  displayName: Tap
+  description: Tap the screen to earn currency
+  icon: ui/icons/tap.png
+  category: Core
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: BuyGenerator
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: BuyGenerator
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Buy
-Metadata:
-  DisplayName: Buy Generator
-  Description: Purchase the next income generator
-  Icon: ui/icons/buy_generator.png
-  Category: Economy
+metadata:
+  displayName: Buy Generator
+  description: Purchase the next income generator
+  icon: ui/icons/buy_generator.png
+  category: Economy
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Prestige
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Prestige
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Prestige
-Metadata:
-  DisplayName: Prestige
-  Description: Perform a prestige reset for a permanent multiplier
-  Icon: ui/icons/prestige.png
-  Category: Meta
+metadata:
+  displayName: Prestige
+  description: Perform a prestige reset for a permanent multiplier
+  icon: ui/icons/prestige.png
+  category: Meta
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Play
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Play
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Play
-Metadata:
-  DisplayName: Play
-  Description: Spend energy to start an active round
-  Icon: ui/icons/play.png
-  Category: Core
+metadata:
+  displayName: Play
+  description: Spend energy to start an active round
+  icon: ui/icons/play.png
+  category: Core
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: Boost
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: Boost
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Boost
-Metadata:
-  DisplayName: Boost
-  Description: Activate a timed income booster
-  Icon: ui/icons/boost.png
-  Category: Economy
+metadata:
+  displayName: Boost
+  description: Activate a timed income booster
+  icon: ui/icons/boost.png
+  category: Economy

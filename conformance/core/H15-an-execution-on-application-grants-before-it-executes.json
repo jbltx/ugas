@@ -10,30 +10,30 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Surge",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "Period": {
-          "Period": 1,
-          "ExecuteOnApplication": true
+        "name": "Surge",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "period": {
+          "period": 1,
+          "executeOnApplication": true
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": 10
           }
         ],
-        "GrantedAbilities": [
+        "grantedAbilities": [
           {
-            "AbilityClass": "Channel",
-            "InputID": "Special"
+            "abilityClass": "Channel",
+            "inputId": "Special"
           }
         ]
       }

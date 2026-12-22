@@ -11,41 +11,41 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Tick",
-        "DurationPolicy": "HasDuration",
-        "Duration": 0.3,
-        "Period": {
-          "Period": 0.1
+        "name": "Tick",
+        "durationPolicy": "HasDuration",
+        "duration": 0.3,
+        "period": {
+          "period": 0.1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       },
       {
-        "Name": "Pulse",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 0.1
+        "name": "Pulse",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 0.1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       }
@@ -111,13 +111,13 @@
       },
       "effects": [
         {
-          "EffectClass": "Pulse",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "PeriodicState": {
-            "PeriodElapsed": 0,
-            "ExecutionCount": 0
+          "effectClass": "Pulse",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "periodicState": {
+            "periodElapsed": 0,
+            "executionCount": 0
           }
         }
       ]

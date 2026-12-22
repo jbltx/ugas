@@ -7,26 +7,25 @@
 # with reduced ShotAccuracy (the GE_Fatigue coupling), so stamina management feeds into finishing.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Shoot
-Tags:
-  AbilityTags:
-    - Ability.Type.Shoot
-  ActivationRequiredTags:
-    - State.Alive
-    - Athlete.State.HasBall
-  ActivationBlockedTags:
-    - Athlete.State.Tackled
-Cost: GE_ShootCost
-Cooldown: GE_ShootCooldown
-Tasks:
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_ShotAttempt
-      MaxRange: 35.0
-      Affiliation: Hostile
-      RequireTags:
+name: GA_Shoot
+abilityTags:
+  - Ability.Type.Shoot
+activationRequiredTags:
+  - State.Alive
+  - Athlete.State.HasBall
+activationBlockedTags:
+  - Athlete.State.Tackled
+cost: GE_ShootCost
+cooldown: GE_ShootCooldown
+tasks:
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_ShotAttempt
+      maxRange: 35.0
+      affiliation: Hostile
+      requireTags:
         - Role.Goalkeeper
-Metadata:
-  DisplayName: Shoot
-  Description: Strike the ball at goal; outcome resolved by ExecCalc_ShotResolution from power, accuracy, stamina, and pressure
-  Icon: ui/icons/shoot.png
+metadata:
+  displayName: Shoot
+  description: Strike the ball at goal; outcome resolved by ExecCalc_ShotResolution from power, accuracy, stamina, and pressure
+  icon: ui/icons/shoot.png

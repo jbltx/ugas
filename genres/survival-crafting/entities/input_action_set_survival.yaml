@@ -4,8 +4,8 @@
 # soon as the previous activity wait ends, without swallowing repeats.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.json
-Name: SurvivalOnFoot
-Actions:
+name: SurvivalOnFoot
+actions:
   - Move
   - Look
   - Jump
@@ -15,15 +15,15 @@ Actions:
   - Build
   - ConsumeFood
   - Drink
-Priority: 0
-ActivationTags:
-  RequiredTags:
+priority: 0
+activationTags:
+  requiredTags:
     - State.Alive
-Exclusive: false
-InputBuffer:
-  Enabled: true
-  BufferWindow: 0.15
-  MaxBufferSize: 2
-Metadata:
-  DisplayName: Survival On Foot
-  Description: Default on-foot input context covering movement, gathering, crafting, building, and consuming
+exclusive: false
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.15
+  maxBufferSize: 2
+metadata:
+  displayName: Survival On Foot
+  description: Default on-foot input context covering movement, gathering, crafting, building, and consuming

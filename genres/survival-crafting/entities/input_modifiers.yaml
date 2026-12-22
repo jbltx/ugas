@@ -5,37 +5,37 @@
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: MouseSensitivity
-Type: Sensitivity
-Params:
-  Multiplier: 1.0
-  MultiplierX: 1.0
-  MultiplierY: 1.0
-UserConfigurable: true
-Metadata:
-  DisplayName: Mouse Sensitivity
-  Description: Per-axis mouse sensitivity multiplier exposed in the player settings screen
+name: MouseSensitivity
+type: Sensitivity
+params:
+  multiplier: 1.0
+  multiplierX: 1.0
+  multiplierY: 1.0
+userConfigurable: true
+metadata:
+  displayName: Mouse Sensitivity
+  description: Per-axis mouse sensitivity multiplier exposed in the player settings screen
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: StickDeadzone
-Type: DeadZone
-Params:
-  DeadZoneShape: Radial
-  InnerThreshold: 0.15
-  OuterThreshold: 0.95
-UserConfigurable: true
-Metadata:
-  DisplayName: Stick Dead Zone
-  Description: Radial dead zone for analog sticks - ignores drift below 15% and saturates above 95%
+name: StickDeadzone
+type: DeadZone
+params:
+  deadZoneShape: Radial
+  innerThreshold: 0.15
+  outerThreshold: 0.95
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Radial dead zone for analog sticks - ignores drift below 15% and saturates above 95%
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: MovementNormalize
-Type: Normalize
-Params:
-  MaxRadius: 1.0
-UserConfigurable: false
-Metadata:
-  DisplayName: Movement Normalize
-  Description: Normalizes the movement vector so diagonal input is not faster than cardinal input
+name: MovementNormalize
+type: Normalize
+params:
+  maxRadius: 1.0
+userConfigurable: false
+metadata:
+  displayName: Movement Normalize
+  description: Normalizes the movement vector so diagonal input is not faster than cardinal input

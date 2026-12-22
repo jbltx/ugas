@@ -13,12 +13,12 @@
         "name": "Unit",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           }
         ],
         "owned_tags": [
@@ -28,34 +28,34 @@
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Yard",
-      "Placements": [
+      "name": "Yard",
+      "placements": [
         {
-          "Controller": "Unit",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Unit",
+          "instanceId": "a",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Unit",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Unit",
+          "instanceId": "b",
+          "position": [
             5,
             0,
             0

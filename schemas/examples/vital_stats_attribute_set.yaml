@@ -3,28 +3,27 @@
 # MaxHealth buff raises the cap and its expiry lowers it again (§5.4).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: VitalStatsSet
-Attributes:
-  - Name: MaxHealth
-    DefaultBaseValue: 100.0
-    Category: Statistic
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Maximum Health
-      Description: Upper bound for the character's Health
-      UICategory: Vital Stats
-  - Name: Health
-    DefaultBaseValue: 100.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxHealth  # Reference to the MaxHealth attribute
-    ReplicationMode: All
-    Metadata:
-      DisplayName: Health Points
-      Description: Character's current life force
-      UICategory: Vital Stats
-      Icon: ui/icons/health.png
-Metadata:
-  DisplayName: Vital Stats
-  Description: Health and its upper bound
+name: VitalStatsSet
+attributes:
+  - name: MaxHealth
+    defaultBaseValue: 100.0
+    category: Statistic
+    replicationMode: All
+    metadata:
+      displayName: Maximum Health
+      description: Upper bound for the character's Health
+      uiCategory: Vital Stats
+  - name: Health
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0
+    max: MaxHealth  # Reference to the MaxHealth attribute
+    replicationMode: All
+    metadata:
+      displayName: Health Points
+      description: Character's current life force
+      uiCategory: Vital Stats
+      icon: ui/icons/health.png
+metadata:
+  displayName: Vital Stats
+  description: Health and its upper bound

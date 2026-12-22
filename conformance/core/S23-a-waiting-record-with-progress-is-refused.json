@@ -10,36 +10,36 @@
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 10
+        "name": "Armor",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Drain",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Period": {
-          "Period": 1
+        "name": "Drain",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "period": {
+          "period": 1
         },
-        "ExecutionPolicy": "RunInSequence",
-        "Modifiers": [
+        "executionPolicy": "RunInSequence",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": -1
           }
         ]
       }

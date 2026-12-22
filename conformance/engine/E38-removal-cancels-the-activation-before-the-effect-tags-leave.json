@@ -13,143 +13,141 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "grants": [
       {
-        "AbilityClass": "Watch"
+        "abilityClass": "Watch"
       }
     ],
     "effects": [
       {
-        "Name": "Sword",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "Item.Sword"
         ],
-        "GrantedAbilities": [
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       },
       {
-        "Name": "StrikeCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "StrikeCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -30
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -30
           }
         ]
       },
       {
-        "Name": "StrikeCooldown",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "GrantedTags": [
+        "name": "StrikeCooldown",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "grantedTags": [
           "Cooldown.Strike"
         ]
       },
       {
-        "Name": "Guard",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Guard",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Guard"
         ]
       },
       {
-        "Name": "Probe",
-        "DurationPolicy": "Infinite",
-        "ApplicationRequiredTags": [
+        "name": "Probe",
+        "durationPolicy": "Infinite",
+        "applicationRequiredTags": [
           "Item.Sword"
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "Seen.Sword"
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Strike",
-        "Cost": "StrikeCost",
-        "Cooldown": "StrikeCooldown",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Striking"
-          ]
-        },
-        "Tasks": [
+        "name": "Strike",
+        "cost": "StrikeCost",
+        "cooldown": "StrikeCooldown",
+        "activationOwnedTags": [
+          "State.Striking"
+        ],
+        "tasks": [
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Guard"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Guard"
             }
           },
           {
-            "Type": "WaitAny",
-            "Params": {
-              "Tasks": [
+            "type": "WaitAny",
+            "params": {
+              "tasks": [
                 {
-                  "Type": "WaitDelay",
-                  "Params": {
-                    "Duration": 2
+                  "type": "WaitDelay",
+                  "params": {
+                    "duration": 2
                   }
                 },
                 {
-                  "Type": "WaitTagRemoved",
-                  "Params": {
-                    "Tag": "Item.Sword"
+                  "type": "WaitTagRemoved",
+                  "params": {
+                    "tag": "Item.Sword"
                   }
                 }
               ]
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Hit"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Hit"
             }
           },
           {
-            "Type": "RemoveEffectFromOwner",
-            "Params": {
-              "EffectClass": "Guard"
+            "type": "RemoveEffectFromOwner",
+            "params": {
+              "effectClass": "Guard"
             }
           }
         ]
       },
       {
-        "Name": "Watch",
-        "Tasks": [
+        "name": "Watch",
+        "tasks": [
           {
-            "Type": "WaitTagRemoved",
-            "Params": {
-              "Tag": "State.Guard"
+            "type": "WaitTagRemoved",
+            "params": {
+              "tag": "State.Guard"
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Probe"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Probe"
             }
           }
         ]

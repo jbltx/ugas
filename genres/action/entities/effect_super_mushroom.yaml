@@ -13,26 +13,26 @@
 # Losing the form on a hit, and death at Health 0, are threshold reactions (engine seams).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_SuperMushroom
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_SuperMushroom
+durationPolicy: Infinite
+grantedTags:
   - State.PowerUp.Super
-Modifiers:
-  - Attribute: Scale
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.0
-    Channel: SizeBonuses
-GameplayCues:
+modifiers:
+  - attribute: Scale
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 1.0
+    channel: SizeBonuses
+gameplayCues:
   - GameplayCue.PowerUp.Super
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_SuperMushroom_Heal
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.0
+name: GE_SuperMushroom_Heal
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 1.0

@@ -1,12 +1,12 @@
 # label: invalid — a binding has exactly one of Inputs / CompositeInputs
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: OnFoot
-Bindings:
-  - Action: Move
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.LeftStick
-    CompositeInputs:
-      Up:
-        Device: Keyboard
-        Input: Key.W
+actionSet: OnFoot
+bindings:
+  - action: Move
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStick
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W

@@ -10,44 +10,42 @@
   "world": {
     "attributes": [
       {
-        "Name": "MaxHealth",
-        "BaseValue": 100
+        "name": "MaxHealth",
+        "baseValue": 100
       },
       {
-        "Name": "Health",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": "MaxHealth"
-        }
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
       }
     ],
     "effects": [
       {
-        "Name": "Fortify",
-        "DurationPolicy": "Infinite",
-        "EffectTags": [
+        "name": "Fortify",
+        "durationPolicy": "Infinite",
+        "effectTags": [
           "Buff.Fortify"
         ],
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "MaxHealth",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "MaxHealth",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Purge",
-        "DurationPolicy": "Instant",
-        "RemoveEffectsWithTags": [
+        "name": "Purge",
+        "durationPolicy": "Instant",
+        "removeEffectsWithTags": [
           "Buff"
         ],
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 30
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 30
           }
         ]
       }

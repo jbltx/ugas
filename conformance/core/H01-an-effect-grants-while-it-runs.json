@@ -9,18 +9,18 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Sword",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike",
-            "InputID": "Special"
+            "abilityClass": "Strike",
+            "inputId": "Special"
           }
         ]
       }

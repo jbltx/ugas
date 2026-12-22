@@ -9,23 +9,23 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 6,
-        "GameplayCues": [
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 6,
+        "gameplayCues": [
           "GameplayCue.Fire"
         ]
       },
       {
-        "Name": "Lamp",
-        "DurationPolicy": "Infinite",
-        "GameplayCues": [
+        "name": "Lamp",
+        "durationPolicy": "Infinite",
+        "gameplayCues": [
           "GameplayCue.Glow"
         ]
       }

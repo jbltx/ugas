@@ -12,66 +12,66 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Relic",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Relic",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "Item.Relic"
         ],
-        "GrantedAbilities": [
+        "grantedAbilities": [
           {
-            "AbilityClass": "Broken"
+            "abilityClass": "Broken"
           },
           {
-            "AbilityClass": "Known"
+            "abilityClass": "Known"
           }
         ]
       },
       {
-        "Name": "Ward",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "Modifiers": [
+        "name": "Ward",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Broken",
-        "Cost": "Ward"
+        "name": "Broken",
+        "cost": "Ward"
       },
       {
-        "Name": "Known",
-        "Tasks": [
+        "name": "Known",
+        "tasks": [
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Hit"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Hit"
             }
           }
         ]

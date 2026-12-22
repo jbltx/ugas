@@ -9,77 +9,77 @@
   "world": {
     "attributes": [
       {
-        "Name": "Damage",
-        "BaseValue": 100
+        "name": "Damage",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "AddA",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "AddA",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Add",
-            "Magnitude": 20
+            "attribute": "Damage",
+            "operation": "Add",
+            "magnitude": 20
           }
         ]
       },
       {
-        "Name": "AddB",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "AddB",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Damage",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       },
       {
-        "Name": "GearA",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "GearA",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Multiply",
-            "Magnitude": 0.1,
-            "Channel": "Gear"
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 0.1,
+            "channel": "Gear"
           }
         ]
       },
       {
-        "Name": "GearB",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "GearB",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Multiply",
-            "Magnitude": 0.15,
-            "Channel": "Gear"
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 0.15,
+            "channel": "Gear"
           }
         ]
       },
       {
-        "Name": "Legendary",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Legendary",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Multiply",
-            "Magnitude": 0.5,
-            "Channel": "Legendary"
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 0.5,
+            "channel": "Legendary"
           }
         ]
       },
       {
-        "Name": "Unchannelled",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Unchannelled",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Multiply",
-            "Magnitude": 1.0
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 1.0
           }
         ]
       }

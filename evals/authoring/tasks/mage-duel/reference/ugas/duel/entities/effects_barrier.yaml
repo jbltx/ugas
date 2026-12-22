@@ -1,20 +1,20 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Barrier
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 4.0
-GrantedTags:
+name: GE_Barrier
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 4.0
+grantedTags:
   - State.Buff.Barrier
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Shatter
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -25.0
-ApplicationRequiredTags:
+name: GE_Shatter
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -25.0
+applicationRequiredTags:
   - State.Debuff

@@ -10,59 +10,59 @@
   "world": {
     "attributes": [
       {
-        "Name": "Lives",
-        "BaseValue": 3
+        "name": "Lives",
+        "baseValue": 3
       }
     ],
     "effects": [
       {
-        "Name": "Big",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Big",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "Form.Big"
         ]
       },
       {
-        "Name": "Blaster",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Blaster",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "Form.Blaster"
         ]
       },
       {
-        "Name": "LoseLife",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "LoseLife",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Lives",
-            "Operation": "Add",
-            "Magnitude": -1
+            "attribute": "Lives",
+            "operation": "Add",
+            "magnitude": -1
           }
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "Form"
         ]
       },
       {
-        "Name": "LoseBig",
-        "DurationPolicy": "Instant",
-        "ApplicationRequiredTags": [
+        "name": "LoseBig",
+        "durationPolicy": "Instant",
+        "applicationRequiredTags": [
           "Form.Big"
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "Form.Blaster"
         ],
-        "RemoveEffectsWithTags": [
+        "removeEffectsWithTags": [
           "Form.Big"
         ]
       },
       {
-        "Name": "LoseBlaster",
-        "DurationPolicy": "Instant",
-        "ApplicationRequiredTags": [
+        "name": "LoseBlaster",
+        "durationPolicy": "Instant",
+        "applicationRequiredTags": [
           "Form.Blaster"
         ],
-        "RemoveEffectsWithTags": [
+        "removeEffectsWithTags": [
           "Form.Blaster"
         ]
       }

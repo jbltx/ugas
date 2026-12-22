@@ -11,25 +11,25 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "ExecutionPolicy": "RunInSequence",
-        "Period": {
-          "Period": 1,
-          "ExecuteOnApplication": true
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "executionPolicy": "RunInSequence",
+        "period": {
+          "period": 1,
+          "executeOnApplication": true
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       }
@@ -94,16 +94,16 @@
       },
       "effects": [
         {
-          "EffectClass": "Burn",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 2,
-          "PeriodicState": {
-            "PeriodElapsed": 0,
-            "ExecutionCount": 0
+          "effectClass": "Burn",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 2,
+          "periodicState": {
+            "periodElapsed": 0,
+            "executionCount": 0
           },
-          "QueueIndex": 0
+          "queueIndex": 0
         }
       ]
     },

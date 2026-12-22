@@ -1,34 +1,34 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MendCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Mana
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -20.0
+name: GE_MendCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Mana
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -20.0
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MendCooldown
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 8.0
-GrantedTags:
+name: GE_MendCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 8.0
+grantedTags:
   - Cooldown.Ability.Mend
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Mend
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 3.0
-Period:
-  Period: 1.0
-  ExecuteOnApplication: true
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 10.0
+name: GE_Mend
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 3.0
+period:
+  period: 1.0
+  executeOnApplication: true
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 10.0

@@ -9,26 +9,26 @@
   "world": {
     "attributes": [
       {
-        "Name": "MoveSpeed",
-        "BaseValue": 300
+        "name": "MoveSpeed",
+        "baseValue": 300
       }
     ],
     "effects": [
       {
-        "Name": "Stun",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Modifiers": [
+        "name": "Stun",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Add",
-            "Magnitude": -100
+            "attribute": "MoveSpeed",
+            "operation": "Add",
+            "magnitude": -100
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Debuff.Stunned"
         ],
-        "ExecutionPolicy": "RunInSequence"
+        "executionPolicy": "RunInSequence"
       }
     ]
   },

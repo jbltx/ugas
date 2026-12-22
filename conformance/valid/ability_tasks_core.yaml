@@ -1,30 +1,29 @@
 # label: valid — core task vocabulary with WaitAny, Instancing and relative affiliation (§10.8)
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_ChargedShot
-Instancing: Single
-Tags:
-  AbilityTags:
-    - Ability.Type.Ranged
-  CancelAbilitiesWithTags:
-    - Ability.Type.Channel
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Charging
-  - Type: WaitAny
-    Params:
-      Tasks:
-        - Type: WaitInputRelease
-          Params:
-            InputID: Fire
-        - Type: WaitDelay
-          Params:
-            Duration: 2
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_ShotDamage
-      MaxRange: 30
-      Affiliation: Hostile
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_Charging
+name: GA_ChargedShot
+instancing: Single
+abilityTags:
+  - Ability.Type.Ranged
+cancelAbilitiesWithTags:
+  - Ability.Type.Channel
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Charging
+  - type: WaitAny
+    params:
+      tasks:
+        - type: WaitInputRelease
+          params:
+            inputId: Fire
+        - type: WaitDelay
+          params:
+            duration: 2
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_ShotDamage
+      maxRange: 30
+      affiliation: Hostile
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_Charging

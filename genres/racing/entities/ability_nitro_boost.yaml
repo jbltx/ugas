@@ -2,22 +2,21 @@
 # Costs boost (GE_NitroCost) and goes on cooldown (GE_NitroCooldown); applies GE_NitroBoost to self.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_NitroBoost
-Tags:
-  AbilityTags:
-    - Ability.Type.Boost
-  ActivationRequiredTags:
-    - Vehicle
-    - Race.Phase.Racing
-  ActivationBlockedTags:
-    - Vehicle.State.SpunOut
-Cost: GE_NitroCost
-Cooldown: GE_NitroCooldown
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_NitroBoost
-Metadata:
-  DisplayName: Nitro Boost
-  Description: Burn boost charge for a burst of torque and top speed
-  Icon: ui/icons/nitro.png
+name: GA_NitroBoost
+abilityTags:
+  - Ability.Type.Boost
+activationRequiredTags:
+  - Vehicle
+  - Race.Phase.Racing
+activationBlockedTags:
+  - Vehicle.State.SpunOut
+cost: GE_NitroCost
+cooldown: GE_NitroCooldown
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_NitroBoost
+metadata:
+  displayName: Nitro Boost
+  description: Burn boost charge for a burst of torque and top speed
+  icon: ui/icons/nitro.png

@@ -2,23 +2,23 @@
 # HasDuration so it self-expires; grants Vehicle.State.Boosting for cues and ability gating.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_NitroBoost
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 3.0
-Modifiers:
-  - Attribute: EngineTorque
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 120.0
-  - Attribute: MaxSpeed
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 40.0
-GrantedTags:
+name: GE_NitroBoost
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 3.0
+modifiers:
+  - attribute: EngineTorque
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 120.0
+  - attribute: MaxSpeed
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 40.0
+grantedTags:
   - Vehicle.State.Boosting
-GameplayCues:
+gameplayCues:
   - GameplayCue.Vehicle.NitroFlame

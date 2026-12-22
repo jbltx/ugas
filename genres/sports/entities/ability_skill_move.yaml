@@ -6,26 +6,25 @@
 # Blocked while Fatigued - a tired athlete can't pull off flair - and while Tackled.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_SkillMove
-Tags:
-  AbilityTags:
-    - Ability.Type.Skill
-  ActivationRequiredTags:
-    - State.Alive
-    - Athlete.State.HasBall
-  ActivationBlockedTags:
-    - Athlete.State.Fatigued
-    - Athlete.State.Tackled
-Cost: GE_SkillMoveCost
-Cooldown: GE_SkillMoveCooldown
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_SkillMove
-  - Type: PlayMontageAndWait
-    Params:
+name: GA_SkillMove
+abilityTags:
+  - Ability.Type.Skill
+activationRequiredTags:
+  - State.Alive
+  - Athlete.State.HasBall
+activationBlockedTags:
+  - Athlete.State.Fatigued
+  - Athlete.State.Tackled
+cost: GE_SkillMoveCost
+cooldown: GE_SkillMoveCooldown
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_SkillMove
+  - type: PlayMontageAndWait
+    params:
       MontageSection: SkillMove
-Metadata:
-  DisplayName: Skill Move
-  Description: Perform a technical dribble that cannot be tackled for 0.6; cannot be used while fatigued
-  Icon: ui/icons/skill_move.png
+metadata:
+  displayName: Skill Move
+  description: Perform a technical dribble that cannot be tackled for 0.6; cannot be used while fatigued
+  icon: ui/icons/skill_move.png

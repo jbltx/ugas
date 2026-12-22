@@ -4,9 +4,9 @@
 # the state behind. The state blocks gathering, building, consuming and other crafts.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Crafting
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_Crafting
+durationPolicy: Infinite
+grantedTags:
   - Survival.State.Crafting
-GameplayCues:
+gameplayCues:
   - GameplayCue.Survival.Crafting

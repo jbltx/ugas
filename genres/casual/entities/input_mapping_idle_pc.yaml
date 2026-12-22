@@ -5,30 +5,30 @@
 # chest pays out (see ability_boost.yaml). A key would hand out the booster for free.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: Idle
-Platform: PC
-Bindings:
-  - Action: Tap
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.LeftButton
-    Modifiers:
+actionSet: Idle
+platform: PC
+bindings:
+  - action: Tap
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton
+    modifiers:
       - TapDebounce
 
-  - Action: BuyGenerator
-    Inputs:
-      - Device: Keyboard
-        Input: Key.B
+  - action: BuyGenerator
+    inputs:
+      - device: Keyboard
+        input: Key.B
 
-  - Action: Prestige
-    Inputs:
-      - Device: Keyboard
-        Input: Key.P
+  - action: Prestige
+    inputs:
+      - device: Keyboard
+        input: Key.P
 
-  - Action: Play
-    Inputs:
-      - Device: Keyboard
-        Input: Key.Space
-Metadata:
-  DisplayName: Idle - PC
-  Description: Mouse and keyboard bindings for the idle action set on desktop/web
+  - action: Play
+    inputs:
+      - device: Keyboard
+        input: Key.Space
+metadata:
+  displayName: Idle - PC
+  description: Mouse and keyboard bindings for the idle action set on desktop/web

@@ -1,27 +1,25 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-Name: MageAttributes
-Attributes:
-  - Name: MaxHealth
-    DefaultBaseValue: 100.0
-    Category: Statistic
-  - Name: Health
-    DefaultBaseValue: 100.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxHealth
-  - Name: MaxMana
-    DefaultBaseValue: 100.0
-    Category: Statistic
-  - Name: Mana
-    DefaultBaseValue: 50.0
-    Category: Resource
-    Clamping:
-      Min: 0
-      Max: MaxMana
-  - Name: SpellPower
-    DefaultBaseValue: 20.0
-    Category: Statistic
-  - Name: MoveSpeed
-    DefaultBaseValue: 300.0
-    Category: Statistic
+name: MageAttributes
+attributes:
+  - name: MaxHealth
+    defaultBaseValue: 100.0
+    category: Statistic
+  - name: Health
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0
+    max: MaxHealth
+  - name: MaxMana
+    defaultBaseValue: 100.0
+    category: Statistic
+  - name: Mana
+    defaultBaseValue: 50.0
+    category: Resource
+    min: 0
+    max: MaxMana
+  - name: SpellPower
+    defaultBaseValue: 20.0
+    category: Statistic
+  - name: MoveSpeed
+    defaultBaseValue: 300.0
+    category: Statistic

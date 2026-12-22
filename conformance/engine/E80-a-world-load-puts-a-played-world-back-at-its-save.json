@@ -17,20 +17,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -40,69 +40,69 @@
     ],
     "effects": [
       {
-        "Name": "Soak",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "Soak",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       },
       {
-        "Name": "Drip",
-        "DurationPolicy": "HasDuration",
-        "Duration": 6,
-        "Period": {
-          "Period": 1
+        "name": "Drip",
+        "durationPolicy": "HasDuration",
+        "duration": 6,
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Baths",
-      "Placements": [
+      "name": "Baths",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "bather",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "bather",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Walker",
-          "InstanceId": "guard",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "guard",
+          "position": [
             50,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Spring",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Spring",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 2,
-          "AppliedEffects": [
+          "radius": 2,
+          "appliedEffects": [
             "Soak"
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Spring"
           ]
         }
@@ -297,14 +297,14 @@
       },
       "effects": [
         {
-          "EffectClass": "Drip",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "guard",
-          "RemainingDuration": 2,
-          "PeriodicState": {
-            "PeriodElapsed": 0,
-            "ExecutionCount": 4
+          "effectClass": "Drip",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "guard",
+          "remainingDuration": 2,
+          "periodicState": {
+            "periodElapsed": 0,
+            "executionCount": 4
           }
         }
       ]
@@ -315,16 +315,16 @@
       "controller": "bather",
       "effects": [
         {
-          "EffectClass": "Soak",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "RemainingDuration": 1
+          "effectClass": "Soak",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "remainingDuration": 1
         }
       ],
       "regions": [
         {
-          "Region": "Spring",
-          "AppliedEffects": [
+          "region": "Spring",
+          "appliedEffects": [
             0
           ]
         }

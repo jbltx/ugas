@@ -15,8 +15,8 @@
         "name": "Drake",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "blue"
@@ -25,8 +25,8 @@
         "name": "Prey",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "red"
@@ -34,80 +34,80 @@
     ],
     "effects": [
       {
-        "Name": "Breath",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Breath",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "Area": {
-          "Shape": "Cone",
-          "Radius": 10,
-          "HalfAngleDeg": 45,
-          "Affiliation": "Hostile"
+        "area": {
+          "shape": "Cone",
+          "radius": 10,
+          "halfAngleDeg": 45,
+          "affiliation": "Hostile"
         }
       }
     ],
     "scene": {
-      "Name": "Plain",
-      "Placements": [
+      "name": "Plain",
+      "placements": [
         {
-          "Controller": "Drake",
-          "InstanceId": "d0",
-          "Position": [
+          "controller": "Drake",
+          "instanceId": "d0",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Prey",
-          "InstanceId": "f0",
-          "Position": [
+          "controller": "Prey",
+          "instanceId": "f0",
+          "position": [
             0,
             0,
             5
           ]
         },
         {
-          "Controller": "Prey",
-          "InstanceId": "s0",
-          "Position": [
+          "controller": "Prey",
+          "instanceId": "s0",
+          "position": [
             5,
             0,
             0
           ]
         },
         {
-          "Controller": "Prey",
-          "InstanceId": "k0",
-          "Position": [
+          "controller": "Prey",
+          "instanceId": "k0",
+          "position": [
             0,
             0,
             -5
           ]
         },
         {
-          "Controller": "Prey",
-          "InstanceId": "u0",
-          "Position": [
+          "controller": "Prey",
+          "instanceId": "u0",
+          "position": [
             0,
             5,
             0
           ]
         },
         {
-          "Controller": "Drake",
-          "InstanceId": "d1",
-          "Position": [
+          "controller": "Drake",
+          "instanceId": "d1",
+          "position": [
             100,
             0,
             0
           ],
-          "Rotation": [
+          "rotation": [
             0,
             1,
             0,
@@ -115,32 +115,32 @@
           ]
         },
         {
-          "Controller": "Prey",
-          "InstanceId": "f1",
-          "Position": [
+          "controller": "Prey",
+          "instanceId": "f1",
+          "position": [
             100,
             0,
             5
           ]
         },
         {
-          "Controller": "Prey",
-          "InstanceId": "k1",
-          "Position": [
+          "controller": "Prey",
+          "instanceId": "k1",
+          "position": [
             100,
             0,
             -5
           ]
         },
         {
-          "Controller": "Drake",
-          "InstanceId": "d2",
-          "Position": [
+          "controller": "Drake",
+          "instanceId": "d2",
+          "position": [
             200,
             0,
             0
           ],
-          "Rotation": [
+          "rotation": [
             0,
             0.7071067811865476,
             0,
@@ -148,35 +148,35 @@
           ]
         },
         {
-          "Controller": "Prey",
-          "InstanceId": "r2",
-          "Position": [
+          "controller": "Prey",
+          "instanceId": "r2",
+          "position": [
             205,
             0,
             0
           ]
         },
         {
-          "Controller": "Prey",
-          "InstanceId": "l2",
-          "Position": [
+          "controller": "Prey",
+          "instanceId": "l2",
+          "position": [
             195,
             0,
             0
           ]
         },
         {
-          "Controller": "Prey",
-          "InstanceId": "f2",
-          "Position": [
+          "controller": "Prey",
+          "instanceId": "f2",
+          "position": [
             200,
             0,
             5
           ]
         },
         {
-          "Controller": "Drake",
-          "InstanceId": "ghost"
+          "controller": "Drake",
+          "instanceId": "ghost"
         }
       ]
     }

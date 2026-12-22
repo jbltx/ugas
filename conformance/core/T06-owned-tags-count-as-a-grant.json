@@ -10,16 +10,16 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "SecondWind",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "GrantedTags": [
+        "name": "SecondWind",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "grantedTags": [
           "State.Alive"
         ]
       }

@@ -9,40 +9,38 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": 100
-        }
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": 100
       }
     ],
     "effects": [
       {
-        "Name": "Regen",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1.0
+        "name": "Regen",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1.0
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       },
       {
-        "Name": "Poison",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1.0
+        "name": "Poison",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1.0
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -30
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -30
           }
         ]
       }

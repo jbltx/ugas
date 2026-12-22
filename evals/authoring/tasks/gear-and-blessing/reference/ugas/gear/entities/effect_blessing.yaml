@@ -1,13 +1,13 @@
 # AddPost is applied after the percentages, so none of them scales it.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Blessing
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 10.0
-Modifiers:
-  - Attribute: Attack
-    Operation: AddPost
-    Magnitude:
-      Type: ScalableFloat
-      Value: 7.0
+name: GE_Blessing
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 10.0
+modifiers:
+  - attribute: Attack
+    operation: AddPost
+    magnitude:
+      type: ScalableFloat
+      value: 7.0

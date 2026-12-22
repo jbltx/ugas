@@ -11,27 +11,27 @@
   "world": {
     "attributes": [
       {
-        "Name": "Attack",
-        "BaseValue": 50
+        "name": "Attack",
+        "baseValue": 50
       },
       {
-        "Name": "Charisma",
-        "BaseValue": 10
+        "name": "Charisma",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Anthem",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Modifiers": [
+        "name": "Anthem",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
           {
-            "Attribute": "Attack",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Charisma",
-              "Coefficient": 2
+            "attribute": "Attack",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2
             }
           }
         ]

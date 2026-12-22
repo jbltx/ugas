@@ -11,30 +11,30 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Bomb",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "ExpirationEffects": [
+        "name": "Bomb",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "expirationEffects": [
           "Explosion"
         ]
       },
       {
-        "Name": "Explosion",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Explosion",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -40
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -40
           }
         ],
-        "GameplayCues": [
+        "gameplayCues": [
           "GameplayCue.Boom"
         ]
       }

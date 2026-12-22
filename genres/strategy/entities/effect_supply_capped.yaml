@@ -3,7 +3,7 @@
 # unit's SupplyCost) would exceed MaxSupply - with the default MaxSupply 10, from Supply 8 upward -
 # and removes it when there is room again. Commander.State.SupplyCapped blocks GA_TrainUnit.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_SupplyCapped
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_SupplyCapped
+durationPolicy: Infinite
+grantedTags:
   - Commander.State.SupplyCapped

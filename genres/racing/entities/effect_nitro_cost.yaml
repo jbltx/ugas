@@ -3,11 +3,11 @@
 # 0.5 held (GE_DriftCharge).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_NitroCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Boost
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -25.0
+name: GE_NitroCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Boost
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -25.0

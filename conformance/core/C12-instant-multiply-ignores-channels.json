@@ -9,48 +9,48 @@
   "world": {
     "attributes": [
       {
-        "Name": "Permanent",
-        "BaseValue": 100
+        "name": "Permanent",
+        "baseValue": 100
       },
       {
-        "Name": "Temporary",
-        "BaseValue": 100
+        "name": "Temporary",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Training",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Training",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Permanent",
-            "Operation": "Multiply",
-            "Magnitude": 0.5,
-            "Channel": "Growth"
+            "attribute": "Permanent",
+            "operation": "Multiply",
+            "magnitude": 0.5,
+            "channel": "Growth"
           },
           {
-            "Attribute": "Permanent",
-            "Operation": "Multiply",
-            "Magnitude": 0.5,
-            "Channel": "Growth"
+            "attribute": "Permanent",
+            "operation": "Multiply",
+            "magnitude": 0.5,
+            "channel": "Growth"
           }
         ]
       },
       {
-        "Name": "Potion",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Potion",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Temporary",
-            "Operation": "Multiply",
-            "Magnitude": 0.5,
-            "Channel": "Growth"
+            "attribute": "Temporary",
+            "operation": "Multiply",
+            "magnitude": 0.5,
+            "channel": "Growth"
           },
           {
-            "Attribute": "Temporary",
-            "Operation": "Multiply",
-            "Magnitude": 0.5,
-            "Channel": "Growth"
+            "attribute": "Temporary",
+            "operation": "Multiply",
+            "magnitude": 0.5,
+            "channel": "Growth"
           }
         ]
       }

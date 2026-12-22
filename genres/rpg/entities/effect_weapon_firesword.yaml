@@ -7,20 +7,20 @@
 # activation of it that is still running.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Weapon_FireSword
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: WeaponDamage
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.20
-    Channel: DamageBonuses
-GrantedTags:
+name: GE_Weapon_FireSword
+durationPolicy: Infinite
+modifiers:
+  - attribute: WeaponDamage
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.20
+    channel: DamageBonuses
+grantedTags:
   - Item.Equipped.Weapon
   - Item.Type.Sword
   - DamageType.Fire
-GrantedAbilities:
-  - AbilityClass: GA_FlameStrike
-    Level: 2
-    InputID: Ability2
+grantedAbilities:
+  - abilityClass: GA_FlameStrike
+    level: 2
+    inputId: Ability2

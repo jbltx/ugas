@@ -3,15 +3,15 @@
 # (the schema rejects that). EffectTags classify the effect itself; GameplayCues are cosmetic.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_ExampleDamage
-DurationPolicy: Instant
-EffectTags:
+name: GE_ExampleDamage
+durationPolicy: Instant
+effectTags:
   - DamageType.Example
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -10.0
-GameplayCues:
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -10.0
+gameplayCues:
   - GameplayCue.Example.Hit

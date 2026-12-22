@@ -5,60 +5,60 @@
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: StickDeadzone
-Type: DeadZone
-Params:
-  DeadZoneShape: Radial
-  InnerThreshold: 0.15
-  OuterThreshold: 0.95
-UserConfigurable: true
-Metadata:
-  DisplayName: Stick Dead Zone
-  Description: Radial dead zone for analog sticks - ignores drift below 15% and saturates above 95%
+name: StickDeadzone
+type: DeadZone
+params:
+  deadZoneShape: Radial
+  innerThreshold: 0.15
+  outerThreshold: 0.95
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Radial dead zone for analog sticks - ignores drift below 15% and saturates above 95%
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: MouseSensitivity
-Type: Sensitivity
-Params:
-  Multiplier: 1.0
-  MultiplierX: 1.0
-  MultiplierY: 1.0
-UserConfigurable: true
-Metadata:
-  DisplayName: Mouse Sensitivity
-  Description: Per-axis mouse sensitivity multiplier exposed in the player settings screen
+name: MouseSensitivity
+type: Sensitivity
+params:
+  multiplier: 1.0
+  multiplierX: 1.0
+  multiplierY: 1.0
+userConfigurable: true
+metadata:
+  displayName: Mouse Sensitivity
+  description: Per-axis mouse sensitivity multiplier exposed in the player settings screen
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: TriggerThreshold
-Type: TriggerThreshold
-Params:
-  PressThreshold: 0.5
-UserConfigurable: false
-Metadata:
-  DisplayName: Trigger Threshold
-  Description: Analog trigger press threshold - values below 0.5 are treated as released
+name: TriggerThreshold
+type: TriggerThreshold
+params:
+  pressThreshold: 0.5
+userConfigurable: false
+metadata:
+  displayName: Trigger Threshold
+  description: Analog trigger press threshold - values below 0.5 are treated as released
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: AimAssistCurve
-Type: ResponseCurve
-Params:
-  CurveType: Exponential
-  Exponent: 2.5
-UserConfigurable: false
-Metadata:
-  DisplayName: Aim Assist Curve
-  Description: Exponential response curve for gamepad aiming - slower near center, faster at extremes
+name: AimAssistCurve
+type: ResponseCurve
+params:
+  curveType: Exponential
+  exponent: 2.5
+userConfigurable: false
+metadata:
+  displayName: Aim Assist Curve
+  description: Exponential response curve for gamepad aiming - slower near center, faster at extremes
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json
-Name: RadialScaling
-Type: RadialScaling
-Params:
-  MaxRadius: 1.0
-UserConfigurable: false
-Metadata:
-  DisplayName: Radial Scaling
-  Description: Normalizes stick input to a maximum radius of 1.0 for consistent diagonal movement
+name: RadialScaling
+type: RadialScaling
+params:
+  maxRadius: 1.0
+userConfigurable: false
+metadata:
+  displayName: Radial Scaling
+  description: Normalizes stick input to a maximum radius of 1.0 for consistent diagonal movement

@@ -9,41 +9,41 @@
   "world": {
     "attributes": [
       {
-        "Name": "Power",
-        "BaseValue": 100
+        "name": "Power",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Flat",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Flat",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Add",
-            "Magnitude": 20
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": 20
           }
         ]
       },
       {
-        "Name": "Percent",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Percent",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Multiply",
-            "Magnitude": 0.5
+            "attribute": "Power",
+            "operation": "Multiply",
+            "magnitude": 0.5
           }
         ]
       },
       {
-        "Name": "Late",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Late",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "AddPost",
-            "Magnitude": 7
+            "attribute": "Power",
+            "operation": "AddPost",
+            "magnitude": 7
           }
         ]
       }

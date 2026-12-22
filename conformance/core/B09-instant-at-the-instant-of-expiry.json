@@ -10,39 +10,37 @@
   "world": {
     "attributes": [
       {
-        "Name": "MaxHealth",
-        "BaseValue": 100
+        "name": "MaxHealth",
+        "baseValue": 100
       },
       {
-        "Name": "Health",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": "MaxHealth"
-        }
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
       }
     ],
     "effects": [
       {
-        "Name": "Vigor",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "Modifiers": [
+        "name": "Vigor",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "modifiers": [
           {
-            "Attribute": "MaxHealth",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "MaxHealth",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Heal",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Heal",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 30
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 30
           }
         ]
       }

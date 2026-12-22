@@ -11,22 +11,22 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 50
+        "name": "Mana",
+        "baseValue": 50
       }
     ],
     "effects": [
       {
-        "Name": "ManaCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "ManaCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Value": -1,
-              "Curve": "ManaCostByLevel"
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "ManaCostByLevel"
             }
           }
         ]
@@ -34,15 +34,15 @@
     ],
     "curves": [
       {
-        "Name": "ManaCostByLevel",
-        "Points": [
+        "name": "ManaCostByLevel",
+        "points": [
           {
-            "In": 1,
-            "Out": 20
+            "in": 1,
+            "out": 20
           },
           {
-            "In": 5,
-            "Out": 60
+            "in": 5,
+            "out": 60
           }
         ]
       }

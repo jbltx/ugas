@@ -10,29 +10,29 @@
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 10
+        "name": "Armor",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Shield",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Stun",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ExecutionPolicy": "RunInSequence",
-        "GrantedTags": [
+        "name": "Stun",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "executionPolicy": "RunInSequence",
+        "grantedTags": [
           "State.Stunned"
         ]
       }

@@ -9,19 +9,19 @@
   "world": {
     "attributes": [
       {
-        "Name": "Speed",
-        "BaseValue": 10
+        "name": "Speed",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Stun",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "ExecutionPolicy": "RunInSequence",
-        "MaxInstances": 2,
-        "OverflowPolicy": "ReplaceOldest",
-        "GrantedTags": [
+        "name": "Stun",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "executionPolicy": "RunInSequence",
+        "maxInstances": 2,
+        "overflowPolicy": "ReplaceOldest",
+        "grantedTags": [
           "State.Stunned"
         ]
       }

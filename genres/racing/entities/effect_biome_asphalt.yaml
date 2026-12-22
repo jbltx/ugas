@@ -6,9 +6,9 @@
 # is applied when the vehicle's anchor enters and removed when it leaves - see scene_test_track.yaml.
 # Leaving a mud patch needs no "clearing": the mud region removes GE_Biome_Mud on exit.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Biome_Asphalt
-DurationPolicy: Infinite
-ApplicationRequiredTags:
+name: GE_Biome_Asphalt
+durationPolicy: Infinite
+applicationRequiredTags:
   - Vehicle
-GrantedTags:
+grantedTags:
   - Surface.Asphalt

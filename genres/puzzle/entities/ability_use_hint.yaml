@@ -6,20 +6,19 @@
 # GE_HintCooldown (effect_hint_cooldown.yaml) is a short duration granting a cooldown tag.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_UseHint
-Tags:
-  AbilityTags:
-    - Ability.Type.Hint
-  ActivationRequiredTags:
-    - Puzzle.Phase.Playing
-  ActivationBlockedTags:
-    - Puzzle.State.Stuck
-Cooldown: GE_HintCooldown
-Tasks:
-  - Type: WaitDelay
-    Params:
-      Duration: 1.5
-Metadata:
-  DisplayName: Use Hint
-  Description: Highlight a legal move; free to use but on a cooldown
-  Icon: ui/icons/hint.png
+name: GA_UseHint
+abilityTags:
+  - Ability.Type.Hint
+activationRequiredTags:
+  - Puzzle.Phase.Playing
+activationBlockedTags:
+  - Puzzle.State.Stuck
+cooldown: GE_HintCooldown
+tasks:
+  - type: WaitDelay
+    params:
+      duration: 1.5
+metadata:
+  displayName: Use Hint
+  description: Highlight a legal move; free to use but on a cooldown
+  icon: ui/icons/hint.png

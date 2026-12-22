@@ -10,9 +10,9 @@
 # genre's signature math plugs into UGAS.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_UnitDamage
-DurationPolicy: Instant
-Executions:
-  - CalculatorClass: ExecCalc_ArmorMitigation
-GameplayCues:
+name: GE_UnitDamage
+durationPolicy: Instant
+executions:
+  - calculatorClass: ExecCalc_ArmorMitigation
+gameplayCues:
   - GameplayCue.Unit.WeaponImpact

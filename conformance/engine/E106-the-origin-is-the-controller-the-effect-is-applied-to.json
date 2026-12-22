@@ -13,8 +13,8 @@
         "name": "Mage",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "blue"
@@ -23,8 +23,8 @@
         "name": "Grunt",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "red"
@@ -32,56 +32,56 @@
     ],
     "effects": [
       {
-        "Name": "Blast",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Blast",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": 4,
-          "Affiliation": "Hostile"
+        "area": {
+          "shape": "Sphere",
+          "radius": 4,
+          "affiliation": "Hostile"
         }
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Mage",
-          "InstanceId": "caster",
-          "Position": [
+          "controller": "Mage",
+          "instanceId": "caster",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "c",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "c",
+          "position": [
             3,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "a",
+          "position": [
             10,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "b",
+          "position": [
             12,
             0,
             0

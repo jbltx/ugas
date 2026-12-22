@@ -2,11 +2,11 @@
 # Energy pool cannot pay it, which is the energy gate. GE_EnergyRegen refills it over time.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PlayCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Energy
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -20.0
+name: GE_PlayCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Energy
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -20.0

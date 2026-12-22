@@ -1,9 +1,9 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_IronSkin
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Armor
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 5.0
+name: GE_IronSkin
+durationPolicy: Instant
+modifiers:
+  - attribute: Armor
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0

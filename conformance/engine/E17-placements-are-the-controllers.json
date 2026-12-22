@@ -11,32 +11,32 @@
   "pack": {
     "name": "rpg",
     "scene": {
-      "Name": "Duel",
-      "Placements": [
+      "name": "Duel",
+      "placements": [
         {
-          "Controller": "GC_PlayerCharacter",
-          "InstanceId": "hero",
-          "Position": [
+          "controller": "GC_PlayerCharacter",
+          "instanceId": "hero",
+          "position": [
             0,
             0,
             0
           ],
-          "Team": "heroes"
+          "team": "heroes"
         },
         {
-          "Controller": "GC_PlayerCharacter",
-          "InstanceId": "ghost",
-          "Team": "rivals"
+          "controller": "GC_PlayerCharacter",
+          "instanceId": "ghost",
+          "team": "rivals"
         },
         {
-          "Controller": "GC_PlayerCharacter",
-          "InstanceId": "rival",
-          "Position": [
+          "controller": "GC_PlayerCharacter",
+          "instanceId": "rival",
+          "position": [
             2,
             0,
             0
           ],
-          "Team": "rivals"
+          "team": "rivals"
         }
       ]
     }

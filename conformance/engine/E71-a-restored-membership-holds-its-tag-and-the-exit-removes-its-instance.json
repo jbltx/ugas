@@ -15,20 +15,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -38,66 +38,66 @@
     ],
     "effects": [
       {
-        "Name": "Slow",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Slow",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Speed",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Value": -1,
-              "Curve": "Drag"
+            "attribute": "Speed",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "Drag"
             }
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Slowed"
         ]
       }
     ],
     "curves": [
       {
-        "Name": "Drag",
-        "Points": [
+        "name": "Drag",
+        "points": [
           {
-            "In": 1,
-            "Out": 4
+            "in": 1,
+            "out": 4
           },
           {
-            "In": 2,
-            "Out": 1
+            "in": 2,
+            "out": 1
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Marsh",
-      "Placements": [
+      "name": "Marsh",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "walker",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "walker",
+          "position": [
             0,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Swamp",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Swamp",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 5,
-          "AppliedEffects": [
+          "radius": 5,
+          "appliedEffects": [
             "Slow"
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Swamp"
           ]
         }
@@ -163,21 +163,21 @@
       },
       "effects": [
         {
-          "EffectClass": "Slow",
-          "DurationPolicy": "Infinite",
-          "Level": 2,
-          "InstigatorGC": "walker"
+          "effectClass": "Slow",
+          "durationPolicy": "Infinite",
+          "level": 2,
+          "instigatorGC": "walker"
         },
         {
-          "EffectClass": "Slow",
-          "DurationPolicy": "Infinite",
-          "Level": 1
+          "effectClass": "Slow",
+          "durationPolicy": "Infinite",
+          "level": 1
         }
       ],
       "regions": [
         {
-          "Region": "Swamp",
-          "AppliedEffects": [
+          "region": "Swamp",
+          "appliedEffects": [
             1
           ]
         }

@@ -1,43 +1,43 @@
 # label: valid — catalogued Keyboard, Mouse and Gamepad inputs, a Touch control and a Custom device (§11.4)
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: OnFoot
-Bindings:
-  - Action: Slot1
-    Inputs:
-      - Device: Keyboard
-        Input: Key.1
-  - Action: Move
-    CompositeInputs:
-      Up:
-        Device: Keyboard
-        Input: Key.UpArrow
-      Down:
-        Device: Keyboard
-        Input: Key.DownArrow
-      Left:
-        Device: Keyboard
-        Input: Key.LeftArrow
-      Right:
-        Device: Keyboard
-        Input: Key.RightArrow
-  - Action: Look
-    Inputs:
-      - Device: Mouse
-        Input: Mouse.Axis
-  - Action: Aim
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.RightStick
-  - Action: Pause
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.Start
-  - Action: UseHint
-    Inputs:
-      - Device: Touch
-        Input: Touch.Button.Hint
-  - Action: Throttle
-    Inputs:
-      - Device: Custom
-        CustomDeviceName: FlightStick
-        Input: Throttle
+actionSet: OnFoot
+bindings:
+  - action: Slot1
+    inputs:
+      - device: Keyboard
+        input: Key.1
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.UpArrow
+      down:
+        device: Keyboard
+        input: Key.DownArrow
+      left:
+        device: Keyboard
+        input: Key.LeftArrow
+      right:
+        device: Keyboard
+        input: Key.RightArrow
+  - action: Look
+    inputs:
+      - device: Mouse
+        input: Mouse.Axis
+  - action: Aim
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightStick
+  - action: Pause
+    inputs:
+      - device: Gamepad
+        input: Gamepad.Start
+  - action: UseHint
+    inputs:
+      - device: Touch
+        input: Touch.Button.Hint
+  - action: Throttle
+    inputs:
+      - device: Custom
+        customDeviceName: FlightStick
+        input: Throttle

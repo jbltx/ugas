@@ -5,12 +5,12 @@
 # one value serves every move as shipped.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Hitstun
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 0.4
-GrantedTags:
+name: GE_Hitstun
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 0.4
+grantedTags:
   - Combat.State.Hitstun
-GameplayCues:
+gameplayCues:
   - GameplayCue.Combat.Hitstun

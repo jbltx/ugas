@@ -9,9 +9,9 @@
 # Hostile GCs.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MeleeDamage
-DurationPolicy: Instant
-Executions:
-  - CalculatorClass: ExecCalc_MeleeResolution
-GameplayCues:
+name: GE_MeleeDamage
+durationPolicy: Instant
+executions:
+  - calculatorClass: ExecCalc_MeleeResolution
+gameplayCues:
   - GameplayCue.Combat.Impact

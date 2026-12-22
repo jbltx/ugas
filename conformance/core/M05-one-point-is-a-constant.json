@@ -9,21 +9,21 @@
   "world": {
     "attributes": [
       {
-        "Name": "Score",
-        "BaseValue": 0
+        "name": "Score",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Gain",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Gain",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Score",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Curve": "Flat"
+            "attribute": "Score",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "Flat"
             }
           }
         ]
@@ -31,11 +31,11 @@
     ],
     "curves": [
       {
-        "Name": "Flat",
-        "Points": [
+        "name": "Flat",
+        "points": [
           {
-            "In": 4,
-            "Out": 7
+            "in": 4,
+            "out": 7
           }
         ]
       }

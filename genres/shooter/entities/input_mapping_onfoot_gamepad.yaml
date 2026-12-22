@@ -4,67 +4,67 @@
 # AimAssistCurve (exponential response) for smoother aim control on a gamepad.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
-ActionSet: OnFoot
-Platform: Console
-Bindings:
-  - Action: Fire
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.RightTrigger
-    Modifiers:
+actionSet: OnFoot
+platform: Console
+bindings:
+  - action: Fire
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightTrigger
+    modifiers:
       - TriggerThreshold
 
-  - Action: Aim
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.LeftTrigger
-    Modifiers:
+  - action: Aim
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftTrigger
+    modifiers:
       - TriggerThreshold
 
-  - Action: Reload
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.FaceLeft
+  - action: Reload
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceLeft
 
-  - Action: Move
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.LeftStick.X
-      - Device: Gamepad
-        Input: Gamepad.LeftStick.Y
-    Modifiers:
+  - action: Move
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStick.X
+      - device: Gamepad
+        input: Gamepad.LeftStick.Y
+    modifiers:
       - StickDeadzone
       - RadialScaling
 
-  - Action: Look
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.RightStick.X
-      - Device: Gamepad
-        Input: Gamepad.RightStick.Y
-    Modifiers:
+  - action: Look
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightStick.X
+      - device: Gamepad
+        input: Gamepad.RightStick.Y
+    modifiers:
       - StickDeadzone
       - AimAssistCurve
 
-  - Action: Jump
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.FaceBottom
+  - action: Jump
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceBottom
 
-  - Action: Sprint
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.LeftStickPress
+  - action: Sprint
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStickPress
 
-  - Action: Interact
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.FaceTop
+  - action: Interact
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceTop
 
-  - Action: CycleWeapon
-    Inputs:
-      - Device: Gamepad
-        Input: Gamepad.DPad.Right
-Metadata:
-  DisplayName: On Foot - Gamepad
-  Description: Console gamepad bindings for the on-foot action set with aim assist and dead zones
+  - action: CycleWeapon
+    inputs:
+      - device: Gamepad
+        input: Gamepad.DPad.Right
+metadata:
+  displayName: On Foot - Gamepad
+  description: Console gamepad bindings for the on-foot action set with aim assist and dead zones

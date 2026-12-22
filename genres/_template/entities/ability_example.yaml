@@ -9,23 +9,22 @@
 # after Commit on the nearest hostile within 3.0 and removes 10 Health.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Example
-Tags:
-  AbilityTags:
-    - Ability.Type.Example
-  ActivationBlockedTags:
-    - State.Debuff.Stunned
-Cost: GE_ExampleCost
-Cooldown: GE_ExampleCooldown
-Tasks:
-  - Type: WaitDelay
-    Params:
-      Duration: 0.2
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_ExampleDamage
-      MaxRange: 3.0
-      Affiliation: Hostile
-Metadata:
-  DisplayName: Example Ability
-  Description: Replace with a genre-specific ability definition
+name: GA_Example
+abilityTags:
+  - Ability.Type.Example
+activationBlockedTags:
+  - State.Debuff.Stunned
+cost: GE_ExampleCost
+cooldown: GE_ExampleCooldown
+tasks:
+  - type: WaitDelay
+    params:
+      duration: 0.2
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_ExampleDamage
+      maxRange: 3.0
+      affiliation: Hostile
+metadata:
+  displayName: Example Ability
+  description: Replace with a genre-specific ability definition

@@ -8,13 +8,13 @@
 #                        recovering normal instead (their CancelAbilitiesWithTags).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MoveStartup
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_MoveStartup
+durationPolicy: Infinite
+grantedTags:
   - Combat.Move.Startup
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MoveRecovery
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_MoveRecovery
+durationPolicy: Infinite
+grantedTags:
   - Combat.Move.Recovery

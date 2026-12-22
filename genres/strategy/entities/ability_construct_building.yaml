@@ -14,24 +14,23 @@
 # The ability then ends; GE_Constructing runs out on its own 20 later and the structure is live.
 # The commander can place the next building immediately.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_ConstructBuilding
-Tags:
-  AbilityTags:
-    - Ability.Type.Build
-  ActivationRequiredTags:
-    - State.Alive
-Cost: GE_BuildCost
-Tasks:
-  - Type: WaitTargetData
-    Params:
+name: GA_ConstructBuilding
+abilityTags:
+  - Ability.Type.Build
+activationRequiredTags:
+  - State.Alive
+cost: GE_BuildCost
+tasks:
+  - type: WaitTargetData
+    params:
       TargetingMethod: BuildingPlacement
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_Constructing
-      Affiliation: Allied
-      RequireTags:
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_Constructing
+      affiliation: Allied
+      requireTags:
         - Unit.Type.Structure
-Metadata:
-  DisplayName: Construct Building
-  Description: Spend minerals to place a structure and build it over time
-  Icon: ui/icons/build.png
+metadata:
+  displayName: Construct Building
+  description: Spend minerals to place a structure and build it over time
+  icon: ui/icons/build.png

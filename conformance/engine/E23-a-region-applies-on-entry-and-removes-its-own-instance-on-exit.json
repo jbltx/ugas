@@ -13,20 +13,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -36,56 +36,56 @@
     ],
     "effects": [
       {
-        "Name": "Slow",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Slow",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Speed",
-            "Operation": "Add",
-            "Magnitude": -4
+            "attribute": "Speed",
+            "operation": "Add",
+            "magnitude": -4
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Slowed"
         ]
       }
     ],
     "scene": {
-      "Name": "Marsh",
-      "Placements": [
+      "name": "Marsh",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "inside",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "inside",
+          "position": [
             10,
             0,
             0
           ]
         },
         {
-          "Controller": "Walker",
-          "InstanceId": "walker",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "walker",
+          "position": [
             0,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Swamp",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Swamp",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 5,
-          "AppliedEffects": [
+          "radius": 5,
+          "appliedEffects": [
             "Slow"
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Swamp"
           ]
         }

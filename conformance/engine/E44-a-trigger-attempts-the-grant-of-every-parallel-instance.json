@@ -12,58 +12,58 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Totem",
-        "DurationPolicy": "Infinite",
-        "ExecutionPolicy": "RunInParallel",
-        "GrantedAbilities": [
+        "name": "Totem",
+        "durationPolicy": "Infinite",
+        "executionPolicy": "RunInParallel",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Zap",
-            "InputID": "Fire"
+            "abilityClass": "Zap",
+            "inputId": "Fire"
           }
         ]
       },
       {
-        "Name": "ZapCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "ZapCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -30
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -30
           }
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Zap",
-        "Cost": "ZapCost",
-        "Tasks": [
+        "name": "Zap",
+        "cost": "ZapCost",
+        "tasks": [
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Hit"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Hit"
             }
           }
         ]

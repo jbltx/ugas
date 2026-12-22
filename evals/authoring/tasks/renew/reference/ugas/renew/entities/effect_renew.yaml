@@ -1,18 +1,18 @@
 # One execution on application and one each second until the expiry at 4:
 # floor(4 / 1) + 1 = 5 heals.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Renew
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 4.0
-Period:
-  Period: 1.0
-  ExecuteOnApplication: true
-ExecutionPolicy: RunInParallel
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 10.0
+name: GE_Renew
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 4.0
+period:
+  period: 1.0
+  executeOnApplication: true
+executionPolicy: RunInParallel
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 10.0

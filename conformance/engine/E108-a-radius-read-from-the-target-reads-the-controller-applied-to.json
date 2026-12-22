@@ -14,12 +14,12 @@
         "name": "Mage",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Reach",
-            "BaseValue": 2
+            "name": "Reach",
+            "baseValue": 2
           }
         ],
         "team": "blue"
@@ -28,12 +28,12 @@
         "name": "Totem",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Reach",
-            "BaseValue": 6
+            "name": "Reach",
+            "baseValue": 6
           }
         ],
         "team": "red"
@@ -42,12 +42,12 @@
         "name": "Grunt",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Reach",
-            "BaseValue": 1
+            "name": "Reach",
+            "baseValue": 1
           }
         ],
         "team": "red"
@@ -55,81 +55,81 @@
     ],
     "effects": [
       {
-        "Name": "Pulse",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Pulse",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": {
-            "Type": "AttributeBased",
-            "BackingAttribute": "Reach",
-            "Source": "Target"
+        "area": {
+          "shape": "Sphere",
+          "radius": {
+            "type": "AttributeBased",
+            "backingAttribute": "Reach",
+            "source": "Target"
           },
-          "Affiliation": "Hostile"
+          "affiliation": "Hostile"
         }
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Mage",
-          "InstanceId": "caster",
-          "Position": [
+          "controller": "Mage",
+          "instanceId": "caster",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Totem",
-          "InstanceId": "totem",
-          "Position": [
+          "controller": "Totem",
+          "instanceId": "totem",
+          "position": [
             10,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g1",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g1",
+          "position": [
             15,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g2",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g2",
+          "position": [
             17,
             0,
             0
           ]
         },
         {
-          "Controller": "Totem",
-          "InstanceId": "dud",
-          "Position": [
+          "controller": "Totem",
+          "instanceId": "dud",
+          "position": [
             40,
             0,
             0
           ],
-          "AttributeOverrides": {
+          "attributeOverrides": {
             "Reach": 0
           }
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g3",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g3",
+          "position": [
             41,
             0,
             0

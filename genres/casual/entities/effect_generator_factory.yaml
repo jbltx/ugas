@@ -4,15 +4,15 @@
 # before the multiplicative Prestige / Booster channels apply. Grants Generator.Type.Factory.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Generator_Factory
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: CurrencyPerSecond
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 50.0
-GrantedTags:
+name: GE_Generator_Factory
+durationPolicy: Infinite
+modifiers:
+  - attribute: CurrencyPerSecond
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 50.0
+grantedTags:
   - Generator.Type.Factory
-GameplayCues:
+gameplayCues:
   - GameplayCue.Idle.Build

@@ -12,82 +12,78 @@
   "world": {
     "attributes": [
       {
-        "Name": "A",
-        "BaseValue": 50,
-        "Clamping": {
-          "Max": "B"
-        }
+        "name": "A",
+        "baseValue": 50,
+        "max": "B"
       },
       {
-        "Name": "B",
-        "BaseValue": 0
+        "name": "B",
+        "baseValue": 0
       },
       {
-        "Name": "C",
-        "BaseValue": 10,
-        "Clamping": {
-          "Min": 0,
-          "Max": 10
-        }
+        "name": "C",
+        "baseValue": 10,
+        "min": 0,
+        "max": 10
       }
     ],
     "effects": [
       {
-        "Name": "Drain",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Drain",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "C",
-            "Operation": "Add",
-            "Magnitude": -50
+            "attribute": "C",
+            "operation": "Add",
+            "magnitude": -50
           }
         ]
       },
       {
-        "Name": "Link",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Link",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "B",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "C",
-              "Source": "Target",
-              "Coefficient": 1
+            "attribute": "B",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "C",
+              "source": "Target",
+              "coefficient": 1
             }
           }
         ]
       },
       {
-        "Name": "Surge",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Surge",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "A",
-            "Operation": "Add",
-            "Magnitude": 100
+            "attribute": "A",
+            "operation": "Add",
+            "magnitude": 100
           },
           {
-            "Attribute": "C",
-            "Operation": "Add",
-            "Magnitude": 100
+            "attribute": "C",
+            "operation": "Add",
+            "magnitude": 100
           }
         ]
       },
       {
-        "Name": "Surge2",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Surge2",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "C",
-            "Operation": "Add",
-            "Magnitude": 100
+            "attribute": "C",
+            "operation": "Add",
+            "magnitude": 100
           },
           {
-            "Attribute": "A",
-            "Operation": "Add",
-            "Magnitude": 100
+            "attribute": "A",
+            "operation": "Add",
+            "magnitude": 100
           }
         ]
       }

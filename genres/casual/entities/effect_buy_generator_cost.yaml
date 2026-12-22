@@ -5,11 +5,11 @@
 # magnitude AttributeBased on a price attribute it maintains.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_BuyGeneratorCost
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Currency
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -50.0
+name: GE_BuyGeneratorCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Currency
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -50.0

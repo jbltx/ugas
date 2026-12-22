@@ -11,17 +11,17 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Stun",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ExecutionPolicy": "RunInSequence",
-        "GrantedTags": [
+        "name": "Stun",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "executionPolicy": "RunInSequence",
+        "grantedTags": [
           "State.Stunned"
         ]
       }
@@ -61,20 +61,20 @@
       "save": "mid",
       "effects": [
         {
-          "EffectClass": "Stun",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1,
-          "QueueIndex": 0
+          "effectClass": "Stun",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1,
+          "queueIndex": 0
         },
         {
-          "EffectClass": "Stun",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 2,
-          "QueueIndex": 1
+          "effectClass": "Stun",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 2,
+          "queueIndex": 1
         }
       ]
     },

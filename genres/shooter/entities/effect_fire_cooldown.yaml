@@ -6,10 +6,10 @@
 # evaluate it fails the application (core spec 9.1) and GA_Fire cannot commit.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_FireCooldown
-DurationPolicy: HasDuration
-Duration:
-  Type: CustomCalculation
-  CalculatorClass: MMC_ReciprocalRate
-GrantedTags:
+name: GE_FireCooldown
+durationPolicy: HasDuration
+duration:
+  type: CustomCalculation
+  calculatorClass: MMC_ReciprocalRate
+grantedTags:
   - Cooldown.Ability.Fire

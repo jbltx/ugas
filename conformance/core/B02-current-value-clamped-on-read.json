@@ -10,24 +10,22 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 80,
-        "Clamping": {
-          "Min": 0,
-          "Max": 100
-        }
+        "name": "Health",
+        "baseValue": 80,
+        "min": 0,
+        "max": 100
       }
     ],
     "effects": [
       {
-        "Name": "Fortify",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Modifiers": [
+        "name": "Fortify",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 50
           }
         ]
       }

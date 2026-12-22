@@ -7,25 +7,25 @@
 # Grants Team.State.HighMomentum for cues and AI, and to block a second surge while it runs.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MomentumBoost
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 15.0
-Modifiers:
-  - Attribute: ShotPower
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.20
-    Channel: Momentum
-  - Attribute: PassAccuracy
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.20
-    Channel: Momentum
-GrantedTags:
+name: GE_MomentumBoost
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 15.0
+modifiers:
+  - attribute: ShotPower
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.20
+    channel: Momentum
+  - attribute: PassAccuracy
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.20
+    channel: Momentum
+grantedTags:
   - Team.State.HighMomentum
-GameplayCues:
+gameplayCues:
   - GameplayCue.Team.MomentumSurge

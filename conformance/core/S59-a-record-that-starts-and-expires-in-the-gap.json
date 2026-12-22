@@ -11,19 +11,19 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Charm",
-        "DurationPolicy": "HasDuration",
-        "Duration": 1,
-        "ExecutionPolicy": "RunInSequence",
-        "GrantedAbilities": [
+        "name": "Charm",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "executionPolicy": "RunInSequence",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       }
@@ -59,21 +59,21 @@
       "grants": [],
       "effects": [
         {
-          "EffectClass": "Charm",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 0.5,
-          "QueueIndex": 0,
-          "GrantHandles": 1
+          "effectClass": "Charm",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 0.5,
+          "queueIndex": 0,
+          "grantHandles": 1
         },
         {
-          "EffectClass": "Charm",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1,
-          "QueueIndex": 1
+          "effectClass": "Charm",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1,
+          "queueIndex": 1
         }
       ]
     },

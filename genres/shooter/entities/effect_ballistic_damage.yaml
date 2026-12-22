@@ -8,13 +8,13 @@
 # effect and is never granted to the target.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_BallisticDamage
-DurationPolicy: Instant
-Executions:
-  - CalculatorClass: ExecCalc_HitResolution
-EffectTags:
+name: GE_BallisticDamage
+durationPolicy: Instant
+executions:
+  - calculatorClass: ExecCalc_HitResolution
+effectTags:
   - DamageType.Ballistic
-ApplicationBlockedTags:
+applicationBlockedTags:
   - Immunity.Ballistic
-GameplayCues:
+gameplayCues:
   - GameplayCue.Weapon.Impact

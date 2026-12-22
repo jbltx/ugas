@@ -9,8 +9,8 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "owned_tags": [
@@ -18,37 +18,37 @@
     ],
     "effects": [
       {
-        "Name": "Burning",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Period": {
-          "Period": 1
+        "name": "Burning",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Debuff.Burning"
         ]
       },
       {
-        "Name": "FrostHit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "FrostHit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -20
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -20
           }
         ],
-        "RemoveEffectsWithTags": [
+        "removeEffectsWithTags": [
           "State.Debuff.Burning"
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "State.Immune.Frost"
         ]
       }

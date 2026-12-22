@@ -14,12 +14,12 @@
         "name": "Soldier",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 0
+            "name": "Armor",
+            "baseValue": 0
           }
         ],
         "owned_tags": [
@@ -29,64 +29,64 @@
     ],
     "effects": [
       {
-        "Name": "Bless",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Bless",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       },
       {
-        "Name": "Wound",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Wound",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Camp",
-      "Placements": [
+      "name": "Camp",
+      "placements": [
         {
-          "Controller": "Soldier",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Soldier",
+          "instanceId": "a",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Soldier",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Soldier",
+          "instanceId": "b",
+          "position": [
             10,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Aura",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Aura",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 5,
-          "AppliedEffects": [
+          "radius": 5,
+          "appliedEffects": [
             "Bless"
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Aura"
           ]
         }

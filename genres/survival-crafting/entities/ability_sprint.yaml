@@ -11,38 +11,37 @@
 # is allowed again (Exhausted and Overencumbered both block activation).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Sprint
-Tags:
-  AbilityTags:
-    - Ability.Type.Movement
-  ActivationRequiredTags:
-    - State.Alive
-  ActivationBlockedTags:
-    - Survival.State.Exhausted
-    - Survival.State.Overencumbered
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Sprinting
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_SprintDrain
-  - Type: WaitAny
-    Params:
-      Tasks:
-        - Type: WaitInputRelease
-          Params:
-            InputID: Sprint
-        - Type: WaitTagAdded
-          Params:
-            Tag: Survival.State.Exhausted
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_SprintDrain
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_Sprinting
-Metadata:
-  DisplayName: Sprint
-  Description: Hold to sprint at increased speed, draining stamina
-  Icon: ui/icons/sprint.png
+name: GA_Sprint
+abilityTags:
+  - Ability.Type.Movement
+activationRequiredTags:
+  - State.Alive
+activationBlockedTags:
+  - Survival.State.Exhausted
+  - Survival.State.Overencumbered
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Sprinting
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_SprintDrain
+  - type: WaitAny
+    params:
+      tasks:
+        - type: WaitInputRelease
+          params:
+            inputId: Sprint
+        - type: WaitTagAdded
+          params:
+            tag: Survival.State.Exhausted
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_SprintDrain
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_Sprinting
+metadata:
+  displayName: Sprint
+  description: Hold to sprint at increased speed, draining stamina
+  icon: ui/icons/sprint.png

@@ -9,26 +9,26 @@
   "world": {
     "attributes": [
       {
-        "Name": "Power",
-        "BaseValue": 100
+        "name": "Power",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Might",
-        "DurationPolicy": "HasDuration",
-        "Duration": 8,
-        "Modifiers": [
+        "name": "Might",
+        "durationPolicy": "HasDuration",
+        "duration": 8,
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": 10
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Buff.Might"
         ],
-        "ExecutionPolicy": "RunInParallel"
+        "executionPolicy": "RunInParallel"
       }
     ]
   },

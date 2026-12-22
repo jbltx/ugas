@@ -13,20 +13,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -36,61 +36,61 @@
     ],
     "effects": [
       {
-        "Name": "Scorch",
-        "DurationPolicy": "Infinite",
-        "ExecutionPolicy": "RunInMerge",
-        "Modifiers": [
+        "name": "Scorch",
+        "durationPolicy": "Infinite",
+        "executionPolicy": "RunInMerge",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": -2
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": -2
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Embers",
-      "Placements": [
+      "name": "Embers",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "camper",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "camper",
+          "position": [
             -20,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "A",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "A",
+          "shape": "Sphere",
+          "origin": [
             0,
             0,
             0
           ],
-          "Radius": 6,
-          "AppliedEffects": [
+          "radius": 6,
+          "appliedEffects": [
             "Scorch"
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Hot"
           ]
         },
         {
-          "Name": "B",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "B",
+          "shape": "Sphere",
+          "origin": [
             8,
             0,
             0
           ],
-          "Radius": 6,
-          "AppliedEffects": [
+          "radius": 6,
+          "appliedEffects": [
             "Scorch"
           ],
-          "GrantedTags": [
+          "grantedTags": [
             "Zone.Hot"
           ]
         }

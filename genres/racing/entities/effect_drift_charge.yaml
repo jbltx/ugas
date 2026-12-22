@@ -6,14 +6,14 @@
 # out), which is what makes it last exactly as long as the drift. Vehicle.State.Drifting comes from
 # the ability's ActivationOwnedTags, not from this effect.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_DriftCharge
-DurationPolicy: Infinite
-Period:
-  Period: 0.5
-  ExecuteOnApplication: false
-Modifiers:
-  - Attribute: Boost
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 10.0
+name: GE_DriftCharge
+durationPolicy: Infinite
+period:
+  period: 0.5
+  executeOnApplication: false
+modifiers:
+  - attribute: Boost
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 10.0

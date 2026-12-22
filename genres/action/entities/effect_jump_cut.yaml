@@ -5,12 +5,12 @@
 # Channel JumpControl: a channel's factor is (1 + sum of magnitudes) = 1 + 1.5 = 2.5x gravity.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_JumpCut
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: GravityScale
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.5
-    Channel: JumpControl
+name: GE_JumpCut
+durationPolicy: Infinite
+modifiers:
+  - attribute: GravityScale
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 1.5
+    channel: JumpControl

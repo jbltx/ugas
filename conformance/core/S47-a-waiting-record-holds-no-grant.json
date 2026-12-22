@@ -12,19 +12,19 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Stance",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ExecutionPolicy": "RunInSequence",
-        "GrantedAbilities": [
+        "name": "Stance",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "executionPolicy": "RunInSequence",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Parry"
+            "abilityClass": "Parry"
           }
         ]
       }
@@ -59,21 +59,21 @@
       "grants": [],
       "effects": [
         {
-          "EffectClass": "Stance",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 1,
-          "QueueIndex": 0,
-          "GrantHandles": 1
+          "effectClass": "Stance",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1,
+          "queueIndex": 0,
+          "grantHandles": 1
         },
         {
-          "EffectClass": "Stance",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "RemainingDuration": 2,
-          "QueueIndex": 1
+          "effectClass": "Stance",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 2,
+          "queueIndex": 1
         }
       ]
     },

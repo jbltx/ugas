@@ -10,20 +10,20 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Armed",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "MaxInstances": 1,
-        "OverflowPolicy": "ReplaceOldest",
-        "GrantedAbilities": [
+        "name": "Armed",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "maxInstances": 1,
+        "overflowPolicy": "ReplaceOldest",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           }
         ]
       }

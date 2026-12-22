@@ -1,6 +1,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
-Tags:
-  - Tag: Ability.Type.Spell
-    Description: Classifies GA_Fireball
-  - Tag: Cooldown.Ability.Fireball
-    Description: Held while GA_Fireball is on cooldown
+tags:
+  - tag: Ability.Type.Spell
+    description: Classifies GA_Fireball
+  - tag: Cooldown.Ability.Fireball
+    description: Held while GA_Fireball is on cooldown

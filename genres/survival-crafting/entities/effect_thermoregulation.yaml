@@ -11,17 +11,17 @@
 # 37 - 4 x 0.9^n, so from 33 the survivor is back at or above 36 after 14 executions.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Thermoregulation
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: false
-Modifiers:
-  - Attribute: BodyTemperature
-    Operation: Add
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: BodyTemperature
-      Source: Target
-      PreMultiplyAdditive: -37.0
-      Coefficient: -0.1
+name: GE_Thermoregulation
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: false
+modifiers:
+  - attribute: BodyTemperature
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: BodyTemperature
+      source: Target
+      preMultiplyAdditive: -37.0
+      coefficient: -0.1

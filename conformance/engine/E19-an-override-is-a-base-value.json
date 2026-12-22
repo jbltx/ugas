@@ -14,41 +14,39 @@
         "name": "Guard",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100,
-            "Clamping": {
-              "Min": 0,
-              "Max": 100
-            }
+            "name": "Health",
+            "baseValue": 100,
+            "min": 0,
+            "max": 100
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -30
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -30
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Gate",
-      "Placements": [
+      "name": "Gate",
+      "placements": [
         {
-          "Controller": "Guard",
-          "InstanceId": "veteran",
-          "Position": [
+          "controller": "Guard",
+          "instanceId": "veteran",
+          "position": [
             0,
             0,
             0
           ],
-          "AttributeOverrides": {
+          "attributeOverrides": {
             "Health": 500
           }
         }

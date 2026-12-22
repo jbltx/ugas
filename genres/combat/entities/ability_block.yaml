@@ -9,29 +9,28 @@
 # recovery. Each blocked hit chips GuardHealth; the guard break at GuardHealth 0 is an engine seam.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Block
-Tags:
-  AbilityTags:
-    - Ability.Type.Block
-  ActivationRequiredTags:
-    - State.Combat
-  ActivationBlockedTags:
-    - Combat.State.Hitstun
-    - Combat.State.Blockstun
-    - Combat.State.Staggered
-    - Combat.Move.Startup
-    - Combat.Move.Recovery
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Blocking
-  - Type: WaitInputRelease
-    Params:
-      InputID: Block
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_Blocking
-Metadata:
-  DisplayName: Block
-  Description: Hold to guard, reducing damage and gaining blockstun instead of hitstun on contact
-  Icon: ui/icons/block.png
+name: GA_Block
+abilityTags:
+  - Ability.Type.Block
+activationRequiredTags:
+  - State.Combat
+activationBlockedTags:
+  - Combat.State.Hitstun
+  - Combat.State.Blockstun
+  - Combat.State.Staggered
+  - Combat.Move.Startup
+  - Combat.Move.Recovery
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Blocking
+  - type: WaitInputRelease
+    params:
+      inputId: Block
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_Blocking
+metadata:
+  displayName: Block
+  description: Hold to guard, reducing damage and gaining blockstun instead of hitstun on contact
+  icon: ui/icons/block.png

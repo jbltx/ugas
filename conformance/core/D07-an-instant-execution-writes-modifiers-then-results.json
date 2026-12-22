@@ -12,64 +12,62 @@
     "seed": "42",
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": 100
-        }
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": 100
       }
     ],
     "effects": [
       {
-        "Name": "Set",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Set",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Override",
-            "Magnitude": 50
+            "attribute": "Health",
+            "operation": "Override",
+            "magnitude": 50
           }
         ],
-        "Executions": [
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": 10
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": 10
             }
           }
         ]
       },
       {
-        "Name": "Restore",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Restore",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Override",
-            "Magnitude": 100
+            "attribute": "Health",
+            "operation": "Override",
+            "magnitude": 100
           }
         ]
       },
       {
-        "Name": "Surge",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Surge",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 50
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 50
           }
         ],
-        "Executions": [
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 2,
-              "Scale": -60
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 2,
+              "scale": -60
             }
           }
         ]

@@ -3,11 +3,11 @@
 # tackled - that is how a skill move "beats a defender" in data.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_SkillMove
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 0.6
-ExecutionPolicy: RunInMerge
-GrantedTags:
+name: GE_SkillMove
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 0.6
+executionPolicy: RunInMerge
+grantedTags:
   - Athlete.State.Evading

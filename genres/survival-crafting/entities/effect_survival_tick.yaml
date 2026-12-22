@@ -8,10 +8,10 @@
 # OR the individual GE_Starvation / GE_Dehydration / GE_Hypothermia drains.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_SurvivalTick
-DurationPolicy: Infinite
-Period:
-  Period: 1.0
-  ExecuteOnApplication: true
-Executions:
-  - CalculatorClass: ExecCalc_SurvivalTick
+name: GE_SurvivalTick
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: true
+executions:
+  - calculatorClass: ExecCalc_SurvivalTick

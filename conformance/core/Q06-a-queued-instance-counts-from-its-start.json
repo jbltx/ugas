@@ -10,25 +10,25 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ExecutionPolicy": "RunInSequence",
-        "GameplayCues": [
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "executionPolicy": "RunInSequence",
+        "gameplayCues": [
           "GameplayCue.Fire"
         ]
       },
       {
-        "Name": "Lamp",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "GameplayCues": [
+        "name": "Lamp",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "gameplayCues": [
           "GameplayCue.Fire"
         ]
       }

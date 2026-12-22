@@ -17,8 +17,8 @@
         "name": "Mage",
         "attributes": [
           {
-            "Name": "Power",
-            "BaseValue": 30
+            "name": "Power",
+            "baseValue": 30
           }
         ]
       },
@@ -26,51 +26,51 @@
         "name": "Ally",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 50
+            "name": "Health",
+            "baseValue": 50
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Boost",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Boost",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": 10
           }
         ],
-        "GrantedAbilities": [
+        "grantedAbilities": [
           {
-            "AbilityClass": "Channel"
+            "abilityClass": "Channel"
           }
         ]
       },
       {
-        "Name": "Focus",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Focus",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       },
       {
-        "Name": "Aura",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Aura",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Power",
-              "Source": "Source"
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Power",
+              "source": "Source"
             }
           }
         ]
@@ -78,44 +78,42 @@
     ],
     "abilities": [
       {
-        "Name": "Channel",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Channeling"
-          ]
-        },
-        "Tasks": [
+        "name": "Channel",
+        "activationOwnedTags": [
+          "State.Channeling"
+        ],
+        "tasks": [
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Focus"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Focus"
             }
           },
           {
-            "Type": "WaitDelay",
-            "Params": {
-              "Duration": 10
+            "type": "WaitDelay",
+            "params": {
+              "duration": 10
             }
           },
           {
-            "Type": "RemoveEffectFromOwner",
-            "Params": {
-              "EffectClass": "Focus"
+            "type": "RemoveEffectFromOwner",
+            "params": {
+              "effectClass": "Focus"
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Tower",
-      "Placements": [
+      "name": "Tower",
+      "placements": [
         {
-          "Controller": "Mage",
-          "InstanceId": "mage"
+          "controller": "Mage",
+          "instanceId": "mage"
         },
         {
-          "Controller": "Ally",
-          "InstanceId": "ally"
+          "controller": "Ally",
+          "instanceId": "ally"
         }
       ]
     }
@@ -179,11 +177,11 @@
       },
       "effects": [
         {
-          "EffectClass": "Boost",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "mage",
-          "GrantHandles": 1
+          "effectClass": "Boost",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "mage",
+          "grantHandles": 1
         }
       ]
     },
@@ -193,11 +191,11 @@
       "controller": "ally",
       "effects": [
         {
-          "EffectClass": "Aura",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "mage",
-          "SourceLastValues": {
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "mage",
+          "sourceLastValues": {
             "Power": 40
           }
         }

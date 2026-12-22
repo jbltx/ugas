@@ -9,9 +9,9 @@
 # from the board; it is NOT a factor of the score).
 # The effect is Instant, so it grants no tag: Puzzle.State.Matching comes from GE_BoardResolving.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_MatchClear
-DurationPolicy: Instant
-Executions:
-  - CalculatorClass: ExecCalc_MatchScore
-GameplayCues:
+name: GE_MatchClear
+durationPolicy: Instant
+executions:
+  - calculatorClass: ExecCalc_MatchScore
+gameplayCues:
   - GameplayCue.Puzzle.MatchClear

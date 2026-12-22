@@ -7,16 +7,16 @@
 # fatigue threshold of 20, where the fatigue seam applies GE_Fatigued and the sprint ends.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_SprintDrain
-DurationPolicy: Infinite
-Period:
-  Period: 0.5
-  ExecuteOnApplication: true
-Modifiers:
-  - Attribute: Stamina
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -4.0
-GrantedTags:
+name: GE_SprintDrain
+durationPolicy: Infinite
+period:
+  period: 0.5
+  executeOnApplication: true
+modifiers:
+  - attribute: Stamina
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -4.0
+grantedTags:
   - Athlete.State.Sprinting

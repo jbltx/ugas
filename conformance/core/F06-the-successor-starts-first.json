@@ -10,34 +10,34 @@
   "world": {
     "attributes": [
       {
-        "Name": "Count",
-        "BaseValue": 0
+        "name": "Count",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Stun",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ExecutionPolicy": "RunInSequence",
-        "GrantedTags": [
+        "name": "Stun",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "executionPolicy": "RunInSequence",
+        "grantedTags": [
           "State.Stunned"
         ],
-        "ExpirationEffects": [
+        "expirationEffects": [
           "Mark"
         ]
       },
       {
-        "Name": "Mark",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Mark",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Count",
-            "Operation": "Add",
-            "Magnitude": 1
+            "attribute": "Count",
+            "operation": "Add",
+            "magnitude": 1
           }
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "State.Stunned"
         ]
       }

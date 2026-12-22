@@ -11,27 +11,27 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 200
+        "name": "Health",
+        "baseValue": 200
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Period": {
-          "Period": 1
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "period": {
+          "period": 1
         },
-        "ExecutionPolicy": "RunInMerge",
-        "Modifiers": [
+        "executionPolicy": "RunInMerge",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Value": -1,
-              "Curve": "BurnByLevel"
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "BurnByLevel"
             }
           }
         ]
@@ -39,15 +39,15 @@
     ],
     "curves": [
       {
-        "Name": "BurnByLevel",
-        "Points": [
+        "name": "BurnByLevel",
+        "points": [
           {
-            "In": 1,
-            "Out": 5
+            "in": 1,
+            "out": 5
           },
           {
-            "In": 4,
-            "Out": 20
+            "in": 4,
+            "out": 20
           }
         ]
       }

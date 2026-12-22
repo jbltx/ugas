@@ -10,22 +10,22 @@
 # like the shooter's Aim and Attachments channels compose on Spread.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Blocking
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: IncomingDamage
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.6
-    Channel: Block
-  - Attribute: MoveSpeed
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.5
-    Channel: Block
-GrantedTags:
+name: GE_Blocking
+durationPolicy: Infinite
+modifiers:
+  - attribute: IncomingDamage
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.6
+    channel: Block
+  - attribute: MoveSpeed
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.5
+    channel: Block
+grantedTags:
   - Combat.State.Blocking
-GameplayCues:
+gameplayCues:
   - GameplayCue.Combat.Guard

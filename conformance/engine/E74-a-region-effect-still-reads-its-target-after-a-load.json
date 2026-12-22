@@ -15,20 +15,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -38,57 +38,57 @@
     ],
     "effects": [
       {
-        "Name": "Glow",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Glow",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Vigor",
-              "Source": "Source",
-              "Coefficient": 1
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Vigor",
+              "source": "Source",
+              "coefficient": 1
             }
           }
         ]
       },
       {
-        "Name": "Tonic",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Tonic",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Vigor",
-            "Operation": "Add",
-            "Magnitude": 3
+            "attribute": "Vigor",
+            "operation": "Add",
+            "magnitude": 3
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Smithy",
-      "Placements": [
+      "name": "Smithy",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "smith",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "smith",
+          "position": [
             0,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Kiln",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Kiln",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 2,
-          "AppliedEffects": [
+          "radius": 2,
+          "appliedEffects": [
             "Glow"
           ]
         }
@@ -144,15 +144,15 @@
       "controller": "smith",
       "effects": [
         {
-          "EffectClass": "Glow",
-          "DurationPolicy": "Infinite",
-          "Level": 1
+          "effectClass": "Glow",
+          "durationPolicy": "Infinite",
+          "level": 1
         }
       ],
       "regions": [
         {
-          "Region": "Kiln",
-          "AppliedEffects": [
+          "region": "Kiln",
+          "appliedEffects": [
             0
           ]
         }
@@ -189,15 +189,15 @@
       },
       "effects": [
         {
-          "EffectClass": "Glow",
-          "DurationPolicy": "Infinite",
-          "Level": 1
+          "effectClass": "Glow",
+          "durationPolicy": "Infinite",
+          "level": 1
         }
       ],
       "regions": [
         {
-          "Region": "Kiln",
-          "AppliedEffects": [
+          "region": "Kiln",
+          "appliedEffects": [
             0
           ]
         }

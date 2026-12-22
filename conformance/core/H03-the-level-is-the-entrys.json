@@ -10,28 +10,28 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Rage",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "GrantedAbilities": [
+        "name": "Rage",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedAbilities": [
           {
-            "AbilityClass": "Roar",
-            "Level": 3
+            "abilityClass": "Roar",
+            "level": 3
           }
         ]
       },
       {
-        "Name": "Calm",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Calm",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Hum"
+            "abilityClass": "Hum"
           }
         ]
       }

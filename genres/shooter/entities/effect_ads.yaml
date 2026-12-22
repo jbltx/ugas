@@ -5,22 +5,22 @@
 # (GE_AttachmentBarrel) multiplies across it. Grants State.Aiming.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_ADS
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: Spread
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.75
-    Channel: Aim
-  - Attribute: MoveSpeed
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.3
-    Channel: Aim
-GrantedTags:
+name: GE_ADS
+durationPolicy: Infinite
+modifiers:
+  - attribute: Spread
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.75
+    channel: Aim
+  - attribute: MoveSpeed
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.3
+    channel: Aim
+grantedTags:
   - State.Aiming
-GameplayCues:
+gameplayCues:
   - GameplayCue.Weapon.ADS

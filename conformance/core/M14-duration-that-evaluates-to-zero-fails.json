@@ -10,41 +10,41 @@
   "world": {
     "attributes": [
       {
-        "Name": "MoveSpeed",
-        "BaseValue": 300
+        "name": "MoveSpeed",
+        "baseValue": 300
       }
     ],
     "effects": [
       {
-        "Name": "Root",
-        "DurationPolicy": "HasDuration",
-        "Duration": {
-          "Type": "ScalableFloat",
-          "Curve": "Fuse"
+        "name": "Root",
+        "durationPolicy": "HasDuration",
+        "duration": {
+          "type": "ScalableFloat",
+          "curve": "Fuse"
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Override",
-            "Magnitude": 0
+            "attribute": "MoveSpeed",
+            "operation": "Override",
+            "magnitude": 0
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Debuff.Rooted"
         ]
       }
     ],
     "curves": [
       {
-        "Name": "Fuse",
-        "Points": [
+        "name": "Fuse",
+        "points": [
           {
-            "In": 1,
-            "Out": 0
+            "in": 1,
+            "out": 0
           },
           {
-            "In": 3,
-            "Out": 4
+            "in": 3,
+            "out": 4
           }
         ]
       }

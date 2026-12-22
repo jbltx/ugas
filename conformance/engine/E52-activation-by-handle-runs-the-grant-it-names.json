@@ -12,60 +12,60 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "grants": [
       {
-        "AbilityClass": "Strike"
+        "abilityClass": "Strike"
       }
     ],
     "curves": [
       {
-        "Name": "Tier",
-        "Points": [
+        "name": "Tier",
+        "points": [
           {
-            "In": 1,
-            "Out": 10
+            "in": 1,
+            "out": 10
           },
           {
-            "In": 2,
-            "Out": 20
+            "in": 2,
+            "out": 20
           },
           {
-            "In": 3,
-            "Out": 30
+            "in": 3,
+            "out": 30
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Sword",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike",
-            "Level": 2
+            "abilityClass": "Strike",
+            "level": 2
           }
         ]
       },
       {
-        "Name": "StrikeCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "StrikeCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Value": -1,
-              "Curve": "Tier"
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "Tier"
             }
           }
         ]
@@ -73,18 +73,16 @@
     ],
     "abilities": [
       {
-        "Name": "Strike",
-        "Cost": "StrikeCost",
-        "Tags": {
-          "ActivationOwnedTags": [
-            "State.Striking"
-          ]
-        },
-        "Tasks": [
+        "name": "Strike",
+        "cost": "StrikeCost",
+        "activationOwnedTags": [
+          "State.Striking"
+        ],
+        "tasks": [
           {
-            "Type": "WaitDelay",
-            "Params": {
-              "Duration": 5
+            "type": "WaitDelay",
+            "params": {
+              "duration": 5
             }
           }
         ]

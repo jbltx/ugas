@@ -15,8 +15,8 @@
         "name": "Hero",
         "attributes": [
           {
-            "Name": "Mana",
-            "BaseValue": 100
+            "name": "Mana",
+            "baseValue": 100
           }
         ],
         "startup_effects": [
@@ -28,8 +28,8 @@
         "name": "Monster",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "monsters"
@@ -37,118 +37,118 @@
     ],
     "effects": [
       {
-        "Name": "Kit",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Strike"
+            "abilityClass": "Strike"
           },
           {
-            "AbilityClass": "Bolt"
+            "abilityClass": "Bolt"
           }
         ]
       },
       {
-        "Name": "StrikeCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "StrikeCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       },
       {
-        "Name": "BoltCost",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "BoltCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       },
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       },
       {
-        "Name": "Mark",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Mark",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Marked"
         ]
       }
     ],
     "abilities": [
       {
-        "Name": "Strike",
-        "Cost": "StrikeCost",
-        "Tasks": [
+        "name": "Strike",
+        "cost": "StrikeCost",
+        "tasks": [
           {
-            "Type": "ApplyEffectToTarget",
-            "Params": {
-              "EffectClass": "Hit",
-              "Affiliation": "Hostile"
+            "type": "ApplyEffectToTarget",
+            "params": {
+              "effectClass": "Hit",
+              "affiliation": "Hostile"
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Mark"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Mark"
             }
           }
         ]
       },
       {
-        "Name": "Bolt",
-        "Cost": "BoltCost",
-        "MaxRange": 10,
-        "Tasks": [
+        "name": "Bolt",
+        "cost": "BoltCost",
+        "maxRange": 10,
+        "tasks": [
           {
-            "Type": "ApplyEffectToTarget",
-            "Params": {
-              "EffectClass": "Hit",
-              "Affiliation": "Hostile"
+            "type": "ApplyEffectToTarget",
+            "params": {
+              "effectClass": "Hit",
+              "affiliation": "Hostile"
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Yard",
-      "Placements": [
+      "name": "Yard",
+      "placements": [
         {
-          "Controller": "Hero",
-          "InstanceId": "hero",
-          "Position": [
+          "controller": "Hero",
+          "instanceId": "hero",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Monster",
-          "InstanceId": "goblin",
-          "Position": [
+          "controller": "Monster",
+          "instanceId": "goblin",
+          "position": [
             3,
             0,
             0
           ]
         },
         {
-          "Controller": "Monster",
-          "InstanceId": "orc",
-          "Position": [
+          "controller": "Monster",
+          "instanceId": "orc",
+          "position": [
             0,
             4,
             0

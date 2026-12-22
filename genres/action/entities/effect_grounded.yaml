@@ -5,7 +5,7 @@
 # removes this effect.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Grounded
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_Grounded
+durationPolicy: Infinite
+grantedTags:
   - State.Grounded

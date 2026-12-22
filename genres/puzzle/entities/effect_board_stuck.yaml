@@ -2,7 +2,7 @@
 # effect when its move search finds nothing and removes it after reshuffling. While it is active
 # Puzzle.State.Stuck blocks GA_SwapTiles and GA_UseHint.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_BoardStuck
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_BoardStuck
+durationPolicy: Infinite
+grantedTags:
   - Puzzle.State.Stuck

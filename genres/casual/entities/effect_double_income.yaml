@@ -6,19 +6,19 @@
 # UI can show the boosted state and other systems can gate on it. GA_Boost (ability_boost.yaml) applies it.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_DoubleIncome
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 60.0
-Modifiers:
-  - Attribute: CurrencyPerSecond
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.0
-    Channel: Booster
-GrantedTags:
+name: GE_DoubleIncome
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 60.0
+modifiers:
+  - attribute: CurrencyPerSecond
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 1.0
+    channel: Booster
+grantedTags:
   - Booster.State.DoubleIncome
-GameplayCues:
+gameplayCues:
   - GameplayCue.Idle.Boost

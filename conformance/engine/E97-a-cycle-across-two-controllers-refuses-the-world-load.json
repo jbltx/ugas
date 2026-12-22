@@ -15,71 +15,71 @@
         "name": "Unit",
         "attributes": [
           {
-            "Name": "Strength",
-            "BaseValue": 10
+            "name": "Strength",
+            "baseValue": 10
           },
           {
-            "Name": "Might",
-            "BaseValue": 0
+            "name": "Might",
+            "baseValue": 0
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Lend",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Lend",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Might",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Strength",
-              "Source": "Source",
-              "Coefficient": 1
+            "attribute": "Might",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Strength",
+              "source": "Source",
+              "coefficient": 1
             }
           }
         ]
       },
       {
-        "Name": "Borrow",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Borrow",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Strength",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Might",
-              "Source": "Source",
-              "Coefficient": 1
+            "attribute": "Strength",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Might",
+              "source": "Source",
+              "coefficient": 1
             }
           }
         ]
       },
       {
-        "Name": "Train",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Train",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Strength",
-            "Operation": "Add",
-            "Magnitude": 5
+            "attribute": "Strength",
+            "operation": "Add",
+            "magnitude": 5
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Yard",
-      "Placements": [
+      "name": "Yard",
+      "placements": [
         {
-          "Controller": "Unit",
-          "InstanceId": "a"
+          "controller": "Unit",
+          "instanceId": "a"
         },
         {
-          "Controller": "Unit",
-          "InstanceId": "b"
+          "controller": "Unit",
+          "instanceId": "b"
         }
       ]
     }

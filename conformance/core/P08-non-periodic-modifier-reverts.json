@@ -10,27 +10,25 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": 100
-        }
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": 100
       }
     ],
     "effects": [
       {
-        "Name": "GE_Burning",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "Modifiers": [
+        "name": "GE_Burning",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Debuff.Burning",
           "State.Element.Fire"
         ]

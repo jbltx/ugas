@@ -14,8 +14,8 @@
         "name": "Mage",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "blue"
@@ -24,8 +24,8 @@
         "name": "Grunt",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "red"
@@ -33,81 +33,81 @@
     ],
     "effects": [
       {
-        "Name": "Blast",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Blast",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "State.Shielded"
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": 10,
-          "Affiliation": "Hostile",
-          "MaxTargets": 3
+        "area": {
+          "shape": "Sphere",
+          "radius": 10,
+          "affiliation": "Hostile",
+          "maxTargets": 3
         }
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Mage",
-          "InstanceId": "caster",
-          "Position": [
+          "controller": "Mage",
+          "instanceId": "caster",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g1",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g1",
+          "position": [
             9,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g2",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g2",
+          "position": [
             2,
             0,
             0
           ],
-          "StartupTags": [
+          "startupTags": [
             "State.Shielded"
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g3",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g3",
+          "position": [
             5,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g4",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g4",
+          "position": [
             8,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "g5",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "g5",
+          "position": [
             20,
             0,
             0

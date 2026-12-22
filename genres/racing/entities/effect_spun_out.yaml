@@ -3,10 +3,10 @@
 # Vehicle.State.SpunOut, which blocks GA_NitroBoost and GA_Drift, ends a drift in progress
 # (GA_Drift waits on the tag) and deactivates the RacingOnTrack action set.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_SpunOut
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 2.0
-GrantedTags:
+name: GE_SpunOut
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 2.0
+grantedTags:
   - Vehicle.State.SpunOut

@@ -14,33 +14,32 @@
 # Example: held from t = 0 and released at t = 1.6 -> ticks at 0.5, 1.0, 1.5 -> +30 Boost, and no
 # further tick after the release.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Drift
-Tags:
-  AbilityTags:
-    - Ability.Type.Handling
-  ActivationRequiredTags:
-    - Vehicle
-  ActivationBlockedTags:
-    - Vehicle.State.SpunOut
-  ActivationOwnedTags:
-    - Vehicle.State.Drifting
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_DriftCharge
-  - Type: WaitAny
-    Params:
-      Tasks:
-        - Type: WaitInputRelease
-          Params:
-            InputID: Drift
-        - Type: WaitTagAdded
-          Params:
-            Tag: Vehicle.State.SpunOut
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_DriftCharge
-Metadata:
-  DisplayName: Drift
-  Description: Hold to slide through corners, building boost charge while the slide lasts
-  Icon: ui/icons/drift.png
+name: GA_Drift
+abilityTags:
+  - Ability.Type.Handling
+activationRequiredTags:
+  - Vehicle
+activationBlockedTags:
+  - Vehicle.State.SpunOut
+activationOwnedTags:
+  - Vehicle.State.Drifting
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_DriftCharge
+  - type: WaitAny
+    params:
+      tasks:
+        - type: WaitInputRelease
+          params:
+            inputId: Drift
+        - type: WaitTagAdded
+          params:
+            tag: Vehicle.State.SpunOut
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_DriftCharge
+metadata:
+  displayName: Drift
+  description: Hold to slide through corners, building boost charge while the slide lasts
+  icon: ui/icons/drift.png

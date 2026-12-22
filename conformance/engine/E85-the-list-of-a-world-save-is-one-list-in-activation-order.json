@@ -14,52 +14,52 @@
         "name": "Unit",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Poison",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1
+        "name": "Poison",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       },
       {
-        "Name": "Regen",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1
+        "name": "Regen",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": 2
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 2
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Unit",
-          "InstanceId": "g1"
+          "controller": "Unit",
+          "instanceId": "g1"
         },
         {
-          "Controller": "Unit",
-          "InstanceId": "g2"
+          "controller": "Unit",
+          "instanceId": "g2"
         }
       ]
     }
@@ -155,13 +155,13 @@
       },
       "effects": [
         {
-          "EffectClass": "Poison",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "g1",
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 0
+          "effectClass": "Poison",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "g1",
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 0
           }
         }
       ]

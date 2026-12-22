@@ -7,12 +7,12 @@
 # removed when it expires; its removal handler (core spec §12) plays the building-finished flourish.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Constructing
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 20.0
-GrantedTags:
+name: GE_Constructing
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 20.0
+grantedTags:
   - Unit.State.Constructing
-GameplayCues:
+gameplayCues:
   - GameplayCue.Unit.ConstructionComplete

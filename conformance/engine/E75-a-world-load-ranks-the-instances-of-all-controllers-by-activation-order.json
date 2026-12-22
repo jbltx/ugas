@@ -16,8 +16,8 @@
         "name": "Dancer",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       },
@@ -25,58 +25,58 @@
         "name": "Drummer",
         "attributes": [
           {
-            "Name": "Tempo",
-            "BaseValue": 10
+            "name": "Tempo",
+            "baseValue": 10
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Crescendo",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "Period": {
-          "Period": 1
+        "name": "Crescendo",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Tempo",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Tempo",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       },
       {
-        "Name": "Sway",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "Period": {
-          "Period": 1
+        "name": "Sway",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "period": {
+          "period": 1
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Tempo",
-              "Coefficient": 1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Tempo",
+              "coefficient": 1
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Stage",
-      "Placements": [
+      "name": "Stage",
+      "placements": [
         {
-          "Controller": "Dancer",
-          "InstanceId": "dancer"
+          "controller": "Dancer",
+          "instanceId": "dancer"
         },
         {
-          "Controller": "Drummer",
-          "InstanceId": "drummer"
+          "controller": "Drummer",
+          "instanceId": "drummer"
         }
       ]
     }
@@ -136,16 +136,16 @@
       "controller": "dancer",
       "effects": [
         {
-          "EffectClass": "Sway",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "drummer",
-          "RemainingDuration": 2.5,
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 0
+          "effectClass": "Sway",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "drummer",
+          "remainingDuration": 2.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 0
           },
-          "SourceLastValues": {
+          "sourceLastValues": {
             "Tempo": 10
           }
         }

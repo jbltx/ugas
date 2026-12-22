@@ -15,8 +15,8 @@
         "name": "Mage",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "blue",
@@ -26,8 +26,8 @@
         "name": "Grunt",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ],
         "team": "red",
@@ -36,47 +36,47 @@
     ],
     "effects": [
       {
-        "Name": "Kit",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Storm"
+            "abilityClass": "Storm"
           }
         ]
       },
       {
-        "Name": "Spark",
-        "DurationPolicy": "Instant",
-        "Executions": [
+        "name": "Spark",
+        "durationPolicy": "Instant",
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ],
-        "ApplicationBlockedTags": [
+        "applicationBlockedTags": [
           "State.Shielded"
         ],
-        "Area": {
-          "Shape": "Sphere",
-          "Radius": 10,
-          "Affiliation": "Hostile",
-          "MaxTargets": 3
+        "area": {
+          "shape": "Sphere",
+          "radius": 10,
+          "affiliation": "Hostile",
+          "maxTargets": 3
         }
       },
       {
-        "Name": "Jolt",
-        "DurationPolicy": "Instant",
-        "Executions": [
+        "name": "Jolt",
+        "durationPolicy": "Instant",
+        "executions": [
           {
-            "Roll": {
-              "Attribute": "Health",
-              "Min": 1,
-              "Max": 7,
-              "Scale": -1
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
             }
           }
         ]
@@ -84,79 +84,79 @@
     ],
     "abilities": [
       {
-        "Name": "Storm",
-        "Tasks": [
+        "name": "Storm",
+        "tasks": [
           {
-            "Type": "ApplyEffectToTarget",
-            "Params": {
-              "EffectClass": "Spark"
+            "type": "ApplyEffectToTarget",
+            "params": {
+              "effectClass": "Spark"
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Spark"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Spark"
             }
           },
           {
-            "Type": "ApplyEffectToOwner",
-            "Params": {
-              "EffectClass": "Jolt"
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Jolt"
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Field",
-      "Placements": [
+      "name": "Field",
+      "placements": [
         {
-          "Controller": "Mage",
-          "InstanceId": "hero",
-          "Position": [
+          "controller": "Mage",
+          "instanceId": "hero",
+          "position": [
             0,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "ghost"
+          "controller": "Grunt",
+          "instanceId": "ghost"
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "c",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "c",
+          "position": [
             6,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "b",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "b",
+          "position": [
             4,
             0,
             0
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "a",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "a",
+          "position": [
             2,
             0,
             0
           ],
-          "StartupTags": [
+          "startupTags": [
             "State.Shielded"
           ]
         },
         {
-          "Controller": "Grunt",
-          "InstanceId": "d",
-          "Position": [
+          "controller": "Grunt",
+          "instanceId": "d",
+          "position": [
             8,
             0,
             0

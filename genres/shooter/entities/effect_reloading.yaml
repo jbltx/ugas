@@ -5,13 +5,13 @@
 # then applies GE_Reload; if the reload is cancelled GA_Reload's cleanup task removes it early.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Reloading
-DurationPolicy: HasDuration
-Duration:
-  Type: AttributeBased
-  BackingAttribute: ReloadTime
-  Source: Source
-GrantedTags:
+name: GE_Reloading
+durationPolicy: HasDuration
+duration:
+  type: AttributeBased
+  backingAttribute: ReloadTime
+  source: Source
+grantedTags:
   - State.Reloading
-GameplayCues:
+gameplayCues:
   - GameplayCue.Weapon.Reload

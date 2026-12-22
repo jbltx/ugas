@@ -6,45 +6,45 @@
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: SelectTile
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: SelectTile
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Swap
-Metadata:
-  DisplayName: Select Tile
-  Description: Tap/click a tile to pick it; tap an adjacent tile to confirm a swap
-  Icon: ui/icons/select_tile.png
-  Category: Board
+metadata:
+  displayName: Select Tile
+  description: Tap/click a tile to pick it; tap an adjacent tile to confirm a swap
+  icon: ui/icons/select_tile.png
+  category: Board
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: ActivatePowerup
-ValueType: Digital
-TriggerBehavior: OnDoubleTap
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: ActivatePowerup
+valueType: Digital
+triggerBehavior: OnDoubleTap
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Powerup
-Metadata:
-  DisplayName: Activate Powerup
-  Description: Double-tap a special tile to detonate its payload
-  Icon: ui/icons/powerup.png
-  Category: Board
+metadata:
+  displayName: Activate Powerup
+  description: Double-tap a special tile to detonate its payload
+  icon: ui/icons/powerup.png
+  category: Board
 
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
-Name: UseHint
-ValueType: Digital
-TriggerBehavior: OnPressed
-ConsumeInput: true
-Tags:
-  ActionTags:
+name: UseHint
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
     - Ability.Type.Hint
-Metadata:
-  DisplayName: Use Hint
-  Description: Request a highlighted legal move
-  Icon: ui/icons/hint.png
-  Category: Assist
+metadata:
+  displayName: Use Hint
+  description: Request a highlighted legal move
+  icon: ui/icons/hint.png
+  category: Assist

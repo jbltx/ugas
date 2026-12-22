@@ -5,15 +5,15 @@
 # Generator.Type.Mine (AllowMultiple) so the engine can count installed mines.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Generator_Mine
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: CurrencyPerSecond
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 5.0
-GrantedTags:
+name: GE_Generator_Mine
+durationPolicy: Infinite
+modifiers:
+  - attribute: CurrencyPerSecond
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0
+grantedTags:
   - Generator.Type.Mine
-GameplayCues:
+gameplayCues:
   - GameplayCue.Idle.Build

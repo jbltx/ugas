@@ -2,10 +2,10 @@
 # a booster always ends before the next one can start and the Booster channel never holds two.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_BoostCooldown
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 300.0
-GrantedTags:
+name: GE_BoostCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 300.0
+grantedTags:
   - Cooldown.Ability.Boost

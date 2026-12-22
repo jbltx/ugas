@@ -10,19 +10,19 @@
 # closes the move abilities and the BoardControls action set.
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PhasePlaying
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_PhasePlaying
+durationPolicy: Infinite
+grantedTags:
   - Puzzle.Phase.Playing
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PhaseCleared
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_PhaseCleared
+durationPolicy: Infinite
+grantedTags:
   - Puzzle.Phase.Cleared
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PhaseGameOver
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_PhaseGameOver
+durationPolicy: Infinite
+grantedTags:
   - Puzzle.Phase.GameOver

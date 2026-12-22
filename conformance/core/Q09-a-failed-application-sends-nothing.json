@@ -10,36 +10,36 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Hit",
-        "DurationPolicy": "Instant",
-        "GameplayCues": [
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "gameplayCues": [
           "GameplayCue.Hit"
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "State.Exposed"
         ],
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -10
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
           }
         ]
       },
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "GameplayCues": [
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "gameplayCues": [
           "GameplayCue.Fire"
         ],
-        "ApplicationRequiredTags": [
+        "applicationRequiredTags": [
           "State.Exposed"
         ]
       }

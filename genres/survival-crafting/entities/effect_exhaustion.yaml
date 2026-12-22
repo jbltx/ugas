@@ -5,9 +5,9 @@
 # on the same tag with WaitTagAdded (a sprint in progress ends).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Exhaustion
-DurationPolicy: Infinite
-GrantedTags:
+name: GE_Exhaustion
+durationPolicy: Infinite
+grantedTags:
   - Survival.State.Exhausted
-GameplayCues:
+gameplayCues:
   - GameplayCue.Survival.Exhausted

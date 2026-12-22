@@ -14,8 +14,8 @@
         "id": "victim",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       },
@@ -23,37 +23,37 @@
         "id": "bystander",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Bleed",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Period": {
-          "Period": 1,
-          "ExecuteOnApplication": true
+        "name": "Bleed",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "period": {
+          "period": 1,
+          "executeOnApplication": true
         },
-        "ExecutionPolicy": "RunInSequence",
-        "GrantedTags": [
+        "executionPolicy": "RunInSequence",
+        "grantedTags": [
           "State.Bleeding"
         ],
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ]
       },
       {
-        "Name": "Ward",
-        "DurationPolicy": "Infinite",
-        "GrantedTags": [
+        "name": "Ward",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
           "State.Warded"
         ]
       }

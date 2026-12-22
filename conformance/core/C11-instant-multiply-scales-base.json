@@ -9,41 +9,41 @@
   "world": {
     "attributes": [
       {
-        "Name": "Gold",
-        "BaseValue": 100
+        "name": "Gold",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Double",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Double",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Gold",
-            "Operation": "Multiply",
-            "Magnitude": 1.0
+            "attribute": "Gold",
+            "operation": "Multiply",
+            "magnitude": 1.0
           }
         ]
       },
       {
-        "Name": "Tax",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Tax",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Gold",
-            "Operation": "Multiply",
-            "Magnitude": -0.25
+            "attribute": "Gold",
+            "operation": "Multiply",
+            "magnitude": -0.25
           }
         ]
       },
       {
-        "Name": "Nothing",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Nothing",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Gold",
-            "Operation": "Multiply",
-            "Magnitude": 0
+            "attribute": "Gold",
+            "operation": "Multiply",
+            "magnitude": 0
           }
         ]
       }

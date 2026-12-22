@@ -12,30 +12,30 @@
   "world": {
     "attributes": [
       {
-        "Name": "Speed",
-        "BaseValue": 100
+        "name": "Speed",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Root",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Root",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Speed",
-            "Operation": "Override",
-            "Magnitude": 50
+            "attribute": "Speed",
+            "operation": "Override",
+            "magnitude": 50
           }
         ]
       },
       {
-        "Name": "Dash",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Dash",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Speed",
-            "Operation": "Override",
-            "Magnitude": 80
+            "attribute": "Speed",
+            "operation": "Override",
+            "magnitude": 80
           }
         ]
       }
@@ -69,16 +69,16 @@
       "save": "mid",
       "effects": [
         {
-          "EffectClass": "Root",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller"
+          "effectClass": "Root",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
         },
         {
-          "EffectClass": "Dash",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller"
+          "effectClass": "Dash",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
         }
       ]
     },

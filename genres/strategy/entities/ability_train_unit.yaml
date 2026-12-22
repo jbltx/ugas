@@ -9,21 +9,20 @@
 # commander trains one unit at a time. When the ability ends the title spawns the unit (engine
 # seam). A cancelled training is not refunded (§8.6).
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_TrainUnit
-Tags:
-  AbilityTags:
-    - Ability.Type.Train
-  ActivationRequiredTags:
-    - State.Alive
-  ActivationBlockedTags:
-    - Commander.State.SupplyCapped
-Cost: GE_TrainCost
-Cooldown: GE_TrainCooldown
-Tasks:
-  - Type: WaitDelay
-    Params:
-      Duration: 15.0
-Metadata:
-  DisplayName: Train Unit
-  Description: Spend minerals and supply to produce a unit over time
-  Icon: ui/icons/train.png
+name: GA_TrainUnit
+abilityTags:
+  - Ability.Type.Train
+activationRequiredTags:
+  - State.Alive
+activationBlockedTags:
+  - Commander.State.SupplyCapped
+cost: GE_TrainCost
+cooldown: GE_TrainCooldown
+tasks:
+  - type: WaitDelay
+    params:
+      duration: 15.0
+metadata:
+  displayName: Train Unit
+  description: Spend minerals and supply to produce a unit over time
+  icon: ui/icons/train.png

@@ -9,34 +9,32 @@
   "world": {
     "attributes": [
       {
-        "Name": "Speed",
-        "BaseValue": 100,
-        "Clamping": {
-          "Min": 0,
-          "Max": 200
-        }
+        "name": "Speed",
+        "baseValue": 100,
+        "min": 0,
+        "max": 200
       }
     ],
     "effects": [
       {
-        "Name": "Haste",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Haste",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Speed",
-            "Operation": "Override",
-            "Magnitude": 500
+            "attribute": "Speed",
+            "operation": "Override",
+            "magnitude": 500
           }
         ]
       },
       {
-        "Name": "Reverse",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Reverse",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Speed",
-            "Operation": "Override",
-            "Magnitude": -5
+            "attribute": "Speed",
+            "operation": "Override",
+            "magnitude": -5
           }
         ]
       }

@@ -11,46 +11,45 @@
 # Cannot start while in hitstun, blockstun, staggered, blocking, or during any wind-up.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_HeavyAttack
-Tags:
-  AbilityTags:
-    - Ability.Type.Heavy
-  CancelAbilitiesWithTags:
-    - Ability.Type.Light
-  ActivationRequiredTags:
-    - State.Combat
-  ActivationBlockedTags:
-    - Combat.State.Hitstun
-    - Combat.State.Blockstun
-    - Combat.State.Staggered
-    - Combat.State.Blocking
-    - Combat.Move.Startup
-Cooldown: GE_HeavyAttackCooldown
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_MoveStartup
-  - Type: WaitDelay
-    Params:
-      Duration: 0.2
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_MoveStartup
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: GE_MeleeDamage
-      MaxRange: 1.8
-      Affiliation: Hostile
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_MoveRecovery
-  - Type: WaitDelay
-    Params:
-      Duration: 0.35
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_MoveRecovery
-Metadata:
-  DisplayName: Heavy Attack
-  Description: A slow, heavy blow that cancels light-attack recovery and deals heavy poise/guard damage
-  Icon: ui/icons/heavy_attack.png
+name: GA_HeavyAttack
+abilityTags:
+  - Ability.Type.Heavy
+cancelAbilitiesWithTags:
+  - Ability.Type.Light
+activationRequiredTags:
+  - State.Combat
+activationBlockedTags:
+  - Combat.State.Hitstun
+  - Combat.State.Blockstun
+  - Combat.State.Staggered
+  - Combat.State.Blocking
+  - Combat.Move.Startup
+cooldown: GE_HeavyAttackCooldown
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_MoveStartup
+  - type: WaitDelay
+    params:
+      duration: 0.2
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_MoveStartup
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_MeleeDamage
+      maxRange: 1.8
+      affiliation: Hostile
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_MoveRecovery
+  - type: WaitDelay
+    params:
+      duration: 0.35
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_MoveRecovery
+metadata:
+  displayName: Heavy Attack
+  description: A slow, heavy blow that cancels light-attack recovery and deals heavy poise/guard damage
+  icon: ui/icons/heavy_attack.png

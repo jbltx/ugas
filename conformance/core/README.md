@@ -67,16 +67,16 @@ non-finite numbers are rejected before validation.
   "comment": "Why the numbers are what they are.",
   "world": {
     "attributes": [
-      {"Name": "MaxHealth", "BaseValue": 100},
-      {"Name": "Health", "BaseValue": 100, "Clamping": {"Min": 0, "Max": "MaxHealth"}}
+      {"name": "MaxHealth", "baseValue": 100},
+      {"name": "Health", "baseValue": 100, "min": 0, "max": "MaxHealth"}
     ],
     "effects": [
-      {"Name": "Vigor", "DurationPolicy": "HasDuration", "Duration": 5,
-       "Modifiers": [{"Attribute": "MaxHealth", "Operation": "Add", "Magnitude": 50}]},
-      {"Name": "Heal", "DurationPolicy": "Instant",
-       "Modifiers": [{"Attribute": "Health", "Operation": "Add", "Magnitude": 50}]},
-      {"Name": "Hit", "DurationPolicy": "Instant",
-       "Modifiers": [{"Attribute": "Health", "Operation": "Add", "Magnitude": -30}]}
+      {"name": "Vigor", "durationPolicy": "HasDuration", "duration": 5,
+       "modifiers": [{"attribute": "MaxHealth", "operation": "Add", "magnitude": 50}]},
+      {"name": "Heal", "durationPolicy": "Instant",
+       "modifiers": [{"attribute": "Health", "operation": "Add", "magnitude": 50}]},
+      {"name": "Hit", "durationPolicy": "Instant",
+       "modifiers": [{"attribute": "Health", "operation": "Add", "magnitude": -30}]}
     ]
   },
   "timeline": [
@@ -460,8 +460,8 @@ that the rest of the scenario uses.
 ```json
 "world": {
   "controllers": [
-    {"id": "mage", "attributes": [{"Name": "SpellPower", "BaseValue": 30}]},
-    {"id": "dummy", "attributes": [{"Name": "Health", "BaseValue": 100}], "owned_tags": ["State.Alive"]}
+    {"id": "mage", "attributes": [{"name": "SpellPower", "baseValue": 30}]},
+    {"id": "dummy", "attributes": [{"name": "Health", "baseValue": 100}], "owned_tags": ["State.Alive"]}
   ],
   "effects": [ ... ]
 }
@@ -519,9 +519,9 @@ anchor on the surface of a sphere, or on an anchor within one degree of the surf
 a cone.
 
 ```json
-{"Name": "Blast", "DurationPolicy": "Instant",
- "Modifiers": [{"Attribute": "Health", "Operation": "Add", "Magnitude": -10}],
- "Area": {"Shape": "Sphere", "Radius": 10, "Affiliation": "Hostile", "MaxTargets": 3}}
+{"name": "Blast", "durationPolicy": "Instant",
+ "modifiers": [{"attribute": "Health", "operation": "Add", "magnitude": -10}],
+ "area": {"shape": "Sphere", "radius": 10, "affiliation": "Hostile", "maxTargets": 3}}
 ```
 
 - **An `apply` entry of such an effect is an area application.** The entry's `target`
@@ -581,8 +581,8 @@ In `world.effects`, a modifier's `Magnitude` or an effect's `Duration` is a numb
 with the field names and defaults of the entity schema (§9.4.2):
 
 ```json
-{"Type": "AttributeBased", "BackingAttribute": "SpellPower", "Source": "Source",
- "Coefficient": -1, "PreMultiplyAdditive": 0, "PostMultiplyAdditive": 0, "Snapshot": false}
+{"type": "AttributeBased", "backingAttribute": "SpellPower", "source": "Source",
+ "coefficient": -1, "preMultiplyAdditive": 0, "postMultiplyAdditive": 0, "snapshot": false}
 ```
 
 `Type` and `BackingAttribute` are required. `Source` reads the instigator (the entry's
@@ -695,17 +695,17 @@ loader. Its placements are the controllers.
 ```json
 "world": {
   "configurations": [
-    {"name": "Soldier", "attributes": [{"Name": "Health", "BaseValue": 100}],
+    {"name": "Soldier", "attributes": [{"name": "Health", "baseValue": 100}],
      "owned_tags": ["Unit"], "startup_effects": ["Wound"], "team": "red"}
   ],
   "effects": [ ... ],
   "scene": {
-    "Name": "S",
-    "Placements": [{"Controller": "Soldier", "InstanceId": "elite", "Position": [0, 0, 0],
-                    "Team": "blue", "StartupTags": ["Rank.Elite"], "StartupEffects": [{"EffectClass": "EliteArmor"}],
-                    "AttributeOverrides": {"Health": 300}}],
-    "Regions": [{"Name": "Swamp", "Shape": "Sphere", "Origin": [10, 0, 0], "Radius": 5,
-                 "Filter": {"RequireTags": ["Unit"]}, "AppliedEffects": ["Slow"], "GrantedTags": ["Zone.Swamp"]}]
+    "name": "S",
+    "placements": [{"controller": "Soldier", "instanceId": "elite", "position": [0, 0, 0],
+                    "team": "blue", "startupTags": ["Rank.Elite"], "startupEffects": [{"effectClass": "EliteArmor"}],
+                    "attributeOverrides": {"Health": 300}}],
+    "regions": [{"name": "Swamp", "shape": "Sphere", "origin": [10, 0, 0], "radius": 5,
+                 "filter": {"requireTags": ["Unit"]}, "appliedEffects": ["Slow"], "grantedTags": ["Zone.Swamp"]}]
   }
 }
 ```

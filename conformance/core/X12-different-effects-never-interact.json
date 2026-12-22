@@ -9,42 +9,42 @@
   "world": {
     "attributes": [
       {
-        "Name": "MoveSpeed",
-        "BaseValue": 300
+        "name": "MoveSpeed",
+        "baseValue": 300
       }
     ],
     "effects": [
       {
-        "Name": "ChillA",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "ChillA",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Add",
-            "Magnitude": -50
+            "attribute": "MoveSpeed",
+            "operation": "Add",
+            "magnitude": -50
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Debuff.Chilled"
         ],
-        "ExecutionPolicy": "RunInMerge"
+        "executionPolicy": "RunInMerge"
       },
       {
-        "Name": "ChillB",
-        "DurationPolicy": "HasDuration",
-        "Duration": 4,
-        "Modifiers": [
+        "name": "ChillB",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Add",
-            "Magnitude": -50
+            "attribute": "MoveSpeed",
+            "operation": "Add",
+            "magnitude": -50
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Debuff.Chilled"
         ],
-        "ExecutionPolicy": "RunInMerge"
+        "executionPolicy": "RunInMerge"
       }
     ]
   },

@@ -9,48 +9,48 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       },
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1.0,
-          "ExecuteOnApplication": true
+        "name": "Burn",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1.0,
+          "executeOnApplication": true
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Burning"
         ]
       },
       {
-        "Name": "Chill",
-        "DurationPolicy": "Infinite",
-        "Period": {
-          "Period": 1.0,
-          "ExecuteOnApplication": false
+        "name": "Chill",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1.0,
+          "executeOnApplication": false
         },
-        "Modifiers": [
+        "modifiers": [
           {
-            "Attribute": "Mana",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -5
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Chilled"
         ]
       }

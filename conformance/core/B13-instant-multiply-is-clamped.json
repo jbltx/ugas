@@ -10,23 +10,21 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 80,
-        "Clamping": {
-          "Min": 0,
-          "Max": 100
-        }
+        "name": "Health",
+        "baseValue": 80,
+        "min": 0,
+        "max": 100
       }
     ],
     "effects": [
       {
-        "Name": "Surge",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Surge",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Multiply",
-            "Magnitude": 1.0
+            "attribute": "Health",
+            "operation": "Multiply",
+            "magnitude": 1.0
           }
         ]
       }

@@ -14,20 +14,20 @@
         "name": "Walker",
         "attributes": [
           {
-            "Name": "Health",
-            "BaseValue": 100
+            "name": "Health",
+            "baseValue": 100
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           },
           {
-            "Name": "Vigor",
-            "BaseValue": 12
+            "name": "Vigor",
+            "baseValue": 12
           }
         ],
         "owned_tags": [
@@ -37,31 +37,31 @@
     ],
     "effects": [
       {
-        "Name": "Temper",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Temper",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Health",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Vigor",
-              "Source": "Source",
-              "Coefficient": -1
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Vigor",
+              "source": "Source",
+              "coefficient": -1
             }
           }
         ]
       },
       {
-        "Name": "Heat",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "Heat",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Curve": "Glow"
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "Glow"
             }
           }
         ]
@@ -69,43 +69,43 @@
     ],
     "curves": [
       {
-        "Name": "Glow",
-        "Points": [
+        "name": "Glow",
+        "points": [
           {
-            "In": 1,
-            "Out": 3
+            "in": 1,
+            "out": 3
           },
           {
-            "In": 2,
-            "Out": 50
+            "in": 2,
+            "out": 50
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Smithy",
-      "Placements": [
+      "name": "Smithy",
+      "placements": [
         {
-          "Controller": "Walker",
-          "InstanceId": "smith",
-          "Position": [
+          "controller": "Walker",
+          "instanceId": "smith",
+          "position": [
             0,
             0,
             0
           ]
         }
       ],
-      "Regions": [
+      "regions": [
         {
-          "Name": "Forge",
-          "Shape": "Sphere",
-          "Origin": [
+          "name": "Forge",
+          "shape": "Sphere",
+          "origin": [
             10,
             0,
             0
           ],
-          "Radius": 2,
-          "AppliedEffects": [
+          "radius": 2,
+          "appliedEffects": [
             "Temper",
             "Heat"
           ]

@@ -10,27 +10,27 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Stun",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "ApplicationBlockedTags": [
+        "name": "Stun",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "applicationBlockedTags": [
           "State.Immune.Stun"
         ],
-        "ExpirationEffects": [
+        "expirationEffects": [
           "StunImmunity"
         ]
       },
       {
-        "Name": "StunImmunity",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "GrantedTags": [
+        "name": "StunImmunity",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "grantedTags": [
           "State.Immune.Stun"
         ]
       }

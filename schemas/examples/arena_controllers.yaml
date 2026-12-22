@@ -4,41 +4,41 @@
 # controller always has; they are granted through a runtime-generated Infinite effect (§4.3).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: PlayerCharacter
-OwnerActor:
-  ActorType: PlayerState
-AvatarActor:
-  ActorType: PlayerCharacter
-AttributeSets:
-  - Name: VitalStatsSet
-  - Name: SpellcastingSet
-  - Name: CombatStatsSet
-    Attributes:
-      - Name: AttackPower
-        BaseValue: 15.0
-GrantedAbilities:
-  - AbilityClass: FireballAbility
-    Level: 1
-    InputID: Fire
-OwnedTags:
+name: PlayerCharacter
+ownerActor:
+  actorType: PlayerState
+avatarActor:
+  actorType: PlayerCharacter
+attributeSets:
+  - name: VitalStatsSet
+  - name: SpellcastingSet
+  - name: CombatStatsSet
+    attributes:
+      - name: AttackPower
+        baseValue: 15.0
+abilities:
+  - abilityClass: FireballAbility
+    level: 1
+    inputId: Fire
+ownedTags:
   - State.Alive
   - State.CanCast
-ReplicationMode: Mixed
-Metadata:
-  DisplayName: Player Character
+replicationMode: Mixed
+metadata:
+  displayName: Player Character
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: Goblin
-OwnerActor:
-  ActorType: Enemy
-AttributeSets:
-  - Name: VitalStatsSet
-  - Name: CombatStatsSet
-    Attributes:
-      - Name: Armor
-        BaseValue: 5.0
-OwnedTags:
+name: Goblin
+ownerActor:
+  actorType: Enemy
+attributeSets:
+  - name: VitalStatsSet
+  - name: CombatStatsSet
+    attributes:
+      - name: Armor
+        baseValue: 5.0
+ownedTags:
   - State.Alive
-ReplicationMode: Minimal
-Metadata:
-  DisplayName: Goblin
+replicationMode: Minimal
+metadata:
+  displayName: Goblin

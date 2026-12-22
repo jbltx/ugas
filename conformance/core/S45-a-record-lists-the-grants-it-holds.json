@@ -11,26 +11,26 @@
   "world": {
     "attributes": [
       {
-        "Name": "Mana",
-        "BaseValue": 100
+        "name": "Mana",
+        "baseValue": 100
       }
     ],
     "grants": [
       {
-        "AbilityClass": "Attack",
-        "InputID": "Fire"
+        "abilityClass": "Attack",
+        "inputId": "Fire"
       }
     ],
     "effects": [
       {
-        "Name": "Kit",
-        "DurationPolicy": "Infinite",
-        "GrantedAbilities": [
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
           {
-            "AbilityClass": "Bandage"
+            "abilityClass": "Bandage"
           },
           {
-            "AbilityClass": "Splint"
+            "abilityClass": "Splint"
           }
         ]
       }
@@ -59,18 +59,18 @@
       "save": "mid",
       "grants": [
         {
-          "AbilityClass": "Attack",
-          "Level": 1,
-          "InputID": "Fire"
+          "abilityClass": "Attack",
+          "level": 1,
+          "inputId": "Fire"
         }
       ],
       "effects": [
         {
-          "EffectClass": "Kit",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "GrantHandles": 2
+          "effectClass": "Kit",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "grantHandles": 2
         }
       ]
     },

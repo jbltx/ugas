@@ -4,11 +4,11 @@
 # it spawns or respawns a character. RunInMerge so a re-application refreshes it.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_SpawnProtection
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 3.0
-ExecutionPolicy: RunInMerge
-GrantedTags:
+name: GE_SpawnProtection
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 3.0
+executionPolicy: RunInMerge
+grantedTags:
   - Immunity.Ballistic

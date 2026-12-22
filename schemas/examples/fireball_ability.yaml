@@ -6,42 +6,41 @@
 # answered by the team model (§17.2).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: FireballAbility
-Tags:
-  AbilityTags:
-    - Ability.Magic.Fireball
-    - Ability.Offensive
-  ActivationRequiredTags:
-    - State.CanCast
-  ActivationBlockedTags:
-    - State.Dead
-    - State.Silenced
-    - State.Stunned
-    - State.Disarmed.Magic
-  ActivationOwnedTags:
-    - State.Casting
-    - State.Busy
-Cost: ManaCostEffect_25
-Cooldown: FireballCooldown_5s
-Tasks:
-  - Type: PlayMontage
-    Params:
+name: FireballAbility
+abilityTags:
+  - Ability.Magic.Fireball
+  - Ability.Offensive
+activationRequiredTags:
+  - State.CanCast
+activationBlockedTags:
+  - State.Dead
+  - State.Silenced
+  - State.Stunned
+  - State.Disarmed.Magic
+activationOwnedTags:
+  - State.Casting
+  - State.Busy
+cost: ManaCostEffect_25
+cooldown: FireballCooldown_5s
+tasks:
+  - type: PlayMontage
+    params:
       MontageToPlay: Anim_CastFireball
       PlayRate: 1.0
-  - Type: WaitDelay
-    Params:
-      Duration: 0.5  # cast time, in tick-time units
-  - Type: SpawnProjectile
-    Params:
+  - type: WaitDelay
+    params:
+      duration: 0.5  # cast time, in tick-time units
+  - type: SpawnProjectile
+    params:
       ProjectileClass: Projectile_Fireball
       Speed: 2000.0
       Gravity: -980.0
-  - Type: ApplyEffectToTarget
-    Params:
-      EffectClass: SimpleDamageEffect
-      Affiliation: Hostile
-      MaxRange: 20
-Metadata:
-  DisplayName: Fireball
-  Description: Launch a ball of fire at the target, dealing damage on impact
-  Icon: ui/icons/fireball.png
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: SimpleDamageEffect
+      affiliation: Hostile
+      maxRange: 20
+metadata:
+  displayName: Fireball
+  description: Launch a ball of fire at the target, dealing damage on impact
+  icon: ui/icons/fireball.png

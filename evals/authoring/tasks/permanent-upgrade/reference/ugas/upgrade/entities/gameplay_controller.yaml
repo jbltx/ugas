@@ -1,14 +1,14 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: GC_Hero
-OwnerActor:
-  ActorID: Hero_01
-  ActorType: Hero
-AttributeSets:
-  - Name: HeroAttributes
-    Attributes:
-      - Name: MaxHealth
-        BaseValue: 100.0
-      - Name: Health
-        BaseValue: 100.0
-      - Name: Armor
-        BaseValue: 10.0
+name: GC_Hero
+ownerActor:
+  actorId: Hero_01
+  actorType: Hero
+attributeSets:
+  - name: HeroAttributes
+    attributes:
+      - name: MaxHealth
+        baseValue: 100.0
+      - name: Health
+        baseValue: 100.0
+      - name: Armor
+        baseValue: 10.0

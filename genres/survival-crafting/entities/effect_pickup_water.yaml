@@ -4,11 +4,11 @@
 # are weightless in this pack.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_PickupWater
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Water
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 1.0
+name: GE_PickupWater
+durationPolicy: Instant
+modifiers:
+  - attribute: Water
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 1.0

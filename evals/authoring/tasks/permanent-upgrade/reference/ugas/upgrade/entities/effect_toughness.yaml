@@ -1,10 +1,10 @@
 # An Instant Multiply scales the Base Value by (1 + 0.2) (5.2).
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Toughness
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: MaxHealth
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.2
+name: GE_Toughness
+durationPolicy: Instant
+modifiers:
+  - attribute: MaxHealth
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.2

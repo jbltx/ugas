@@ -11,30 +11,29 @@
 # and ExecCalc_MagazineReload moves 0 rounds when there is nothing to move.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
-Name: GA_Reload
-Tags:
-  AbilityTags:
-    - Ability.Type.Reload
-  CancelAbilitiesWithTags:
-    - Ability.Type.Aim
-  ActivationRequiredTags:
-    - Weapon.Equipped
-  ActivationBlockedTags:
-    - State.Reloading
-Tasks:
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Reloading
-  - Type: WaitTagRemoved
-    Params:
-      Tag: State.Reloading
-  - Type: RemoveEffectFromOwner
-    Params:
-      EffectClass: GE_Reloading
-  - Type: ApplyEffectToOwner
-    Params:
-      EffectClass: GE_Reload
-Metadata:
-  DisplayName: Reload
-  Description: Reload the equipped weapon, drawing rounds from the reserve
-  Icon: ui/icons/reload.png
+name: GA_Reload
+abilityTags:
+  - Ability.Type.Reload
+cancelAbilitiesWithTags:
+  - Ability.Type.Aim
+activationRequiredTags:
+  - Weapon.Equipped
+activationBlockedTags:
+  - State.Reloading
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Reloading
+  - type: WaitTagRemoved
+    params:
+      tag: State.Reloading
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_Reloading
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Reload
+metadata:
+  displayName: Reload
+  description: Reload the equipped weapon, drawing rounds from the reserve
+  icon: ui/icons/reload.png

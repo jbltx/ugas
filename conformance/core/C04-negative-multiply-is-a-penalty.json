@@ -10,32 +10,32 @@
   "world": {
     "attributes": [
       {
-        "Name": "MoveSpeed",
-        "BaseValue": 200
+        "name": "MoveSpeed",
+        "baseValue": 200
       }
     ],
     "effects": [
       {
-        "Name": "SlowA",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "SlowA",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Multiply",
-            "Magnitude": -0.25,
-            "Channel": "Debuffs"
+            "attribute": "MoveSpeed",
+            "operation": "Multiply",
+            "magnitude": -0.25,
+            "channel": "Debuffs"
           }
         ]
       },
       {
-        "Name": "SlowB",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "SlowB",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "MoveSpeed",
-            "Operation": "Multiply",
-            "Magnitude": -0.25,
-            "Channel": "Debuffs"
+            "attribute": "MoveSpeed",
+            "operation": "Multiply",
+            "magnitude": -0.25,
+            "channel": "Debuffs"
           }
         ]
       }

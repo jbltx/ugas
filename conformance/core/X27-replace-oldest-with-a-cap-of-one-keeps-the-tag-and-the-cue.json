@@ -10,28 +10,28 @@
   "world": {
     "attributes": [
       {
-        "Name": "Armor",
-        "BaseValue": 10
+        "name": "Armor",
+        "baseValue": 10
       }
     ],
     "effects": [
       {
-        "Name": "Mark",
-        "DurationPolicy": "HasDuration",
-        "Duration": 5,
-        "MaxInstances": 1,
-        "OverflowPolicy": "ReplaceOldest",
-        "Modifiers": [
+        "name": "Mark",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "maxInstances": 1,
+        "overflowPolicy": "ReplaceOldest",
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": -5
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": -5
           }
         ],
-        "GrantedTags": [
+        "grantedTags": [
           "State.Marked"
         ],
-        "GameplayCues": [
+        "gameplayCues": [
           "Cue.Mark"
         ]
       }

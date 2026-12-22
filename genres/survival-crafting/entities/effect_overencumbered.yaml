@@ -7,16 +7,16 @@
 # AND hypothermic survivor multiplies the two factors (300 x 0.60 x 0.75 = 135).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Overencumbered
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: MoveSpeed
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: -0.40
-    Channel: Encumbrance
-GrantedTags:
+name: GE_Overencumbered
+durationPolicy: Infinite
+modifiers:
+  - attribute: MoveSpeed
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: -0.40
+    channel: Encumbrance
+grantedTags:
   - Survival.State.Overencumbered
-GameplayCues:
+gameplayCues:
   - GameplayCue.Survival.Overencumbered

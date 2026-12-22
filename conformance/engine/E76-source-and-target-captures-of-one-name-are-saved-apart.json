@@ -15,76 +15,76 @@
         "name": "Fighter",
         "attributes": [
           {
-            "Name": "Power",
-            "BaseValue": 10
+            "name": "Power",
+            "baseValue": 10
           },
           {
-            "Name": "Armor",
-            "BaseValue": 10
+            "name": "Armor",
+            "baseValue": 10
           },
           {
-            "Name": "Speed",
-            "BaseValue": 10
+            "name": "Speed",
+            "baseValue": 10
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Clash",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Modifiers": [
+        "name": "Clash",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
           {
-            "Attribute": "Armor",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Power",
-              "Source": "Source",
-              "Coefficient": 1,
-              "Snapshot": true
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Power",
+              "source": "Source",
+              "coefficient": 1,
+              "snapshot": true
             }
           },
           {
-            "Attribute": "Speed",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Power",
-              "Source": "Target",
-              "Coefficient": 1,
-              "Snapshot": true
+            "attribute": "Speed",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Power",
+              "source": "Target",
+              "coefficient": 1,
+              "snapshot": true
             }
           }
         ]
       },
       {
-        "Name": "Train",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Train",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Power",
-            "Operation": "Add",
-            "Magnitude": 100
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": 100
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Lists",
-      "Placements": [
+      "name": "Lists",
+      "placements": [
         {
-          "Controller": "Fighter",
-          "InstanceId": "knight",
-          "AttributeOverrides": {
+          "controller": "Fighter",
+          "instanceId": "knight",
+          "attributeOverrides": {
             "Power": 30
           }
         },
         {
-          "Controller": "Fighter",
-          "InstanceId": "squire",
-          "AttributeOverrides": {
+          "controller": "Fighter",
+          "instanceId": "squire",
+          "attributeOverrides": {
             "Power": 5
           }
         }
@@ -136,16 +136,16 @@
       "controller": "squire",
       "effects": [
         {
-          "EffectClass": "Clash",
-          "DurationPolicy": "HasDuration",
-          "Level": 1,
-          "InstigatorGC": "knight",
-          "RemainingDuration": 9,
-          "CapturedAttributes": {
-            "Source": {
+          "effectClass": "Clash",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "knight",
+          "remainingDuration": 9,
+          "capturedAttributes": {
+            "source": {
               "Power": 30
             },
-            "Target": {
+            "target": {
               "Power": 5
             }
           }

@@ -1,8 +1,8 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
-Tags:
-  - Tag: State.Debuff.Poisoned
-    Description: Held while GE_Poisoned is active
-  - Tag: State.Debuff.Weakened
-    Description: Held while GE_Weakened is active
-  - Tag: State.Buff.Warded
-    Description: Held while GE_Ward is active; blocks every debuff
+tags:
+  - tag: State.Debuff.Poisoned
+    description: Held while GE_Poisoned is active
+  - tag: State.Debuff.Weakened
+    description: Held while GE_Weakened is active
+  - tag: State.Buff.Warded
+    description: Held while GE_Ward is active; blocks every debuff

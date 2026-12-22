@@ -8,30 +8,30 @@
 # startup effect is periodic, so it adds no modifier: each Current Value starts equal to its Base.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-Name: GC_ExampleCharacter
-OwnerActor:
-  ActorID: Example_Character_01
-  ActorType: PlayerCharacter
-AttributeSets:
-  - Name: ExampleAttributes
-    Attributes:
-      - Name: MaxHealth
-        BaseValue: 100.0
-      - Name: Health
-        BaseValue: 100.0
-      - Name: MaxEnergy
-        BaseValue: 100.0
-      - Name: Energy
-        BaseValue: 100.0
-GrantedAbilities:
-  - AbilityClass: GA_Example
-    Level: 1
-    InputID: Example
-StartupEffects:
-  - EffectClass: GE_EnergyRegen
-OwnedTags:
+name: GC_ExampleCharacter
+ownerActor:
+  actorId: Example_Character_01
+  actorType: PlayerCharacter
+attributeSets:
+  - name: ExampleAttributes
+    attributes:
+      - name: MaxHealth
+        baseValue: 100.0
+      - name: Health
+        baseValue: 100.0
+      - name: MaxEnergy
+        baseValue: 100.0
+      - name: Energy
+        baseValue: 100.0
+abilities:
+  - abilityClass: GA_Example
+    level: 1
+    inputId: Example
+startupEffects:
+  - effectClass: GE_EnergyRegen
+ownedTags:
   - State.Alive
-ReplicationMode: Mixed
-Metadata:
-  DisplayName: Example Character
-  Description: Replace with the genre's worked-example character
+replicationMode: Mixed
+metadata:
+  displayName: Example Character
+  description: Replace with the genre's worked-example character

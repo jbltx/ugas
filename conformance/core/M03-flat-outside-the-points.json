@@ -9,21 +9,21 @@
   "world": {
     "attributes": [
       {
-        "Name": "Score",
-        "BaseValue": 0
+        "name": "Score",
+        "baseValue": 0
       }
     ],
     "effects": [
       {
-        "Name": "Gain",
-        "DurationPolicy": "Instant",
-        "Modifiers": [
+        "name": "Gain",
+        "durationPolicy": "Instant",
+        "modifiers": [
           {
-            "Attribute": "Score",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "ScalableFloat",
-              "Curve": "Late"
+            "attribute": "Score",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "Late"
             }
           }
         ]
@@ -31,15 +31,15 @@
     ],
     "curves": [
       {
-        "Name": "Late",
-        "Points": [
+        "name": "Late",
+        "points": [
           {
-            "In": 3,
-            "Out": 10
+            "in": 3,
+            "out": 10
           },
           {
-            "In": 6,
-            "Out": 40
+            "in": 6,
+            "out": 40
           }
         ]
       }

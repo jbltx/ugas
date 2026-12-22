@@ -5,20 +5,20 @@
 # so HorizontalSpeed is 600 x 1.3 = 780 while active and 600 again after expiry.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_InvincibilityStar
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 10.0
-Modifiers:
-  - Attribute: HorizontalSpeed
-    Operation: Multiply
-    Magnitude:
-      Type: ScalableFloat
-      Value: 0.3
-    Channel: SpeedBonuses
-GrantedTags:
+name: GE_InvincibilityStar
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 10.0
+modifiers:
+  - attribute: HorizontalSpeed
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.3
+    channel: SpeedBonuses
+grantedTags:
   - State.PowerUp.Invincible
   - Immunity.Contact
-GameplayCues:
+gameplayCues:
   - GameplayCue.PowerUp.Star

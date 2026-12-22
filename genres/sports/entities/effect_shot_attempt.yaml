@@ -8,9 +8,9 @@
 # title reads GoalProbability to decide the goal. A runtime without the calculation applies nothing.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_ShotAttempt
-DurationPolicy: Instant
-Executions:
-  - CalculatorClass: ExecCalc_ShotResolution
-GameplayCues:
+name: GE_ShotAttempt
+durationPolicy: Instant
+executions:
+  - calculatorClass: ExecCalc_ShotResolution
+gameplayCues:
   - GameplayCue.Ball.Shot

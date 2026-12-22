@@ -9,16 +9,16 @@
   "world": {
     "attributes": [
       {
-        "Name": "Health",
-        "BaseValue": 100
+        "name": "Health",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "Burn",
-        "DurationPolicy": "HasDuration",
-        "Duration": 3,
-        "GameplayCues": [
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "gameplayCues": [
           "GameplayCue.Fire"
         ]
       }

@@ -5,13 +5,13 @@
 # at full upgrades. Stacks by applying multiple instances (additive flat Add). Requires a built unit.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_ArmorUpgrade
-DurationPolicy: Infinite
-ApplicationRequiredTags:
+name: GE_ArmorUpgrade
+durationPolicy: Infinite
+applicationRequiredTags:
   - State.Alive
-Modifiers:
-  - Attribute: Armor
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: 2.0
+modifiers:
+  - attribute: Armor
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 2.0

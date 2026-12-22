@@ -9,30 +9,30 @@
   "world": {
     "attributes": [
       {
-        "Name": "Damage",
-        "BaseValue": 100
+        "name": "Damage",
+        "baseValue": 100
       }
     ],
     "effects": [
       {
-        "Name": "BonusA",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "BonusA",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Multiply",
-            "Magnitude": 0.2
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 0.2
           }
         ]
       },
       {
-        "Name": "BonusB",
-        "DurationPolicy": "Infinite",
-        "Modifiers": [
+        "name": "BonusB",
+        "durationPolicy": "Infinite",
+        "modifiers": [
           {
-            "Attribute": "Damage",
-            "Operation": "Multiply",
-            "Magnitude": 0.2
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 0.2
           }
         ]
       }

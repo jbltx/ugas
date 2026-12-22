@@ -7,19 +7,19 @@
 # replaces the modifier with an Execution of its own.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_BasicAttackDamage
-DurationPolicy: Instant
-EffectTags:
+name: GE_BasicAttackDamage
+durationPolicy: Instant
+effectTags:
   - DamageType.Physical
-ApplicationBlockedTags:
+applicationBlockedTags:
   - Immunity.Physical
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: WeaponDamage
-      Source: Source
-      Coefficient: -1.0
-GameplayCues:
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: WeaponDamage
+      source: Source
+      coefficient: -1.0
+gameplayCues:
   - GameplayCue.Character.Damage

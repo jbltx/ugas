@@ -42,43 +42,43 @@
       },
       "effects": [
         {
-          "EffectClass": "GE_EquipRifle",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller"
+          "effectClass": "GE_EquipRifle",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
         },
         {
-          "EffectClass": "GE_AttachmentBarrel",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller"
+          "effectClass": "GE_AttachmentBarrel",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
         },
         {
-          "EffectClass": "GE_ShieldRegen",
-          "DurationPolicy": "Infinite",
-          "Level": 1,
-          "InstigatorGC": "controller",
-          "PeriodicState": {
-            "PeriodElapsed": 0.5,
-            "ExecutionCount": 2
+          "effectClass": "GE_ShieldRegen",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller",
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 2
           }
         }
       ],
       "grants": [
         {
-          "AbilityClass": "GA_Fire",
-          "Level": 1,
-          "InputID": "Fire"
+          "abilityClass": "GA_Fire",
+          "level": 1,
+          "inputId": "Fire"
         },
         {
-          "AbilityClass": "GA_Reload",
-          "Level": 1,
-          "InputID": "Reload"
+          "abilityClass": "GA_Reload",
+          "level": 1,
+          "inputId": "Reload"
         },
         {
-          "AbilityClass": "GA_Aim",
-          "Level": 1,
-          "InputID": "Aim"
+          "abilityClass": "GA_Aim",
+          "level": 1,
+          "inputId": "Aim"
         }
       ]
     },

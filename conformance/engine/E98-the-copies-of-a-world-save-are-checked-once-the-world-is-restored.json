@@ -16,8 +16,8 @@
         "name": "Ally",
         "attributes": [
           {
-            "Name": "Attack",
-            "BaseValue": 50
+            "name": "Attack",
+            "baseValue": 50
           }
         ]
       },
@@ -25,52 +25,52 @@
         "name": "Bard",
         "attributes": [
           {
-            "Name": "Charisma",
-            "BaseValue": 10
+            "name": "Charisma",
+            "baseValue": 10
           }
         ]
       }
     ],
     "effects": [
       {
-        "Name": "Fanfare",
-        "DurationPolicy": "HasDuration",
-        "Duration": 2,
-        "Modifiers": [
+        "name": "Fanfare",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "modifiers": [
           {
-            "Attribute": "Charisma",
-            "Operation": "Add",
-            "Magnitude": 10
+            "attribute": "Charisma",
+            "operation": "Add",
+            "magnitude": 10
           }
         ]
       },
       {
-        "Name": "Anthem",
-        "DurationPolicy": "HasDuration",
-        "Duration": 10,
-        "Modifiers": [
+        "name": "Anthem",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
           {
-            "Attribute": "Attack",
-            "Operation": "Add",
-            "Magnitude": {
-              "Type": "AttributeBased",
-              "BackingAttribute": "Charisma",
-              "Coefficient": 2
+            "attribute": "Attack",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2
             }
           }
         ]
       }
     ],
     "scene": {
-      "Name": "Stage",
-      "Placements": [
+      "name": "Stage",
+      "placements": [
         {
-          "Controller": "Ally",
-          "InstanceId": "ally"
+          "controller": "Ally",
+          "instanceId": "ally"
         },
         {
-          "Controller": "Bard",
-          "InstanceId": "bard"
+          "controller": "Bard",
+          "instanceId": "bard"
         }
       ]
     }

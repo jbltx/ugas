@@ -1,20 +1,20 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Hit
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: Health
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -20.0
+name: GE_Hit
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -20.0
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-Name: GE_Stagger
-DurationPolicy: HasDuration
-Duration:
-  Type: ScalableFloat
-  Value: 1.5
-GrantedTags:
+name: GE_Stagger
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 1.5
+grantedTags:
   - State.Debuff.Staggered
-ApplicationBlockedTags:
+applicationBlockedTags:
   - State.Guarding
