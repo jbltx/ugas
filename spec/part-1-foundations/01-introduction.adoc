@@ -76,9 +76,9 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 ===== Data Formats
 
-UGAS entities are authored as JSON or YAML and validated against the JSON Schemas in `schemas/`. Tools read YAML under either YAML 1.1 or YAML 1.2, and the two versions read some plain (unquoted) scalars differently without any error. A UGAS YAML document MUST therefore read the same under YAML 1.1 and the YAML 1.2 core schema. A plain scalar, as a value or as a key, MUST NOT be one of these:
+UGAS entities are authored as JSON or YAML and validated against the JSON Schemas in `schemas/`. Names of document properties are lowerCamelCase (`durationPolicy`, `grantedTags`); enum values, tag segments and entity names are PascalCase (`HasDuration`, `State.Stunned`, `GE_Burn`); names of runtime state and operations in pseudo-code are PascalCase and are not part of the data format. Tools read YAML under either YAML 1.1 or YAML 1.2, and the two versions read some plain (unquoted) scalars differently without any error. A UGAS YAML document MUST therefore read the same under YAML 1.1 and the YAML 1.2 core schema. A plain scalar, as a value or as a key, MUST NOT be one of these:
 
-- a YAML 1.1 boolean word that YAML 1.2 reads as a string: `yes`, `no`, `on`, `off`, `y`, `n`, in any case (`Y` is `true` in some 1.1 parsers, which is why curve points are `{In, Out}`, see §9.4.2);
+- a YAML 1.1 boolean word that YAML 1.2 reads as a string: `yes`, `no`, `on`, `off`, `y`, `n`, in any case (`Y` is `true` in some 1.1 parsers, which is why curve points are `{in, out}`, see §9.4.2);
 - an integer with a leading zero (`010` is 8 in 1.1 and 10 in 1.2) or with an underscore (`1_0`), or a sexagesimal number (`1:30`);
 - a binary (`0b1`), octal (`0o17`) or signed hexadecimal (`-0x1F`) integer;
 - a float whose exponent has no sign (`1e3`) or that starts with a sign and a dot (`+.5`);
@@ -86,6 +86,11 @@ UGAS entities are authored as JSON or YAML and validated against the JSON Schema
 - `=`, or a merge key `<<`.
 
 A string that looks like one of these is written in quotes (`'010'`, `"yes"`). Plain decimal integers, decimal floats, `0x` hexadecimal, `true`/`false`, `null`/`~`, `.inf` and `.nan` read the same in both versions. JSON documents are unaffected. `scripts/check_yaml_portability.py` checks a YAML document against this rule.
+
+[[document-type]]
+===== Document Type
+
+Each document names its type with the root property `kind`, whose value is fixed per type: `AttributeSet` (`attribute_set`), `TagRegistry` (`gameplay_tag`), `GameplayEffect` (`gameplay_effect`), `GameplayAbility` (`gameplay_ability`), `GameplayController` (`gameplay_controller`), `Curve` (`curve`), `Scene` (`scene`), `InputAction` (`input_action`), `InputActionSet` (`input_action_set`), `InputMapping` (`input_mapping`), `InputModifier` (`input_modifier`), `GCSnapshot` (`gc_snapshot`) and `WorldSave` (`world_save`). `kind` is optional. When it is present, it decides the type. A document with no `kind` is typed by its `$schema`, the URL of its schema. A runtime does not validate a document against the URL in `$schema`. When a document has both and they name different types, the document is read as its `kind`; a tool SHOULD report the mismatch as a note and MUST NOT refuse the document for it. A `kind` that is no known type is refused, even with a valid `$schema`. With neither, a document loaded by its place in a pack is read as the type that place expects; a validator that must type the file by itself refuses it.
 
 ==== 1.4 Normative References
 

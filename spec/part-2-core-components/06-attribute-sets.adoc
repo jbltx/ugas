@@ -37,7 +37,7 @@ GC.GetAttributeSet<T extends AttributeSet>(): T | null;
 A GC holds an Attribute only as a member of a registered set. A controller configuration lists the
 sets it registers (§4.2), and nothing else gives it an Attribute. An Attribute is therefore authored
 inside the set that owns it: there is no schema for an Attribute as a document of its own, and the
-`Attributes` of the Attribute Set schema are the definition of §5.7.
+`attributes` of the Attribute Set schema are the definition of §5.7.
 
 ==== 6.3 Modular Design Patterns
 
@@ -46,41 +46,37 @@ inside the set that owns it: there is no schema for an Attribute as a document o
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/attribute_set.json
-Name: "CombatAttributeSet"
-Attributes:
-  - Name: "Health"
-    DefaultBaseValue: 100.0
-    Category: Resource
-    Clamping:
-      Min: 0.0
-      Max: "MaxHealth"
+name: "CombatAttributeSet"
+attributes:
+  - name: "Health"
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0.0
+    max: "MaxHealth"
 
-  - Name: "MaxHealth"
-    DefaultBaseValue: 100.0
-    Category: Statistic
-    Clamping:
-      Min: 1.0
+  - name: "MaxHealth"
+    defaultBaseValue: 100.0
+    category: Statistic
+    min: 1.0
 
-  - Name: "Mana"
-    DefaultBaseValue: 50.0
-    Category: Resource
-    Clamping:
-      Min: 0.0
-      Max: "MaxMana"
+  - name: "Mana"
+    defaultBaseValue: 50.0
+    category: Resource
+    min: 0.0
+    max: "MaxMana"
 
-  - Name: "MaxMana"
-    DefaultBaseValue: 50.0
-    Category: Statistic
-    Clamping:
-      Min: 0.0
+  - name: "MaxMana"
+    defaultBaseValue: 50.0
+    category: Statistic
+    min: 0.0
 
-  - Name: "AttackPower"
-    DefaultBaseValue: 10.0
-    Category: Statistic
+  - name: "AttackPower"
+    defaultBaseValue: 10.0
+    category: Statistic
 
-  - Name: "Defense"
-    DefaultBaseValue: 5.0
-    Category: Statistic
+  - name: "Defense"
+    defaultBaseValue: 5.0
+    category: Statistic
 ----
 
 ===== Movement Attribute Set
@@ -88,28 +84,26 @@ Attributes:
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/attribute_set.json
-Name: "MovementAttributeSet"
-Attributes:
-  - Name: "MoveSpeed"
-    DefaultBaseValue: 600.0
-    Category: Statistic
-    Clamping:
-      Min: 0.0
+name: "MovementAttributeSet"
+attributes:
+  - name: "MoveSpeed"
+    defaultBaseValue: 600.0
+    category: Statistic
+    min: 0.0
 
-  - Name: "JumpVelocity"
-    DefaultBaseValue: 800.0
-    Category: Statistic
+  - name: "JumpVelocity"
+    defaultBaseValue: 800.0
+    category: Statistic
 
-  - Name: "GravityScale"
-    DefaultBaseValue: 1.0
-    Category: Statistic
+  - name: "GravityScale"
+    defaultBaseValue: 1.0
+    category: Statistic
 
-  - Name: "AirControl"
-    DefaultBaseValue: 0.5
-    Category: Statistic
-    Clamping:
-      Min: 0.0
-      Max: 1.0
+  - name: "AirControl"
+    defaultBaseValue: 0.5
+    category: Statistic
+    min: 0.0
+    max: 1.0
 ----
 
 ===== Vehicle Attribute Set
@@ -117,30 +111,29 @@ Attributes:
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/attribute_set.json
-Name: "VehicleAttributeSet"
-Attributes:
-  - Name: "EngineTorque"
-    DefaultBaseValue: 500.0
-    Category: Statistic
+name: "VehicleAttributeSet"
+attributes:
+  - name: "EngineTorque"
+    defaultBaseValue: 500.0
+    category: Statistic
 
-  - Name: "MaxSpeed"
-    DefaultBaseValue: 200.0
-    Category: Statistic
+  - name: "MaxSpeed"
+    defaultBaseValue: 200.0
+    category: Statistic
 
-  - Name: "TireGrip"
-    DefaultBaseValue: 1.0
-    Category: Statistic
+  - name: "TireGrip"
+    defaultBaseValue: 1.0
+    category: Statistic
 
-  - Name: "Fuel"
-    DefaultBaseValue: 100.0
-    Category: Resource
-    Clamping:
-      Min: 0.0
-      Max: "MaxFuel"
+  - name: "Fuel"
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0.0
+    max: "MaxFuel"
 
-  - Name: "MaxFuel"
-    DefaultBaseValue: 100.0
-    Category: Statistic
+  - name: "MaxFuel"
+    defaultBaseValue: 100.0
+    category: Statistic
 ----
 
 ==== 6.4 Cross-Set Dependencies
@@ -150,13 +143,13 @@ Attributes MAY reference Attributes from other registered sets:
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/attribute_set.json
-Name: "DerivedStatsSet"
-Dependencies:
+name: "DerivedStatsSet"
+dependencies:
   - "CombatAttributeSet"
-Attributes:
-  - Name: "MaxHealth"
-    DefaultBaseValue: 100.0
-    Category: Statistic
+attributes:
+  - name: "MaxHealth"
+    defaultBaseValue: 100.0
+    category: Statistic
 ----
 
 There is no expression language for derived Attributes. An Attribute that follows another is
@@ -167,16 +160,16 @@ Such a magnitude is live, so the derived Attribute recalculates whenever its sou
 ----
 # MaxHealth = 100 + 10 per point of Vitality (Vitality is declared in CombatAttributeSet)
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
-Name: "GE_Derived_MaxHealth"
-DurationPolicy: Infinite
-Modifiers:
-  - Attribute: "MaxHealth"
-    Operation: Add
-    Magnitude:
-      Type: AttributeBased
-      BackingAttribute: "Vitality"
-      Source: Target
-      Coefficient: 10.0
+name: "GE_Derived_MaxHealth"
+durationPolicy: Infinite
+modifiers:
+  - attribute: "MaxHealth"
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: "Vitality"
+      source: Target
+      coefficient: 10.0
 ----
 
 The effect is applied once, at initialisation (a controller's startup effects, §4.3). A derivation
@@ -194,12 +187,12 @@ Cross-set references are resolved at runtime. Implementations MUST:
 [source,yaml]
 ----
 AttributeSet:
-  Name: string                    # Required: Unique set identifier
-  Dependencies: [string]          # Optional: Required attribute sets
-  Attributes: [Attribute]         # Required: List of attributes
-  Metadata:                       # Optional: Additional configuration
-    DisplayName: string
-    Description: string
+  name: string                    # Required: Unique set identifier
+  dependencies: [string]          # Optional: Required attribute sets
+  attributes: [Attribute]         # Required: List of attributes
+  metadata:                       # Optional: Additional configuration
+    displayName: string
+    description: string
 ----
 
 '''
