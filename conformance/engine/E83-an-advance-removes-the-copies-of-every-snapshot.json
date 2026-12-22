@@ -1,7 +1,7 @@
 {
   "id": "E83-an-advance-removes-the-copies-of-every-snapshot",
   "series": "E",
-  "title": "When a record of a world save ends in the gap, the advance removes every CurrentValue of the document, also from a snapshot whose own records did not change",
+  "title": "When a record of a world save ends in the gap, the advance removes every currentValue of the document, also from a snapshot whose own records did not change",
   "spec": [
     "9.4.2",
     "14.2",

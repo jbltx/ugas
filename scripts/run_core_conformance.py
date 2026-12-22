@@ -2781,7 +2781,7 @@ def snapshot_problems(expectation: dict, document, rel_tol: float, abs_tol: floa
         if not grants_equal(expectation["grants"], got):
             problems.append(f"grants: expected {expectation['grants']!r}, got {got!r}")
     if "copies" in expectation:
-        # Whether the document holds CurrentValue copies (14.2, 14.5).
+        # Whether the document holds currentValue copies (14.2, 14.5).
         copies = any("currentValue" in a for s in document["attributeSets"]
                      for a in s["attributes"])
         if copies is not expectation["copies"]:

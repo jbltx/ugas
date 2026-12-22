@@ -1,6 +1,6 @@
 # Striker controller CONFIGURATION (core spec 4.6): what an outfield athlete GC is created from. A
 # fresh striker at kick-off: every attribute at its AthletePerformanceSet default (Stamina 100,
-# Momentum 0), so no BaseValue override is listed, and snapshot fields are omitted.
+# Momentum 0), so no baseValue override is listed, and snapshot fields are omitted.
 #
 # ownedTags lists only what this athlete ALWAYS has: State.Alive and its positional role. State
 # tags (Sprinting, Fatigued, HasBall, Tackled, ...) come from the effects that grant them, and which

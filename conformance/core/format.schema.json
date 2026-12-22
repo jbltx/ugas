@@ -1133,7 +1133,7 @@
           }
         },
         "queueIndex": {"type": "integer", "minimum": 0},
-        "grantHandles": {"description": "How many grants the record holds (9.8): GrantHandles is compared by count, never by number.", "type": "integer", "minimum": 1},
+        "grantHandles": {"description": "How many grants the record holds (9.8): grantHandles is compared by count, never by number.", "type": "integer", "minimum": 1},
         "stream": {"description": "The record's Stream, the instance's effect stream (14.3.6): its State and Draws, or null, the record has none (an effect without Executions). Left out: asserts nothing.", "oneOf": [{"$ref": "#/definitions/saved_stream"}, {"type": "null"}]}
       }
     },
@@ -1447,13 +1447,13 @@
               }
             },
             "report": {"description": "The observation is reported and asserts nothing by itself: the runner compares it with other observations of the run (the advance pass). In place of the asserted values.", "const": true},
-            "copies": {"description": "Whether the document holds CurrentValue copies (14.2, 14.5); for a world save, whether any of its snapshots does.", "type": "boolean"},
-            "activation_order": {"description": "true: every running record carries an ActivationOrder; false: none does (14.3.5).", "type": "boolean"},
-            "capture_timestamp": {"description": "The document's CaptureTimestamp; null: it has none (14.5). For a world save: it and every one of its snapshots have this value, or, null, none has one.", "type": ["number", "null"]},
-            "last_handles": {"description": "The document's LastEffectHandle (effect) and LastGrantHandle (grant) (14.5): an integer, the value written, or null, the member is absent. A key left out asserts nothing.", "type": "object", "additionalProperties": false, "minProperties": 1, "properties": {"effect": {"type": ["integer", "null"], "minimum": 1}, "grant": {"type": ["integer", "null"], "minimum": 1}}},
+            "copies": {"description": "Whether the document holds currentValue copies (14.2, 14.5); for a world save, whether any of its snapshots does.", "type": "boolean"},
+            "activation_order": {"description": "true: every running record carries an activationOrder; false: none does (14.3.5).", "type": "boolean"},
+            "capture_timestamp": {"description": "The document's captureTimestamp; null: it has none (14.5). For a world save: it and every one of its snapshots have this value, or, null, none has one.", "type": ["number", "null"]},
+            "last_handles": {"description": "The document's lastEffectHandle (effect) and lastGrantHandle (grant) (14.5): an integer, the value written, or null, the member is absent. A key left out asserts nothing.", "type": "object", "additionalProperties": false, "minProperties": 1, "properties": {"effect": {"type": ["integer", "null"], "minimum": 1}, "grant": {"type": ["integer", "null"], "minimum": 1}}},
             "stream": {"description": "The snapshot's Stream, the controller stream (14.3.6): its State and Draws. Left out: asserts nothing. A scenario whose world has no `seed` does not assert it: that Seed is the runtime's choice (9.5 rule 5).", "$ref": "#/definitions/saved_stream"},
             "save": {"$ref": "#/definitions/id"},
-            "base": {"description": "BaseValue of the named attributes.", "$ref": "#/definitions/values"},
+            "base": {"description": "baseValue of the named attributes.", "$ref": "#/definitions/values"},
             "grants": {
               "description": "The document's grantedAbilities, the grants no effect instance holds, in order, each compared on abilityClass, Level and inputId; Handle is not compared.",
               "type": "array",
@@ -1502,7 +1502,7 @@
             "as": {"$ref": "#/definitions/id"},
             "outcome": {"enum": ["advanced", "refused"]},
             "reason": {"enum": ["unsupported-version", "malformed", "unknown-reference", "content-mismatch"]},
-            "issues_grant_handles": {"description": "Whether the advanced document's LastGrantHandle is above the greatest grant handle of the document it was advanced from (14.5: a record that starts takes its grant handles).", "type": "boolean"},
+            "issues_grant_handles": {"description": "Whether the advanced document's lastGrantHandle is above the greatest grant handle of the document it was advanced from (14.5: a record that starts takes its grant handles).", "type": "boolean"},
             "comment": {"type": "string"}
           },
           "if": {"properties": {"outcome": {"const": "advanced"}}},
@@ -1528,7 +1528,7 @@
                 "required": ["effect", "apply", "first_at", "period", "count", "on_application"],
                 "properties": {
                   "owner": {"description": "In a scenario with a scene: the controller the entry's Owner names. Required there, absent with one controller.", "$ref": "#/definitions/id"},
-                  "effect": {"description": "The EffectClass of the entry's Record.", "$ref": "#/definitions/name"},
+                  "effect": {"description": "The effectClass of the entry's Record.", "$ref": "#/definitions/name"},
                   "apply": {"description": "The `id` of the `apply` entry whose application made the instance; null for an instance no timeline entry applied (a startup effect's, or a record of a document written in the scenario).", "oneOf": [{"$ref": "#/definitions/id"}, {"type": "null"}]},
                   "first_at": {"description": "FirstAt: the tick time after the capture of the first listed execution, not a scenario time.", "type": "number", "exclusiveMinimum": 0},
                   "period": {"type": "number", "exclusiveMinimum": 0},
@@ -1546,10 +1546,10 @@
                 "required": ["effect", "apply", "at", "effects"],
                 "properties": {
                   "owner": {"description": "In a scenario with a scene: the controller the entry's Owner names. Required there, absent with one controller.", "$ref": "#/definitions/id"},
-                  "effect": {"description": "The EffectClass of the entry's Record.", "$ref": "#/definitions/name"},
+                  "effect": {"description": "The effectClass of the entry's Record.", "$ref": "#/definitions/name"},
                   "apply": {"description": "The `id` of the `apply` entry whose application made the instance; null for an instance no timeline entry applied.", "oneOf": [{"$ref": "#/definitions/id"}, {"type": "null"}]},
                   "at": {"description": "At: the tick time after the capture of the expiry, not a scenario time.", "type": "number", "exclusiveMinimum": 0},
-                  "effects": {"description": "Effects: the record's ExpirationEffects, in listed order.", "type": "array", "minItems": 1, "items": {"$ref": "#/definitions/name"}}
+                  "effects": {"description": "Effects: the record's expirationEffects, in listed order.", "type": "array", "minItems": 1, "items": {"$ref": "#/definitions/name"}}
                 }
               }
             },

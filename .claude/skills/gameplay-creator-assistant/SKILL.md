@@ -292,7 +292,7 @@ must do:
 | Kind | Identifier in the data |
 |------|------------------------|
 | Attribute thresholds (death at `Health` 0, exhaustion, level-up) | none — describe the trigger and the effect to apply |
-| Execution calculations | `Executions[].CalculatorClass` (`ExecCalc_*`) |
+| Execution calculations | `executions[].calculatorClass` (`ExecCalc_*`) |
 | Magnitude calculators | `magnitude.calculatorClass` (`MMC_*`) |
 | Input-modifier calculators | `calculatorClass` on the modifier |
 | Presentation and extension tasks | `Tasks[].Type` |

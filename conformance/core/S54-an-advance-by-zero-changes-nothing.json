@@ -5,7 +5,7 @@
   "spec": [
     "14.5"
   ],
-  "comment": "Poison executes at 1, 2, ... 10. The save at 2.5 holds 7.5 left, 0.5 of the period elapsed, two executions and a CurrentValue copy. An advance by 0 changes nothing (14.5): the list is empty and the document is the save, its CurrentValue copy kept, since no record ended or started. An advance that removed the copies whenever it ran would hold none; one that treated 0 as a gap would list an execution or move the phase. The restore of the advanced document executes at 3 as the save would.",
+  "comment": "Poison executes at 1, 2, ... 10. The save at 2.5 holds 7.5 left, 0.5 of the period elapsed, two executions and a currentValue copy. An advance by 0 changes nothing (14.5): the list is empty and the document is the save, its CurrentValue copy kept, since no record ended or started. An advance that removed the copies whenever it ran would hold none; one that treated 0 as a gap would list an execution or move the phase. The restore of the advanced document executes at 3 as the save would.",
   "world": {
     "attributes": [
       {

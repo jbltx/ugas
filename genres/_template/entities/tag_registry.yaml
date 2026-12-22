@@ -13,7 +13,7 @@ tags:
     description: Entity cannot act; granted by GE_ExampleStunned
     allowMultiple: false
 
-  # --- Ability classification (matched by Cancel/BlockAbilitiesWithTags and input actionTags) ---
+  # --- Ability classification (matched by cancelAbilitiesWithTags / blockAbilitiesWithTags and input actionTags) ---
   - tag: Ability.Type.Example
     description: Example ability classification tag
     allowMultiple: false

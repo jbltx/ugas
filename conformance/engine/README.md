@@ -112,7 +112,7 @@ scenario is wrong, and the specification decides which.
 | `E80` | A world save restored later, over a world that went on: the clock is set to Time, the anchors and memberships are the save's, a destroyed instance exists again, and every timer resumes from what it had left | §4.2, §14.3.1, §14.4, §14.6, §17.4, §18.3 |
 | `E81` | A world load instantiates no placement the save does not list, creates an entry that is no placement from its Controller and Team, generates the owned and startup tags again, applies no startup effect, and sets the clock to the save's Time | §14.2, §14.4, §14.6, §17.2, §18.2 |
 | `E82` | A world load gives each instance the anchor of its entry and none when the entry has no Position: the placement's Position is not read | §14.6, §17.1, §17.4, §18.2 |
-| `E83` | When a record of a world save ends in the gap, the advance removes every CurrentValue of the document, also from a snapshot whose own records did not change | §9.4.2, §14.2, §14.5, §14.6 |
+| `E83` | When a record of a world save ends in the gap, the advance removes every currentValue of the document, also from a snapshot whose own records did not change | §9.4.2, §14.2, §14.5, §14.6 |
 | `E84` | Records of two controllers that start at one instant of the gap rank in the order their predecessors became active, above every record that was running, as the live world ranks them | §9.3, §9.6, §14.3.5, §14.5, §14.6 |
 | `E85` | The list of an advanced world save is one list for the document, in the order the instances became active across controllers, each entry with its Owner | §9.3, §14.5, §14.6 |
 | `E86` | An advance drops a record that expires in the gap and removes its handle from the membership that names it; the membership stays, and the load does not apply the effect again | §14.5, §14.6, §17.4 |
@@ -127,7 +127,7 @@ scenario is wrong, and the specification decides which.
 | `E95` | A world save entry that is no placement and names a controller configuration the data does not have is refused as unknown-reference | §14.4.1, §14.6 |
 | `E96` | A world save with a membership of a region that is not a region of its scene is refused as unknown-reference | §14.4.1, §14.6, §17.4 |
 | `E97` | A world save whose live magnitudes form a cycle through two controllers is refused as dependency-cycle | §9.4.2, §14.4, §14.4.1, §14.6 |
-| `E98` | A CurrentValue copy that depends on an instance listed later in the save is checked against the whole restored world: the load is accepted | §9.4.2, §14.3.2, §14.4, §14.4.1, §14.6 |
+| `E98` | A currentValue copy that depends on an instance listed later in the save is checked against the whole restored world: the load is accepted | §9.4.2, §14.3.2, §14.4, §14.4.1, §14.6 |
 | `E99` | An advance of a world save refuses a snapshot that lacks a Base Value for an Attribute its instance registers, which the advance of a lone snapshot does not check | §14.4.1, §14.5, §14.6 |
 | `E100` | A restore of one controller's snapshot into a world that runs ranks its instances after every instance already active there, whatever they were before | §9.3, §14.3.5, §14.4 |
 | `E101` | A snapshot of one controller names the other controller that instigated its effect and keeps the value it reads; restored, the instance reads that controller live again | §4.2, §9.4.2, §14.3.2, §14.4 |

@@ -1,6 +1,6 @@
 # Soldier controller CONFIGURATION (core spec 4.6): what a shooter character GC is created from.
 # Every attribute starts at its ShooterCombatSet default (Health 100, Shield 50, Ammo 30,
-# ReserveAmmo 90), so no BaseValue override is listed, and snapshot fields are omitted.
+# ReserveAmmo 90), so no baseValue override is listed, and snapshot fields are omitted.
 #
 # ownedTags lists only what the soldier ALWAYS has (State.Alive). Weapon.*, State.Aiming and
 # State.Reloading come from the effects that grant them; which team the soldier is on is the
