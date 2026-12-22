@@ -14,6 +14,8 @@
 // `exceptions` below; a controller configuration's `GrantedAbilities` is `abilities`; each
 // entity type takes an optional root `kind`.
 //
+// The map is frozen since the migration: the script refuses converted schemas.
+//
 // Usage: node scripts/format-map.mjs            write the map
 //        node scripts/format-map.mjs --check    exit 1 when the checked-in map is stale
 //        node scripts/format-map.mjs --root DIR read the schemas of another checkout
@@ -226,6 +228,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const args = process.argv.slice(2);
   const rootIdx = args.indexOf('--root');
   const root = rootIdx >= 0 ? path.resolve(args[rootIdx + 1]) : path.resolve(PKG, '..', '..');
+  // The map is frozen: it is generated from the old (PascalCase) schemas only. Schemas that
+  // already declare a root kind are converted ones, and a map made from them is wrong.
+  const effect = JSON.parse(readFileSync(path.join(root, 'schemas', 'gameplay_effect.json'), 'utf8'));
+  if (effect.properties?.kind) {
+    console.error(`${root}/schemas are already in the camelCase format; the map is generated from the old schemas (--root an old checkout, e.g. a worktree of 274ef70e)`);
+    process.exit(2);
+  }
   const text = serialize(generate(root));
   if (args.includes('--check')) {
     const current = existsSync(MAP_PATH) ? readFileSync(MAP_PATH, 'utf8') : '';

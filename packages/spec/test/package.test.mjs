@@ -102,7 +102,7 @@ test('the task classes are those of the schema and of §10.7', () => {
   const walk = (node) => {
     if (Array.isArray(node)) return node.forEach(walk);
     if (!node || typeof node !== 'object') return;
-    const type = node.if?.properties?.Type?.const;
+    const type = node.if?.properties?.type?.const;
     if (typeof type === 'string') consts.add(type);
     Object.values(node).forEach(walk);
   };

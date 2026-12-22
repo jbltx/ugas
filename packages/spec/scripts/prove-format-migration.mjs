@@ -1,38 +1,33 @@
 #!/usr/bin/env node
-// Prove the camelCase format migration on the repository's corpus without changing it.
+// Prove that the repository is in the camelCase format the converter writes, and that the
+// frozen map agrees with the converted schemas.
 //
-// Into a temporary folder it converts the schemas (13 JSON/YAML pairs and the scenario
-// format of conformance/core), then every data file of the given folders, and checks:
-//   (a) every document valid today against the old schemas is valid against the converted
-//       ones (the bundle for entities, format.schema.json for scenarios);
-//   (b) every conformance/invalid document is still refused for its declared keyword, at
-//       its declared path once the path is converted;
-//   (c) converting twice equals converting once;
-//   (d) each converted text differs from its source only in key tokens and in the lines of
-//       a moved block: same values with the same spelling, same comments in the same
-//       order, same keys up to their new names; a file without a moved block keeps every
-//       line, key tokens aside;
-//   (e) no attribute name, tag name, enum value or SetByCallerMagnitudes key changed, and
-//       Extensions contents are untouched.
+// The migration is done: map.json stays as it was generated from the old (PascalCase)
+// schemas, the record of the migration. This script checks, without changing anything:
+//   (a) the map: every renamed property of map.json exists, under its new name, at the
+//       converted place of the current schema (a moved block's entries one level up, a
+//       controller configuration's GrantedAbilities as abilities), and every new name is
+//       the D1 rename of the old one or the one D3 alias;
+//   (b) the schemas: converting the converted schemas (the 13 JSON/YAML pairs and the
+//       scenario format of conformance/core) changes nothing;
+//   (c) the data: converting every data file of the given folders changes nothing, every
+//       document is typed or is a file the converter does not read (pack metadata, a
+//       manifest, an eval task), and no key is left unplaced outside conformance/invalid,
+//       whose fixtures write unknown keys on purpose (and, named bundle_* and old_format_*,
+//       untypable documents and the old spelling on purpose).
 //
-// Needs `npm run build` first and python3 with PyYAML (PYTHON overrides the binary), for the
-// repository's bundle builder and twin check.
+// Needs `npm run build` first.
 //
-// Usage: node scripts/prove-format-migration.mjs [--keep DIR] [FOLDER...]
+// Usage: node scripts/prove-format-migration.mjs [FOLDER...]
 //        (default folders: schemas/examples genres conformance/valid conformance/invalid
-//         conformance/core conformance/engine)
+//         conformance/core conformance/engine evals)
 
-import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import Ajv from 'ajv';
-import { parseAllDocuments } from 'yaml';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(PKG, '..', '..');
-const PYTHON = process.env.PYTHON || 'python3';
 export const DEFAULT_FOLDERS = [
   'schemas/examples',
   'genres',
@@ -40,18 +35,25 @@ export const DEFAULT_FOLDERS = [
   'conformance/invalid',
   'conformance/core',
   'conformance/engine',
+  'evals',
 ];
+/** Folders whose fixtures write keys no schema declares, on purpose. */
+const UNPLACED_ALLOWED = ['conformance/invalid'];
+/** Data files that are not UGAS documents: the converter reads them and types none. */
+const NOT_DOCUMENTS = /(^|\/)(pack\.yaml|manifest\.json|expected\.json|task\.json)$/;
+/** Invalid fixtures that test the dispatch itself: no kind and no $schema, or an unknown one. */
+const UNTYPED_ON_PURPOSE = /^conformance\/invalid\/bundle_[^/]+$/;
+/** Invalid fixtures that write the old format on purpose, so a runtime that still reads it fails. */
+const OLD_FORMAT_ON_PURPOSE = /^conformance\/invalid\/old_format_[^/]+$/;
 
-const PROPERTY_NAMES = new Set(
-  JSON.parse(readFileSync(path.join(PKG, 'src', 'format', 'map.json'), 'utf8')).renames.map((r) => r[1]),
-);
-
+const MAP = JSON.parse(readFileSync(path.join(PKG, 'src', 'format', 'map.json'), 'utf8'));
 const lib = () => import(path.join(PKG, 'build', 'dist', 'format', 'index.js'));
 
 function walk(dir) {
   return readdirSync(dir)
     .sort()
     .flatMap((n) => {
+      if (n.startsWith('.') || n === 'node_modules') return [];
       const p = path.join(dir, n);
       return statSync(p).isDirectory() ? walk(p) : [p];
     });
@@ -59,271 +61,158 @@ function walk(dir) {
 
 const isData = (f) => /\.(ya?ml|json)$/i.test(f) && !/\.schema\.json$/i.test(f);
 const fmt = (f) => (/\.json$/i.test(f) ? 'json' : 'yaml');
-
-function parseDocs(text, format) {
-  return parseAllDocuments(text, { version: format === 'json' ? '1.2' : '1.1' })
-    .map((d) => d.toJS())
-    .filter((d) => d !== null && d !== undefined);
-}
-
-function buildBundle(schemasDir) {
-  const code = [
-    'import json, sys',
-    `sys.path.insert(0, ${JSON.stringify(path.join(ROOT, 'scripts'))})`,
-    'import build_schema_bundle',
-    'from pathlib import Path',
-    'print(json.dumps(build_schema_bundle.build(Path(sys.argv[1]), "v0")))',
-  ].join('\n');
-  return JSON.parse(execFileSync(PYTHON, ['-c', code, schemasDir], { encoding: 'utf8', maxBuffer: 1 << 28 }));
-}
-
-const ajv = () => new Ajv({ strict: false, allErrors: true });
-const errorsOf = (validate, doc) => (validate(doc) ? [] : validate.errors.map((e) => `${e.keyword} at '${e.instancePath.slice(1)}'`));
 const unescape = (s) => s.replaceAll('~1', '/').replaceAll('~0', '~');
 
 // ---------------------------------------------------------------------------------------
-// (d) text shape.
+// (a) the map on the converted schemas.
 
-const TOKEN = /#[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*'|[A-Za-z_$][\w$.\-]*|-?\d[\w.+\-]*|[{}\[\],:]/g;
+/** The renamed name of a property at an old place, as the map records it. */
+function renameTable() {
+  const t = new Map();
+  for (const [place, from, to] of MAP.renames) t.set(`${place}\u0000${from}`, to);
+  return t;
+}
 
-/** Tokens of a YAML/JSON text: keys (followed by ':'), values and comments. */
-function tokens(text) {
+/**
+ * The converted pointer of an old place (`type#/properties/Tags/properties`): property
+ * names take their new names, and a moved block's `<key>/properties` is dropped, so its
+ * entries are read on the object that held the block.
+ */
+function convertPlace(place, renames, moved) {
+  const [type, pointer] = place.split('#');
+  const segs = pointer.split('/').slice(1).map(unescape);
   const out = [];
-  const all = [...text.matchAll(TOKEN)].map((m) => m[0]);
-  for (let i = 0; i < all.length; i++) {
-    const t = all[i];
-    if (/^[{}\[\],:]$/.test(t)) continue;
-    const isKey = all[i + 1] === ':' && !t.startsWith('#');
-    out.push({ t: isKey ? t.replace(/^["']|["']$/g, '') : t, key: isKey });
+  let old = `${type}#`;
+  for (let i = 0; i < segs.length; i++) {
+    const seg = segs[i];
+    if (seg === 'properties' && i + 1 < segs.length) {
+      const name = segs[i + 1];
+      const here = `${old}/properties`;
+      if (moved.has(`${old}\u0000${name}`) && segs[i + 2] === 'properties') {
+        // The block is gone: its own `properties` is read as the one that held it.
+        old = `${here}/${name}`;
+        i += 1;
+        continue;
+      }
+      out.push('properties', renames.get(`${here}\u0000${name}`) ?? name);
+      old = `${here}/${name}`;
+      i += 1;
+      continue;
+    }
+    out.push(seg);
+    old = `${old}/${seg}`;
   }
-  return out;
+  return { type, segs: out };
 }
 
-const norm = (camelKey) => (k) => {
-  const c = camelKey(k);
-  return c === 'grantedAbilities' ? 'abilities' : c;
-};
+function resolve(schema, segs) {
+  let node = schema;
+  for (const s of segs) {
+    if (node === undefined || node === null) return undefined;
+    node = Array.isArray(node) ? node[Number(s)] : node[s];
+  }
+  return node;
+}
 
-function textShape(src, out, camelKey, moved) {
-  const problems = [];
-  const n = norm(camelKey);
-  const a = tokens(src);
-  const b = tokens(out);
-  const values = (ts) => ts.filter((x) => !x.key).map((x) => x.t);
-  const va = values(a);
-  const vb = values(b);
-  if (va.length !== vb.length || va.some((v, i) => v !== vb[i])) {
-    const i = va.findIndex((v, j) => v !== vb[j]);
-    problems.push(`values or comments differ at token ${i}: ${JSON.stringify(va[i])} vs ${JSON.stringify(vb[i])}`);
+export function checkMap({ camelKey }) {
+  const failures = [];
+  const renames = renameTable();
+  const moved = new Set(MAP.moves.map((m) => `${m.place}\u0000${m.key}`));
+  const schemas = {};
+  for (const [type, { source }] of Object.entries(MAP.types)) {
+    schemas[type] = JSON.parse(readFileSync(path.join(ROOT, source), 'utf8'));
   }
-  const ka = a.filter((x) => x.key && !(moved && /^(Clamping|Tags)$/.test(x.t) && !b.some((y) => y.key && y.t === camelKey(x.t)))).map((x) => n(x.t));
-  const kb = b.filter((x) => x.key).map((x) => n(x.t));
-  if (moved) {
-    // A moved Tags/Clamping key is gone; the gameplay_tag/input Tags keys stay (renamed).
-    const kaAll = a.filter((x) => x.key).map((x) => x.t);
-    const dropped = kaAll.length - kb.length;
-    const extra = kaAll.filter((k) => /^(Clamping|Tags)$/.test(k)).length;
-    if (dropped < 0 || dropped > extra) problems.push(`key count ${kaAll.length} -> ${kb.length}`);
-  } else if (ka.length !== kb.length || ka.some((k, i) => k !== kb[i])) {
-    problems.push('keys differ beyond their new names');
-  }
-  if (!moved) {
-    const la = src.split('\n');
-    const lb = out.split('\n');
-    if (la.length !== lb.length) problems.push(`line count ${la.length} -> ${lb.length}`);
-    else {
-      const keyRe = /("?)([A-Za-z_$][\w$]*)\1(\s*:)/g;
-      for (let i = 0; i < la.length; i++) {
-        const fix = (l) => l.replace(keyRe, (_, q, k, c) => `${q}${n(k)}${c}`);
-        if (fix(la[i]) !== fix(lb[i])) {
-          problems.push(`line ${i + 1} differs beyond key tokens`);
-          break;
-        }
-      }
+  let checked = 0;
+  for (const [place, from, to] of MAP.renames) {
+    if (to !== camelKey(from) && !(from === 'GrantedAbilities' && to === 'abilities' && place === 'gameplay_controller#/properties')) {
+      failures.push(`${place}: ${from} -> ${to} is neither the D1 rename nor the D3 alias`);
     }
-  } else {
-    const comments = (t) => t.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('#'));
-    if (JSON.stringify(comments(src)) !== JSON.stringify(comments(out))) problems.push('comment lines differ');
+    const { type, segs } = convertPlace(place, renames, moved);
+    const props = resolve(schemas[type], segs);
+    if (!props || typeof props !== 'object' || !Object.hasOwn(props, to)) {
+      failures.push(`${place}: ${to} is not a property of ${type}#/${segs.join('/')} in the converted schema`);
+    }
+    checked++;
   }
-  return problems;
+  for (const m of MAP.moves) {
+    const { type, segs } = convertPlace(m.place, renames, moved);
+    const props = resolve(schemas[type], [...segs, 'properties']);
+    if (props && Object.hasOwn(props, camelKey(m.key))) failures.push(`${m.place}: the moved block ${m.key} is still declared`);
+    for (const to of Object.values(m.keys)) {
+      if (!props || !Object.hasOwn(props, to)) failures.push(`${m.place}: moved ${to} is not a property of ${type}#/${[...segs, 'properties'].join('/')}`);
+    }
+  }
+  return { failures, checked };
 }
 
 // ---------------------------------------------------------------------------------------
-// (e) data that must not change.
+// (b) the converted schemas are a fixed point.
 
-function collect(doc, attributeNames) {
-  // Every leaf value in order, and the keys that are data: SetByCallerMagnitudes keys, tag
-  // names, the keys of a map of attributes, and everything under Extensions. (Metadata
-  // declares its properties, so they are renamed.)
-  const leaves = [];
-  const dataKeys = [];
-  const visit = (v, free) => {
-    if (Array.isArray(v)) return v.forEach((x) => visit(x, free));
-    if (v && typeof v === 'object') {
-      const keys = Object.keys(v);
-      const attributeMap = keys.length > 0 && keys.every((k) => attributeNames.has(k) && !PROPERTY_NAMES.has(k));
-      for (const [k, x] of Object.entries(v)) {
-        const lower = k.toLowerCase();
-        if (free || attributeMap || k.includes('.')) dataKeys.push(k);
-        if (lower === 'setbycallermagnitudes' && x && typeof x === 'object') Object.keys(x).forEach((y) => dataKeys.push(`sbc:${y}`));
-        visit(x, free || lower === 'extensions');
-      }
-      return;
-    }
-    leaves.push(JSON.stringify(v));
-  };
-  visit(doc, false);
-  return { leaves, dataKeys: dataKeys.sort() };
+export function checkSchemas({ convertSchemaText }) {
+  const failures = [];
+  const files = [
+    ...readdirSync(path.join(ROOT, 'schemas'))
+      .filter((n) => /\.(json|yaml)$/.test(n))
+      .map((n) => [`schemas/${n}`, n.replace(/\.(json|yaml)$/, '')]),
+    ['conformance/core/format.schema.json', 'scenario'],
+  ];
+  for (const [rel, type] of files) {
+    const text = readFileSync(path.join(ROOT, rel), 'utf8');
+    const r = convertSchemaText(text, { format: fmt(rel), type });
+    if (r.text !== text) failures.push(`${rel}: converting the converted schema changes it`);
+  }
+  return { failures, files: files.length };
 }
 
 // ---------------------------------------------------------------------------------------
+// (c) the converted data is a fixed point.
 
-export async function prove({ folders = DEFAULT_FOLDERS, keep = null, log = console.log } = {}) {
-  const { convertText, convertSchemaText, convertPath, documentType, camelKey } = await lib();
-  const work = keep ? path.resolve(keep) : mkdtempSync(path.join(tmpdir(), 'ugas-format-'));
-  if (keep) rmSync(work, { recursive: true, force: true });
-  mkdirSync(work, { recursive: true });
+export function checkData({ convertText }, folders = DEFAULT_FOLDERS) {
   const failures = [];
   const stats = {};
-  const fail = (m) => failures.push(m);
-  try {
-    // Schemas.
-    const newSchemas = path.join(work, 'schemas');
-    mkdirSync(newSchemas, { recursive: true });
-    let descriptions = 0;
-    for (const f of readdirSync(path.join(ROOT, 'schemas')).filter((n) => /\.(json|yaml)$/.test(n))) {
-      const r = convertSchemaText(readFileSync(path.join(ROOT, 'schemas', f), 'utf8'), { format: fmt(f), type: f.replace(/\.(json|yaml)$/, '') });
-      if (f.endsWith('.json')) descriptions += r.descriptionsWithOldNames;
-      writeFileSync(path.join(newSchemas, f), r.text);
-      const again = convertSchemaText(r.text, { format: fmt(f), type: f.replace(/\.(json|yaml)$/, '') });
-      if (again.text !== r.text) fail(`schemas/${f}: converting the converted schema changes it`);
-    }
-    const oldFormat = JSON.parse(readFileSync(path.join(ROOT, 'conformance/core/format.schema.json'), 'utf8'));
-    const fr = convertSchemaText(readFileSync(path.join(ROOT, 'conformance/core/format.schema.json'), 'utf8'), { format: 'json', type: 'scenario' });
-    const newFormat = JSON.parse(fr.text);
-    stats.schemaDescriptionsNamingOldKeys = descriptions;
-    stats.scenarioFormatDescriptionsNamingOldKeys = fr.descriptionsWithOldNames;
-    try {
-      execFileSync(PYTHON, [path.join(ROOT, 'scripts', 'compare_schema_definitions.py'), newSchemas], { stdio: 'pipe' });
-    } catch (e) {
-      fail(`converted schema twins differ:\n${e.stdout}`);
-    }
-    const validateOld = ajv().compile(buildBundle(path.join(ROOT, 'schemas')));
-    const validateNew = ajv().compile(buildBundle(newSchemas));
-    const scenarioOld = ajv().compile(oldFormat);
-    const scenarioNew = ajv().compile(newFormat);
-    const expected = JSON.parse(readFileSync(path.join(ROOT, 'conformance/invalid/expected.json'), 'utf8'));
-
-    // Attribute names of the corpus, for (e).
-    const attributeNames = new Set();
-    const harvest = (v) => {
-      if (Array.isArray(v)) return v.forEach(harvest);
-      if (v && typeof v === 'object') {
-        for (const [k, x] of Object.entries(v)) {
-          if (/^attributes$/i.test(k) && Array.isArray(x)) for (const a of x) if (a && typeof a.Name === 'string') attributeNames.add(a.Name);
-          harvest(x);
-        }
-      }
-    };
-
-    const all = [];
-    for (const folder of folders) {
-      for (const file of walk(path.join(ROOT, folder)).filter(isData)) {
-        if (/conformance\/invalid\/expected\.json$/.test(file) || /manifest\.json$/.test(file) || /pack\.yaml$/.test(file)) continue;
-        const rel = path.relative(ROOT, file);
-        const src = readFileSync(file, 'utf8');
-        all.push({ folder, rel, src });
-        for (const d of parseDocs(src, fmt(file))) harvest(d);
-      }
-    }
-
-    for (const { folder, rel, src } of all) {
-      const s = (stats[folder] ??= { files: 0, changed: 0, documents: 0, valid: 0, stillValid: 0, invalid: 0, refusedAsDeclared: 0, baselineMismatch: 0, unplaced: 0, untyped: 0 });
+  for (const folder of folders) {
+    const s = (stats[folder] = { files: 0, documents: 0, untyped: 0, unplaced: 0 });
+    for (const file of walk(path.join(ROOT, folder)).filter(isData)) {
+      const rel = path.relative(ROOT, file);
+      const r = convertText(readFileSync(file, 'utf8'), { format: fmt(rel) });
       s.files++;
-      const format = fmt(rel);
-      const r = convertText(src, { format });
-      if (r.errors.length) {
-        fail(`${rel}: ${r.errors.join('; ')}`);
-        continue;
-      }
-      if (r.changed) s.changed++;
-      const dest = path.join(work, 'data', rel);
-      mkdirSync(path.dirname(dest), { recursive: true });
-      writeFileSync(dest, r.text);
+      if (r.errors.length) failures.push(`${rel}: ${r.errors.join('; ')}`);
+      if (r.changed && !OLD_FORMAT_ON_PURPOSE.test(rel)) failures.push(`${rel}: the converter would change it (not in the camelCase format)`);
       for (const d of r.documents) {
-        if (!d.type) s.untyped++;
-        s.unplaced += d.unplaced.length;
-      }
-      // (c)
-      const twice = convertText(r.text, { format });
-      if (twice.changed) fail(`${rel}: converting twice differs from converting once`);
-      // (d)
-      const moved = r.documents.some((d) => d.moved > 0);
-      for (const p of textShape(src, r.text, camelKey, moved)) fail(`${rel}: ${p}`);
-      // (a), (b), (e)
-      const before = parseDocs(src, format);
-      const after = parseDocs(r.text, format);
-      if (before.length !== after.length) {
-        fail(`${rel}: ${before.length} documents -> ${after.length}`);
-        continue;
-      }
-      const invalid = folder === 'conformance/invalid';
-      before.forEach((oldDoc, i) => {
-        const newDoc = after[i];
         s.documents++;
-        const ca = collect(oldDoc, attributeNames);
-        const cb = collect(newDoc, attributeNames);
-        if (JSON.stringify(ca.leaves) !== JSON.stringify(cb.leaves)) fail(`${rel}: a value changed`);
-        if (JSON.stringify(ca.dataKeys) !== JSON.stringify(cb.dataKeys)) fail(`${rel}: a data key changed (${ca.dataKeys.filter((k) => !cb.dataKeys.includes(k)).join(', ')})`);
-        const t = documentType(oldDoc).type;
-        const scenario = t === 'scenario';
-        const vOld = scenario ? scenarioOld : validateOld;
-        const vNew = scenario ? scenarioNew : validateNew;
-        const oldErrors = errorsOf(vOld, oldDoc);
-        const newErrors = errorsOf(vNew, newDoc);
-        if (!invalid) {
-          if (oldErrors.length) {
-            s.baselineMismatch++;
-            return;
-          }
-          s.valid++;
-          if (newErrors.length) fail(`${rel}: valid before, refused after: ${newErrors.slice(0, 3).join('; ')}`);
-          else s.stillValid++;
-          return;
+        if (!d.type) {
+          s.untyped++;
+          if (!NOT_DOCUMENTS.test(rel) && !UNTYPED_ON_PURPOSE.test(rel)) failures.push(`${rel}: a document with no kind, $schema or scenario shape`);
         }
-        s.invalid++;
-        const want = expected[path.basename(rel)];
-        if (!want) return fail(`${rel}: no entry in expected.json`);
-        const declared = `${want.keyword} at '${want.path}'`;
-        if (!oldErrors.includes(declared)) {
-          s.baselineMismatch++;
-          log(`  note ${rel}: the old schemas do not report ${declared} under Ajv (${oldErrors.slice(0, 3).join('; ')})`);
-          return;
+        s.unplaced += d.unplaced.length;
+        if (d.unplaced.length && !UNPLACED_ALLOWED.includes(folder)) {
+          failures.push(`${rel}: keys no schema place declares: ${d.unplaced.join(', ')}`);
         }
-        const segs = want.path === '' ? [] : want.path.split('/').map((x) => (/^\d+$/.test(x) ? Number(x) : unescape(x)));
-        const newPath = t ? convertPath(oldDoc, t, segs).join('/') : want.path;
-        const wantNew = `${want.keyword} at '${newPath}'`;
-        if (newErrors.includes(wantNew)) s.refusedAsDeclared++;
-        else fail(`${rel}: not refused by ${wantNew} (got: ${newErrors.slice(0, 4).join('; ') || 'valid'})`);
-      });
+      }
     }
-    return { failures, stats, work };
-  } finally {
-    if (!keep) rmSync(work, { recursive: true, force: true });
   }
+  return { failures, stats };
+}
+
+export async function prove({ folders = DEFAULT_FOLDERS } = {}) {
+  const f = await lib();
+  const map = checkMap(f);
+  const schemas = checkSchemas(f);
+  const data = checkData(f, folders);
+  return {
+    failures: [...map.failures, ...schemas.failures, ...data.failures],
+    stats: { mapRenames: map.checked, schemaFiles: schemas.files, ...data.stats },
+  };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const args = process.argv.slice(2);
-  const k = args.indexOf('--keep');
-  const keep = k >= 0 ? args.splice(k, 2)[1] : null;
-  const folders = args.length ? args : DEFAULT_FOLDERS;
-  const { failures, stats } = await prove({ folders, keep });
+  const { failures, stats } = await prove({ folders: args.length ? args : DEFAULT_FOLDERS });
   console.log(JSON.stringify(stats, null, 2));
   if (failures.length) {
     console.error(`✗ ${failures.length} failure(s):`);
-    for (const f of failures) console.error(`  - ${f}`);
+    for (const x of failures) console.error(`  - ${x}`);
     process.exit(1);
   }
-  console.log('✓ format migration proof passed');
+  console.log('✓ the repository is in the camelCase format and the map agrees with its schemas');
 }

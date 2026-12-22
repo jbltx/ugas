@@ -1,6 +1,7 @@
-// The camelCase format migration (@ugas/spec/format): the map is what its generator makes,
-// the tricky conversions give the expected text, and the whole corpus converts (the proof
-// of scripts/prove-format-migration.mjs, run on a temporary copy).
+// The camelCase format migration (@ugas/spec/format): the frozen map agrees with the
+// converted schemas, the tricky conversions of old-format text give the expected text, and
+// the repository is converted (scripts/prove-format-migration.mjs: the converter changes
+// nothing in it).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -10,10 +11,13 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { FORMAT_TYPES, camelKey, convertDocument, convertPath, convertSchemaText, convertText, documentType } from '../build/dist/format/index.js';
 import * as root from '../build/dist/index.js';
-import { prove } from '../scripts/prove-format-migration.mjs';
+import { DEFAULT_FOLDERS, checkMap, prove } from '../scripts/prove-format-migration.mjs';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(PKG, '..', '..');
+// An old-format document, frozen from the repository as it was before the migration
+// (conformance/valid/gc_snapshot_full.json at 274ef70e).
+const OLD_SNAPSHOT = path.join(PKG, 'test', 'fixtures', 'old-format', 'gc_snapshot_full.json');
 const url = (t) => `https://ugas.jbltx.com/v1/schemas/${t}.json`;
 
 /** Convert, check idempotence and that object mode agrees with text mode. */
@@ -33,13 +37,12 @@ function convert(text, format = 'yaml') {
   return r;
 }
 
-test('the map is what scripts/format-map.mjs generates from the old schemas', (t) => {
-  const effect = JSON.parse(readFileSync(path.join(REPO, 'schemas', 'gameplay_effect.json'), 'utf8'));
-  if (effect.properties.kind) {
-    t.skip('the schemas of this checkout are already converted; the map stays as generated from the old ones');
-    return;
-  }
-  execFileSync(process.execPath, [path.join(PKG, 'scripts', 'format-map.mjs'), '--check'], { stdio: 'pipe' });
+test('the map is frozen: generated from the old schemas, it agrees with the converted ones', () => {
+  const { failures, checked } = checkMap({ camelKey });
+  assert.deepEqual(failures, []);
+  assert.ok(checked > 500, `${checked} renames checked`);
+  // The generator refuses to overwrite the map from already converted schemas.
+  assert.throws(() => execFileSync(process.execPath, [path.join(PKG, 'scripts', 'format-map.mjs'), '--check'], { stdio: 'pipe' }));
 });
 
 test('the exceptions of D1', () => {
@@ -74,7 +77,7 @@ Bindings:
 `;
   const m = convert(mapping).text;
   assert.match(m, /^    isRebindable: true$/m);
-  const snapshot = JSON.parse(readFileSync(path.join(REPO, 'conformance/valid/gc_snapshot_full.json'), 'utf8'));
+  const snapshot = JSON.parse(readFileSync(OLD_SNAPSHOT, 'utf8'));
   const s = convertDocument(snapshot, 'gc_snapshot').document;
   assert.ok('ownerActorId' in s && !('OwnerActorID' in s));
   assert.ok(s.activeEffects.some((r) => 'instigatorGC' in r));
@@ -255,7 +258,7 @@ Modifiers:
   assert.match(out, /magnitude: \{type: ScalableFloat, value: 1\.0, curve: C_Damage\}/);
   assert.match(out, /magnitude: \{type: SetByCaller, dataTag: Data\.Damage\}/);
   // Map keys are data: a snapshot's SetByCallerMagnitudes keys stay as written.
-  const snapshot = JSON.parse(readFileSync(path.join(REPO, 'conformance/valid/gc_snapshot_full.json'), 'utf8'));
+  const snapshot = JSON.parse(readFileSync(OLD_SNAPSHOT, 'utf8'));
   const before = snapshot.ActiveEffects.find((r) => r.SetByCallerMagnitudes).SetByCallerMagnitudes;
   const after = convertDocument(snapshot, 'gc_snapshot').document.activeEffects.find((r) => r.setByCallerMagnitudes).setByCallerMagnitudes;
   assert.deepEqual(after, before);
@@ -438,14 +441,15 @@ dependencies:
   assert.match(controller.text, /const: GameplayController/);
 });
 
-test('the corpus converts: valid stays valid, invalid is refused as declared, text keeps its shape', async () => {
-  const { failures, stats } = await prove({ log: () => {} });
+test('the repository is converted: the converter changes no schema and no data file', async () => {
+  const { failures, stats } = await prove();
   assert.deepEqual(failures, []);
-  for (const [folder, s] of Object.entries(stats)) {
-    if (typeof s !== 'object') continue;
-    assert.ok(s.files > 0, `${folder} has files`);
-    assert.equal(s.stillValid, s.valid, folder);
-    assert.equal(s.refusedAsDeclared, s.invalid, folder);
-    assert.equal(s.baselineMismatch, 0, folder);
-  }
+  for (const folder of DEFAULT_FOLDERS) assert.ok(stats[folder].files > 0, `${folder} has files`);
+  assert.equal(stats.schemaFiles, 27);
+});
+
+test('the old-format snapshot converts to a document the converted repository would hold', () => {
+  const old = JSON.parse(readFileSync(OLD_SNAPSHOT, 'utf8'));
+  const now = JSON.parse(readFileSync(path.join(REPO, 'conformance/valid/gc_snapshot_full.json'), 'utf8'));
+  assert.deepEqual(convertDocument(old, 'gc_snapshot').document, now);
 });

@@ -5,8 +5,8 @@ import { checkReferences } from '../build/dist/references.js';
 
 const BASE = 'https://ugas.jbltx.com/0/schemas/';
 const e = (type, fields) => ({ $schema: `${BASE}${type}.json`, ...fields });
-const ATTRIBUTE = e('attribute_set', { Name: 'Vitals', Attributes: [{ Name: 'Health', DefaultBaseValue: 100 }] });
-const REGISTRY = e('gameplay_tag', { Tags: [{ Tag: 'Faction.Enemy' }] });
+const ATTRIBUTE = e('attribute_set', { name: 'Vitals', attributes: [{ name: 'Health', defaultBaseValue: 100 }] });
+const REGISTRY = e('gameplay_tag', { tags: [{ tag: 'Faction.Enemy' }] });
 
 const run = (...entities) =>
   checkReferences(entities.map((entity, i) => ({ path: `e${i}.yaml`, entity })), { scope: 'fixture' });
@@ -20,13 +20,13 @@ function expectIssues(issues, ...needles) {
 test('scene references are checked', () => {
   expectIssues(
     run(ATTRIBUTE, REGISTRY, e('scene', {
-      Name: 'Arena',
-      Placements: [{ Controller: 'Goblin', StartupTags: ['Faction.Player'], StartupEffects: [{ EffectClass: 'Missing_GE' }], AttributeOverrides: { Mana: 10 } }],
-      Regions: [{
-        Name: 'Pit', Shape: 'Sphere', Origin: [0, 0, 0], Radius: 4,
-        Filter: { ExcludeTags: ['State.Immune'] }, GrantedTags: ['Zone.Hazard.Fire'],
+      name: 'Arena',
+      placements: [{ controller: 'Goblin', startupTags: ['Faction.Player'], startupEffects: [{ effectClass: 'Missing_GE' }], attributeOverrides: { Mana: 10 } }],
+      regions: [{
+        name: 'Pit', shape: 'Sphere', origin: [0, 0, 0], radius: 4,
+        filter: { excludeTags: ['State.Immune'] }, grantedTags: ['Zone.Hazard.Fire'],
       }],
-      SpawnPoints: [{ Name: 'Respawn', Tags: ['Spawn.Player'] }],
+      spawnPoints: [{ name: 'Respawn', tags: ['Spawn.Player'] }],
     })),
     "'Faction.Player'", "'Missing_GE'", "'Mana'", "'Zone.Hazard.Fire'", "'State.Immune'", "'Spawn.Player'",
   );
@@ -35,82 +35,82 @@ test('scene references are checked', () => {
 test('effect magnitudes and area tags are checked', () => {
   expectIssues(
     run(ATTRIBUTE, REGISTRY, e('gameplay_effect', {
-      Name: 'GE_Blast',
-      DurationPolicy: 'Instant',
-      Modifiers: [{ Attribute: 'Health', Operation: 'Add', Magnitude: { Type: 'AttributeBased', BackingAttribute: 'AttackPower' } }],
-      Area: { Shape: 'Sphere', Radius: { Type: 'SetByCaller', DataTag: 'Data.Radius' }, RequireTags: ['Faction.Enemy'], ExcludeTags: ['State.Dead'] },
+      name: 'GE_Blast',
+      durationPolicy: 'Instant',
+      modifiers: [{ attribute: 'Health', operation: 'Add', magnitude: { type: 'AttributeBased', backingAttribute: 'AttackPower' } }],
+      area: { shape: 'Sphere', radius: { type: 'SetByCaller', dataTag: 'Data.Radius' }, requireTags: ['Faction.Enemy'], excludeTags: ['State.Dead'] },
     })),
     "'AttackPower'", "'Data.Radius'", "'State.Dead'",
   );
 });
 
-test("a magnitude's Curve names a curve", () => {
-  const curve = e('curve', { Name: 'DamageByLevel', Points: [{ In: 1, Out: 10 }, { In: 5, Out: 50 }] });
+test("a magnitude's curve names a curve", () => {
+  const curve = e('curve', { name: 'DamageByLevel', points: [{ in: 1, out: 10 }, { in: 5, out: 50 }] });
   expectIssues(
     run(ATTRIBUTE, curve, e('gameplay_effect', {
-      Name: 'GE_Blast',
-      DurationPolicy: 'HasDuration',
-      Duration: { Type: 'ScalableFloat', Curve: 'MissingDurationCurve' },
-      Modifiers: [
-        { Attribute: 'Health', Operation: 'Add', Magnitude: { Type: 'ScalableFloat', Curve: 'DamageByLevel' } },
-        { Attribute: 'Health', Operation: 'Add', Magnitude: { Type: 'ScalableFloat', Value: 2, Curve: 'MissingCurve' } },
+      name: 'GE_Blast',
+      durationPolicy: 'HasDuration',
+      duration: { type: 'ScalableFloat', curve: 'MissingDurationCurve' },
+      modifiers: [
+        { attribute: 'Health', operation: 'Add', magnitude: { type: 'ScalableFloat', curve: 'DamageByLevel' } },
+        { attribute: 'Health', operation: 'Add', magnitude: { type: 'ScalableFloat', value: 2, curve: 'MissingCurve' } },
       ],
     })),
-    "Duration.Curve 'MissingDurationCurve' names no curve",
-    "Modifiers.Magnitude.Curve 'MissingCurve' names no curve",
+    "duration.curve 'MissingDurationCurve' names no curve",
+    "modifiers.magnitude.curve 'MissingCurve' names no curve",
   );
   expectIssues(run(ATTRIBUTE, curve, e('gameplay_effect', {
-    Name: 'GE_Blast', DurationPolicy: 'Instant',
-    Modifiers: [{ Attribute: 'Health', Operation: 'Add', Magnitude: { Type: 'ScalableFloat', Curve: 'DamageByLevel' } }],
+    name: 'GE_Blast', durationPolicy: 'Instant',
+    modifiers: [{ attribute: 'Health', operation: 'Add', magnitude: { type: 'ScalableFloat', curve: 'DamageByLevel' } }],
   })));
 });
 
-test('curve points are in strictly ascending In and curve names are unique', () => {
+test('curve points are in strictly ascending in and curve names are unique', () => {
   expectIssues(
     run(
-      e('curve', { Name: 'Falling', Points: [{ In: 5, Out: 1 }, { In: 1, Out: 2 }] }),
-      e('curve', { Name: 'Repeated', Points: [{ In: 1, Out: 1 }, { In: 1, Out: 2 }] }),
-      e('curve', { Name: 'Repeated', Points: [{ In: 1, Out: 1 }, { In: 2, Out: 2 }] }),
+      e('curve', { name: 'Falling', points: [{ in: 5, out: 1 }, { in: 1, out: 2 }] }),
+      e('curve', { name: 'Repeated', points: [{ in: 1, out: 1 }, { in: 1, out: 2 }] }),
+      e('curve', { name: 'Repeated', points: [{ in: 1, out: 1 }, { in: 2, out: 2 }] }),
     ),
-    "curve 'Falling' has Points that are not in strictly ascending In",
-    "curve 'Repeated' has Points that are not in strictly ascending In",
+    "curve 'Falling' has points that are not in strictly ascending in",
+    "curve 'Repeated' has points that are not in strictly ascending in",
     "curve 'Repeated' is already defined in",
   );
 });
 
 test('no registry is fine when no tag is used', () => {
   expectIssues(run(ATTRIBUTE, e('gameplay_effect', {
-    Name: 'GE_Hit', DurationPolicy: 'Instant',
-    Modifiers: [{ Attribute: 'Health', Operation: 'Add', Magnitude: { Type: 'ScalableFloat', Value: -1 } }],
+    name: 'GE_Hit', durationPolicy: 'Instant',
+    modifiers: [{ attribute: 'Health', operation: 'Add', magnitude: { type: 'ScalableFloat', value: -1 } }],
   })));
 });
 
 test('no registry fails once a tag is used', () => {
-  const issues = run(ATTRIBUTE, e('gameplay_effect', { Name: 'GE_Hit', DurationPolicy: 'Instant', GrantedTags: ['State.Damaged'] }));
+  const issues = run(ATTRIBUTE, e('gameplay_effect', { name: 'GE_Hit', durationPolicy: 'Instant', grantedTags: ['State.Damaged'] }));
   expectIssues(issues, 'no tag registry');
   assert.equal(issues.at(-1).path, 'fixture/');
 });
 
-test('task Params.InputID is checked', () => {
+test('task params.inputId is checked', () => {
   expectIssues(
-    run(REGISTRY, e('input_action', { Name: 'Jump', ValueType: 'Digital' }),
-      e('gameplay_ability', { Name: 'GA_Charge', Tasks: [{ Type: 'WaitInputRelease', Params: { InputID: 'Charge' } }] })),
-    "Tasks.Params.InputID 'Charge'",
+    run(REGISTRY, e('input_action', { name: 'Jump', valueType: 'Digital' }),
+      e('gameplay_ability', { name: 'GA_Charge', tasks: [{ type: 'WaitInputRelease', params: { inputId: 'Charge' } }] })),
+    "tasks.params.inputId 'Charge'",
   );
 });
 
 test("mapping bindings must be in the mapping's action set", () => {
   expectIssues(
     run(
-      e('input_action', { Name: 'Jump', ValueType: 'Digital' }),
-      e('input_action', { Name: 'Steer', ValueType: 'Axis1D' }),
-      e('input_action_set', { Name: 'OnFoot', Actions: ['Jump'] }),
-      e('input_action_set', { Name: 'InVehicle', Actions: ['Steer'] }),
+      e('input_action', { name: 'Jump', valueType: 'Digital' }),
+      e('input_action', { name: 'Steer', valueType: 'Axis1D' }),
+      e('input_action_set', { name: 'OnFoot', actions: ['Jump'] }),
+      e('input_action_set', { name: 'InVehicle', actions: ['Steer'] }),
       e('input_mapping', {
-        ActionSet: 'OnFoot',
-        Bindings: [
-          { Action: 'Jump', Inputs: [{ Device: 'Keyboard', Input: 'Space' }] },
-          { Action: 'Steer', Inputs: [{ Device: 'Keyboard', Input: 'A' }] },
+        actionSet: 'OnFoot',
+        bindings: [
+          { action: 'Jump', inputs: [{ device: 'Keyboard', input: 'Space' }] },
+          { action: 'Steer', inputs: [{ device: 'Keyboard', input: 'A' }] },
         ],
       }),
     ),
@@ -119,11 +119,11 @@ test("mapping bindings must be in the mapping's action set", () => {
 });
 
 const SETS = [
-  e('input_action_set', { Name: 'OnFoot', Actions: [] }),
-  e('input_action_set', { Name: 'InVehicle', Actions: [] }),
+  e('input_action_set', { name: 'OnFoot', actions: [] }),
+  e('input_action_set', { name: 'InVehicle', actions: [] }),
 ];
-const MAP = (ActionSet, Platform) =>
-  e('input_mapping', { ActionSet, ...(Platform ? { Platform } : {}), Bindings: [] });
+const MAP = (actionSet, platform) =>
+  e('input_mapping', { actionSet, ...(platform ? { platform } : {}), bindings: [] });
 
 test('a pair of action set and platform has at most one mapping (§11.5)', () => {
   expectIssues(
@@ -149,21 +149,21 @@ test('the same platform for two action sets is two pairs', () => {
   expectIssues(run(...SETS, MAP('OnFoot', 'PC'), MAP('InVehicle', 'PC')));
 });
 
-const key = (k) => ({ Device: 'Keyboard', Input: `Keyboard.${k}` });
-const MOVE = (ValueType) => [
-  e('input_action', { Name: 'Move', ValueType }),
-  e('input_action_set', { Name: 'OnFoot', Actions: ['Move'] }),
+const key = (k) => ({ device: 'Keyboard', input: `Keyboard.${k}` });
+const MOVE = (valueType) => [
+  e('input_action', { name: 'Move', valueType }),
+  e('input_action_set', { name: 'OnFoot', actions: ['Move'] }),
   e('input_mapping', {
-    ActionSet: 'OnFoot',
-    Bindings: [{ Action: 'Move', CompositeInputs: { Up: key('W'), Forward: key('E'), Backward: key('Q') } }],
+    actionSet: 'OnFoot',
+    bindings: [{ action: 'Move', compositeInputs: { up: key('W'), forward: key('E'), backward: key('Q') } }],
   }),
 ];
 
 test('Forward and Backward on an Axis2D composite are reported (§11.5)', () => {
   expectIssues(
     run(...MOVE('Axis2D')),
-    "e2.yaml: Bindings.CompositeInputs.Forward is set for Axis2D action 'Move' (§11.5)",
-    "e2.yaml: Bindings.CompositeInputs.Backward is set for Axis2D action 'Move' (§11.5)",
+    "e2.yaml: bindings.compositeInputs.forward is set for Axis2D action 'Move' (§11.5)",
+    "e2.yaml: bindings.compositeInputs.backward is set for Axis2D action 'Move' (§11.5)",
   );
 });
 
@@ -172,53 +172,53 @@ test('Forward and Backward on an Axis3D composite are fine', () => {
 });
 
 test('a vector input on a Digital or Axis1D binding is reported (§11.5)', () => {
-  const input = (Device, Input) => [{ Device, Input }];
+  const input = (device, input) => [{ device, input }];
   expectIssues(
     run(
-      e('input_action', { Name: 'Fire', ValueType: 'Digital' }),
-      e('input_action', { Name: 'Steer', ValueType: 'Axis1D' }),
-      e('input_action', { Name: 'Move', ValueType: 'Axis2D' }),
-      e('input_action_set', { Name: 'OnFoot', Actions: ['Fire', 'Steer', 'Move'] }),
+      e('input_action', { name: 'Fire', valueType: 'Digital' }),
+      e('input_action', { name: 'Steer', valueType: 'Axis1D' }),
+      e('input_action', { name: 'Move', valueType: 'Axis2D' }),
+      e('input_action_set', { name: 'OnFoot', actions: ['Fire', 'Steer', 'Move'] }),
       e('input_mapping', {
-        ActionSet: 'OnFoot',
-        Bindings: [
-          { Action: 'Fire', Inputs: input('Mouse', 'Mouse.Axis') },
-          { Action: 'Steer', Inputs: input('Gamepad', 'Gamepad.LeftStick') },
-          { Action: 'Steer', Inputs: input('Gamepad', 'Gamepad.LeftStick.X') },
-          { Action: 'Move', Inputs: input('Gamepad', 'Gamepad.RightStick') },
+        actionSet: 'OnFoot',
+        bindings: [
+          { action: 'Fire', inputs: input('Mouse', 'Mouse.Axis') },
+          { action: 'Steer', inputs: input('Gamepad', 'Gamepad.LeftStick') },
+          { action: 'Steer', inputs: input('Gamepad', 'Gamepad.LeftStick.X') },
+          { action: 'Move', inputs: input('Gamepad', 'Gamepad.RightStick') },
         ],
       }),
     ),
-    "e4.yaml: Bindings.Inputs names vector input 'Mouse.Axis' for Digital action 'Fire' (§11.5)",
-    "e4.yaml: Bindings.Inputs names vector input 'Gamepad.LeftStick' for Axis1D action 'Steer' (§11.5)",
+    "e4.yaml: bindings.inputs names vector input 'Mouse.Axis' for Digital action 'Fire' (§11.5)",
+    "e4.yaml: bindings.inputs names vector input 'Gamepad.LeftStick' for Axis1D action 'Steer' (§11.5)",
   );
 });
 
-test("an input modifier's CurvePoints share no In (§11.6)", () => {
-  const curve = (Name, CurvePoints) =>
-    e('input_modifier', { Name, Type: 'ResponseCurve', Params: { CurveType: 'Custom', CurvePoints } });
+test("an input modifier's curvePoints share no in (§11.6)", () => {
+  const curve = (name, curvePoints) =>
+    e('input_modifier', { name, type: 'ResponseCurve', params: { curveType: 'Custom', curvePoints } });
   expectIssues(
     run(
-      curve('Twice', [{ In: 0.5, Out: 0.2 }, { In: 0, Out: 0 }, { In: 0.5, Out: 0.8 }]),
-      curve('Unordered', [{ In: 1, Out: 1 }, { In: 0, Out: 0 }]),
+      curve('Twice', [{ in: 0.5, out: 0.2 }, { in: 0, out: 0 }, { in: 0.5, out: 0.8 }]),
+      curve('Unordered', [{ in: 1, out: 1 }, { in: 0, out: 0 }]),
     ),
-    "e0.yaml: input modifier 'Twice' has CurvePoints with a repeated In (§11.6)",
+    "e0.yaml: input modifier 'Twice' has curvePoints with a repeated in (§11.6)",
   );
-  expectIssues(run(curve('Unordered', [{ In: 1, Out: 1 }, { In: 0, Out: 0 }])));
+  expectIssues(run(curve('Unordered', [{ in: 1, out: 1 }, { in: 0, out: 0 }])));
 });
 
 test('a parent of a registered tag counts as registered', () => {
-  expectIssues(run(REGISTRY, e('gameplay_effect', { Name: 'GE', DurationPolicy: 'Instant', GrantedTags: ['Faction'] })));
+  expectIssues(run(REGISTRY, e('gameplay_effect', { name: 'GE', durationPolicy: 'Instant', grantedTags: ['Faction'] })));
 });
 
 test('without a scope, messages carry no directory', () => {
-  const [issue] = checkReferences([{ path: 'a.json', entity: e('gameplay_ability', { Name: 'GA', Cost: 'Nope' }) }]);
-  assert.deepEqual(issue, { path: 'a.json', message: "Cost 'Nope' names no effect" });
+  const [issue] = checkReferences([{ path: 'a.json', entity: e('gameplay_ability', { name: 'GA', cost: 'Nope' }) }]);
+  assert.deepEqual(issue, { path: 'a.json', message: "cost 'Nope' names no effect" });
 });
 
 test('an attribute written as a document of its own is not an entity (§6.2)', () => {
   expectIssues(
-    run(e('attribute', { Name: 'Mana', DefaultBaseValue: 100 })),
+    run(e('attribute', { name: 'Mana', defaultBaseValue: 100 })),
     "$schema 'attribute' is not a UGAS entity schema",
   );
 });
@@ -227,24 +227,45 @@ test('a save document is a known kind, and no reference rule reads it yet (§14)
   expectIssues(
     run(
       e('gc_snapshot', {
-        Version: 1,
-        OwnerActorID: 'hero',
-        AttributeSets: [],
-        ActiveEffects: [{ Handle: '1', EffectClass: 'GE_Nope', DurationPolicy: 'Infinite', Level: 1 }],
-        GrantedAbilities: [],
+        version: 1,
+        ownerActorId: 'hero',
+        attributeSets: [],
+        activeEffects: [{ handle: '1', effectClass: 'GE_Nope', durationPolicy: 'Infinite', level: 1 }],
+        grantedAbilities: [],
       }),
-      e('world_save', { Version: 1, Scene: 'Nowhere', Time: 0, Instances: [] }),
+      e('world_save', { version: 1, scene: 'Nowhere', time: 0, instances: [] }),
     ),
   );
 });
 
 test("an override must name an attribute the placement's controller registers", () => {
-  const crate = e('gameplay_controller', { Name: 'Crate', OwnerActor: { ActorType: 'Prop' }, AttributeSets: [{ Name: 'Combat' }] });
-  const combat = e('attribute_set', { Name: 'Combat', Attributes: [{ Name: 'Armor', DefaultBaseValue: 0 }] });
-  const scene = (overrides) => e('scene', { Name: 'Yard', Placements: [{ Controller: 'Crate', AttributeOverrides: overrides }] });
+  const crate = e('gameplay_controller', { name: 'Crate', ownerActor: { actorType: 'Prop' }, attributeSets: [{ name: 'Combat' }] });
+  const combat = e('attribute_set', { name: 'Combat', attributes: [{ name: 'Armor', defaultBaseValue: 0 }] });
+  const scene = (overrides) => e('scene', { name: 'Yard', placements: [{ controller: 'Crate', attributeOverrides: overrides }] });
   expectIssues(
     run(ATTRIBUTE, combat, crate, scene({ Armor: 5, Health: 60 })),
-    "Placements.AttributeOverrides 'Health' is not registered by controller 'Crate'",
+    "placements.attributeOverrides 'Health' is not registered by controller 'Crate'",
   );
   expectIssues(run(ATTRIBUTE, combat, crate, scene({ Armor: 5 })));
+});
+
+test('a document is typed by kind alone, and kind decides over a $schema that names another type', () => {
+  const kinded = (kind, fields, schema) => ({ ...(schema ? { $schema: `${BASE}${schema}.json` } : {}), kind, ...fields });
+  expectIssues(
+    run(
+      ATTRIBUTE,
+      REGISTRY,
+      kinded('GameplayEffect', { name: 'GE_KindOnly', durationPolicy: 'Instant', modifiers: [{ attribute: 'MissingKindAttr', operation: 'Add', magnitude: 1 }] }),
+      kinded('GameplayEffect', { name: 'GE_KindDecides', durationPolicy: 'Instant', grantedTags: ['State.MissingKindTag'] }, 'curve'),
+    ),
+    "modifiers.attribute 'MissingKindAttr' names no attribute",
+    "grantedTags tag 'State.MissingKindTag' is not in the tag registry",
+  );
+});
+
+test('a document with an unknown kind is reported, not skipped', () => {
+  expectIssues(
+    run({ $schema: `${BASE}gameplay_effect.json`, kind: 'GameplaySpell', name: 'GE_Typo', durationPolicy: 'Instant' }),
+    "kind 'GameplaySpell' is not a UGAS document kind",
+  );
 });

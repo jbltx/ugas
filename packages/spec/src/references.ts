@@ -1,8 +1,8 @@
 /**
  * Cross-entity reference checks: a port of scripts/check_example_references.py.
  *
- * Every schema-supported cross-entity reference (an effect's Modifiers[].Attribute, an
- * ability's Cost, a tag a scene uses, ...) must name an entity in the same set. Schema
+ * Every schema-supported cross-entity reference (an effect's modifiers[].attribute, an
+ * ability's cost, a tag a scene uses, ...) must name an entity in the same set. Schema
  * validation cannot catch this: each entity is valid on its own. The rules, their order
  * and the message text match the Python checker; test/parity.test.mjs holds both to that
  * on the shipped examples, every genre pack and the Python test fixtures.
@@ -42,20 +42,20 @@ type Kind =
   | 'curve';
 
 const ABILITY_TAG_FIELDS = [
-  'AbilityTags',
-  'BlockAbilitiesWithTags',
-  'CancelAbilitiesWithTags',
-  'ActivationRequiredTags',
-  'ActivationBlockedTags',
-  'ActivationOwnedTags',
+  'abilityTags',
+  'blockAbilitiesWithTags',
+  'cancelAbilitiesWithTags',
+  'activationRequiredTags',
+  'activationBlockedTags',
+  'activationOwnedTags',
 ];
 const EFFECT_TAG_FIELDS = [
-  'GrantedTags',
-  'EffectTags',
-  'ApplicationRequiredTags',
-  'ApplicationBlockedTags',
-  'RemoveEffectsWithTags',
-  'GameplayCues',
+  'grantedTags',
+  'effectTags',
+  'applicationRequiredTags',
+  'applicationBlockedTags',
+  'removeEffectsWithTags',
+  'gameplayCues',
 ];
 /** The device inputs that report a vector, marked (2D) in §11.4; check_device_inputs.py keeps this list equal to that table. */
 const VECTOR_INPUTS: readonly string[] = ['Mouse.Axis', 'Gamepad.LeftStick', 'Gamepad.RightStick'];
@@ -79,7 +79,7 @@ const KNOWN_SCHEMAS = new Set<string | null>([
   'gc_snapshot',
   'world_save',
 ]);
-/** Entity kinds whose Name must be unique within a set, in report order. */
+/** Entity kinds whose name must be unique within a set, in report order. */
 const NAMED_SCHEMAS: [string, string][] = [
   ['attribute set', 'attribute_set'],
   ['effect', 'gameplay_effect'],
@@ -117,8 +117,34 @@ function pyRepr(v: unknown): string {
   return pyStr(v);
 }
 
-/** The entity type named by a `$schema` id: `.../schemas/gameplay_effect.json` -> `gameplay_effect`. */
+/** The kind of each document type: a document is typed by its kind, else by its $schema. */
+const KINDS: Record<string, string> = {
+  AttributeSet: 'attribute_set',
+  GameplayEffect: 'gameplay_effect',
+  GameplayAbility: 'gameplay_ability',
+  TagRegistry: 'gameplay_tag',
+  GameplayController: 'gameplay_controller',
+  Scene: 'scene',
+  InputAction: 'input_action',
+  InputActionSet: 'input_action_set',
+  InputMapping: 'input_mapping',
+  InputModifier: 'input_modifier',
+  Curve: 'curve',
+  GCSnapshot: 'gc_snapshot',
+  WorldSave: 'world_save',
+};
+
+/**
+ * The entity type of a document: its `kind` decides; else the basename its `$schema` id
+ * names (`.../schemas/gameplay_effect.json` -> `gameplay_effect`). An unknown kind is kept
+ * as `kind:<value>`, so the check reports it.
+ */
 export function schemaType(entity: unknown): string | null {
+  if (isDict(entity) && 'kind' in entity) {
+    const kind = entity.kind;
+    const t = typeof kind === 'string' && Object.hasOwn(KINDS, kind) ? KINDS[kind] : undefined;
+    return t ?? `kind:${pyStr(kind)}`;
+  }
   const ref = get(entity, '$schema');
   if (typeof ref !== 'string') return null;
   const last = ref.slice(ref.lastIndexOf('/') + 1);
@@ -128,7 +154,7 @@ export function schemaType(entity: unknown): string | null {
 /**
  * Check that every cross-entity reference in `entities` names an entity in that same set.
  * Returns one issue per dangling reference, in the Python checker's order; [] means the
- * set resolves. An entity whose `$schema` names no UGAS entity schema is reported.
+ * set resolves. An entity whose `kind`, else `$schema`, names no UGAS entity schema is reported.
  */
 export function checkReferences(
   entities: Iterable<EntitySource>,
@@ -147,11 +173,11 @@ export function checkReferences(
   // An Attribute exists only as a member of an Attribute Set (§6.2).
   const attributes: [string, unknown][] = [];
   for (const [src, aset] of of('attribute_set')) {
-    for (const a of items(get(aset, 'Attributes'))) attributes.push([src, a]);
+    for (const a of items(get(aset, 'attributes'))) attributes.push([src, a]);
   }
-  const names = (type: string) => new Set(of(type).map(([, e]) => get(e, 'Name')));
+  const names = (type: string) => new Set(of(type).map(([, e]) => get(e, 'name')));
   const known: Record<Kind, Set<unknown>> = {
-    attribute: new Set(attributes.map(([, a]) => get(a, 'Name'))),
+    attribute: new Set(attributes.map(([, a]) => get(a, 'name'))),
     'attribute set': names('attribute_set'),
     effect: names('gameplay_effect'),
     ability: names('gameplay_ability'),
@@ -164,19 +190,23 @@ export function checkReferences(
   };
   const registered = new Set<unknown>();
   for (const [, reg] of of('gameplay_tag')) {
-    for (const t of entries(get(reg, 'Tags'), 'Tag')) registered.add(get(t, 'Tag'));
+    for (const t of entries(get(reg, 'tags'), 'tag')) registered.add(get(t, 'tag'));
   }
 
   const issues: ReferenceIssue[] = [];
   const tagUses: [string, string, unknown][] = [];
   const where = scope === undefined ? '' : ` in ${scope}/`;
 
-  // A document whose $schema names none of the entity schemas would otherwise be
+  // A document whose kind or $schema names none of the entity schemas would otherwise be
   // skipped silently, and every reference in it would go unchecked.
   for (const [kind, list] of byType) {
     if (KNOWN_SCHEMAS.has(kind)) continue;
     for (const [src] of list) {
-      issues.push({ path: src, message: `$schema '${pyStr(kind)}' is not a UGAS entity schema` });
+      if (typeof kind === 'string' && kind.startsWith('kind:')) {
+        issues.push({ path: src, message: `kind '${kind.slice(5)}' is not a UGAS document kind` });
+      } else {
+        issues.push({ path: src, message: `$schema '${pyStr(kind)}' is not a UGAS entity schema` });
+      }
     }
   }
 
@@ -192,13 +222,13 @@ export function checkReferences(
       }
     }
   };
-  duplicates('attribute', attributes.map(([src, a]) => [src, get(a, 'Name')]));
+  duplicates('attribute', attributes.map(([src, a]) => [src, get(a, 'name')]));
   for (const [label, kind] of NAMED_SCHEMAS) {
-    duplicates(label, of(kind).map(([src, e]) => [src, get(e, 'Name')]));
+    duplicates(label, of(kind).map(([src, e]) => [src, get(e, 'name')]));
   }
   const tagSources: [string, unknown][] = [];
   for (const [src, reg] of of('gameplay_tag')) {
-    for (const t of entries(get(reg, 'Tags'), 'Tag')) tagSources.push([src, get(t, 'Tag')]);
+    for (const t of entries(get(reg, 'tags'), 'tag')) tagSources.push([src, get(t, 'tag')]);
   }
   duplicates('tag', tagSources);
 
@@ -215,234 +245,234 @@ export function checkReferences(
   };
   const magnitude = (src: string, field: string, mag: unknown) => {
     const m = mapping(mag);
-    if (get(m, 'BackingAttribute') !== null) {
-      expect(src, `${field}.BackingAttribute`, m.BackingAttribute, 'attribute');
+    if (get(m, 'backingAttribute') !== null) {
+      expect(src, `${field}.backingAttribute`, m.backingAttribute, 'attribute');
     }
-    if (get(m, 'Curve') !== null) expect(src, `${field}.Curve`, m.Curve, 'curve');
-    if (get(m, 'DataTag') !== null) tags(src, `${field}.DataTag`, [m.DataTag]);
+    if (get(m, 'curve') !== null) expect(src, `${field}.curve`, m.curve, 'curve');
+    if (get(m, 'dataTag') !== null) tags(src, `${field}.dataTag`, [m.dataTag]);
   };
   const grants = (src: string, field: string, values: unknown) => {
     for (const grant of items(values)) {
-      expect(src, `${field}.AbilityClass`, get(grant, 'AbilityClass'), 'ability');
-      if (get(grant, 'InputID') !== null) {
-        expect(src, `${field}.InputID`, get(grant, 'InputID'), 'input action');
+      expect(src, `${field}.abilityClass`, get(grant, 'abilityClass'), 'ability');
+      if (get(grant, 'inputId') !== null) {
+        expect(src, `${field}.inputId`, get(grant, 'inputId'), 'input action');
       }
     }
   };
 
   for (const [src, attr] of attributes) {
-    for (const bound of ['Min', 'Max']) {
-      const value = get(mapping(get(attr, 'Clamping')), bound);
+    for (const bound of ['min', 'max']) {
+      const value = get(attr, bound);
       if (typeof value === 'string') {
-        expect(src, `${pyStr(get(attr, 'Name'))}.Clamping.${bound}`, value, 'attribute');
+        expect(src, `${pyStr(get(attr, 'name'))}.${bound}`, value, 'attribute');
       }
     }
   }
 
   for (const [src, aset] of of('attribute_set')) {
-    expectAll(src, 'Dependencies', get(aset, 'Dependencies'), 'attribute set');
+    expectAll(src, 'dependencies', get(aset, 'dependencies'), 'attribute set');
   }
 
   // §9.4.2: a curve is read by the In of its points, so they are in strictly ascending In.
   for (const [src, curve] of of('curve')) {
-    const xs = items(get(curve, 'Points'))
-      .map((point) => get(point, 'In'))
+    const xs = items(get(curve, 'points'))
+      .map((point) => get(point, 'in'))
       .filter((x): x is number => typeof x === 'number');
     if (xs.some((x, i) => i > 0 && x <= xs[i - 1]!)) {
       issues.push({
         path: src,
-        message: `curve '${pyStr(get(curve, 'Name'))}' has Points that are not in strictly ascending In (§9.4.2)`,
+        message: `curve '${pyStr(get(curve, 'name'))}' has points that are not in strictly ascending in (§9.4.2)`,
       });
     }
   }
 
   // §11.6: a Custom response curve is read by the In of its points, so no two share one.
   for (const [src, mod] of of('input_modifier')) {
-    const xs = items(get(mapping(get(mod, 'Params')), 'CurvePoints'))
-      .map((point) => get(point, 'In'))
+    const xs = items(get(mapping(get(mod, 'params')), 'curvePoints'))
+      .map((point) => get(point, 'in'))
       .filter((x): x is number => typeof x === 'number');
     if (new Set(xs).size < xs.length) {
       issues.push({
         path: src,
-        message: `input modifier '${pyStr(get(mod, 'Name'))}' has CurvePoints with a repeated In (§11.6)`,
+        message: `input modifier '${pyStr(get(mod, 'name'))}' has curvePoints with a repeated in (§11.6)`,
       });
     }
   }
 
   for (const [src, effect] of of('gameplay_effect')) {
-    magnitude(src, 'Duration', get(effect, 'Duration'));
-    for (const mod of items(get(effect, 'Modifiers'))) {
-      expect(src, 'Modifiers.Attribute', get(mod, 'Attribute'), 'attribute');
-      magnitude(src, 'Modifiers.Magnitude', get(mod, 'Magnitude'));
+    magnitude(src, 'duration', get(effect, 'duration'));
+    for (const mod of items(get(effect, 'modifiers'))) {
+      expect(src, 'modifiers.attribute', get(mod, 'attribute'), 'attribute');
+      magnitude(src, 'modifiers.magnitude', get(mod, 'magnitude'));
     }
-    grants(src, 'GrantedAbilities', get(effect, 'GrantedAbilities'));
-    expectAll(src, 'ExpirationEffects', get(effect, 'ExpirationEffects'), 'effect');
+    grants(src, 'grantedAbilities', get(effect, 'grantedAbilities'));
+    expectAll(src, 'expirationEffects', get(effect, 'expirationEffects'), 'effect');
     for (const field of EFFECT_TAG_FIELDS) tags(src, field, get(effect, field));
-    const area = mapping(get(effect, 'Area'));
-    magnitude(src, 'Area.Radius', get(area, 'Radius'));
-    tags(src, 'Area.RequireTags', get(area, 'RequireTags'));
-    tags(src, 'Area.ExcludeTags', get(area, 'ExcludeTags'));
+    const area = mapping(get(effect, 'area'));
+    magnitude(src, 'area.radius', get(area, 'radius'));
+    tags(src, 'area.requireTags', get(area, 'requireTags'));
+    tags(src, 'area.excludeTags', get(area, 'excludeTags'));
   }
 
   const effectsByName = new Map<unknown, unknown>();
-  for (const [, e] of of('gameplay_effect')) effectsByName.set(get(e, 'Name'), e);
+  for (const [, e] of of('gameplay_effect')) effectsByName.set(get(e, 'name'), e);
 
   const taskRefs = (src: string, taskList: unknown) => {
     for (const task of items(taskList)) {
-      for (const [key, raw] of Object.entries(mapping(get(mapping(task), 'Params')))) {
+      for (const [key, raw] of Object.entries(mapping(get(mapping(task), 'params')))) {
         const value = raw === undefined ? null : raw;
-        if (key === 'EffectClass') expect(src, 'Tasks.Params.EffectClass', value, 'effect');
-        else if (key === 'InputID') expect(src, 'Tasks.Params.InputID', value, 'input action');
-        else if (key === 'Tasks') taskRefs(src, value); // WaitAny children (§10.8)
-        else if (key.endsWith('Tag') && typeof value === 'string') tags(src, `Tasks.Params.${key}`, [value]);
-        else if (key.endsWith('Tags')) tags(src, `Tasks.Params.${key}`, value);
+        if (key === 'effectClass') expect(src, 'tasks.params.effectClass', value, 'effect');
+        else if (key === 'inputId') expect(src, 'tasks.params.inputId', value, 'input action');
+        else if (key === 'tasks') taskRefs(src, value); // WaitAny children (§10.8)
+        else if ((key === 'tag' || key.endsWith('Tag')) && typeof value === 'string') tags(src, `tasks.params.${key}`, [value]);
+        else if (key === 'tags' || key.endsWith('Tags')) tags(src, `tasks.params.${key}`, value);
       }
     }
   };
 
   for (const [src, ability] of of('gameplay_ability')) {
-    for (const field of ['Cost', 'Cooldown']) {
+    for (const field of ['cost', 'cooldown']) {
       if (get(ability, field) !== null) expect(src, field, get(ability, field), 'effect');
     }
     // §8.3: a Cost effect is Instant; a Cooldown effect is durational and grants a
     // Cooldown.* tag, because that tag is the cooldown check.
-    const costName = get(ability, 'Cost');
+    const costName = get(ability, 'cost');
     const cost = costName !== null ? effectsByName.get(costName) : undefined;
-    if (cost !== undefined && get(cost, 'DurationPolicy') !== 'Instant') {
-      issues.push({ path: src, message: `Cost '${pyStr(costName)}' must be an Instant effect (§8.3)` });
+    if (cost !== undefined && get(cost, 'durationPolicy') !== 'Instant') {
+      issues.push({ path: src, message: `cost '${pyStr(costName)}' must be an Instant effect (§8.3)` });
     }
-    const cooldownName = get(ability, 'Cooldown');
+    const cooldownName = get(ability, 'cooldown');
     const cooldown = cooldownName !== null ? effectsByName.get(cooldownName) : undefined;
     if (cooldown !== undefined) {
-      if (get(cooldown, 'DurationPolicy') === 'Instant') {
-        issues.push({ path: src, message: `Cooldown '${pyStr(cooldownName)}' must be a durational effect (§8.3)` });
+      if (get(cooldown, 'durationPolicy') === 'Instant') {
+        issues.push({ path: src, message: `cooldown '${pyStr(cooldownName)}' must be a durational effect (§8.3)` });
       }
-      if (!items(get(cooldown, 'GrantedTags')).some((t) => typeof t === 'string' && t.startsWith('Cooldown.'))) {
-        issues.push({ path: src, message: `Cooldown '${pyStr(cooldownName)}' grants no Cooldown.* tag (§8.3)` });
+      if (!items(get(cooldown, 'grantedTags')).some((t) => typeof t === 'string' && t.startsWith('Cooldown.'))) {
+        issues.push({ path: src, message: `cooldown '${pyStr(cooldownName)}' grants no Cooldown.* tag (§8.3)` });
       }
     }
     // §8.3: a Commit cannot stage the removals an application makes (§9.1).
     for (const [field, name, effect] of [
-      ['Cost', costName, cost],
-      ['Cooldown', cooldownName, cooldown],
+      ['cost', costName, cost],
+      ['cooldown', cooldownName, cooldown],
     ] as const) {
-      const removes = effect !== undefined ? get(effect, 'RemoveEffectsWithTags') : null;
+      const removes = effect !== undefined ? get(effect, 'removeEffectsWithTags') : null;
       if (Array.isArray(removes) ? removes.length > 0 : Boolean(removes)) {
-        issues.push({ path: src, message: `${field} '${pyStr(name)}' lists RemoveEffectsWithTags (§8.3)` });
+        issues.push({ path: src, message: `${field} '${pyStr(name)}' lists removeEffectsWithTags (§8.3)` });
       }
     }
     for (const field of ABILITY_TAG_FIELDS) {
-      tags(src, `Tags.${field}`, get(mapping(get(ability, 'Tags')), field));
+      tags(src, field, get(ability, field));
     }
-    taskRefs(src, get(ability, 'Tasks'));
+    taskRefs(src, get(ability, 'tasks'));
   }
 
   const setAttributes = new Map<unknown, Set<unknown>>();
   for (const [, aset] of of('attribute_set')) {
-    setAttributes.set(get(aset, 'Name'), new Set(items(get(aset, 'Attributes')).map((a) => get(a, 'Name'))));
+    setAttributes.set(get(aset, 'name'), new Set(items(get(aset, 'attributes')).map((a) => get(a, 'name'))));
   }
   // What each controller registers: every attribute of every set it names.
   const controllerAttributes = new Map<unknown, Set<unknown>>();
   for (const [src, gc] of of('gameplay_controller')) {
-    const gcName = get(gc, 'Name');
+    const gcName = get(gc, 'name');
     if (!controllerAttributes.has(gcName)) controllerAttributes.set(gcName, new Set());
     const registeredHere = controllerAttributes.get(gcName)!;
-    for (const aset of entries(get(gc, 'AttributeSets'), 'Name')) {
-      const setName = get(aset, 'Name');
+    for (const aset of entries(get(gc, 'attributeSets'), 'name')) {
+      const setName = get(aset, 'name');
       for (const member of setAttributes.get(setName) ?? []) registeredHere.add(member);
-      expect(src, 'AttributeSets.Name', setName, 'attribute set');
-      for (const attr of items(get(aset, 'Attributes'))) {
-        const attrName = get(attr, 'Name');
-        expect(src, 'AttributeSets.Attributes.Name', attrName, 'attribute');
+      expect(src, 'attributeSets.name', setName, 'attribute set');
+      for (const attr of items(get(aset, 'attributes'))) {
+        const attrName = get(attr, 'name');
+        expect(src, 'attributeSets.attributes.name', attrName, 'attribute');
         // An attribute listed under a set must be declared by that set, not merely exist.
         const members = setAttributes.get(setName);
         if (members !== undefined && known.attribute.has(attrName) && !members.has(attrName)) {
           issues.push({
             path: src,
-            message: `AttributeSets.Attributes.Name '${pyStr(attrName)}' is not in attribute set '${pyStr(setName)}'`,
+            message: `attributeSets.attributes.name '${pyStr(attrName)}' is not in attribute set '${pyStr(setName)}'`,
           });
         }
       }
     }
-    grants(src, 'GrantedAbilities', entries(get(gc, 'GrantedAbilities'), 'AbilityClass'));
-    for (const startup of entries(get(gc, 'StartupEffects'), 'EffectClass')) {
-      expect(src, 'StartupEffects.EffectClass', get(startup, 'EffectClass'), 'effect');
+    grants(src, 'abilities', entries(get(gc, 'abilities'), 'abilityClass'));
+    for (const startup of entries(get(gc, 'startupEffects'), 'effectClass')) {
+      expect(src, 'startupEffects.effectClass', get(startup, 'effectClass'), 'effect');
     }
-    tags(src, 'OwnedTags', get(gc, 'OwnedTags'));
+    tags(src, 'ownedTags', get(gc, 'ownedTags'));
   }
 
   for (const [src, scene] of of('scene')) {
-    expectAll(src, 'Extends', get(scene, 'Extends'), 'scene');
-    for (const placement of items(get(scene, 'Placements'))) {
-      expect(src, 'Placements.Controller', get(placement, 'Controller'), 'controller');
-      tags(src, 'Placements.StartupTags', get(placement, 'StartupTags'));
-      for (const startup of entries(get(placement, 'StartupEffects'), 'EffectClass')) {
-        expect(src, 'Placements.StartupEffects.EffectClass', get(startup, 'EffectClass'), 'effect');
+    expectAll(src, 'extends', get(scene, 'extends'), 'scene');
+    for (const placement of items(get(scene, 'placements'))) {
+      expect(src, 'placements.controller', get(placement, 'controller'), 'controller');
+      tags(src, 'placements.startupTags', get(placement, 'startupTags'));
+      for (const startup of entries(get(placement, 'startupEffects'), 'effectClass')) {
+        expect(src, 'placements.startupEffects.effectClass', get(startup, 'effectClass'), 'effect');
       }
-      const controller = get(placement, 'Controller');
-      for (const name of Object.keys(mapping(get(placement, 'AttributeOverrides')))) {
-        expect(src, 'Placements.AttributeOverrides', name, 'attribute');
+      const controller = get(placement, 'controller');
+      for (const name of Object.keys(mapping(get(placement, 'attributeOverrides')))) {
+        expect(src, 'placements.attributeOverrides', name, 'attribute');
         // An override sets a Base Value the instance has (§18.2); it cannot add one.
         const held = controllerAttributes.get(controller);
         if (held !== undefined && known.attribute.has(name) && !held.has(name)) {
           issues.push({
             path: src,
-            message: `Placements.AttributeOverrides '${pyStr(name)}' is not registered by controller '${pyStr(controller)}' (§18.2)`,
+            message: `placements.attributeOverrides '${pyStr(name)}' is not registered by controller '${pyStr(controller)}' (§18.2)`,
           });
         }
       }
     }
-    for (const region of items(get(scene, 'Regions'))) {
-      expectAll(src, 'Regions.AppliedEffects', get(region, 'AppliedEffects'), 'effect');
-      tags(src, 'Regions.GrantedTags', get(region, 'GrantedTags'));
-      const regionFilter = mapping(get(region, 'Filter'));
-      tags(src, 'Regions.Filter.RequireTags', get(regionFilter, 'RequireTags'));
-      tags(src, 'Regions.Filter.ExcludeTags', get(regionFilter, 'ExcludeTags'));
+    for (const region of items(get(scene, 'regions'))) {
+      expectAll(src, 'regions.appliedEffects', get(region, 'appliedEffects'), 'effect');
+      tags(src, 'regions.grantedTags', get(region, 'grantedTags'));
+      const regionFilter = mapping(get(region, 'filter'));
+      tags(src, 'regions.filter.requireTags', get(regionFilter, 'requireTags'));
+      tags(src, 'regions.filter.excludeTags', get(regionFilter, 'excludeTags'));
     }
-    for (const spawn of items(get(scene, 'SpawnPoints'))) tags(src, 'SpawnPoints.Tags', get(spawn, 'Tags'));
+    for (const spawn of items(get(scene, 'spawnPoints'))) tags(src, 'spawnPoints.tags', get(spawn, 'tags'));
   }
 
   for (const [src, action] of of('input_action')) {
-    tags(src, 'Tags.ActionTags', get(mapping(get(action, 'Tags')), 'ActionTags'));
+    tags(src, 'tags.actionTags', get(mapping(get(action, 'tags')), 'actionTags'));
   }
 
   for (const [src, aset] of of('input_action_set')) {
-    expectAll(src, 'Actions', get(aset, 'Actions'), 'input action');
-    const activation = mapping(get(aset, 'ActivationTags'));
-    tags(src, 'ActivationTags.RequiredTags', get(activation, 'RequiredTags'));
-    tags(src, 'ActivationTags.BlockedTags', get(activation, 'BlockedTags'));
+    expectAll(src, 'actions', get(aset, 'actions'), 'input action');
+    const activation = mapping(get(aset, 'activationTags'));
+    tags(src, 'activationTags.requiredTags', get(activation, 'requiredTags'));
+    tags(src, 'activationTags.blockedTags', get(activation, 'blockedTags'));
   }
 
   const setActions = new Map<unknown, Set<unknown>>();
   for (const [, aset] of of('input_action_set')) {
-    setActions.set(get(aset, 'Name'), new Set(items(get(aset, 'Actions'))));
+    setActions.set(get(aset, 'name'), new Set(items(get(aset, 'actions'))));
   }
   const actionTypes = new Map<unknown, unknown>();
-  for (const [, action] of of('input_action')) actionTypes.set(get(action, 'Name'), get(action, 'ValueType'));
+  for (const [, action] of of('input_action')) actionTypes.set(get(action, 'name'), get(action, 'valueType'));
   for (const [src, imap] of of('input_mapping')) {
-    const setName = get(imap, 'ActionSet');
-    expect(src, 'ActionSet', setName, 'input action set');
-    for (const binding of items(get(imap, 'Bindings'))) {
-      const action = get(binding, 'Action');
-      expect(src, 'Bindings.Action', action, 'input action');
+    const setName = get(imap, 'actionSet');
+    expect(src, 'actionSet', setName, 'input action set');
+    for (const binding of items(get(imap, 'bindings'))) {
+      const action = get(binding, 'action');
+      expect(src, 'bindings.action', action, 'input action');
       // A mapping binds within its Action Set (§11.5), so the action must be a member.
       const members = setActions.get(setName);
       if (members && !members.has(action)) {
         issues.push({
           path: src,
-          message: `Bindings.Action '${pyStr(action)}' is not in action set '${pyStr(setName)}'`,
+          message: `bindings.action '${pyStr(action)}' is not in action set '${pyStr(setName)}'`,
         });
       }
-      expectAll(src, 'Bindings.Modifiers', get(binding, 'Modifiers'), 'input modifier');
-      tags(src, 'Bindings.Tags.RequiredTags', get(mapping(get(binding, 'Tags')), 'RequiredTags'));
+      expectAll(src, 'bindings.modifiers', get(binding, 'modifiers'), 'input modifier');
+      tags(src, 'bindings.tags.requiredTags', get(mapping(get(binding, 'tags')), 'requiredTags'));
       // §11.5: Forward and Backward compose Z, which an Axis2D action does not have.
       if (actionTypes.get(action) === 'Axis2D') {
-        const composite = mapping(get(binding, 'CompositeInputs'));
-        for (const slot of ['Forward', 'Backward']) {
+        const composite = mapping(get(binding, 'compositeInputs'));
+        for (const slot of ['forward', 'backward']) {
           if (slot in composite) {
             issues.push({
               path: src,
-              message: `Bindings.CompositeInputs.${slot} is set for Axis2D action '${pyStr(action)}' (§11.5)`,
+              message: `bindings.compositeInputs.${slot} is set for Axis2D action '${pyStr(action)}' (§11.5)`,
             });
           }
         }
@@ -450,12 +480,12 @@ export function checkReferences(
       // §11.5: a Digital or Axis1D binding takes one-component inputs; it does not read a vector's length.
       const type = actionTypes.get(action);
       if (type === 'Digital' || type === 'Axis1D') {
-        for (const entry of items(get(binding, 'Inputs'))) {
-          const name = get(mapping(entry), 'Input');
+        for (const entry of items(get(binding, 'inputs'))) {
+          const name = get(mapping(entry), 'input');
           if (typeof name === 'string' && VECTOR_INPUTS.includes(name)) {
             issues.push({
               path: src,
-              message: `Bindings.Inputs names vector input '${name}' for ${type} action '${pyStr(action)}' (§11.5)`,
+              message: `bindings.inputs names vector input '${name}' for ${type} action '${pyStr(action)}' (§11.5)`,
             });
           }
         }
@@ -467,8 +497,8 @@ export function checkReferences(
   // counting as its own value; a runtime refuses every mapping of a repeated pair.
   const pairs = new Map<string, { setName: string; platform: string | null; sources: string[] }>();
   for (const [src, imap] of of('input_mapping')) {
-    const setName = get(imap, 'ActionSet');
-    const platform = get(imap, 'Platform') ?? null;
+    const setName = get(imap, 'actionSet');
+    const platform = get(imap, 'platform') ?? null;
     if (typeof setName !== 'string' || (platform !== null && typeof platform !== 'string')) continue;
     const key = JSON.stringify([setName, platform]);
     const group = pairs.get(key) ?? { setName, platform, sources: [] };
