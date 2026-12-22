@@ -1,0 +1,162 @@
+{
+  "id": "E69-a-saved-state-with-a-cycle-is-refused",
+  "series": "E",
+  "title": "A document whose records are each valid and whose live magnitudes together form a cycle is refused as dependency-cycle",
+  "spec": [
+    "9.4.2",
+    "14.4",
+    "14.4.1"
+  ],
+  "comment": "E15's world: Strength 10, Might 0. Derive adds the target's Strength to Might, live; Feedback adds the target's Might to Strength, live. Derive at 0: Might 0 + 10 = 10. The document at 1 holds one record of each. Each record alone is a valid record of its effect, and no application test is run on a restore (14.4), but together Might depends on Strength and Strength on Might: the restored state has a cycle and the load is refused (14.4.1). A refused load changes nothing: Derive goes on, Might 10. Train at 2 adds 5 to Strength's Base Value: 15, and Derive, still live, gives Might 15. The document has no CurrentValue copy, so no other reason applies. A runtime that restores record by record without the check loads it and has no value to give Might.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Strength",
+        "BaseValue": 10
+      },
+      {
+        "Name": "Might",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Derive",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Might",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Strength",
+              "Source": "Target",
+              "Coefficient": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Feedback",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Strength",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "Might",
+              "Source": "Target",
+              "Coefficient": 1
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Train",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Strength",
+            "Operation": "Add",
+            "Magnitude": 5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "derive",
+      "at": 0,
+      "apply": "Derive"
+    },
+    {
+      "at": 1,
+      "id": "cyclic",
+      "load": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Strength",
+                "BaseValue": 10
+              },
+              {
+                "Name": "Might",
+                "BaseValue": 0
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Derive",
+            "DurationPolicy": "Infinite",
+            "Level": 1,
+            "InstigatorGC": "controller"
+          },
+          {
+            "Handle": "2",
+            "EffectClass": "Feedback",
+            "DurationPolicy": "Infinite",
+            "Level": 1,
+            "InstigatorGC": "controller"
+          }
+        ],
+        "GrantedAbilities": []
+      }
+    },
+    {
+      "at": 2,
+      "apply": "Train"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "load",
+      "id": "cyclic",
+      "outcome": "refused",
+      "reason": "dependency-cycle"
+    },
+    {
+      "check": "state",
+      "after": "cyclic",
+      "current": {
+        "Strength": 10,
+        "Might": 10
+      },
+      "base": {
+        "Strength": 10,
+        "Might": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Strength": 15,
+        "Might": 15
+      },
+      "base": {
+        "Strength": 15,
+        "Might": 0
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Derive",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        }
+      ]
+    }
+  ]
+}

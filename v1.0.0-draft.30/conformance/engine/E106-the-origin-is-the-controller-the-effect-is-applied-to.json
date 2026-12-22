@@ -1,0 +1,183 @@
+{
+  "id": "E106-the-origin-is-the-controller-the-effect-is-applied-to",
+  "series": "E",
+  "title": "The origin of an area application is the anchor of the controller it is made to, and a supplied WorldOrigin comes first",
+  "spec": [
+    "9.9",
+    "17.3"
+  ],
+  "comment": "Blast is Instant, Health -10, with an Area: a sphere of Radius 4, Affiliation Hostile. caster is on team blue at the origin; c, a and b are on team red at 3, 10 and 12. At 1 caster applies Blast to a, with no WorldOrigin: the origin is a's anchor. Within 4 of it: a at 0, b at 2 (c is at 7, caster at 10). a 90, b 90, c 100. At 2 caster applies Blast to a again and supplies the WorldOrigin [2, 0, 0]: the origin is that point, whatever a's anchor is. Within 4 of it: c at 1 (caster at 2 is not Hostile to itself; a is at 8). c 90; a and b stay at 90. A runtime that took the instigator's anchor as the origin at 1 hits c alone (3 units from caster). One that ignored the supplied WorldOrigin at 2 hits a and b again: 80.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Mage",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "blue"
+      },
+      {
+        "name": "Grunt",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ],
+        "team": "red"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Blast",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "Area": {
+          "Shape": "Sphere",
+          "Radius": 4,
+          "Affiliation": "Hostile"
+        }
+      }
+    ],
+    "scene": {
+      "Name": "Field",
+      "Placements": [
+        {
+          "Controller": "Mage",
+          "InstanceId": "caster",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "c",
+          "Position": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "a",
+          "Position": [
+            10,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Grunt",
+          "InstanceId": "b",
+          "Position": [
+            12,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "there",
+      "at": 1,
+      "apply": "Blast",
+      "source": "caster",
+      "target": "a"
+    },
+    {
+      "id": "ground",
+      "at": 2,
+      "apply": "Blast",
+      "source": "caster",
+      "target": "a",
+      "origin": [
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "application",
+      "id": "there",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "a",
+          "outcome": "applied"
+        },
+        {
+          "controller": "b",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "c",
+      "at": 1,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "application",
+      "id": "ground",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "c",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 3,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 3,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "c",
+      "at": 3,
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "caster",
+      "at": 3,
+      "current": {
+        "Health": 100
+      }
+    }
+  ]
+}

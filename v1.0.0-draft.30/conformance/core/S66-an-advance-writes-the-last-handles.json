@@ -1,0 +1,114 @@
+{
+  "id": "S66-an-advance-writes-the-last-handles",
+  "series": "S",
+  "title": "An advance writes LastEffectHandle and LastGrantHandle, so an expiry in the gap does not lower them",
+  "spec": [
+    "8.1",
+    "9.9",
+    "14.4",
+    "14.5"
+  ],
+  "comment": "A written document without LastEffectHandle or LastGrantHandle: Aura (Infinite, handle 1, grant handle 1) and Charm (1 left, handle 2, grant handle 2), each granting Strike. Both last handles default to 2, held by Charm. Advanced by 2, Charm expires with its grant. The advance writes both fields, as the document as given defaults them (14.5). An advance that wrote neither would leave a document whose defaults are 1: after a load, the next application and the next grant would take handle 2 again, used along the timeline already (14.4, 9.9, 8.1).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Aura",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      },
+      {
+        "Name": "Charm",
+        "DurationPolicy": "HasDuration",
+        "Duration": 1,
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "advance": {
+        "Version": 1,
+        "OwnerActorID": "controller",
+        "AttributeSets": [
+          {
+            "Name": "attributes",
+            "Attributes": [
+              {
+                "Name": "Mana",
+                "BaseValue": 100
+              }
+            ]
+          }
+        ],
+        "ActiveEffects": [
+          {
+            "Handle": "1",
+            "EffectClass": "Aura",
+            "DurationPolicy": "Infinite",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "GrantHandles": [
+              "1"
+            ]
+          },
+          {
+            "Handle": "2",
+            "EffectClass": "Charm",
+            "DurationPolicy": "HasDuration",
+            "Level": 1,
+            "InstigatorGC": "controller",
+            "RemainingDuration": 1,
+            "GrantHandles": [
+              "2"
+            ]
+          }
+        ],
+        "GrantedAbilities": []
+      },
+      "by": 2,
+      "as": "late"
+    }
+  ],
+  "duration": 0,
+  "expect": [
+    {
+      "check": "advance",
+      "as": "late",
+      "outcome": "advanced",
+      "issues_grant_handles": false
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "last_handles": {
+        "effect": 2,
+        "grant": 2
+      },
+      "grants": [],
+      "effects": [
+        {
+          "EffectClass": "Aura",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller",
+          "GrantHandles": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# label: invalid — an attribute's Category not in enum [Resource, Statistic, Meta]
+$schema: https://ugas.jbltx.com/v1.0.0-draft.30/schemas/attribute_set.json
+Name: CoreStats
+Attributes:
+  - Name: Health
+    DefaultBaseValue: 100.0
+    Category: Vitality

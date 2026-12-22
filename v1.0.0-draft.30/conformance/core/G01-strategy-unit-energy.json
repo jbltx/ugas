@@ -1,0 +1,99 @@
+{
+  "id": "G01-strategy-unit-energy",
+  "series": "G",
+  "title": "Strategy: a unit's energy regenerates until the area strike is affordable",
+  "spec": [
+    "9.3",
+    "8.3",
+    "5.3"
+  ],
+  "comment": "genres/strategy, GC_PlayerUnit as shipped. Startup effects: GE_WeaponUpgrade twice (AttackDamage 30 x (1 + 0.15 + 0.15) = 39), GE_ArmorUpgrade (Armor 1 + 2 = 3), GE_EnergyRegen (+5 Energy every 2.0). Energy starts at 50; GA_AreaStrike's Cost GE_AreaStrikeCost is -75, so the cost check (8.3) first passes at t = 10 when Energy is 75. The timeline entry stands for GA_AreaStrike's Commit paying the cost.",
+  "pack": {
+    "name": "strategy",
+    "controller": "GC_PlayerUnit",
+    "attributes": [
+      "Energy",
+      "MaxEnergy",
+      "AttackDamage",
+      "Armor"
+    ]
+  },
+  "timeline": [
+    {
+      "at": 10.5,
+      "apply": "GE_AreaStrikeCost",
+      "comment": "GA_AreaStrike Commit (8.4): the Cost effect is applied."
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Energy": 50,
+        "AttackDamage": 39,
+        "Armor": 3
+      },
+      "base": {
+        "AttackDamage": 30,
+        "Armor": 1
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 0,
+      "cost": "GE_AreaStrikeCost",
+      "affordable": false
+    },
+    {
+      "check": "state",
+      "at": 8,
+      "current": {
+        "Energy": 70
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 8,
+      "cost": "GE_AreaStrikeCost",
+      "affordable": false
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "current": {
+        "Energy": 75
+      },
+      "base": {
+        "Energy": 75
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 10,
+      "cost": "GE_AreaStrikeCost",
+      "affordable": true
+    },
+    {
+      "check": "executions",
+      "effect": "GE_EnergyRegen",
+      "until": 10,
+      "count": 5
+    },
+    {
+      "check": "state",
+      "at": 10.5,
+      "current": {
+        "Energy": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 12,
+      "current": {
+        "Energy": 5
+      }
+    }
+  ]
+}

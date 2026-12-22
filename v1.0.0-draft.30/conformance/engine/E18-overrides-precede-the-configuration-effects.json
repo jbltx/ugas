@@ -1,0 +1,114 @@
+{
+  "id": "E18-overrides-precede-the-configuration-effects",
+  "series": "E",
+  "title": "Placement AttributeOverrides replace Base Values before the configuration's startup effects",
+  "spec": [
+    "4.3",
+    "18.2"
+  ],
+  "comment": "Soldier: MaxHealth 100, Health 100 bounded [0, MaxHealth], and one startup effect, Wound (Instant, Health -30). `plain` has no override: Wound writes 100 - 30 = 70, base and current. `elite` overrides MaxHealth 300 and Health 300. The overrides are Base Values that replace the configuration's as soon as the attribute sets are registered, before any effect (18.2 rule 3), so Wound writes over them: 300 - 30 = 270, within [0, 300]. A runtime that set the overrides after initialisation would show 300.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Soldier",
+        "attributes": [
+          {
+            "Name": "MaxHealth",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Health",
+            "BaseValue": 100,
+            "Clamping": {
+              "Min": 0,
+              "Max": "MaxHealth"
+            }
+          }
+        ],
+        "startup_effects": [
+          "Wound"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Wound",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "Name": "Barracks",
+      "Placements": [
+        {
+          "Controller": "Soldier",
+          "InstanceId": "plain",
+          "Position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Controller": "Soldier",
+          "InstanceId": "elite",
+          "Position": [
+            5,
+            0,
+            0
+          ],
+          "AttributeOverrides": {
+            "MaxHealth": 300,
+            "Health": 300
+          }
+        }
+      ]
+    }
+  },
+  "timeline": [],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "plain",
+      "at": 0,
+      "current": {
+        "Health": 70,
+        "MaxHealth": 100
+      },
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "state",
+      "controller": "elite",
+      "at": 0,
+      "current": {
+        "Health": 270,
+        "MaxHealth": 300
+      },
+      "base": {
+        "Health": 270,
+        "MaxHealth": 300
+      }
+    },
+    {
+      "check": "events",
+      "controller": "elite",
+      "effect": "Wound",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        }
+      ]
+    }
+  ]
+}

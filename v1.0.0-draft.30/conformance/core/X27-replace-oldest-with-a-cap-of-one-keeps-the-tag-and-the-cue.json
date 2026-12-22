@@ -1,0 +1,123 @@
+{
+  "id": "X27-replace-oldest-with-a-cap-of-one-keeps-the-tag-and-the-cue",
+  "series": "X",
+  "title": "ReplaceOldest with MaxInstances 1 keeps the tag and the cue held across the replacement",
+  "spec": [
+    "9.6",
+    "12.4"
+  ],
+  "comment": "Mark lasts 5, adds -5 Armor and holds State.Marked and Cue.Mark; MaxInstances 1, ReplaceOldest. Applied at 0 at level 1 and at 3 at level 2 (b). The new instance is made before the old one is removed, so the tag count goes 1, 2, 1 and the cue count never reaches 0: no Remove and no second Add (9.6 \"At the cap\", 12.4). After b the tag is held once and Armor is 10 - 5 = 5. GetActiveCues names the level 2 instance. It expires at 8.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Armor",
+        "BaseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Mark",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "MaxInstances": 1,
+        "OverflowPolicy": "ReplaceOldest",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "GrantedTags": [
+          "State.Marked"
+        ],
+        "GameplayCues": [
+          "Cue.Mark"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Mark",
+      "level": 1
+    },
+    {
+      "id": "b",
+      "at": 3,
+      "apply": "Mark",
+      "level": 2
+    }
+  ],
+  "duration": 9,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "applied"
+    },
+    {
+      "check": "events",
+      "effect": "Mark",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 3
+        },
+        {
+          "event": "removed",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 8
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "b",
+      "current": {
+        "Armor": 5
+      },
+      "tags": {
+        "State.Marked": 1
+      }
+    },
+    {
+      "check": "cues",
+      "cue": "Cue.Mark",
+      "sequence": [
+        {
+          "at": 0,
+          "cue": "Cue.Mark",
+          "type": "Add",
+          "effect": "Mark"
+        },
+        {
+          "at": 8,
+          "cue": "Cue.Mark",
+          "type": "Remove",
+          "effect": "Mark"
+        }
+      ]
+    },
+    {
+      "check": "active_cues",
+      "at": 4,
+      "cues": [
+        {
+          "cue": "Cue.Mark",
+          "effect": "Mark",
+          "level": 2
+        }
+      ]
+    }
+  ]
+}

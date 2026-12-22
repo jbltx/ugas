@@ -1,0 +1,130 @@
+{
+  "id": "X19-application-and-removal-at-one-instant",
+  "series": "X",
+  "title": "An instance removed at the instant it was applied exists for every application of that instant",
+  "spec": [
+    "9.3",
+    "9.1"
+  ],
+  "comment": "9.3 rule 6: a removal is processed after all the applications of its instant, not only its own. Mark is applied at t = 2 and removed at t = 2. Strike, applied at t = 2 by a later timeline entry, requires State.Marked: Mark is still held, so Strike succeeds and takes 5 Health. Then Mark is removed: its tag and its Armor modifier are gone by the end of the instant. Processing the removal straight after Mark's own application would reject Strike.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Armor",
+        "BaseValue": 20
+      },
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Mark",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ],
+        "GrantedTags": [
+          "State.Marked"
+        ]
+      },
+      {
+        "Name": "Strike",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -5
+          }
+        ],
+        "ApplicationRequiredTags": [
+          "State.Marked"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "mark",
+      "at": 2,
+      "apply": "Mark",
+      "remove_at": 2
+    },
+    {
+      "id": "strike",
+      "at": 2,
+      "apply": "Strike"
+    },
+    {
+      "id": "late",
+      "at": 3,
+      "apply": "Strike"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "application",
+      "id": "mark",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "after": "mark",
+      "current": {
+        "Armor": 10
+      },
+      "tags": {
+        "State.Marked": 1
+      }
+    },
+    {
+      "check": "application",
+      "id": "strike",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Armor": 20,
+        "Health": 95
+      },
+      "tags": {
+        "State.Marked": 0
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Mark",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 2
+        }
+      ]
+    },
+    {
+      "check": "application",
+      "id": "late",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Health": 95
+      }
+    }
+  ]
+}

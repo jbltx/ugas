@@ -1,0 +1,67 @@
+{
+  "id": "T06-owned-tags-count-as-a-grant",
+  "series": "T",
+  "title": "A controller's owned tags are one grant from a generated Infinite effect",
+  "spec": [
+    "9.7",
+    "7.2"
+  ],
+  "comment": "9.7: OwnedTags are sugar for an Infinite effect applied at initialisation. The controller owns State.Alive (count 1). An effect that also grants State.Alive raises the count to 2; removing it leaves the owned grant.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "SecondWind",
+        "DurationPolicy": "HasDuration",
+        "Duration": 2,
+        "GrantedTags": [
+          "State.Alive"
+        ]
+      }
+    ],
+    "owned_tags": [
+      "State.Alive",
+      "Class.Barbarian"
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "SecondWind"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "tags": {
+        "State.Alive": 1,
+        "Class.Barbarian": 1
+      },
+      "all_tags": {
+        "State": 1,
+        "Class": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "tags": {
+        "State.Alive": 2
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "tags": {
+        "State.Alive": 1
+      }
+    }
+  ]
+}

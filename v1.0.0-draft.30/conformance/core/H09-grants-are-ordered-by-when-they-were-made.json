@@ -1,0 +1,130 @@
+{
+  "id": "H09-grants-are-ordered-by-when-they-were-made",
+  "series": "H",
+  "title": "Direct and effect grants share one order: the order they were made",
+  "spec": [
+    "4.3",
+    "8.1",
+    "9.8"
+  ],
+  "comment": "The configuration grants Attack when the controller is created (4.3 step 4). Sword at 1 grants Strike. Title code grants Kick at 2. Sword is removed at 3 and Strike goes. Sword is applied again at 4: Strike is a new grant, made last, so it comes after Kick (8.1: grant order is the order grants were made, whatever made them).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "AbilityClass": "Attack",
+        "InputID": "Fire"
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Sword",
+        "DurationPolicy": "Infinite",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Strike",
+            "InputID": "Fire"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Sword",
+      "id": "s1",
+      "remove_at": 3
+    },
+    {
+      "at": 2,
+      "grant": "Kick",
+      "id": "k",
+      "input": "Fire"
+    },
+    {
+      "at": 4,
+      "apply": "Sword",
+      "id": "s2"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "grants",
+      "at": 0,
+      "grants": [
+        {
+          "ability": "Attack",
+          "level": 1,
+          "input": "Fire"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 2,
+      "grants": [
+        {
+          "ability": "Attack",
+          "level": 1,
+          "input": "Fire"
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "input": "Fire",
+          "held_by": "s1"
+        },
+        {
+          "ability": "Kick",
+          "level": 1,
+          "input": "Fire"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 3,
+      "grants": [
+        {
+          "ability": "Attack",
+          "level": 1,
+          "input": "Fire"
+        },
+        {
+          "ability": "Kick",
+          "level": 1,
+          "input": "Fire"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 4,
+      "grants": [
+        {
+          "ability": "Attack",
+          "level": 1,
+          "input": "Fire"
+        },
+        {
+          "ability": "Kick",
+          "level": 1,
+          "input": "Fire"
+        },
+        {
+          "ability": "Strike",
+          "level": 1,
+          "input": "Fire",
+          "held_by": "s2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "id": "N2-replay-rechecks-blocking-state",
+  "description": "Replay runs every activation check, not only the cost: an affordable activation that a server-applied effect now blocks is dropped, and a later checkpoint does not revive it.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10,
+            "blocked_by": [
+              "silence"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        }
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 20
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": [
+            "silence"
+          ]
+        },
+        "outcomes": []
+      },
+      "expect": {
+        "state": {
+          "mana": 80,
+          "cooldowns": [
+            "2:0"
+          ],
+          "tags": [
+            "2:0"
+          ],
+          "effects": [
+            "silence"
+          ]
+        },
+        "journal": [
+          2
+        ],
+        "pending": [
+          1,
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "send:2",
+          "ineligible:1:0",
+          "replay:2",
+          "update:1"
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 2,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": []
+      },
+      "expect": {
+        "state": {
+          "mana": 80,
+          "cooldowns": [
+            "2:0"
+          ],
+          "tags": [
+            "2:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          2
+        ],
+        "pending": [
+          1,
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "send:2",
+          "ineligible:1:0",
+          "replay:2",
+          "update:1",
+          "replay:2",
+          "update:2"
+        ]
+      }
+    }
+  ]
+}

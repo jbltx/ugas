@@ -1,0 +1,201 @@
+{
+  "id": "E12-merge-captures-a-snapshot-again",
+  "series": "E",
+  "title": "RunInMerge: a merge captures a Snapshot magnitude again, from the latest application's source",
+  "spec": [
+    "9.4.2",
+    "9.6"
+  ],
+  "comment": "Ward lasts 10, merges (RunInMerge) and adds the instigator's SpellPower to the knight's Armor with Snapshot: true. A merge is an application, so its magnitudes are evaluated again from the latest application's context and the new captured value replaces the old one (9.6). The mage (SpellPower 10) applies Ward at 1: Armor 0 + 10 = 10, end 11. Empower at 2 sets the mage's SpellPower to 10 + 20 = 30; Armor stays 10 (Snapshot). The mage applies Ward again at 3: merged, recaptured 30, so Armor 30 (not 10, and not 10 + 30: still one instance); end max(11, 13) = 13. The sage (SpellPower 40) applies Ward at 4: merged, captured from the new source, Armor 40; end max(13, 14) = 14. At 14 the one instance expires: Armor 0.",
+  "world": {
+    "controllers": [
+      {
+        "id": "mage",
+        "attributes": [
+          {
+            "Name": "SpellPower",
+            "BaseValue": 10
+          }
+        ]
+      },
+      {
+        "id": "sage",
+        "attributes": [
+          {
+            "Name": "SpellPower",
+            "BaseValue": 40
+          }
+        ]
+      },
+      {
+        "id": "knight",
+        "attributes": [
+          {
+            "Name": "Armor",
+            "BaseValue": 0
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Ward",
+        "DurationPolicy": "HasDuration",
+        "Duration": 10,
+        "ExecutionPolicy": "RunInMerge",
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": {
+              "Type": "AttributeBased",
+              "BackingAttribute": "SpellPower",
+              "Source": "Source",
+              "Coefficient": 1,
+              "Snapshot": true
+            }
+          }
+        ]
+      },
+      {
+        "Name": "Empower",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "SpellPower",
+            "Operation": "Add",
+            "Magnitude": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "first",
+      "at": 1,
+      "apply": "Ward",
+      "source": "mage",
+      "target": "knight"
+    },
+    {
+      "at": 2,
+      "apply": "Empower",
+      "target": "mage"
+    },
+    {
+      "id": "again",
+      "at": 3,
+      "apply": "Ward",
+      "source": "mage",
+      "target": "knight"
+    },
+    {
+      "id": "other",
+      "at": 4,
+      "apply": "Ward",
+      "source": "sage",
+      "target": "knight"
+    }
+  ],
+  "duration": 15,
+  "expect": [
+    {
+      "check": "application",
+      "id": "first",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 1,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "mage",
+      "at": 2,
+      "current": {
+        "SpellPower": 30
+      }
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 2,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "application",
+      "id": "again",
+      "outcome": "merged"
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 3,
+      "current": {
+        "Armor": 30
+      }
+    },
+    {
+      "check": "application",
+      "id": "other",
+      "outcome": "merged"
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 4,
+      "current": {
+        "Armor": 40
+      }
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 13.5,
+      "current": {
+        "Armor": 40
+      }
+    },
+    {
+      "check": "state",
+      "controller": "knight",
+      "at": 14,
+      "current": {
+        "Armor": 0
+      },
+      "base": {
+        "Armor": 0
+      }
+    },
+    {
+      "check": "events",
+      "controller": "knight",
+      "effect": "Ward",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "merged",
+          "at": 3
+        },
+        {
+          "event": "merged",
+          "at": 4
+        },
+        {
+          "event": "expired",
+          "at": 14
+        }
+      ]
+    }
+  ]
+}

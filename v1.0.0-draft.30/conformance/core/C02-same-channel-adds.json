@@ -1,0 +1,87 @@
+{
+  "id": "C02-same-channel-adds",
+  "series": "C",
+  "title": "Multiply magnitudes in one Channel add; Channels multiply",
+  "spec": [
+    "5.3",
+    "9.4.1"
+  ],
+  "comment": "Two +20% in channel Gear are x1.40, not 1.2 x 1.2 = x1.44. A third modifier in another channel multiplies across: 100 x 1.40 x 1.30 = 182.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Damage",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "GearA",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Multiply",
+            "Magnitude": 0.2,
+            "Channel": "Gear"
+          }
+        ]
+      },
+      {
+        "Name": "GearB",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Multiply",
+            "Magnitude": 0.2,
+            "Channel": "Gear"
+          }
+        ]
+      },
+      {
+        "Name": "Legendary",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Multiply",
+            "Magnitude": 0.3,
+            "Channel": "Legendary"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "GearA"
+    },
+    {
+      "at": 0,
+      "apply": "GearB"
+    },
+    {
+      "at": 1,
+      "apply": "Legendary"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Damage": 140
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Damage": 182
+      }
+    }
+  ]
+}

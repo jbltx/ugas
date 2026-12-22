@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "id": "R4-streams-per-seed-and-sub",
+  "description": "Each node draws from the stream of its Base's Seed and its own Sub. A node that replay finds ineligible draws nothing, and expiry leaves no draw.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "seed": "42",
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10,
+            "draws": 2
+          },
+          {
+            "sub": 1,
+            "parent": 0,
+            "cost": 5,
+            "draws": 2
+          }
+        ]
+      },
+      "expect": {
+        "rolls": {
+          "1:0": [
+            565663470,
+            3244226384
+          ],
+          "1:1": [
+            1307692281,
+            3850602322
+          ]
+        }
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "seed": "7",
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 5,
+            "draws": 1
+          }
+        ]
+      },
+      "expect": {
+        "rolls": {
+          "1:0": [
+            565663470,
+            3244226384
+          ],
+          "1:1": [
+            1307692281,
+            3850602322
+          ],
+          "2:0": [
+            4063834449
+          ]
+        },
+        "state": {
+          "mana": 80,
+          "cooldowns": [
+            "1:0",
+            "1:1",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "1:1",
+            "2:0"
+          ],
+          "effects": []
+        }
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 12,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": []
+      },
+      "expect": {
+        "rolls": {
+          "1:0": [
+            565663470,
+            3244226384
+          ]
+        },
+        "state": {
+          "mana": 2,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "send:2",
+          "ineligible:1:1",
+          "replay:1",
+          "ineligible:2:0",
+          "update:1"
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 250
+      },
+      "expect": {
+        "rolls": {},
+        "ready": false,
+        "state": {
+          "mana": 12,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# label: invalid — a curve point is written In and Out; X and Y are not its keys (§9.4.2)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.30/schemas/curve.json
+Name: DamageCurve
+Points:
+  - { "X": 1, "Y": 25 }

@@ -1,0 +1,8 @@
+# label: invalid — a Keyboard input must be a catalogued name; the digit row is Key.0 to Key.9 (§11.4)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.30/schemas/input_mapping.json
+ActionSet: OnFoot
+Bindings:
+  - Action: Slot1
+    Inputs:
+      - Device: Keyboard
+        Input: Key.Digit1

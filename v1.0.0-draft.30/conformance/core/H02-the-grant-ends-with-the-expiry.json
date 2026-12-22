@@ -1,0 +1,69 @@
+{
+  "id": "H02-the-grant-ends-with-the-expiry",
+  "series": "H",
+  "title": "An instance that expires takes its grant with it",
+  "spec": [
+    "9.8"
+  ],
+  "comment": "Rage lasts 5 and grants Roar. Applied at 0, it holds Roar until it expires at 5, when the grant goes with it (9.8 rule 4: by expiry or by removal).",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Rage",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Roar"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Rage",
+      "id": "r"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "grants",
+      "at": 4.9,
+      "grants": [
+        {
+          "ability": "Roar",
+          "level": 1,
+          "held_by": "r"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 5,
+      "grants": []
+    },
+    {
+      "check": "events",
+      "effect": "Rage",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "S09-the-last-applied-override-still-wins",
+  "series": "S",
+  "title": "Two Overrides of one Priority: the later one still wins after a restore, and its handle still removes it",
+  "spec": [
+    "5.3",
+    "9.9",
+    "14.3",
+    "14.4"
+  ],
+  "comment": "Root (50) is applied at 0 and Dash (80) at 1, at the same Priority: Dash is the last applied and wins. The snapshot lists Root, then Dash. After the restore Speed is still 80, and the removal at 3 through Dash's handle leaves Root: 50.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Speed",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Root",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Override",
+            "Magnitude": 50
+          }
+        ]
+      },
+      {
+        "Name": "Dash",
+        "DurationPolicy": "Infinite",
+        "Modifiers": [
+          {
+            "Attribute": "Speed",
+            "Operation": "Override",
+            "Magnitude": 80
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Root"
+    },
+    {
+      "at": 1,
+      "apply": "Dash",
+      "id": "dash",
+      "remove_at": 3
+    },
+    {
+      "at": 2,
+      "save": "mid"
+    },
+    {
+      "at": 2,
+      "restore": "mid",
+      "id": "load"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "saved",
+      "save": "mid",
+      "effects": [
+        {
+          "EffectClass": "Root",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller"
+        },
+        {
+          "EffectClass": "Dash",
+          "DurationPolicy": "Infinite",
+          "Level": 1,
+          "InstigatorGC": "controller"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "current": {
+        "Speed": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Speed": 50
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Dash",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 3
+        }
+      ]
+    }
+  ]
+}

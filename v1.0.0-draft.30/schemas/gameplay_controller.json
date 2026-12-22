@@ -1,0 +1,179 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ugas.jbltx.com/v1.0.0-draft.30/schemas/gameplay_controller.json",
+  "title": "Gameplay Controller Interface Schema Definition",
+  "description": "Based on UGAS Specification v1.0.0-draft.30 - Section 4",
+  "type": "object",
+  "required": [
+    "Name",
+    "OwnerActor",
+    "AttributeSets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
+    "Name": {
+      "type": "string",
+      "description": "Unique identifier of this controller configuration; scene placements reference it (§18.2)"
+    },
+    "OwnerActor": {
+      "type": "object",
+      "description": "Logical owner of the GC (responsible for lifecycle, network authority, persistence)",
+      "additionalProperties": false,
+      "properties": {
+        "ActorID": {
+          "type": "string",
+          "description": "Unique identifier for the owner actor"
+        },
+        "ActorType": {
+          "type": "string",
+          "description": "Type of the owner actor"
+        }
+      }
+    },
+    "AvatarActor": {
+      "type": "object",
+      "description": "World spatial representation (optional, can be same as Owner)",
+      "additionalProperties": false,
+      "properties": {
+        "ActorID": {
+          "type": "string",
+          "description": "Unique identifier for the avatar actor"
+        },
+        "ActorType": {
+          "type": "string",
+          "description": "Type of the avatar actor"
+        }
+      }
+    },
+    "AttributeSets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "Name": {
+            "type": "string",
+            "description": "AttributeSet identifier"
+          },
+          "Attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "Name": {
+                  "type": "string"
+                },
+                "BaseValue": {
+                  "type": "number",
+                  "description": "Overrides the attribute's DefaultBaseValue"
+                }
+              }
+            }
+          }
+        }
+      },
+      "minItems": 1,
+      "description": "Registered attribute containers"
+    },
+    "GrantedAbilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "AbilityClass"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "AbilityClass": {
+            "type": "string",
+            "description": "Ability class identifier"
+          },
+          "Level": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "description": "Ability level"
+          },
+          "InputID": {
+            "type": "string",
+            "description": "Input binding identifier. References an Action Name from the input layer. When the bound Action triggers, the GC calls TryActivateAbility for this grant."
+          }
+        }
+      },
+      "description": "All abilities granted to this GC"
+    },
+    "StartupEffects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "EffectClass"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "EffectClass": {
+            "type": "string",
+            "description": "GameplayEffect class reference"
+          },
+          "Level": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        }
+      },
+      "description": "Startup effects, applied in listed order at initialisation step 6 (§4.3, §4.6); a placement's StartupEffects follow them (§18.2)"
+    },
+    "OwnedTags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+      },
+      "description": "Tags this GC always has, granted through one runtime-generated Infinite effect at initialisation (§4.3). Never part of a save (§14)"
+    },
+    "Team": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The team every GC created from this configuration is on, unless a scene placement names another (§17.2). Two GCs of one team are Allied, of two teams Hostile; a GC without a team is Neutral to every other. Never part of a save"
+    },
+    "ReplicationMode": {
+      "type": "string",
+      "enum": [
+        "Minimal",
+        "Mixed",
+        "Full",
+        "None"
+      ],
+      "default": "Mixed",
+      "description": "Replication strategy: Minimal (only cues & tags for AI), Mixed (full to owner, minimal to others for players), Full (complete to all for single-player/spectators), None (the GC does not replicate at all: server-only or single-player; the §13.2 modes do not apply)"
+    },
+    "Metadata": {
+      "type": "object",
+      "description": "Optional metadata for display and debugging",
+      "additionalProperties": false,
+      "properties": {
+        "DisplayName": {
+          "type": "string"
+        },
+        "Description": {
+          "type": "string"
+        },
+        "Tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "DebugCategory": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

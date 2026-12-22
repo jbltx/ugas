@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "A4-ungrant-retires-in-start-order",
+  "description": "Ungrant retires every attempt in the order the attempts were started; an accepted attempt keeps its Accepted outcome after its activation ends.",
+  "model": "async",
+  "steps": [
+    {
+      "op": "start",
+      "args": {
+        "id": "A"
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "A"
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B",
+        "ability": "Other"
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "C",
+        "ability": "Third"
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "C"
+      },
+      "expect": {
+        "active": [
+          "A",
+          "C"
+        ],
+        "pending": [
+          "B"
+        ],
+        "mana": 80
+      }
+    },
+    {
+      "op": "change",
+      "args": {
+        "granted": false
+      },
+      "expect": {
+        "active": [],
+        "pending": [],
+        "tags": [],
+        "mana": 80,
+        "commits": [
+          "A",
+          "C"
+        ],
+        "cooldowns": [
+          "Spell",
+          "Third"
+        ],
+        "terminal": {
+          "A": "Accepted",
+          "B": "Cancelled",
+          "C": "Accepted"
+        },
+        "trace": [
+          "pending:A",
+          "accepted:A",
+          "pending:B",
+          "pending:C",
+          "accepted:C",
+          "ended:A",
+          "cancelled:B",
+          "ended:C"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "H12-a-merge-at-the-expiry-instant-keeps-the-grant",
+  "series": "H",
+  "title": "A RunInMerge re-application at the instant of expiry extends the instance, and its grant stays",
+  "spec": [
+    "9.3",
+    "9.6",
+    "9.8"
+  ],
+  "comment": "Bless lasts 4, merges and grants Smite at Level 2. a at 0 would expire at 4. The application at 4 is processed before the expiry (9.3 rule 4) and merges: end = max(4, 4 + 4) = 8 (9.6). The instance never ended, so its grant is the same one throughout, held by the instance a started, until 8.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bless",
+        "DurationPolicy": "HasDuration",
+        "Duration": 4,
+        "ExecutionPolicy": "RunInMerge",
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Smite",
+            "Level": 2
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Bless",
+      "id": "a"
+    },
+    {
+      "at": 4,
+      "apply": "Bless",
+      "id": "b"
+    }
+  ],
+  "duration": 9,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "merged"
+    },
+    {
+      "check": "grants",
+      "at": 4,
+      "grants": [
+        {
+          "ability": "Smite",
+          "level": 2,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 7.9,
+      "grants": [
+        {
+          "ability": "Smite",
+          "level": 2,
+          "held_by": "a"
+        }
+      ]
+    },
+    {
+      "check": "grants",
+      "at": 8,
+      "grants": []
+    }
+  ]
+}

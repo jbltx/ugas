@@ -1,0 +1,101 @@
+{
+  "id": "X30-a-refreshing-application-refers-to-the-oldest-instance",
+  "series": "X",
+  "title": "Removing what a refreshing application returned removes the oldest instance",
+  "spec": [
+    "9.6"
+  ],
+  "comment": "Bleed with MaxInstances 2 and RefreshDuration, applied at 0 and 1. The application at 2 is refreshed: both ends become 8, and it returns the handle of the oldest instance (9.6 \"At the cap\"). Its remove_at at 3 removes that instance, the one applied at 0. The other one stays and expires at 8.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Damage",
+        "BaseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bleed",
+        "DurationPolicy": "HasDuration",
+        "Duration": 6,
+        "MaxInstances": 2,
+        "OverflowPolicy": "RefreshDuration",
+        "Modifiers": [
+          {
+            "Attribute": "Damage",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedTags": [
+          "State.Bleeding"
+        ],
+        "GameplayCues": [
+          "Cue.Bleed"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "Bleed"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "Bleed"
+    },
+    {
+      "id": "c",
+      "at": 2,
+      "apply": "Bleed",
+      "remove_at": 3
+    }
+  ],
+  "duration": 9,
+  "expect": [
+    {
+      "check": "application",
+      "id": "c",
+      "outcome": "refreshed"
+    },
+    {
+      "check": "events",
+      "effect": "Bleed",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "refreshed",
+          "at": 2
+        },
+        {
+          "event": "removed",
+          "at": 3
+        },
+        {
+          "event": "expired",
+          "at": 8
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Damage": 10
+      },
+      "tags": {
+        "State.Bleeding": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "id": "E56-calls-on-a-destroyed-controller-change-nothing",
+  "series": "E",
+  "title": "A destroyed controller reads its Base Values; an application to it or in its name, and an activation on it, are rejected and change nothing",
+  "spec": [
+    "4.3",
+    "8.3",
+    "9.1"
+  ],
+  "comment": "goblin has Health 100 and Armor 5. At 0 Kit (Infinite, Armor +10, State.Armed) is applied to it and grants Taunt; at 0.5 Taunt commits and applies Shout (State.Shouting): Armor 15. At 1 goblin is destroyed (4.3): Taunt has ended, Shout and Kit are removed, and the grant goes with Kit. It no longer exists: it holds no effect, no grant and no tag, and its Attributes read their Base Values with no modifier (4.3): Armor 5. At 2 Hit (Instant, Health -10, no Source magnitude) is applied to goblin: no application is made, the call returns the invalid handle and changes nothing (9.1, 4.3): rejected. Hit applied to hero in goblin's name is rejected too, whatever the effect reads: an application is made in the name of an instigator that exists (9.1). Taunt activated on goblin fails the Granted check (8.3 check 1, 4.3): rejected. A second destroy of goblin does nothing (4.3). Kit's remove_at 3 finds no instance: a removal removes nothing (4.3), so Kit has one `removed`, at 1.",
+  "world": {
+    "controllers": [
+      {
+        "id": "hero",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          }
+        ]
+      },
+      {
+        "id": "goblin",
+        "attributes": [
+          {
+            "Name": "Health",
+            "BaseValue": 100
+          },
+          {
+            "Name": "Armor",
+            "BaseValue": 5
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Kit",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Armed"
+        ],
+        "Modifiers": [
+          {
+            "Attribute": "Armor",
+            "Operation": "Add",
+            "Magnitude": 10
+          }
+        ],
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Taunt"
+          }
+        ]
+      },
+      {
+        "Name": "Shout",
+        "DurationPolicy": "Infinite",
+        "GrantedTags": [
+          "State.Shouting"
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Taunt",
+        "Tasks": [
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Shout"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "kit",
+      "at": 0,
+      "apply": "Kit",
+      "target": "goblin",
+      "remove_at": 3
+    },
+    {
+      "id": "taunt-alive",
+      "at": 0.5,
+      "activate": "Taunt",
+      "controller": "goblin"
+    },
+    {
+      "id": "d",
+      "at": 1,
+      "destroy": "goblin"
+    },
+    {
+      "id": "hit-goblin",
+      "at": 2,
+      "apply": "Hit",
+      "target": "goblin",
+      "source": "hero"
+    },
+    {
+      "id": "from-goblin",
+      "at": 2,
+      "apply": "Hit",
+      "target": "hero",
+      "source": "goblin"
+    },
+    {
+      "id": "taunt-gone",
+      "at": 2,
+      "activate": "Taunt",
+      "controller": "goblin"
+    },
+    {
+      "id": "again",
+      "at": 2,
+      "destroy": "goblin",
+      "comment": "A request for a GC that is destroyed does nothing (4.3)."
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "taunt-alive",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "after": "taunt-alive",
+      "current": {
+        "Armor": 15
+      },
+      "tags": {
+        "State.Armed": 1,
+        "State.Shouting": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "after": "d",
+      "current": {
+        "Health": 100,
+        "Armor": 5
+      },
+      "base": {
+        "Health": 100,
+        "Armor": 5
+      },
+      "tags": {
+        "State.Armed": 0,
+        "State.Shouting": 0
+      }
+    },
+    {
+      "check": "application",
+      "id": "hit-goblin",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "from-goblin",
+      "outcome": "rejected"
+    },
+    {
+      "check": "activation",
+      "id": "taunt-gone",
+      "outcome": "rejected"
+    },
+    {
+      "check": "active",
+      "controller": "goblin",
+      "at": 2,
+      "ability": "Taunt",
+      "active": false
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "at": 4,
+      "current": {
+        "Health": 100
+      },
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "at": 4,
+      "current": {
+        "Health": 100,
+        "Armor": 5
+      },
+      "base": {
+        "Health": 100,
+        "Armor": 5
+      },
+      "tags": {
+        "State.Armed": 0,
+        "State.Shouting": 0
+      }
+    },
+    {
+      "check": "events",
+      "controller": "goblin",
+      "effect": "Kit",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "removed",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "controller": "goblin",
+      "effect": "Shout",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0.5
+        },
+        {
+          "event": "removed",
+          "at": 1
+        }
+      ]
+    }
+  ]
+}

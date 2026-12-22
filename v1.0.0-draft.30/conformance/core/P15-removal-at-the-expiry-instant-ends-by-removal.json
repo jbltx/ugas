@@ -1,0 +1,133 @@
+{
+  "id": "P15-removal-at-the-expiry-instant-ends-by-removal",
+  "series": "P",
+  "title": "A removal at the instant of expiry comes first: no last execution, no expiry",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "9.3 rules 2 and 6. Duration 3, Period 1, applied at t = 2: left alone, Drain executes at 3, 4 and 5 and then expires at 5 (rule 2). Bleed is the same effect on Health but is removed at exactly t = 5. The removal is processed before the executions of that instant, so the execution due at 5 never happens and the instance ends by removal: there is nothing left to expire. Health 98, Mana 97.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Bleed",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      },
+      {
+        "Name": "Drain",
+        "DurationPolicy": "HasDuration",
+        "Duration": 3,
+        "Period": {
+          "Period": 1.0
+        },
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 2,
+      "apply": "Bleed",
+      "remove_at": 5
+    },
+    {
+      "at": 2,
+      "apply": "Drain"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "Bleed",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "removed",
+          "at": 5
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Drain",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "executed",
+          "at": 3
+        },
+        {
+          "event": "executed",
+          "at": 4
+        },
+        {
+          "event": "executed",
+          "at": 5
+        },
+        {
+          "event": "expired",
+          "at": 5
+        }
+      ]
+    },
+    {
+      "check": "executions",
+      "effect": "Bleed",
+      "count": 2
+    },
+    {
+      "check": "executions",
+      "effect": "Drain",
+      "count": 3
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Health": 98,
+        "Mana": 97
+      }
+    }
+  ]
+}

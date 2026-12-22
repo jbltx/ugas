@@ -1,0 +1,160 @@
+{
+  "id": "E41-an-activation-at-the-expiry-instant-commits-then-is-cancelled",
+  "series": "E",
+  "title": "An activation at the instant the granting effect expires commits, then the expiry cancels it with nothing refunded",
+  "spec": [
+    "8.4",
+    "8.6",
+    "9.3",
+    "9.8",
+    "10.7"
+  ],
+  "comment": "Rage (HasDuration 5, applied at 0) grants Roar, which costs 30 Mana. Roar is activated at 5, the instant Rage expires. An activation is a call made from outside a sequence: it is processed before the waits due at its instant, which come before the expiries (10.7 rule 8, 9.3 rule 4). So at the call the grant still exists: Roar commits (Mana 70, State.Roaring) and waits, due at 7. Then Rage expires and cancels it (9.8 rule 4): the wait is cancelled, Hit skipped, the owned tag removed, the grant removed. Cancellation after Commit refunds nothing (8.6): Mana stays 70, Health 100.",
+  "world": {
+    "attributes": [
+      {
+        "Name": "Health",
+        "BaseValue": 100
+      },
+      {
+        "Name": "Mana",
+        "BaseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "Name": "Rage",
+        "DurationPolicy": "HasDuration",
+        "Duration": 5,
+        "GrantedAbilities": [
+          {
+            "AbilityClass": "Roar"
+          }
+        ]
+      },
+      {
+        "Name": "RoarCost",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Mana",
+            "Operation": "Add",
+            "Magnitude": -30
+          }
+        ]
+      },
+      {
+        "Name": "Hit",
+        "DurationPolicy": "Instant",
+        "Modifiers": [
+          {
+            "Attribute": "Health",
+            "Operation": "Add",
+            "Magnitude": -10
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "Name": "Roar",
+        "Tags": {
+          "ActivationOwnedTags": [
+            "State.Roaring"
+          ]
+        },
+        "Tasks": [
+          {
+            "Type": "WaitDelay",
+            "Params": {
+              "Duration": 2
+            }
+          },
+          {
+            "Type": "ApplyEffectToOwner",
+            "Params": {
+              "EffectClass": "Hit"
+            }
+          }
+        ],
+        "Cost": "RoarCost"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "rage",
+      "at": 0,
+      "apply": "Rage"
+    },
+    {
+      "id": "roar",
+      "at": 5,
+      "activate": "Roar"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "roar",
+      "outcome": "activated"
+    },
+    {
+      "check": "grants",
+      "after": "roar",
+      "grants": [
+        {
+          "ability": "Roar",
+          "level": 1,
+          "held_by": "rage"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "after": "roar",
+      "current": {
+        "Mana": 70
+      },
+      "tags": {
+        "State.Roaring": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Mana": 70,
+        "Health": 100
+      },
+      "tags": {
+        "State.Roaring": 0
+      }
+    },
+    {
+      "check": "active",
+      "at": 5,
+      "ability": "Roar",
+      "active": false
+    },
+    {
+      "check": "grants",
+      "at": 5,
+      "grants": []
+    },
+    {
+      "check": "state",
+      "at": 8,
+      "current": {
+        "Mana": 70,
+        "Health": 100
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Hit",
+      "sequence": []
+    }
+  ]
+}
