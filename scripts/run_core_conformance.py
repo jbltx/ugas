@@ -1731,8 +1731,17 @@ def long_form_effect(effect: dict) -> dict:
 def long_form_ability(ability: dict) -> dict:
     """An ability with its `effects` list as the tasks it stands for (§8, §10.8): one
     `ApplyEffectToOwner` (target `Self`, the default) or `ApplyEffectToTarget` per entry,
-    in listed order; a string entry is `{effect: <string>}`."""
-    if "effects" not in ability:
+    in listed order; a string entry is `{effect: <string>}`. When an entry is not one of
+    those (an empty name, no string `effect`, a `target` other than `Self` or `Target`),
+    `effects` is left as written."""
+    def readable(entry: object) -> bool:
+        if isinstance(entry, str):
+            return entry != ""
+        return (isinstance(entry, dict) and isinstance(entry.get("effect"), str)
+                and entry.get("target", "Self") in ("Self", "Target"))
+
+    if "effects" not in ability or not isinstance(ability["effects"], list) \
+            or not all(readable(e) for e in ability["effects"]):
         return ability
     tasks = []
     for entry in ability["effects"]:

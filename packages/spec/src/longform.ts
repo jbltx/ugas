@@ -103,14 +103,29 @@ function typeOf(document: unknown): EntityType | undefined {
   return m && Object.hasOwn(schemas, m[1]) ? (m[1] as EntityType) : undefined;
 }
 
-/** The expansions the schema walk does not make: renamed keys and inferred values. */
-function finish(doc: unknown, type: EntityType): unknown {
+/** An `effects` entry the expansion reads: a non-empty name, or `{effect, target?}` with `target` `Self` or `Target`. */
+function isEffectEntry(e: unknown): boolean {
+  if (typeof e === 'string') return e.length > 0;
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return false;
+  const entry = e as Record<string, unknown>;
+  return typeof entry.effect === 'string' && (!('target' in entry) || entry.target === 'Self' || entry.target === 'Target');
+}
+
+/**
+ * The expansions the schema walk does not make: renamed keys and inferred values. An ability's
+ * `effects` is expanded only when every entry is a non-empty name or `{effect, target?}` with
+ * `target` absent, `Self` or `Target`; otherwise it is left as written, so validation reports
+ * the entry where the author wrote it. An effect with a `period` and neither `duration` nor
+ * `durationPolicy` gets no inferred policy, for the same reason.
+ */
+function finish(doc: unknown, type: EntityType, written: unknown): unknown {
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return doc;
   const d = doc as Record<string, unknown>;
   if (typeof d.kind === 'string' && Object.hasOwn(SHORT_KINDS, d.kind)) d.kind = SHORT_KINDS[d.kind];
   if (type === 'gameplay_effect') {
-    // §9.2: an absent durationPolicy is HasDuration with a duration, else Instant.
-    if (!('durationPolicy' in d)) {
+    // §9.2: an absent durationPolicy is HasDuration with a duration, else Instant. A period
+    // with neither is invalid, so nothing is inferred and validation reports it.
+    if (!('durationPolicy' in d) && ('duration' in d || !('period' in d))) {
       const out: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(d)) {
         out[k] = v;
@@ -119,6 +134,12 @@ function finish(doc: unknown, type: EntityType): unknown {
       if (!('durationPolicy' in out)) out.durationPolicy = 'duration' in d ? 'HasDuration' : 'Instant';
       return out;
     }
+  }
+  const writtenEffects = (written as Record<string, unknown>).effects;
+  if (type === 'gameplay_ability' && Array.isArray(writtenEffects) && !writtenEffects.every(isEffectEntry)) {
+    // The walk has already rewritten the entries: put back the list as written.
+    d.effects = structuredClone(writtenEffects);
+    return d;
   }
   if (type === 'gameplay_ability' && Array.isArray(d.effects) && !('tasks' in d)) {
     // §8, §10.8: the effects list is one ApplyEffectTo* task per entry, in listed order.
@@ -142,7 +163,8 @@ function finish(doc: unknown, type: EntityType): unknown {
  * `{type: ScalableFloat, value: n}`; a number `period` of an effect becomes `{period: n}`; a
  * string entry of a controller's `attributeSets`, `abilities` or `startupEffects`, of a scene
  * placement's `startupEffects` and of a tag registry's `tags` becomes its object; an effect
- * without `durationPolicy` gets the inferred one; an ability's `effects` becomes its `tasks`;
+ * without `durationPolicy` gets the inferred one (none when it has a `period` and no `duration`);
+ * an ability's `effects` becomes its `tasks` (left as written when an entry is not one it reads);
  * a short `kind` value becomes the long one. `type` defaults to the document's own type (its
  * `kind`, else its `$schema`). Returns a new value; the input is not changed.
  */
@@ -151,5 +173,5 @@ export function longForm<T = unknown>(document: T, type?: EntityType): T {
   if (!t) throw new Error('the document names no type: pass one, or give it a kind or a $schema');
   const root = schemas[t] as unknown as Schema;
   if (!root) throw new Error(`unknown document type ${String(t)}`);
-  return finish(walk(root, root, structuredClone(document), 0), t) as T;
+  return finish(walk(root, root, structuredClone(document), 0), t, document) as T;
 }

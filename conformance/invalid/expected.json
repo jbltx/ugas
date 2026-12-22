@@ -211,6 +211,10 @@
     "keyword": "required",
     "path": ""
   },
+  "effect_period_without_duration_or_policy.yaml": {
+    "keyword": "not",
+    "path": ""
+  },
   "effect_remove_effects_bad_tag.yaml": {
     "keyword": "pattern",
     "path": "removeEffectsWithTags/0"

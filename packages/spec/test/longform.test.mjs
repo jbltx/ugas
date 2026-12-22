@@ -100,6 +100,24 @@ test('longForm writes the step-three long forms', () => {
   assert.equal(longForm({ kind: 'Controller', name: 'GC', attributeSets: ['S'] }).kind, 'GameplayController');
 });
 
+test('longForm leaves effects it cannot read as written, and infers no policy beside a lone period', () => {
+  for (const effects of [
+    [{ effect: 'GE_A', target: 'Enemy' }],
+    ['GE_A', { effect: 'GE_B', target: 'target' }],
+    [''],
+    [{ target: 'Target' }],
+  ]) {
+    const ga = longForm({ kind: 'Ability', name: 'GA_F', effects });
+    assert.deepEqual(ga.effects, effects);
+    assert.equal('tasks' in ga, false);
+    // An empty name is the schema's to accept; the others are reported where they were written.
+    if (effects[0] !== '') assert.equal(validate(ga), false);
+  }
+  const ge = longForm({ kind: 'Effect', name: 'GE', period: 1 });
+  assert.equal('durationPolicy' in ge, false);
+  assert.equal(validate(ge), false);
+});
+
 test('longForm takes its type from kind, else $schema, and throws when neither names one', () => {
   const ge = { $schema: 'https://ugas.jbltx.com/v1/schemas/gameplay_effect.json', name: 'GE', duration: 3 };
   assert.deepEqual(longForm(ge), longForm(ge, 'gameplay_effect'));

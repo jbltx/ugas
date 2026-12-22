@@ -310,6 +310,12 @@ def hint(error, kind: str | None) -> str | None:
         hints = [key_hint(k, allowed, aliases) for k in error.instance if k not in allowed]
         hints = [h for h in hints if h]
         return "; ".join(hints) or None
+    if error.validator == "not" and isinstance(error.instance, dict):
+        doc = error.instance
+        if error.validator_value == {"required": ["effects", "tasks"]}:
+            return "write effects or tasks, not both"
+        if "period" in doc and "duration" not in doc and "durationPolicy" not in doc:
+            return "an effect with a period writes a duration or durationPolicy: Infinite"
     return None
 
 

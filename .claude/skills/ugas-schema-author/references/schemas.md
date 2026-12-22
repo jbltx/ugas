@@ -398,7 +398,7 @@ allOf:
         durationPolicy:
           const: HasDuration
   # Without durationPolicy, the inferred policy (§9.2): Instant when there is no duration,
-  # so no granted tags or abilities; and expirationEffects needs a duration (HasDuration).
+  # so no granted tags, granted abilities or period; and expirationEffects needs a duration (HasDuration).
   - if:
       not:
         anyOf:
@@ -413,6 +413,8 @@ allOf:
               - grantedTags
           - required:
               - grantedAbilities
+          - required:
+              - period
   - if:
       required:
         - expirationEffects

@@ -150,6 +150,19 @@ class ValidatorTests(Workspace):
                 self.assertIn("effects.effect 'GE_Missing' names no effect", self.messages(report))
             shutil.rmtree(self.tmp / "fireball")
 
+    def test_effects_beside_tasks_and_a_lone_period_get_hints(self):
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("fireball")
+                self.edit(directory / "ability_fireball.yaml", "tasks:\n", "effects: [GE_FireballDamage]\ntasks:\n")
+                self.edit(directory / "effect_fireball_cost.yaml", "durationPolicy: Instant\n", "period: 1\n")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual(status, 1, report)
+                messages = self.messages(report)
+                self.assertIn("(write effects or tasks, not both)", messages)
+                self.assertIn("(an effect with a period writes a duration or durationPolicy: Infinite)", messages)
+            shutil.rmtree(self.tmp / "fireball")
+
     def test_an_unknown_kind_still_gets_its_body_checked_against_its_schema(self):
         for skill in SKILLS:
             with self.subTest(skill=skill):

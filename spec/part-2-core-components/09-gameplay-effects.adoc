@@ -216,7 +216,8 @@ Infinite Effects::
 `durationPolicy` MAY be left out: an effect without it is `HasDuration` when it has a `duration`,
 and `Instant` when it has none. `Infinite` is always written. Such an effect is the same document as
 the one with the inferred policy written, so a runtime MUST read them alike, and every rule for that
-policy holds for it.
+policy holds for it. An effect with a `period` writes a `duration` or `durationPolicy: Infinite`; one
+with a `period` and neither `duration` nor `durationPolicy` is invalid.
 
 A durational effect that declares a `period` (§9.3) is the exception to "Base Value unchanged": its
 `Add`, `AddPost` and `Override` modifiers are not held as Current-Value modifiers. Each periodic
