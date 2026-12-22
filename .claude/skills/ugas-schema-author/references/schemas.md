@@ -341,7 +341,7 @@ tags:
     allowMultiple: true
 
   - tag: DamageType.Fire
-    description: Effect-level tag (EffectTags) classifying fire damage; never granted to a target
+    description: Effect-level tag (effectTags) classifying fire damage; never granted to a target
 ```
 
 ---
@@ -1486,7 +1486,7 @@ properties:
 ```yaml
 # Example: Gameplay Controller configurations (§4.6)
 # The two controllers the arena scene places (arena_scene.yaml references them by Name).
-# These are configurations, not snapshots: no handles, no current values. OwnedTags are tags the
+# These are configurations, not snapshots: no handles, no current values. ownedTags are tags the
 # controller always has; they are granted through a runtime-generated Infinite effect (§4.3).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
@@ -2667,9 +2667,9 @@ properties:
 # A small combat arena — a player, two enemies, a hazard zone, and a respawn point.
 # PlayerCharacter and Goblin name the controller configurations in arena_controllers.yaml (§18.2).
 # Team puts each instance on a side (§17.2): the goblins are Hostile to the player and Allied with
-# each other. StartupTags classify an instance; they do not decide who is hostile.
+# each other. startupTags classify an instance; they do not decide who is hostile.
 # The lava pit shows both region forms (§17.4): an effect applied on entry and removed on exit,
-# and the GrantedTags shorthand.
+# and the grantedTags shorthand.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json
 name: Arena
