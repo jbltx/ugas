@@ -24,10 +24,10 @@ cancels* expressed through ability block/cancel tags. Its core loop is the melee
 block, cancel, stagger, punish — rather than the projectile-and-ammo loop of a shooter.
 
 The core specification ships no dedicated fighting case study, so this pack is designed from first
-principles. It still leans entirely on core constructs: the modifier `Channel` mechanism
+principles. It still leans entirely on core constructs: the modifier `channel` mechanism
 (link:../../index.html[core spec] §5.3) for the guard damage reduction, a custom `Execution`
-(§9.5) for the multi-attribute hit resolution, `ActivationBlockedTags` / `CancelAbilitiesWithTags` /
-`BlockAbilitiesWithTags` (§8.3) for the cancel and super-freeze rules, and effect-granted tags
+(§9.5) for the multi-attribute hit resolution, `activationBlockedTags` / `cancelAbilitiesWithTags` /
+`blockAbilitiesWithTags` (§8.3) for the cancel and super-freeze rules, and effect-granted tags
 (§7.5, §9.7) for the entire frame-data and stagger state machine.
 
 The 1v1 duelist is the concrete seed, but the same pieces generalize across the wider
@@ -56,7 +56,7 @@ Effects on top of the core Universal Gameplay Ability System specification.
   and adds combat-specific states (`Combat.State.Hitstun`, `Combat.State.Staggered`, …).
 * Combat state is mutated *only through Effects* (core spec §3.1) — abilities gate on tags and apply
   Effects, never writing tags directly — and the guard damage reduction is the core modifier
-  `Channel` mechanism (§5.3), not a new construct.
+  `channel` mechanism (§5.3), not a new construct.
 
 [[genre-attributes]]
 == Genre Attributes
@@ -97,9 +97,9 @@ number of frames unable to act. UGAS models those windows as *effect-granted sta
   `Combat.State.Blockstun` for `0.25`.
 
 Both are applied by the hit resolution (`ExecCalc_MeleeResolution`, see <<engine-seams>>). Both
-states appear in every action ability's `ActivationBlockedTags`, so a stunned fighter simply
+states appear in every action ability's `activationBlockedTags`, so a stunned fighter simply
 cannot *start* an action until the timed effect expires — no explicit timer lives in the ability.
-`ActivationBlockedTags` is an activation-time test (core spec §8.3): an attack already in progress
+`activationBlockedTags` is an activation-time test (core spec §8.3): an attack already in progress
 is not stopped by it, so interrupting the victim's active abilities is part of the same seam.
 
 Whether the defender's blockstun expires before the attacker's own recovery is what makes a blocked
@@ -124,18 +124,18 @@ effects grant `Combat.Move.Startup` and `Combat.Move.Recovery`, and the removals
 
 The combo system is then pure tag logic:
 
-* `Combat.Move.Startup` is in the `ActivationBlockedTags` of every action: a wind-up cannot be
+* `Combat.Move.Startup` is in the `activationBlockedTags` of every action: a wind-up cannot be
   skipped or overlapped.
 * `Combat.Move.Recovery` blocks `GA_LightAttack` and `GA_Block`, but not `GA_HeavyAttack` or
   `GA_Special`.
-* `GA_HeavyAttack` lists `Ability.Type.Light` in its `CancelAbilitiesWithTags`. That matches the
-  light's `AbilityTags`, so committing a heavy cancels an active light (core spec §8.4) — and since
+* `GA_HeavyAttack` lists `Ability.Type.Light` in its `cancelAbilitiesWithTags`. That matches the
+  light's `abilityTags`, so committing a heavy cancels an active light (core spec §8.4) — and since
   the heavy cannot activate during the light's startup, the cancel can only happen in its recovery:
   the canonical light → heavy combo. A light committed at `t = 0` hits at `0.08`; a heavy pressed
   at `0.10` commits, cancels the light, and hits at `0.30`.
-* `GA_Special` lists both normals in `CancelAbilitiesWithTags` (the super cancel, on the same
-  recovery-only rule) and lists Light/Heavy/Block in `BlockAbilitiesWithTags`, locking the
-  super-user out of *their own* normals while the special is active — `BlockAbilitiesWithTags` is
+* `GA_Special` lists both normals in `cancelAbilitiesWithTags` (the super cancel, on the same
+  recovery-only rule) and lists Light/Heavy/Block in `blockAbilitiesWithTags`, locking the
+  super-user out of *their own* normals while the special is active — `blockAbilitiesWithTags` is
   owner-scoped, so this commits the player to the super rather than touching the opponent.
 
 === The guard damage channel
@@ -202,7 +202,7 @@ multiplier), the target's flat `Defense`, the `Block` channel reduction, poise d
 and the super gain for *both* fighters. That is inherently multi-attribute and cross-actor, so
 `GE_MeleeDamage` (`entities/effect_melee_damage.yaml`) delegates to a custom `Execution` (§9.5),
 `ExecCalc_MeleeResolution`, which writes `EffectiveDamage` (a `Meta` attribute) for telemetry and
-UI. Friendly fire needs no check in the calc: every attack targets with `Affiliation: Hostile`,
+UI. Friendly fire needs no check in the calc: every attack targets with `affiliation: Hostile`,
 which is relative to the attacker (core spec §10.8), so the same abilities work for both fighters.
 The calc is the seam where the genre's signature math plugs into UGAS; its contract is in
 <<engine-seams>>. An adopter who prefers a declarative poise-damage rule can express it as an
@@ -223,8 +223,8 @@ Defined in `entities/tag_registry.yaml` (additive only):
 * *Hitzones* — `Hitzone.High|Mid|Low` (vocabulary for the calc's high/mid/low guard rules; no
   shipped entity reads them).
 
-There are no team tags: who is hostile to whom follows from the `Team` of each GC (core spec
-§17.2), queried through `Affiliation`.
+There are no team tags: who is hostile to whom follows from the `team` of each GC (core spec
+§17.2), queried through `affiliation`.
 
 [[genre-abilities]]
 == Genre Abilities
@@ -232,11 +232,11 @@ There are no team tags: who is hostile to whom follows from the `Team` of each G
 * `entities/ability_light_attack.yaml` — `GA_LightAttack`: fast startup, short recovery; hits the
   nearest `Hostile` within `1.5`.
 * `entities/ability_heavy_attack.yaml` — `GA_HeavyAttack`: slow, high-damage; hits within `1.8`;
-  its `CancelAbilitiesWithTags` cancels a light in its recovery.
+  its `cancelAbilitiesWithTags` cancels a light in its recovery.
 * `entities/ability_block.yaml` — `GA_Block`: holds `GE_Blocking` for the `Block`-channel reduction
   at the cost of movement; ends on input release.
-* `entities/ability_special.yaml` — `GA_Special`: costs a full bar (`Cost: GE_SuperCost`), hits
-  within `2.5`, cancels a normal in its recovery, and uses `BlockAbilitiesWithTags` to lock the user
+* `entities/ability_special.yaml` — `GA_Special`: costs a full bar (`cost: GE_SuperCost`), hits
+  within `2.5`, cancels a normal in its recovery, and uses `blockAbilitiesWithTags` to lock the user
   out of *their own* normals while it is active; on `GE_SpecialCooldown`.
 
 [[genre-effects]]
@@ -267,7 +267,7 @@ resolves as a set.
   `ugas-schema-author` skill).
 . Tune the fighter base values in `FighterCombatSet` first — `MaxHealth`, the `Poise`/`GuardHealth`
   meters, and `AttackPower`/`Defense` carry the match pacing — then add moves as new Abilities +
-  `GE_MeleeDamage` payloads and new defensive layers as effects in their own `Channel`.
+  `GE_MeleeDamage` payloads and new defensive layers as effects in their own `channel`.
 . Implement the <<engine-seams>> in your engine — above all `ExecCalc_MeleeResolution` (damage,
   poise, guard, and super math) and the three threshold reactions.
 . Author new states as `Combat.State.*` tags granted by Effects (never mutate tags directly).
@@ -286,7 +286,7 @@ pack plays as described.
 | Execution calculation
 | `ExecCalc_MeleeResolution` (on `GE_MeleeDamage`)
 a| Resolve one hit from the source GC on the target GC. It owns a per-move table keyed by the
-effect context's `SourceAbility` (`GA_LightAttack`, `GA_HeavyAttack`, `GA_Special`): move
+effect context's `sourceAbility` (`GA_LightAttack`, `GA_HeavyAttack`, `GA_Special`): move
 multiplier, poise damage, guard damage and super gain, each for the clean and the blocked case. The
 pack fixes one row, the blocked heavy of the worked example (multiplier `2.5`, guard damage `30`,
 poise chip `10`, defender super gain `8`); the rest is the title's tuning. Per hit it must:
@@ -316,8 +316,8 @@ poise chip `10`, defender super gain `8`); the rest is the title's tuning. Per h
 | When `Health` reaches 0: the KO — cancel abilities, end the round or tear down the GC.
 
 | Spatial queries and affiliation
-| `MaxRange`, `Affiliation: Hostile` on the three attacks
-| Provide the core spec §17.2 spatial index, and give the two fighters two different `Team`
+| `maxRange`, `affiliation: Hostile` on the three attacks
+| Provide the core spec §17.2 spatial index, and give the two fighters two different `team`
   values (core spec §17.2).
 
 | Title logic

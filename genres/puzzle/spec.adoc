@@ -102,9 +102,9 @@ score more extends `ExecCalc_MatchScore`; the data does not change.)
 === The two scoring factors
 
 The combo and chain multipliers are each accumulated as an *ordinary attribute* through additive
-Effect modifiers — there is no `Channel:` field on any entity. Both effects are durational and
+Effect modifiers — there is no `channel:` field on any entity. Both effects are durational and
 non-periodic, so their `+1` is a temporary Current-Value modifier (core spec §9.2), and both declare
-`ExecutionPolicy: RunInParallel` (§9.6), so every application is an independent instance and every
+`executionPolicy: RunInParallel` (§9.6), so every application is an independent instance and every
 active instance contributes its own `+1`.
 
 [cols="1,2,3",options="header"]
@@ -176,9 +176,9 @@ A fresh board from `entities/gameplay_controller.yaml` (`Score` `0`, `MovesRemai
 == The move economy
 
 Every swap is a spent resource. `GA_SwapTiles` (`entities/ability_swap_tiles.yaml`) declares
-`Cost: GE_MoveCost`, an `Instant` effect that subtracts `1` from `MovesRemaining`. Because *an
+`cost: GE_MoveCost`, an `Instant` effect that subtracts `1` from `MovesRemaining`. Because *an
 ability cannot activate if it cannot pay its cost* (core spec §8.3: the unclamped result must stay
-at or above the attribute's `Min` of `0`), this single cost gate is what stops play at zero moves —
+at or above the attribute's `min` of `0`), this single cost gate is what stops play at zero moves —
 with `MovesRemaining` `1` the swap is affordable (`1 − 1 = 0`), with `0` it is not. This is the
 direct parallel of the Shooter pack, where the ammo cost on `GA_Fire` is what stops the gun firing
 on an empty magazine. `GA_ActivatePowerup` draws from the same `MovesRemaining` budget, so powerups
@@ -215,14 +215,14 @@ The remaining tags classify things rather than describe board state: tile types
 [[genre-abilities]]
 == Genre Abilities
 
-* `entities/ability_swap_tiles.yaml` — `GA_SwapTiles`: the core move; `Cost: GE_MoveCost` (`−1`
+* `entities/ability_swap_tiles.yaml` — `GA_SwapTiles`: the core move; `cost: GE_MoveCost` (`−1`
   `MovesRemaining`). Its task sequence is the resolution order above. Blocked while the board is
   resolving (`Matching` / `Cascading`) or `Stuck`; requires `Puzzle.Phase.Playing`.
 * `entities/ability_activate_powerup.yaml` — `GA_ActivatePowerup`: detonates a selected special tile,
   applying `GE_PowerupBomb` (a flat latexmath:[100 \times 20 = 2000] `Score`), then waits for the board
   to settle like a swap; also costs a move. Requires `Tile.Type.Special`.
 * `entities/ability_use_hint.yaml` — `GA_UseHint`: a no-cost assist on a cooldown
-  (`Cooldown: GE_HintCooldown`); active for `1.5` while the title highlights a legal move.
+  (`cooldown: GE_HintCooldown`); active for `1.5` while the title highlights a legal move.
 
 [[genre-effects]]
 == Genre Effects
@@ -259,7 +259,7 @@ The remaining tags classify things rather than describe board state: tile types
   calculation for the final multiply-and-bank.
 . Implement the engine seams listed below; everything else is data.
 . Add new states as `Puzzle.State.*` / `Puzzle.Phase.*` tags granted by durational Effects (never
-  mutate tags directly, and never put `GrantedTags` on an `Instant` effect), and new moves as
+  mutate tags directly, and never put `grantedTags` on an `Instant` effect), and new moves as
   Effects + Abilities.
 . Validate with `python scripts/validate_schema_examples.py` before committing.
 
