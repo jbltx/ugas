@@ -6,6 +6,9 @@
  * validation cannot catch this: each entity is valid on its own. The rules, their order
  * and the message text match the Python checker; test/parity.test.mjs holds both to that
  * on the shipped examples, every genre pack and the Python test fixtures.
+ *
+ * Both assume schema-valid input: validate first. A typed entity with none of its type's
+ * root properties is reported by `referenceNotes`, not as an issue.
  */
 
 /** One entity to check, and where it came from (used as the issue's path). */
@@ -91,6 +94,48 @@ const NAMED_SCHEMAS: [string, string][] = [
   ['input modifier', 'input_modifier'],
   ['curve', 'curve'],
 ];
+
+/**
+ * The root properties of each type ($schema and kind aside), from schemas/. A typed
+ * document with none of them is likely not in this format (an old PascalCase document, say).
+ */
+const ROOT_PROPERTIES: Record<string, readonly string[]> = {
+  attribute_set: ['name', 'dependencies', 'attributes', 'metadata'],
+  gameplay_effect: [
+    'name', 'durationPolicy', 'duration', 'period', 'executionPolicy', 'maxInstances',
+    'overflowPolicy', 'priority', 'modifiers', 'executions', 'grantedTags', 'effectTags',
+    'applicationRequiredTags', 'applicationBlockedTags', 'removeEffectsWithTags',
+    'expirationEffects', 'grantedAbilities', 'gameplayCues', 'area', 'metadata',
+  ],
+  gameplay_ability: [
+    'name', 'abilityTags', 'blockAbilitiesWithTags', 'cancelAbilitiesWithTags',
+    'activationRequiredTags', 'activationBlockedTags', 'activationOwnedTags', 'cost',
+    'cooldown', 'instancing', 'maxRange', 'asyncValidation', 'tasks', 'metadata',
+  ],
+  gameplay_tag: ['tags'],
+  gameplay_controller: [
+    'name', 'ownerActor', 'avatarActor', 'attributeSets', 'abilities', 'startupEffects',
+    'ownedTags', 'team', 'replicationMode', 'metadata',
+  ],
+  scene: ['name', 'extends', 'placements', 'regions', 'spawnPoints', 'metadata'],
+  input_action: [
+    'name', 'valueType', 'triggerBehavior', 'tapThreshold', 'doubleTapWindow',
+    'consumeInput', 'tags', 'metadata',
+  ],
+  input_action_set: [
+    'name', 'actions', 'priority', 'activationTags', 'exclusive', 'inputBuffer', 'metadata',
+  ],
+  input_mapping: ['actionSet', 'platform', 'bindings', 'metadata'],
+  input_modifier: ['name', 'type', 'params', 'userConfigurable', 'metadata'],
+  curve: ['name', 'points', 'metadata'],
+  gc_snapshot: [
+    'version', 'ownerActorId', 'captureTimestamp', 'attributeSets', 'activeEffects',
+    'lastEffectHandle', 'lastGrantHandle', 'grantedAbilities', 'regions', 'stream',
+  ],
+  world_save: [
+    'version', 'contentVersion', 'captureTimestamp', 'scene', 'time', 'instances', 'extensions',
+  ],
+};
 
 const isDict = (v: unknown): v is Dict => typeof v === 'object' && v !== null && !Array.isArray(v);
 const items = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -529,6 +574,36 @@ export function checkReferences(
     }
   }
   return issues;
+}
+
+/**
+ * Notes, not issues: each typed entity that has none of its type's root properties. The
+ * checker assumes schema-valid input; such an entity (an old PascalCase one, say) would
+ * otherwise pass with none of its references checked. Same order and text as the Python
+ * checker's `notes`.
+ */
+export function referenceNotes(entities: Iterable<EntitySource>): ReferenceIssue[] {
+  const byType = new Map<string | null, [string, Dict][]>();
+  for (const { path, entity } of entities) {
+    if (!isDict(entity)) continue;
+    const type = schemaType(entity);
+    if (!byType.has(type)) byType.set(type, []);
+    byType.get(type)!.push([path, entity]);
+  }
+  const notes: ReferenceIssue[] = [];
+  for (const [type, list] of byType) {
+    const props = type !== null && Object.hasOwn(ROOT_PROPERTIES, type) ? ROOT_PROPERTIES[type] : undefined;
+    if (!props) continue;
+    for (const [src, doc] of list) {
+      if (!props.some((p) => p in doc)) {
+        notes.push({
+          path: src,
+          message: `none of the root properties of ${type} (is it schema-valid?); its references are not checked`,
+        });
+      }
+    }
+  }
+  return notes;
 }
 
 /** `path: message`, the line format the Python checker prints. */

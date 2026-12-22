@@ -51,7 +51,8 @@ validate(entity);
 attribute that is not defined, an ability whose `cost` names no effect, a tag missing from
 the registry. It takes the whole set at once and returns `{ path, message }[]`, empty when
 the set resolves. It is a port of the repo's `scripts/check_example_references.py`, and a
-parity test keeps the two in agreement.
+parity test keeps the two in agreement. It assumes schema-valid input, so validate first;
+`referenceNotes` lists each typed entity that has none of its type's root properties.
 
 ```ts
 import { checkReferences } from '@ugas/spec';
@@ -111,6 +112,11 @@ used for entity schema acceptance tests.
 
 `files({ kind: 'engine-conformance' })` lists the scenarios of `conformance/engine/`: the same
 format, for what needs a full runtime (several controllers, ability activation).
+
+## Building from the repository
+
+`npm ci && npm run build` in `packages/spec` writes the package to `build/`. The build needs
+Python 3 with PyYAML, asciidoctor and pandoc.
 
 ## License
 

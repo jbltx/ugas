@@ -7,6 +7,9 @@
  *       into DIR when --out is given (DIR/<name of the PATH>/...). Each document is typed by
  *       its `kind`, else its `$schema`; a scenario of conformance/core or conformance/engine
  *       by its shape. --check changes nothing and exits 1 when a file would change.
+ *       --out writes the YAML and JSON files only (other files are not copied); in place
+ *       avoids that and the extra folder level. The converter never adds `kind` and never
+ *       touches `$schema`.
  *
  *   ugas-migrate schemas --out DIR FILE_OR_DIR...
  *       Convert JSON Schema files (schemas/<type>.json|yaml, a scenario format.schema.json)
@@ -38,7 +41,21 @@ function target(input: string, file: string, out: string): string {
 }
 
 function usage(code: number): never {
-  console.error('usage: ugas-migrate [--out DIR] [--check] [--type TYPE] PATH...\n       ugas-migrate schemas --out DIR FILE_OR_DIR...');
+  console.error(
+    [
+      'usage: ugas-migrate [--out DIR] [--check] [--type TYPE] PATH...',
+      '       ugas-migrate schemas --out DIR FILE_OR_DIR...',
+      '',
+      'Converts the YAML and JSON documents of the given files and folders to the camelCase format.',
+      'Without --out, files are converted in place.',
+      '--out DIR    writes the YAML and JSON files only (other files are not copied), mirrored',
+      '             under the input folder\'s name (DIR/<folder name>/...). In place avoids both.',
+      '--check      changes nothing; exits 1 when a file would change.',
+      '--type TYPE  types every document as TYPE.',
+      'The converter never adds `kind` and never touches `$schema`: change the version in',
+      '`$schema` URLs yourself, as before.',
+    ].join('\n'),
+  );
   return process.exit(code);
 }
 

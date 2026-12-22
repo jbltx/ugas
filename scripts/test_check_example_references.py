@@ -12,7 +12,7 @@ import textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_example_references import check, main as checker_main  # noqa: E402
+from check_example_references import check, load, main as checker_main, notes  # noqa: E402
 
 BASE = "https://ugas.jbltx.com/0/schemas/"
 
@@ -35,6 +35,13 @@ def run(**files: str) -> list[str]:
         for name, body in files.items():
             Path(tmp, name if "." in name else f"{name}.yaml").write_text(textwrap.dedent(body), encoding="utf-8")
         return check(Path(tmp))
+
+
+def run_notes(**files: str) -> list[str]:
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, body in files.items():
+            Path(tmp, f"{name}.yaml").write_text(textwrap.dedent(body), encoding="utf-8")
+        return notes(load(Path(tmp)))
 
 
 def main_exit(argv: list[str]) -> int:
@@ -826,6 +833,31 @@ def main() -> int:
                 time: 0
                 instances: []
             """),
+        ),
+        expect(
+            "a typed document with none of its root properties gets a note, not an error",
+            run_notes(old=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_Old
+                DurationPolicy: Instant
+            """, new=f"""
+                kind: GameplayEffect
+                name: GE_New
+                durationPolicy: Instant
+            """),
+            "old.yaml: none of the root properties of gameplay_effect",
+        ),
+        expect(
+            "that document is no error",
+            run(old=f"""
+                $schema: {BASE}gameplay_effect.json
+                Name: GE_Old
+                DurationPolicy: Instant
+            """),
+        ),
+        expect(
+            "a schema-valid document gets no note",
+            run_notes(attr=ATTRIBUTE, reg=REGISTRY),
         ),
         expect(
             "a nonexistent directory fails",

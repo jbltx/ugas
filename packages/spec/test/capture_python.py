@@ -7,8 +7,8 @@ Used by parity.test.mjs to hold the JS checkReferences to the Python checker. Co
   test's main() with its `check` wrapped, so new Python fixtures are picked up as is;
 - the shipped examples, and each genre pack's entities.
 
-Each case is {name, scope, files: [{path, text}], errors: [str]}, files in the order the
-Python loader read them and with the path it reported. Run from anywhere:
+Each case is {name, scope, files: [{path, text}], errors: [str], notes: [str]}, files in
+the order the Python loader read them and with the path it reported. Run from anywhere:
     python3 packages/spec/test/capture_python.py
 """
 from __future__ import annotations
@@ -35,7 +35,8 @@ def capture(name: str, directory: Path) -> list[str]:
         rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
         files.append({"path": str(rel), "text": path.read_text(encoding="utf-8")})
     errors = checker.check(directory)
-    cases.append({"name": name, "scope": directory.name, "files": files, "errors": errors})
+    notes = checker.notes(checker.load(directory))
+    cases.append({"name": name, "scope": directory.name, "files": files, "errors": errors, "notes": notes})
     return errors
 
 

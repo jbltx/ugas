@@ -7,7 +7,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parseAllDocuments } from 'yaml';
-import { checkReferences, formatIssue } from '../build/dist/references.js';
+import { checkReferences, formatIssue, referenceNotes } from '../build/dist/references.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const captured = JSON.parse(
@@ -40,5 +40,6 @@ for (const c of captured.cases) {
     const entities = c.files.flatMap((f) => parse(f).map((entity) => ({ path: f.path, entity })));
     const js = checkReferences(entities, { scope: c.scope }).map(formatIssue);
     assert.deepEqual(js, c.errors);
+    assert.deepEqual(referenceNotes(entities).map(formatIssue), c.notes);
   });
 }

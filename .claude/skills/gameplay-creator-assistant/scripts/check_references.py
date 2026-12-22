@@ -42,6 +42,12 @@ names no vector device input in inputs (§11.5); no two curvePoints of an input
 modifier share an in (§11.6); a document's kind, else its $schema, names one of the
 entity schemas; and every directory argument exists.
 
+The checker assumes schema-valid input: run it after schema validation. A document
+that is not schema-valid is read as far as it goes, and a reference in a key the
+checker does not know (an old PascalCase name, say) goes unchecked. A typed document
+that has none of its type's root properties is reported as a note, which does not fail
+the run.
+
 Not checked, because UGAS defines no named entity for them: calculatorClass,
 and task params that name engine assets (montageToPlay, projectileClass).
 
@@ -49,6 +55,7 @@ Schema validation cannot catch these: each file is valid on its own. Consumers
 vendor the examples as one set, so a dangling name is a broken example.
 
 Run from the repo root: check_example_references.py [DIR ...]
+(schema-valid input assumed: validate the documents first)
 """
 from __future__ import annotations
 
@@ -126,6 +133,46 @@ KINDS = {
     "Curve": "curve",
     "GCSnapshot": "gc_snapshot",
     "WorldSave": "world_save",
+}
+
+# The root properties of each type ($schema and kind aside), from schemas/. A typed
+# document with none of them is likely not in this format (an old PascalCase document, say).
+ROOT_PROPERTIES = {
+    "attribute_set": ("name", "dependencies", "attributes", "metadata"),
+    "gameplay_effect": (
+        "name", "durationPolicy", "duration", "period", "executionPolicy", "maxInstances",
+        "overflowPolicy", "priority", "modifiers", "executions", "grantedTags", "effectTags",
+        "applicationRequiredTags", "applicationBlockedTags", "removeEffectsWithTags",
+        "expirationEffects", "grantedAbilities", "gameplayCues", "area", "metadata",
+    ),
+    "gameplay_ability": (
+        "name", "abilityTags", "blockAbilitiesWithTags", "cancelAbilitiesWithTags",
+        "activationRequiredTags", "activationBlockedTags", "activationOwnedTags", "cost",
+        "cooldown", "instancing", "maxRange", "asyncValidation", "tasks", "metadata",
+    ),
+    "gameplay_tag": ("tags",),
+    "gameplay_controller": (
+        "name", "ownerActor", "avatarActor", "attributeSets", "abilities", "startupEffects",
+        "ownedTags", "team", "replicationMode", "metadata",
+    ),
+    "scene": ("name", "extends", "placements", "regions", "spawnPoints", "metadata"),
+    "input_action": (
+        "name", "valueType", "triggerBehavior", "tapThreshold", "doubleTapWindow",
+        "consumeInput", "tags", "metadata",
+    ),
+    "input_action_set": (
+        "name", "actions", "priority", "activationTags", "exclusive", "inputBuffer", "metadata",
+    ),
+    "input_mapping": ("actionSet", "platform", "bindings", "metadata"),
+    "input_modifier": ("name", "type", "params", "userConfigurable", "metadata"),
+    "curve": ("name", "points", "metadata"),
+    "gc_snapshot": (
+        "version", "ownerActorId", "captureTimestamp", "attributeSets", "activeEffects",
+        "lastEffectHandle", "lastGrantHandle", "grantedAbilities", "regions", "stream",
+    ),
+    "world_save": (
+        "version", "contentVersion", "captureTimestamp", "scene", "time", "instances", "extensions",
+    ),
 }
 
 
@@ -456,10 +503,33 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     return errors
 
 
+def notes(entities: dict) -> list[str]:
+    """Notes, not errors: each typed document that has none of its type's root properties.
+
+    The checker assumes schema-valid input; such a document (an old PascalCase one, say)
+    would otherwise pass with none of its references checked."""
+    found: list[str] = []
+    for kind, docs in entities.items():
+        props = ROOT_PROPERTIES.get(kind)
+        if props is None:
+            continue
+        for src, doc in docs:
+            if not any(p in doc for p in props):
+                found.append(
+                    f"{src}: none of the root properties of {kind} (is it schema-valid?); its references are not checked"
+                )
+    return found
+
+
 def main(argv: list[str]) -> int:
     directories = [Path(a).resolve() for a in argv] or [ROOT / "schemas" / "examples"]
     errors = [f"{d}: not a directory" for d in directories if not d.is_dir()]
-    errors += [e for d in directories if d.is_dir() for e in check(d)]
+    for d in directories:
+        if d.is_dir():
+            entities = load(d)
+            for n in notes(entities):
+                print(f"note: {n}")
+            errors += check_entities(entities, d.name)
     if errors:
         print(f"✗ {len(errors)} unresolved example reference(s):", file=sys.stderr)
         for e in errors:

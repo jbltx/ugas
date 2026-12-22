@@ -342,9 +342,9 @@ magnitude, §9.4.2) still counts for that execution, as it does when both are on
   are different instants and are processed in ascending order (rule 4). A runtime MUST document its
   time resolution, and:
   * an execution that rule 1 places on its own effect's expiry (stem:[n \times P = D]) MUST be the
-    same instant as that expiry, whatever residue the runtime's arithmetic leaves. `period: 0.1` with
-    `duration: 0.3` executes three times (rule 2), although stem:[3 \times 0.1] is greater than
-    stem:[0.3] in binary floating point;
+    same instant as that expiry, whatever residue the runtime's arithmetic leaves.
+    `period: { period: 0.1 }` with `duration: 0.3` executes three times (rule 2), although
+    stem:[3 \times 0.1] is greater than stem:[0.3] in binary floating point;
   * the time resolution MUST be less than the shortest `period` the runtime accepts, so that two
     executions of one instance are never the same instant, and SHOULD NOT exceed stem:[10^{-6}] of
     the shortest `period` or `duration` among the effects whose due times are compared;
@@ -354,7 +354,7 @@ magnitude, §9.4.2) still counts for that execution, as it does when both are on
 [NOTE]
 ====
 The time resolution absorbs the residue of arithmetic, not the loss of an authored value. A runtime
-that stores `period: 0.1` in single precision holds 0.100000001…, so execution stem:[n] is due
+that stores a `period` of 0.1 in single precision holds 0.100000001…, so execution stem:[n] is due
 stem:[n \times 1.5 \times 10^{-9}] late. By the hundredth execution that is more than a millionth of
 the period, and widening the time resolution to hide it would make the resolution grow with the age
 of the effect. Store `period` and `duration` in double precision, or recover the decimal the author

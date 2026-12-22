@@ -78,6 +78,8 @@ PascalCase segments; cooldown tags live under the reserved `Cooldown.*` prefix.
   Ability, Input and tag its entities name must be defined in that same pack's `entities/`
   (tags in its tag registry). Check with
   `python scripts/check_example_references.py genres/<genre>/entities`; CI runs it per pack.
+  It assumes schema-valid input (validate first): a document with none of its type's root
+  properties gets a note, and its references are not checked.
 - **No placeholder scalars.** Use real values; tokens like `string` or `float` fail validation.
 - **States are durational effects.** A tag is granted by a `HasDuration` or `Infinite` effect and
   leaves with it; `grantedTags` on an `Instant` effect is rejected. Every state tag a pack relies on

@@ -60,7 +60,9 @@ checkReferences([{ path: 'damage.yaml', entity }]); // [{ path, message }] for e
   manifest. Import them by subpath, e.g. `@ugas/spec/schemas/bundle.json`.
 - The TypeScript types are generated from the JSON schemas, one per entity type.
 - `checkReferences` is a port of [`scripts/check_example_references.py`](scripts/check_example_references.py);
-  a parity test runs both on the examples, the genre packs and the Python fixtures.
+  a parity test runs both on the examples, the genre packs and the Python fixtures. Both assume
+  schema-valid input, so validate first; a typed document with none of its type's root
+  properties (an old PascalCase document) gets a note, not an error.
 
 The package lives in [`packages/spec/`](packages/spec/README.md); [RELEASING.md](RELEASING.md)
 covers how it is published.
