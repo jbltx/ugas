@@ -8,7 +8,7 @@
     "14.4",
     "14.5"
   ],
-  "comment": "Poison (10, period 1, -5) and three Guards (3, RunInSequence, +10 Armor, grants Block) at 0. The save at 2.5 is advanced by 5, to the clock of 7.5, next to the live save at 7.5. Both hold Poison with 2.5 left and 0.5 of its period elapsed, and g3, which started at 6, with 1.5 left and one grant: g1 ended at 3, g2 started then and ended at 6. They differ in values only: ExecutionCount 2 against 7, Health 90 against 65; the list holds Poison's five executions of the gap, at 0.5 to 4.5 after the capture, 5 x 5 = 25. After the restore at 7.5 Poison executes at 8 (Health 85, live 60), Block is held by g3 until 9, and Armor is 10 until then.",
+  "comment": "Poison (10, period 1, -5) and three Guards (3, RunInSequence, +10 Armor, grants Block) at 0. The save at 2.5 is advanced by 5, to the clock of 7.5, next to the live save at 7.5. Both hold Poison with 2.5 left and 0.5 of its period elapsed, and g3, which started at 6, with 1.5 left and one grant: g1 ended at 3, g2 started then and ended at 6. They differ in values only: executionCount 2 against 7, Health 90 against 65; the list holds Poison's five executions of the gap, at 0.5 to 4.5 after the capture, 5 x 5 = 25. After the restore at 7.5 Poison executes at 8 (Health 85, live 60), Block is held by g3 until 9, and Armor is 10 until then.",
   "world": {
     "attributes": [
       {

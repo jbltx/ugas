@@ -58,7 +58,7 @@ tags:
     description: Locomotion ability (sprint, slide, vault)
     allowMultiple: false
 
-  # --- Damage types (AbilityTags on GA_Fire, EffectTags on GE_BallisticDamage; never owned by a GC) ---
+  # --- Damage types (abilityTags on GA_Fire, effectTags on GE_BallisticDamage; never owned by a GC) ---
   - tag: DamageType.Ballistic
     description: Kinetic projectile / hitscan damage
     allowMultiple: false
@@ -80,12 +80,12 @@ tags:
 
   # --- Immunity ---
   - tag: Immunity.Ballistic
-    description: Ignores incoming ballistic damage; granted by GE_SpawnProtection, listed in GE_BallisticDamage's ApplicationBlockedTags
+    description: Ignores incoming ballistic damage; granted by GE_SpawnProtection, listed in GE_BallisticDamage's applicationBlockedTags
     allowMultiple: false
 
   # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
   - tag: State.Alive
-    description: Entity is alive and active; held through the controller's OwnedTags for the GC's lifetime
+    description: Entity is alive and active; held through the controller's ownedTags for the GC's lifetime
     allowMultiple: false
 
   # --- Cooldowns (granted by the abilities' cooldown Effects) ---

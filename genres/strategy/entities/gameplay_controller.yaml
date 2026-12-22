@@ -1,6 +1,6 @@
 # Unit configuration (core spec §4.6): a Siege Tank (Unit.Type.Vehicle, Armor.Class.Heavy) that
 # starts with two ranks of the weapon upgrade and one rank of the armor upgrade researched, and
-# with its energy regeneration running. OwnedTags are the tags the unit has for its whole life;
+# with its energy regeneration running. ownedTags are the tags the unit has for its whole life;
 # which side it is on is NOT a tag - affiliation is resolved by the engine's team model (§17.2).
 #
 # What the pipeline (§5.3) produces from the Base Values and the startup effects:

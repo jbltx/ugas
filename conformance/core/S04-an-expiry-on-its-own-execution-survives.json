@@ -6,7 +6,7 @@
     "9.3",
     "14.3.3"
   ],
-  "comment": "Burn executes at 0.1, 0.2 and 0.3 and expires at 0.3: 3 x 0.1 is not 0.3 in binary, and the two are one instant (P13). At 0.15 one execution is done and 0.05 of the period has elapsed. RemainingDuration is (Period - PeriodElapsed) + 1 x Period, so the restored expiry and third execution are again one instant, and the execution precedes the expiry.",
+  "comment": "Burn executes at 0.1, 0.2 and 0.3 and expires at 0.3: 3 x 0.1 is not 0.3 in binary, and the two are one instant (P13). At 0.15 one execution is done and 0.05 of the period has elapsed. remainingDuration is (Period - periodElapsed) + 1 x Period, so the restored expiry and third execution are again one instant, and the execution precedes the expiry.",
   "world": {
     "attributes": [
       {

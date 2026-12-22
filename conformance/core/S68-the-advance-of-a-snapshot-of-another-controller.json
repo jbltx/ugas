@@ -6,7 +6,7 @@
     "14.4",
     "14.5"
   ],
-  "comment": "A written document whose OwnerActorID is not the controller's identity. The controller holds a Shield (+50 Armor, base 10) applied at 0. An advance of the document by 5 at 1 is not refused: a lone snapshot does not say which GC it is for, so its advance does not check its owner (14.5). A load of the same document at 2 is refused (unknown-reference): it is not of the GC it is restored into (14.4.1). The load takes the written document, as a load cannot name an advanced one. A refused load changes nothing: Armor still reads 60.",
+  "comment": "A written document whose ownerActorId is not the controller's identity. The controller holds a Shield (+50 Armor, base 10) applied at 0. An advance of the document by 5 at 1 is not refused: a lone snapshot does not say which GC it is for, so its advance does not check its owner (14.5). A load of the same document at 2 is refused (unknown-reference): it is not of the GC it is restored into (14.4.1). The load takes the written document, as a load cannot name an advanced one. A refused load changes nothing: Armor still reads 60.",
   "world": {
     "attributes": [
       {

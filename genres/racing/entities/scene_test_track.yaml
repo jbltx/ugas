@@ -1,5 +1,5 @@
 # Test track (core spec §18): one vehicle and two surface regions. Surfaces are region-applied
-# effects (§17.4): a region applies each of its AppliedEffects when a GC's anchor enters and removes
+# effects (§17.4): a region applies each of its appliedEffects when a GC's anchor enters and removes
 # those instances when it leaves, so Surface.* tags and the Surface-channel grip penalty always
 # follow the car's position. Nothing about the surface is stored on the vehicle configuration.
 #

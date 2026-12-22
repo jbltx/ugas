@@ -1,6 +1,6 @@
 # PC keyboard + mouse mapping for the SurvivalOnFoot action set. Move uses a WASD composite; Look
 # uses raw mouse axes with a MouseSensitivity modifier. Gather/Interact is a hold-to-harvest on E
-# (HoldThreshold distinguishes a quick interact tap from a sustained gather); Eat and Drink sit on
+# (holdThreshold distinguishes a quick interact tap from a sustained gather); Eat and Drink sit on
 # the number row; Craft and Build open their respective modes.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json

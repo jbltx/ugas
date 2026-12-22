@@ -62,7 +62,7 @@ attributes:
     category: Statistic
     metadata:
       displayName: Attack Range
-      description: Maximum engagement distance in metres; mirrored by the constant MaxRange (7.0) on GA_AutoAttack, which is what gates targeting
+      description: Maximum engagement distance in metres; mirrored by the constant maxRange (7.0) on GA_AutoAttack, which is what gates targeting
       uiCategory: Weapon
 
   # --- Movement & production cost ---

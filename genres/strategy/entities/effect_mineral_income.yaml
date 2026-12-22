@@ -3,7 +3,7 @@
 # pack's "resource over time" engine. Applied to the commander GC (which owns the economy
 # resources), one active instance per working harvester: RunInParallel (core spec §9.6), so n
 # instances pay 5n per second. The commander configuration starts with two; the title applies or
-# removes an instance as harvesters start and stop working (engine seam). ExecuteOnApplication is false so the first
+# removes an instance as harvesters start and stop working (engine seam). executeOnApplication is false so the first
 # payout lands one full second after the harvester starts, not instantly.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json

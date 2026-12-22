@@ -47,7 +47,7 @@ attributes:
     category: Statistic
     metadata:
       displayName: Jump Buffer
-      description: Tuning value for a physics-side jump buffer; the shipped buffer is the OnFoot action set's InputBuffer
+      description: Tuning value for a physics-side jump buffer; the shipped buffer is the OnFoot action set's inputBuffer
       uiCategory: Movement
   - name: MaxJumpCount
     defaultBaseValue: 1.0

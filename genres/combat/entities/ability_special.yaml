@@ -4,13 +4,13 @@
 # Timeline from Commit (t = 0): super-freeze startup 0 - 0.5 (Combat.Move.Startup), hit at 0.5,
 # recovery 0.5 - 0.9 (Combat.Move.Recovery). GE_SpecialCooldown (8.0) is applied at Commit, so it
 # cannot be chained even with meter to spare.
-# Super cancel: CancelAbilitiesWithTags lists the two normals, and the special is blocked by
+# Super cancel: cancelAbilitiesWithTags lists the two normals, and the special is blocked by
 # Combat.Move.Startup but not Combat.Move.Recovery, so it can be committed out of a normal's
 # recovery and cancels that normal.
-# Self-lock: BlockAbilitiesWithTags matches the AbilityTags of the owner's OWN Light / Heavy / Block,
+# Self-lock: blockAbilitiesWithTags matches the abilityTags of the owner's OWN Light / Heavy / Block,
 # so none of them can activate while the special is active (§8.3 check 5). It does not touch the
 # opponent.
-# The hit applies GE_MeleeDamage to the nearest Hostile GC within MaxRange 2.5.
+# The hit applies GE_MeleeDamage to the nearest Hostile GC within maxRange 2.5.
 # Cannot start while in hitstun, blockstun, staggered, blocking, or during any wind-up.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json

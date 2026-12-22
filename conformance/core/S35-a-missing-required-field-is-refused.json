@@ -6,7 +6,7 @@
     "14.2",
     "14.4.1"
   ],
-  "comment": "The document has no GrantedAbilities, which the schema gc_snapshot requires (an empty list says the controller has no grant). The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "The document has no grantedAbilities, which the schema gc_snapshot requires (an empty list says the controller has no grant). The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {

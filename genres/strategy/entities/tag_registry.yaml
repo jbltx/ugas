@@ -9,7 +9,7 @@
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
 tags:
-  # --- Unit type / role (listed in the unit configuration's OwnedTags; used for bulk queries) ---
+  # --- Unit type / role (listed in the unit configuration's ownedTags; used for bulk queries) ---
   - tag: Unit.Type.Infantry
     description: Foot soldier; typically Armor.Class.Light
     allowMultiple: false
@@ -80,7 +80,7 @@ tags:
 
   # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
   - tag: State.Alive
-    description: Entity is alive and active; held through the controller configurations' OwnedTags
+    description: Entity is alive and active; held through the controller configurations' ownedTags
     allowMultiple: false
 
   # --- Cooldowns (granted by the abilities' cooldown Effects) ---

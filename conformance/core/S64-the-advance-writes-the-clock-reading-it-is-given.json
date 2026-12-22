@@ -1,12 +1,12 @@
 {
   "id": "S64-the-advance-writes-the-clock-reading-it-is-given",
   "series": "S",
-  "title": "An advance writes the clock reading it is given as CaptureTimestamp, and removes it when it is given none",
+  "title": "An advance writes the clock reading it is given as captureTimestamp, and removes it when it is given none",
   "spec": [
     "14.2",
     "14.5"
   ],
-  "comment": "A written document with CaptureTimestamp 1000 and Aura running. Advanced by 5 with the reading 1600, its CaptureTimestamp is 1600. Advanced by 5 with no reading, it has none: a reading left at 1000 would have the same gap counted again by the next advance (14.5). Advanced by 0 it is unchanged, 1000. Nothing ended or started, so the CurrentValue copy stays in each.",
+  "comment": "A written document with captureTimestamp 1000 and Aura running. Advanced by 5 with the reading 1600, its captureTimestamp is 1600. Advanced by 5 with no reading, it has none: a reading left at 1000 would have the same gap counted again by the next advance (14.5). Advanced by 0 it is unchanged, 1000. Nothing ended or started, so the CurrentValue copy stays in each.",
   "world": {
     "attributes": [
       {

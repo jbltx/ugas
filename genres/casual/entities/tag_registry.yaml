@@ -59,7 +59,7 @@ tags:
 
   # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
   - tag: State.Alive
-    description: Entity is alive and active; held for the profile's lifetime through the controller's OwnedTags
+    description: Entity is alive and active; held for the profile's lifetime through the controller's ownedTags
     allowMultiple: false
 
   # --- Gameplay cues (cosmetic feedback triggered by Effects) ---

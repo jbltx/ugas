@@ -1,12 +1,12 @@
 {
   "id": "S27-a-period-that-is-gone-is-refused",
   "series": "S",
-  "title": "A PeriodicState on an effect without a Period: the load is refused as content-mismatch",
+  "title": "A periodicState on an effect without a Period: the load is refused as content-mismatch",
   "spec": [
     "14.3.3",
     "14.4.1"
   ],
-  "comment": "Shield has no Period, and its record carries a PeriodicState. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "Shield has no Period, and its record carries a periodicState. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {

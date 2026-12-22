@@ -57,7 +57,7 @@ is designed from first principles and grounded in the genre's standard mechanics
 1. Read `spec.adoc` for the genre-specific design (especially the stamina-driven performance coupling
    and the team-momentum channel).
 2. Copy the entity files in `entities/` into your project and adapt them — tune the athlete base
-   values in `attribute_set.yaml`, adjust the `Coefficient` on the `GE_Fatigue` modifiers to set how
+   values in `attribute_set.yaml`, adjust the `coefficient` on the `GE_Fatigue` modifiers to set how
    steeply performance drops with fatigue, and implement the engine seams below.
 3. They validate against the core `schemas/*.yaml`, so AI agents (e.g. the `ugas-schema-author`
    skill) can load and extend them directly.

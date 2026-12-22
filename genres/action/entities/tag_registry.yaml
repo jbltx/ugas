@@ -10,7 +10,7 @@ tags:
     description: Character may jump from the ground; granted by the physics-owned GE_Grounded
     allowMultiple: false
   - tag: State.InAir
-    description: Character is in a jump; owned by GA_Jump while it is active (ActivationOwnedTags)
+    description: Character is in a jump; owned by GA_Jump while it is active (activationOwnedTags)
     allowMultiple: false
   - tag: Status.CoyoteTime
     description: Grace window after leaving a ledge; granted by the physics-owned GE_CoyoteTime
@@ -48,7 +48,7 @@ tags:
 
   # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
   - tag: State.Alive
-    description: Entity is alive and active; controller OwnedTags
+    description: Entity is alive and active; controller ownedTags
     allowMultiple: false
 
   # --- Gameplay cues (cosmetic feedback triggered by Effects) ---

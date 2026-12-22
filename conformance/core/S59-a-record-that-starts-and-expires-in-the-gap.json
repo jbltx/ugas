@@ -1,13 +1,13 @@
 {
   "id": "S59-a-record-that-starts-and-expires-in-the-gap",
   "series": "S",
-  "title": "A record that starts and expires in the gap took its grant handles, and LastGrantHandle is above them",
+  "title": "A record that starts and expires in the gap took its grant handles, and lastGrantHandle is above them",
   "spec": [
     "8.1",
     "9.8",
     "14.5"
   ],
-  "comment": "Charm (1, RunInSequence) grants Strike. Applied twice at 0: c1 runs and holds a grant, c2 waits. The save at 0.5 holds c1 with 0.5 left and one grant handle. Advanced by 5: c1 expires at 0.5 and its grant is gone; c2 starts then, makes its grant with a new handle, and expires at 1.5 with it (14.5). The document holds no record and no grant, and its LastGrantHandle is above every grant handle of the save. A starter that also expires and took no handle would leave LastGrantHandle where it was.",
+  "comment": "Charm (1, RunInSequence) grants Strike. Applied twice at 0: c1 runs and holds a grant, c2 waits. The save at 0.5 holds c1 with 0.5 left and one grant handle. Advanced by 5: c1 expires at 0.5 and its grant is gone; c2 starts then, makes its grant with a new handle, and expires at 1.5 with it (14.5). The document holds no record and no grant, and its lastGrantHandle is above every grant handle of the save. A starter that also expires and took no handle would leave lastGrantHandle where it was.",
   "world": {
     "attributes": [
       {

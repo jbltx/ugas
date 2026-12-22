@@ -1,13 +1,13 @@
 {
   "id": "E59-a-record-without-the-kept-source-value-is-refused",
   "series": "E",
-  "title": "A record whose instigator is another GC and whose live Source magnitude has no SourceLastValues entry: the load is refused as content-mismatch",
+  "title": "A record whose instigator is another GC and whose live Source magnitude has no sourceLastValues entry: the load is refused as content-mismatch",
   "spec": [
     "9.4.2",
     "14.3.2",
     "14.4.1"
   ],
-  "comment": "Anthem adds 2 x Charisma to Attack, read live from the instigator. The record names the instigator bard, which is not the controller and is no GC of the world, and holds no SourceLastValues: its magnitude cannot be read, so the load is refused whether bard exists or not. A refused load changes nothing: the controller had no effect, and Attack still reads its Base Value 50.",
+  "comment": "Anthem adds 2 x Charisma to Attack, read live from the instigator. The record names the instigator bard, which is not the controller and is no GC of the world, and holds no sourceLastValues: its magnitude cannot be read, so the load is refused whether bard exists or not. A refused load changes nothing: the controller had no effect, and Attack still reads its Base Value 50.",
   "world": {
     "attributes": [
       {

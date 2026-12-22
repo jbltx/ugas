@@ -131,11 +131,11 @@ Rules that keep verification honest:
 
 What a task sequence means is **normative spec text, not a property of any runtime**:
 
-- **§10.7** — how an ability's `Tasks` array runs: declaration order, one task at a time, the
+- **§10.7** — how an ability's `tasks` array runs: declaration order, one task at a time, the
   ability ends after the last task, nothing is cleaned up implicitly, and on cancel only the
-  remaining cleanup tasks run. It also classifies every task `Type` as core gameplay,
+  remaining cleanup tasks run. It also classifies every task `type` as core gameplay,
   presentation, or extension, and says what a runtime must do with each.
-- **§10.8** — the core task vocabulary: every core `Type`, its exact `Params` keys, its
+- **§10.8** — the core task vocabulary: every core `type`, its exact `params` keys, its
   semantics, and how `ApplyEffectToTarget` / `ApplyEffectToActorsInRadius` select targets.
 
 Read those sections for the vocabulary; do not work from a remembered list. Write each
@@ -163,8 +163,8 @@ and say in the report that the ability path itself was not exercised.
 
 Isolated eval-sim proves a *system*; a **Scene** proves a *playable encounter*. Once the entities
 validate, author a Scene (§18, the `scene` schema) that places the controllers into a world —
-`Placements` (a controller config at a pose with startup tags / effects / attribute overrides),
-`Regions` (§17.4 zones), and `SpawnPoints` — then load it with `SceneLoader.Load(scene, world)` into a
+`placements` (a controller config at a pose with startup tags / effects / attribute overrides),
+`regions` (§17.4 zones), and `spawnPoints` — then load it with `SceneLoader.Load(scene, world)` into a
 `UgasSpatialWorld` and drive `world.Tick()`. The assertions now span multiple positioned actors at
 once: enemies spawn at their poses with their faction tags, a hazard region tags whoever stands in it,
 perception acquires across the placed set. This is the harness's step from "the damage math is right"
@@ -203,11 +203,11 @@ Before flagging a runtime gap, check the scenario's oracle against the spec rule
 surprise: (1) **periodic effects on a clamped resource clamp *after each execution*, not over their
 net sum** (§9.3), so opposing regen/decay (or boost/drag on a bounded speed) is order-sensitive at a
 bound — an "off" survival/racing number is often this, not a bug; (2) **periodic execution *n* is due
-at `t0 + n × Period`, and one due at the instant of expiry fires before removal** (§9.3) — `Duration`
-10 / `Period` 1 is 10 executions, 11 with `ExecuteOnApplication`; (3) **a Base Value write re-clamps
+at `t0 + n × Period`, and one due at the instant of expiry fires before removal** (§9.3) — `duration`
+10 / `period` 1 is 10 executions, 11 with `executeOnApplication`; (3) **a Base Value write re-clamps
 first** (§5.2, §5.4), so a hit taken after a `MaxHealth` buff expired is visible rather than absorbed;
-(4) **a durational effect without a `Period` never changes the Base Value** — its value returns at
-expiry (§9.2); (5) repeated applications follow the effect's `ExecutionPolicy` and `MaxInstances`
+(4) **a durational effect without a `period` never changes the Base Value** — its value returns at
+expiry (§9.2); (5) repeated applications follow the effect's `executionPolicy` and `maxInstances`
 (§9.6). If the runtime disagrees with one of these, that is the runtime gap to report.
 
 ## Prerequisites & environment

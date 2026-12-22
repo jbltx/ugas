@@ -3,7 +3,7 @@
 # Jump is digital OnPressed; the ability itself (GA_Jump) uses a WaitInputRelease task
 # to implement variable jump height, so the action only needs to fire the initial trigger.
 # GroundPound is digital OnPressed; it is gated to State.InAir twice - by the binding's
-# RequiredTags in the input mappings and by GA_GroundPound's ActivationRequiredTags.
+# requiredTags in the input mappings and by GA_GroundPound's activationRequiredTags.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
 name: Move

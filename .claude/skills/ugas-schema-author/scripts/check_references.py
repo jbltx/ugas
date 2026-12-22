@@ -433,7 +433,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
                     if name in VECTOR_INPUTS:
                         errors.append(f"{src}: bindings.inputs names vector input '{name}' for {action_types.get(action)} action '{action}' (§11.5)")
 
-    # §11.5: at most one mapping per pair of ActionSet and Platform, an absent Platform
+    # §11.5: at most one mapping per pair of actionSet and Platform, an absent Platform
     # counting as its own value; a runtime refuses every mapping of a repeated pair.
     pairs: dict[tuple[str, str | None], list[str]] = {}
     for src, imap in entities.get("input_mapping", []):

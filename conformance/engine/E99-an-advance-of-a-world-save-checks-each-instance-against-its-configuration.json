@@ -7,7 +7,7 @@
     "14.5",
     "14.6"
   ],
-  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, ActivationOrder 1) and b with Shield (3 left, ActivationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here is D with no Base Value for Armor in b's snapshot. b is a placement whose configuration registers Armor, so the advance refuses the document as the world load would (content-mismatch), returns no list and changes nothing; a's Shield goes on. A lone snapshot's advance cannot make this check: it does not know its GC (S68).",
+  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, activationOrder 1) and b with Shield (3 left, activationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here is D with no Base Value for Armor in b's snapshot. b is a placement whose configuration registers Armor, so the advance refuses the document as the world load would (content-mismatch), returns no list and changes nothing; a's Shield goes on. A lone snapshot's advance cannot make this check: it does not know its GC (S68).",
   "world": {
     "configurations": [
       {

@@ -1,12 +1,12 @@
 {
   "id": "E87-an-instance-listed-twice-refuses-the-world-load",
   "series": "E",
-  "title": "A world save that lists one InstanceId twice is refused as malformed",
+  "title": "A world save that lists one instanceId twice is refused as malformed",
   "spec": [
     "14.4.1",
     "14.6"
   ],
-  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, ActivationOrder 1) and b with Shield (3 left, ActivationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here lists a twice: its second entry is a again, with a snapshot of a, in place of b's. Every other rule holds (a placement that is not listed is allowed, and the two records keep ActivationOrder 1 and 2). The load is refused as a whole and changes nothing (14.4.1): a's Shield goes on and expires at 4, and b never has one: Armor 10 at 2, where D would give 60.",
+  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, activationOrder 1) and b with Shield (3 left, activationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here lists a twice: its second entry is a again, with a snapshot of a, in place of b's. Every other rule holds (a placement that is not listed is allowed, and the two records keep activationOrder 1 and 2). The load is refused as a whole and changes nothing (14.4.1): a's Shield goes on and expires at 4, and b never has one: Armor 10 at 2, where D would give 60.",
   "world": {
     "configurations": [
       {

@@ -4,7 +4,7 @@
 # of drift pays for one 25-Boost nitro burst. The effect has no duration of its own: GA_Drift
 # applies it and removes it with RemoveEffectFromOwner when the input is released (or the car spins
 # out), which is what makes it last exactly as long as the drift. Vehicle.State.Drifting comes from
-# the ability's ActivationOwnedTags, not from this effect.
+# the ability's activationOwnedTags, not from this effect.
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 name: GE_DriftCharge
 durationPolicy: Infinite

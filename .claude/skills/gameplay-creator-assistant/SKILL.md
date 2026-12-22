@@ -222,58 +222,60 @@ Use this as the completeness checklist:
      declaring a parent does not register its children). `State.Alive`, `State.Dead`
      and any other lifecycle tag the game uses go in the registry like every other tag; the
      packs do exactly this so that they resolve as standalone sets. Declare each tag once.
-   - **`GrantedTags` needs a durational effect.** An `Instant` effect is never active, so
-     `GrantedTags` on one is invalid (§9.7). A lasting state such as `State.Dead` is granted by
+   - **`grantedTags` needs a durational effect.** An `Instant` effect is never active, so
+     `grantedTags` on one is invalid (§9.7). A lasting state such as `State.Dead` is granted by
      an `Infinite` effect.
-3. **Abilities** — the player's verbs. Each gates on `ActivationRequiredTags`, blocks on
-   `ActivationBlockedTags`, references its `Cost` (an `Instant` effect) and `Cooldown` (a
-   durational effect granting a `Cooldown.*` tag) by effect `Name`, and lists `Tasks`.
-   - `Tasks` run in declaration order and are the ability's whole behaviour after Commit
-     (§10.7). Use the **core task vocabulary of §10.8** with exactly its `Params` keys
+3. **Abilities** — the player's verbs. Each gates on `activationRequiredTags`, blocks on
+   `activationBlockedTags`, references its `cost` (an `Instant` effect) and `cooldown` (a
+   durational effect granting a `Cooldown.*` tag) by effect `name`, and lists `tasks`.
+   - `tasks` run in declaration order and are the ability's whole behaviour after Commit
+     (§10.7). Use the **core task vocabulary of §10.8** with exactly its `params` keys
      (`WaitDelay`, `WaitInputRelease`, `WaitGameplayEvent`, `WaitTagAdded`, `WaitTagRemoved`,
      `ApplyEffectToOwner`, `RemoveEffectFromOwner`, `ApplyEffectToTarget`,
      `ApplyEffectToActorsInRadius`, `WaitAny`) — read that section rather than guessing. A
      sequence has no branch: a step taken only in some state is an `Instant` effect whose
-     `ApplicationRequiredTags` / `ApplicationBlockedTags` say when, since a failed application
+     `applicationRequiredTags` / `applicationBlockedTags` say when, since a failed application
      does not stop the sequence (§10.7).
    - An ability that applies an effect it should later take away ends its sequence with
      `RemoveEffectFromOwner`: ending an ability removes nothing else, and that cleanup task
      still runs when the ability is cancelled.
    - Target enemies with `Affiliation: Hostile`, not with an absolute team tag. A side is the
-     `Team` of a controller configuration or of a scene placement (§17.2): same team `Allied`,
+     `team` of a controller configuration or of a scene placement (§17.2): same team `Allied`,
      different teams `Hostile`, no team `Neutral`.
    - Presentation tasks (`PlayMontage`, `SpawnProjectile`, `WaitTargetData`, …) are engine
-     seams and never change Attributes or Tags; any other task `Type` is an extension task the
+     seams and never change Attributes or Tags; any other task `type` is an extension task the
      engine must implement, or it refuses to grant the ability. Use one only when the core
      vocabulary cannot express the mechanic, and list it as a seam.
 4. **Effects** — costs, cooldowns, buffs/debuffs, damage, and state grants. A durational
-   effect changes a value only while active unless it has a `Period`; periodic executions
-   write the Base Value (§9.3). Repeated applications follow the effect's `ExecutionPolicy`,
-   capped by `MaxInstances` with an `OverflowPolicy` at the cap (§9.6) — there are no "stacks". An effect
-   that cleanses or dispels lists `RemoveEffectsWithTags` (§9.1): class removable effects under a shared
+   effect changes a value only while active unless it has a `period`; periodic executions
+   write the Base Value (§9.3). Repeated applications follow the effect's `executionPolicy`,
+   capped by `maxInstances` with an `overflowPolicy` at the cap (§9.6) — there are no "stacks". An effect
+   that cleanses or dispels lists `removeEffectsWithTags` (§9.1): class removable effects under a shared
    parent tag (`State.Debuff`) and list the parent. A follow-up when a timed effect runs out
-   (an immunity after a stun, a bomb that explodes) is its `ExpirationEffects` (§9.2). Stateful or branching math (reload
-   transfer, hit resolution) goes through an `Executions` `CalculatorClass` (an `ExecCalc_*`
+   (an immunity after a stun, a bomb that explodes) is its `expirationEffects` (§9.2). Stateful or branching math (reload
+   transfer, hit resolution) goes through an `executions` `calculatorClass` (an `ExecCalc_*`
    engine seam), not a static modifier.
 5. **Gameplay Controller** — the actor that ties it together. It is a *configuration*
-   (§4.6): a required `Name` (what a scene placement refers to), its `AttributeSets` with Base
-   Values, `GrantedAbilities`, startup effects under `StartupEffects` (`EffectClass` and
-   optionally `Level` only), and `OwnedTags`. It holds no saved state (no `CurrentValue`,
-   `Handle` or `RemainingDuration`): a save is a `gc_snapshot` document (§14). Provide at least the
+   (§4.6): a required `name` (what a scene placement refers to), its `attributeSets` with Base
+   Values, `abilities`, startup effects under `startupEffects` (`effectClass` and
+   optionally `level` only), and `ownedTags`. It holds no saved state (no `currentValue`,
+   `handle` or `remainingDuration`): a save is a `gc_snapshot` document (§14). Provide at least the
    player; add enemies/NPCs when the brief calls for combat targets. A controller configuration
-   requires `Name` and at least one `AttributeSets` entry.
+   requires `name` and at least one `attributeSets` entry. An entry of its three lists may be
+   a plain name (`- GA_Jump`); a tool that reads the YAML itself expands such short forms
+   first with `longForm` from `@ugas/spec`.
 6. **Engine seams** — the list of what the engine must supply for the data to play (§15.5).
    See *Name the engine seams* below.
 
 Cross-consistency rules (verify before validating):
-- Every ability's `Cost`/`Cooldown`, every task `EffectClass` and every controller
-  `StartupEffects` entry (and every scene placement `StartupEffects` entry) names an effect that
+- Every ability's `cost`/`cooldown`, every task `effectClass` and every controller
+  `startupEffects` entry (and every scene placement `startupEffects` entry) names an effect that
   exists in the set.
-- Every `AbilityClass` of a controller's or an effect's `GrantedAbilities` names an ability in
+- Every `abilityClass` of a controller's `abilities` or an effect's `grantedAbilities` names an ability in
   the set. An effect's grant (§9.8; not on `Instant`) lasts as long as the effect runs, at the
-  entry's `Level`: an item skill, as the rpg pack's `GE_Weapon_FireSword` grants `GA_FlameStrike`.
+  entry's `level`: an item skill, as the rpg pack's `GE_Weapon_FireSword` grants `GA_FlameStrike`.
 - Every effect modifies an attribute defined in an Attribute Set, and every controller
-  `AttributeSets` entry names a set that exists.
+  `attributeSets` entry names a set that exists.
 - Every tag referenced by an ability/effect/controller is declared in your tag registry.
 - Win/lose conditions map to real states, and whatever produces them is either data (an
   effect applied by a task) or a named engine seam (e.g. "apply `GE_Dead` when `Health`
@@ -291,11 +293,11 @@ must do:
 |------|------------------------|
 | Attribute thresholds (death at `Health` 0, exhaustion, level-up) | none — describe the trigger and the effect to apply |
 | Execution calculations | `Executions[].CalculatorClass` (`ExecCalc_*`) |
-| Magnitude calculators | `Magnitude.CalculatorClass` (`MMC_*`) |
-| Input-modifier calculators | `CalculatorClass` on the modifier |
+| Magnitude calculators | `magnitude.calculatorClass` (`MMC_*`) |
+| Input-modifier calculators | `calculatorClass` on the modifier |
 | Presentation and extension tasks | `Tasks[].Type` |
-| Gameplay events | `Params.EventTag` of a `WaitGameplayEvent` |
-| Spatial queries and affiliation | `Area`, `MaxRange`, `Affiliation`, regions |
+| Gameplay events | `params.eventTag` of a `WaitGameplayEvent` |
+| Spatial queries and affiliation | `area`, `maxRange`, `affiliation`, regions |
 | Physics-owned state (grounded, in water) | none — name the effect the engine applies and removes |
 
 If the game uses none, say so. Never leave a mechanic resting on an unlisted seam.
@@ -318,8 +320,8 @@ If the game uses none, say so. Never leave a mechanic resting on an unlisted sea
   files name the same version.
 - **No placeholder scalars.** Use real values; tokens like `string`/`float` fail validation.
 - **Closed schemas.** A field the schema does not define fails validation — never add one to
-  carry a note; use a YAML comment, or `Metadata` on an entity whose schema defines it (a
-  tag registry has none: each tag carries its own `Description`).
+  carry a note; use a YAML comment, or `metadata` on an entity whose schema defines it (a
+  tag registry has none: each tag carries its own `description`).
 - **Validate and fix.** One path, and it works in a project that has nothing of UGAS but
   these files:
 
@@ -339,8 +341,8 @@ If the game uses none, say so. Never leave a mechanic resting on an unlisted sea
   name an entity uses (an effect, an attribute, an ability, an input action, a tag) must be
   declared in the directory. It needs no Node and no package. The `references:` line of the
   report reads `checked`. A set that uses tags must contain a tag registry (a `gameplay_tag`
-  document) that declares them, and an `InputID` must name an `input_action` document; leave
-  `InputID` out when the game defines no input actions.
+  document) that declares them, and an `inputId` must name an `input_action` document; leave
+  `inputId` out when the game defines no input actions.
 
   Done means `all_valid: true`. If the script cannot run at all (exit status 2), say so and
   say why; do not present the game as validated.
@@ -365,7 +367,7 @@ If `ugas-schema-author` is unavailable, fall back to the fetched schema YAMLs an
 - **Close the loop.** Every resource that's spent has a way to be regained (ammo↔reload,
   mana↔regen); every win/lose state has an entity path that produces it.
 - **Lean on the pack's signature mechanic.** Each pack has one (shooter: accuracy across
-  modifier `Channel`s; racing: a traction calc). Preserve it — it's the genre's identity.
+  modifier `channel`s; racing: a traction calc). Preserve it — it's the genre's identity.
 - **Prefer additive extension.** New mechanics are new Effects + Abilities + `State.*` tags
   granted by Effects, never edits that contradict the spec or the pack's spec.
 - **Name the engine seams.** List every seam the game relies on (§15.5) — calculators,

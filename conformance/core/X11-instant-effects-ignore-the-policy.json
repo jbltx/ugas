@@ -5,7 +5,7 @@
   "spec": [
     "9.6"
   ],
-  "comment": "An Instant effect is never active. Three applications at the same instant all land, in order, whatever its ExecutionPolicy and MaxInstances say: 100 - 3 x 10 = 70.",
+  "comment": "An Instant effect is never active. Three applications at the same instant all land, in order, whatever its executionPolicy and maxInstances say: 100 - 3 x 10 = 70.",
   "world": {
     "attributes": [
       {

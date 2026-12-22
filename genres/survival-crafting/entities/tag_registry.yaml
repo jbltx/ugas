@@ -89,21 +89,21 @@ tags:
     description: A water source; a fill point for water containers
     allowMultiple: false
 
-  # --- Biomes (granted by a Region's GrantedTags, core spec 17.4, alongside the exposure effect the
-  #     same region lists in AppliedEffects; descriptive only, no ability tests them) ---
+  # --- Biomes (granted by a Region's grantedTags, core spec 17.4, alongside the exposure effect the
+  #     same region lists in appliedEffects; descriptive only, no ability tests them) ---
   - tag: Biome.Temperate
     description: Mild biome region; applies no exposure effect
     allowMultiple: false
   - tag: Biome.Snow
-    description: Frozen biome region; its AppliedEffects list GE_Exposure_Cold
+    description: Frozen biome region; its appliedEffects list GE_Exposure_Cold
     allowMultiple: false
   - tag: Biome.Desert
-    description: Arid biome region; its AppliedEffects list GE_Exposure_Heat
+    description: Arid biome region; its appliedEffects list GE_Exposure_Heat
     allowMultiple: false
 
   # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
   - tag: State.Alive
-    description: Entity is alive and active; held through the controller's OwnedTags for the GC's lifetime
+    description: Entity is alive and active; held through the controller's ownedTags for the GC's lifetime
     allowMultiple: false
 
   # --- Gameplay cues (cosmetic feedback triggered by Effects) ---

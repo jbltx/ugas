@@ -5,7 +5,7 @@
   "spec": [
     "9.6"
   ],
-  "comment": "MaxInstances 2, Duration 4. At 0 one runs; at 1 one is queued (count 2); at 2 the application fails. At 4 the first ends and the queued one runs (count 1), so the application at 5 is queued.",
+  "comment": "maxInstances 2, Duration 4. At 0 one runs; at 1 one is queued (count 2); at 2 the application fails. At 4 the first ends and the queued one runs (count 1), so the application at 5 is queued.",
   "world": {
     "attributes": [
       {

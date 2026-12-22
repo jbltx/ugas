@@ -1,5 +1,5 @@
 # Vehicle configuration (core spec §4.6): a Sport-class car with the sport tuning package fitted.
-# OwnedTags are the tags the car always has. Everything situational comes from an effect that is
+# ownedTags are the tags the car always has. Everything situational comes from an effect that is
 # applied and removed: Vehicle.Tuned from GE_Tuning_Sport (the one startup effect), Surface.* from
 # the track's regions (scene_test_track.yaml), Race.Phase.* from the race director's phase effects.
 #

@@ -55,10 +55,10 @@ tags:
 
   # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
   - tag: State.Alive
-    description: Entity is alive and active; controller OwnedTags
+    description: Entity is alive and active; controller ownedTags
     allowMultiple: false
   - tag: State.Combat
-    description: Entity is in a match; controller OwnedTags
+    description: Entity is in a match; controller ownedTags
     allowMultiple: false
   - tag: State.Cutscene
     description: A cutscene has taken control of the entity; applied by title logic, suspends the Brawl action set

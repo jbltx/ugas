@@ -6,7 +6,7 @@
     "9.6",
     "12.4"
   ],
-  "comment": "Bleed as in X24 with OverflowPolicy RefreshDuration. The application at 3 is refreshed: no instance is made and the end of each of the three running instances becomes max(its end, 3 + 6) = 9 (9.6 \"At the cap\"). Nothing is sent for it. Damage stays 30 until all three expire at 9.",
+  "comment": "Bleed as in X24 with overflowPolicy RefreshDuration. The application at 3 is refreshed: no instance is made and the end of each of the three running instances becomes max(its end, 3 + 6) = 9 (9.6 \"At the cap\"). Nothing is sent for it. Damage stays 30 until all three expire at 9.",
   "world": {
     "attributes": [
       {

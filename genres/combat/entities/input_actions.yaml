@@ -1,5 +1,5 @@
 # Combat genre input actions. Each document defines a single action that an ability listens for via
-# its InputID. Actions are grouped into the Brawl action set (see input_action_set_brawl.yaml) and
+# its inputId. Actions are grouped into the Brawl action set (see input_action_set_brawl.yaml) and
 # bound to hardware in the input mappings. LightAttack / HeavyAttack / Special are press triggers;
 # Block is held (its ability waits on the matching release); Move is a continuous 2D vector.
 

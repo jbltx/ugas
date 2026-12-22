@@ -8,7 +8,7 @@
     "14.4.1",
     "14.5"
   ],
-  "comment": "The check needs only the document and the game data: InstigatorGC is not OwnerActorID, and Anthem reads Charisma by a late Source read, which the record does not keep. An advance checks the document as a load does, so it is refused with the same reason and names no document.",
+  "comment": "The check needs only the document and the game data: instigatorGC is not ownerActorId, and Anthem reads Charisma by a late Source read, which the record does not keep. An advance checks the document as a load does, so it is refused with the same reason and names no document.",
   "world": {
     "attributes": [
       {

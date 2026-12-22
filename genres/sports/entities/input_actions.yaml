@@ -1,6 +1,6 @@
 # Sports genre input actions. Each document defines a single action that an ability or movement
 # system listens for. Actions are grouped into an Action Set (see input_action_set_outfield.yaml)
-# and bound to hardware in Input Mappings. The action Names match the InputID values on the granted
+# and bound to hardware in Input Mappings. The action Names match the inputId values on the granted
 # abilities in gameplay_controller.yaml (Sprint, Pass, Shoot, Tackle, SkillMove).
 
 ---

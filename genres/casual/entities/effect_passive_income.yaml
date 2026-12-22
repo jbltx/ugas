@@ -1,7 +1,7 @@
 # Passive income tick: the heartbeat of the idle loop. Infinite + Period(1.0) makes this behave
 # like an Instant effect fired once per second (spec section 9.3), permanently adding to the
 # Currency base value each tick. The amount is NOT static - it is the live, fully-aggregated
-# CurrencyPerSecond - so the magnitude is AttributeBased with BackingAttribute CurrencyPerSecond
+# CurrencyPerSecond - so the magnitude is AttributeBased with backingAttribute CurrencyPerSecond
 # (spec section 9.4.2): Result = (CurrencyPerSecond + 0) x 1.0 + 0. As generators and prestige
 # push CurrencyPerSecond up, every tick automatically pays out more, with no change to this effect.
 # Source: Target reads the rate from the profile the effect is applied to, so the tick is correct

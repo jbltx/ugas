@@ -34,7 +34,7 @@ tags:
     description: The team is on top; granted by GE_MomentumBoost, applied by GA_MomentumSurge. Blocks a second surge
     allowMultiple: false
 
-  # --- Player roles (positional classification, listed in each controller's OwnedTags; GA_Shoot
+  # --- Player roles (positional classification, listed in each controller's ownedTags; GA_Shoot
   #     targets the opposing Role.Goalkeeper) ---
   - tag: Role.Striker
     description: Forward; finishing and off-ball movement
@@ -71,7 +71,7 @@ tags:
 
   # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
   - tag: State.Alive
-    description: Entity is active in the match; held through the controller's OwnedTags for the GC's lifetime
+    description: Entity is active in the match; held through the controller's ownedTags for the GC's lifetime
     allowMultiple: false
 
   # --- Cooldowns (granted by the abilities' cooldown Effects) ---

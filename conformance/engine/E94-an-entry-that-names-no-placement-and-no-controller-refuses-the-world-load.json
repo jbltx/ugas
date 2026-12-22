@@ -1,12 +1,12 @@
 {
   "id": "E94-an-entry-that-names-no-placement-and-no-controller-refuses-the-world-load",
   "series": "E",
-  "title": "A world save entry without Controller whose InstanceId is no placement of the scene is refused as unknown-reference",
+  "title": "A world save entry without Controller whose instanceId is no placement of the scene is refused as unknown-reference",
   "spec": [
     "14.4.1",
     "14.6"
   ],
-  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, ActivationOrder 1) and b with Shield (3 left, ActivationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here lists ghost, in place of b, with no Controller. An entry without Controller is read as a placement, and the Yard has no placement of that InstanceId. The load is refused as a whole and changes nothing (14.4.1): a's Shield goes on and expires at 4, and b never has one: Armor 10 at 2, where D would give 60.",
+  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, activationOrder 1) and b with Shield (3 left, activationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here lists ghost, in place of b, with no Controller. An entry without Controller is read as a placement, and the Yard has no placement of that instanceId. The load is refused as a whole and changes nothing (14.4.1): a's Shield goes on and expires at 4, and b never has one: Armor 10 at 2, where D would give 60.",
   "world": {
     "configurations": [
       {

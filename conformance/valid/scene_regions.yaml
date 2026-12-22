@@ -21,7 +21,7 @@ regions:
       - Zone.Gate
   - name: Corridor
     shape: Capsule
-    # P0 and P1 are offsets from Origin (§17.4): the segment runs from (-10, 0, -20) to (10, 0, -20).
+    # p0 and p1 are offsets from Origin (§17.4): the segment runs from (-10, 0, -20) to (10, 0, -20).
     origin: [0, 0, -20]
     p0: [-10, 0, 0]
     p1: [10, 0, 0]

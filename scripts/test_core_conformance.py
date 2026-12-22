@@ -2707,7 +2707,7 @@ mutation("an advance that does not move lastGrantHandle past its starters' handl
 
 
 def only_issued_grant_handles(original):
-    # The rule switched off: no LastEffectHandle, and LastGrantHandle only when the
+    # The rule switched off: no lastEffectHandle, and lastGrantHandle only when the
     # advance issued a grant handle the advanced document's default does not cover.
     def write(document, last_effect, last_grant):
         original(document, 0, last_grant if last_grant > R.greatest_grant_handle(document) else 0)

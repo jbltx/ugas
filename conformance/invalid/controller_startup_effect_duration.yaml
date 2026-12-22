@@ -1,4 +1,4 @@
-# label: invalid — StartupEffects has no Duration key; an infinite effect is not "Duration: -1"
+# label: invalid — startupEffects has no Duration key; an infinite effect is not "Duration: -1"
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
 name: GC_Car
 ownerActor:

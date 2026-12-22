@@ -7,7 +7,7 @@
     "14.2",
     "14.3"
   ],
-  "comment": "The configuration grants Attack, bound to Fire. Kit, applied at 1, grants Bandage and Splint. The snapshot at 2 lists Attack in GrantedAbilities, and Kit's record carries two GrantHandles: Bandage and Splint are not in GrantedAbilities (14.2). The restore gives the three grants back in the same order.",
+  "comment": "The configuration grants Attack, bound to Fire. Kit, applied at 1, grants Bandage and Splint. The snapshot at 2 lists Attack in grantedAbilities, and Kit's record carries two grantHandles: Bandage and Splint are not in grantedAbilities (14.2). The restore gives the three grants back in the same order.",
   "world": {
     "attributes": [
       {

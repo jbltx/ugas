@@ -3,7 +3,7 @@
 # (the two periodic ticks, the installed generators and the earned prestige). Timed state such as a
 # running booster or its cooldown is not part of a configuration.
 #
-# OwnedTags holds the one tag the profile always has: State.Alive, which is what activates the Idle
+# ownedTags holds the one tag the profile always has: State.Alive, which is what activates the Idle
 # action set (input_action_set_idle.yaml). Every other tag comes from an effect: Generator.Type.*
 # from the generator effects, Meta.State.Prestiged from GE_PrestigeBoost.
 #

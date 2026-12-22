@@ -9,7 +9,7 @@
     "14.4.1",
     "14.6"
   ],
-  "comment": "ally is created first, bard second. The document at 1 lists ally with Anthem by bard (live, Attack + 2 x the instigator's Charisma, 9 left) and the copy Attack 90, then bard with Fanfare (+10 Charisma, 1 left) and the copy Charisma 20. ally's copy is right only once bard's Fanfare is restored: 50 + 2 x 20 = 90. The copies are compared with the restored world (step 6), not snapshot by snapshot in the order of Instances: the load is accepted. After it ally's Attack is 90; Fanfare expires at 2 and the live Anthem follows: 70; Anthem expires at 10: 50. A runtime that validates ally before bard exists computes 70 and refuses as value-mismatch. One that resolves no instigator reads Anthem's SourceLastValues, Charisma 20, loads the document, and keeps Attack 90 at 2.",
+  "comment": "ally is created first, bard second. The document at 1 lists ally with Anthem by bard (live, Attack + 2 x the instigator's Charisma, 9 left) and the copy Attack 90, then bard with Fanfare (+10 Charisma, 1 left) and the copy Charisma 20. ally's copy is right only once bard's Fanfare is restored: 50 + 2 x 20 = 90. The copies are compared with the restored world (step 6), not snapshot by snapshot in the order of Instances: the load is accepted. After it ally's Attack is 90; Fanfare expires at 2 and the live Anthem follows: 70; Anthem expires at 10: 50. A runtime that validates ally before bard exists computes 70 and refuses as value-mismatch. One that resolves no instigator reads Anthem's sourceLastValues, Charisma 20, loads the document, and keeps Attack 90 at 2.",
   "world": {
     "configurations": [
       {

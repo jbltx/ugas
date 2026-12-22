@@ -1,7 +1,7 @@
 {
   "id": "X02-parallel-is-the-default",
   "series": "X",
-  "title": "An effect without ExecutionPolicy runs in parallel, each instance on its own schedule",
+  "title": "An effect without executionPolicy runs in parallel, each instance on its own schedule",
   "spec": [
     "9.6",
     "9.3"

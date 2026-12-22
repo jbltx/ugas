@@ -1,12 +1,12 @@
 {
   "id": "S53-a-last-grant-handle-below-a-grant-handle-is-refused",
   "series": "S",
-  "title": "A LastGrantHandle below a grant handle of the snapshot: the load is refused as malformed",
+  "title": "A lastGrantHandle below a grant handle of the snapshot: the load is refused as malformed",
   "spec": [
     "8.1",
     "14.4.1"
   ],
-  "comment": "The configuration grants Attack and Sword grants Strike. The document gives Attack the grant handle 1 and Sword's record the grant handle 2, and says LastGrantHandle is 1: the controller would issue 2 again (14.4.1, malformed). The refused load changes nothing.",
+  "comment": "The configuration grants Attack and Sword grants Strike. The document gives Attack the grant handle 1 and Sword's record the grant handle 2, and says lastGrantHandle is 1: the controller would issue 2 again (14.4.1, malformed). The refused load changes nothing.",
   "world": {
     "attributes": [
       {

@@ -1,7 +1,7 @@
 # A fighter at the start of a round: the configuration (§4.6) both duelists are created from.
 # Base Values are the FighterCombatSet defaults. No startup effects: every state in this pack is
 # applied during play (GE_Blocking by GA_Block, stuns by the hit resolution, GE_Stagger by the
-# Poise threshold seam). OwnedTags lists only what a fighter in a match always has; which fighter is
+# Poise threshold seam). ownedTags lists only what a fighter in a match always has; which fighter is
 # hostile to which follows from the Team of each fighter (core spec 17.2), not from a tag.
 #
 # Worked example - this fighter holds Block and takes one heavy hit (attacker AttackPower 20 x the

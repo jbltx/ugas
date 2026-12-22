@@ -1,5 +1,5 @@
-# Reload. On Commit it cancels an aim in progress (CancelAbilitiesWithTags matches GA_Aim's
-# AbilityTags, core spec 8.4; GA_Aim's cleanup task then removes GE_ADS). Tasks:
+# Reload. On Commit it cancels an aim in progress (cancelAbilitiesWithTags matches GA_Aim's
+# abilityTags, core spec 8.4; GA_Aim's cleanup task then removes GE_ADS). Tasks:
 #   1. apply GE_Reloading - HasDuration = the ReloadTime attribute (2.0), grants State.Reloading
 #   2. WaitTagRemoved State.Reloading - completes when GE_Reloading expires
 #   3. remove GE_Reloading - a cleanup task: a no-op after a full reload, but if the reload is

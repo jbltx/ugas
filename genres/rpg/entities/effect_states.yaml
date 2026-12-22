@@ -1,4 +1,4 @@
-# The two states the abilities gate on (ActivationBlockedTags). Neither is applied by a shipped
+# The two states the abilities gate on (activationBlockedTags). Neither is applied by a shipped
 # ability; each is the named effect an engine seam applies (§15.5), so the state still arrives
 # through an Effect and never by writing a tag.
 #   GE_Dead     - applied by the Health-reaches-0 threshold reaction; Infinite until a revive

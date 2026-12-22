@@ -1,12 +1,12 @@
 {
   "id": "S39-a-periodic-record-without-its-state-is-refused",
   "series": "S",
-  "title": "No PeriodicState on a record of a periodic effect: the load is refused as content-mismatch",
+  "title": "No periodicState on a record of a periodic effect: the load is refused as content-mismatch",
   "spec": [
     "14.3.3",
     "14.4.1"
   ],
-  "comment": "Poison has a Period of 1; its record has no PeriodicState. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "Poison has a Period of 1; its record has no periodicState. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {

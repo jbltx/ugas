@@ -5,7 +5,7 @@
   "spec": [
     "17.4"
   ],
-  "comment": "Regions in declared order: Gate (sphere [0, 0, 0], r 5, grants Pass.Gate), Vault (sphere [0, 0, 0], r 3, RequireTags Pass.Gate, grants Zone.Vault), Crypt (sphere [100, 0, 0], r 3, RequireTags Pass.Yard, grants Zone.Crypt), Yard (sphere [100, 0, 0], r 5, grants Pass.Yard). `a` is placed at [0, 0, 0] and `b` at [100, 0, 0]. Evaluation at load, region by region (17.4 rule 6): Gate grants a Pass.Gate, so a matches Vault when Vault's turn comes and enters it: Zone.Vault 1 (17.4 rule 7). Crypt comes before Yard, so b does not hold Pass.Yard at Crypt's turn: not an occupant, Zone.Crypt 0; then Yard grants Pass.Yard. The evaluation at 1, with nobody moving, finds b matching Crypt: Zone.Crypt 1.",
+  "comment": "Regions in declared order: Gate (sphere [0, 0, 0], r 5, grants Pass.Gate), Vault (sphere [0, 0, 0], r 3, requireTags Pass.Gate, grants Zone.Vault), Crypt (sphere [100, 0, 0], r 3, requireTags Pass.Yard, grants Zone.Crypt), Yard (sphere [100, 0, 0], r 5, grants Pass.Yard). `a` is placed at [0, 0, 0] and `b` at [100, 0, 0]. Evaluation at load, region by region (17.4 rule 6): Gate grants a Pass.Gate, so a matches Vault when Vault's turn comes and enters it: Zone.Vault 1 (17.4 rule 7). Crypt comes before Yard, so b does not hold Pass.Yard at Crypt's turn: not an occupant, Zone.Crypt 0; then Yard grants Pass.Yard. The evaluation at 1, with nobody moving, finds b matching Crypt: Zone.Crypt 1.",
   "world": {
     "configurations": [
       {

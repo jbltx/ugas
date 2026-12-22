@@ -162,7 +162,7 @@ class ActiveEffect:
     # The Level of the application (§9.9). The magnitudes above are already
     # evaluated at it; a snapshot records it so a restore can evaluate them again.
     level: int = 1
-    # A runtime-generated effect (a controller's OwnedTags, §9.7): it takes no
+    # A runtime-generated effect (a controller's ownedTags, §9.7): it takes no
     # handle, is never captured, and a restore generates it again (§14.2).
     generated: bool = False
     # The abilities a running instance grants (§9.8): `(ability, level, input)` per
@@ -172,7 +172,7 @@ class ActiveEffect:
     # `execute` callback given to `Engine` runs each one. Not a key of the YAML
     # config; a caller passes them to `Engine` by config entry.
     executions: tuple = ()
-    # The effect's GameplayCues (§12.4), in declared order with a tag listed twice
+    # The effect's gameplayCues (§12.4), in declared order with a tag listed twice
     # kept once. Not a key of the YAML config either: a caller passes them to
     # `Engine` by config entry.
     gameplay_cues: tuple = ()
@@ -286,7 +286,7 @@ class EffectInstance:
     executions: int = 0
     # The instance's effect stream (§9.5 rule 3), when its effect has executions.
     stream: Optional[Stream] = None
-    # The time of the expiry whose ExpirationEffects applied this instance, if
+    # The time of the expiry whose expirationEffects applied this instance, if
     # one did (§9.2 "Chains").
     expiry_applied_at: Optional[float] = None
 
@@ -298,7 +298,7 @@ class Queued:
     definition: ActiveEffect
     handle: int
     stream: Optional[Stream] = None
-    # The time of the expiry whose ExpirationEffects applied it, if one did; the
+    # The time of the expiry whose expirationEffects applied it, if one did; the
     # instance it starts as keeps it (§9.2 "Chains"). A save does not carry it.
     expiry_applied_at: Optional[float] = None
 
@@ -1564,7 +1564,7 @@ class Engine:
         a derived seed from it before the tests of §9.1, whatever their result,
         and the instance holds the stream of that seed (§9.5 rule 3).
 
-        `cues[i]` lists the GameplayCues of config entry `i` (§12.4). The engine
+        `cues[i]` lists the gameplayCues of config entry `i` (§12.4). The engine
         counts them per tag over its running instances and emits a `cue` event
         for each notification.
 
@@ -1839,8 +1839,8 @@ class Engine:
             self._remove_with_tags(effect, now)
 
     def _remove_with_tags(self, effect: ActiveEffect, now: float) -> None:
-        """The instances, held now, of other effects whose GrantedTags or
-        EffectTags match a listed tag (§7.3, a descendant included). Never the
+        """The instances, held now, of other effects whose grantedTags or
+        effectTags match a listed tag (§7.3, a descendant included). Never the
         applying effect's own instances and never a generated effect. They are
         removed together (§9.6 rule 5): the waiting ones in the order they were
         applied, then the running ones in the order they became active."""
@@ -2057,7 +2057,7 @@ class Engine:
         ):
             return
         self._end(inst, inst.expire_at, now, "expire")
-        # Then its ExpirationEffects, in listed order, each an ordinary
+        # Then its expirationEffects, in listed order, each an ordinary
         # application complete before the next, at the instance's level (§9.2).
         # A removal never gets here: only an expiry applies them. They belong to
         # no config entry, so their events carry no `application`.
@@ -2149,7 +2149,7 @@ class Engine:
         `now` has been processed, so the instant is closed (§14.2). `sets` is
         `[(set name, [attribute names])]`, in registration order; default one set
         named `attributes` holding every attribute. Every application is
-        self-applied, so `owner` is also every record's `InstigatorGC`.
+        self-applied, so `owner` is also every record's `instigatorGC`.
         """
         if sets is None:
             sets = [("attributes", list(self.attributes))]
@@ -2163,7 +2163,7 @@ class Engine:
         ]
         records = [self._running_record(inst, now, owner) for inst in self._record_order()]
         # Waiting records, grouped by queue: the queues in the order of their running
-        # instances, each in ascending QueueIndex (§14.3).
+        # instances, each in ascending queueIndex (§14.3).
         seen: set = set()
         for inst in self._record_order():
             name = inst.definition.name
@@ -2200,19 +2200,19 @@ class Engine:
         return [inst for inst in self.instances if not inst.definition.generated]
 
     def _period_state(self, inst: EffectInstance, now: float) -> tuple:
-        """`(ExecutionCount, PeriodElapsed)` of a running periodic instance (§14.3.3)."""
+        """`(executionCount, periodElapsed)` of a running periodic instance (§14.3.3)."""
         period = inst.definition.period
         elapsed = now - (inst.start + inst.executions * period)
         # An execution due at `now` has run (the instant is closed), so what is left
-        # of the difference is float residue: 0 <= PeriodElapsed < Period.
+        # of the difference is float residue: 0 <= periodElapsed < Period.
         if elapsed < 0 or same_instant(elapsed, 0.0) or same_instant(elapsed, period):
             elapsed = 0.0
         return inst.executions, elapsed
 
     def _remaining(self, inst: EffectInstance, now: float, elapsed: Optional[float]) -> float:
-        """`RemainingDuration` (§14.3.1). When the expiry is the instant of one of the
+        """`remainingDuration` (§14.3.1). When the expiry is the instant of one of the
         instance's own executions, the two fields are made to agree exactly:
-        `(Period - PeriodElapsed) + k * Period` (§14.3.3). Only this field moves."""
+        `(Period - periodElapsed) + k * Period` (§14.3.3). Only this field moves."""
         remaining = inst.expire_at - now
         period = inst.definition.period
         if period is not None:
@@ -2330,7 +2330,7 @@ class Engine:
     @staticmethod
     def _in_queue_order(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """`InQueueOrder` (§14.4): the running records in snapshot order, then the
-        waiting records of each queue in ascending `QueueIndex`."""
+        waiting records of each queue in ascending `queueIndex`."""
         def index(record):
             return record.get("executionPolicyState", {}).get("queueIndex", 0)
         running = [r for r in records if index(r) == 0]
@@ -2339,14 +2339,14 @@ class Engine:
 
     @staticmethod
     def _restored_last_handle(document: Dict[str, Any], handles: List[int]) -> int:
-        """After a restore the GC issues handles above `LastEffectHandle` (§14.4 step 2)."""
+        """After a restore the GC issues handles above `lastEffectHandle` (§14.4 step 2)."""
         if "lastEffectHandle" in document:
             return int(document["lastEffectHandle"])
         return max(handles, default=0)
 
     @staticmethod
     def _restored_last_grant_handle(document: Dict[str, Any]) -> int:
-        """After a restore the GC issues grant handles above `LastGrantHandle`, or
+        """After a restore the GC issues grant handles above `lastGrantHandle`, or
         above the greatest grant handle of the snapshot when it is absent (§14.4)."""
         if "lastGrantHandle" in document:
             return int(document["lastGrantHandle"])
@@ -2377,7 +2377,7 @@ class Engine:
         self.instances.append(inst)
         for tag in effect.granted_tags:
             self.tag_counts[tag] = self.tag_counts.get(tag, 0) + 1
-        # A running record's grants take the handles of its GrantHandles, in
+        # A running record's grants take the handles of its grantHandles, in
         # declaration order (§14.4 step 2). A waiting record made none above.
         for (ability, level, bound), granted in zip(effect.granted_abilities,
                                                     record.get("grantHandles", [])):

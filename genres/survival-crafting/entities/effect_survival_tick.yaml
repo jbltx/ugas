@@ -3,7 +3,7 @@
 # Execution couples the combined deficits - which needs sit at 0 and how far BodyTemperature is
 # below the comfort window, offset by WarmthRating - into a single Health delta, writing
 # VitalsDrainRate (Meta) for the UI. ExecCalc_SurvivalTick is an engine seam (core spec 15.5): its
-# body is not part of this pack. INFINITE + PERIOD; ExecuteOnApplication so the first execution lands
+# body is not part of this pack. INFINITE + PERIOD; executeOnApplication so the first execution lands
 # on application. It is NOT a startup effect of the shipped controller: use EITHER this single calc
 # OR the individual GE_Starvation / GE_Dehydration / GE_Hypothermia drains.
 

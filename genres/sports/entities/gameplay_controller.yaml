@@ -2,14 +2,14 @@
 # fresh striker at kick-off: every attribute at its AthletePerformanceSet default (Stamina 100,
 # Momentum 0), so no BaseValue override is listed, and snapshot fields are omitted.
 #
-# OwnedTags lists only what this athlete ALWAYS has: State.Alive and its positional role. State
+# ownedTags lists only what this athlete ALWAYS has: State.Alive and its positional role. State
 # tags (Sprinting, Fatigued, HasBall, Tackled, ...) come from the effects that grant them, and which
 # team the athlete is on is the engine's affiliation model (core spec 17.2), not a tag.
 #
 # Startup effects, applied in this order at initialisation:
 #   GE_StaminaRecover  Stamina +3 per 1.0 (clamped to MaxStamina)
 #   GE_Fatigue         the continuous Stamina -> Speed / ShotAccuracy coupling; factor 1.0 at Stamina 100
-# GA_MomentumSurge has no InputID: the title requests it when the Momentum meter is full.
+# GA_MomentumSurge has no inputId: the title requests it when the Momentum meter is full.
 # The worked numbers (a striker at Stamina 40 on a momentum surge) are in the pack spec.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json

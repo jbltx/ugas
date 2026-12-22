@@ -1,12 +1,12 @@
 {
   "id": "S40-a-queue-position-on-a-parallel-effect-is-refused",
   "series": "S",
-  "title": "An ExecutionPolicyState on an effect that is not RunInSequence: the load is refused as content-mismatch",
+  "title": "An executionPolicyState on an effect that is not RunInSequence: the load is refused as content-mismatch",
   "spec": [
     "14.3.4",
     "14.4.1"
   ],
-  "comment": "Shield is RunInParallel; its record carries QueueIndex 0. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "Shield is RunInParallel; its record carries queueIndex 0. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {

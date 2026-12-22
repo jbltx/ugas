@@ -2,7 +2,7 @@
 # Every attribute starts at its ShooterCombatSet default (Health 100, Shield 50, Ammo 30,
 # ReserveAmmo 90), so no BaseValue override is listed, and snapshot fields are omitted.
 #
-# OwnedTags lists only what the soldier ALWAYS has (State.Alive). Weapon.*, State.Aiming and
+# ownedTags lists only what the soldier ALWAYS has (State.Alive). Weapon.*, State.Aiming and
 # State.Reloading come from the effects that grant them; which team the soldier is on is the
 # engine's affiliation model (core spec 17.2), not a tag.
 #

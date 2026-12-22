@@ -8,7 +8,7 @@
     "14.4",
     "14.6"
   ],
-  "comment": "knight has Power 30 and squire Power 5 (AttributeOverrides). Clash (10) is applied to squire by knight with two Snapshot magnitudes: Armor + the Source's Power, Speed + the Target's Power, both captured at the application (9.4.2). Armor 10 + 30 = 40, Speed 10 + 5 = 15. The world save at 1 writes the record with the two values of Power by side. After the restore the magnitudes are those captures: 40 and 15. Train at 2 adds 100 to the Power of each: the captures do not follow, 40 and 15 still. Clash expires at 10: 10 and 10. A runtime that keys captures by attribute name alone restores one Power for both: Armor 15 or Speed 40.",
+  "comment": "knight has Power 30 and squire Power 5 (attributeOverrides). Clash (10) is applied to squire by knight with two Snapshot magnitudes: Armor + the Source's Power, Speed + the Target's Power, both captured at the application (9.4.2). Armor 10 + 30 = 40, Speed 10 + 5 = 15. The world save at 1 writes the record with the two values of Power by side. After the restore the magnitudes are those captures: 40 and 15. Train at 2 adds 100 to the Power of each: the captures do not follow, 40 and 15 still. Clash expires at 10: 10 and 10. A runtime that keys captures by attribute name alone restores one Power for both: Armor 15 or Speed 40.",
   "world": {
     "configurations": [
       {

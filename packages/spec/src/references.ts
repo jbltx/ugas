@@ -493,7 +493,7 @@ export function checkReferences(
     }
   }
 
-  // §11.5: at most one mapping per pair of ActionSet and Platform, an absent Platform
+  // §11.5: at most one mapping per pair of actionSet and Platform, an absent Platform
   // counting as its own value; a runtime refuses every mapping of a repeated pair.
   const pairs = new Map<string, { setName: string; platform: string | null; sources: string[] }>();
   for (const [src, imap] of of('input_mapping')) {

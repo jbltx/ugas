@@ -1,7 +1,7 @@
 # Board configuration (core spec §4.6): what a match-3 board GC is created from at the start of a
 # level. It registers PuzzleBoardSet at its default Base Values (target 1000, 25 moves, base match
 # value 100), grants the three board abilities, and lists one startup effect: GE_PhasePlaying, the
-# source of Puzzle.Phase.Playing. There are no OwnedTags - no tag is held for the board's whole
+# source of Puzzle.Phase.Playing. There are no ownedTags - no tag is held for the board's whole
 # lifetime; the phase and resolution tags all come from effects that are applied and removed.
 #
 # Worked play-through from this configuration (also in spec.adoc):

@@ -1,11 +1,11 @@
 {
   "id": "S26-a-changed-duration-policy-is-refused",
   "series": "S",
-  "title": "A record with another DurationPolicy than its effect: the load is refused as content-mismatch",
+  "title": "A record with another durationPolicy than its effect: the load is refused as content-mismatch",
   "spec": [
     "14.4.1"
   ],
-  "comment": "The record is Infinite (and so has no RemainingDuration); Shield is HasDuration. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "The record is Infinite (and so has no remainingDuration); Shield is HasDuration. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {

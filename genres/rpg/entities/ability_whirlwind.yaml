@@ -6,7 +6,7 @@
 # PlayMontage is a presentation task; the hit is timed in data by WaitDelay 0.3. Then
 # ApplyEffectToActorsInRadius applies GE_BasicAttackDamage to every Hostile GC within 500 of the
 # owner. Affiliation: Hostile is relative to the owner and excludes the owner and its allies.
-# The immunity check of the §16.3 example is the effect's ApplicationBlockedTags (Immunity.Physical).
+# The immunity check of the §16.3 example is the effect's applicationBlockedTags (Immunity.Physical).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
 name: GA_Whirlwind

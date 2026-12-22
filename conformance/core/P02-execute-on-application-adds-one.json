@@ -1,11 +1,11 @@
 {
   "id": "P02-execute-on-application-adds-one",
   "series": "P",
-  "title": "ExecuteOnApplication adds one execution at application",
+  "title": "executeOnApplication adds one execution at application",
   "spec": [
     "9.3"
   ],
-  "comment": "The same poison with ExecuteOnApplication: floor(10 / 1) + 1 = 11 executions, at t = 0 ... 10, for 55 damage.",
+  "comment": "The same poison with executeOnApplication: floor(10 / 1) + 1 = 11 executions, at t = 0 ... 10, for 55 damage.",
   "world": {
     "attributes": [
       {

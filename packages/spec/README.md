@@ -25,6 +25,7 @@ import {
   fileUrl,        // fileUrl('schemas/bundle.json') -> file: URL, for Node
   genres,         // genres() -> [{ id: 'rpg', specPath: 'genres/rpg/spec.adoc', entities: [{ id, type, path }] }]
   checkReferences,
+  longForm,       // longForm(doc, 'gameplay_controller'): every short form expanded
   CORE_TASK_TYPES,          // the §10.8 vocabulary
   PRESENTATION_TASK_TYPES,  // PlayMontage, SpawnProjectile, ...
   taskClass,                // taskClass('ApplyEffectToSelf') -> 'extension'
@@ -42,12 +43,12 @@ Validate an entity against the bundle with any Draft-07 validator, for example A
 import Ajv from 'ajv';
 import { bundle } from '@ugas/spec';
 
-const validate = new Ajv({ strict: false }).compile(bundle); // dispatches on the entity's $schema
+const validate = new Ajv({ strict: false }).compile(bundle); // dispatches on the entity's kind, then its $schema
 validate(entity);
 ```
 
 `checkReferences` finds the references schema validation cannot: an effect modifying an
-attribute that is not defined, an ability whose `Cost` names no effect, a tag missing from
+attribute that is not defined, an ability whose `cost` names no effect, a tag missing from
 the registry. It takes the whole set at once and returns `{ path, message }[]`, empty when
 the set resolves. It is a port of the repo's `scripts/check_example_references.py`, and a
 parity test keeps the two in agreement.
@@ -60,6 +61,9 @@ const issues = checkReferences([
   { path: 'damage.yaml', entity: damage },
 ]);
 ```
+
+`longForm(document, type)` returns a copy with every short form expanded (`abilities: [GA_X]` is
+`[{abilityClass: GA_X}]`, a number magnitude is `{type: ScalableFloat, value: n}`): call it first in a tool that reads the YAML itself.
 
 ## Files
 

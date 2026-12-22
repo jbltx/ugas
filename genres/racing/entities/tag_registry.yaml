@@ -23,7 +23,7 @@ tags:
 
   # --- Vehicle classification (target gating + class-specific tuning) ---
   - tag: Vehicle
-    description: Entity is a controllable vehicle; listed in the vehicle configuration's OwnedTags, required by surface/area effects
+    description: Entity is a controllable vehicle; listed in the vehicle configuration's ownedTags, required by surface/area effects
     allowMultiple: false
   - tag: Vehicle.Class.Sport
     description: Balanced road/sports car
@@ -43,7 +43,7 @@ tags:
     description: Nitro boost is currently active; granted by GE_NitroBoost
     allowMultiple: false
   - tag: Vehicle.State.Drifting
-    description: Vehicle is in a controlled slide, building boost charge; held while GA_Drift is active (ActivationOwnedTags)
+    description: Vehicle is in a controlled slide, building boost charge; held while GA_Drift is active (activationOwnedTags)
     allowMultiple: false
   - tag: Vehicle.State.SpunOut
     description: Vehicle has lost control; granted by GE_SpunOut (applied by physics), blocks driver abilities and ends a drift

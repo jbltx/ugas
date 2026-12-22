@@ -8,7 +8,7 @@
     "14.4.1",
     "14.6"
   ],
-  "comment": "a and b each have Strength 10 and Might 0. Lend adds the instigator's Strength to the target's Might, live; Borrow adds the instigator's Might to the target's Strength, live. At 0 b applies Lend to a: a's Might is 0 + 10 = 10. The document at 1 holds Lend on a by b, and Borrow on b by a: a's Might depends on b's Strength, and b's Strength on a's Might. Each snapshot alone has no cycle, and each record has the SourceLastValues its late Source read requires; the save as a whole has a cycle (14.4), so the load is refused and changes nothing: a's Might is still 10. Train at 2 adds 5 to b's Strength: a's Might follows to 15, the live Lend of before the load. A runtime that checks snapshot by snapshot loads the document.",
+  "comment": "a and b each have Strength 10 and Might 0. Lend adds the instigator's Strength to the target's Might, live; Borrow adds the instigator's Might to the target's Strength, live. At 0 b applies Lend to a: a's Might is 0 + 10 = 10. The document at 1 holds Lend on a by b, and Borrow on b by a: a's Might depends on b's Strength, and b's Strength on a's Might. Each snapshot alone has no cycle, and each record has the sourceLastValues its late Source read requires; the save as a whole has a cycle (14.4), so the load is refused and changes nothing: a's Might is still 10. Train at 2 adds 5 to b's Strength: a's Might follows to 15, the live Lend of before the load. A runtime that checks snapshot by snapshot loads the document.",
   "world": {
     "configurations": [
       {

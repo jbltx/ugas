@@ -98,18 +98,18 @@ TRACE_SCHEMA = "trace.schema.json"
 SERIES = "CBPXTMGSHDQWF"
 ENGINE_SERIES = "E"
 
-# The name of the generated effect that holds a controller's `OwnedTags` (§9.7).
+# The name of the generated effect that holds a controller's `ownedTags` (§9.7).
 OWNED_TAGS_EFFECT = "<ownedTags>"
-# The fixed names of a one-controller snapshot: its `OwnerActorID`, which is also
-# every record's `InstigatorGC` (every application is self-applied), and the one
+# The fixed names of a one-controller snapshot: its `ownerActorId`, which is also
+# every record's `instigatorGC` (every application is self-applied), and the one
 # Attribute Set of an inline world.
 OWNER = "controller"
 ATTRIBUTE_SET = "attributes"
 GC_SNAPSHOT_SCHEMA = ROOT / "schemas" / "gc_snapshot.json"
 # Fields of an `ActiveEffectRecord` that an expected record of a `saved` check
 # compares, and the document field each is read from. A field the expectation
-# leaves out must be absent from the document, but `Stream` and `SourceLastValues`,
-# which then assert nothing. `Handle` and `ActivationOrder` are not compared: handle
+# leaves out must be absent from the document, but `Stream` and `sourceLastValues`,
+# which then assert nothing. `Handle` and `activationOrder` are not compared: handle
 # numbers are the runtime's, and only the order of the ranks is fixed (a world
 # save's `order`).
 RECORD_FIELDS = ("effectClass", "durationPolicy", "level", "instigatorGC", "sourceAbility",
@@ -457,7 +457,7 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
         controllers = [p.get("instanceId") for p in placements]
         anchored = {p.get("instanceId") for p in placements if "position" in p}
         # An instance a written world save creates that is no placement: its
-        # InstanceId names a controller from the load on (README, "World saves").
+        # instanceId names a controller from the load on (README, "World saves").
         # Kept out of the duplicate check: a written document lists ids again.
         spawned = []
         for document in written_world_saves(scenario):
@@ -493,7 +493,7 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
                 problems.append(f"{where} names unknown configuration "
                                 f"{placement.get('controller')!r}")
             for entry in placement.get("startupEffects", []):
-                # A string entry is the short form of {EffectClass: <string>} (§4.6).
+                # A string entry is the short form of {effectClass: <string>} (§4.6).
                 name = entry if isinstance(entry, str) else entry.get("effectClass")
                 if name not in effects:
                     problems.append(f"{where} names unknown effect {name!r}")
@@ -551,8 +551,8 @@ def engine_problems(scenario: dict, genres: Path | None = None) -> list:
                                 if scene is not None else [])
     problems += area_problems(scenario, scene, genres)
     problems += ability_problems(scenario, kinds)
-    # §9.2: an ExpirationEffects entry names an effect of the world, as a task's
-    # EffectClass does.
+    # §9.2: an expirationEffects entry names an effect of the world, as a task's
+    # effectClass does.
     effect_names = {e["name"] for e in scenario.get("world", {}).get("effects", [])}
     for effect in scenario.get("world", {}).get("effects", []):
         for listed in effect.get("expirationEffects", []):
@@ -1036,19 +1036,19 @@ def queue_index(record: dict) -> int:
 
 def document_problems(document, owner: str = OWNER) -> list:
     """What makes a captured document not a snapshot of the scenario's controller:
-    it is malformed (`form_problems`), or its `OwnerActorID` is not `owner`. An
+    it is malformed (`form_problems`), or its `ownerActorId` is not `owner`. An
     advanced document keeps the owner of its source, which may be another GC's.
     Empty for a well-formed snapshot."""
     problems = form_problems(document)
     if not problems and document["ownerActorId"] != owner:
         problems.append(f"ownerActorId is {document['ownerActorId']!r}, expected {owner!r}")
     if not problems:
-        # GrantedAbilities is written in grant order (14.2), ascending handle order
+        # grantedAbilities is written in grant order (14.2), ascending handle order
         # (8.1). Not a load refusal: a restore orders the grants by handle itself.
         granted = [int(g["handle"]) for g in document["grantedAbilities"]]
         if granted != sorted(granted):
             problems.append("grantedAbilities is not in grant order (ascending Handle)")
-        # A record's GrantHandles are in declaration order, which is the order the
+        # A record's grantHandles are in declaration order, which is the order the
         # grants were made in (8.1): ascending.
         for record in document["activeEffects"]:
             held = [int(h) for h in record.get("grantHandles", [])]
@@ -1075,7 +1075,7 @@ def form_problems(document) -> list:
             int(document["lastEffectHandle"]) < max(handles):
         problems.append("lastEffectHandle is below a Handle")
     # Grant handles: one sequence for the grants no instance holds and the grants
-    # each record holds (14.4.1). A waiting record with GrantHandles fails the schema.
+    # each record holds (14.4.1). A waiting record with grantHandles fails the schema.
     granted = [int(g["handle"]) for g in document["grantedAbilities"]]
     granted += [int(h) for r in records for h in r.get("grantHandles", [])]
     if len(set(granted)) != len(granted):
@@ -1096,7 +1096,7 @@ def form_problems(document) -> list:
         if queue_index(record) > 0 and (progress.get("periodElapsed", 0) != 0
                                         or progress.get("executionCount", 0) != 0):
             problems.append(f"waiting record {record['handle']} has period progress")
-    # §14.3.5: in a snapshot, ActivationOrder is on every running record or on none,
+    # §14.3.5: in a snapshot, activationOrder is on every running record or on none,
     # and ascends strictly along them. (A waiting record with one fails the schema.)
     ranks = [r.get("activationOrder") for r in records if queue_index(r) == 0]
     given = [rank for rank in ranks if rank is not None]
@@ -1313,7 +1313,7 @@ def scheduled_count(start: float, period: float, elapsed_in_period: float, stop:
 
 
 def period_elapsed_after(last: float, elapsed: float, period: float) -> float:
-    """`PeriodElapsed` of a record that remains: `0` when its last execution was due
+    """`periodElapsed` of a record that remains: `0` when its last execution was due
     at `elapsed` (§14.5, a closed instant), the time since it otherwise."""
     return 0.0 if S.same_instant(last, elapsed) else elapsed - last
 
@@ -1355,8 +1355,8 @@ def greatest_effect_handle(document: dict) -> int:
 
 
 def write_last_handles(document: dict, last_effect: int, last_grant: int) -> None:
-    """An advance that changes anything writes `LastEffectHandle` and
-    `LastGrantHandle`: the values the snapshot as given has or defaults to, the
+    """An advance that changes anything writes `lastEffectHandle` and
+    `lastGrantHandle`: the values the snapshot as given has or defaults to, the
     second past every grant handle the advance issued (§14.5). An expiry may drop
     the record or grant that held the greatest handle, and the default of the
     advanced document would then be lower. A value of 0 (no handle issued) stays
@@ -1372,7 +1372,7 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
     document, executions, expirations)`: `executions` holds one `MissedExecutions`
     per instance with at least one listed execution, `expirations` one
     `MissedExpiration` per record that expired in the gap and whose effect lists
-    `ExpirationEffects` (§9.2), in the order the expiries were processed. `document` is not changed. `definitions` is the
+    `expirationEffects` (§9.2), in the order the expiries were processed. `document` is not changed. `definitions` is the
     world's effects by name; `check(document)` is the check of §14.4.1 without
     `value-mismatch` and `dependency-cycle`, `(reason, detail)` or None. Raises
     AdvanceRefused for an `elapsed` that is negative or not finite, and for a
@@ -1458,7 +1458,7 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
             remaining = x.end - elapsed
             if period is not None:
                 # §14.3.3: where the expiry falls on one of its own executions, the
-                # two fields agree exactly. Only RemainingDuration moves.
+                # two fields agree exactly. Only remainingDuration moves.
                 ahead = period - state["periodElapsed"]
                 k = round((remaining - ahead) / period)
                 if k >= 0 and S.same_instant(
@@ -1468,7 +1468,7 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
 
     # 3. The document: running records in the order they became active, then the
     # waiting records by queue, the queues in the order of their running records,
-    # QueueIndex from 0 (§14.3).
+    # queueIndex from 0 (§14.3).
     running = [x.record for x in runs if not x.ended]
     ordered = list(running)
     for record in running:
@@ -1693,16 +1693,17 @@ def bounds_of(attribute: dict) -> dict:
 
 
 def grant_entries(entries: list) -> list:
-    """A pack's `GrantedAbilities` entries with the fields a grant reads (§4.6, §9.8):
-    `AbilityClass`, `Level` (1 when absent) and `InputID` when given."""
+    """Grant entries (a configuration's `abilities`, an effect's `grantedAbilities`)
+    with the fields a grant reads (§4.6, §9.8): `abilityClass`, `level` (1 when
+    absent) and `inputId` when given."""
     return [{k: entry[k] for k in ("abilityClass", "level", "inputId") if k in entry}
             for entry in entries]
 
 
 def long_form_controller(controller: dict) -> dict:
     """A controller configuration with each string entry of its lists in the long
-    form it is short for (§4.6): `AttributeSets` `{Name}`, `GrantedAbilities`
-    `{AbilityClass}`, `StartupEffects` `{EffectClass}`."""
+    form it is short for (§4.6): `attributeSets` `{name}`, `abilities`
+    `{abilityClass}`, `startupEffects` `{effectClass}`."""
     controller = dict(controller)
     for field, key in (("attributeSets", "name"), ("abilities", "abilityClass"),
                        ("startupEffects", "effectClass")):
@@ -1722,7 +1723,7 @@ def pack_world(scenario: dict, genres: Path) -> dict:
     controller = long_form_controller(controller)
 
     # Attributes: every attribute of the sets the controller registers, at the
-    # set's DefaultBaseValue unless the controller (then the scenario) overrides.
+    # set's defaultBaseValue unless the controller (then the scenario) overrides.
     attributes: dict = {}
     for registration in controller.get("attributeSets", []):
         attribute_set = pack.get("attribute_set", {}).get(registration["name"])
@@ -1759,7 +1760,7 @@ def pack_world(scenario: dict, genres: Path) -> dict:
     startup, startup_levels = [], []
     if spec.get("startup_effects", True):
         for active in controller.get("startupEffects", []):
-            # §4.6: a configuration entry needs only its EffectClass, and may give a
+            # §4.6: a configuration entry needs only its effectClass, and may give a
             # Level (1 when it does not, §9.9). Every other field is snapshot state,
             # "ignored when a GC is created from a configuration".
             if not isinstance(active, dict) or "effectClass" not in active:
@@ -1801,7 +1802,7 @@ def pack_world(scenario: dict, genres: Path) -> dict:
                     magnitude, attributes, written, modifier_where)
             else:
                 modifier["magnitude"] = scalar_magnitude(magnitude, modifier_where)
-    # Grants: the controller's GrantedAbilities are made at creation, in declaration
+    # Grants: the controller's abilities are made at creation, in declaration
     # order, before the owned tags and the startup effects (§4.3 step 4), as an
     # inline world's `grants` are. The world knows the abilities the pack declares,
     # by name; the reference grants them and never runs one.
@@ -1894,7 +1895,7 @@ def neutral_world(scenario: dict, genres: Path) -> dict:
 def world_abilities(scenario: dict) -> frozenset:
     """The abilities an inline world knows: a core world defines no ability, so it
     knows the names its grants make, those of `world.grants`, of the effects'
-    `GrantedAbilities` and of the timeline's `grant` entries. A document that
+    `grantedAbilities` and of the timeline's `grant` entries. A document that
     grants another one names an unknown reference (14.4.1)."""
     world = scenario.get("world", {})
     names = {g["abilityClass"] for g in world.get("grants", [])}
@@ -2786,14 +2787,14 @@ def snapshot_problems(expectation: dict, document, rel_tol: float, abs_tol: floa
         if copies is not expectation["copies"]:
             problems.append(f"copies: expected {expectation['copies']!r}, got {copies!r}")
     if "activation_order" in expectation:
-        # Every running record carries an ActivationOrder, or none does (14.3.5).
+        # Every running record carries an activationOrder, or none does (14.3.5).
         ranks = [r for r in document["activeEffects"] if queue_index(r) == 0]
         given = bool(ranks) and all("activationOrder" in r for r in ranks)
         if given is not expectation["activation_order"]:
             problems.append(f"activation_order: expected {expectation['activation_order']!r}, "
                             f"got {given!r}")
     if "last_handles" in expectation:
-        # The LastEffectHandle and LastGrantHandle the document writes; null: absent (14.5).
+        # The lastEffectHandle and lastGrantHandle the document writes; null: absent (14.5).
         for key, member in (("effect", "lastEffectHandle"), ("grant", "lastGrantHandle")):
             if key not in expectation["last_handles"]:
                 continue
@@ -2836,7 +2837,7 @@ def inline_sets(scenario: dict, entry: dict):
         if declared["id"] == handle:
             return [(ATTRIBUTE_SET, [a["name"] for a in declared["attributes"]])]
     # An entry with `Controller` is created from it, also when the scene has a
-    # placement of its InstanceId (§14.6 rule 2); one without is that placement.
+    # placement of its instanceId (§14.6 rule 2); one without is that placement.
     name = entry.get("controller")
     for placement in world.get("scene", {}).get("placements", []):
         if name is None and placement["instanceId"] == handle:
@@ -2863,8 +2864,8 @@ def world_document_problems(document, scenario: dict, genres: Path | None = None
     """What makes a world save a runtime reported not a save of the scenario's world
     (§14.6, §14.4.1, README "World saves"): it does not validate against
     `schemas/world_save.json`; its `Scene` is not the scene's `Name`; it lists an
-    `InstanceId` twice; a snapshot breaks a rule of `document_problems` with its
-    `InstanceId` as owner; a running record has no `ActivationOrder`, or two share
+    `instanceId` twice; a snapshot breaks a rule of `document_problems` with its
+    `instanceId` as owner; a running record has no `activationOrder`, or two share
     one; a placement's entry has `Controller` or `Team`; another entry has no
     `Controller` that names a configuration. Empty for a well-formed world save."""
     errors = sorted(world_save_validator().iter_errors(document), key=lambda e: list(e.path))
@@ -2949,7 +2950,7 @@ def world_key_problems(expectation: dict, document: dict, rel_tol: float,
         if copies is not expectation["copies"]:
             problems.append(f"copies: expected {expectation['copies']!r}, got {copies!r}")
     if "capture_timestamp" in expectation:
-        # A world capture writes its CaptureTimestamp on the world save and on every
+        # A world capture writes its captureTimestamp on the world save and on every
         # snapshot in it, the same value, or none anywhere (§14.6, §14.5).
         want = expectation["capture_timestamp"]
         held = [("the world save", document.get("captureTimestamp"))]
@@ -2965,7 +2966,7 @@ def world_key_problems(expectation: dict, document: dict, rel_tol: float,
 def region_problems(want: list, snapshot: dict) -> list:
     """Differences between the `regions` of a `saved` check and a snapshot's
     `Regions` (absent read as none). A handle a membership names is read as the
-    position, from 0, of the record of `ActiveEffects` that has it."""
+    position, from 0, of the record of `activeEffects` that has it."""
     positions = {r["handle"]: n for n, r in enumerate(snapshot["activeEffects"])}
     got, problems = [], []
     for membership in snapshot.get("regions", []):
@@ -3445,7 +3446,7 @@ SKIP_NO_PAIR = "no `state` check `at` an instant before its duration with no cal
 SKIP_EXPIRATION = ("an effect lists `expirationEffects`: an advance lists their applications "
                    "and makes none (§14.5), so its records are not those of live play")
 # The fields an advanced document does not share with the live capture (§14.5):
-# Base Values and their copies, ExecutionCount, the record streams, and the
+# Base Values and their copies, executionCount, the record streams, and the
 # clock reading. The snapshot's own Stream is kept: an advance draws nothing.
 ADVANCE_UNEQUAL = ("baseValue", "currentValue", "executionCount", "stream", "captureTimestamp")
 

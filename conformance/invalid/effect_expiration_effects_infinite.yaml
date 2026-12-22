@@ -1,4 +1,4 @@
-# label: invalid — an Infinite effect never expires: ExpirationEffects is only on a HasDuration effect (§9.2)
+# label: invalid — an Infinite effect never expires: expirationEffects is only on a HasDuration effect (§9.2)
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 name: GE_Aura
 durationPolicy: Infinite

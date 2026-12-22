@@ -1,5 +1,5 @@
 # Template entity: Input Actions (file: input_actions.yaml, one YAML document per action).
-# An ability is bound to an action by the controller grant's InputID.
+# An ability is bound to an action by the controller grant's inputId.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json
 name: Example

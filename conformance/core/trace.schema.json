@@ -24,7 +24,7 @@
       "$ref": "#/definitions/state"
     },
     "initial_states": {
-      "description": "Several controllers, or a scene: the state of each once created, before any startup effect. A placement's state has its AttributeOverrides as Base Values, its configuration's owned tags, its `position` and `regions: []`.",
+      "description": "Several controllers, or a scene: the state of each once created, before any startup effect. A placement's state has its attributeOverrides as Base Values, its configuration's owned tags, its `position` and `regions: []`.",
       "type": "object",
       "minProperties": 1,
       "propertyNames": {
@@ -160,7 +160,7 @@
           }
         },
         "grants": {
-          "description": "In a scenario whose world can hold a grant (an inline world with `grants`, an effect with GrantedAbilities or a `grant` entry): every grant of the controller in grant order (8.1). No handle: handle numbers are the runtime's.",
+          "description": "In a scenario whose world can hold a grant (an inline world with `grants`, an effect with grantedAbilities or a `grant` entry): every grant of the controller in grant order (8.1). No handle: handle numbers are the runtime's.",
           "type": "array",
           "items": {
             "type": "object",
@@ -256,7 +256,7 @@
           "type": "string"
         },
         "cue": {
-          "description": "For `cue`: the cue tag of the notification, as the effect lists it in GameplayCues (12.4).",
+          "description": "For `cue`: the cue tag of the notification, as the effect lists it in gameplayCues (12.4).",
           "type": "string"
         },
         "type": {

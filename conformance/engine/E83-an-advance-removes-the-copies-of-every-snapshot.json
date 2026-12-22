@@ -8,7 +8,7 @@
     "14.5",
     "14.6"
   ],
-  "comment": "The document is a world save at Time 1. bard holds Fanfare (+10 Charisma) with 1 left: Charisma 10, copy 20. ally holds Anthem, by bard, live, with 9 left: Attack 50 + 2 x 20, copy 90. Advanced by 3: Fanfare expires 1 into the gap, so a record of the document ended, and ally's copy 90 is no longer a value of the advanced state (it would be 70): the advance removes every CurrentValue, bard's and ally's (14.5). Time is 4, bard has no record, Anthem has 6 left and its SourceLastValues as saved, Charisma 20. Nothing executes: the list is empty. The same document advanced by 0.5: no record ended or started, the copies are kept; Time 1.5, Fanfare 0.5 left, Anthem 8.5. A runtime that drops the copies of the snapshot whose record ended only leaves ally's 90, and a load of that document is refused as value-mismatch.",
+  "comment": "The document is a world save at Time 1. bard holds Fanfare (+10 Charisma) with 1 left: Charisma 10, copy 20. ally holds Anthem, by bard, live, with 9 left: Attack 50 + 2 x 20, copy 90. Advanced by 3: Fanfare expires 1 into the gap, so a record of the document ended, and ally's copy 90 is no longer a value of the advanced state (it would be 70): the advance removes every CurrentValue, bard's and ally's (14.5). Time is 4, bard has no record, Anthem has 6 left and its sourceLastValues as saved, Charisma 20. Nothing executes: the list is empty. The same document advanced by 0.5: no record ended or started, the copies are kept; Time 1.5, Fanfare 0.5 left, Anthem 8.5. A runtime that drops the copies of the snapshot whose record ended only leaves ally's 90, and a load of that document is refused as value-mismatch.",
   "world": {
     "configurations": [
       {

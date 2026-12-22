@@ -7,7 +7,7 @@
 # pipeline result:
 #   Scale:  base 1.0 x SizeBonuses(1 + 1.0) = 2.0
 #   Health: base 2.0, no modifier           = 2.0 (within [0, MaxHealth 3])
-# OwnedTags lists only what the hero always has. State.Grounded is not here: the physics seam
+# ownedTags lists only what the hero always has. State.Grounded is not here: the physics seam
 # applies GE_Grounded when the hero is on the ground.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json

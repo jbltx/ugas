@@ -281,7 +281,7 @@
           "items": {"$ref": "#/definitions/ability"}
         },
         "grants": {
-          "description": "The controller configuration's GrantedAbilities (4.6): grants made when the controller is created, in listed order (4.3 step 4), before its owned tags. One controller only.",
+          "description": "The controller configuration's abilities (4.6): grants made when the controller is created, in listed order (4.3 step 4), before its owned tags. One controller only.",
           "type": "array",
           "items": {"$ref": "#/definitions/grant"}
         },
@@ -308,7 +308,7 @@
           "items": {"$ref": "#/definitions/configuration"}
         },
         "scene": {
-          "description": "A scene (18.3) with the `scene` entity's field names. Its placements are the controllers, created in declared order, each named by its `InstanceId`.",
+          "description": "A scene (18.3) with the `scene` entity's field names. Its placements are the controllers, created in declared order, each named by its `instanceId`.",
           "$ref": "#/definitions/scene"
         }
       }
@@ -328,7 +328,7 @@
       "items": {"type": "number"}
     },
     "configuration": {
-      "description": "A controller configuration that a placement names, in the format's own keys: its attributes, its OwnedTags, its startup effects (`startup_effects`, applied by itself to itself at level 1 in listed order, 4.3 step 6) and its Team.",
+      "description": "A controller configuration that a placement names, in the format's own keys: its attributes, its ownedTags, its startup effects (`startup_effects`, applied by itself to itself at level 1 in listed order, 4.3 step 6) and its Team.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "attributes"],
@@ -342,7 +342,7 @@
       }
     },
     "scene": {
-      "description": "A scene entity (schemas/scene.yaml) without `$schema`, `Extends`, `SpawnPoints` and `Metadata`.",
+      "description": "A scene entity (schemas/scene.yaml) without `$schema`, `Extends`, `spawnPoints` and `Metadata`.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "placements"],
@@ -353,7 +353,7 @@
       }
     },
     "placement": {
-      "description": "A placement (18.2) without `PlayerIndex` and `Enabled`. `InstanceId` is required: it is the controller's id in the rest of the scenario.",
+      "description": "A placement (18.2) without `playerIndex` and `Enabled`. `instanceId` is required: it is the controller's id in the rest of the scenario.",
       "type": "object",
       "additionalProperties": false,
       "required": ["controller", "instanceId"],
@@ -365,7 +365,7 @@
         "team": {"type": "string", "minLength": 1},
         "startupTags": {"$ref": "#/definitions/tags"},
         "startupEffects": {
-          "description": "The placement's startup effects (18.2): an EffectClass and a Level, 1 when absent, as a configuration's StartupEffects (4.6).",
+          "description": "The placement's startup effects (18.2): an effectClass and a Level, 1 when absent, as a configuration's startupEffects (4.6).",
           "type": "array",
           "items": {
             "type": "object",
@@ -381,7 +381,7 @@
       }
     },
     "region": {
-      "description": "A region (17.4) with the `scene` entity's field names. A `Filter` has `RequireTags` and `ExcludeTags` only.",
+      "description": "A region (17.4) with the `scene` entity's field names. A `Filter` has `requireTags` and `excludeTags` only.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "shape", "origin"],
@@ -418,7 +418,7 @@
       "items": {"$ref": "#/definitions/attribute"}
     },
     "grant": {
-      "description": "A grant entry (AbilityGrant, 9.8, and a controller configuration's GrantedAbilities, 4.6) with the entity schemas' field names: the ability's Name, the grant's Level (1 when absent) and the Input Action bound to it.",
+      "description": "A grant entry (AbilityGrant, 9.8, and a controller configuration's abilities, 4.6) with the entity schemas' field names: the ability's Name, the grant's Level (1 when absent) and the Input Action bound to it.",
       "type": "object",
       "additionalProperties": false,
       "required": ["abilityClass"],
@@ -429,7 +429,7 @@
       }
     },
     "ability": {
-      "description": "A Gameplay Ability (8.7) with the entity schema's field names, without `$schema`, `AsyncValidation` and `Metadata`. `Cost`, `Cooldown` and the `EffectClass` of a task name effects of the world. A scenario may hold an ability a runtime must refuse to grant (8.3, 10.7).",
+      "description": "A Gameplay Ability (8.7) with the entity schema's field names, without `$schema`, `asyncValidation` and `Metadata`. `Cost`, `Cooldown` and the `effectClass` of a task name effects of the world. A scenario may hold an ability a runtime must refuse to grant (8.3, 10.7).",
       "type": "object",
       "additionalProperties": false,
       "required": ["name"],
@@ -474,7 +474,7 @@
       }
     },
     "owned_tags": {
-      "description": "Tags the controller holds for its whole life (controller OwnedTags): one generated Infinite effect applied first at t = 0.",
+      "description": "Tags the controller holds for its whole life (controller ownedTags): one generated Infinite effect applied first at t = 0.",
       "$ref": "#/definitions/tags"
     },
     "attribute": {
@@ -550,7 +550,7 @@
           "$ref": "#/definitions/tags"
         },
         "removeEffectsWithTags": {
-          "description": "Each successful application removes, from its target, the instances of other effects whose GrantedTags or EffectTags match one of these tags or a descendant (9.1 \"Removal on application\"). Not a runtime-generated effect's.",
+          "description": "Each successful application removes, from its target, the instances of other effects whose grantedTags or effectTags match one of these tags or a descendant (9.1 \"Removal on application\"). Not a runtime-generated effect's.",
           "$ref": "#/definitions/tags"
         },
         "expirationEffects": {
@@ -561,7 +561,7 @@
         "executionPolicy": {"enum": ["RunInParallel", "RunInSequence", "RunInMerge"]},
         "maxInstances": {"type": "integer", "minimum": 1},
         "overflowPolicy": {
-          "description": "What an application at `MaxInstances` does (9.6): `Reject` (default), `RefreshDuration` or `ReplaceOldest`. Written with `MaxInstances`.",
+          "description": "What an application at `maxInstances` does (9.6): `Reject` (default), `RefreshDuration` or `ReplaceOldest`. Written with `maxInstances`.",
           "enum": ["Reject", "RefreshDuration", "ReplaceOldest"]
         },
         "priority": {"type": "integer"},
@@ -571,7 +571,7 @@
           "items": {"$ref": "#/definitions/tag"}
         },
         "area": {
-          "description": "An area application (17.3) with the entity schema's field names and defaults: the effect is applied to each controller the query returns, nearest first, each as a single-target application. `Radius` has the three forms of `Duration`. `HalfAngleDeg` is written with `Cone` and not with `Sphere`. Engine part: the reference adapter does not run it.",
+          "description": "An area application (17.3) with the entity schema's field names and defaults: the effect is applied to each controller the query returns, nearest first, each as a single-target application. `Radius` has the three forms of `Duration`. `halfAngleDeg` is written with `Cone` and not with `Sphere`. Engine part: the reference adapter does not run it.",
           "type": "object",
           "additionalProperties": false,
           "required": ["shape", "radius"],
@@ -782,7 +782,7 @@
       "additionalProperties": {"type": "number"}
     },
     "pack_startup_effects": {
-      "description": "Apply the controller's StartupEffects at t = 0, in declared order (default true).",
+      "description": "Apply the controller's startupEffects at t = 0, in declared order (default true).",
       "type": "boolean"
     },
     "step": {
@@ -993,7 +993,7 @@
           "$ref": "#/definitions/name"
         },
         "input": {
-          "description": "With `grant`: the Input Action bound to the grant (InputID). Omitted: none.",
+          "description": "With `grant`: the Input Action bound to the grant (inputId). Omitted: none.",
           "$ref": "#/definitions/name"
         },
         "ungrant_at": {
@@ -1006,7 +1006,7 @@
           "$ref": "#/definitions/name"
         },
         "trigger": {
-          "description": "Name of an Input Action that triggers on the controller at this time (11.9 rule 4): the controller attempts each of its grants whose InputID names the Action, in grant order (8.1), every one of them whether or not an earlier one activated. No device and no buffer: the trigger itself is the input. Processed with the applications and activations of its instant, in file order. Engine part, with abilities.",
+          "description": "Name of an Input Action that triggers on the controller at this time (11.9 rule 4): the controller attempts each of its grants whose inputId names the Action, in grant order (8.1), every one of them whether or not an earlier one activated. No device and no buffer: the trigger itself is the input. Processed with the applications and activations of its instant, in file order. Engine part, with abilities.",
           "$ref": "#/definitions/name"
         },
         "ungrant": {
@@ -1083,7 +1083,7 @@
           "$ref": "#/definitions/id"
         },
         "timestamp": {
-          "description": "With `advance`: the title's clock reading the advance writes as CaptureTimestamp (14.5). Omitted: the advance removes CaptureTimestamp.",
+          "description": "With `advance`: the title's clock reading the advance writes as captureTimestamp (14.5). Omitted: the advance removes captureTimestamp.",
           "type": "number"
         },
         "load": {
@@ -1105,7 +1105,7 @@
       "additionalProperties": {"type": "integer", "minimum": 0}
     },
     "saved_record": {
-      "description": "An expected ActiveEffectRecord (14.3) with the schema's field names, QueueIndex written flat for ExecutionPolicyState. Every application of a one-controller scenario is self-applied, so InstigatorGC is the controller's fixed identity, `controller`. With several controllers or a scene it is the id of the instigator, and a record without one (a region's, 14.3.2) leaves it out.",
+      "description": "An expected ActiveEffectRecord (14.3) with the schema's field names, queueIndex written flat for executionPolicyState. Every application of a one-controller scenario is self-applied, so instigatorGC is the controller's fixed identity, `controller`. With several controllers or a scene it is the id of the instigator, and a record without one (a region's, 14.3.2) leaves it out.",
       "type": "object",
       "additionalProperties": false,
       "required": ["effectClass", "durationPolicy", "level"],
@@ -1424,7 +1424,7 @@
               }
             },
             "order": {
-              "description": "The running records of every snapshot of a world save, in ascending ActivationOrder, each by its instance and its EffectClass, exactly.",
+              "description": "The running records of every snapshot of a world save, in ascending activationOrder, each by its instance and its effectClass, exactly.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -1434,7 +1434,7 @@
               }
             },
             "regions": {
-              "description": "With `controller`: the snapshot's Regions in order, absent read as []. Each AppliedEffects entry is the position, from 0, of the record in ActiveEffects whose Handle the membership names.",
+              "description": "With `controller`: the snapshot's Regions in order, absent read as []. Each appliedEffects entry is the position, from 0, of the record in activeEffects whose Handle the membership names.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -1455,7 +1455,7 @@
             "save": {"$ref": "#/definitions/id"},
             "base": {"description": "BaseValue of the named attributes.", "$ref": "#/definitions/values"},
             "grants": {
-              "description": "The document's GrantedAbilities, the grants no effect instance holds, in order, each compared on AbilityClass, Level and InputID; Handle is not compared.",
+              "description": "The document's grantedAbilities, the grants no effect instance holds, in order, each compared on abilityClass, Level and inputId; Handle is not compared.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -1469,7 +1469,7 @@
               }
             },
             "effects": {
-              "description": "Every record of ActiveEffects, in order. A field a record leaves out must be absent from the document, except Handle and ActivationOrder, which are not written here, and Stream and SourceLastValues, which then assert nothing.",
+              "description": "Every record of activeEffects, in order. A field a record leaves out must be absent from the document, except Handle and activationOrder, which are not written here, and Stream and sourceLastValues, which then assert nothing.",
               "type": "array",
               "items": {"$ref": "#/definitions/saved_record"}
             },
@@ -1538,7 +1538,7 @@
               }
             },
             "expirations": {
-              "description": "The second list an `advance` entry returned (14.5 MissedExpiration): one entry per record that expired in the gap and whose effect lists ExpirationEffects (9.2), in the order the expiries were processed. Optional: a check without it asserts nothing of that list. Not with `report`.",
+              "description": "The second list an `advance` entry returned (14.5 MissedExpiration): one entry per record that expired in the gap and whose effect lists expirationEffects (9.2), in the order the expiries were processed. Optional: a check without it asserts nothing of that list. Not with `report`.",
               "type": "array",
               "items": {
                 "type": "object",

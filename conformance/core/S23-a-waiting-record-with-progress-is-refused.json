@@ -1,12 +1,12 @@
 {
   "id": "S23-a-waiting-record-with-progress-is-refused",
   "series": "S",
-  "title": "A waiting record with an ExecutionCount: the load is refused as malformed",
+  "title": "A waiting record with an executionCount: the load is refused as malformed",
   "spec": [
     "14.3.4",
     "14.4.1"
   ],
-  "comment": "Drain is periodic and RunInSequence. The waiting record (QueueIndex 1) has ExecutionCount 1: a waiting instance has not started. The schema gc_snapshot already rejects this, and a schema fault is malformed (14.2). The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "Drain is periodic and RunInSequence. The waiting record (queueIndex 1) has executionCount 1: a waiting instance has not started. The schema gc_snapshot already rejects this, and a schema fault is malformed (14.2). The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {

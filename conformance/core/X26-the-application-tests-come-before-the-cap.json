@@ -6,7 +6,7 @@
     "9.1",
     "9.6"
   ],
-  "comment": "Bleed with MaxInstances 3, ReplaceOldest and ApplicationBlockedTags State.Warded. Ward is Infinite and grants State.Warded. Three Bleeds at 0, 1, 2 fill the cap; Ward is applied at 2.5. The Bleed at 3 fails test 2 of 9.1 before the cap is read: it is rejected, nothing is replaced, and the three instances expire at 6, 7 and 8.",
+  "comment": "Bleed with maxInstances 3, ReplaceOldest and applicationBlockedTags State.Warded. Ward is Infinite and grants State.Warded. Three Bleeds at 0, 1, 2 fill the cap; Ward is applied at 2.5. The Bleed at 3 fails test 2 of 9.1 before the cap is read: it is rejected, nothing is replaced, and the three instances expire at 6, 7 and 8.",
   "world": {
     "attributes": [
       {

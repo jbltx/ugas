@@ -25,7 +25,7 @@ rewriting the site's `v<version>/` prefix.
 | `SPEC.md` | The whole spec in one Markdown file (if you'd rather not chunk). |
 | `genres/index.json` | Every genre pack (10 at this version): `scope`, `signatureMechanic`, `specPath`, and its `entities[]` (`id`, `type`, `path`). |
 | `genres/<pack>/entities/*.yaml` | Copy-and-extend template entities for a genre. |
-| `schemas/<type>.json` / `.yaml` | Per-type JSON Schemas (Draft-07), 13 types: 11 entity types, `attribute_set`, `gameplay_tag`, `gameplay_effect`, `curve`, `gameplay_ability`, `gameplay_controller`, `input_action`, `input_modifier`, `input_mapping`, `input_action_set`, `scene`, and 2 save documents a runtime writes, `gc_snapshot` and `world_save` (§14). They are closed (`additionalProperties: false`): an unknown field is an error. Entity keys are PascalCase (`DurationPolicy`, `GrantedTags`). |
+| `schemas/<type>.json` / `.yaml` | Per-type JSON Schemas (Draft-07), 13 types: 11 entity types, `attribute_set`, `gameplay_tag`, `gameplay_effect`, `curve`, `gameplay_ability`, `gameplay_controller`, `input_action`, `input_modifier`, `input_mapping`, `input_action_set`, `scene`, and 2 save documents a runtime writes, `gc_snapshot` and `world_save` (§14). They are closed (`additionalProperties: false`): an unknown field is an error. Entity keys are lowerCamelCase (`durationPolicy`, `grantedTags`). |
 | `schemas/bundle.json` | All schemas in one self-contained document; validate any entity **offline** against it. |
 | `schemas/manifest/*.schema.json` | Meta-schemas for the manifests above, so you can validate what you vendor. |
 | `conformance/valid/` + `conformance/invalid/` | Labelled corpus to test your loader/validator against. The world saves there (`world_save_*.json`) serve the schema only: their scene `SchemaFixture` and the data they name are not in the repo, so they are not loadable. |
@@ -79,7 +79,7 @@ Run the shipped `conformance/` corpus through the same code to confirm your vali
 every `valid/` entity should pass and every `invalid/` entity should fail.
 
 Schema validity is per document. That the documents refer to each other correctly — an
-ability's `Cost` names an effect that exists, every tag is in the registry — is a separate
+ability's `cost` names an effect that exists, every tag is in the registry — is a separate
 check: `checkReferences` in `@ugas/spec`, or `scripts/check_example_references.py <directory>`
 from a source checkout.
 

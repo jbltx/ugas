@@ -1,11 +1,11 @@
 {
   "id": "S36-a-snapshot-of-another-controller-is-refused",
   "series": "S",
-  "title": "A document whose OwnerActorID is not the controller's: the load is refused as unknown-reference",
+  "title": "A document whose ownerActorId is not the controller's: the load is refused as unknown-reference",
   "spec": [
     "14.4.1"
   ],
-  "comment": "OwnerActorID is hero; the controller's identity is controller. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "comment": "ownerActorId is hero; the controller's identity is controller. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
   "world": {
     "attributes": [
       {

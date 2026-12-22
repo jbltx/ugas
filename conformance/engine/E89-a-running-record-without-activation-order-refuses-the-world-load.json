@@ -1,13 +1,13 @@
 {
   "id": "E89-a-running-record-without-activation-order-refuses-the-world-load",
   "series": "E",
-  "title": "A world save with a running record that carries no ActivationOrder is refused as malformed",
+  "title": "A world save with a running record that carries no activationOrder is refused as malformed",
   "spec": [
     "14.3.5",
     "14.4.1",
     "14.6"
   ],
-  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, ActivationOrder 1) and b with Shield (3 left, ActivationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here has no ActivationOrder on b's record. In a lone snapshot that is allowed (none of its running records carries one); in a world save every running record carries one (14.3.5). The load is refused as a whole and changes nothing (14.4.1): a's Shield goes on and expires at 4, and b never has one: Armor 10 at 2, where D would give 60.",
+  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The valid document, D, is a world save of the Yard at Time 1: a with Shield (2 left, activationOrder 1) and b with Shield (3 left, activationOrder 2). Loaded, D would give a Armor 60 until 3 and b Armor 60 until 4. The document here has no activationOrder on b's record. In a lone snapshot that is allowed (none of its running records carries one); in a world save every running record carries one (14.3.5). The load is refused as a whole and changes nothing (14.4.1): a's Shield goes on and expires at 4, and b never has one: Armor 10 at 2, where D would give 60.",
   "world": {
     "configurations": [
       {

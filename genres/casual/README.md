@@ -35,7 +35,7 @@ is designed from first principles and grounded in the genre's standard mechanics
 | `entities/ability_prestige.yaml` | `GA_Prestige`: reset for a permanent multiplier; gated by `Meta.State.PrestigeReady` |
 | `entities/ability_play.yaml` | `GA_Play`: spend energy to play an active round |
 | `entities/ability_boost.yaml` | `GA_Boost`: apply `GE_DoubleIncome`; no cost, 300 s cooldown |
-| `entities/gameplay_controller.yaml` | Profile configuration: `State.Alive` in `OwnedTags`, startup effects for the two ticks, 3 mines + 1 factory and one prestige |
+| `entities/gameplay_controller.yaml` | Profile configuration: `State.Alive` in `ownedTags`, startup effects for the two ticks, 3 mines + 1 factory and one prestige |
 | `entities/input_actions.yaml` | Tap, BuyGenerator, Prestige, Play, Boost input actions |
 | `entities/input_action_set_idle.yaml` | `Idle`: the single touch-first idle input context |
 | `entities/input_mapping_idle_touch.yaml` | Touch bindings: whole-screen tap + on-screen economy buttons |
@@ -60,8 +60,8 @@ Summarised from the "Engine seams" section of `spec.adoc` (core spec §15.5):
 
 - **Execution calculation** `ExecCalc_OfflineProgress`: the offline "welcome back" payout; the title sets `OfflineSeconds` and applies `GE_OfflineProgress` on resume.
 - **Attribute thresholds**: apply `GE_PrestigeReady` when `LifetimeCurrency` (maintained by the title) reaches the prestige requirement; apply `GE_OutOfEnergy` at `Energy` 0 and remove it above 0.
-- **Prestige reset**: after `GA_Prestige`, zero `Currency` / `LifetimeCurrency`, remove the generator effects and `GE_PrestigeReady`, reset `Stage` / `Level`.
-- **Progression**: advancing `Stage` / `Level`.
+- **Prestige reset**: after `GA_Prestige`, zero `Currency` / `LifetimeCurrency`, remove the generator effects and `GE_PrestigeReady`, reset `Stage` / `level`.
+- **Progression**: advancing `Stage` / `level`.
 - **Boost reward source**: firing the `Boost` action once the booster is earned.
 - **Input-modifier calculator** `InputMod_TapDebounce`.
 

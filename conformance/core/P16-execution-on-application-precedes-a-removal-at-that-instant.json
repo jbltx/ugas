@@ -5,7 +5,7 @@
   "spec": [
     "9.3"
   ],
-  "comment": "9.3 rules 1 and 6. The execution added by ExecuteOnApplication is part of the application, so it is not one of the scheduled executions a removal at that instant prevents. Burn and Chill are both applied at t = 2 and removed at t = 2. Burn executes on application: one execution, Health 95, and the write is permanent. Chill does not: its first execution would be due at 3, so it never executes and Mana stays 100. Neither holds its tag at the end of the instant, and nothing executes at 3 or 4.",
+  "comment": "9.3 rules 1 and 6. The execution added by executeOnApplication is part of the application, so it is not one of the scheduled executions a removal at that instant prevents. Burn and Chill are both applied at t = 2 and removed at t = 2. Burn executes on application: one execution, Health 95, and the write is permanent. Chill does not: its first execution would be due at 3, so it never executes and Mana stays 100. Neither holds its tag at the end of the instant, and nothing executes at 3 or 4.",
   "world": {
     "attributes": [
       {

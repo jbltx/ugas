@@ -41,7 +41,7 @@ tags:
     description: Source is engaged with an elite enemy
     allowMultiple: false
   - tag: Immunity.Physical
-    description: Target refuses GE_BasicAttackDamage (its ApplicationBlockedTags)
+    description: Target refuses GE_BasicAttackDamage (its applicationBlockedTags)
     allowMultiple: false
   - tag: Immunity.Fire
     description: Target ignores incoming fire damage
@@ -74,7 +74,7 @@ tags:
 
   # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
   - tag: State.Alive
-    description: Entity is alive and active; controller OwnedTags
+    description: Entity is alive and active; controller ownedTags
     allowMultiple: false
   - tag: State.Dead
     description: Entity is dead; granted by GE_Dead, blocks abilities and the OnFoot action set

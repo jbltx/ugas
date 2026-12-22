@@ -6,7 +6,7 @@
     "9.1",
     "17.3"
   ],
-  "comment": "Blast as in E102, without MaxTargets. caster is on team blue at the origin; g is on team red at 20 units, with the startup tag State.Shielded. At 1 caster applies Blast to itself: the query returns nobody (g is at 20, the Radius is 10). The area application is made, with no target: nothing failed, there was nobody to apply to. At 2 g moves to 5 units. At 3 caster applies Blast again: the query returns g, whose application fails on State.Shielded (9.1 test 2). The area application is made, with one target, rejected. g reads 100 throughout. Neither application leaves an event of Blast on caster. A runtime that reports an empty or wholly refused area application as rejected fails the two application checks and nothing else, which is why they are the point of the scenario.",
+  "comment": "Blast as in E102, without maxTargets. caster is on team blue at the origin; g is on team red at 20 units, with the startup tag State.Shielded. At 1 caster applies Blast to itself: the query returns nobody (g is at 20, the Radius is 10). The area application is made, with no target: nothing failed, there was nobody to apply to. At 2 g moves to 5 units. At 3 caster applies Blast again: the query returns g, whose application fails on State.Shielded (9.1 test 2). The area application is made, with one target, rejected. g reads 100 throughout. Neither application leaves an event of Blast on caster. A runtime that reports an empty or wholly refused area application as rejected fails the two application checks and nothing else, which is why they are the point of the scenario.",
   "world": {
     "configurations": [
       {

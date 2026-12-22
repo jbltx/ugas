@@ -1,6 +1,6 @@
 # Example: Gameplay Controller configurations (§4.6)
 # The two controllers the arena scene places (arena_scene.yaml references them by Name).
-# These are configurations, not snapshots: no handles, no current values. OwnedTags are tags the
+# These are configurations, not snapshots: no handles, no current values. ownedTags are tags the
 # controller always has; they are granted through a runtime-generated Infinite effect (§4.3).
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json

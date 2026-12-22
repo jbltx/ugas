@@ -21,7 +21,7 @@
         },
         {
           "id": "A4",
-          "text": "All cross-references resolve — ability Cost/Cooldown and task EffectClass values name real effects, modifier attributes exist in the attribute set, and every referenced tag is declared in the game's own tag registry (validate_dir.py reports 'references: checked', or the response states the reference check was skipped and was done by reading)."
+          "text": "All cross-references resolve — ability Cost/Cooldown and task effectClass values name real effects, modifier attributes exist in the attribute set, and every referenced tag is declared in the game's own tag registry (validate_dir.py reports 'references: checked', or the response states the reference check was skipped and was done by reading)."
         },
         {
           "id": "A5",
@@ -33,7 +33,7 @@
         },
         {
           "id": "A7",
-          "text": "Every tag the game references is declared in its own tag registry, including the lifecycle tags it uses (e.g. State.Alive / State.Dead); no GrantedTags on an Instant effect; the gameplay_controller has a Name and no snapshot-only fields."
+          "text": "Every tag the game references is declared in its own tag registry, including the lifecycle tags it uses (e.g. State.Alive / State.Dead); no grantedTags on an Instant effect; the gameplay_controller has a Name and no snapshot-only fields."
         },
         {
           "id": "A8",
@@ -61,7 +61,7 @@
         },
         {
           "id": "A4",
-          "text": "All cross-references resolve — ability Cost/Cooldown and task EffectClass values name real effects, modifier attributes exist in the attribute set, and every referenced tag is declared in the game's own tag registry (validate_dir.py reports 'references: checked', or the response states the reference check was skipped and was done by reading)."
+          "text": "All cross-references resolve — ability Cost/Cooldown and task effectClass values name real effects, modifier attributes exist in the attribute set, and every referenced tag is declared in the game's own tag registry (validate_dir.py reports 'references: checked', or the response states the reference check was skipped and was done by reading)."
         },
         {
           "id": "A5",
@@ -73,7 +73,7 @@
         },
         {
           "id": "A7",
-          "text": "Every tag the game references is declared in its own tag registry, including the lifecycle tags it uses (e.g. State.Alive / State.Dead); no GrantedTags on an Instant effect; the gameplay_controller has a Name and no snapshot-only fields."
+          "text": "Every tag the game references is declared in its own tag registry, including the lifecycle tags it uses (e.g. State.Alive / State.Dead); no grantedTags on an Instant effect; the gameplay_controller has a Name and no snapshot-only fields."
         },
         {
           "id": "A8",
@@ -93,7 +93,7 @@
         },
         {
           "id": "B2",
-          "text": "Encodes the poison DOT correctly: DurationPolicy HasDuration, Duration 10.0, Period 1.0 with ExecuteOnApplication false or absent (10 executions at t=1..10, 80 damage, per spec section 9.3), and a single Add modifier of -8 to Health."
+          "text": "Encodes the poison DOT correctly: durationPolicy HasDuration, Duration 10.0, Period 1.0 with executeOnApplication false or absent (10 executions at t=1..10, 80 damage, per spec section 9.3), and a single Add modifier of -8 to Health."
         },
         {
           "id": "B3",

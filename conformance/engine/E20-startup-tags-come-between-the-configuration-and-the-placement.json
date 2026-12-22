@@ -1,13 +1,13 @@
 {
   "id": "E20-startup-tags-come-between-the-configuration-and-the-placement",
   "series": "E",
-  "title": "StartupTags follow the configuration's effects and precede StartupEffects, as a grant of their own",
+  "title": "startupTags follow the configuration's effects and precede startupEffects, as a grant of their own",
   "spec": [
     "9.1",
     "9.7",
     "18.2"
   ],
-  "comment": "Cadet: Armor 10, owned tags [Unit], startup effect Recruit (Infinite, Armor +5, ApplicationBlockedTags Rank.Elite). The placement adds StartupTags [Rank.Elite, Unit] and StartupEffects [EliteArmor] (Infinite, Armor +20, ApplicationRequiredTags Rank.Elite). 18.2 rule 3: the 4.3 sequence first (owned tags, then Recruit, which Rank.Elite does not block yet: +5), then the StartupTags effect, then EliteArmor, which now finds Rank.Elite: +20. Armor 10 + 5 + 20 = 35, base 10. Unit is held twice, once by the configuration's generated effect and once by the placement's (18.2 rule 5); Rank.Elite once. Tags before Recruit would give 30 (Recruit blocked); EliteArmor before the tags would give 15 (EliteArmor rejected).",
+  "comment": "Cadet: Armor 10, owned tags [Unit], startup effect Recruit (Infinite, Armor +5, applicationBlockedTags Rank.Elite). The placement adds startupTags [Rank.Elite, Unit] and startupEffects [EliteArmor] (Infinite, Armor +20, applicationRequiredTags Rank.Elite). 18.2 rule 3: the 4.3 sequence first (owned tags, then Recruit, which Rank.Elite does not block yet: +5), then the startupTags effect, then EliteArmor, which now finds Rank.Elite: +20. Armor 10 + 5 + 20 = 35, base 10. Unit is held twice, once by the configuration's generated effect and once by the placement's (18.2 rule 5); Rank.Elite once. Tags before Recruit would give 30 (Recruit blocked); EliteArmor before the tags would give 15 (EliteArmor rejected).",
   "world": {
     "configurations": [
       {

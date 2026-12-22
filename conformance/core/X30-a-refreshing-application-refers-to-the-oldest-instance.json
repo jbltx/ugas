@@ -5,7 +5,7 @@
   "spec": [
     "9.6"
   ],
-  "comment": "Bleed with MaxInstances 2 and RefreshDuration, applied at 0 and 1. The application at 2 is refreshed: both ends become 8, and it returns the handle of the oldest instance (9.6 \"At the cap\"). Its remove_at at 3 removes that instance, the one applied at 0. The other one stays and expires at 8.",
+  "comment": "Bleed with maxInstances 2 and RefreshDuration, applied at 0 and 1. The application at 2 is refreshed: both ends become 8, and it returns the handle of the oldest instance (9.6 \"At the cap\"). Its remove_at at 3 removes that instance, the one applied at 0. The other one stays and expires at 8.",
   "world": {
     "attributes": [
       {
