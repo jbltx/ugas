@@ -16,15 +16,15 @@ Cues are triggered by Tags following the `GameplayCue.*` convention:
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_effect.json
-Name: "GE_FireDamage"
-DurationPolicy: Instant
-Modifiers:
-  - Attribute: "Health"
-    Operation: Add
-    Magnitude:
-      Type: ScalableFloat
-      Value: -25.0
-GameplayCues:
+name: "GE_FireDamage"
+durationPolicy: Instant
+modifiers:
+  - attribute: "Health"
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -25.0
+gameplayCues:
   - "GameplayCue.Impact.Fire"
 ----
 
@@ -79,7 +79,7 @@ Every cue notification carries a `CueContext`:
 enum CueNotifyType { Execute, Add, Remove }
 
 struct CueContext {
-  /** The cue tag, as listed in the effect's GameplayCues */
+  /** The cue tag, as listed in the effect's gameplayCues */
   CueTag: Tag;
 
   /** The notification type */
@@ -88,7 +88,7 @@ struct CueContext {
   /** The GC the effect instance is active on */
   Target: GameplayController;
 
-  /** The effect definition's Name */
+  /** The effect definition's name */
   EffectName: string;
 
   /** The Level of the effect instance (§9.9) */
@@ -113,7 +113,7 @@ The Cue Manager is a client-side system responsible for:
 3. Instantiating and managing Cue resources
 4. Pooling frequently-used Cues for performance
 
-A looping cue is identified by the pair (target GC, cue tag), not by the handle of the effect that triggered it. Cue tags use the reference-counting rule of §9.7 on their own count: the runtime counts, per GC, the active effect instances that carry a given cue tag in their `GameplayCues`, sends `Add` only when that count goes `0 → 1` and `Remove` only when it goes `1 → 0`. That count is not the count of any granted tag. Two effects that carry the same looping cue on the same target therefore share one cue instance, which stops when the last of them is removed. A burst cue (`Execute`) has no lifetime and is not tracked.
+A looping cue is identified by the pair (target GC, cue tag), not by the handle of the effect that triggered it. Cue tags use the reference-counting rule of §9.7 on their own count: the runtime counts, per GC, the active effect instances that carry a given cue tag in their `gameplayCues`, sends `Add` only when that count goes `0 → 1` and `Remove` only when it goes `1 → 0`. That count is not the count of any granted tag. Two effects that carry the same looping cue on the same target therefore share one cue instance, which stops when the last of them is removed. A burst cue (`Execute`) has no lifetime and is not tracked.
 
 [source,typescript]
 ----
@@ -178,13 +178,13 @@ class GameplayCueManager {
 
 The runtime sends three notifications: `Execute`, `Add` and `Remove`.
 
-_Counting._ For each GC and each cue tag, the runtime counts the active effect instances on that GC that carry the cue tag in their `GameplayCues`. `Add` is sent when the count goes `0 → 1`. `Remove` is sent when it goes `1 → 0`. No notification is sent for other changes of the count. A cue tag listed twice in one effect's `GameplayCues` counts once and is notified once: an Instant effect that lists it twice sends one `Execute`.
+_Counting._ For each GC and each cue tag, the runtime counts the active effect instances on that GC that carry the cue tag in their `gameplayCues`. `Add` is sent when the count goes `0 → 1`. `Remove` is sent when it goes `1 → 0`. No notification is sent for other changes of the count. A cue tag listed twice in one effect's `gameplayCues` counts once and is notified once: an Instant effect that lists it twice sends one `Execute`.
 
 _Which notification an effect produces._
 
 * An `Instant` effect sends `Execute` once, on application.
 * A `HasDuration` or `Infinite` effect sends `Add` and `Remove` by the count above.
-* A periodic effect sends `Add` and `Remove` for its lifetime like any durational effect. In addition it sends `Execute` at every periodic execution. This includes the execution on application when `ExecuteOnApplication` applies; that `Execute` is sent after the `Add`.
+* A periodic effect sends `Add` and `Remove` for its lifetime like any durational effect. In addition it sends `Execute` at every periodic execution. This includes the execution on application when `executeOnApplication` applies; that `Execute` is sent after the `Add`.
 
 A cue implementation handles the notifications it has a handler for and ignores the others. A looping-only cue ignores `Execute`. A burst-only cue ignores `Add` and `Remove`.
 
@@ -194,7 +194,7 @@ _Context._ Every notification carries the context of the effect instance that ca
 
 _Order._ A cue notification is emitted immediately after the effect event that causes it: the application, a periodic execution, an expiry, or a removal. Notifications follow processing order. When one effect event causes several notifications, they are sent in the order the effect's `GameplayCues` lists the cue tags.
 
-_State._ The runtime MUST let its host read the cue state of a GC without a notification. `GetActiveCues(gc)` returns one `CueContext` for each cue tag whose count on the GC is at least `1`. Each has `NotifyType: Add`, the current tick time as `Time`, and the `EffectName`, `Level` and `EffectContext` of one instance: among the running instances that carry the tag, the one that became active first. For a restored instance, that context is the one its record holds (§14.3.2). The entries are in the order those instances became active; two cue tags of one instance are in the order its effect's `GameplayCues` lists them. Reading the state sends nothing and changes no count. A Cue Manager that starts to follow a GC whose applications it did not see, after a restore (§14.4), a reconnection or its own late creation, starts its looping cues from this list. After a restore (§14.4) or a world load (§14.6) it first handles every notification sent before it, then reads the list. It also stops the looping cues it runs for that GC that the list does not have, and after a world load, with `StopLoopingCuesOf`, those of every GC the load ended whose identity no instance of the world has: neither sent a `Remove`.
+_State._ The runtime MUST let its host read the cue state of a GC without a notification. `GetActiveCues(gc)` returns one `CueContext` for each cue tag whose count on the GC is at least `1`. Each has `NotifyType: Add`, the current tick time as `Time`, and the `EffectName`, `Level` and `EffectContext` of one instance: among the running instances that carry the tag, the one that became active first. For a restored instance, that context is the one its record holds (§14.3.2). The entries are in the order those instances became active; two cue tags of one instance are in the order its effect's `gameplayCues` lists them. Reading the state sends nothing and changes no count. A Cue Manager that starts to follow a GC whose applications it did not see, after a restore (§14.4), a reconnection or its own late creation, starts its looping cues from this list. After a restore (§14.4) or a world load (§14.6) it first handles every notification sent before it, then reads the list. It also stops the looping cues it runs for that GC that the list does not have, and after a world load, with `StopLoopingCuesOf`, those of every GC the load ended whose identity no instance of the world has: neither sent a `Remove`.
 
 _Prediction replay._ A client's rollback and replay (§13.8.5) send no notification of their own: `Execute` from replayed frames is dropped, and `Add`/`Remove` follow the net change of the count across the rollback and replay.
 

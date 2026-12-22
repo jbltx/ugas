@@ -98,14 +98,14 @@ Steps 1 and 3 clamp the Attributes in the order of their dependencies (§9.4.2):
 clamped after every Attribute written by the execution that it depends on, whether through a bound
 that references it (§5.4), through a live magnitude, or through a chain of these. Among Attributes
 that do not depend on one another, the order is that of their first write in step 2. So when `A` has
-`Max: "B"`, `B` holds a live modifier backed by `C`, and one execution writes `A` then `C`, `C` is
+`max: "B"`, `B` holds a live modifier backed by `C`, and one execution writes `A` then `C`, `C` is
 clamped before `A`. Step 1 matters when a bound has dropped since the
 Base Value was last written (§5.4). These per-operation rules are *total*: an
 implementation MUST NOT silently drop any operation (a `Multiply` on an Instant effect is a Base-Value
 scale, not a no-op). An Instant `Multiply` with magnitude `0` is the identity (`stem:[times 1]`).
 
 Giving an Attribute the Base Value it starts with is *not* a write. That value — the Attribute's
-`DefaultBaseValue`, a Base Value set by a controller configuration (§4.2) or a scene placement
+`defaultBaseValue`, a Base Value set by a controller configuration (§4.2) or a scene placement
 (§18.2), or one restored from a snapshot (§14) — is stored as given, even when it lies outside the
 bounds. The Current Value reads clamped (§5.3), and the first write re-clamps (step 1). A `Health`
 that starts at `100` under a `MaxHealth` of `80` therefore reads `80`, and reads `100` once a startup
@@ -136,7 +136,7 @@ V_{current} = \max\left( V_{min},\ \min\left( V_{max},\ \left( V_{base} + \sum a
 Where:
 - stem:[V_{base}] = Base Value
 - stem:[a_i] = Pre-multiply flat additive modifiers (`Add` operations)
-- stem:[C] = the set of distinct Channel values among active `Multiply` modifiers; each modifier without a `Channel` belongs to its own unique implicit singleton channel
+- stem:[C] = the set of distinct Channel values among active `Multiply` modifiers; each modifier without a `channel` belongs to its own unique implicit singleton channel
 - stem:[m_k] = signed bonus magnitude for each `Multiply` modifier (e.g., `+0.25` for a +25% bonus, `−0.25` for a 25% penalty)
 - stem:[b_l] = Post-multiply flat additive modifiers (`AddPost` operations; very rare)
 - stem:[V_{min}], stem:[V_{max}] = clamping constraints
@@ -152,9 +152,9 @@ V_{current} = \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \left(1 
 
 The channel product stem:[\prod_{c \in C}\!\left(1 + \sum_{k \in c} m_k\right)] is how the "damage bucket" design is expressed at the pipeline level:
 
-- _Same channel → bonuses ADD._ All `Multiply` modifiers sharing a `Channel` value contribute their magnitudes additively. The channel's effective factor is `1 + sum of magnitudes`. Two +20% bonuses in the same channel yield ×1.40, not ×1.44.
+- _Same channel → bonuses ADD._ All `Multiply` modifiers sharing a `channel` value contribute their magnitudes additively. The channel's effective factor is `1 + sum of magnitudes`. Two +20% bonuses in the same channel yield ×1.40, not ×1.44.
 - _Different channels → factors MULTIPLY._ Each channel produces one effective factor; those factors are multiplied together. A ×1.40 channel and a ×1.30 channel yield ×1.82.
-- _No channel → isolated singleton._ A `Multiply` modifier without a `Channel` is in its own implicit channel, so its contribution is `1 + magnitude` — independent of all other modifiers.
+- _No channel → isolated singleton._ A `Multiply` modifier without a `channel` is in its own implicit channel, so its contribution is `1 + magnitude` — independent of all other modifiers.
 
 This is the primary tool for preventing linear power creep: bonuses from the same source category (e.g., "damage bonuses from gear") are additive within a channel, while bonuses from categorically different sources (e.g., "gear bonuses" vs. "legendary powers") are multiplicative across channels.
 
@@ -164,7 +164,7 @@ The order of operations is CRITICAL for deterministic results:
 
 1. Sum all flat additive modifiers (`Add`): `flat = ΣAdd`
 2. Apply flat additions to Base Value: `value = Base + flat`
-3. Group `Multiply` modifiers by `Channel`. For each channel, sum the magnitudes: `channel_factor = 1 + Σm_k`
+3. Group `Multiply` modifiers by `channel`. For each channel, sum the magnitudes: `channel_factor = 1 + Σm_k`
 4. Multiply all channel factors together and apply: `value *= Π channel_factor`
 5. Add sum of all post-multiply flat additive modifiers (`AddPost`): `value += ΣAddPost`
 6. Apply `Override` modifiers (if any, replacing the result) — see conflict resolution below
@@ -174,10 +174,10 @@ The order of operations is CRITICAL for deterministic results:
 
 When multiple active Override modifiers target the same Attribute simultaneously, implementations MUST resolve the conflict deterministically using the following ordered rules:
 
-1. _Priority wins_: The Override modifier from the `GameplayEffect` with the highest `Priority` value replaces the result. Lower-priority Overrides are ignored for that Attribute.
-2. _Last-applied wins on tie_: If two or more competing Override modifiers share the same `Priority`, the one from the most recently applied effect wins (LIFO order, determined by application timestamp). An instance that waited in a `RunInSequence` queue counts from when it started running (§9.6).
+1. _Priority wins_: The Override modifier from the `GameplayEffect` with the highest `priority` value replaces the result. Lower-priority Overrides are ignored for that Attribute.
+2. _Last-applied wins on tie_: If two or more competing Override modifiers share the same `priority`, the one from the most recently applied effect wins (LIFO order, determined by application timestamp). An instance that waited in a `RunInSequence` queue counts from when it started running (§9.6).
 
-`Priority` defaults to `0`. Effects intended to be overrideable by other effects should use lower priority values (e.g. `-10`); effects that must always dominate should use higher values (e.g. `100`).
+`priority` defaults to `0`. Effects intended to be overrideable by other effects should use lower priority values (e.g. `-10`); effects that must always dominate should use higher values (e.g. `100`).
 
 > _Example:_ A "Freeze" effect sets `MoveSpeed` Override to `0` at Priority `10`. A "Slow` effect also sets an Override to `50` at Priority `5`. The Freeze wins because `10 > 5`. If a "Root" effect then sets an Override to `0` at Priority `10`, it ties with Freeze — the more recently applied effect's Override is used, but the end result is identical.
 
@@ -187,10 +187,10 @@ Given:
 - Base Value: 100
 - `Add` Modifier 1: +20
 - `Add` Modifier 2: +10
-- `Multiply` Modifier 1: +0.10, `Channel: "Gear"`
-- `Multiply` Modifier 2: +0.15, `Channel: "Gear"`
-- `Multiply` Modifier 3: +0.50, `Channel: "Legendary"`
-- `Multiply` Modifier 4: +1.00, no `Channel` (implicit singleton)
+- `Multiply` Modifier 1: +0.10, `channel: "Gear"`
+- `Multiply` Modifier 2: +0.15, `channel: "Gear"`
+- `Multiply` Modifier 3: +0.50, `channel: "Legendary"`
+- `Multiply` Modifier 4: +1.00, no `channel` (implicit singleton)
 - No `AddPost`, no `Override`
 
 Calculation:
@@ -210,7 +210,7 @@ Current Value = 487.5
 
 Note that the two `Gear` modifiers *add* their magnitudes into a single ×1.25 factor rather than
 compounding as `1.10 × 1.15`, while the separate channels multiply — this is the power-creep control
-described above. A modifier with no `Channel` is its own singleton, not a member of a shared global
+described above. A modifier with no `channel` is its own singleton, not a member of a shared global
 channel.
 
 ==== 5.4 Clamping and Bounds
@@ -222,9 +222,8 @@ Static Values::
 
 [source,yaml]
 ----
-Clamping:
-  Min: 0.0
-  Max: 100.0
+min: 0.0
+max: 100.0
 ----
 
 Dependent Attribute References::
@@ -232,9 +231,8 @@ Dependent Attribute References::
 
 [source,yaml]
 ----
-Clamping:
-  Min: 0.0
-  Max: "MaxHealth"  # References another attribute
+min: 0.0
+max: "MaxHealth"  # References another attribute
 ----
 
 When a constraint references another Attribute:
@@ -247,7 +245,7 @@ the Current Value (step 7 of the pipeline), so a bound resolves to the value a r
 referenced Attribute would observe, not to its unclamped pipeline result. Resolving against
 the unclamped result would let a dependent Attribute exceed the very bound it references: if
 `MaxHealth` is itself capped at `200` and carries a `+500` buff, `Health` bounded by
-`Max: "MaxHealth"` MUST be limited to `200`, not to `700`.
+`max: "MaxHealth"` MUST be limited to `200`, not to `700`.
 
 Because a Current Value includes the referenced Attribute's active modifiers, a bound is
 *temporary* when they are. A bound that moves does not by itself rewrite a stored Base Value:
@@ -255,7 +253,7 @@ the Base Value is only ever changed by a write (§5.2), while the Current Value 
 the bound as it resolves at each recalculation. Two consequences follow, and implementations
 MUST exhibit both:
 
-* *A bound that drops and comes back costs nothing.* `Health` is `100` with `Max: "MaxHealth"`,
+* *A bound that drops and comes back costs nothing.* `Health` is `100` with `max: "MaxHealth"`,
   and a debuff lowers `MaxHealth` to `60`. The Current Value reads `60`; the Base Value is still
   `100`. When the debuff expires with no write in between, `Health` reads `100` again.
 * *A write re-clamps first.* Every Base Value write starts by clamping the stored Base Value to
@@ -266,8 +264,8 @@ MUST exhibit both:
   bound, and that result is permanent — the Base Value does not recover when the modifier
   expires. Implementations SHOULD surface this in tooling, as it is a common source of surprise.
 
-> _Note:_ When a resolved `Min` exceeds a resolved `Max`, `Min` wins. This follows from
-the §5.3 formula stem:[max(V_{min}, min(V_{max}, x))], in which the `Min` clamp is applied
+> _Note:_ When a resolved `min` exceeds a resolved `max`, `min` wins. This follows from
+the §5.3 formula stem:[max(V_{min}, min(V_{max}, x))], in which the `min` clamp is applied
 last. Dynamic bounds make the case reachable, so implementations MUST NOT reverse the order.
 
 ==== 5.5 Attribute Metadata
@@ -338,23 +336,22 @@ GC.UnregisterAttributeChangeObserver(
 
 ==== 5.7 Schema Definition
 
-An Attribute is written as an entry of an Attribute Set's `Attributes` (§6.2), in this shape. It is
+An Attribute is written as an entry of an Attribute Set's `attributes` (§6.2), in this shape. It is
 not a document of its own.
 
 [source,yaml]
 ----
 Attribute:
-  Name: string              # Required: Unique identifier
-  DefaultBaseValue: float   # Required: Initial base value
-  Category: enum            # Optional: Resource | Statistic | Meta
-  Clamping:                 # Optional: Value constraints
-    Min: float | string     # Static value or attribute reference
-    Max: float | string     # Static value or attribute reference
-  ReplicationMode: enum     # Optional: None | OwnerOnly | All
-  Metadata:                 # Optional: Additional configuration
-    DisplayName: string     # Human-readable name
-    Description: string     # Tooltip description
-    UICategory: string      # UI grouping
+  name: string              # Required: Unique identifier
+  defaultBaseValue: float   # Required: Initial base value
+  category: enum            # Optional: Resource | Statistic | Meta
+  min: float | string       # Optional: Static value or attribute reference
+  max: float | string       # Optional: Static value or attribute reference
+  replicationMode: enum     # Optional: None | OwnerOnly | All
+  metadata:                 # Optional: Additional configuration
+    displayName: string     # Human-readable name
+    description: string     # Tooltip description
+    uiCategory: string      # UI grouping
 ----
 
 '''

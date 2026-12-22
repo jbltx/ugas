@@ -54,7 +54,7 @@ struct SpatialAnchor {
 
 The Avatar (§4.2) is the canonical source of a GC's anchor: a spatially-present GC's anchor position
 is its Avatar's world position. A GC MAY also expose an anchor without an Avatar — for example
-a placement given a `Position` (§18.2). `EffectContext.WorldOrigin` (§9.9) is the
+a placement given a `position` (§18.2). `EffectContext.WorldOrigin` (§9.9) is the
 position of a positional effect application: an area application supplied with one takes it as its
 origin (§17.3).
 
@@ -63,7 +63,7 @@ as for a region's box, §17.4); with no `Orientation` it is `[0, 0, 1]`. Directi
 the cone of an area application (§17.3) and a forward field of view (§17.5). A GC with no anchor has
 no facing. Data, such as a scene (§18), is written in the data's frame, in which an identity
 `Orientation` faces `[0, 0, 1]`. A host converts positions and orientations between its engine's frame and the data's,
-so a placement with no `Rotation` faces `[0, 0, 1]` of the data whatever axis its engine calls
+so a placement with no `rotation` faces `[0, 0, 1]` of the data whatever axis its engine calls
 forward.
 
 * A GC's anchor, when it has one, MUST reflect its Avatar's current world position and orientation at the
@@ -143,7 +143,7 @@ interface SpatialQuery {
   Implementations SHOULD answer queries from a spatial partition (§17.6) rather than scanning all GCs.
 . *Boundary.* The surface of a shape belongs to it. An anchor exactly on the surface of a sphere,
   a box, a capsule or a cone is returned by the query, and a distance equal to a range is within
-  that range: a target at exactly `MaxRange` can be targeted (§17.3), and an anchor on the surface
+  that range: a target at exactly `maxRange` can be targeted (§17.3), and an anchor on the surface
   of a region is inside it (§17.4). Like the time resolution of §9.3 rule 7, this rule is exact
   while a runtime computes in finite precision: content whose outcome depends on an anchor lying
   exactly on a surface is portable only where the positions and the test are exact in every
@@ -152,17 +152,17 @@ interface SpatialQuery {
 ===== Team model (normative)
 
 `Allied`, `Hostile` and `Neutral` are answered by a _team model_. Every implementation MUST provide
-the one below as its default, so that data which says `Affiliation: Hostile` selects the same
+the one below as its default, so that data which says `affiliation: Hostile` selects the same
 targets on every runtime.
 
 . *Team.* A GC has at most one `Team`: a non-empty string, compared exactly. It comes from the
-  controller configuration's `Team` (§4.6); a scene placement's `Team` replaces it for that instance
+  controller configuration's `team` (§4.6); a scene placement's `team` replaces it for that instance
   (§18.2), and so does a team given by the code that creates a GC outside a scene.
 . *Relation.* For two different GCs: they are `Allied` when both have a `Team` and the two are
   equal, `Hostile` when both have a `Team` and the two differ, and `Neutral` when at least one has
   none. A GC is `Allied` with itself (_Self handling_ above).
 . *Fixed for the GC's lifetime.* `Team` is part of what a GC is created from, like its
-  `OwnedTags`: it is not Attribute or Tag state, no Effect changes it, and it is not saved (§14.2).
+  `ownedTags`: it is not Attribute or Tag state, no Effect changes it, and it is not saved (§14.2).
   A restored GC, and the copy of a GC on a client, take it from the same configuration or placement
   again, and code that created a GC with a team of its own names that team again.
 . *Replacing the model.* A title whose relations are not a partition into teams (reputation between
@@ -174,7 +174,7 @@ targets on every runtime.
 [NOTE]
 ====
 The remaining subsections build directly on this contract: range and area effects (§17.3) combine
-`OverlapSphere`/`OverlapCone` with a `MaxRange`; zones (§17.4) are standing region queries that apply
+`OverlapSphere`/`OverlapCone` with a `maxRange`; zones (§17.4) are standing region queries that apply
 effects on entry and remove them on exit; perception (§17.5) composes `OverlapSphere` with `LineOfSight`; partitioning
 (§17.6) is how an engine answers all of the above efficiently; and predicted spatial queries (§17.7)
 rely on the determinism of semantic rule 3.
@@ -187,21 +187,21 @@ model: an ability's *range* and an effect's *area* application.
 
 ===== Targeting range
 
-An ability MAY declare a `MaxRange` (schema §8.7). When it targets another GC, the activation is valid
-only while the target's anchor is within `MaxRange` of the instigator's anchor
+An ability MAY declare a `maxRange` (schema §8.7). When it targets another GC, the activation is valid
+only while the target's anchor is within `maxRange` of the instigator's anchor
 (`SpatialQuery.Distance`, §17.2):
 
 * A range-gated activation whose target is out of range MUST fail activation — it does not commit
   (§8.3). Under prediction the client MAY predict the range check, but the server's reachability
   validation (§13.7) is authoritative.
-* `MaxRange` absent or `0` means the ability is self-targeted or imposes no range gate.
+* `maxRange` absent or `0` means the ability is self-targeted or imposes no range gate.
 * Range is measured between anchors (§17.1); an instigator or target without an anchor is, by
   definition, out of range for a range-gated ability.
 
 ===== Area application
 
 By default an application of an effect is made to one GC and applies the effect to that GC
-(`ApplyGameplayEffectToTarget`, §4.5). An effect MAY instead declare an `Area` (schema §9). Every
+(`ApplyGameplayEffectToTarget`, §4.5). An effect MAY instead declare an `area` (schema §9). Every
 application of such an effect is an _area application_: the GC it is made to gives the place, one
 §17.2 query runs there, and the effect is applied to every GC the query returns. Those GCs are its
 _targets_. The GC the application is made to is a target only when the query returns it.
@@ -215,25 +215,25 @@ function ApplyAreaEffect(appliedTo: GC, instigator: GC, spec: EffectSpec, area: 
   if (!ExistsOnThisClock(appliedTo) || !NamedAsInstigator(instigator)) return notMade; // rule 1
   const origin = WorldOriginOf(spec) ?? AnchorOf(appliedTo)?.Position;   // rule 3
   if (origin == null) return notMade;
-  const facing = area.Shape === "Cone" ? FacingOf(instigator) : null;    // §17.1; none without an anchor
-  if (area.Shape === "Cone" && facing == null) return notMade;
-  const radius = Evaluate(area.Radius, instigator, appliedTo);           // once, last, rule 2
+  const facing = area.shape === "Cone" ? FacingOf(instigator) : null;    // §17.1; none without an anchor
+  if (area.shape === "Cone" && facing == null) return notMade;
+  const radius = Evaluate(area.radius, instigator, appliedTo);           // once, last, rule 2
   if (radius == null || !IsFinite(radius) || radius <= 0) return notMade;
-  // `Area` carries its filter as flat fields; there is no nested `Filter` object.
+  // `area` carries its filter as flat fields; there is no nested `filter` object.
   const filter: SpatialFilter = {
-    RequireTags: area.RequireTags,
-    ExcludeTags: area.ExcludeTags,
-    Affiliation: area.Affiliation ?? "ExcludeSelf",                      // relative to the instigator
+    RequireTags: area.requireTags,
+    ExcludeTags: area.excludeTags,
+    Affiliation: area.affiliation ?? "ExcludeSelf",                      // relative to the instigator
   };
   let hits: SpatialAnchor[];
-  if (area.Shape === "Cone") {
-    hits = query.OverlapCone(origin, facing, radius, area.HalfAngleDeg, filter);
+  if (area.shape === "Cone") {
+    hits = query.OverlapCone(origin, facing, radius, area.halfAngleDeg, filter);
   } else {
     hits = query.OverlapSphere(origin, radius, filter);
   }
   hits = hits.filter(a => !CleanupHasBegun(a.Owner));                    // rule 4
   hits = SortByDistanceThenCreationOrder(hits, origin);                  // total order, rule 5
-  if (area.MaxTargets > 0) hits = hits.slice(0, area.MaxTargets);
+  if (area.maxTargets > 0) hits = hits.slice(0, area.maxTargets);
   const targets: { Target: GC; Handle: ActiveEffectHandle }[] = [];
   for (const anchor of hits)                                             // each whole before the next
     targets.push({ Target: anchor.Owner, Handle: ApplyToOne(anchor.Owner, spec, origin) }); // rule 6
@@ -254,30 +254,30 @@ Normative:
   radius cannot be evaluated or is not finite and greater than zero. The radius is evaluated last:
   it is not evaluated for an area application that is not made for another reason. A target on
   another clock than the instigator's is still a target: its application is not made (§9.1), so it
-  is counted by `MaxTargets`, its handle is invalid and it draws no seed. An area application that is not made leaves nothing: it runs no query,
+  is counted by `maxTargets`, its handle is invalid and it draws no seed. An area application that is not made leaves nothing: it runs no query,
   makes no application, takes no handle, draws no seed (§9.5 rule 3) and causes no event and no cue.
 . *One query, one radius.* The target set MUST be resolved by a single query at the moment of the
   application: an area effect _snapshots_ who is in the area then, and anchors entering the shape
-  afterwards are not affected. `Area` is read when the effect is applied and at no other time: not
+  afterwards are not affected. `area` is read when the effect is applied and at no other time: not
   at a periodic execution, not when a waiting instance starts (§9.6), not at a restore (§14.4), not
   when an Avatar changes (§4.3). The query of an area application is not ambient: it runs at the
-  application, on current positions (§17.6). `Area.Radius` is evaluated once, before the query (§9.4.2). It MAY
-  be `AttributeBased`, so an upgrade or a stat can scale the radius: `Source: Source` reads the
-  instigator, and `Source: Target` reads the GC the application is made to.
+  application, on current positions (§17.6). `area.radius` is evaluated once, before the query (§9.4.2). It MAY
+  be `AttributeBased`, so an upgrade or a stat can scale the radius: `source: Source` reads the
+  instigator, and `source: Target` reads the GC the application is made to.
 . *Origin and direction.* The origin is `EffectContext.WorldOrigin` (§9.9) when the application
   supplies one (a ground-targeted cast, a projectile impact). Otherwise it is the anchor of the GC
   the application is made to; for a GC that applies the effect to itself, that is its own anchor.
   When neither gives a position, the area application is not made. Nothing else stands in for the
   origin: the anchor of the instigator is the origin only when the application is made to the
   instigator. A `Cone` points along the facing of the instigator's anchor (§17.1), whatever the
-  origin; a `Cone` whose instigator has no anchor is not made. `HalfAngleDeg` is not read for a
+  origin; a `Cone` whose instigator has no anchor is not made. `halfAngleDeg` is not read for a
   `Sphere`.
-. *Filter and self-inclusion.* `Area` carries its filter as the flat fields `RequireTags`,
-  `ExcludeTags` and `Affiliation`, which map onto a §17.2 `SpatialFilter`; affiliation is resolved
-  relative to the instigator. The instigator's own anchor is a candidate only when `Affiliation` is
+. *Filter and self-inclusion.* `area` carries its filter as the flat fields `requireTags`,
+  `excludeTags` and `affiliation`, which map onto a §17.2 `SpatialFilter`; affiliation is resolved
+  relative to the instigator. The instigator's own anchor is a candidate only when `affiliation` is
   `Any`, `Allied` or `SelfOnly`; `ExcludeSelf` (the default), `Hostile` and `Neutral` never include it.
   The GC the application is made to takes no part beyond rules 1 to 3: it exists and is on the
-  instigator's clock, it gives the origin when none is supplied, and it is what a `Source: Target` radius reads.
+  instigator's clock, it gives the origin when none is supplied, and it is what a `source: Target` radius reads.
   Unless the query returns it, the effect is not applied to it, its tags are not tested (§9.1) and it
   holds nothing of the application. When the query returns it, it is a target like any other. A GC
   whose cleanup has begun (§4.3) is returned to no area application. An area application made to such
@@ -290,16 +290,16 @@ Normative:
   takes its anchor, or with a supplied `WorldOrigin` until its cleanup is complete; after that it is
   not made, even with a supplied `WorldOrigin`.
 . *Order and truncation.* The resolved set is ordered by ascending distance from the origin, ties
-  broken by creation order (§17.2 rule 3). `MaxTargets`, when greater than `0`, keeps the first
-  `MaxTargets` of them. This order is total, so every conforming runtime truncates to the same
-  subset. A target whose application fails is still one of the targets: `MaxTargets` counted it, and
+  broken by creation order (§17.2 rule 3). `maxTargets`, when greater than `0`, keeps the first
+  `maxTargets` of them. This order is total, so every conforming runtime truncates to the same
+  subset. A target whose application fails is still one of the targets: `maxTargets` counted it, and
   no other anchor takes its place.
 . *One application per target.* The effect is applied to each target in that order, each as an
   application to a single target: with the tests of §9.1, the execution policy (§9.6) and, on a
   network, the §13.7 checks. Each is made in the name of the area application's instigator, with its
   spec: the same Level, the same `SetByCaller` values, the same source ability. The `WorldOrigin` of
   each is the origin of the area application. Such an application applies the effect to its one
-  target; it does not read `Area` again. Each application is complete, with its events dispatched
+  target; it does not read `area` again. Each application is complete, with its events dispatched
   (§9.8 rule 1), before the next begins, and reads its magnitudes at its own turn. One that fails
   changes nothing on its target (§9.1) and stops no other. On a network the §13.7 checks are made
   for each target's application, not for the GC the area application is made to. A predicting
@@ -313,13 +313,13 @@ Normative:
   cue of its own, made or not made: what is observed is what each of its applications does on its
   target (§9.8, §12.4). Its instigator and the GC it was made to are told nothing else.
 . *Who makes one.* An area application needs an instigator. A region applies its effects with none
-  (§17.4), so a region's `AppliedEffects` entry that names an effect with an `Area` is an authoring
-  error (§18.2). A `Cost` and a `Cooldown` effect are applied to the owner of their ability, so an
-  ability whose `Cost` or `Cooldown` effect declares an `Area` is an authoring error too (§8.3). A
-  startup effect that declares an `Area` is an area application like any other, made by the GC to
+  (§17.4), so a region's `appliedEffects` entry that names an effect with an `area` is an authoring
+  error (§18.2). A `cost` and a `cooldown` effect are applied to the owner of their ability, so an
+  ability whose `cost` or `cooldown` effect declares an `area` is an authoring error too (§8.3). A
+  startup effect that declares an `area` is an area application like any other, made by the GC to
   itself at the point of its initialisation that §4.3 and §18.2 give. Its query returns the GCs that
   exist at that moment: in a scene, the instances created before it, and itself when the
-  `Affiliation` includes it.
+  `affiliation` includes it.
 . Under client-side prediction an area application is predicted only if its query is deterministic
   (§17.2 rule 3, §17.7); otherwise it defers to server authority.
 
@@ -333,60 +333,60 @@ first-class, query-driven construct.
 [source,typescript]
 ----
 struct Region {
-  /** Region identity: unique among the regions of its loaded scene (§18.5), and the name a snapshot's `Regions` uses (§14.2). */
-  Name: string;
+  /** Region identity: unique among the regions of its loaded scene (§18.5), and the name a snapshot's `regions` uses (§14.2). */
+  name: string;
 
   /** The volume, as a §17.2 shape anchored in the world. */
-  Shape: "Sphere" | "Box" | "Capsule";
-  Origin: Vector3;             // sphere / box centre, or the point a capsule's end points are measured from
-  Radius?: float;              // Sphere and Capsule
-  HalfExtents?: Vector3;       // Box
-  Orientation?: Quaternion;    // Box; identity if absent
-  P0?: Vector3; P1?: Vector3;  // Capsule end points, as offsets from Origin
+  shape: "Sphere" | "Box" | "Capsule";
+  origin: Vector3;             // sphere / box centre, or the point a capsule's end points are measured from
+  radius?: float;              // Sphere and Capsule
+  halfExtents?: Vector3;       // Box
+  orientation?: Quaternion;    // Box; identity if absent
+  p0?: Vector3; p1?: Vector3;  // Capsule end points, as offsets from origin
 
-  /** Which GCs the region acts on: RequireTags and ExcludeTags only; empty = all spatial GCs. */
-  Filter?: { RequireTags?: GameplayTag[]; ExcludeTags?: GameplayTag[] };
+  /** Which GCs the region acts on: requireTags and excludeTags only; empty = all spatial GCs. */
+  filter?: { requireTags?: GameplayTag[]; excludeTags?: GameplayTag[] };
 
   /** Effects (by name) applied to a GC when its anchor enters the region; removed on exit. */
-  AppliedEffects?: string[];
+  appliedEffects?: string[];
 
   /**
    * Tags held by a GC while its anchor is inside the region. Shorthand for one
    * runtime-generated Infinite effect that grants exactly these tags (§9.7).
    */
-  GrantedTags?: GameplayTag[];
+  grantedTags?: GameplayTag[];
 }
 ----
 
-A region MUST declare at least one of `AppliedEffects` and `GrantedTags`.
+A region MUST declare at least one of `appliedEffects` and `grantedTags`.
 
 ===== Shape placement (normative)
 
-`Origin` is a world position, and it is the only field that places a region: moving a region means
-changing `Origin` and nothing else. Every other shape field is relative to it.
+`origin` is a world position, and it is the only field that places a region: moving a region means
+changing `origin` and nothing else. Every other shape field is relative to it.
 
-* `Sphere` — occupancy is `OverlapSphere(Origin, Radius)`.
-* `Box` — occupancy is `OverlapBox(Origin, HalfExtents, Orientation)`. An absent `Orientation` is
-  the identity. A point is inside a `Box` when the vector from `Origin` to it, rotated by the inverse
-  of `Orientation`, has on each axis an absolute value of at most the matching `HalfExtents`
-  component. `Orientation` is a quaternion `[x, y, z, w]` that rotates a vector stem:[v] as
+* `Sphere` — occupancy is `OverlapSphere(origin, radius)`.
+* `Box` — occupancy is `OverlapBox(origin, halfExtents, orientation)`. An absent `orientation` is
+  the identity. A point is inside a `Box` when the vector from `origin` to it, rotated by the inverse
+  of `orientation`, has on each axis an absolute value of at most the matching `halfExtents`
+  component. `orientation` is a quaternion `[x, y, z, w]` that rotates a vector stem:[v] as
   stem:[q v q^{*}], whatever the engine's handedness. A runtime normalises a quaternion that is not
-  of unit length; the zero quaternion is an authoring error. `HalfExtents` components are not
+  of unit length; the zero quaternion is an authoring error. `halfExtents` components are not
   negative.
-* `Capsule` — `P0` and `P1` are offsets from `Origin`, not world positions. Occupancy is
-  `OverlapCapsule(Origin + P0, Origin + P1, Radius)`: the anchors within `Radius` of the segment
-  between those two points. `Origin` need not lie on the segment.
+* `Capsule` — `p0` and `p1` are offsets from `origin`, not world positions. Occupancy is
+  `OverlapCapsule(origin + p0, origin + p1, radius)`: the anchors within `radius` of the segment
+  between those two points. `origin` need not lie on the segment.
 
 ===== Membership semantics (normative)
 
-A region's occupancy is a standing §17.2 query: the anchors inside `Shape` matching `Filter`. Since a
-region is not a GC, an `Affiliation` would have nothing to be relative to, and a cap on occupants
-would make membership depend on who else is inside. A region's `Filter` therefore carries only
-`RequireTags` and `ExcludeTags`: an `Affiliation` or a `MaxResults` on it is an authoring error, and
+A region's occupancy is a standing §17.2 query: the anchors inside `shape` matching `filter`. Since a
+region is not a GC, an `affiliation` would have nothing to be relative to, and a cap on occupants
+would make membership depend on who else is inside. A region's `filter` therefore carries only
+`requireTags` and `excludeTags`: an `affiliation` or a `maxResults` on it is an authoring error, and
 the scene schema refuses both.
 
 . *Apply on entry, remove on exit.* When a GC's anchor enters a region, the region MUST apply each
-  of its `AppliedEffects` to that GC, in listed order, then the generated effect for `GrantedTags`.
+  of its `appliedEffects` to that GC, in listed order, then the generated effect for `grantedTags`.
   When the anchor leaves, the region MUST remove exactly the instances it applied to that GC —
   not other instances of the same effects that an ability or another region applied. Tags follow from
   the reference-counted container of §7.2: a GC inside two overlapping regions that grant the same
@@ -397,7 +397,7 @@ is the single merged instance, which another region or an ability may also refer
 region removes it for all of them: a GC inside two overlapping regions that list the same
 `RunInMerge` effect loses the effect when it leaves the first. An effect listed by regions that can
 overlap, or that an ability also applies, SHOULD keep the default `RunInParallel`, so that each
-region owns its instance. `GrantedTags` are never affected: each region's generated effect is its
+region owns its instance. `grantedTags` are never affected: each region's generated effect is its
 own.
 +
 An applied effect that grants an ability (§9.8) follows the same rule: the instance the region
@@ -410,21 +410,21 @@ the first grant and is cancelled.
   This is the §16.2 pattern: a mud region lists `GE_Biome_Mud`, whose modifiers and granted tags hold
   while the vehicle is in the mud and end when it drives out. A region does not "trigger" anything
   else. There is no general rule by which a tag appearing on a GC applies or removes an unrelated
-  Effect: `ApplicationRequiredTags` is tested once, when something applies the effect (§9.1).
+  Effect: `applicationRequiredTags` is tested once, when something applies the effect (§9.1).
 . *Application details.* Region-applied effects have no instigator; their `EffectContext.WorldOrigin`
-  is the region's `Origin`, and their level is `1`. Having no instigator, a region cannot make an
-  area application (§17.3 rule 8): an `AppliedEffects` entry that names an effect with an `Area` is
+  is the region's `origin`, and their level is `1`. Having no instigator, a region cannot make an
+  area application (§17.3 rule 8): an `appliedEffects` entry that names an effect with an `area` is
   an authoring error, and the scene is not loaded (§18.2). An application that fails (§9.1) is not retried
   while the GC stays inside; it is attempted again on the next entry. A `HasDuration` effect may
   expire while its target is still inside and is likewise not re-applied until re-entry. An `Instant`
   effect is applied once per entry and has nothing to remove on exit.
-  A region-applied instance that expires applies its `ExpirationEffects` (§9.2) with no instigator, at
+  A region-applied instance that expires applies its `expirationEffects` (§9.2) with no instigator, at
   level `1`. The instances they start are not instances the region applied: an exit does not remove
-  them, and the membership's `AppliedEffects` does not list them.
+  them, and the membership's `appliedEffects` does not list them.
 . *Evaluation cadence.* Region membership is re-evaluated on the ambient §10.6 spatial budget
   (50–100 ms is sufficient for entry/exit). An implementation MAY instead use engine trigger-volume
   callbacks, provided the observable apply/remove semantics match. Membership is occupancy at
-  evaluation time: a GC that stops matching `Filter` while inside is treated as having left. A member
+  evaluation time: a GC that stops matching `filter` while inside is treated as having left. A member
   that has no anchor is in no occupancy: the next evaluation covers it and it leaves, with the
   ordinary exit. A region a scene unload removes (§18.3) is not evaluated: each GC still a member of
   it leaves it as by an exit, in creation order, the detached instances of the scene included.
@@ -449,17 +449,17 @@ the first grant and is cancelled.
   applied to that GC in the order it applied them. A GC
   that steps out of one region into another that grants the same tag therefore holds the tag
   throughout, and no `OnTagChanged` event reports a loss.
-. *The filter reads the tags the GC holds.* `RequireTags` and `ExcludeTags` are tested against every
+. *The filter reads the tags the GC holds.* `requireTags` and `excludeTags` are tested against every
   tag the GC holds when the region is evaluated, whatever granted it. That includes a tag another
   region granted earlier in the same evaluation, and a tag granted by a region the GC is leaving
-  in it, since exits come last. When one region's `Filter` names a tag another region grants, the
+  in it, since exits come last. When one region's `filter` names a tag another region grants, the
   order in which the regions are declared is therefore observable. A region SHOULD NOT name in its
-  own `Filter` a tag it grants: its occupants would stop matching once inside.
+  own `filter` a tag it grants: its occupants would stop matching once inside.
 . *Persistence.* Membership is state. It is what the last evaluation found, less the effects that
   have ended since, and it cannot be found again from the positions at load. A save holds, for each
   GC, the regions it is a member of and the instances each applied to it (§14.2). The instances a
-  region applied through `AppliedEffects` are ordinary effects and are saved as records (§14.3). The
-  `GrantedTags` effect is generated and is not saved: a load generates it again for each saved
+  region applied through `appliedEffects` are ordinary effects and are saved as records (§14.3). The
+  `grantedTags` effect is generated and is not saved: a load generates it again for each saved
   membership. A load evaluates no region and so applies nothing: an effect that expired while its
   target stayed inside is not applied again, a failed application is not retried, and an execution
   on application does not run again (rule 3).
@@ -468,7 +468,7 @@ the first grant and is cancelled.
 ====
 A region is authored world content — the engine typically owns its placement (a trigger volume, a
 tilemap cell, a nav area). This section defines the _membership → effect_ contract; the portable
-authored representation of regions is the `Regions` array of a Scene (§18.3).
+authored representation of regions is the `regions` array of a Scene (§18.3).
 ====
 
 ==== 17.5 Perception and Awareness
@@ -526,7 +526,7 @@ does not mandate a structure, but it bounds the cost.
   targeting are gameplay-critical (evaluated the frame they are needed); regions (§17.4), auras and
   perception are ambient (50–100 ms). The partition exists so the ambient set can be re-queried at
   that cadence without a per-frame full scan.
-. *Result bounds.* `SpatialFilter.MaxResults` (and `Area.MaxTargets`, `Nearest.count`) bound worst-case
+. *Result bounds.* `SpatialFilter.MaxResults` (and `area.maxTargets`, `Nearest.count`) bound worst-case
   result size; an implementation MUST NOT allocate unboundedly per query (the reference implementation
   aggregates into reusable buffers, as the §5 attribute kernel does).
 . *Staleness.* A partition MAY be rebuilt or incrementally updated; between updates an _ambient_ query
@@ -556,7 +556,7 @@ identically on the predicting client and the authoritative server, or reconcile.
   Replay MUST use the recorded inputs, not resample the current world. Missing/non-replayable inputs
   disable prediction. Where sampled positions differ across the wire the query may mispredict and
   MUST reconcile via §13.5 against the server's authoritative result.
-. *Stable ordering.* Ordered results (`Nearest`, and any `MaxTargets` / `MaxResults` truncation) MUST
+. *Stable ordering.* Ordered results (`Nearest`, and any `maxTargets` / `MaxResults` truncation) MUST
   use the deterministic tie-break of §17.2 rule 3 so client and server select the same subset; an
   ambiguous order MUST NOT pick different targets on each end.
 . *Cross-GC targets.* A predicted area or targeted effect hitting GCs the client does not own is

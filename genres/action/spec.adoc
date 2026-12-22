@@ -49,7 +49,7 @@ Effects on top of the core Universal Gameplay Ability System specification.
 * It *reuses* the core lifecycle tag `State.Alive` by reference, and adds the platformer movement
   states (`State.Grounded`, `State.InAir`, …) introduced by the §16.1 case study.
 * Movement state is mutated *only through Effects* (core spec §3.1) — abilities never write tags
-  directly — and the size/speed power-up stacking is the core modifier `Channel` mechanism
+  directly — and the size/speed power-up stacking is the core modifier `channel` mechanism
   (link:../../index.html[core spec] §5.3), not a new construct.
 * `GA_Jump` is authored entirely in the core task vocabulary (core spec §10.8), including the
   `WaitAny` construct; everything the data cannot express is listed under <<engine-seams>>.
@@ -68,7 +68,7 @@ Defined in `entities/attribute_set.yaml` as the `PlatformerMovementSet` set.
 | `AirControl` | Statistic | Fraction of ground control retained while airborne; clamped to `[0, 1]`.
 | `HorizontalSpeed` | Statistic | Ground run speed; raised while the invincibility star is active.
 | `CoyoteTimeDuration` | Statistic | Length of the grace window after leaving a ledge; the duration of `GE_CoyoteTime`.
-| `JumpBufferDuration` | Statistic | Tuning value for a physics-side jump buffer. The buffer this pack ships is the `OnFoot` action set's `InputBuffer` (window `0.15`).
+| `JumpBufferDuration` | Statistic | Tuning value for a physics-side jump buffer. The buffer this pack ships is the `OnFoot` action set's `inputBuffer` (window `0.15`).
 | `MaxJumpCount` | Statistic | Jumps allowed before landing, for a title's double-jump logic. `GA_Jump` as shipped allows one.
 | `VerticalVelocity` | Meta | Live vertical velocity kept in sync by the physics avatar.
 | `Scale` | Statistic | Character size; doubled by the Super power-up.
@@ -89,20 +89,20 @@ machine* whose transitions are owned by whichever system is responsible for them
 | State tag | Owner | How it changes
 
 | `State.Grounded` | Physics subsystem | `GE_Grounded` is applied on landing and removed on takeoff, or `CoyoteTimeDuration` after walking off a ledge.
-| `State.InAir` | `GA_Jump` | `ActivationOwnedTags`: held while the jump is active, removed when it ends on landing or is cancelled.
+| `State.InAir` | `GA_Jump` | `activationOwnedTags`: held while the jump is active, removed when it ends on landing or is cancelled.
 | `Status.CoyoteTime` | Physics subsystem | `GE_CoyoteTime` is applied when the hero leaves a ledge without jumping and expires after `CoyoteTimeDuration`.
 |===
 
 No system writes another's tag, and *no system mutates tags directly* — every transition goes
 through an Effect (core spec §3.1). This is why `GA_Jump` does not toggle `State.Grounded`; it only
 reads it, and owns `State.InAir` through the effect the runtime generates for its
-`ActivationOwnedTags` (core spec §9.7).
+`activationOwnedTags` (core spec §9.7).
 
 `State.InAir` therefore means "in a jump". A hero who simply walks off a ledge is not `State.InAir`,
 so `GA_GroundPound` is available from a jump only.
 
 Jump buffering is input, not state: a `Jump` pressed just before landing is held by the `OnFoot`
-action set's `InputBuffer` and activates `GA_Jump` once it can.
+action set's `inputBuffer` and activates `GA_Jump` once it can.
 
 === Variable-height jump
 
@@ -137,7 +137,7 @@ latexmath:[1.0 \times 2.5 = 2.5] while the cut is active and `1.0` again once it
 === Power-ups change attributes and grant tags
 
 Power-ups are durational Effects that grant a `State.PowerUp.*` tag and modify attributes.
-Percentage changes use named channels (additive within, multiplicative across), so `Value: 1.0` in
+Percentage changes use named channels (additive within, multiplicative across), so `value: 1.0` in
 the `SizeBonuses` channel reads as +100%.
 
 The Super Mushroom is two effects applied together by the pickup: `GE_SuperMushroom` (`Infinite`)
@@ -163,7 +163,7 @@ Defined in `entities/tag_registry.yaml` (additive only):
 * *Power-up states* — `State.PowerUp.Super|Invincible`, and `State.PowerUp.Fire` as an extension
   point no shipped effect grants.
 * *Ability types* — `Ability.Type.Movement|Attack`.
-* *Hazards & combat* — `DamageType.Contact` (the `EffectTags` of `GE_ContactDamage`),
+* *Hazards & combat* — `DamageType.Contact` (the `effectTags` of `GE_ContactDamage`),
   `DamageType.Pit` (extension point), `Immunity.Contact`.
 
 [[genre-abilities]]
@@ -174,7 +174,7 @@ Defined in `entities/tag_registry.yaml` (additive only):
 * `entities/ability_ground_pound.yaml` — `GA_GroundPound`: a slam out of a jump. Requires
   `State.InAir`, blocked while `State.Grounded`; when `State.Grounded` returns it applies
   `GE_ContactDamage` to every `Hostile` GC within `200` units. Targets holding `Immunity.Contact`
-  are skipped because the effect's own `ApplicationBlockedTags` refuses them.
+  are skipped because the effect's own `applicationBlockedTags` refuses them.
 
 [[genre-effects]]
 == Genre Effects
@@ -254,9 +254,9 @@ pack plays as described.
   hero on contact with an enemy or hazard.
 
 | Spatial queries and affiliation
-| `Radius`, `Affiliation: Hostile` on `GA_GroundPound`
+| `radius`, `affiliation: Hostile` on `GA_GroundPound`
 | Provide the core spec §17.2 spatial index, and give the hero and the enemies two different
-  `Team` values (core spec §17.2).
+  `team` values (core spec §17.2).
 |===
 
 The pack uses no execution calculation, magnitude calculator, curve table, custom input modifier,

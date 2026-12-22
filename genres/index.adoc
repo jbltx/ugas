@@ -108,7 +108,7 @@ result.
 
 . Open a pack's rendered spec (the *Pack* column above) to understand its Attributes, Tags,
   Abilities, and Effects — and its signature mechanic (e.g. the shooter's accuracy
-  `Channel` aggregation).
+  `channel` aggregation).
 . Copy that pack's `entities/` directory into your project as the base, then keep, rename,
   or extend the entities — they are schema-conformant and validate against the same
   `schemas/*.json` as the core spec.

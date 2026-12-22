@@ -233,13 +233,13 @@ This decouples the "How" of a state (animation, logic freeze) from the "What" of
 [source,yaml]
 ----
 TagDefinition:
-  Tag: string                     # Full hierarchical tag name
-  Description: string             # Human-readable description
-  AllowMultiple: boolean          # Authoring hint only, see below (default: false)
-  DevComment: string              # Developer notes
+  tag: string                     # Full hierarchical tag name
+  description: string             # Human-readable description
+  allowMultiple: boolean          # Authoring hint only, see below (default: false)
+  devComment: string              # Developer notes
 ----
 
-`AllowMultiple` is an *authoring hint*: it documents that designers expect several concurrent grants of
+`allowMultiple` is an *authoring hint*: it documents that designers expect several concurrent grants of
 the tag (a stacking debuff counted with `GetTagCount`, say), so that tooling can flag an unexpected
 second source of a tag declared `false`. It MUST NOT change runtime behaviour. Every tag is
 reference-counted as described in §7.2 whatever the value, and a runtime MUST NOT reject, coalesce or
@@ -250,22 +250,22 @@ Tag definitions MAY be collected in a tag registry:
 [source,yaml,subs="+attributes"]
 ----
 $schema: https://ugas.jbltx.com/{ugas-version}/schemas/gameplay_tag.json
-Tags:
-  - Tag: "State.Debuff.Stunned"
-    Description: "Actor is unable to perform actions"
+tags:
+  - tag: "State.Debuff.Stunned"
+    description: "Actor is unable to perform actions"
 
-  - Tag: "State.Debuff.Stunned.Magic"
-    Description: "Stun caused by magical effect"
+  - tag: "State.Debuff.Stunned.Magic"
+    description: "Stun caused by magical effect"
 
-  - Tag: "State.Debuff.Stunned.Physical"
-    Description: "Stun caused by physical impact"
+  - tag: "State.Debuff.Stunned.Physical"
+    description: "Stun caused by physical impact"
 
-  - Tag: "Status.Immune.Stun"
-    Description: "Actor is immune to stun effects"
+  - tag: "Status.Immune.Stun"
+    description: "Actor is immune to stun effects"
 ----
 
-A `Tags` entry MAY be written as a string that follows the naming rules (§7.1):
-`- "State.Debuff.Stunned"` is the short form of `- Tag: "State.Debuff.Stunned"`. It is the same
+A `tags` entry MAY be written as a string that follows the naming rules (§7.1):
+`- "State.Debuff.Stunned"` is the short form of `- tag: "State.Debuff.Stunned"`. It is the same
 document as that long form, so a runtime MUST read them alike.
 
 '''
