@@ -1,0 +1,9 @@
+# label: invalid — kind decides: an effect's content under kind AttributeSet is refused, though $schema names gameplay_effect
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+kind: AttributeSet
+name: GE_Damage
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: -10

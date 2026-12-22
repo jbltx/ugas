@@ -7,7 +7,8 @@ declares (failing keyword + instance path) — a shared, labelled corpus that re
 tests the schemas here and that downstream loaders/validators can run too.
 
 Validation goes through the in-memory schema bundle (built from schemas/), so
-this also exercises the bundle's offline $ref resolution and $schema dispatch.
+this also exercises the bundle's offline $ref resolution and its dispatch on kind,
+then on $schema.
 
 Run from the repo root: run_conformance.py
 """
@@ -33,9 +34,19 @@ def load_docs(path: Path):
     return [d for d in yaml.safe_load_all(path.read_text(encoding="utf-8")) if d]
 
 
-def schema_type(doc: dict) -> str | None:
-    ref = doc.get("$schema") if isinstance(doc, dict) else None
-    if not ref:
+def kinds_of(bundle: dict) -> dict[str, str]:
+    """kind value -> type name, from the root kind each bundled schema declares."""
+    return {body["properties"]["kind"]["const"]: t for t, body in bundle["$defs"].items()}
+
+
+def schema_type(doc: dict, kinds: dict[str, str]) -> str | None:
+    """The type a document names: its kind, else its $schema (kind decides when both)."""
+    if not isinstance(doc, dict):
+        return None
+    if "kind" in doc:
+        return kinds.get(doc["kind"])
+    ref = doc.get("$schema")
+    if not isinstance(ref, str) or not ref:
         return None
     return ref.rsplit("/", 1)[-1].removesuffix(".json")
 
@@ -78,6 +89,7 @@ def main() -> int:
     bundle = build_schema_bundle.build(ROOT / "schemas", "v0")
     validator = Draft7Validator(bundle)  # internal #/$defs refs resolve against the bundle
     known_types = set(bundle["$defs"])
+    kinds = kinds_of(bundle)
 
     corpus = ROOT / "conformance"
     errors: list[str] = []
@@ -89,8 +101,8 @@ def main() -> int:
             errors.append(f"valid/{path.name}: contains no document")
         for doc in docs:
             n_valid += 1
-            if schema_type(doc) not in known_types:
-                errors.append(f"valid/{path.name}: $schema does not name a known type")
+            if schema_type(doc, kinds) not in known_types:
+                errors.append(f"valid/{path.name}: neither kind nor $schema names a known type")
                 continue
             errs = list(validator.iter_errors(doc))
             if errs:
@@ -116,10 +128,10 @@ def main() -> int:
             continue
         for doc in docs:
             n_invalid += 1
-            # bundle_* cases test the dispatch itself: a missing or unknown $schema
-            # must be rejected by the bundle, not skipped.
-            if not path.name.startswith("bundle_") and schema_type(doc) not in known_types:
-                errors.append(f"invalid/{path.name}: $schema does not name a known type (dispatch would not engage)")
+            # bundle_* cases test the dispatch itself: an unknown kind, or no kind and a
+            # missing or unknown $schema, must be rejected by the bundle, not skipped.
+            if not path.name.startswith("bundle_") and schema_type(doc, kinds) not in known_types:
+                errors.append(f"invalid/{path.name}: neither kind nor $schema names a known type (dispatch would not engage)")
                 continue
             found = failures(validator, doc)
             if not found:

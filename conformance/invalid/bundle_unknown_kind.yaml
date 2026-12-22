@@ -1,0 +1,5 @@
+# label: invalid — kind names no UGAS document type, so the bundle refuses it whatever $schema says
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+kind: GameplaySpell
+name: GE_Damage
+durationPolicy: Instant

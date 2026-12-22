@@ -39,6 +39,10 @@
     "keyword": "required",
     "path": "tasks/0"
   },
+  "attribute_clamping_block.yaml": {
+    "keyword": "additionalProperties",
+    "path": "attributes/0"
+  },
   "attribute_set_attribute_description.yaml": {
     "keyword": "additionalProperties",
     "path": "attributes/0"
@@ -66,6 +70,10 @@
   "bundle_missing_schema.yaml": {
     "keyword": "required",
     "path": ""
+  },
+  "bundle_unknown_kind.yaml": {
+    "keyword": "enum",
+    "path": "kind"
   },
   "bundle_unknown_schema.yaml": {
     "keyword": "pattern",
@@ -206,6 +214,10 @@
   "effect_zero_period.yaml": {
     "keyword": "exclusiveMinimum",
     "path": "period/period"
+  },
+  "envelope_kind_mismatch.yaml": {
+    "keyword": "additionalProperties",
+    "path": ""
   },
   "gc_snapshot_ability_active_flag.json": {
     "keyword": "additionalProperties",
@@ -354,6 +366,18 @@
   "input_modifier_custom_missing_calculator.yaml": {
     "keyword": "required",
     "path": "params"
+  },
+  "old_format_ability_tags_block.yaml": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "old_format_clamping.yaml": {
+    "keyword": "additionalProperties",
+    "path": "attributes/0"
+  },
+  "old_format_name.yaml": {
+    "keyword": "additionalProperties",
+    "path": ""
   },
   "scene_placement_empty_team.yaml": {
     "keyword": "minLength",

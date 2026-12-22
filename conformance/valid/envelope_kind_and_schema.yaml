@@ -1,0 +1,7 @@
+# label: valid — kind and the canonical $schema of that kind agree
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
+kind: AttributeSet
+name: KindAndSchema
+attributes:
+  - name: Health
+    defaultBaseValue: 100
