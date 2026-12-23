@@ -1,0 +1,10 @@
+# label: invalid — a Box region needs halfExtents (§17.4)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/scene.json
+name: Arena
+placements: []
+regions:
+  - name: Gate
+    shape: Box
+    origin: [0, 0, 0]
+    grantedTags:
+      - Zone.Gate

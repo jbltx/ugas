@@ -1,0 +1,137 @@
+{
+  "id": "X14-application-blocked-tags",
+  "series": "X",
+  "title": "An application fails while the target has any applicationBlockedTags",
+  "spec": [
+    "9.1",
+    "7.3"
+  ],
+  "comment": "Immunity: a hit is blocked by Immunity.Contact. The first hit lands (100 -> 90). While the shield grants the tag (t = 2 to 5) the hit at t = 3 fails and changes nothing. The hit at exactly t = 5 is processed before the shield's expiry (9.3 rule 4) and fails too; the one at t = 6 lands. The test uses MatchesTag: a hit blocked by the parent tag Immunity fails as well.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "grantedTags": [
+          "Immunity.Contact"
+        ]
+      },
+      {
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ],
+        "applicationBlockedTags": [
+          "Immunity.Contact"
+        ]
+      },
+      {
+        "name": "AnyHit",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ],
+        "applicationBlockedTags": [
+          "Immunity"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "first",
+      "at": 1,
+      "apply": "Hit"
+    },
+    {
+      "at": 2,
+      "apply": "Shield"
+    },
+    {
+      "id": "shielded",
+      "at": 3,
+      "apply": "Hit"
+    },
+    {
+      "id": "parent",
+      "at": 3,
+      "apply": "AnyHit"
+    },
+    {
+      "id": "edge",
+      "at": 5,
+      "apply": "Hit"
+    },
+    {
+      "id": "after",
+      "at": 6,
+      "apply": "Hit"
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "application",
+      "id": "first",
+      "outcome": "applied"
+    },
+    {
+      "check": "application",
+      "id": "shielded",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "parent",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "edge",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "after",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 90
+      },
+      "base": {
+        "Health": 90
+      },
+      "tags": {
+        "Immunity.Contact": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "Health": 80
+      }
+    }
+  ]
+}

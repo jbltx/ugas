@@ -1,0 +1,30 @@
+# Template entity: Gameplay Ability (file: ability_<name>.yaml, Name: GA_<Name>).
+# Replace with a genre-specific ability. What this one shows:
+#   - Cost is an Instant effect, Cooldown a durational effect granting a Cooldown.* tag. The runtime
+#     applies both at Commit, before any task runs (§8.4).
+#   - Tasks run in order and the ability ends after the last one (§10.7). Use the core vocabulary
+#     of §10.8 with exactly its Params keys; any other task Type is an engine seam to list.
+#   - Targeting is relative: Affiliation: Hostile, never an absolute team tag.
+# Numbers: Energy 100, cost 25 -> four casts from a full pool; cooldown 2.0; the hit lands 0.2
+# after Commit on the nearest hostile within 3.0 and removes 10 Health.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_ability.json
+name: GA_Example
+abilityTags:
+  - Ability.Type.Example
+activationBlockedTags:
+  - State.Debuff.Stunned
+cost: GE_ExampleCost
+cooldown: GE_ExampleCooldown
+tasks:
+  - type: WaitDelay
+    params:
+      duration: 0.2
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_ExampleDamage
+      maxRange: 3.0
+      affiliation: Hostile
+metadata:
+  displayName: Example Ability
+  description: Replace with a genre-specific ability definition

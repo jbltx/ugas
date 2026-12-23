@@ -1,0 +1,83 @@
+{
+  "id": "B08-write-under-a-reduced-bound-is-permanent",
+  "series": "B",
+  "title": "A write made while a bound is reduced is clamped to it, permanently",
+  "spec": [
+    "5.2",
+    "5.4"
+  ],
+  "comment": "Same debuff as B07 (MaxHealth 100 -> 60 for 3), but a +10 heal lands at t = 2: re-clamp 100 -> 60, operate 70, clamp 60. The stored 60 does not recover when the debuff expires.",
+  "world": {
+    "attributes": [
+      {
+        "name": "MaxHealth",
+        "baseValue": 100
+      },
+      {
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Wither",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "modifiers": [
+          {
+            "attribute": "MaxHealth",
+            "operation": "Add",
+            "magnitude": -40
+          }
+        ]
+      },
+      {
+        "name": "Heal",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 10
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Wither"
+    },
+    {
+      "at": 2,
+      "apply": "Heal"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Health": 60
+      },
+      "base": {
+        "Health": 60
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Health": 60,
+        "MaxHealth": 100
+      },
+      "base": {
+        "Health": 60
+      }
+    }
+  ]
+}

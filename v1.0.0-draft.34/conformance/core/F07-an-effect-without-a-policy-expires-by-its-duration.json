@@ -1,0 +1,135 @@
+{
+  "id": "F07-an-effect-without-a-policy-expires-by-its-duration",
+  "series": "F",
+  "title": "An effect that writes a duration and no durationPolicy is HasDuration and expires; one that writes neither is Instant",
+  "spec": [
+    "9.2",
+    "9.3",
+    "12.4"
+  ],
+  "comment": "F02 with every durationPolicy left out (9.2): Bomb has a duration, so it is HasDuration; Explosion has none, so it is Instant. The result is F02's. Bomb lasts 3 and lists Explosion, an Instant -40 Health with the cue GameplayCue.Boom. b1 at 0 expires at 3 and explodes: 60. b2 at 1 is removed at 2: a removal applies nothing. b3 at 1.5 is removed at 4.5, the instant of its expiry: the removal comes first (9.3 rule 6), so it ends by removal and applies nothing. One explosion, one Execute.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Bomb",
+        "duration": 3,
+        "expirationEffects": [
+          "Explosion"
+        ]
+      },
+      {
+        "name": "Explosion",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -40
+          }
+        ],
+        "gameplayCues": [
+          "GameplayCue.Boom"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "b1",
+      "at": 0,
+      "apply": "Bomb"
+    },
+    {
+      "id": "b2",
+      "at": 1,
+      "apply": "Bomb",
+      "remove_at": 2
+    },
+    {
+      "id": "b3",
+      "at": 1.5,
+      "apply": "Bomb",
+      "remove_at": 4.5
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "Bomb",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 1.5
+        },
+        {
+          "event": "removed",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 3
+        },
+        {
+          "event": "removed",
+          "at": 4.5
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "Explosion",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 3
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 2.9,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Health": 60
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 60
+      }
+    },
+    {
+      "check": "cues",
+      "sequence": [
+        {
+          "at": 3,
+          "cue": "GameplayCue.Boom",
+          "type": "Execute",
+          "effect": "Explosion"
+        }
+      ]
+    }
+  ]
+}

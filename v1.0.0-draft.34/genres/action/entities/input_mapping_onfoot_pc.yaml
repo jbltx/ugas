@@ -1,0 +1,37 @@
+# PC keyboard bindings for the OnFoot action set.
+# Move uses a WASD composite that the runtime promotes to an Axis2D vector.
+# Jump maps to Space; GroundPound maps to S but is gated behind State.InAir so
+# it only activates when airborne (prevents conflict with the downward Move axis).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/input_mapping.json
+actionSet: OnFoot
+platform: PC
+bindings:
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W
+      down:
+        device: Keyboard
+        input: Key.S
+      left:
+        device: Keyboard
+        input: Key.A
+      right:
+        device: Keyboard
+        input: Key.D
+  - action: Jump
+    inputs:
+      - device: Keyboard
+        input: Key.Space
+  - action: GroundPound
+    inputs:
+      - device: Keyboard
+        input: Key.S
+    tags:
+      requiredTags:
+        - State.InAir
+metadata:
+  displayName: On Foot (Keyboard)
+  description: WASD + Space keyboard layout for the platformer on-foot controls

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "A3-timeouts-in-deadline-order",
+  "description": "One advance that passes several deadlines delivers the timeouts in deadline order, then in start order for equal deadlines.",
+  "model": "async",
+  "steps": [
+    {
+      "op": "start",
+      "args": {
+        "id": "A",
+        "timeout": 5000
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B",
+        "ability": "Other",
+        "timeout": 2000
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "C",
+        "ability": "Third",
+        "timeout": 2000
+      },
+      "expect": {
+        "pending": [
+          "A",
+          "B",
+          "C"
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 6000
+      },
+      "expect": {
+        "pending": [],
+        "mana": 100,
+        "commits": [],
+        "terminal": {
+          "A": "Rejected",
+          "B": "Rejected",
+          "C": "Rejected"
+        },
+        "trace": [
+          "pending:A",
+          "pending:B",
+          "pending:C",
+          "rejected:B",
+          "rejected:C",
+          "rejected:A"
+        ]
+      }
+    }
+  ]
+}

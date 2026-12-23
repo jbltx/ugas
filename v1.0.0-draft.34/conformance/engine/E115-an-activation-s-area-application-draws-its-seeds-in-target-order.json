@@ -1,0 +1,253 @@
+{
+  "id": "E115-an-activation-s-area-application-draws-its-seeds-in-target-order",
+  "series": "E",
+  "title": "An area application made by a task draws its seeds from the activation stream, one per target in target order; an area application that fails draws none",
+  "spec": [
+    "9.5",
+    "9.5.1",
+    "10.8",
+    "17.3"
+  ],
+  "comment": "Spark is Instant with one Roll, Health -NextInt(1, 7), refused by a target with State.Shielded, with an Area: a sphere of Radius 10, Affiliation Hostile, maxTargets 3. Jolt is Instant with the same Roll and no Area. hero (team blue, Seed 1) is at the origin. The reds share Seed 7 and are created in this order: ghost, with no Position; c at 6; b at 4; a at 2, with the startup tag State.Shielded; d at 8. Kit, applied to hero at 0, has no Executions and draws nothing; it grants Storm, whose tasks are ApplyEffectToTarget with Spark, ApplyEffectToOwner with Spark, ApplyEffectToOwner with Jolt. At 1 hero activates Storm with ghost as its target and the PredictionKey Seed 42, Sub 0: every application its tasks make takes its seed from the stream of (42, 0) (9.5 rule 3), whose derived seeds are, in order, 2429506107436103504, 10757034340091904653, 17295817399450435711, 13026026207152220626. First task: the supplied target ghost is selected (no range, so no anchor is needed, 10.8) and Spark is applied to it: an area application with no origin, which is not made and draws nothing. Second task: an area application to hero. Targets by distance: a at 2, b at 4, c at 6; d is cut by maxTargets. a draws the first seed and fails on State.Shielded. b draws the second and rolls 1: 99. c draws the third and rolls 5: 95. Third task: Jolt on hero draws the fourth and rolls 1: hero 99. No controller stream has moved: at 2 the host applies Jolt to b, which takes b's first derived seed 17454036056956194106 and rolls 1: b 98. a, d and ghost read 100. A runtime that drew in creation order (c, b, a) gives c 99. One that tested a before it drew gives b 99, c 99, hero 95. One that drew a seed for the area application that was not made gives b 95, c 99, hero 94.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Mage",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 100
+          }
+        ],
+        "team": "blue",
+        "seed": "1"
+      },
+      {
+        "name": "Grunt",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 100
+          }
+        ],
+        "team": "red",
+        "seed": "7"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
+          {
+            "abilityClass": "Storm"
+          }
+        ]
+      },
+      {
+        "name": "Spark",
+        "durationPolicy": "Instant",
+        "executions": [
+          {
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
+            }
+          }
+        ],
+        "applicationBlockedTags": [
+          "State.Shielded"
+        ],
+        "area": {
+          "shape": "Sphere",
+          "radius": 10,
+          "affiliation": "Hostile",
+          "maxTargets": 3
+        }
+      },
+      {
+        "name": "Jolt",
+        "durationPolicy": "Instant",
+        "executions": [
+          {
+            "roll": {
+              "attribute": "Health",
+              "min": 1,
+              "max": 7,
+              "scale": -1
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Storm",
+        "tasks": [
+          {
+            "type": "ApplyEffectToTarget",
+            "params": {
+              "effectClass": "Spark"
+            }
+          },
+          {
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Spark"
+            }
+          },
+          {
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Jolt"
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "name": "Field",
+      "placements": [
+        {
+          "controller": "Mage",
+          "instanceId": "hero",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Grunt",
+          "instanceId": "ghost"
+        },
+        {
+          "controller": "Grunt",
+          "instanceId": "c",
+          "position": [
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Grunt",
+          "instanceId": "b",
+          "position": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Grunt",
+          "instanceId": "a",
+          "position": [
+            2,
+            0,
+            0
+          ],
+          "startupTags": [
+            "State.Shielded"
+          ]
+        },
+        {
+          "controller": "Grunt",
+          "instanceId": "d",
+          "position": [
+            8,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "kit",
+      "at": 0,
+      "apply": "Kit",
+      "target": "hero"
+    },
+    {
+      "id": "storm",
+      "at": 1,
+      "activate": "Storm",
+      "controller": "hero",
+      "target": "ghost",
+      "seed": "42"
+    },
+    {
+      "at": 2,
+      "apply": "Jolt",
+      "target": "b"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "storm",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "controller": "c",
+      "at": 1,
+      "base": {
+        "Health": 95
+      }
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 3,
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "d",
+      "at": 3,
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ghost",
+      "at": 3,
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 3,
+      "base": {
+        "Health": 98
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Eat food: an INSTANT effect that adds 40 to the Hunger Base Value (core spec 5.2), clamped to
+# [0, MaxHunger]. Applied by GA_ConsumeFood at the end of its eat wait. Lifting Hunger off 0 is what
+# lets the starvation seam remove GE_Starvation.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_effect.json
+name: GE_EatFood
+durationPolicy: Instant
+modifiers:
+  - attribute: Hunger
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 40.0
+gameplayCues:
+  - GameplayCue.Survival.Eat

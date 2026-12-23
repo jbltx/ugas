@@ -1,0 +1,78 @@
+# Input Action Set Definition Schema
+# Based on UGAS Specification v1.0.0-draft.34 - Section 11
+
+type: object
+required:
+  - name
+  - actions
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
+  kind:
+    const: InputActionSet
+    description: Type of this document (InputActionSet); optional when $schema names it, and decides when both are present
+  name:
+    type: string
+    description: Unique identifier for this action set
+  actions:
+    type: array
+    items:
+      type: string
+      description: Reference to an Action Name
+    minItems: 1
+    description: Actions available when this set is active
+  priority:
+    type: integer
+    default: 0
+    description: >-
+      When multiple sets are active and contain the same Action, the highest
+      priority wins. Enables layering (e.g. a Dialogue set overlays OnFoot).
+  activationTags:
+    type: object
+    additionalProperties: false
+    properties:
+      requiredTags:
+        type: array
+        items:
+          type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+        description: Tags required on the owning GC for this set to be active (AND logic)
+      blockedTags:
+        type: array
+        items:
+          type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+        description: Tags that deactivate this set if any are present on the GC
+  exclusive:
+    type: boolean
+    default: false
+    description: >-
+      If true, activating this set deactivates all other non-exclusive sets at
+      the same or lower priority. Useful for modal contexts like vehicles or cutscenes.
+  inputBuffer:
+    type: object
+    description: Input buffering configuration of this set (§11.7). A set without one does not buffer.
+    additionalProperties: false
+    properties:
+      enabled:
+        type: boolean
+        default: false
+      bufferWindow:
+        type: number
+        minimum: 0
+        default: 0.15
+        description: Buffer window in seconds
+      maxBufferSize:
+        type: integer
+        minimum: 1
+        default: 3
+  metadata:
+    type: object
+    additionalProperties: false
+    properties:
+      displayName:
+        type: string
+      description:
+        type: string

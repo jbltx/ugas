@@ -1,0 +1,11 @@
+# Example: Fireball Cooldown Effect
+# Demonstrates an ability cooldown as a duration effect granting a cooldown tag (§8.5)
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_effect.json
+name: FireballCooldown_5s
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 5.0  # 5 second cooldown
+grantedTags:
+  - Cooldown.Ability.Fireball

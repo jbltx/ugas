@@ -1,0 +1,96 @@
+{
+  "id": "C11-instant-multiply-scales-base",
+  "series": "C",
+  "title": "An Instant Multiply multiplies the Base Value by its magnitude",
+  "spec": [
+    "5.2"
+  ],
+  "comment": "2 doubles (100 -> 200), 0.75 removes 25% (200 -> 150), 1 changes nothing (150). A runtime that scales by (1 + m) gives 300, 525 and 1050.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Gold",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Double",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Gold",
+            "operation": "Multiply",
+            "magnitude": 2.0
+          }
+        ]
+      },
+      {
+        "name": "Tax",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Gold",
+            "operation": "Multiply",
+            "magnitude": 0.75
+          }
+        ]
+      },
+      {
+        "name": "Nothing",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Gold",
+            "operation": "Multiply",
+            "magnitude": 1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Double"
+    },
+    {
+      "at": 2,
+      "apply": "Tax"
+    },
+    {
+      "at": 3,
+      "apply": "Nothing"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Gold": 200
+      },
+      "base": {
+        "Gold": 200
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Gold": 150
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Gold": 150
+      },
+      "base": {
+        "Gold": 150
+      }
+    }
+  ]
+}

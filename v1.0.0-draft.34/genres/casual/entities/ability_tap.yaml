@@ -1,0 +1,16 @@
+# Tap: the active click that grants a flat lump of currency. The lowest-barrier casual interaction -
+# always available, no cost, no cooldown - applying GE_TapReward (+Currency) to the owner. Early on
+# tapping drives progress; as generators come online passive income takes over.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_ability.json
+name: GA_Tap
+abilityTags:
+  - Ability.Type.Tap
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_TapReward
+metadata:
+  displayName: Tap
+  description: Tap to earn a small lump of currency
+  icon: ui/icons/tap.png

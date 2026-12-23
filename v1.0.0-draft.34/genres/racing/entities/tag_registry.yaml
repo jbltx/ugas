@@ -1,0 +1,88 @@
+# Racing genre tag taxonomy. ADDITIVE: this registry introduces genre-specific tags only.
+# Every tag the pack's entities use is declared here, so the pack resolves as a standalone entity set.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_tag.json
+tags:
+  # --- Track surfaces (granted by the region-applied biome effects, core spec 17.4; Gravel, Ice and
+  #     Wet are vocabulary for biome effects a title adds - no shipped effect grants them) ---
+  - tag: Surface.Asphalt
+    description: Dry sealed track; full baseline grip; granted by GE_Biome_Asphalt
+    allowMultiple: false
+  - tag: Surface.Mud
+    description: Soft off-track surface; heavy grip and speed penalty; granted by GE_Biome_Mud
+    allowMultiple: false
+  - tag: Surface.Gravel
+    description: Loose run-off surface; moderate grip penalty
+    allowMultiple: false
+  - tag: Surface.Ice
+    description: Frozen surface; severe grip penalty
+    allowMultiple: false
+  - tag: Surface.Wet
+    description: Rain-soaked surface; reduced grip and aquaplaning risk
+    allowMultiple: false
+
+  # --- Vehicle classification (target gating + class-specific tuning) ---
+  - tag: Vehicle
+    description: Entity is a controllable vehicle; listed in the vehicle configuration's ownedTags, required by surface/area effects
+    allowMultiple: false
+  - tag: Vehicle.Class.Sport
+    description: Balanced road/sports car
+    allowMultiple: false
+  - tag: Vehicle.Class.Kart
+    description: Lightweight kart; high agility, low top speed
+    allowMultiple: false
+  - tag: Vehicle.Class.Formula
+    description: Open-wheel racer; high downforce and top speed
+    allowMultiple: false
+  - tag: Vehicle.Tuned
+    description: A performance tuning upgrade is installed; granted by GE_Tuning_Sport
+    allowMultiple: false
+
+  # --- Vehicle dynamic states (granted by abilities and timed effects) ---
+  - tag: Vehicle.State.Boosting
+    description: Nitro boost is currently active; granted by GE_NitroBoost
+    allowMultiple: false
+  - tag: Vehicle.State.Drifting
+    description: Vehicle is in a controlled slide, building boost charge; held while GA_Drift is active (activationOwnedTags)
+    allowMultiple: false
+  - tag: Vehicle.State.SpunOut
+    description: Vehicle has lost control; granted by GE_SpunOut (applied by physics), blocks driver abilities and ends a drift
+    allowMultiple: false
+
+  # --- Ability classification ---
+  - tag: Ability.Type.Boost
+    description: Consumes the boost resource for a burst of performance
+    allowMultiple: false
+  - tag: Ability.Type.Handling
+    description: Driving technique that alters grip or builds resource
+    allowMultiple: false
+
+  # --- Race progression / status (granted by the GE_RacePhase_* / GE_RaceStatus_FinalLap effects the
+  #     race director applies) ---
+  - tag: Race.Phase.Countdown
+    description: Pre-start countdown; driver inputs locked
+    allowMultiple: false
+  - tag: Race.Phase.Racing
+    description: Race is live and timed
+    allowMultiple: false
+  - tag: Race.Phase.Finished
+    description: Vehicle has crossed the finish line
+    allowMultiple: false
+  - tag: Race.Status.FinalLap
+    description: The leader has started the last lap
+    allowMultiple: false
+
+  # --- Input classification (tags the driving input actions) ---
+  - tag: Input.Type.Driving
+    description: Continuous vehicle control input (steer, throttle, brake, camera)
+    allowMultiple: false
+
+  # --- Cooldowns (granted by the abilities' cooldown Effects) ---
+  - tag: Cooldown.Ability.Nitro
+    description: Nitro was fired recently and cannot be re-triggered yet
+    allowMultiple: false
+
+  # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
+  - tag: GameplayCue.Vehicle.NitroFlame
+    description: Plays the exhaust flame and boost camera shake
+    allowMultiple: false
