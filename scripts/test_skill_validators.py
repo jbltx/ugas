@@ -210,6 +210,17 @@ class ValidatorTests(Workspace):
         status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
         self.assertEqual(status, 1, report)
         self.assertIn(f"documents target latest but the bundle is {VERSION}", self.messages(report))
+        # No Multiply in this set: the mismatch says nothing about it.
+        self.assertNotIn("ugas-migrate multiply", self.messages(report))
+
+    def test_a_version_mismatch_with_a_multiply_says_how_to_convert(self):
+        # A Multiply magnitude changed meaning (§5.3): a set from an earlier draft that holds one
+        # is told to convert, not to edit the version.
+        directory = self.entities("freeze-beats-slow", "v0.0.0-older")
+        status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
+        self.assertEqual(status, 1, report)
+        self.assertIn(f"documents target v0.0.0-older but the bundle is {VERSION}", self.messages(report))
+        self.assertIn("is a factor now (`1.5` is +50%): convert with `ugas-migrate multiply`", self.messages(report))
 
     def test_a_schema_error_is_still_reported(self):
         directory = self.entities("poison-dot")

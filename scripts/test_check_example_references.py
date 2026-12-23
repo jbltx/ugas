@@ -28,6 +28,21 @@ $schema: {BASE}gameplay_tag.json
 tags:
   - tag: Faction.Enemy
 """
+# Three Multiply values that get a note (-0.5, 0, 1), and four that get none: 0.5, 1.5,
+# an AttributeBased one and an Add of 0.
+MULTIPLY_NOTES = f"""
+$schema: {BASE}gameplay_effect.json
+name: GE_Old
+durationPolicy: Infinite
+modifiers:
+  - {{attribute: Health, operation: Multiply, magnitude: -0.5}}
+  - {{attribute: Health, operation: Multiply, magnitude: 0}}
+  - {{attribute: Health, operation: Multiply, magnitude: {{type: ScalableFloat, value: 1.0}}}}
+  - {{attribute: Health, operation: Multiply, magnitude: 0.5}}
+  - {{attribute: Health, operation: Multiply, magnitude: {{type: ScalableFloat, value: 1.5}}}}
+  - {{attribute: Health, operation: Multiply, magnitude: {{type: AttributeBased, backingAttribute: Health, coefficient: 0}}}}
+  - {{attribute: Health, operation: Add, magnitude: 0}}
+"""
 
 
 def run(**files: str) -> list[str]:
@@ -876,6 +891,22 @@ def main() -> int:
         expect(
             "a schema-valid document gets no note",
             run_notes(attr=ATTRIBUTE, reg=REGISTRY),
+        ),
+        expect(
+            "a Multiply factor below 0, of 0 or of 1 gets a note (§5.3): likely data written as the change",
+            run_notes(attr=ATTRIBUTE, ge=MULTIPLY_NOTES),
+            "ge.yaml: GE_Old: Multiply on Health has a negative factor: the value changes sign. A cut is written below 1 (0.75 for -25%)",
+            "ge.yaml: GE_Old: Multiply on Health has factor 0: the value is 0 while the effect applies. No change is 1",
+            "ge.yaml: GE_Old: Multiply on Health has factor 1: it changes nothing. +100% is 2",
+        ),
+        expect(
+            "only those three static values get a note",
+            [] if len([n for n in run_notes(attr=ATTRIBUTE, ge=MULTIPLY_NOTES) if "Multiply" in n]) == 3
+            else run_notes(attr=ATTRIBUTE, ge=MULTIPLY_NOTES),
+        ),
+        expect(
+            "a Multiply note is no error (and the parity capture sees it)",
+            run(attr=ATTRIBUTE, ge=MULTIPLY_NOTES),
         ),
         expect(
             "a nonexistent directory fails",

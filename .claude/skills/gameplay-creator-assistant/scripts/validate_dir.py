@@ -371,6 +371,22 @@ def check_references(directory: Path, documents: list[dict]) -> tuple[str, list[
     return "checked", failures
 
 
+MULTIPLY_HINT = (
+    ". A `Multiply` magnitude was the change in earlier drafts and is a factor now (`1.5` is +50%):"
+    " convert with `ugas-migrate multiply`, which also updates `$schema`, instead of editing the version"
+)
+
+
+def holds_multiply(documents: list[dict]) -> bool:
+    """Whether some document of the set holds a `Multiply` modifier."""
+    for doc in documents:
+        modifiers = doc["entity"].get("modifiers") if isinstance(doc["entity"], dict) else None
+        for modifier in modifiers if isinstance(modifiers, list) else []:
+            if isinstance(modifier, dict) and modifier.get("operation") == "Multiply":
+                return True
+    return False
+
+
 def run(args: argparse.Namespace) -> dict:
     directory = Path(args.directory).resolve()
     if not directory.is_dir():
@@ -397,7 +413,8 @@ def run(args: argparse.Namespace) -> dict:
         if version and bundle_version and bundle_version not in (version, PLACEHOLDER):
             failures.append({
                 "path": ".",
-                "message": f"documents target {version} but the bundle is {bundle_version} ({bundle_source})",
+                "message": f"documents target {version} but the bundle is {bundle_version} ({bundle_source})"
+                + (MULTIPLY_HINT if holds_multiply(documents) else ""),
             })
         failures += validate_schema(documents, bundle)
     references, reference_failures = check_references(directory, documents)

@@ -613,7 +613,38 @@ export function referenceNotes(entities: Iterable<EntitySource>): ReferenceIssue
       }
     }
   }
+  for (const [src, doc] of byType.get('gameplay_effect') ?? []) {
+    for (const modifier of Array.isArray(doc.modifiers) ? doc.modifiers : []) {
+      const m = isDict(modifier) ? modifier : {};
+      const note = multiplyNote(m);
+      if (note) notes.push({ path: src, message: `${String(doc.name)}: Multiply on ${String(m.attribute)} ${note}` });
+    }
+  }
   return notes;
+}
+
+/** A number, or a ScalableFloat's value when it has no curve; else null. */
+function staticMagnitude(magnitude: unknown): number | null {
+  if (typeof magnitude === 'number') return magnitude;
+  if (isDict(magnitude) && magnitude.type === 'ScalableFloat' && !('curve' in magnitude) && typeof magnitude.value === 'number') {
+    return magnitude.value;
+  }
+  return null;
+}
+
+/**
+ * A Multiply magnitude is a factor (§5.3). Three static values are most likely data written
+ * for the earlier reading (the change, not the factor). The number is not printed: Python and JavaScript print
+ * it differently.
+ */
+function multiplyNote(modifier: Dict): string | null {
+  if (modifier.operation !== 'Multiply') return null;
+  const f = staticMagnitude(modifier.magnitude);
+  if (f === null) return null;
+  if (f < 0) return 'has a negative factor: the value changes sign. A cut is written below 1 (0.75 for -25%)';
+  if (f === 0) return 'has factor 0: the value is 0 while the effect applies. No change is 1';
+  if (f === 1) return 'has factor 1: it changes nothing. +100% is 2';
+  return null;
 }
 
 /** `path: message`, the line format the Python checker prints. */

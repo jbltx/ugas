@@ -528,7 +528,41 @@ def notes(entities: dict) -> list[str]:
                 found.append(
                     f"{src}: none of the root properties of {kind} (is it schema-valid?); its references are not checked"
                 )
+    for src, doc in entities.get("gameplay_effect", []):
+        for modifier in items(doc.get("modifiers")):
+            note = multiply_note(mapping(modifier))
+            if note:
+                found.append(f"{src}: {doc.get('name')}: Multiply on {mapping(modifier).get('attribute')} {note}")
     return found
+
+
+def static_magnitude(magnitude) -> float | None:
+    """A number, or a ScalableFloat's value when it has no curve; else None."""
+    if isinstance(magnitude, (int, float)) and not isinstance(magnitude, bool):
+        return magnitude
+    m = mapping(magnitude)
+    value = m.get("value")
+    if m.get("type") == "ScalableFloat" and "curve" not in m and isinstance(value, (int, float)) and not isinstance(value, bool):
+        return value
+    return None
+
+
+def multiply_note(modifier: dict) -> str | None:
+    """A Multiply magnitude is a factor (§5.3). Three static values are most likely data written
+    for the earlier reading (the change, not the factor). The number is not printed: Python and JavaScript print
+    it differently."""
+    if modifier.get("operation") != "Multiply":
+        return None
+    f = static_magnitude(modifier.get("magnitude"))
+    if f is None:
+        return None
+    if f < 0:
+        return "has a negative factor: the value changes sign. A cut is written below 1 (0.75 for -25%)"
+    if f == 0:
+        return "has factor 0: the value is 0 while the effect applies. No change is 1"
+    if f == 1:
+        return "has factor 1: it changes nothing. +100% is 2"
+    return None
 
 
 def main(argv: list[str]) -> int:

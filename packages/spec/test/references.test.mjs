@@ -1,7 +1,7 @@
 // The cases of scripts/test_check_example_references.py, against the JS port directly.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkReferences } from '../build/dist/references.js';
+import { checkReferences, formatIssue, referenceNotes } from '../build/dist/references.js';
 
 const BASE = 'https://ugas.jbltx.com/0/schemas/';
 const e = (type, fields) => ({ $schema: `${BASE}${type}.json`, ...fields });
@@ -268,4 +268,28 @@ test('a document with an unknown kind is reported, not skipped', () => {
     run({ $schema: `${BASE}gameplay_effect.json`, kind: 'GameplaySpell', name: 'GE_Typo', durationPolicy: 'Instant' }),
     "kind 'GameplaySpell' is not a UGAS document kind",
   );
+});
+
+test('a Multiply factor below 0, of 0 or of 1 gets a note, and nothing else does (§5.3)', () => {
+  const mod = (magnitude, operation = 'Multiply') => ({ attribute: 'Health', operation, magnitude });
+  const ge = e('gameplay_effect', {
+    name: 'GE_Old',
+    durationPolicy: 'Infinite',
+    modifiers: [
+      mod(-0.5),
+      mod(0),
+      mod({ type: 'ScalableFloat', value: 1.0 }),
+      mod(0.5),
+      mod({ type: 'ScalableFloat', value: 1.5 }),
+      mod({ type: 'AttributeBased', backingAttribute: 'Health', coefficient: 0 }),
+      mod(0, 'Add'),
+    ],
+  });
+  const notes = referenceNotes([{ path: 'ge.yaml', entity: ATTRIBUTE }, { path: 'ge.yaml', entity: ge }]).map(formatIssue);
+  assert.deepEqual(notes, [
+    'ge.yaml: GE_Old: Multiply on Health has a negative factor: the value changes sign. A cut is written below 1 (0.75 for -25%)',
+    'ge.yaml: GE_Old: Multiply on Health has factor 0: the value is 0 while the effect applies. No change is 1',
+    'ge.yaml: GE_Old: Multiply on Health has factor 1: it changes nothing. +100% is 2',
+  ]);
+  expectIssues(run(ATTRIBUTE, ge));
 });
