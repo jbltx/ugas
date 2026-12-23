@@ -1,0 +1,17 @@
+{
+  "id": "T01-effect-root-id",
+  "title": "A root id is the name of an effect",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "id"
+  ],
+  "input": {
+    "id": "GE_Hit",
+    "durationPolicy": "Instant"
+  },
+  "expected": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "L03-gameplay-effect",
+  "title": "A long effect is left as it is",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "forms": [],
+  "input": {
+    "kind": "GameplayEffect",
+    "name": "GE_Burn",
+    "durationPolicy": "HasDuration",
+    "duration": {
+      "type": "ScalableFloat",
+      "value": 6
+    },
+    "period": {
+      "period": 1,
+      "executeOnApplication": false
+    },
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -4
+        }
+      }
+    ],
+    "metadata": {
+      "description": "Burns"
+    }
+  },
+  "expected": {
+    "kind": "GameplayEffect",
+    "name": "GE_Burn",
+    "durationPolicy": "HasDuration",
+    "duration": {
+      "type": "ScalableFloat",
+      "value": 6
+    },
+    "period": {
+      "period": 1,
+      "executeOnApplication": false
+    },
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -4
+        }
+      }
+    ],
+    "metadata": {
+      "description": "Burns"
+    }
+  }
+}

@@ -32,6 +32,7 @@ rewriting the site's `v<version>/` prefix.
 | `conformance/behavior/` | Versioned prediction, RNG, and async-validation scenarios; discover fixtures with manifest kind `behavioral-conformance`. |
 | `conformance/core/` | Engine-neutral scenarios for the attribute pipeline, clamping, periodic timing, execution policies, tag counts and each genre pack's signature mechanic; discover fixtures with manifest kind `core-conformance` |
 | `conformance/engine/` | Scenarios in the core format that need a full runtime: several controllers, magnitudes read from another controller, ability activation, scenes with regions and movement. The reference implementation does not run them; discover fixtures with manifest kind `engine-conformance`. |
+| `conformance/normalization/` | Documents as authors write them, each paired with its long form, to test a normalizer; discover cases with manifest kind `normalization-conformance`. |
 | `rag/chunks.jsonl` + `rag/llms-index.json` | Finer retrieval chunks + an author-intent → chunk-id map for RAG/intent routing. |
 | `llms.txt` / `llms-full.txt` | Human/agent index and a single-fetch everything file (at the docs root, not versioned). |
 

@@ -1,0 +1,33 @@
+{
+  "id": "F10-placement-startup-effect-name",
+  "title": "A plain name in a placement's startupEffects is {effectClass}",
+  "type": "scene",
+  "tier": "format",
+  "forms": [
+    "plain-name-entry"
+  ],
+  "input": {
+    "name": "Meadow",
+    "placements": [
+      {
+        "controller": "GC_Slime",
+        "startupEffects": [
+          "GE_Regen"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "name": "Meadow",
+    "placements": [
+      {
+        "controller": "GC_Slime",
+        "startupEffects": [
+          {
+            "effectClass": "GE_Regen"
+          }
+        ]
+      }
+    ]
+  }
+}

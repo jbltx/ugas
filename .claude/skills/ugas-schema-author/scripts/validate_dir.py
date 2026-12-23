@@ -445,6 +445,11 @@ def check_references(directory: Path, documents: list[dict], notes: list[dict] |
                 if note:
                     message = f"{doc.get('name')}: Multiply on {checker.mapping(modifier).get('attribute')} {note}"
                     notes.append({"path": src, "message": message})
+        # A tolerated spelling (a root `id`, `op`, `multiply`, ...) is valid: a note names the
+        # format's spelling. The notes come from the checker, so both read the same.
+        for note in checker.form_notes(entities):
+            path, _, message = note.partition(": ")
+            notes.append({"path": path, "message": message})
     return "checked", failures
 
 

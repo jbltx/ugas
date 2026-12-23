@@ -300,7 +300,7 @@ class ValidatorTests(Workspace):
                 self.edit(directory / "effect_sprint.yaml", "value: 1.5", f"value: {value}")
                 status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
                 self.assertEqual(status, 0, report)
-                notes = [n["message"] for n in report["notes"] if "Multiply" in n["message"]]
+                notes = [n["message"] for n in report["notes"] if ": Multiply on" in n["message"]]
                 if words is None:
                     self.assertEqual(notes, [], value)
                 else:
@@ -316,6 +316,60 @@ class ValidatorTests(Workspace):
             ).stdout
             self.assertRegex(out, r"NOTE .*effect_sprint\.yaml: \S+: Multiply on MoveSpeed has factor 1: it changes nothing\. \+100% is 2")
             shutil.rmtree(self.tmp / "freeze-beats-slow")
+
+    def test_a_tolerated_spelling_gets_a_note_and_never_fails(self):
+        # A root id, op and a lower-case operation are valid; each gets a note naming the
+        # format's spelling. A form the format teaches (a number magnitude) gets none.
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("poison-dot")
+                effect = directory / "effect_poison.yaml"
+                self.edit(effect, "name: GE_Poison", "id: GE_Poison")
+                self.edit(effect, "operation: Add", "op: add")
+                self.edit(effect, "magnitude:\n      type: ScalableFloat\n      value: -8.0", "magnitude: -8")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual((status, report["failures"], report["all_valid"]), (0, [], True), report)
+                notes = [n["message"] for n in report["notes"] if "tolerated" in n["message"]]
+                self.assertEqual(notes, [
+                    "gameplay_effect GE_Poison: 'id' is a tolerated spelling; the format's key is 'name'",
+                    "gameplay_effect GE_Poison: 'op' at modifiers[0] is a tolerated spelling; the format's key is 'operation'",
+                    "gameplay_effect GE_Poison: 'add' at modifiers[0].op is a tolerated spelling; the format's value is 'Add'",
+                ])
+                out = subprocess.run(
+                    [sys.executable, str(validator(skill)), str(directory), "--bundle", str(self.bundle)],
+                    capture_output=True, text=True, cwd=self.tmp, env={**os.environ, "PATH": ""}, check=False,
+                )
+                self.assertEqual(out.returncode, 0, out.stdout)
+                self.assertRegex(out.stdout, r"NOTE .*effect_poison\.yaml: gameplay_effect GE_Poison: 'op' at modifiers\[0\] is a tolerated spelling")
+                shutil.rmtree(self.tmp / "poison-dot")
+
+    def test_every_tolerated_spelling_of_the_checker_gets_its_note(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import check_example_references as checker
+        entities = {
+            "attribute_set": [("a.yaml", {"id": "Vitals", "attributes": {"Health": {"default": 1}, "Mana": {"base": 1}}}),
+                              ("b.yaml", {"name": "Stats", "attributes": [{"name": "Stamina", "initial": 1}]})],
+            "gameplay_controller": [("c.yaml", {"name": "GC_Hero", "attributeSets": ["Movement", {"set": "Vitals", "initial": {"Health": 1}}]})],
+            "gameplay_tag": [("d.yaml", {"tags": ["State.Alive", {"name": "State.Stunned"}]})],
+            "gameplay_effect": [("e.yaml", {"name": "GE_Burn", "duration": {"policy": "HasDuration", "seconds": 5},
+                                            "period": {"seconds": 1}, "modifiers": [
+                                                {"attribute": "Health", "operation": "multiply", "magnitude": 2},
+                                                {"attribute": "Health", "operation": "Add", "magnitude": 2}]})],
+        }
+        tail = "is a tolerated spelling; the format's"
+        self.assertEqual(checker.form_notes(entities), [
+            f"a.yaml: attribute_set Vitals: 'id' {tail} key is 'name'",
+            f"a.yaml: attribute_set Vitals: 'attributes' {tail} form is a list of attributes, each with its 'name'",
+            f"a.yaml: attribute_set Vitals: 'default' at attributes.Health {tail} key is 'defaultBaseValue'",
+            f"a.yaml: attribute_set Vitals: 'base' at attributes.Mana {tail} key is 'defaultBaseValue'",
+            f"b.yaml: attribute_set Stats: 'initial' at attributes[0] {tail} key is 'defaultBaseValue'",
+            f"c.yaml: gameplay_controller GC_Hero: 'set' at attributeSets[1] {tail} key is 'name'",
+            f"c.yaml: gameplay_controller GC_Hero: 'initial' at attributeSets[1] {tail} key is 'attributes'",
+            f"d.yaml: gameplay_tag (unnamed): 'name' at tags[1] {tail} key is 'tag'",
+            f"e.yaml: gameplay_effect GE_Burn: 'duration' {tail} keys are 'durationPolicy' and 'duration'",
+            f"e.yaml: gameplay_effect GE_Burn: 'seconds' at period {tail} key is 'period'",
+            f"e.yaml: gameplay_effect GE_Burn: 'multiply' at modifiers[0].operation {tail} value is 'Multiply'",
+        ])
 
     def test_a_schema_error_is_still_reported(self):
         directory = self.entities("poison-dot")
@@ -366,7 +420,7 @@ class ValidatorTests(Workspace):
         self.edit(directory / "effect_sprint.yaml", "value: 1.5", "value: 0")
         status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
         self.assertEqual(status, 0, report)
-        notes = [n["message"] for n in report["notes"] if "Multiply" in n["message"]]
+        notes = [n["message"] for n in report["notes"] if ": Multiply on" in n["message"]]
         self.assertEqual(len(notes), 1, report)
         self.assertIn(": Multiply on MoveSpeed has factor 0", notes[0])
         shutil.rmtree(self.tmp / "freeze-beats-slow")

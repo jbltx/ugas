@@ -1,0 +1,37 @@
+{
+  "id": "C06-registry-mixed",
+  "title": "A tag registry with an id, plain names and a name entry",
+  "type": "gameplay_tag",
+  "tier": "tolerated",
+  "forms": [
+    "id",
+    "plain-name-entry",
+    "tag-entry-name"
+  ],
+  "input": {
+    "id": "CoreTags",
+    "tags": [
+      "State.Alive",
+      {
+        "name": "State.Stunned"
+      },
+      {
+        "tag": "State.Burning"
+      }
+    ]
+  },
+  "expected": {
+    "name": "CoreTags",
+    "tags": [
+      {
+        "tag": "State.Alive"
+      },
+      {
+        "tag": "State.Stunned"
+      },
+      {
+        "tag": "State.Burning"
+      }
+    ]
+  }
+}

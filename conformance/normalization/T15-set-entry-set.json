@@ -1,0 +1,25 @@
+{
+  "id": "T15-set-entry-set",
+  "title": "An attributeSets entry set is its name",
+  "type": "gameplay_controller",
+  "tier": "tolerated",
+  "forms": [
+    "set-entry-set"
+  ],
+  "input": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "set": "Vitals"
+      }
+    ]
+  },
+  "expected": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "F13-ability-effects-self",
+  "title": "An effects entry with target Self is an ApplyEffectToOwner task",
+  "type": "gameplay_ability",
+  "tier": "format",
+  "forms": [
+    "effects-list"
+  ],
+  "input": {
+    "name": "GA_Guard",
+    "effects": [
+      {
+        "effect": "GE_Guard",
+        "target": "Self"
+      }
+    ]
+  },
+  "expected": {
+    "name": "GA_Guard",
+    "tasks": [
+      {
+        "type": "ApplyEffectToOwner",
+        "params": {
+          "effectClass": "GE_Guard"
+        }
+      }
+    ]
+  }
+}

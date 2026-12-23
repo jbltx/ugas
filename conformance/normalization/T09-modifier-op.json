@@ -1,0 +1,37 @@
+{
+  "id": "T09-modifier-op",
+  "title": "A modifier op is its operation",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "op"
+  ],
+  "input": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "op": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -10
+        }
+      }
+    ]
+  },
+  "expected": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -10
+        }
+      }
+    ]
+  }
+}

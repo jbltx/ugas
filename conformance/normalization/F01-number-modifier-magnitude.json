@@ -1,0 +1,34 @@
+{
+  "id": "F01-number-modifier-magnitude",
+  "title": "A number for a modifier magnitude is a static ScalableFloat",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "forms": [
+    "number-magnitude"
+  ],
+  "input": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": -10
+      }
+    ]
+  },
+  "expected": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -10
+        }
+      }
+    ]
+  }
+}

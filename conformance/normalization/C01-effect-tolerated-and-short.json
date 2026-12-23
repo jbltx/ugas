@@ -1,0 +1,53 @@
+{
+  "id": "C01-effect-tolerated-and-short",
+  "title": "An effect with an id, a duration group, a period in seconds, op and a lower-case operation",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "id",
+    "duration-group",
+    "period-seconds",
+    "op",
+    "lower-case-operation",
+    "qualified-attribute",
+    "number-magnitude"
+  ],
+  "input": {
+    "id": "GE_Burn",
+    "duration": {
+      "policy": "HasDuration",
+      "seconds": 6
+    },
+    "period": {
+      "seconds": 1
+    },
+    "modifiers": [
+      {
+        "attribute": "Vitals.Health",
+        "op": "add",
+        "magnitude": -4
+      }
+    ]
+  },
+  "expected": {
+    "name": "GE_Burn",
+    "durationPolicy": "HasDuration",
+    "duration": {
+      "type": "ScalableFloat",
+      "value": 6
+    },
+    "period": {
+      "period": 1
+    },
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -4
+        }
+      }
+    ]
+  }
+}
