@@ -1,0 +1,99 @@
+{
+  "id": "C18-instant-multiply-by-zero-and-by-one",
+  "series": "C",
+  "title": "An Instant Multiply of 1 leaves the Base Value; one of 0 writes 0",
+  "spec": [
+    "5.2"
+  ],
+  "comment": "Gold 80: x1 writes 80, x0 writes 0, and x3 of 0 is still 0. A runtime that scales by (1 + m) gives 160, 160 and 640.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Gold",
+        "baseValue": 80
+      }
+    ],
+    "effects": [
+      {
+        "name": "Keep",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Gold",
+            "operation": "Multiply",
+            "magnitude": 1
+          }
+        ]
+      },
+      {
+        "name": "Lose",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Gold",
+            "operation": "Multiply",
+            "magnitude": 0
+          }
+        ]
+      },
+      {
+        "name": "Triple",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Gold",
+            "operation": "Multiply",
+            "magnitude": 3
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Keep"
+    },
+    {
+      "at": 2,
+      "apply": "Lose"
+    },
+    {
+      "at": 3,
+      "apply": "Triple"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Gold": 80
+      },
+      "base": {
+        "Gold": 80
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Gold": 0
+      },
+      "base": {
+        "Gold": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Gold": 0
+      },
+      "base": {
+        "Gold": 0
+      }
+    }
+  ]
+}

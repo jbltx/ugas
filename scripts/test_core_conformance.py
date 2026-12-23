@@ -2301,7 +2301,7 @@ check("a scene scenario that saves, restores, loads or advances already is skipp
 check("the round-trip pass over the engine corpus: counts",
       (len(ENGINE_RT["runs"]), sum(len(i) for _, _, i, _ in ENGINE_RT["runs"]),
        ENGINE_RT["skipped"], ENGINE_RT["skipped_instants"])
-      == (27, 78, {R.SKIP_WORLD: 19, R.SKIP_NO_INSTANT: 41, R.SKIP_PERSISTENCE: 37,
+      == (28, 80, {R.SKIP_WORLD: 19, R.SKIP_NO_INSTANT: 41, R.SKIP_PERSISTENCE: 37,
                    R.SKIP_ROTATION: 1},
           {R.SKIP_ABILITY: 50}),
       f"got {len(ENGINE_RT['runs'])} {ENGINE_RT['skipped']!r} {ENGINE_RT['skipped_instants']!r}")

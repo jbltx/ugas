@@ -17,7 +17,7 @@
  *
  *   ugas-migrate multiply --from VERSION [--unversioned] [--check] PATH...
  *   ugas-migrate multiply --verify OLD_DIR PATH...
- *       Convert `Multiply` magnitudes from a signed bonus to a factor (`+ 1`, see factor.ts).
+ *       Convert `Multiply` magnitudes from a bonus to a factor (`+ 1`, see factor.ts).
  *       Only documents whose `$schema` names VERSION are converted, and their `$schema` is
  *       rewritten to this package's version: for this subcommand only, the tool touches
  *       `$schema`, because that version is what tells a converted document from an old one.
@@ -57,7 +57,7 @@ function usage(code: number): never {
     [
       'usage: ugas-migrate [--out DIR] [--check] [--type TYPE] PATH...',
       '       ugas-migrate schemas --out DIR FILE_OR_DIR...',
-      '       ugas-migrate multiply --help   (Multiply magnitudes from a signed bonus to a factor)',
+      '       ugas-migrate multiply --help   (Multiply magnitudes from a bonus to a factor)',
       '',
       'Converts the YAML and JSON documents of the given files and folders to the camelCase format.',
       'Without --out, files are converted in place.',
@@ -92,7 +92,7 @@ function multiplyUsage(code: number): never {
       'usage: ugas-migrate multiply --from VERSION [--unversioned] [--check] PATH...',
       '       ugas-migrate multiply --verify OLD_DIR PATH...',
       '',
-      'A `Multiply` magnitude was a signed bonus (0.5 = +50%) and is a factor now (1.5 = x1.5).',
+      'A `Multiply` magnitude was a bonus (0.5 = +50%) and is a factor now (1.5 = x1.5).',
       'Converts each magnitude by + 1: a number, a ScalableFloat value with no curve, an',
       'AttributeBased postMultiplyAdditive (added as 1.0 when absent). Curves, SetByCaller and',
       'CustomCalculation magnitudes are listed for a person.',

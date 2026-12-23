@@ -32,7 +32,7 @@ renumbered, and its file is `<id>.json`.
 
 | Series | Covers | Spec |
 |---|---|---|
-| **C** | Attribute pipeline: `Add`, `Multiply` channels, `AddPost`, `Override` priority and last-applied tie-break, Instant operations on the Base Value (including `Multiply`) | §5.2, §5.3, §9.4.1 |
+| **C** | Attribute pipeline: `Add`, `Multiply` factors and channels, `AddPost`, `Override` priority and last-applied tie-break, Instant operations on the Base Value (including `Multiply`) | §5.2, §5.3, §9.4.1 |
 | **B** | Clamping and re-clamp: static and attribute-referenced bounds, `min` wins, the over-cap write (150 → 100 → 70), a bound that drops and returns, an Instant write at the instant a buff expires or is removed | §5.2, §5.3, §5.4, §9.3 |
 | **P** | Periodic execution: execution count, execution at expiry, 60 executions in one second, order of opposing periodics at a bound, a non-periodic modifier reverts while a periodic one does not, a removal at the instant of an execution or expiry, an execution on application that precedes a removal at the same instant | §9.2, §9.3 |
 | **X** | Execution policies and application failure: `RunInParallel`, `RunInSequence`, `RunInMerge`, `maxInstances`, instance handles and explicit removal, an instance applied and removed at one instant, `applicationRequiredTags` / `applicationBlockedTags`, `overflowPolicy` at the cap (`X24` to `X30`) | §9.1, §9.3, §9.6 |

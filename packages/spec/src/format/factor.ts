@@ -1,6 +1,6 @@
 /**
  * The `Multiply` factor conversion (`ugas-migrate multiply`): a `Multiply` modifier's
- * magnitude was a signed bonus (`0.5` = +50%) and is a factor now (`1.5` = x1.5). Each
+ * magnitude was a bonus (`0.5` = +50%) and is a factor now (`1.5` = x1.5). Each
  * magnitude a tool can convert gets `+ 1`, written in decimal on the source token, so
  * comments, layout and the other numbers stay as they are:
  *
