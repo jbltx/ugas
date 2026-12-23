@@ -162,6 +162,7 @@ scenario is wrong, and the specification decides which.
 | `E130` | A named target outside the ability's `target` fails the Target check: no cost, no cooldown | §8.3, §8.4, §17.2 |
 | `E131` | `target: SelfOnly` refuses another named target and accepts the owner | §8.3, §8.7, §10.8, §17.2 |
 | `E132` | Without `target`, a target task uses `ExcludeSelf` and a named target is not checked | §8.3, §10.8, §17.2 |
+| `E133` | A named target that no longer exists fails the Target check, even with `target: Any`: no cost, no cooldown | §8.3, §8.4, §10.8, §17.2 |
 
 `E05`, `E06` and `E28` only tell a runtime apart when the clock is advanced in large
 steps as well as small ones. Run them, like the core corpus, at several step sizes.

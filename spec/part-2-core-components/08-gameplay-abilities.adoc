@@ -174,8 +174,9 @@ GC are two grants, and do block or cancel each other.
 
 The Target check (check 9) is made like the Range check. When the activation names no target there
 is no check. With `SelfOnly`, a named target other than the owner fails. A named target that no
-longer exists (§10.8 rule 1) matches no affiliation, so the check fails; with a `maxRange` the Range
-check has already failed first. The check reads affiliation only, never tags: the tag filters of a
+longer exists (§10.8 rule 1) matches no affiliation, not even `Any`, so the check fails; with a `maxRange` the Range
+check has already failed first. A named target on another clock is treated by this check as the
+Range check treats it: an activation that names it fails and changes nothing (§9.3 rule 4). The check reads affiliation only, never tags: the tag filters of a
 task act when the task selects its target (§10.8). A failure of check 9 is a Target failure, distinct
 from a Range failure. Everything after the checks is unchanged.
 
@@ -262,7 +263,7 @@ function CanActivateAbility(spec: AbilitySpec, target?: GameplayController): boo
   if (ability.CostEffect && !CanAffordCost(spec)) return false;
 
   if (target && ability.maxRange > 0 && !WithinRange(GC, target, ability.maxRange)) return false;
-  if (target && ability.target && !MatchesAffiliation(GC, target, ability.target)) return false; // §17.2
+  if (target && ability.target && !MatchesAffiliation(GC, target, ability.target)) return false; // §17.2; a named target that no longer exists matches nothing
   return true;
 }
 

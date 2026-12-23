@@ -1300,7 +1300,7 @@ $defs:
                     - Neutral
                     - SelfOnly
                     - ExcludeSelf
-                  description: Relative to the owning GC (§17.2); falls back to the ability target, then ExcludeSelf
+                  description: Relative to the owning GC (§17.2); falls back to the ability target, then ExcludeSelf (§10.8)
                 requireTags:
                   type: array
                   items:
@@ -1342,7 +1342,7 @@ $defs:
                     - Neutral
                     - SelfOnly
                     - ExcludeSelf
-                  description: Relative to the owning GC (§17.2); falls back to the ability target, then ExcludeSelf
+                  description: Relative to the owning GC (§17.2); falls back to the ability target, then ExcludeSelf (§10.8)
                 requireTags:
                   type: array
                   items:

@@ -242,8 +242,8 @@ Use this as the completeness checklist:
    - Target enemies with `Affiliation: Hostile`, not with an absolute team tag. A side is the
      `team` of a controller configuration or of a scene placement (§17.2): same team `Allied`,
      different teams `Hostile`, no team `Neutral`. A heal or buff on an ally or the caster
-     writes `target: Allied` on the ability: its short `effects` entry then reaches allies and the
-     caster.
+     writes `target: Allied` on the ability and its `effects` entry as `{effect: GE_X, target: Target}`,
+     which then reaches allies and the caster (an entry without `target` applies to the owner only).
    - Presentation tasks (`PlayMontage`, `SpawnProjectile`, `WaitTargetData`, …) are engine
      seams and never change Attributes or Tags; any other task `type` is an extension task the
      engine must implement, or it refuses to grant the ability. Use one only when the core

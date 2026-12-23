@@ -346,7 +346,7 @@ function Server_OnActivationRequest(connection: Connection, request: ActivationR
   if (!WithinRequestLimits(connection)) { ReportBackpressure(request); return; }   // 7. rate
   const spec = instigatorGC.FindGrantedAbility(request.Handle);           // 2. ability ownership
   if (!spec) { RejectOnce(request); return; }
-  if (!CanActivateAbility(spec)) { RejectOnce(request); return; }         // 7. cooldown, cost; tags
+  if (!CanActivateAbility(spec, request.Target)) { RejectOnce(request); return; } // 7. cooldown, cost; tags
   ExecuteAbility(spec, request);   // tasks run on the server; applications go through the function below
 }
 

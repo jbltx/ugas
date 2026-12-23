@@ -528,7 +528,9 @@ ability's `target` as its affiliation (§8.7).
 `requireTags`, `excludeTags` and `affiliation` params, the §17.2 `SpatialFilter` fields
 `RequireTags`, `ExcludeTags` and `Affiliation`. `affiliation` is relative to the owning GC.
 Affiliation is the task's `affiliation`, falling back to the ability's `target` (§8.7); when neither
-is set it is `ExcludeSelf`. An effect's own `area.affiliation` (§17.3) does not fall back to the
+is set it is `ExcludeSelf`. Which affiliations include the owner is §17.2: `Any`, `Allied` and
+`SelfOnly` do, so with no target named a nearest-candidate search (rule 2) under one of them can
+select the owner. An effect's own `area.affiliation` (§17.3) does not fall back to the
 ability's `target`. An ability that must only hit enemies says `affiliation: Hostile`; it does not test for an absolute tag such as `Team.Hostile`, which would be
 wrong the moment the ability is granted to the other team. Who is hostile to the owner follows from
 the `team` of each GC (§17.2).
@@ -550,8 +552,8 @@ owner uses `ApplyEffectToOwner` with an effect that declares an `area`, or
   (§14.6), is not selected: nothing is applied and the sequence continues, as for a target that fails
   the filter; the attempt is not cancelled. This holds from the activation on. An activation that
   names a target that no longer exists is made like any other: with a `maxRange` it fails the Range
-  check (§8.3), since such a target has no anchor (§17.3); without one it commits, and its tasks
-  select nothing.
+  check (§8.3), since such a target has no anchor (§17.3); with a `target` it fails the Target check
+  (§8.3); with neither it commits, and its tasks select nothing.
 . *Nearest candidate.* When the activation carries no target data, the target is the first result
   of `Nearest(ownerAnchor, 1, filter)` (§17.2) that lies within range.
 
