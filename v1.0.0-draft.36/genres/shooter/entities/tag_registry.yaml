@@ -1,0 +1,108 @@
+# Shooter genre tag taxonomy. ADDITIVE: introduces genre-specific tags only.
+# The core lifecycle tag it uses (State.Alive) is declared at the end so the pack resolves as a
+# standalone entity set. Team membership is NOT a tag: GA_Fire filters its target with a relative
+# Affiliation (core spec 10.8), answered from the Team of each GC (core spec 17.2).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_tag.json
+tags:
+  # --- Weapon-handling states (granted by Effects) ---
+  - tag: State.Aiming
+    description: Aiming down sights; granted by GE_ADS, applied and removed by GA_Aim
+    allowMultiple: false
+  - tag: State.Reloading
+    description: A reload is in progress; granted by GE_Reloading (applied by GA_Reload), blocks firing and aiming
+    allowMultiple: false
+
+  # --- Weapon classification & loadout (granted by equip / attachment Effects; GE_EquipRifle
+  #     grants Equipped, Type.Rifle and FireMode.Auto. The other types and fire modes are reserved
+  #     for further GE_Equip* effects and are granted by nothing in this pack) ---
+  - tag: Weapon.Equipped
+    description: A weapon is equipped and ready; granted by GE_EquipRifle, gate for the fire/reload/aim abilities
+    allowMultiple: false
+  - tag: Weapon.Type.Rifle
+    description: Automatic rifle
+    allowMultiple: false
+  - tag: Weapon.Type.Pistol
+    description: Sidearm
+    allowMultiple: false
+  - tag: Weapon.Type.Shotgun
+    description: Close-range spread weapon
+    allowMultiple: false
+  - tag: Weapon.Type.Sniper
+    description: Long-range precision rifle
+    allowMultiple: false
+  - tag: Weapon.FireMode.Auto
+    description: Fully automatic fire while the trigger is held; granted by GE_EquipRifle. The Fire action is WhileHeld to match
+    allowMultiple: false
+  - tag: Weapon.FireMode.SemiAuto
+    description: One shot per trigger pull
+    allowMultiple: false
+  - tag: Weapon.FireMode.Burst
+    description: A fixed burst of rounds per trigger pull
+    allowMultiple: false
+  - tag: Weapon.Attachment.Barrel
+    description: A muzzle/barrel attachment is fitted; granted by GE_AttachmentBarrel
+    allowMultiple: false
+
+  # --- Ability classification ---
+  - tag: Ability.Type.Fire
+    description: Primary fire ability
+    allowMultiple: false
+  - tag: Ability.Type.Reload
+    description: Reload ability
+    allowMultiple: false
+  - tag: Ability.Type.Aim
+    description: Aim-down-sights ability
+    allowMultiple: false
+  - tag: Ability.Type.Movement
+    description: Locomotion ability (sprint, slide, vault)
+    allowMultiple: false
+
+  # --- Damage types (abilityTags on GA_Fire, effectTags on GE_BallisticDamage; never owned by a GC) ---
+  - tag: DamageType.Ballistic
+    description: Kinetic projectile / hitscan damage
+    allowMultiple: false
+  - tag: DamageType.Explosive
+    description: Area damage from grenades and rockets
+    allowMultiple: false
+
+  # --- Hitzones (carried in the hit result the engine's trace hands to ExecCalc_HitResolution;
+  #     never owned by a GC) ---
+  - tag: Hitzone.Head
+    description: Hit landed on the head; the hit-resolution calc applies HeadshotMultiplier
+    allowMultiple: false
+  - tag: Hitzone.Body
+    description: Hit landed on the torso; baseline damage
+    allowMultiple: false
+  - tag: Hitzone.Limb
+    description: Hit landed on a limb; typically reduced damage
+    allowMultiple: false
+
+  # --- Immunity ---
+  - tag: Immunity.Ballistic
+    description: Ignores incoming ballistic damage; granted by GE_SpawnProtection, listed in GE_BallisticDamage's applicationBlockedTags
+    allowMultiple: false
+
+  # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
+  - tag: State.Alive
+    description: Entity is alive and active; held through the controller's ownedTags for the GC's lifetime
+    allowMultiple: false
+
+  # --- Cooldowns (granted by the abilities' cooldown Effects) ---
+  - tag: Cooldown.Ability.Fire
+    description: Per-shot fire delay (1 / FireRate); paces automatic fire
+    allowMultiple: false
+
+  # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
+  - tag: GameplayCue.Weapon.Impact
+    description: Plays bullet impact, hit marker and blood/spark effect
+    allowMultiple: false
+  - tag: GameplayCue.Weapon.ADS
+    description: Plays the aim-down-sights zoom and scope overlay
+    allowMultiple: false
+  - tag: GameplayCue.Weapon.Equip
+    description: Plays the weapon draw animation and sound
+    allowMultiple: false
+  - tag: GameplayCue.Weapon.Reload
+    description: Plays the reload animation and sound
+    allowMultiple: false

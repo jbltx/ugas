@@ -1,0 +1,14 @@
+# label: valid — a number magnitude n is {Type: ScalableFloat, Value: n}, for a modifier Magnitude and a Duration (§9.4.2)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_effect.json
+name: GE_Haste
+durationPolicy: HasDuration
+duration: 5
+modifiers:
+  - attribute: MoveSpeed
+    operation: Multiply
+    magnitude: 1.25
+  - attribute: Stamina
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -10

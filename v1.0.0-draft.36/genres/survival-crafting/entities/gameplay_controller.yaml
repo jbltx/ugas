@@ -1,0 +1,61 @@
+# Survivor controller CONFIGURATION (core spec 4.6): what a survivor GC is created from. It ships the
+# playable starting state - every need full, body temperature 37 C, nothing gathered, two food and
+# two water rations - and the always-on startup effects of the needs loop.
+#
+# ownedTags lists only what the survivor ALWAYS has (State.Alive). Every Survival.State.* tag comes
+# from the effect that grants it, applied by an ability, a region or an engine seam (see the pack
+# spec's "Engine seams" section), so none is listed here. A configuration holds no saved state (core
+# spec 4.6); attributes not listed keep their defaultBaseValue from SurvivorVitalsSet.
+#
+# Startup effects, applied in this order at initialisation (their order is also their per-step
+# execution order, core spec 9.3 rule 4):
+#   GE_HungerDecay       Hunger  -0.5 per 1.0   (100 -> 0 at t = 200)
+#   GE_ThirstDecay       Thirst  -0.8 per 1.0   (100 -> 0 at t = 125)
+#   GE_StaminaRegen      Stamina +5   per 1.0   (clamped to MaxStamina)
+#   GE_Thermoregulation  BodyTemperature += 0.1 x (37 - BodyTemperature) per 1.0
+# The worked scenarios (sprint, cold exposure, the cold + starving + overencumbered survivor) are in
+# the pack spec, computed from this starting state.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_controller.json
+name: GC_PlayerCharacter
+ownerActor:
+  actorId: Survivor_01
+  actorType: PlayerCharacter
+attributeSets:
+  - name: SurvivorVitalsSet
+    attributes:
+      - name: Food
+        baseValue: 2.0
+      - name: Water
+        baseValue: 2.0
+abilities:
+  - abilityClass: GA_Gather
+    level: 1
+    inputId: Gather
+  - abilityClass: GA_Craft
+    level: 1
+    inputId: Craft
+  - abilityClass: GA_Build
+    level: 1
+    inputId: Build
+  - abilityClass: GA_ConsumeFood
+    level: 1
+    inputId: ConsumeFood
+  - abilityClass: GA_Drink
+    level: 1
+    inputId: Drink
+  - abilityClass: GA_Sprint
+    level: 1
+    inputId: Sprint
+startupEffects:
+  - effectClass: GE_HungerDecay
+  - effectClass: GE_ThirstDecay
+  - effectClass: GE_StaminaRegen
+  - effectClass: GE_Thermoregulation
+ownedTags:
+  - State.Alive
+replicationMode: Mixed
+metadata:
+  displayName: Survivor
+  description: Starting survivor with full needs, two food and two water rations, and the always-on needs loop
+  debugCategory: survival-crafting-pack

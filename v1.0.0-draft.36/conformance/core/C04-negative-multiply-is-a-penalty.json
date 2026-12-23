@@ -1,0 +1,71 @@
+{
+  "id": "C04-negative-multiply-is-a-penalty",
+  "series": "C",
+  "title": "A Multiply magnitude below 1 is a penalty",
+  "spec": [
+    "5.3",
+    "9.4.1"
+  ],
+  "comment": "There is no Divide. 0.75 and 0.75 in one channel are 1 - 0.25 - 0.25 = x0.5: 200 -> 100. Their product would give 112.5.",
+  "world": {
+    "attributes": [
+      {
+        "name": "MoveSpeed",
+        "baseValue": 200
+      }
+    ],
+    "effects": [
+      {
+        "name": "SlowA",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "MoveSpeed",
+            "operation": "Multiply",
+            "magnitude": 0.75,
+            "channel": "Debuffs"
+          }
+        ]
+      },
+      {
+        "name": "SlowB",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "MoveSpeed",
+            "operation": "Multiply",
+            "magnitude": 0.75,
+            "channel": "Debuffs"
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "SlowA"
+    },
+    {
+      "at": 1,
+      "apply": "SlowB"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "MoveSpeed": 150
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MoveSpeed": 100
+      }
+    }
+  ]
+}

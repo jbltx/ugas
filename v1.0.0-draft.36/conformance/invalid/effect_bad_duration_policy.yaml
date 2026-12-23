@@ -1,0 +1,4 @@
+# label: invalid — durationPolicy not in enum [Instant, HasDuration, Infinite]
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_effect.json
+name: GE_Damage
+durationPolicy: Forever

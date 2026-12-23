@@ -1,0 +1,9 @@
+# label: invalid — a ScalableFloat magnitude needs a Value or a Curve (§9.4.2)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_effect.json
+name: GE_Damage
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat

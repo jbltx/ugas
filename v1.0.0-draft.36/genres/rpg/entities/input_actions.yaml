@@ -1,0 +1,69 @@
+# Input actions for the RPG genre pack.
+# BasicAttack is the primary left-click attack. Ability1 is the first hotbar slot.
+# Ability2 is the second: the Fire Sword binds its GA_FlameStrike grant to it.
+# Move and Look are standard 2D axes for character movement and camera control.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: BasicAttack
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Attack
+metadata:
+  displayName: Basic Attack
+  description: Primary melee or ranged attack
+  category: Combat
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Ability1
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Active
+metadata:
+  displayName: Ability 1
+  description: First ability hotbar slot
+  category: Combat
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Ability2
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Active
+metadata:
+  displayName: Ability 2
+  description: Second ability hotbar slot
+  category: Combat
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Move
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Movement
+metadata:
+  displayName: Move
+  description: Directional movement vector
+  category: Movement
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Look
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Movement
+metadata:
+  displayName: Look
+  description: Camera orientation
+  category: Movement

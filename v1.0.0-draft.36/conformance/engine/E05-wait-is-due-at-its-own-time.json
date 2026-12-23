@@ -1,0 +1,115 @@
+{
+  "id": "E05-wait-is-due-at-its-own-time",
+  "series": "E",
+  "title": "Combat: the phases of a heavy attack start and end at the times its waits are due, whatever the update step",
+  "spec": [
+    "8.4",
+    "9.3",
+    "10.7"
+  ],
+  "comment": "genres/combat, GC_PlayerCharacter as shipped. GA_HeavyAttack at 1: Commit applies the 0.6 cooldown, then GE_MoveStartup is applied and a WaitDelay of 0.2 is due at 1.2. At 1.2 the startup is removed, the hit finds no target (one controller, no anchor) and GE_MoveRecovery is applied; a WaitDelay of 0.35 is then due at 1.55, where the recovery is removed and the ability ends. These times do not depend on the update step (10.7 rule 7): run the scenario in one update and in many. The probe is a call made at 1.2, the instant the first wait is due: a call from outside is processed first (10.7 rule 8), so it still sees the startup, while the state at 1.2 is past it.",
+  "pack": {
+    "name": "combat",
+    "controller": "GC_PlayerCharacter"
+  },
+  "timeline": [
+    {
+      "id": "heavy",
+      "at": 1,
+      "activate": "GA_HeavyAttack"
+    },
+    {
+      "id": "probe",
+      "at": 1.2,
+      "apply": "GE_LightAttackCooldown",
+      "comment": "Any call would do: it marks a moment inside the instant."
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "heavy",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "heavy",
+      "tags": {
+        "Combat.Move.Startup": 1,
+        "Combat.Move.Recovery": 0,
+        "Cooldown.Ability.HeavyAttack": 1
+      }
+    },
+    {
+      "check": "state",
+      "after": "probe",
+      "tags": {
+        "Combat.Move.Startup": 1,
+        "Combat.Move.Recovery": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 1.2,
+      "tags": {
+        "Combat.Move.Startup": 0,
+        "Combat.Move.Recovery": 1
+      }
+    },
+    {
+      "check": "active",
+      "at": 1.5,
+      "ability": "GA_HeavyAttack",
+      "active": true
+    },
+    {
+      "check": "active",
+      "at": 1.7,
+      "ability": "GA_HeavyAttack",
+      "active": false
+    },
+    {
+      "check": "events",
+      "effect": "GE_MoveStartup",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 1.2
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "GE_MoveRecovery",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1.2
+        },
+        {
+          "event": "removed",
+          "at": 1.55
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "GE_HeavyAttackCooldown",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 1.6
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# Reusable input modifiers for the strategy genre. Referenced by name in Input Mappings and run in
+# the per-binding pipeline in listed order. EdgePanScaling exposes camera scroll speed to the player;
+# the others are designer-owned tuning knobs for camera feel.
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_modifier.json
+name: EdgePanScaling
+type: Sensitivity
+params:
+  multiplier: 1.0
+  multiplierX: 1.0
+  multiplierY: 1.0
+userConfigurable: true
+metadata:
+  displayName: Camera Scroll Speed
+  description: Player-tunable multiplier on map-scroll speed, shared by edge-pan and keyboard panning
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_modifier.json
+name: CameraDeadzone
+type: DeadZone
+params:
+  deadZoneShape: Radial
+  innerThreshold: 0.1
+  outerThreshold: 0.95
+userConfigurable: false
+metadata:
+  displayName: Camera Dead Zone
+  description: Radial dead zone for analog camera-pan input - ignores stick drift below 10%
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_modifier.json
+name: CameraSmoothing
+type: ResponseCurve
+params:
+  curveType: SCurve
+userConfigurable: false
+metadata:
+  displayName: Camera Smoothing
+  description: S-curve response on camera-pan input for smooth acceleration to full scroll speed

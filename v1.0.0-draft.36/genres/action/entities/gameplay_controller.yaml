@@ -1,0 +1,52 @@
+# Worked example: a "Super" platformer hero - the configuration (§4.6) of a hero who starts the
+# level already powered up.
+# GE_SuperMushroom is a startup effect, so the Super form (State.PowerUp.Super, Scale) comes from
+# it. The extra hit point of the pickup is an Instant effect (GE_SuperMushroom_Heal) and Instant
+# effects write the Base Value, so it appears here as Health baseValue 2 rather than as a modifier.
+# The configuration holds Base Values only; the Current Values it starts with are the §5.3
+# pipeline result:
+#   Scale:  base 1.0 x SizeBonuses(1 + 1.0) = 2.0
+#   Health: base 2.0, no modifier           = 2.0 (within [0, MaxHealth 3])
+# ownedTags lists only what the hero always has. State.Grounded is not here: the physics seam
+# applies GE_Grounded when the hero is on the ground.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_controller.json
+name: GC_PlayerCharacter
+ownerActor:
+  actorId: Hero_Platformer_01
+  actorType: PlayerCharacter
+attributeSets:
+  - name: PlatformerMovementSet
+    attributes:
+      - name: GravityScale
+        baseValue: 1.0
+      - name: JumpVelocity
+        baseValue: 1200.0
+      - name: AirControl
+        baseValue: 0.65
+      - name: HorizontalSpeed
+        baseValue: 600.0
+      - name: Scale
+        baseValue: 1.0
+      - name: MaxHealth
+        baseValue: 3.0
+      - name: Health
+        baseValue: 2.0
+      - name: Lives
+        baseValue: 3.0
+abilities:
+  - abilityClass: GA_Jump
+    level: 1
+    inputId: Jump
+  - abilityClass: GA_GroundPound
+    level: 1
+    inputId: GroundPound
+startupEffects:
+  - effectClass: GE_SuperMushroom
+ownedTags:
+  - State.Alive
+replicationMode: Mixed
+metadata:
+  displayName: Super Hero
+  description: Worked-example platformer hero that starts in the Super form (Scale 2, Health 2)
+  debugCategory: action-pack-example

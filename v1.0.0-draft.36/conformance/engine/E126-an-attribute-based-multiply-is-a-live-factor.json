@@ -1,0 +1,91 @@
+{
+  "id": "E126-an-attribute-based-multiply-is-a-live-factor",
+  "series": "E",
+  "title": "An AttributeBased Multiply gives the factor, and follows its backing attribute",
+  "spec": [
+    "5.3",
+    "9.4.1",
+    "9.4.2"
+  ],
+  "comment": "Fatigue multiplies Speed by (Stamina - 100) x 0.005 + 1, read from the controller itself: 1 at Stamina 100, so Speed 100. Tire writes Stamina to 40: the factor follows to 0.7 and Speed reads 70. The Base Value of Speed stays 100. A runtime that adds 1 to the result gives 200, then 170; one that leaves postMultiplyAdditive out of the factor gives 0, then -30.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Stamina",
+        "baseValue": 100,
+        "min": 0
+      },
+      {
+        "name": "Speed",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Fatigue",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Speed",
+            "operation": "Multiply",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Stamina",
+              "source": "Target",
+              "coefficient": 0.005,
+              "preMultiplyAdditive": -100,
+              "postMultiplyAdditive": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "Tire",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Stamina",
+            "operation": "Add",
+            "magnitude": -60
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Fatigue"
+    },
+    {
+      "at": 1,
+      "apply": "Tire"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0.5,
+      "current": {
+        "Speed": 100,
+        "Stamina": 100
+      },
+      "base": {
+        "Speed": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 1.5,
+      "current": {
+        "Speed": 70,
+        "Stamina": 40
+      },
+      "base": {
+        "Speed": 100,
+        "Stamina": 40
+      }
+    }
+  ]
+}

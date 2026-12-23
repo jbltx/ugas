@@ -1,0 +1,69 @@
+# PC keyboard + mouse mapping for the OnFoot action set.
+# Move uses a WASD composite; Look uses raw mouse axes with a MouseSensitivity modifier
+# so the player can tune X/Y sensitivity independently in the settings screen.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_mapping.json
+actionSet: OnFoot
+platform: PC
+bindings:
+  - action: Fire
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton
+
+  - action: Aim
+    inputs:
+      - device: Mouse
+        input: Mouse.RightButton
+
+  - action: Reload
+    inputs:
+      - device: Keyboard
+        input: Key.R
+
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W
+      down:
+        device: Keyboard
+        input: Key.S
+      left:
+        device: Keyboard
+        input: Key.A
+      right:
+        device: Keyboard
+        input: Key.D
+
+  - action: Look
+    inputs:
+      - device: Mouse
+        input: Mouse.Axis.X
+      - device: Mouse
+        input: Mouse.Axis.Y
+    modifiers:
+      - MouseSensitivity
+
+  - action: Jump
+    inputs:
+      - device: Keyboard
+        input: Key.Space
+
+  - action: Sprint
+    inputs:
+      - device: Keyboard
+        input: Key.LeftShift
+
+  - action: Interact
+    inputs:
+      - device: Keyboard
+        input: Key.E
+
+  - action: CycleWeapon
+    inputs:
+      - device: Mouse
+        input: Mouse.Scroll
+metadata:
+  displayName: On Foot - PC
+  description: Keyboard and mouse bindings for the on-foot action set

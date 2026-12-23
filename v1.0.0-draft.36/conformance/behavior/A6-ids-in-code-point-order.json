@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "A6-ids-in-code-point-order",
+  "description": "Ascending string arrays are in Unicode code point order: digits before upper case before lower case, and \"10\" before \"2\".",
+  "model": "async",
+  "steps": [
+    {
+      "op": "start",
+      "args": {
+        "id": "a",
+        "ability": "spell"
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "B",
+        "ability": "Other"
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "10",
+        "ability": "Third"
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "2",
+        "ability": "Fourth"
+      },
+      "expect": {
+        "pending": [
+          "10",
+          "2",
+          "B",
+          "a"
+        ]
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "a"
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "B"
+      },
+      "expect": {
+        "pending": [
+          "10",
+          "2"
+        ],
+        "active": [
+          "B",
+          "a"
+        ],
+        "tags": [
+          "B",
+          "a"
+        ],
+        "cooldowns": [
+          "Other",
+          "spell"
+        ],
+        "commits": [
+          "a",
+          "B"
+        ],
+        "mana": 80
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Template entity: Input Mapping (file: input_mapping_<set>_<platform>.yaml).
+# Binds the Default action set's actions to hardware; Move runs through the dead-zone modifier.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_mapping.json
+actionSet: Default
+platform: Console
+bindings:
+  - action: Example
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceBottom
+  - action: Move
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStick.X
+      - device: Gamepad
+        input: Gamepad.LeftStick.Y
+    modifiers:
+      - StickDeadzone
+metadata:
+  displayName: Default (Gamepad)
+  description: Replace with genre-specific input bindings

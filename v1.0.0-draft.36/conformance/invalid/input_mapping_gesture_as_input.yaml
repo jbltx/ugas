@@ -1,0 +1,8 @@
+# label: invalid — a double click is the Action's triggerBehavior, not a Mouse input (§11.4)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_mapping.json
+actionSet: Board
+bindings:
+  - action: ActivatePowerup
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton.Double

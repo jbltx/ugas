@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "N9-terminal-outcome-changed",
+  "description": "A repeated terminal outcome is idempotent; a different outcome for the same group forces resynchronization.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 20
+          }
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 2,
+            "accepted": [
+              false
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1
+        ],
+        "journal": [
+          1
+        ],
+        "watermark": 0,
+        "revision": 1
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 2,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 2,
+            "accepted": [
+              false
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1
+        ],
+        "journal": [
+          1
+        ],
+        "revision": 2
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 3,
+        "state": {
+          "mana": 80,
+          "cooldowns": [
+            "2:0"
+          ],
+          "tags": [
+            "2:0"
+          ],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 2,
+            "accepted": [
+              true
+            ]
+          }
+        ]
+      },
+      "error": "terminal outcome changed",
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "revision": 2,
+        "ready": false,
+        "pending": [
+          1
+        ],
+        "journal": []
+      }
+    }
+  ]
+}

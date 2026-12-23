@@ -1,0 +1,23 @@
+# Racing action set: groups all on-track driving inputs.
+# Active only while the vehicle is racing (Race.Phase.Racing, from GE_RacePhase_Racing) and not spun
+# out (Vehicle.State.SpunOut, from GE_SpunOut).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action_set.json
+name: RacingOnTrack
+actions:
+  - Steer
+  - Throttle
+  - Brake
+  - Boost
+  - Drift
+  - Look
+priority: 0
+activationTags:
+  requiredTags:
+    - Vehicle
+    - Race.Phase.Racing
+  blockedTags:
+    - Vehicle.State.SpunOut
+metadata:
+  displayName: Racing
+  description: Core driving input set active during on-track racing

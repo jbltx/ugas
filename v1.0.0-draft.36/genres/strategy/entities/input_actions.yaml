@@ -1,0 +1,94 @@
+# Strategy genre input actions. Each document defines a single action that an ability or the
+# selection/camera system listens for. Actions are grouped into an Action Set (see
+# input_action_set_command.yaml) and bound to hardware in Input Mappings. The control scheme is the
+# classic RTS point-and-click: left-click selects, right-click issues the contextual move/attack
+# order, and the build/train/cast commands map to hotkeys. Digital actions emit trigger events;
+# CameraPan is a continuous 2D vector for edge/keyboard scrolling.
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Select
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags: []
+metadata:
+  displayName: Select
+  description: Left-click to select a unit, structure, or drag a selection box
+  icon: ui/icons/select.png
+  category: Command
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: AttackMove
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Attack
+metadata:
+  displayName: Move / Attack-Move
+  description: Right-click to issue a contextual order - move to empty ground, or attack a hostile target
+  icon: ui/icons/attack_move.png
+  category: Command
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Build
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Build
+metadata:
+  displayName: Build
+  description: Open the build menu / place the selected structure
+  icon: ui/icons/build.png
+  category: Production
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Train
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Train
+metadata:
+  displayName: Train
+  description: Queue a unit at the selected production structure
+  icon: ui/icons/train.png
+  category: Production
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: CastAbility
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Cast
+metadata:
+  displayName: Cast Ability
+  description: Activate the selected unit's caster ability (e.g. Area Strike), then pick a target
+  icon: ui/icons/cast.png
+  category: Command
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: CameraPan
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: false
+tags:
+  actionTags: []
+metadata:
+  displayName: Camera Pan
+  description: Scroll the strategic camera across the map (edge-pan or WASD)
+  icon: ui/icons/camera_pan.png
+  category: Camera

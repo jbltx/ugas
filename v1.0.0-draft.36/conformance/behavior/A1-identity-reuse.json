@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "id": "A1-identity-reuse",
+  "description": "An attempt ID reused with a different payload is an error and changes nothing; the original attempt is unaffected.",
+  "model": "async",
+  "steps": [
+    {
+      "op": "start",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "pending": [
+          "A"
+        ]
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "A",
+        "cost": 20
+      },
+      "error": "request identity reused with different payload",
+      "expect": {
+        "pending": [
+          "A"
+        ],
+        "mana": 100,
+        "trace": [
+          "pending:A"
+        ]
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "A",
+        "ability": "Other"
+      },
+      "error": "request identity reused with different payload",
+      "expect": {
+        "pending": [
+          "A"
+        ],
+        "trace": [
+          "pending:A"
+        ]
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "A",
+        "timeout": 7
+      },
+      "error": "request identity reused with different payload",
+      "expect": {
+        "pending": [
+          "A"
+        ],
+        "trace": [
+          "pending:A"
+        ]
+      }
+    },
+    {
+      "op": "start",
+      "args": {
+        "id": "A",
+        "ability": "Spell",
+        "cost": 10,
+        "timeout": 5000
+      },
+      "expect": {
+        "pending": [
+          "A"
+        ],
+        "trace": [
+          "pending:A"
+        ]
+      }
+    },
+    {
+      "op": "resolve",
+      "args": {
+        "id": "A"
+      },
+      "expect": {
+        "mana": 90,
+        "commits": [
+          "A"
+        ],
+        "cooldowns": [
+          "Spell"
+        ],
+        "trace": [
+          "pending:A",
+          "accepted:A"
+        ]
+      }
+    }
+  ]
+}

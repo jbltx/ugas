@@ -1,0 +1,70 @@
+# Console gamepad mapping for the OnFoot action set.
+# Analog triggers use a TriggerThreshold modifier so partial pulls are ignored below 0.5.
+# Both sticks pass through a radial dead zone; the right stick additionally gets an
+# AimAssistCurve (exponential response) for smoother aim control on a gamepad.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_mapping.json
+actionSet: OnFoot
+platform: Console
+bindings:
+  - action: Fire
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightTrigger
+    modifiers:
+      - TriggerThreshold
+
+  - action: Aim
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftTrigger
+    modifiers:
+      - TriggerThreshold
+
+  - action: Reload
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceLeft
+
+  - action: Move
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStick.X
+      - device: Gamepad
+        input: Gamepad.LeftStick.Y
+    modifiers:
+      - StickDeadzone
+      - RadialScaling
+
+  - action: Look
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightStick.X
+      - device: Gamepad
+        input: Gamepad.RightStick.Y
+    modifiers:
+      - StickDeadzone
+      - AimAssistCurve
+
+  - action: Jump
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceBottom
+
+  - action: Sprint
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStickPress
+
+  - action: Interact
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceTop
+
+  - action: CycleWeapon
+    inputs:
+      - device: Gamepad
+        input: Gamepad.DPad.Right
+metadata:
+  displayName: On Foot - Gamepad
+  description: Console gamepad bindings for the on-foot action set with aim assist and dead zones

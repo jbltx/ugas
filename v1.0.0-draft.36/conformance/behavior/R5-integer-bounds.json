@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "id": "R5-integer-bounds",
+  "description": "Invalid integer bounds fail without drawing; the full signed 32-bit span is valid and unbiased.",
+  "model": "rng",
+  "steps": [
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "minimum": -2147483649,
+        "maximum": 0
+      },
+      "error": "invalid integer range",
+      "expect": {
+        "output": [],
+        "draws": 0
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "minimum": 0,
+        "maximum": 2147483649
+      },
+      "error": "invalid integer range",
+      "expect": {
+        "output": [],
+        "draws": 0
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "minimum": 6,
+        "maximum": 5
+      },
+      "error": "invalid integer range",
+      "expect": {
+        "output": [],
+        "draws": 0,
+        "state": "1753877967969059832"
+      }
+    },
+    {
+      "op": "restore",
+      "args": {
+        "name": "never-saved"
+      },
+      "error": "unknown RNG checkpoint",
+      "expect": {
+        "draws": 0
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "minimum": -2147483648,
+        "maximum": 2147483648
+      },
+      "expect": {
+        "output": [
+          559678135
+        ],
+        "draws": 1
+      }
+    },
+    {
+      "op": "next",
+      "args": {
+        "kind": "int",
+        "minimum": 7,
+        "maximum": 8
+      },
+      "expect": {
+        "output": [
+          559678135,
+          7
+        ],
+        "draws": 2
+      }
+    }
+  ]
+}

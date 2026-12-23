@@ -1,0 +1,17 @@
+# Stagger: the punish window opened when a fighter's Poise meter is fully drained. HasDuration so it
+# self-expires after 1.5; grants Combat.State.Staggered, which blocks every action ability and
+# leaves the fighter open to a guaranteed punish.
+# No ability applies this effect. Reacting to Poise reaching 0 is an attribute-threshold engine seam
+# (§15.5): the runtime applies GE_Stagger, cancels the fighter's active abilities, and refills
+# Poise. The state itself is still granted by this Effect, never written directly.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_effect.json
+name: GE_Stagger
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 1.5
+grantedTags:
+  - Combat.State.Staggered
+gameplayCues:
+  - GameplayCue.Combat.Stagger

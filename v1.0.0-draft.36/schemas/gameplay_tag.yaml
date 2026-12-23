@@ -1,0 +1,63 @@
+# Tag Registry Schema
+# Based on UGAS Specification v1.0.0-draft.36 - Appendix B
+
+type: object
+required:
+  - tags
+# id is another spelling of name (§1.3): not both.
+allOf:
+  - not:
+      required:
+        - name
+        - id
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
+  kind:
+    const: TagRegistry
+    description: Type of this document (TagRegistry); optional when $schema names it, and decides when both are present
+  name:
+    type: string
+    description: "Optional name of the registry, for tools and people (§7.6). Nothing refers to it, it need not be unique, and it changes no tag."
+  id:
+    type: string
+    description: "Another spelling of name (§1.3). Not written beside it."
+  description:
+    type: string
+    description: "Optional description of the registry, for tools and people (§7.6). It changes no tag."
+  tags:
+    type: array
+    items:
+      type: [object, string]
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+      description: "A string is the short form of {tag: <string>} (§7)"
+      # name is another spelling of tag (§7): an object entry writes exactly one of the two.
+      allOf:
+        - if:
+            type: object
+          then:
+            oneOf:
+              - required:
+                  - tag
+              - required:
+                  - name
+      additionalProperties: false
+      properties:
+        tag:
+          type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+          description: Hierarchical tag in dot notation (e.g., State.Debuff.Stunned)
+        name:
+          type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+          description: "Another spelling of tag (§7). One of the two is written, not both."
+        description:
+          type: string
+        allowMultiple:
+          type: boolean
+          default: false
+          description: Authoring hint that several concurrent grants are expected. Never changes reference counting (§7.6).
+        devComment:
+          type: string

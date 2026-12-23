@@ -1,0 +1,27 @@
+# Aim down sights: apply GE_ADS (tighter cone, slower movement, State.Aiming), wait for the Aim
+# input to be released, remove GE_ADS. The removal is a cleanup task, so it also runs when the aim
+# is cancelled - which GA_Reload does on Commit. Cannot start aiming mid-reload. Aim is a WhileHeld
+# action, so a still-held aim input re-activates the ability once the reload is over.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_ability.json
+name: GA_Aim
+abilityTags:
+  - Ability.Type.Aim
+activationRequiredTags:
+  - Weapon.Equipped
+activationBlockedTags:
+  - State.Reloading
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_ADS
+  - type: WaitInputRelease
+    params:
+      inputId: Aim
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_ADS
+metadata:
+  displayName: Aim Down Sights
+  description: Hold to aim for a tighter bullet cone at the cost of movement speed
+  icon: ui/icons/aim.png
