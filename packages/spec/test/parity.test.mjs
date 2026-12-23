@@ -37,9 +37,16 @@ test('the shipped examples and every genre pack resolve as a set', () => {
 
 for (const c of captured.cases) {
   test(`parity: ${c.name}`, () => {
-    const entities = c.files.flatMap((f) => parse(f).map((entity) => ({ path: f.path, entity })));
+    // A key written twice in one mapping: Python refuses the file, and so does `yaml`.
+    const refused = c.files.filter((f) => c.refused.includes(f.path));
+    for (const f of refused) {
+      const errors = parseAllDocuments(f.text, { version: '1.1' }).flatMap((d) => d.errors.map((e) => e.message));
+      assert.ok(errors.some((m) => m.startsWith('Map keys must be unique')), `${f.path}: ${errors}`);
+    }
+    const read = c.files.filter((f) => !c.refused.includes(f.path));
+    const entities = read.flatMap((f) => parse(f).map((entity) => ({ path: f.path, entity })));
     const js = checkReferences(entities, { scope: c.scope }).map(formatIssue);
-    assert.deepEqual(js, c.errors);
+    assert.deepEqual(js, c.errors.filter((e) => !c.refused.includes(e.split(': ')[0])));
     assert.deepEqual(referenceNotes(entities).map(formatIssue), c.notes);
   });
 }

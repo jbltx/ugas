@@ -14,6 +14,8 @@ Usage:
 
 Exit status 1 when a scalar is not portable; each is reported as
 `file:line:column: 'scalar' reads as X under YAML 1.1 and Y under YAML 1.2`.
+A key written twice in one mapping is refused too, as `file: key 'K' is written twice
+(line N)`: one reader keeps the last value, another refuses the file.
 """
 from __future__ import annotations
 
@@ -24,6 +26,9 @@ import sys
 from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_example_references import DuplicateKeyError, load_yaml_all  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -133,6 +138,13 @@ def check_text(text: str, name: str) -> list[str]:
                 stack.pop()
     except yaml.YAMLError as exc:
         errors.append(f"{name}: not readable YAML: {exc}")
+        return errors
+    try:
+        load_yaml_all(text)
+    except DuplicateKeyError as exc:
+        errors.append(f"{name}: {exc}")
+    except (yaml.YAMLError, ValueError, OverflowError):
+        pass  # a value PyYAML cannot build is reported above, or is not this check's concern
     return errors
 
 
@@ -168,7 +180,7 @@ def main(argv: list[str]) -> int:
     for e in errors:
         print(e)
     if errors:
-        print(f"{len(errors)} non-portable scalar(s); a UGAS YAML document must read the same under YAML 1.1 and 1.2")
+        print(f"{len(errors)} non-portable scalar(s) or repeated key(s); a UGAS YAML document must read the same under YAML 1.1 and 1.2")
         return 1
     print(f"YAML portability OK: {len(files)} file(s)")
     return 0

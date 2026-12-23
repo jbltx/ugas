@@ -1083,6 +1083,17 @@ def main() -> int:
             """),
         ),
         expect(
+            "a YAML mapping that writes a key twice is refused, not read as its last value",
+            run(vitals="""
+                kind: AttributeSet
+                name: Vitals
+                attributes:
+                  Health: {defaultBaseValue: 1}
+                  Health: {defaultBaseValue: 2}
+            """),
+            "vitals.yaml: key 'Health' is written twice (line 6)",
+        ),
+        expect(
             "an attribute declared in a mapping is a duplicate of one in a list (§6.5)",
             run(a="""
                 kind: AttributeSet

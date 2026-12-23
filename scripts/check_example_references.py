@@ -30,7 +30,7 @@ same directory:
 
 A document's name is its root name, or its root id, another spelling of it (§1.3).
 An attribute set's attributes may be a mapping keyed by each attribute's name (§6.5); a
-YAML mapping that repeats a key keeps the last value, as the YAML loader does. A
+YAML document that writes the same key twice in one mapping is refused, anywhere in it. A
 controller's attributeSets entry may write set for name and initial for attributes
 (§4.6), and a tag entry name for tag (§7).
 An attribute reference may be written Set.Attribute (§6.5): the set must be defined and
@@ -69,6 +69,36 @@ import sys
 from pathlib import Path
 
 import yaml
+
+
+class DuplicateKeyError(yaml.YAMLError):
+    """A YAML mapping writes the same key twice. The message names the key and its second line."""
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    """The safe YAML loader, except that a mapping that writes the same key twice is an error,
+    not its last value. The loader every YAML reading of these scripts uses."""
+
+    def construct_mapping(self, node, deep=False):
+        if isinstance(node, yaml.MappingNode):
+            seen = set()
+            for key_node, _ in node.value:
+                if key_node.tag == "tag:yaml.org,2002:merge":
+                    continue
+                key = self.construct_object(key_node, deep=True)
+                try:
+                    repeated = key in seen
+                    seen.add(key)
+                except TypeError:  # an unhashable key: the base constructor reports it
+                    continue
+                if repeated:
+                    raise DuplicateKeyError(f"key {key!r} is written twice (line {key_node.start_mark.line + 1})")
+        return super().construct_mapping(node, deep=deep)
+
+
+def load_yaml_all(text: str) -> list:
+    """Every document of a YAML text, refusing a key written twice in one mapping."""
+    return list(yaml.load_all(text, Loader=UniqueKeyLoader))
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -196,8 +226,11 @@ def schema_type(doc: dict) -> str | None:
     return ref.rsplit("/", 1)[-1].removesuffix(".json") if isinstance(ref, str) else None
 
 
-def load(directory: Path):
-    """Return {type: [(source, doc), ...]} for every document under directory."""
+def load(directory: Path, errors: list[str] | None = None):
+    """Return {type: [(source, doc), ...]} for every document under directory.
+
+    A YAML file that writes a key twice in one mapping is left out and reported in `errors`,
+    as "<file>: key 'K' is written twice (line N)"; without `errors` it raises."""
     entities: dict[str, list[tuple[str, dict]]] = {}
     for path in sorted(directory.rglob("*")):
         if path.suffix.lower() not in {".yaml", ".yml", ".json"}:
@@ -207,10 +240,16 @@ def load(directory: Path):
         if path.name in {"pack.yaml", "index.json"}:
             continue
         text = path.read_text(encoding="utf-8")
-        docs = [json.loads(text)] if path.suffix.lower() == ".json" else yaml.safe_load_all(text)
+        rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        try:
+            docs = [json.loads(text)] if path.suffix.lower() == ".json" else load_yaml_all(text)
+        except DuplicateKeyError as exc:
+            if errors is None:
+                raise DuplicateKeyError(f"{rel}: {exc}") from None
+            errors.append(f"{rel}: {exc}")
+            continue
         for doc in docs:
             if isinstance(doc, dict):
-                rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
                 entities.setdefault(schema_type(doc), []).append((str(rel), doc))
     return entities
 
@@ -258,7 +297,9 @@ def set_entry(entry: dict) -> tuple:
 
 
 def check(directory: Path) -> list[str]:
-    return check_entities(load(directory), directory.name)
+    errors: list[str] = []
+    entities = load(directory, errors)
+    return errors + check_entities(entities, directory.name)
 
 
 def check_entities(entities: dict, scope: str) -> list[str]:
@@ -632,7 +673,7 @@ def main(argv: list[str]) -> int:
     errors = [f"{d}: not a directory" for d in directories if not d.is_dir()]
     for d in directories:
         if d.is_dir():
-            entities = load(d)
+            entities = load(d, errors)
             for n in notes(entities):
                 print(f"note: {n}")
             errors += check_entities(entities, d.name)

@@ -102,6 +102,18 @@ class CannotRun(Exception):
     """The validation could not be performed at all (exit 2)."""
 
 
+def load_yaml_all(text: str) -> list:
+    """Every document of a YAML text. With check_references.py beside this script, a key
+    written twice in one mapping is an error ("key 'K' is written twice (line N)"), not its
+    last value."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from check_references import load_yaml_all as unique_keys
+    except ImportError:
+        return list(yaml.safe_load_all(text))
+    return unique_keys(text)
+
+
 def load_documents(directory: Path) -> tuple[list[dict], list[dict]]:
     """Return (documents, failures). A document is {path, entity}."""
     documents: list[dict] = []
@@ -114,7 +126,7 @@ def load_documents(directory: Path) -> tuple[list[dict], list[dict]]:
         label = path.relative_to(directory).as_posix()
         try:
             text = path.read_text(encoding="utf-8")
-            loaded = [json.loads(text)] if path.suffix == ".json" else list(yaml.safe_load_all(text))
+            loaded = [json.loads(text)] if path.suffix == ".json" else load_yaml_all(text)
         except (OSError, ValueError, yaml.YAMLError) as exc:
             failures.append({"path": label, "message": f"cannot parse: {exc}"})
             continue

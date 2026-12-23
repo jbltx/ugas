@@ -69,6 +69,9 @@ def main() -> int:
     quoted = "a: '010'\nb: \"yes\"\n'Y': 1\nc: !!str 1:30\nd: |\n  yes\n"
     results.append(expect("quoted, tagged and block scalars pass", not check_text(quoted, "t.yaml"), check_text(quoted, "t.yaml")))
     results.append(expect("unreadable YAML is reported", bool(check_text("a: [1\n", "t.yaml"))))
+    twice = "name: Vitals\nattributes:\n  Health: {defaultBaseValue: 1}\n  Health: {defaultBaseValue: 2}\n"
+    errs = check_text(twice, "t.yaml")
+    results.append(expect("a key written twice is refused with its line", errs == ["t.yaml: key 'Health' is written twice (line 4)"], errs))
 
     with tempfile.TemporaryDirectory() as tmp:
         Path(tmp, "good.yaml").write_text("name: Health\ndefaultBaseValue: 100\n", encoding="utf-8")
