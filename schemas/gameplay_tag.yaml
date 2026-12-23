@@ -12,6 +12,12 @@ properties:
   kind:
     const: TagRegistry
     description: Type of this document (TagRegistry); optional when $schema names it, and decides when both are present
+  name:
+    type: string
+    description: "Optional name of the registry, for tools and people (§7.6). Nothing refers to it, it need not be unique, and it changes no tag."
+  description:
+    type: string
+    description: "Optional description of the registry, for tools and people (§7.6). It changes no tag."
   tags:
     type: array
     items:

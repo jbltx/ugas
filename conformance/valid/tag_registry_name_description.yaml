@@ -1,0 +1,7 @@
+# label: valid — a registry may have a name and a description, for tools and people (§7.6)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
+name: BoardTags
+description: Tags of the board pieces
+tags:
+  - Piece.Rook
+  - Piece.Bishop

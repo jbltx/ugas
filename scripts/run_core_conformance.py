@@ -1656,7 +1656,7 @@ CONVERTED_EFFECT_FIELDS = frozenset({
     "maxInstances", "overflowPolicy", "priority", "grantedAbilities", "gameplayCues",
     "effectTags", "removeEffectsWithTags", "expirationEffects",
 })
-INERT_EFFECT_FIELDS = frozenset({"$schema", "kind", "metadata"})
+INERT_EFFECT_FIELDS = frozenset({"$schema", "kind", "metadata", "description"})
 
 
 def scalar_magnitude(magnitude, what: str):
@@ -1682,7 +1682,8 @@ def neutral_effect(document: dict, where: str) -> dict:
         raise CorpusError(f"{where}: effect {name!r} uses {unsupported}, which a "
                           f"core scenario cannot model (an engine seam or a "
                           f"multi-controller feature)")
-    effect = long_form_effect({k: document[k] for k in CONVERTED_EFFECT_FIELDS if k in document})
+    effect = bare_attributes(long_form_effect(
+        {k: document[k] for k in CONVERTED_EFFECT_FIELDS if k in document}))
     if "duration" in effect:
         effect["duration"] = scalar_magnitude(effect["duration"], f"{where}: {name} Duration")
     if "grantedAbilities" in effect:
@@ -1691,8 +1692,33 @@ def neutral_effect(document: dict, where: str) -> dict:
 
 
 def bounds_of(attribute: dict) -> dict:
-    """An attribute's bounds (§5.4): its `min` and `max`, those it declares."""
-    return {k: attribute[k] for k in ("min", "max") if k in attribute}
+    """An attribute's bounds (§5.4): its `min` and `max`, those it declares. A bound
+    written `Set.Attribute` names the attribute `Attribute` (§6.5)."""
+    return {k: bare_name(attribute[k]) for k in ("min", "max") if k in attribute}
+
+
+def bare_name(name):
+    """The attribute a reference names: `Set.Attribute` is `Attribute` (§6.5). The
+    reference checker checks the set; a core world has no sets."""
+    return name.split(".", 1)[1] if isinstance(name, str) and name.count(".") == 1 else name
+
+
+def bare_attributes(effect: dict) -> dict:
+    """A pack effect with each attribute reference (a modifier's `attribute`, a
+    `backingAttribute`) written by the attribute's name alone (§6.5)."""
+    def magnitude(m):
+        if isinstance(m, dict) and "backingAttribute" in m:
+            return {**m, "backingAttribute": bare_name(m["backingAttribute"])}
+        return m
+
+    effect = dict(effect)
+    if "duration" in effect:
+        effect["duration"] = magnitude(effect["duration"])
+    if "modifiers" in effect:
+        effect["modifiers"] = [
+            {**m, "attribute": bare_name(m.get("attribute")), "magnitude": magnitude(m.get("magnitude"))}
+            if isinstance(m, dict) else m for m in effect["modifiers"]]
+    return effect
 
 
 def grant_entries(entries: list) -> list:
@@ -1716,15 +1742,25 @@ def long_form_controller(controller: dict) -> dict:
 
 
 def long_form_effect(effect: dict) -> dict:
-    """An effect in the long form its short forms stand for: an absent `durationPolicy`
+    """An effect in the long form its short forms stand for: a `duration` group
+    `{policy, seconds}` is `durationPolicy` and `duration` (§9.2); an absent `durationPolicy`
     is `HasDuration` with a `duration`, else `Instant` (§9.2); a number `period` n is
-    `{period: n}` (§9.3)."""
+    `{period: n}`, and a period's `seconds` is its `period` (§9.3)."""
     effect = dict(effect)
+    group = effect.get("duration")
+    if isinstance(group, dict) and "type" not in group and "durationPolicy" not in effect:
+        effect = {k: v for k, v in effect.items() if k != "duration"}
+        if "policy" in group:
+            effect["durationPolicy"] = group["policy"]
+        if "seconds" in group:
+            effect["duration"] = group["seconds"]
     if "durationPolicy" not in effect:
         effect["durationPolicy"] = "HasDuration" if "duration" in effect else "Instant"
     period = effect.get("period")
     if isinstance(period, (int, float)) and not isinstance(period, bool):
         effect["period"] = {"period": period}
+    elif isinstance(period, dict) and "seconds" in period and "period" not in period:
+        effect["period"] = {("period" if k == "seconds" else k): v for k, v in period.items()}
     return effect
 
 
@@ -1787,11 +1823,12 @@ def pack_world(scenario: dict, genres: Path) -> dict:
             entry.update(bounds_of(attribute))
             attributes[attribute["name"]] = entry
         for override in registration.get("attributes", []):
-            if override["name"] not in attributes:
+            name = bare_name(override["name"])
+            if name not in attributes:
                 raise CorpusError(f"{where}: controller sets unknown attribute "
                                   f"{override['name']!r}")
             if "baseValue" in override:
-                attributes[override["name"]]["baseValue"] = override["baseValue"]
+                attributes[name]["baseValue"] = override["baseValue"]
     for name, value in spec.get("base_values", {}).items():
         if name not in attributes:
             raise CorpusError(f"{where}: base_values names unknown attribute {name!r}")

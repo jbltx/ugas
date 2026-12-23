@@ -163,6 +163,42 @@ class ValidatorTests(Workspace):
                 self.assertIn("(an effect with a period writes a duration or durationPolicy: Infinite)", messages)
             shutil.rmtree(self.tmp / "fireball")
 
+    def test_the_step_five_short_forms_are_valid_and_their_names_are_checked(self):
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("fireball")
+                cooldown = directory / "effect_fireball_cooldown.yaml"
+                self.edit(cooldown, "durationPolicy: HasDuration\nduration:\n  type: ScalableFloat\n  value: 4.0\n",
+                          "description: The wait before the next cast\nduration: {policy: HasDuration, seconds: 4}\n")
+                cost = directory / "effect_fireball_cost.yaml"
+                self.edit(cost, "attribute: Mana", "attribute: MageAttributes.Mana")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual((status, report.get("failures")), (0, []), report)
+                self.assertEqual(report["references"], "checked")
+
+                self.edit(cost, "attribute: MageAttributes.Mana", "attribute: Wallet.Mana")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual(status, 1, report)
+                self.assertIn("modifiers.attribute 'Wallet.Mana' names set 'Wallet', which is not defined",
+                              self.messages(report))
+            shutil.rmtree(self.tmp / "fireball")
+
+    def test_near_misses_of_the_duration_group_and_period_get_hints(self):
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("fireball")
+                self.edit(directory / "effect_fireball_cooldown.yaml",
+                          "durationPolicy: HasDuration\nduration:\n  type: ScalableFloat\n  value: 4.0\n",
+                          "duration: {type: Duration, seconds: 4}\nperiod: {period: 1, seconds: 1}\n")
+                self.edit(directory / "effect_fireball_cost.yaml", "durationPolicy: Instant\n", "duration: instant\n")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual(status, 1, report)
+                messages = self.messages(report)
+                self.assertIn("(write policy, not type: duration: {policy: HasDuration, seconds: n})", messages)
+                self.assertIn("(write period or seconds, not both)", messages)
+                self.assertIn("(write durationPolicy: Instant)", messages)
+            shutil.rmtree(self.tmp / "fireball")
+
     def test_an_unknown_kind_still_gets_its_body_checked_against_its_schema(self):
         for skill in SKILLS:
             with self.subTest(skill=skill):

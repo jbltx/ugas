@@ -169,8 +169,9 @@ When the user asks you to create a gameplay entity:
    (`-30`); an effect has `durationPolicy` and `duration`. An ability acts through `tasks`
    (`{type: ApplyEffectToTarget, params: {effectClass: GE_X}}`), not `onHit` or `steps`,
    and its tag lists (`activationBlockedTags`, ...) sit at its top level. An attribute has
-   `defaultBaseValue`, `min` and `max`. A modifier's `attribute` is the bare attribute name
-   (`Health`). `Multiply` is a factor: `1.5` is +50%, `0.5` halves, `1` does nothing. A
+   `defaultBaseValue`, `min` and `max`. A modifier's `attribute` is the attribute name
+   (`Health`), or `Set.Attribute` (`Vitals.Health`, the set must declare it); names of sets
+   and attributes hold no dot. `Multiply` is a factor: `1.5` is +50%, `0.5` halves, `1` does nothing. A
    controller lists `abilities`, an effect lists `gameplayCues`. A controller
    configuration requires `name` and at least one `attributeSets` entry. Short forms: a
    controller's `attributeSets`, `abilities` and `startupEffects` entries and a registry's
@@ -178,8 +179,12 @@ When the user asks you to create a gameplay entity:
    though the long forms stay the default: an ability's `effects` list in place of `tasks`
    that only apply effects (`- GE_X` is `ApplyEffectToOwner`, `{effect: GE_X, target: Target}`
    is `ApplyEffectToTarget`); an effect without `durationPolicy` (`HasDuration` with a
-   `duration`, else `Instant`); a number `period`; `kind` `Effect`, `Ability`, `Controller`. A
-   tool that reads the YAML itself expands them first with `longForm` from `@ugas/spec`.
+   `duration`, else `Instant`); a number `period`; `kind` `Effect`, `Ability`, `Controller`;
+   `duration: {policy: HasDuration, seconds: 5}` for `durationPolicy` with `duration` (write
+   `policy`, not `type`); `period: {seconds: 1}`; a root `description` for
+   `metadata.description`; a registry's `name` and `description`. `seconds` counts tick-time
+   units: a turn-based game writes `duration: 3`, `period: 1`. A tool that reads the YAML
+   itself expands them first with `longForm` from `@ugas/spec`.
 
 4. **Generate YAML** — Produce clean, commented YAML files. Use the examples in
    `references/schemas.md` as style guides. Inside the UGAS repo, place output files in

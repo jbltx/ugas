@@ -1,0 +1,6 @@
+# label: valid — a group with only seconds is a duration; the policy is inferred, HasDuration (§9.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Slow
+duration: {seconds: 3}
+grantedTags:
+  - State.Slowed

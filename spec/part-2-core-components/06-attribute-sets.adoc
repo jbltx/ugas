@@ -187,13 +187,25 @@ Cross-set references are resolved at runtime. Implementations MUST:
 [source,yaml]
 ----
 AttributeSet:
-  name: string                    # Required: Unique set identifier
+  name: string                    # Required: Unique set identifier; holds no dot
+  description: string             # Optional: short form of metadata.description; not both
   dependencies: [string]          # Optional: Required attribute sets
   attributes: [Attribute]         # Required: List of attributes
   metadata:                       # Optional: Additional configuration
     displayName: string
     description: string
 ----
+
+The name of an Attribute Set and the name of an Attribute hold no dot (`.`). An Attribute is named
+by its name alone: Attribute names are one namespace over a content set, so no two sets declare the
+same one. A reference to an Attribute MAY also be written `SetName.AttributeName`. It names the
+Attribute `AttributeName` and claims that the set `SetName` declares it; it is the same Attribute as
+the bare name, so a runtime MUST read them alike. A reference check refuses one whose set is not
+defined or does not declare the Attribute, and one with more than one dot. This holds wherever a
+document names an Attribute: a modifier's `attribute`, a `backingAttribute`, an Attribute's `min` or
+`max` written as a name, an Attribute listed under a controller's `attributeSets` (§4.6) and a key of
+a placement's `attributeOverrides` (§18.2). Saves, snapshots and reports name an Attribute by its
+name alone.
 
 '''
 

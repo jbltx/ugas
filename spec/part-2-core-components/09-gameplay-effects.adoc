@@ -72,6 +72,9 @@ struct GameplayEffect {
 
   /** Display data for tools and UI. Never changes how the effect applies (see below). */
   metadata?: EffectMetadata;
+
+  /** Short form of metadata.description (§1.3); not written beside it. */
+  description?: string;
 }
 
 struct EffectMetadata {
@@ -219,6 +222,18 @@ the one with the inferred policy written, so a runtime MUST read them alike, and
 policy holds for it. An effect with a `period` writes a `duration` or `durationPolicy: Infinite`; one
 with a `period` and neither `duration` nor `durationPolicy` is invalid.
 
+`duration` MAY also be written as a group, an object without `type` that holds `policy`, `seconds` or
+both: `duration: {policy: HasDuration, seconds: 5}` is `durationPolicy: HasDuration` with
+`duration: 5`, `{policy: Infinite}` is `durationPolicy: Infinite`, and `{seconds: 3}` is
+`duration: 3` with the policy inferred as above. `policy` takes the values of `durationPolicy`, and
+`seconds` is a number above 0; a magnitude object stays in the long form. The group is the same
+document as that long form, so a runtime MUST read them alike, and every rule of the long form holds
+for it: a group is not written beside `durationPolicy`, an empty group is invalid, and `policy:
+HasDuration` needs `seconds`. Time in a document is in tick-time units (see the note below). The key
+is named `seconds` because a real-time title passes seconds; the number it holds is a count of
+tick-time units like every other duration. A turn-based title writes the number forms (`duration: 3`,
+`period: 1`), so that no key says seconds.
+
 A durational effect that declares a `period` (§9.3) is the exception to "Base Value unchanged": its
 `Add`, `AddPost` and `Override` modifiers are not held as Current-Value modifiers. Each periodic
 execution writes them to the Base Value like an Instant effect, and those writes do *not* revert when
@@ -297,7 +312,10 @@ struct PeriodicSettings {
 ----
 
 A `period` MAY be written as a number: `period: 1.0` is the short form of `period: { period: 1.0 }`.
-It is the same document as that long form, so a runtime MUST read them alike.
+It is the same document as that long form, so a runtime MUST read them alike. In the object, `seconds`
+is another spelling of `period`, in the same tick-time units (§9.2): `period: {seconds: 1.0,
+executeOnApplication: true}` is `period: {period: 1.0, executeOnApplication: true}`. Exactly one of
+the two is written.
 
 Periodic effects behave like repeated Instant effects within a duration container. A periodic
 effect's `Add`, `AddPost` and `Override` modifiers are not Current-Value modifiers: each execution

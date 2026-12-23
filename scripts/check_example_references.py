@@ -28,6 +28,9 @@ same directory:
   regions[].grantedTags and filter.requireTags / excludeTags, spawnPoints[].tags, input actionTags,
   activationTags and binding requiredTags
 
+An attribute reference may be written Set.Attribute (§6.5): the set must be defined and
+must declare the attribute, and a reference holds at most one dot.
+
 Also checked: entity names are unique per kind; a controller lists an attribute
 under the set that declares it; an ability's cost is Instant and its cooldown is
 durational and grants a Cooldown.* tag, and neither lists removeEffectsWithTags
@@ -139,21 +142,21 @@ KINDS = {
 # The root properties of each type ($schema and kind aside), from schemas/. A typed
 # document with none of them is likely not in this format (an old PascalCase document, say).
 ROOT_PROPERTIES = {
-    "attribute_set": ("name", "dependencies", "attributes", "metadata"),
+    "attribute_set": ("name", "description", "dependencies", "attributes", "metadata"),
     "gameplay_effect": (
-        "name", "durationPolicy", "duration", "period", "executionPolicy", "maxInstances",
+        "name", "description", "durationPolicy", "duration", "period", "executionPolicy", "maxInstances",
         "overflowPolicy", "priority", "modifiers", "executions", "grantedTags", "effectTags",
         "applicationRequiredTags", "applicationBlockedTags", "removeEffectsWithTags",
         "expirationEffects", "grantedAbilities", "gameplayCues", "area", "metadata",
     ),
     "gameplay_ability": (
-        "name", "abilityTags", "blockAbilitiesWithTags", "cancelAbilitiesWithTags",
+        "name", "description", "abilityTags", "blockAbilitiesWithTags", "cancelAbilitiesWithTags",
         "activationRequiredTags", "activationBlockedTags", "activationOwnedTags", "cost",
         "cooldown", "instancing", "maxRange", "asyncValidation", "tasks", "effects", "metadata",
     ),
-    "gameplay_tag": ("tags",),
+    "gameplay_tag": ("name", "description", "tags"),
     "gameplay_controller": (
-        "name", "ownerActor", "avatarActor", "attributeSets", "abilities", "startupEffects",
+        "name", "description", "ownerActor", "avatarActor", "attributeSets", "abilities", "startupEffects",
         "ownedTags", "team", "replicationMode", "metadata",
     ),
     "scene": ("name", "extends", "placements", "regions", "spawnPoints", "metadata"),
@@ -298,6 +301,30 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         for name in items(values):
             expect(src, field, name, kind)
 
+    set_attributes = {
+        aset.get("name"): {a.get("name") for a in items(aset.get("attributes"))}
+        for _, aset in entities.get("attribute_set", [])
+    }
+
+    def attribute(src: str, field: str, name):
+        """Check an attribute reference, bare or Set.Attribute (§6.5); return the bare name."""
+        if not isinstance(name, str) or "." not in name:
+            expect(src, field, name, "attribute")
+            return name
+        if name.count(".") > 1:
+            errors.append(f"{src}: {field} '{name}' has more than one dot: write Attribute or Set.Attribute")
+            return name
+        set_name, bare = name.split(".")
+        if set_name not in set_attributes:
+            errors.append(f"{src}: {field} '{name}' names set '{set_name}', which is not defined in {scope}/")
+        elif bare not in set_attributes[set_name]:
+            owners = sorted(s for s, members in set_attributes.items() if bare in members and isinstance(s, str))
+            where = f" (it is declared in '{owners[0]}')" if owners else ""
+            errors.append(f"{src}: {field} '{name}': attribute '{bare}' is not declared in set '{set_name}'{where}")
+        else:
+            expect(src, field, bare, "attribute")
+        return bare
+
     def tags(src: str, field: str, values) -> None:
         for tag in items(values):
             tag_uses.append((src, field, tag))
@@ -305,7 +332,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     def magnitude(src: str, field: str, mag) -> None:
         mag = mapping(mag)
         if mag.get("backingAttribute") is not None:
-            expect(src, f"{field}.backingAttribute", mag["backingAttribute"], "attribute")
+            attribute(src, f"{field}.backingAttribute", mag["backingAttribute"])
         if mag.get("curve") is not None:
             expect(src, f"{field}.curve", mag["curve"], "curve")
         if mag.get("dataTag") is not None:
@@ -321,7 +348,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         for bound in ("min", "max"):
             value = attr.get(bound)
             if isinstance(value, str):
-                expect(src, f"{attr.get('name')}.{bound}", value, "attribute")
+                attribute(src, f"{attr.get('name')}.{bound}", value)
 
     for src, aset in entities.get("attribute_set", []):
         expect_all(src, "dependencies", aset.get("dependencies"), "attribute set")
@@ -343,7 +370,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     for src, effect in entities.get("gameplay_effect", []):
         magnitude(src, "duration", effect.get("duration"))
         for mod in items(effect.get("modifiers")):
-            expect(src, "modifiers.attribute", mod.get("attribute"), "attribute")
+            attribute(src, "modifiers.attribute", mod.get("attribute"))
             magnitude(src, "modifiers.magnitude", mod.get("magnitude"))
         grants(src, "grantedAbilities", effect.get("grantedAbilities"))
         expect_all(src, "expirationEffects", effect.get("expirationEffects"), "effect")
@@ -357,9 +384,13 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     effects_by_name = {e.get("name"): e for _, e in entities.get("gameplay_effect", [])}
 
     def policy(effect: dict):
-        """The effect's durationPolicy; absent, HasDuration with a duration, else Instant (§9.2)."""
+        """The effect's durationPolicy; absent, HasDuration with a duration, else Instant (§9.2).
+        A duration group {policy, seconds} holds the policy, or only the duration."""
         if "durationPolicy" in effect:
             return effect["durationPolicy"]
+        group = effect.get("duration")
+        if isinstance(group, dict) and "type" not in group and "policy" in group:
+            return group["policy"]
         return "HasDuration" if "duration" in effect else "Instant"
 
     def task_refs(src: str, task_list) -> None:
@@ -402,10 +433,6 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         for entry in entries(ability.get("effects"), "effect"):
             expect(src, "effects.effect", mapping(entry).get("effect"), "effect")
 
-    set_attributes = {
-        aset.get("name"): {a.get("name") for a in items(aset.get("attributes"))}
-        for _, aset in entities.get("attribute_set", [])
-    }
     # What each controller registers: every attribute of every set it names.
     controller_attributes: dict = {}
     for src, gc in entities.get("gameplay_controller", []):
@@ -415,10 +442,10 @@ def check_entities(entities: dict, scope: str) -> list[str]:
             registered_here |= set_attributes.get(set_name, set())
             expect(src, "attributeSets.name", set_name, "attribute set")
             for attr in items(aset.get("attributes")):
-                expect(src, "attributeSets.attributes.name", attr.get("name"), "attribute")
+                attr_name = attribute(src, "attributeSets.attributes.name", attr.get("name"))
                 # An attribute listed under a set must be declared by that set, not merely exist.
                 members = set_attributes.get(set_name)
-                if members is not None and attr.get("name") in known["attribute"] and attr.get("name") not in members:
+                if members is not None and attr_name in known["attribute"] and attr_name not in members:
                     errors.append(
                         f"{src}: attributeSets.attributes.name '{attr.get('name')}' is not in attribute set '{set_name}'"
                     )
@@ -435,8 +462,8 @@ def check_entities(entities: dict, scope: str) -> list[str]:
             for startup in entries(placement.get("startupEffects"), "effectClass"):
                 expect(src, "placements.startupEffects.effectClass", startup.get("effectClass"), "effect")
             controller = placement.get("controller")
-            for name in mapping(placement.get("attributeOverrides")):
-                expect(src, "placements.attributeOverrides", name, "attribute")
+            for written in mapping(placement.get("attributeOverrides")):
+                name = attribute(src, "placements.attributeOverrides", written)
                 # An override sets a Base Value the instance has (§18.2); it cannot add one.
                 held = controller_attributes.get(controller)
                 if held is not None and name in known["attribute"] and name not in held:

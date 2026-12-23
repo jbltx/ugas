@@ -12,7 +12,8 @@
 //
 // Rules (design D1, D3, D4): a property name loses its capital first letter, with the
 // `exceptions` below; a controller configuration's `GrantedAbilities` is `abilities`; each
-// entity type takes an optional root `kind`; an ability takes `effects`, unchanged.
+// entity type takes an optional root `kind`; an ability takes `effects`, unchanged; the keys of
+// ADDED below are taken unchanged too.
 //
 // The map is frozen since the migration: the script refuses converted schemas.
 //
@@ -52,6 +53,23 @@ export const KINDS = {
   input_modifier: 'InputModifier',
   scene: 'Scene',
   world_save: 'WorldSave',
+};
+
+/**
+ * Keys of short forms added after the migration, per place of the old schema. They are camelCase
+ * already: declared so the converter places them and renames nothing in them. A registry's name and
+ * description, a root description, a duration group's policy and seconds, a period's seconds.
+ */
+const ADDED = {
+  'gameplay_tag#': ['name', 'description'],
+  'attribute_set#': ['description'],
+  'gameplay_effect#': ['description'],
+  'gameplay_ability#': ['description'],
+  'gameplay_controller#': ['description'],
+  'gameplay_effect#/properties/Duration': ['policy', 'seconds'],
+  'gameplay_effect#/properties/Period': ['seconds'],
+  'scenario#/definitions/effect/properties/Duration': ['policy', 'seconds'],
+  'scenario#/definitions/effect/properties/Period': ['seconds'],
 };
 
 /** Schema bodies that repeat another type's root take its kind too (a snapshot in a world save). */
@@ -128,6 +146,10 @@ function buildType(type, schema, nodes, renames, moves) {
     if ((type === 'gameplay_ability' && ptr === '') || (type === SCENARIO.type && ptr === '/definitions/ability')) {
       node.properties ??= {};
       node.properties.effects = { to: 'effects', node: null };
+    }
+    for (const key of ADDED[id] ?? []) {
+      node.properties ??= {};
+      node.properties[key] = { to: key, node: null };
     }
     if (sub.patternProperties) {
       node.patternProperties = {};

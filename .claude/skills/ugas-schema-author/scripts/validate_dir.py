@@ -304,6 +304,21 @@ def key_hint(key: object, allowed: list[str], aliases: dict[str, tuple[str, ...]
 def hint(error, kind: str | None) -> str | None:
     """A "did you mean" for a schema error, or None. Never changes pass or fail."""
     path = list(error.absolute_path)
+    # An effect's duration group (§9.2) is {policy, seconds}; `type` is the key of a magnitude.
+    group_with_type = "write policy, not type: duration: {policy: HasDuration, seconds: n}"
+    if kind == "gameplay_effect" and path[-1:] == ["duration"]:
+        if isinstance(error.instance, str):
+            policies = {p.lower(): p for p in ("Instant", "HasDuration", "Infinite")}
+            policy = policies.get(error.instance.replace(" ", "").lower())
+            return f"write durationPolicy: {policy}" if policy else "write the number: duration: 3"
+        if (error.validator == "additionalProperties" and isinstance(error.instance, dict)
+                and "type" in error.instance and ("seconds" in error.instance or "policy" in error.instance)):
+            return group_with_type
+    if kind == "gameplay_effect" and path[-2:] == ["duration", "type"] and error.validator == "enum":
+        return group_with_type
+    if (kind == "gameplay_effect" and path[-1:] == ["period"] and error.validator == "oneOf"
+            and isinstance(error.instance, dict) and {"period", "seconds"} <= set(error.instance)):
+        return "write period or seconds, not both"
     if error.validator == "additionalProperties" and isinstance(error.instance, dict):
         allowed = list(error.schema.get("properties", {}))
         aliases = ALIASES.get(kind or "", {}).get(place(path), {})
@@ -316,6 +331,8 @@ def hint(error, kind: str | None) -> str | None:
             return "write effects or tasks, not both"
         if "period" in doc and "duration" not in doc and "durationPolicy" not in doc:
             return "an effect with a period writes a duration or durationPolicy: Infinite"
+        if "durationPolicy" in doc and isinstance(doc.get("duration"), dict) and "type" not in doc["duration"]:
+            return "write the policy once: durationPolicy beside a number duration, or the group {policy, seconds}"
     return None
 
 

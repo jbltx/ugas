@@ -100,21 +100,21 @@ const NAMED_SCHEMAS: [string, string][] = [
  * document with none of them is likely not in this format (an old PascalCase document, say).
  */
 const ROOT_PROPERTIES: Record<string, readonly string[]> = {
-  attribute_set: ['name', 'dependencies', 'attributes', 'metadata'],
+  attribute_set: ['name', 'description', 'dependencies', 'attributes', 'metadata'],
   gameplay_effect: [
-    'name', 'durationPolicy', 'duration', 'period', 'executionPolicy', 'maxInstances',
+    'name', 'description', 'durationPolicy', 'duration', 'period', 'executionPolicy', 'maxInstances',
     'overflowPolicy', 'priority', 'modifiers', 'executions', 'grantedTags', 'effectTags',
     'applicationRequiredTags', 'applicationBlockedTags', 'removeEffectsWithTags',
     'expirationEffects', 'grantedAbilities', 'gameplayCues', 'area', 'metadata',
   ],
   gameplay_ability: [
-    'name', 'abilityTags', 'blockAbilitiesWithTags', 'cancelAbilitiesWithTags',
+    'name', 'description', 'abilityTags', 'blockAbilitiesWithTags', 'cancelAbilitiesWithTags',
     'activationRequiredTags', 'activationBlockedTags', 'activationOwnedTags', 'cost',
     'cooldown', 'instancing', 'maxRange', 'asyncValidation', 'tasks', 'effects', 'metadata',
   ],
-  gameplay_tag: ['tags'],
+  gameplay_tag: ['name', 'description', 'tags'],
   gameplay_controller: [
-    'name', 'ownerActor', 'avatarActor', 'attributeSets', 'abilities', 'startupEffects',
+    'name', 'description', 'ownerActor', 'avatarActor', 'attributeSets', 'abilities', 'startupEffects',
     'ownedTags', 'team', 'replicationMode', 'metadata',
   ],
   scene: ['name', 'extends', 'placements', 'regions', 'spawnPoints', 'metadata'],
@@ -289,13 +289,44 @@ export function checkReferences(
   const expectAll = (src: string, field: string, values: unknown, kind: Kind) => {
     for (const name of items(values)) expect(src, field, name, kind);
   };
+  const setAttributes = new Map<unknown, Set<unknown>>();
+  for (const [, aset] of of('attribute_set')) {
+    setAttributes.set(get(aset, 'name'), new Set(items(get(aset, 'attributes')).map((a) => get(a, 'name'))));
+  }
+  /** Check an attribute reference, bare or Set.Attribute (§6.5); return the bare name. */
+  const attribute = (src: string, field: string, name: unknown): unknown => {
+    if (typeof name !== 'string' || !name.includes('.')) {
+      expect(src, field, name, 'attribute');
+      return name;
+    }
+    const parts = name.split('.');
+    if (parts.length > 2) {
+      issues.push({ path: src, message: `${field} '${name}' has more than one dot: write Attribute or Set.Attribute` });
+      return name;
+    }
+    const [setName, bare] = parts as [string, string];
+    const members = setAttributes.get(setName);
+    if (members === undefined) {
+      issues.push({ path: src, message: `${field} '${name}' names set '${setName}', which is not defined${where}` });
+    } else if (!members.has(bare)) {
+      const owners = [...setAttributes]
+        .filter(([s, m]) => typeof s === 'string' && m.has(bare))
+        .map(([s]) => s as string)
+        .sort();
+      const declared = owners.length ? ` (it is declared in '${owners[0]}')` : '';
+      issues.push({ path: src, message: `${field} '${name}': attribute '${bare}' is not declared in set '${setName}'${declared}` });
+    } else {
+      expect(src, field, bare, 'attribute');
+    }
+    return bare;
+  };
   const tags = (src: string, field: string, values: unknown) => {
     for (const tag of items(values)) tagUses.push([src, field, tag]);
   };
   const magnitude = (src: string, field: string, mag: unknown) => {
     const m = mapping(mag);
     if (get(m, 'backingAttribute') !== null) {
-      expect(src, `${field}.backingAttribute`, m.backingAttribute, 'attribute');
+      attribute(src, `${field}.backingAttribute`, m.backingAttribute);
     }
     if (get(m, 'curve') !== null) expect(src, `${field}.curve`, m.curve, 'curve');
     if (get(m, 'dataTag') !== null) tags(src, `${field}.dataTag`, [m.dataTag]);
@@ -313,7 +344,7 @@ export function checkReferences(
     for (const bound of ['min', 'max']) {
       const value = get(attr, bound);
       if (typeof value === 'string') {
-        expect(src, `${pyStr(get(attr, 'name'))}.${bound}`, value, 'attribute');
+        attribute(src, `${pyStr(get(attr, 'name'))}.${bound}`, value);
       }
     }
   }
@@ -351,7 +382,7 @@ export function checkReferences(
   for (const [src, effect] of of('gameplay_effect')) {
     magnitude(src, 'duration', get(effect, 'duration'));
     for (const mod of items(get(effect, 'modifiers'))) {
-      expect(src, 'modifiers.attribute', get(mod, 'attribute'), 'attribute');
+      attribute(src, 'modifiers.attribute', get(mod, 'attribute'));
       magnitude(src, 'modifiers.magnitude', get(mod, 'magnitude'));
     }
     grants(src, 'grantedAbilities', get(effect, 'grantedAbilities'));
@@ -379,9 +410,17 @@ export function checkReferences(
     }
   };
 
-  /** The effect's durationPolicy; absent, HasDuration with a duration, else Instant (§9.2). */
-  const policy = (effect: unknown): unknown =>
-    isDict(effect) && 'durationPolicy' in effect ? get(effect, 'durationPolicy') : isDict(effect) && 'duration' in effect ? 'HasDuration' : 'Instant';
+  /**
+   * The effect's durationPolicy; absent, HasDuration with a duration, else Instant (§9.2).
+   * A duration group {policy, seconds} holds the policy, or only the duration.
+   */
+  const policy = (effect: unknown): unknown => {
+    if (!isDict(effect)) return 'Instant';
+    if ('durationPolicy' in effect) return get(effect, 'durationPolicy');
+    const group = effect.duration;
+    if (isDict(group) && !('type' in group) && 'policy' in group) return get(group, 'policy');
+    return 'duration' in effect ? 'HasDuration' : 'Instant';
+  };
 
   for (const [src, ability] of of('gameplay_ability')) {
     for (const field of ['cost', 'cooldown']) {
@@ -422,10 +461,6 @@ export function checkReferences(
     for (const entry of entries(get(ability, 'effects'), 'effect')) expect(src, 'effects.effect', get(entry, 'effect'), 'effect');
   }
 
-  const setAttributes = new Map<unknown, Set<unknown>>();
-  for (const [, aset] of of('attribute_set')) {
-    setAttributes.set(get(aset, 'name'), new Set(items(get(aset, 'attributes')).map((a) => get(a, 'name'))));
-  }
   // What each controller registers: every attribute of every set it names.
   const controllerAttributes = new Map<unknown, Set<unknown>>();
   for (const [src, gc] of of('gameplay_controller')) {
@@ -437,14 +472,13 @@ export function checkReferences(
       for (const member of setAttributes.get(setName) ?? []) registeredHere.add(member);
       expect(src, 'attributeSets.name', setName, 'attribute set');
       for (const attr of items(get(aset, 'attributes'))) {
-        const attrName = get(attr, 'name');
-        expect(src, 'attributeSets.attributes.name', attrName, 'attribute');
+        const attrName = attribute(src, 'attributeSets.attributes.name', get(attr, 'name'));
         // An attribute listed under a set must be declared by that set, not merely exist.
         const members = setAttributes.get(setName);
         if (members !== undefined && known.attribute.has(attrName) && !members.has(attrName)) {
           issues.push({
             path: src,
-            message: `attributeSets.attributes.name '${pyStr(attrName)}' is not in attribute set '${pyStr(setName)}'`,
+            message: `attributeSets.attributes.name '${pyStr(get(attr, 'name'))}' is not in attribute set '${pyStr(setName)}'`,
           });
         }
       }
@@ -465,8 +499,8 @@ export function checkReferences(
         expect(src, 'placements.startupEffects.effectClass', get(startup, 'effectClass'), 'effect');
       }
       const controller = get(placement, 'controller');
-      for (const name of Object.keys(mapping(get(placement, 'attributeOverrides')))) {
-        expect(src, 'placements.attributeOverrides', name, 'attribute');
+      for (const written of Object.keys(mapping(get(placement, 'attributeOverrides')))) {
+        const name = attribute(src, 'placements.attributeOverrides', written);
         // An override sets a Base Value the instance has (§18.2); it cannot add one.
         const held = controllerAttributes.get(controller);
         if (held !== undefined && known.attribute.has(name) && !held.has(name)) {

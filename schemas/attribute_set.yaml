@@ -5,6 +5,17 @@ type: object
 required:
   - name
   - attributes
+# A root description is the short form of metadata.description (§1.3): not both.
+allOf:
+  - if:
+      required:
+        - description
+    then:
+      properties:
+        metadata:
+          not:
+            required:
+              - description
 additionalProperties: false
 properties:
   $schema:
@@ -15,7 +26,11 @@ properties:
     description: Type of this document (AttributeSet); optional when $schema names it, and decides when both are present
   name:
     type: string
-    description: Unique set identifier
+    pattern: "^[^.]*$"
+    description: Unique set identifier. It holds no dot, so Set.Attribute names an attribute of the set (§6.5)
+  description:
+    type: string
+    description: "Short form of metadata.description (§1.3); not written beside it"
   dependencies:
     type: array
     items:
@@ -44,7 +59,8 @@ $defs:
     properties:
       name:
         type: string
-        description: Unique identifier for this attribute
+        pattern: "^[^.]*$"
+        description: Unique identifier for this attribute. It holds no dot (§5.7)
       defaultBaseValue:
         type: number
         description: Initial base value

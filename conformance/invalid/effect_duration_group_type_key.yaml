@@ -1,0 +1,4 @@
+# label: invalid — a duration group writes policy, not type: type is the key of a magnitude (§9.2, §9.4.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Haste
+duration: {type: Duration, seconds: 4}

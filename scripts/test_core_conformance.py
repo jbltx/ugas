@@ -409,6 +409,26 @@ with tempfile.TemporaryDirectory(prefix="ugas-core-") as tmp:
 check("editing a pack's entity file changes a G scenario's result (it is really loaded)",
       any("current.MoveSpeed: expected 250, got 375.0" in f for f in failures),
       f"got {failures[:2]!r}")
+def qualify_pack_file(corpus):
+    """The same pack effect with its attributes written Set.Attribute (§6.5)."""
+    genres = corpus.parent.parent / "genres"
+    shutil.copytree(GENRES / "combat", genres / "combat")
+    path = genres / "combat" / "entities" / "effect_blocking.yaml"
+    text = path.read_text(encoding="utf-8")
+    assert text.count("  - attribute: ") == 2
+    path.write_text(text.replace("  - attribute: ", "  - attribute: FighterCombatSet."), encoding="utf-8")
+with tempfile.TemporaryDirectory(prefix="ugas-core-") as tmp:
+    corpus = Path(tmp) / "conformance" / "core"
+    shutil.copytree(CORPUS, corpus)
+    for name in list(json.loads((corpus / "manifest.json").read_text())["scenarios"]):
+        if name != "G16-combat-block-slows-movement":
+            (corpus / f"{name}.json").unlink()
+    (corpus / "manifest.json").write_text(
+        json.dumps({"scenarios": ["G16-combat-block-slows-movement"]}), encoding="utf-8")
+    qualify_pack_file(corpus)
+    qualified = R.run(corpus)
+check("a pack effect whose attributes are written Set.Attribute gives the bare names' result (§6.5)",
+      qualified["failures"] == [] and qualified["scenarios"] == 1 and qualified["checks"] > 0, f"got {qualified!r}"[:300])
 
 print("== 9. Checking another runtime's observations (--results) ==")
 def reference_observations():
@@ -1034,6 +1054,23 @@ check("an ability's effects list is its ApplyEffectTo* tasks, in listed order",
       == {"name": "GA", "tasks": [{"type": "ApplyEffectToOwner", "params": {"effectClass": "GE_A"}},
                                   {"type": "ApplyEffectToTarget", "params": {"effectClass": "GE_B"}},
                                   {"type": "ApplyEffectToOwner", "params": {"effectClass": "GE_C"}}]})
+check("a duration group is durationPolicy and duration; a period's seconds is its period",
+      R.long_form_effect({"name": "A", "duration": {"policy": "HasDuration", "seconds": 3},
+                          "period": {"seconds": 1, "executeOnApplication": True}})
+      == {"name": "A", "durationPolicy": "HasDuration", "duration": 3,
+          "period": {"period": 1, "executeOnApplication": True}}
+      and R.long_form_effect({"name": "B", "duration": {"policy": "Infinite"}})
+      == {"name": "B", "durationPolicy": "Infinite"}
+      and R.long_form_effect({"name": "C", "duration": {"seconds": 2}})
+      == {"name": "C", "duration": 2, "durationPolicy": "HasDuration"})
+check("a pack effect's Set.Attribute references are its attributes' names (§6.5)",
+      R.bare_attributes({"name": "D", "modifiers": [
+          {"attribute": "Vitals.Health", "operation": "Add",
+           "magnitude": {"type": "AttributeBased", "backingAttribute": "Wallet.Cash"}}]})
+      == {"name": "D", "modifiers": [
+          {"attribute": "Health", "operation": "Add",
+           "magnitude": {"type": "AttributeBased", "backingAttribute": "Cash"}}]}
+      and R.bounds_of({"min": 0, "max": "Vitals.MaxHealth"}) == {"min": 0, "max": "MaxHealth"})
 check("the short kind values type a pack document",
       [R.schema_kind({"kind": k}) for k in ("Effect", "Ability", "Controller")]
       == ["gameplay_effect", "gameplay_ability", "gameplay_controller"])
@@ -4472,7 +4509,7 @@ check("the format schema refuses a removeEffectsWithTags entry that is not a tag
 
 print("== Expiration effects (9.2), series F ==")
 F = sorted(s["id"][:3] for s in by_series["F"])
-check("series F has the seven scenarios F01 to F07", F == [f"F{n:02}" for n in range(1, 8)], f"got {F}")
+check("series F has the eight scenarios F01 to F08", F == [f"F{n:02}" for n in range(1, 9)], f"got {F}")
 
 
 def drop_expiration(scenario):
