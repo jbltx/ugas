@@ -3,6 +3,9 @@
   "title": "A root id is the name of an effect",
   "type": "gameplay_effect",
   "tier": "tolerated",
+  "forms": [
+    "id"
+  ],
   "input": {
     "id": "GE_Hit",
     "durationPolicy": "Instant"

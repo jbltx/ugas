@@ -3,6 +3,9 @@
   "title": "A modifier attribute written Set.Attribute is the attribute",
   "type": "gameplay_effect",
   "tier": "format",
+  "forms": [
+    "qualified-attribute"
+  ],
   "input": {
     "name": "GE_Hit",
     "durationPolicy": "Instant",

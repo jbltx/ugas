@@ -3,6 +3,9 @@
   "title": "A plain name in abilities is {abilityClass}",
   "type": "gameplay_controller",
   "tier": "format",
+  "forms": [
+    "plain-name-entry"
+  ],
   "input": {
     "name": "GC_Hero",
     "attributeSets": [

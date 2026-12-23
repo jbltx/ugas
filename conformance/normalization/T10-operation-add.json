@@ -3,6 +3,9 @@
   "title": "The operation add is Add",
   "type": "gameplay_effect",
   "tier": "tolerated",
+  "forms": [
+    "lower-case-operation"
+  ],
   "input": {
     "name": "GE_Hit",
     "durationPolicy": "Instant",

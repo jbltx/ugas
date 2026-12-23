@@ -3,6 +3,9 @@
   "title": "A number for an area radius is a static ScalableFloat",
   "type": "gameplay_effect",
   "tier": "format",
+  "forms": [
+    "number-radius"
+  ],
   "input": {
     "name": "GE_Blast",
     "durationPolicy": "Instant",

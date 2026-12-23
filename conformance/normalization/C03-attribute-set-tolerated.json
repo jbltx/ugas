@@ -3,6 +3,13 @@
   "title": "An attribute set with an id, a mapping, value spellings and a qualified bound",
   "type": "attribute_set",
   "tier": "tolerated",
+  "forms": [
+    "id",
+    "root-description",
+    "attributes-mapping",
+    "start-value-spelling",
+    "qualified-attribute"
+  ],
   "input": {
     "id": "Vitals",
     "description": "Life",

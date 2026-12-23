@@ -3,6 +3,9 @@
   "title": "A root description of an attribute set is metadata.description",
   "type": "attribute_set",
   "tier": "format",
+  "forms": [
+    "root-description"
+  ],
   "input": {
     "name": "Vitals",
     "description": "Life and mana",

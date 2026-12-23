@@ -3,6 +3,12 @@
   "title": "An ability with kind Ability, an id, a description and a mixed effects list",
   "type": "gameplay_ability",
   "tier": "tolerated",
+  "forms": [
+    "short-kind",
+    "id",
+    "root-description",
+    "effects-list"
+  ],
   "input": {
     "kind": "Ability",
     "id": "GA_Strike",

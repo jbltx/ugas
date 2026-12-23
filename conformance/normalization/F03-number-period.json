@@ -3,6 +3,9 @@
   "title": "A number for period is {period: n}",
   "type": "gameplay_effect",
   "tier": "format",
+  "forms": [
+    "number-period"
+  ],
   "input": {
     "name": "GE_Regen",
     "durationPolicy": "Infinite",

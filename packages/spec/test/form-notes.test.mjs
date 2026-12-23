@@ -36,7 +36,7 @@ test('each tolerated spelling gets its note, in the words of the Python checker'
     `b.yaml: attribute_set Stats: 'initial' at attributes[0] ${tail} key is 'defaultBaseValue'`,
     `c.yaml: gameplay_controller GC_Hero: 'set' at attributeSets[1] ${tail} key is 'name'`,
     `c.yaml: gameplay_controller GC_Hero: 'initial' at attributeSets[1] ${tail} key is 'attributes'`,
-    `d.yaml: gameplay_tag: 'name' at tags[1] ${tail} key is 'tag'`,
+    `d.yaml: gameplay_tag (unnamed): 'name' at tags[1] ${tail} key is 'tag'`,
     `e.yaml: gameplay_effect GE_Burn: 'duration' ${tail} keys are 'durationPolicy' and 'duration'`,
     `e.yaml: gameplay_effect GE_Burn: 'seconds' at period ${tail} key is 'period'`,
     `e.yaml: gameplay_effect GE_Burn: 'multiply' at modifiers[0].operation ${tail} value is 'Multiply'`,

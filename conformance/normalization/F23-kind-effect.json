@@ -3,6 +3,9 @@
   "title": "kind Effect is GameplayEffect",
   "type": "gameplay_effect",
   "tier": "format",
+  "forms": [
+    "short-kind"
+  ],
   "input": {
     "kind": "Effect",
     "name": "GE_Hit",

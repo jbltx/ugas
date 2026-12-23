@@ -365,7 +365,7 @@ class ValidatorTests(Workspace):
             f"b.yaml: attribute_set Stats: 'initial' at attributes[0] {tail} key is 'defaultBaseValue'",
             f"c.yaml: gameplay_controller GC_Hero: 'set' at attributeSets[1] {tail} key is 'name'",
             f"c.yaml: gameplay_controller GC_Hero: 'initial' at attributeSets[1] {tail} key is 'attributes'",
-            f"d.yaml: gameplay_tag: 'name' at tags[1] {tail} key is 'tag'",
+            f"d.yaml: gameplay_tag (unnamed): 'name' at tags[1] {tail} key is 'tag'",
             f"e.yaml: gameplay_effect GE_Burn: 'duration' {tail} keys are 'durationPolicy' and 'duration'",
             f"e.yaml: gameplay_effect GE_Burn: 'seconds' at period {tail} key is 'period'",
             f"e.yaml: gameplay_effect GE_Burn: 'multiply' at modifiers[0].operation {tail} value is 'Multiply'",

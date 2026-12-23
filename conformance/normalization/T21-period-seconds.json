@@ -3,6 +3,9 @@
   "title": "period {seconds} is {period}",
   "type": "gameplay_effect",
   "tier": "tolerated",
+  "forms": [
+    "period-seconds"
+  ],
   "input": {
     "name": "GE_Regen",
     "durationPolicy": "Infinite",

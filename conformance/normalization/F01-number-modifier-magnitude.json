@@ -3,6 +3,9 @@
   "title": "A number for a modifier magnitude is a static ScalableFloat",
   "type": "gameplay_effect",
   "tier": "format",
+  "forms": [
+    "number-magnitude"
+  ],
   "input": {
     "name": "GE_Hit",
     "durationPolicy": "Instant",

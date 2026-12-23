@@ -3,6 +3,9 @@
   "title": "A root id is the name of an attribute set",
   "type": "attribute_set",
   "tier": "tolerated",
+  "forms": [
+    "id"
+  ],
   "input": {
     "id": "Vitals",
     "attributes": [

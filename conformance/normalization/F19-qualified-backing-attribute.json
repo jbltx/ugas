@@ -3,6 +3,9 @@
   "title": "A backingAttribute written Set.Attribute is the attribute",
   "type": "gameplay_effect",
   "tier": "format",
+  "forms": [
+    "qualified-attribute"
+  ],
   "input": {
     "name": "GE_Bribe",
     "durationPolicy": "Instant",

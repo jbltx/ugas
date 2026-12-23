@@ -3,6 +3,9 @@
   "title": "attributes written as a mapping is the list, each named by its key",
   "type": "attribute_set",
   "tier": "tolerated",
+  "forms": [
+    "attributes-mapping"
+  ],
   "input": {
     "name": "Vitals",
     "attributes": {

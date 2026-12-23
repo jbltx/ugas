@@ -3,6 +3,9 @@
   "title": "A plain name in a registry's tags is {tag}",
   "type": "gameplay_tag",
   "tier": "format",
+  "forms": [
+    "plain-name-entry"
+  ],
   "input": {
     "tags": [
       "State.Stunned"

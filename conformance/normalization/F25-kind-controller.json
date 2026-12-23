@@ -3,6 +3,9 @@
   "title": "kind Controller is GameplayController",
   "type": "gameplay_controller",
   "tier": "format",
+  "forms": [
+    "short-kind"
+  ],
   "input": {
     "kind": "Controller",
     "name": "GC_Hero",

@@ -3,6 +3,9 @@
   "title": "A root id is the name of a tag registry",
   "type": "gameplay_tag",
   "tier": "tolerated",
+  "forms": [
+    "id"
+  ],
   "input": {
     "id": "CoreTags",
     "tags": [

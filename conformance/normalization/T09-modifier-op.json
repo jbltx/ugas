@@ -3,6 +3,9 @@
   "title": "A modifier op is its operation",
   "type": "gameplay_effect",
   "tier": "tolerated",
+  "forms": [
+    "op"
+  ],
   "input": {
     "name": "GE_Hit",
     "durationPolicy": "Instant",

@@ -15,6 +15,12 @@ const checkCase = ajv.compile(read('format.schema.json'));
 const validators = {};
 const validator = (type) => (validators[type] ??= ajv.compile(schemas[type]));
 const ids = read('manifest.json').cases;
+// The forms of format.schema.json that are tolerated spellings; a case is tier tolerated
+// exactly when it uses one of them.
+const TOLERATED_FORMS = new Set([
+  'id', 'start-value-spelling', 'op', 'lower-case-operation', 'attributes-mapping',
+  'set-entry-set', 'set-entry-initial', 'tag-entry-name', 'duration-group', 'period-seconds',
+]);
 
 test('the corpus lists cases of both tiers', () => {
   const tiers = new Set(ids.map((id) => read(`${id}.json`).tier));
@@ -26,6 +32,7 @@ for (const id of ids) {
     const c = read(`${id}.json`);
     assert.ok(checkCase(c), JSON.stringify(checkCase.errors));
     assert.equal(c.id, id);
+    assert.equal(c.tier === 'tolerated', c.forms.some((f) => TOLERATED_FORMS.has(f)), `tier ${c.tier} vs forms ${c.forms}`);
     assert.ok(validator(c.type)(c.input), `input: ${JSON.stringify(validators[c.type].errors)}`);
     assert.ok(validator(c.type)(c.expected), `expected: ${JSON.stringify(validators[c.type].errors)}`);
     const before = structuredClone(c.input);

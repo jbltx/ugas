@@ -3,6 +3,9 @@
   "title": "An effects entry that is a name is an ApplyEffectToOwner task",
   "type": "gameplay_ability",
   "tier": "format",
+  "forms": [
+    "effects-list"
+  ],
   "input": {
     "name": "GA_Heal",
     "effects": [

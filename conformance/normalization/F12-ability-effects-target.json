@@ -3,6 +3,9 @@
   "title": "An effects entry with target Target is an ApplyEffectToTarget task",
   "type": "gameplay_ability",
   "tier": "format",
+  "forms": [
+    "effects-list"
+  ],
   "input": {
     "name": "GA_Strike",
     "effects": [

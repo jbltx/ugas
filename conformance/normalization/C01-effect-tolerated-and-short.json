@@ -3,6 +3,15 @@
   "title": "An effect with an id, a duration group, a period in seconds, op and a lower-case operation",
   "type": "gameplay_effect",
   "tier": "tolerated",
+  "forms": [
+    "id",
+    "duration-group",
+    "period-seconds",
+    "op",
+    "lower-case-operation",
+    "qualified-attribute",
+    "number-magnitude"
+  ],
   "input": {
     "id": "GE_Burn",
     "duration": {

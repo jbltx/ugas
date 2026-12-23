@@ -3,6 +3,9 @@
   "title": "durationPolicy left out with a duration is HasDuration",
   "type": "gameplay_effect",
   "tier": "format",
+  "forms": [
+    "inferred-duration-policy"
+  ],
   "input": {
     "name": "GE_Slow",
     "duration": {

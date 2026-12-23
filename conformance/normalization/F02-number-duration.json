@@ -3,6 +3,9 @@
   "title": "A number for duration is a static ScalableFloat",
   "type": "gameplay_effect",
   "tier": "format",
+  "forms": [
+    "number-duration"
+  ],
   "input": {
     "name": "GE_Haste",
     "durationPolicy": "HasDuration",

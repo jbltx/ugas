@@ -651,14 +651,14 @@ LOWER_OPERATIONS = {"add": "Add", "addPost": "AddPost", "multiply": "Multiply", 
 
 
 def form_notes(entities: dict) -> list[str]:
-    """One note per tolerated spelling in the set: "<src>: <type> <name>: '<written>' [at <where>]
+    """One note per tolerated spelling in the set: "<src>: <type> <name> (or <type> (unnamed)): '<written>' [at <where>]
     is a tolerated spelling; the format's key is '<key>'" (or value, keys, form). Notes, never errors."""
     found: list[str] = []
 
     def note(src, kind, doc, written, where, what, spelling):
         at = f" at {where}" if where else ""
         name = root_name(doc)
-        title = kind if name is None else f"{kind} {name}"
+        title = f"{kind} (unnamed)" if name is None else f"{kind} {name}"
         verb = "are" if what == "keys" else "is"
         found.append(f"{src}: {title}: '{written}'{at} is a tolerated spelling; the format's {what} {verb} {spelling}")
 

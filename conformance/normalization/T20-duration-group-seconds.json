@@ -3,6 +3,10 @@
   "title": "duration {seconds} is a duration, and the policy inferred HasDuration",
   "type": "gameplay_effect",
   "tier": "tolerated",
+  "forms": [
+    "duration-group",
+    "inferred-duration-policy"
+  ],
   "input": {
     "name": "GE_Slow",
     "duration": {

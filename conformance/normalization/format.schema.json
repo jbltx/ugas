@@ -4,7 +4,7 @@
   "description": "One case: a document as an author may write it and the long form it stands for. See README.md in the same directory.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "title", "type", "tier", "input", "expected"],
+  "required": ["id", "title", "type", "tier", "forms", "input", "expected"],
   "properties": {
     "id": {
       "description": "The case id, also the file name without .json: a series letter (F, T, C or L), two digits, then words in lower case joined by hyphens.",
@@ -21,6 +21,20 @@
       "description": "format: the input uses only forms the format teaches. tolerated: the input uses at least one spelling the format accepts only because authors guess it.",
       "type": "string",
       "enum": ["format", "tolerated"]
+    },
+    "forms": {
+      "description": "The forms input uses, each once; empty for a document already long. The tier is tolerated exactly when one of them is a tolerated form. See README.md for each id.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "number-magnitude", "number-duration", "number-period", "number-radius", "inferred-duration-policy",
+          "plain-name-entry", "effects-list", "root-description", "qualified-attribute", "short-kind",
+          "id", "start-value-spelling", "op", "lower-case-operation", "attributes-mapping",
+          "set-entry-set", "set-entry-initial", "tag-entry-name", "duration-group", "period-seconds"
+        ]
+      }
     },
     "input": {"description": "The document as written. Valid against the schema of its type.", "type": "object"},
     "expected": {"description": "The long form of input. Valid against the same schema, and its own long form.", "type": "object"}

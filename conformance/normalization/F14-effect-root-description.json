@@ -3,6 +3,9 @@
   "title": "A root description is metadata.description",
   "type": "gameplay_effect",
   "tier": "format",
+  "forms": [
+    "root-description"
+  ],
   "input": {
     "name": "GE_Hit",
     "description": "A plain hit",

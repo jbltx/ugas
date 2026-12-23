@@ -3,6 +3,9 @@
   "title": "durationPolicy left out without a duration is Instant",
   "type": "gameplay_effect",
   "tier": "format",
+  "forms": [
+    "inferred-duration-policy"
+  ],
   "input": {
     "name": "GE_Hit",
     "modifiers": [

@@ -3,6 +3,9 @@
   "title": "A root id is the name of a controller",
   "type": "gameplay_controller",
   "tier": "tolerated",
+  "forms": [
+    "id"
+  ],
   "input": {
     "id": "GC_Hero",
     "attributeSets": [

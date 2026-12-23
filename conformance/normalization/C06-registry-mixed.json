@@ -3,6 +3,11 @@
   "title": "A tag registry with an id, plain names and a name entry",
   "type": "gameplay_tag",
   "tier": "tolerated",
+  "forms": [
+    "id",
+    "plain-name-entry",
+    "tag-entry-name"
+  ],
   "input": {
     "id": "CoreTags",
     "tags": [

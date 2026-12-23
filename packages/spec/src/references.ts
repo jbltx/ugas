@@ -704,7 +704,7 @@ export function formNotes(entities: Iterable<EntitySource>): ReferenceIssue[] {
     for (const [src, doc] of docs) {
       const note = (written: string, where: string, what: string, spelling: string) => {
         const name = rootName(doc);
-        const title = name === null ? `${kind}` : `${kind} ${pyStr(name)}`;
+        const title = name === null ? `${kind} (unnamed)` : `${kind} ${pyStr(name)}`;
         notes.push({
           path: src,
           message: `${title}: '${written}'${where ? ` at ${where}` : ''} is a tolerated spelling; the format's ${what} ${what === 'keys' ? 'are' : 'is'} ${spelling}`,

@@ -3,6 +3,9 @@
   "title": "An effects entry with target Self is an ApplyEffectToOwner task",
   "type": "gameplay_ability",
   "tier": "format",
+  "forms": [
+    "effects-list"
+  ],
   "input": {
     "name": "GA_Guard",
     "effects": [

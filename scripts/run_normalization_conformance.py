@@ -38,6 +38,12 @@ import run_core_conformance as core  # noqa: E402
 CORPUS = ROOT / "conformance" / "normalization"
 SCHEMAS = ROOT / "schemas"
 SUPPORT_FILES = frozenset({"README.md", "format.schema.json", "manifest.json"})
+# The forms of format.schema.json that are tolerated spellings; a case is tier tolerated
+# exactly when it uses one of them.
+TOLERATED_FORMS = frozenset({
+    "id", "start-value-spelling", "op", "lower-case-operation", "attributes-mapping",
+    "set-entry-set", "set-entry-initial", "tag-entry-name", "duration-group", "period-seconds",
+})
 
 
 def effect(document: dict) -> dict:
@@ -121,6 +127,9 @@ def load_cases(corpus: Path, failures: list[str]) -> list[dict]:
         if case["id"] != case_id:
             failures.append(f"{case_id}: id {case['id']!r} is not its file name")
             continue
+        tolerated = bool(TOLERATED_FORMS & set(case["forms"]))
+        if tolerated != (case["tier"] == "tolerated"):
+            failures.append(f"{case_id}: tier {case['tier']} does not match its forms {case['forms']}")
         cases.append(case)
     return cases
 

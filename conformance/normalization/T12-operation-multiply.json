@@ -3,6 +3,9 @@
   "title": "The operation multiply is Multiply",
   "type": "gameplay_effect",
   "tier": "tolerated",
+  "forms": [
+    "lower-case-operation"
+  ],
   "input": {
     "name": "GE_Haste",
     "durationPolicy": "Infinite",

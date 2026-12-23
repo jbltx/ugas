@@ -3,6 +3,9 @@
   "title": "duration {policy} is durationPolicy",
   "type": "gameplay_effect",
   "tier": "tolerated",
+  "forms": [
+    "duration-group"
+  ],
   "input": {
     "name": "GE_Aura",
     "duration": {

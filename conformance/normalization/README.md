@@ -28,8 +28,40 @@ One JSON file per case, `<id>.json`, validated against [`format.schema.json`](fo
 | `title` | What the case shows |
 | `type` | The document type, the name of its schema in `schemas/` |
 | `tier` | `format` or `tolerated` |
+| `forms` | The forms `input` uses, from the list below; empty for a document already long |
 | `input` | The document as written |
 | `expected` | Its long form |
+
+`tier` is `tolerated` exactly when one of the case's forms is a tolerated one. A runtime that
+reads some forms in place, without rewriting the document, can skip the cases that use them.
+
+## Forms
+
+Format forms:
+
+- `number-magnitude`: a number for a modifier magnitude.
+- `number-duration`: a number for `duration`.
+- `number-period`: a number for `period`.
+- `number-radius`: a number for an area `radius`.
+- `inferred-duration-policy`: `durationPolicy` left out and inferred.
+- `plain-name-entry`: a plain name for a list entry (attribute set, ability, startup effect, tag).
+- `effects-list`: an ability's `effects` list, written as tasks in the long form.
+- `root-description`: a root `description`, which is `metadata.description`.
+- `qualified-attribute`: an attribute written `Set.Attribute`.
+- `short-kind`: a short `kind` value (`Effect`, `Ability`, `Controller`).
+
+Tolerated forms:
+
+- `id`: a root `id` for the name.
+- `start-value-spelling`: `default`, `base` or `initial` for an attribute's `defaultBaseValue`.
+- `op`: `op` for a modifier's `operation`.
+- `lower-case-operation`: an operation value in lower case (`add`, `multiply`, ...).
+- `attributes-mapping`: `attributes` written as a mapping keyed by name.
+- `set-entry-set`: `set` for an `attributeSets` entry's `name`.
+- `set-entry-initial`: `initial` for an `attributeSets` entry's `attributes`.
+- `tag-entry-name`: `name` for a tag entry's `tag`.
+- `duration-group`: a `duration` group `{policy, seconds}`.
+- `period-seconds`: `period` written `{seconds}`.
 
 Series: **F** one form the format teaches, **T** one tolerated spelling, **C** several forms
 in one document, **L** a document already long (`expected` equals `input`).
@@ -37,6 +69,11 @@ in one document, **L** a document already long (`expected` equals `input`).
 A normalizer passes a case when the long form of `input` equals `expected` (same keys, same
 values, list order kept; key order does not matter) and the long form of `expected` is
 `expected` again. `input` and `expected` are both valid against the schema of `type`.
+
+Only the document is compared: a case's document may name things that no other document
+defines, so a loader that also checks references will report them, and that is not a failure
+of the case. An `input` may carry neither `kind` nor `$schema`: a normalizer is given the
+case's `type` and must not guess the type from the keys.
 
 `manifest.json` lists every case id once. The folder holds exactly those files plus this
 README, `format.schema.json` and `manifest.json`.

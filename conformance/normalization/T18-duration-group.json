@@ -3,6 +3,9 @@
   "title": "duration {policy, seconds} is durationPolicy and duration",
   "type": "gameplay_effect",
   "tier": "tolerated",
+  "forms": [
+    "duration-group"
+  ],
   "input": {
     "name": "GE_Haste",
     "duration": {
