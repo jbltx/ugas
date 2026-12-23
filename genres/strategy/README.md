@@ -20,10 +20,10 @@ stacking declaratively through a modifier `channel`.
 | `entities/effect_mineral_income.yaml` | `GE_MineralIncome`: infinite + `Period 1.0`, `+5` Minerals/sec (the economy showcase) |
 | `entities/effect_energy_regen.yaml` | `GE_EnergyRegen`: infinite + `Period 2.0`, `+5` Energy; a startup effect of the unit (50 → 75 at t = 10) |
 | `entities/effect_unit_damage.yaml` | `GE_UnitDamage`: instant; runs `ExecCalc_ArmorMitigation` (matrix + flat armor) |
-| `entities/effect_weapon_upgrade.yaml` | `GE_WeaponUpgrade`: infinite `Multiply +0.15` AttackDamage in the `Upgrades` channel |
+| `entities/effect_weapon_upgrade.yaml` | `GE_WeaponUpgrade`: infinite `Multiply 1.15` AttackDamage in the `Upgrades` channel |
 | `entities/effect_armor_upgrade.yaml` | `GE_ArmorUpgrade`: infinite flat `+2` Armor per rank |
 | `entities/effect_constructing.yaml` | `GE_Constructing`: 20 s state granting `Unit.State.Constructing` (blocks the unit abilities) |
-| `entities/effect_slow.yaml` | `GE_Slow`: timed `Multiply -0.4` MoveSpeed in the `Debuffs` channel, `RunInMerge` (tower-defense flavour) |
+| `entities/effect_slow.yaml` | `GE_Slow`: timed `Multiply 0.6` MoveSpeed in the `Debuffs` channel, `RunInMerge` (tower-defense flavour) |
 | `entities/effect_areastrike_damage.yaml` | `GE_AreaStrikeDamage`: instant Magic AoE via `ExecCalc_ArmorMitigation` |
 | `entities/effect_build_cost.yaml` | `GE_BuildCost`: instant `-150 Minerals`, the cost of `GA_ConstructBuilding` |
 | `entities/effect_train_cost.yaml` | `GE_TrainCost`: instant `-50 Minerals`, `+3 Supply`, the cost of `GA_TrainUnit` |
