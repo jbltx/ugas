@@ -281,17 +281,43 @@ test('cli: --from is required; --check changes nothing; a run converts; --verify
   assert.match(run.stdout, /warning +2 unversioned document\(s\) converted/);
   assert.match(readFileSync(path.join(work, 'data', 'b.json'), 'utf8'), /"magnitude": 0\.75/);
 
-  const ok = cli(['--verify', before, 'data'], work);
+  assert.equal(cli(['--verify', before, 'data'], work).status, 2, '--verify needs --from too');
+  const ok = cli(['--from', OLD, '--unversioned', '--verify', before, 'data'], work);
   assert.equal(ok.status, 0, ok.stdout);
   assert.match(ok.stdout, /2 file\(s\) compared: 2 agree, 0 differ/);
 
   // A missed one (+0) and one converted twice (+2).
   writeFileSync(path.join(work, 'data', 'a.yaml'), readFileSync(path.join(before, 'data', 'a.yaml'), 'utf8'));
   writeFileSync(path.join(work, 'data', 'b.json'), '{"name": "B", "modifiers": [{"attribute": "X", "operation": "Multiply", "magnitude": 1.75}]}\n');
-  const bad = cli(['--verify', before, 'data'], work);
+  const bad = cli(['--from', OLD, '--unversioned', '--verify', before, 'data'], work);
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /differs +data\/a\.yaml \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+0 /);
   assert.match(bad.stdout, /differs +data\/b\.json \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+2 /);
+});
+
+test('cli: --verify applies the guard of the run: a document it leaves is expected as it was', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  const before = path.join(dir, 'before');
+  const work = path.join(dir, 'work');
+  const other = 'https://ugas.jbltx.com/v0.0.1/schemas/gameplay_effect.json';
+  for (const root of [before, work]) {
+    mkdirSync(path.join(root, 'data'), { recursive: true });
+    writeFileSync(path.join(root, 'data', 'a.yaml'), 'name: A\nmodifiers:\n  - {attribute: X, operation: Multiply, magnitude: 0.5}\n');
+    writeFileSync(path.join(root, 'data', 'v.yaml'), `$schema: ${other}\nname: V\nmodifiers:\n  - {attribute: X, operation: Multiply, magnitude: 0.5}\n`);
+  }
+  // The run converts the unversioned file and leaves the one at another version.
+  assert.equal(cli(['--from', OLD, '--unversioned', 'data'], work).status, 0);
+  assert.match(readFileSync(path.join(work, 'data', 'a.yaml'), 'utf8'), /magnitude: 1\.5/);
+  assert.match(readFileSync(path.join(work, 'data', 'v.yaml'), 'utf8'), /magnitude: 0\.5/);
+
+  const ok = cli(['--from', OLD, '--unversioned', '--verify', before, 'data'], work);
+  assert.equal(ok.status, 0, ok.stdout);
+  assert.match(ok.stdout, /2 file\(s\) compared: 2 agree, 0 differ/);
+
+  // Without --unversioned the run would not have converted a.yaml: --verify says so.
+  const strict = cli(['--from', OLD, '--verify', before, 'data'], work);
+  assert.equal(strict.status, 1, strict.stdout);
+  assert.match(strict.stdout, /differs +data\/a\.yaml \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+1 /);
 });
 
 test('--from at or above the cut is refused', () => {

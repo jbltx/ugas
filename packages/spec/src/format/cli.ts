@@ -16,7 +16,7 @@
  *       into DIR.
  *
  *   ugas-migrate multiply --from VERSION [--unversioned] [--check] PATH...
- *   ugas-migrate multiply --verify OLD_DIR PATH...
+ *   ugas-migrate multiply --from VERSION [--unversioned] --verify OLD_DIR PATH...
  *       Convert `Multiply` magnitudes from a bonus to a factor (`+ 1`, see factor.ts).
  *       Only documents whose `$schema` names VERSION are converted, and their `$schema` is
  *       rewritten to this package's version: for this subcommand only, the tool touches
@@ -31,7 +31,7 @@ import path from 'node:path';
 import { parseAllDocuments } from 'yaml';
 import { VERSION } from '../generated/meta.js';
 import { FORMAT_TYPES, type FormatType } from './convert.js';
-import { bareVersion, convertMultiplyDocument, convertMultiplyText, type MultiplyDocumentReport, refuseFrom } from './factor.js';
+import { bareVersion, convertMultiplyText, type MultiplyDocumentReport, refuseFrom } from './factor.js';
 import { convertSchemaText } from './schema.js';
 import steps from './steps.json' with { type: 'json' };
 import { convertText } from './text.js';
@@ -90,7 +90,7 @@ function multiplyUsage(code: number): never {
   console.error(
     [
       'usage: ugas-migrate multiply --from VERSION [--unversioned] [--check] PATH...',
-      '       ugas-migrate multiply --verify OLD_DIR PATH...',
+      '       ugas-migrate multiply --from VERSION [--unversioned] --verify OLD_DIR PATH...',
       '',
       'A `Multiply` magnitude was a bonus (0.5 = +50%) and is a factor now (1.5 = x1.5).',
       'Converts each magnitude by + 1: a number, a ScalableFloat value with no curve, an',
@@ -103,7 +103,8 @@ function multiplyUsage(code: number): never {
       '                them again: prove the result with --verify.',
       '--check         changes nothing; exits 1 when anything would change or needs a person.',
       '--verify DIR    compares each data file with its copy under DIR (the tree before the',
-      '                conversion) converted in memory; exits 0 when every file agrees.',
+      '                conversion) converted in memory with the same --from and --unversioned;',
+      '                exits 0 when every file agrees.',
       `Unlike the key conversion, this subcommand rewrites the version in $schema to ${VERSION}`,
       'in every document it converts: that version is what tells a converted document from an',
       'old one, so a second run changes nothing.',
@@ -157,7 +158,14 @@ function valueAt(v: unknown, at: (string | number)[]): unknown {
 
 const showPath = (at: (string | number)[]) => '$' + at.map((k) => (typeof k === 'number' ? `[${k}]` : `.${k}`)).join('');
 
-function verify(oldDir: string, inputs: string[]): number {
+/** The guard of a run: the same `--from` / `--unversioned` decide what --verify converts. */
+interface Guard {
+  from: string;
+  unversioned: boolean;
+  since: string | null;
+}
+
+function verify(oldDir: string, inputs: string[], guard: Guard): number {
   let compared = 0;
   let differ = 0;
   let onlyNew = 0;
@@ -176,14 +184,18 @@ function verify(oldDir: string, inputs: string[]): number {
       }
       compared++;
       const format = fmt(file);
-      const before = parseAll(readFileSync(old, 'utf8'), format);
+      const oldText = readFileSync(old, 'utf8');
+      const before = parseAll(oldText, format);
       const after = parseAll(readFileSync(file, 'utf8'), format);
       if (!before || !after) {
         differ++;
         console.log(`differs        ${rel}: does not parse${before ? '' : ' (old)'}`);
         continue;
       }
-      const expected = before.map((d) => versionAside(convertMultiplyDocument(d).document));
+      // The old text converted as the run converts it: a document the guard leaves (another
+      // version, unversioned without the flag) is expected as it was.
+      const converted = convertMultiplyText(oldText, { format, from: guard.from, to: VERSION, unversioned: guard.unversioned, since: guard.since });
+      const expected = (parseAll(converted.text, format) ?? before).map(versionAside);
       const got = after.map(versionAside);
       const d = firstDifference(expected, got);
       if (!d) continue;
@@ -230,7 +242,6 @@ function multiplyMain(argv: string[]): number {
     else inputs.push(a);
   }
   if (!inputs.length) multiplyUsage(2);
-  if (verifyDir) return verify(verifyDir, inputs);
   if (!from) {
     console.error('--from VERSION is required: the version the documents were written for.');
     return 2;
@@ -241,6 +252,7 @@ function multiplyMain(argv: string[]): number {
     console.error(refused);
     return 2;
   }
+  if (verifyDir) return verify(verifyDir, inputs, { from, unversioned, since });
   const fromTag = `v${bareVersion(from)}`;
 
   interface Done {
