@@ -78,7 +78,7 @@ export interface MultiplyDocumentReport {
   setByCallerKeys: string[];
   /** For a save document: the keys among `holdTags` (each feeds a `Multiply`). */
   heldKeys: string[];
-  /** Lines of string values (not an `operation`) that mention `Multiply` as a word: prose to read. */
+  /** Lines of string values (not an `operation` or `op`) that mention `Multiply` as a word: prose to read. */
   mentions: number[];
 }
 
@@ -190,6 +190,16 @@ export interface MultiplyDocumentResult {
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/**
+ * Whether a modifier is a `Multiply`: its `operation`, or `op`, another spelling of it, is
+ * `Multiply` or `multiply` (§9.4). The lower-case value is newer than the factor reading, but it
+ * is read the same so that no site is skipped.
+ */
+export function isMultiply(modifier: Record<string, unknown>): boolean {
+  const op = 'operation' in modifier ? modifier.operation : modifier.op;
+  return op === 'Multiply' || op === 'multiply';
+}
+
 /** `what name`, or `what` alone when the name is not a non-empty string. */
 const named = (what: string, name: unknown) => (typeof name === 'string' && name ? `${what} ${name}` : what);
 
@@ -222,7 +232,7 @@ export function convertMultiplyDocument(value: unknown): MultiplyDocumentResult 
     if (!isObject(v)) return v;
     const out: Record<string, unknown> = {};
     for (const [k, x] of Object.entries(v)) out[k] = walk(x, `${at}.${k}`);
-    if (out.operation !== 'Multiply') return out;
+    if (!isMultiply(out)) return out;
     const mag = out.magnitude;
     const reason = personReason(mag);
     if (reason) {
@@ -325,7 +335,7 @@ interface Found {
 function scan(text: string, root: YNode | null | undefined, json: boolean): Found {
   const found: Found = { sites: [], edits: [], oldSpelling: false, setByCallerKeys: [], mentions: [] };
   const walk = (n: YNode | null | undefined, names: string[], key: unknown = null) => {
-    if (isScalar(n) && typeof n.value === 'string' && /\bMultiply\b/.test(n.value) && key !== 'operation' && key !== 'Operation') {
+    if (isScalar(n) && typeof n.value === 'string' && /\bMultiply\b/.test(n.value) && key !== 'operation' && key !== 'op' && key !== 'Operation') {
       found.mentions.push(lineOf(text, (n.range as number[])[0]));
       return;
     }
@@ -342,7 +352,8 @@ function scan(text: string, root: YNode | null | undefined, json: boolean): Foun
     if (sbc && isMap(sbc.value)) {
       for (const p of sbc.value.items as Pair<YNode, YNode | null>[]) if (isScalar(p.key)) found.setByCallerKeys.push(String(p.key.value));
     }
-    if (scalarString(n, 'operation') === 'Multiply') modifier(n, here);
+    const op = get(n, 'operation') ? scalarString(n, 'operation') : scalarString(n, 'op');
+    if (op === 'Multiply' || op === 'multiply') modifier(n, here);
     for (const p of n.items as Pair<YNode, YNode | null>[]) walk(p.value, here, isScalar(p.key) ? p.key.value : null);
   };
 
@@ -353,7 +364,7 @@ function scan(text: string, root: YNode | null | undefined, json: boolean): Foun
     };
     const at = (i: number) => lineOf(text, i);
     const pair = get(mod, 'magnitude');
-    const opAt = ((get(mod, 'operation')!.value as YNode).range as number[])[0];
+    const opAt = (((get(mod, 'operation') ?? get(mod, 'op'))!.value as YNode).range as number[])[0];
     const person = (where: number, reason: string, extra: Partial<MultiplySite> = {}) =>
       found.sites.push({ ...base, line: at(where), kind: 'person', from: '', to: '', comment: null, reason, ...extra });
     if (!pair || pair.value == null) return person(opAt, 'no magnitude');

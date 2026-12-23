@@ -255,6 +255,22 @@
     "keyword": "not",
     "path": ""
   },
+  "effect_modifier_no_operation.yaml": {
+    "keyword": "required",
+    "path": "modifiers/0"
+  },
+  "effect_modifier_op_and_operation.yaml": {
+    "keyword": "oneOf",
+    "path": "modifiers/0"
+  },
+  "effect_modifier_op_set.yaml": {
+    "keyword": "enum",
+    "path": "modifiers/0/op"
+  },
+  "effect_modifier_op_upper_case.yaml": {
+    "keyword": "enum",
+    "path": "modifiers/0/op"
+  },
   "effect_modifier_unknown_property.yaml": {
     "keyword": "additionalProperties",
     "path": "modifiers/0"

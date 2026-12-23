@@ -687,10 +687,11 @@ function staticMagnitude(magnitude: unknown): number | null {
 /**
  * A Multiply magnitude is a factor (§5.3). Three static values are most likely data written
  * for the earlier reading (the change, not the factor). The number is not printed: Python and JavaScript print
- * it differently.
+ * it differently. `op` is another spelling of `operation`, and `multiply` is `Multiply` (§9.4).
  */
 function multiplyNote(modifier: Dict): string | null {
-  if (modifier.operation !== 'Multiply') return null;
+  const operation = 'operation' in modifier ? modifier.operation : modifier.op;
+  if (operation !== 'Multiply' && operation !== 'multiply') return null;
   const f = staticMagnitude(modifier.magnitude);
   if (f === null) return null;
   if (f < 0) return 'has a negative factor: the value changes sign. A cut is written below 1 (0.75 for -25%)';

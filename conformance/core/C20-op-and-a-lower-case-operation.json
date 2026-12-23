@@ -1,0 +1,80 @@
+{
+  "id": "C20-op-and-a-lower-case-operation",
+  "series": "C",
+  "title": "A modifier's op is its operation, and add is Add",
+  "spec": [
+    "5.3",
+    "9.4"
+  ],
+  "comment": "C05 with each modifier written with op, another spelling of operation, and its value with a lower-case first letter (9.4). The result is C05's: (100 + 20) x 1.5 + 7 = 187.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Power",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Flat",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Power",
+            "op": "add",
+            "magnitude": 20
+          }
+        ]
+      },
+      {
+        "name": "Percent",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Power",
+            "op": "multiply",
+            "magnitude": 1.5
+          }
+        ]
+      },
+      {
+        "name": "Late",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Power",
+            "op": "addPost",
+            "magnitude": 7
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Late"
+    },
+    {
+      "at": 0,
+      "apply": "Percent"
+    },
+    {
+      "at": 0,
+      "apply": "Flat"
+    }
+  ],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Power": 187
+      },
+      "base": {
+        "Power": 100
+      }
+    }
+  ]
+}

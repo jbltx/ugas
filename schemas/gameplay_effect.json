@@ -807,8 +807,23 @@
       "type": "object",
       "required": [
         "attribute",
-        "operation",
         "magnitude"
+      ],
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "operation"
+              ]
+            },
+            {
+              "required": [
+                "op"
+              ]
+            }
+          ]
+        }
       ],
       "additionalProperties": false,
       "properties": {
@@ -822,9 +837,27 @@
             "Add",
             "AddPost",
             "Multiply",
-            "Override"
+            "Override",
+            "add",
+            "addPost",
+            "multiply",
+            "override"
           ],
-          "description": "Mathematical operation to apply. Add: pre-multiply flat additive (pipeline step 2, before the multiply steps). Multiply: a factor, aggregated per channel at step 4 — 1.25 means +25%, 0.75 means -25% and 1 changes nothing; the channel factor is 1 + the sum of (magnitude - 1). There is no Divide operation: express a 50% reduction as Multiply with magnitude 0.5. AddPost: post-multiply flat additive (pipeline step 5, after all multiply steps; very rare). Override: replaces the computed result at step 6. Step numbers refer to the Current-Value pipeline (§5.3). On an Instant effect each modifier instead writes the Base Value directly in authored order, where Multiply multiplies the base by the magnitude with no channel grouping — so magnitude 1 is the identity (§5.2)."
+          "description": "Mathematical operation to apply. One of operation and op is written, not both. The value may start with a lower-case letter (add is Add); this holds for this property only (§9.4). Add: pre-multiply flat additive (pipeline step 2, before the multiply steps). Multiply: a factor, aggregated per channel at step 4 — 1.25 means +25%, 0.75 means -25% and 1 changes nothing; the channel factor is 1 + the sum of (magnitude - 1). There is no Divide operation: express a 50% reduction as Multiply with magnitude 0.5. AddPost: post-multiply flat additive (pipeline step 5, after all multiply steps; very rare). Override: replaces the computed result at step 6. Step numbers refer to the Current-Value pipeline (§5.3). On an Instant effect each modifier instead writes the Base Value directly in authored order, where Multiply multiplies the base by the magnitude with no channel grouping — so magnitude 1 is the identity (§5.2)."
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "Add",
+            "AddPost",
+            "Multiply",
+            "Override",
+            "add",
+            "addPost",
+            "multiply",
+            "override"
+          ],
+          "description": "Another spelling of operation (§9.4). One of the two is written, not both."
         },
         "magnitude": {
           "$ref": "#/$defs/MagnitudeDefinition"

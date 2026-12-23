@@ -61,7 +61,7 @@ export const KINDS = {
  * description, a root description, a duration group's policy and seconds, a period's seconds, a
  * root id (another spelling of name), an attribute's default, base and initial, a controller
  * attribute set entry's set (another spelling of name) and initial, a tag entry's name (another
- * spelling of tag).
+ * spelling of tag), a modifier's op (another spelling of operation).
  */
 const ADDED = {
   'gameplay_tag#': ['name', 'description', 'id'],
@@ -78,6 +78,8 @@ const ADDED = {
   'input_action_set#': ['id'],
   'input_modifier#': ['id'],
   'scenario#/definitions/effect': ['id'],
+  'gameplay_effect#/$defs/Modifier': ['op'],
+  'scenario#/definitions/effect/properties/Modifiers/items': ['op'],
   'gameplay_effect#/properties/Duration': ['policy', 'seconds'],
   'gameplay_effect#/properties/Period': ['seconds'],
   'scenario#/definitions/effect/properties/Duration': ['policy', 'seconds'],

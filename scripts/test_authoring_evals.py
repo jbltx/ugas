@@ -412,6 +412,13 @@ class ShortFormEntities(unittest.TestCase):
                          "attributes": [{"name": "Health", "max": "Vitals.MaxHealth"}]}
         self.assertEqual(self.grade(required, attribute_set), [])
 
+    def test_modifier_op_and_lower_case_operation(self):
+        required = {"kind": "gameplay_effect", "name": "GE_Haste",
+                    "contains": {"modifiers": {"attribute": "Speed", "operation": "Multiply"}}}
+        effect = {"kind": "Effect", "name": "GE_Haste",
+                  "modifiers": [{"attribute": "Speed", "op": "multiply", "magnitude": 1.5}]}
+        self.assertEqual(self.grade(required, effect), [])
+
     def test_controller_string_entries(self):
         required = {"kind": "gameplay_controller", "name": "Hero",
                     "contains": {"abilities": {"abilityClass": "GA_Fireball"}}}

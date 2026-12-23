@@ -270,6 +270,24 @@ test('a document with an unknown kind is reported, not skipped', () => {
   );
 });
 
+test('a factor of 0 or 1 under op, or written multiply, gets the same note as Multiply (§9.4)', () => {
+  const ge = e('gameplay_effect', {
+    name: 'GE_Old',
+    durationPolicy: 'Infinite',
+    modifiers: [
+      { attribute: 'Health', op: 'multiply', magnitude: 0 },
+      { attribute: 'Health', operation: 'multiply', magnitude: 1 },
+      { attribute: 'Health', op: 'Multiply', magnitude: 1.5 },
+      { attribute: 'Health', op: 'add', magnitude: 0 },
+    ],
+  });
+  const notes = referenceNotes([{ path: 'ge.yaml', entity: ATTRIBUTE }, { path: 'ge.yaml', entity: ge }]).map(formatIssue);
+  assert.deepEqual(notes, [
+    'ge.yaml: GE_Old: Multiply on Health has factor 0: the value is 0 while the effect applies. No change is 1',
+    'ge.yaml: GE_Old: Multiply on Health has factor 1: it changes nothing. +100% is 2',
+  ]);
+});
+
 test('a Multiply factor below 0, of 0 or of 1 gets a note, and nothing else does (§5.3)', () => {
   const mod = (magnitude, operation = 'Multiply') => ({ attribute: 'Health', operation, magnitude });
   const ge = e('gameplay_effect', {

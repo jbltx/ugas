@@ -1070,6 +1070,17 @@ check("a root id is the name; written beside name, both are left as written (§1
       == {"name": "GC", "attributeSets": [{"name": "S"}]}
       and R.named({"name": "A", "id": "B"}) == {"name": "A", "id": "B"}
       and R.named(R.named({"id": "A"})) == {"name": "A"})
+check("a modifier's op is its operation, and add is Add; both keys or another value are left as written (§9.4)",
+      R.long_form_effect({"name": "A", "durationPolicy": "Infinite", "modifiers": [
+          {"attribute": "H", "op": "add", "magnitude": 1}, {"attribute": "H", "operation": "multiply", "magnitude": 2},
+          {"attribute": "H", "op": "AddPost", "magnitude": 3}, {"attribute": "H", "op": "override", "magnitude": 4}]})
+      ["modifiers"] == [{"attribute": "H", "operation": "Add", "magnitude": 1},
+                        {"attribute": "H", "operation": "Multiply", "magnitude": 2},
+                        {"attribute": "H", "operation": "AddPost", "magnitude": 3},
+                        {"attribute": "H", "operation": "Override", "magnitude": 4}]
+      and R.long_form_modifier({"op": "add", "operation": "Add"}) == {"op": "add", "operation": "Add"}
+      and R.long_form_modifier({"op": "ADD"}) == {"op": "ADD"}
+      and R.long_form_modifier({"operation": "set"}) == {"operation": "set"})
 check("an attribute's default, base or initial is its defaultBaseValue; two spellings are left as written (§5.7)",
       R.long_form_attribute_set({"id": "S", "attributes": [
           {"name": "A", "default": 1}, {"name": "B", "base": 2, "max": 9}, {"name": "C", "initial": 3},

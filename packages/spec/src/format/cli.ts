@@ -32,7 +32,7 @@ import path from 'node:path';
 import { parseAllDocuments } from 'yaml';
 import { VERSION } from '../generated/meta.js';
 import { FORMAT_TYPES, type FormatType } from './convert.js';
-import { bareVersion, convertMultiplyText, multiplyFactorSince, type MultiplyDocumentReport, plusOne, refuseFrom } from './factor.js';
+import { bareVersion, convertMultiplyText, isMultiply, multiplyFactorSince, type MultiplyDocumentReport, plusOne, refuseFrom } from './factor.js';
 import { convertSchemaText } from './schema.js';
 import { convertText } from './text.js';
 
@@ -144,11 +144,11 @@ function versionAside(doc: unknown): unknown {
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/** Every path under `v` of an object with `operation: Multiply`. */
+/** Every path under `v` of an object whose `operation` (or `op`) is `Multiply` or `multiply`. */
 function multiplyPaths(v: unknown, at: (string | number)[] = [], out: (string | number)[][] = []): (string | number)[][] {
   if (Array.isArray(v)) v.forEach((x, i) => multiplyPaths(x, [...at, i], out));
   else if (isObj(v)) {
-    if (v.operation === 'Multiply') out.push(at);
+    if (isMultiply(v)) out.push(at);
     for (const [k, x] of Object.entries(v)) multiplyPaths(x, [...at, k], out);
   }
   return out;
@@ -168,7 +168,7 @@ function withoutFactors(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(withoutFactors);
   if (!isObj(v)) return v;
   const out: Record<string, unknown> = {};
-  for (const [k, x] of Object.entries(v)) if (!(k === 'magnitude' && v.operation === 'Multiply')) out[k] = withoutFactors(x);
+  for (const [k, x] of Object.entries(v)) if (!(k === 'magnitude' && isMultiply(v))) out[k] = withoutFactors(x);
   return out;
 }
 
@@ -246,7 +246,7 @@ function verify(oldDir: string, inputs: string[], guard: Guard): number {
           sites++;
           const where = `${rel} [document ${i}] at ${showPath([...at, 'magnitude'])}`;
           const mod = valueAt(after[i], at);
-          const now = isObj(mod) && mod.operation === 'Multiply' ? factorNumber(mod.magnitude) : null;
+          const now = isObj(mod) && isMultiply(mod) ? factorNumber(mod.magnitude) : null;
           if (now === null) {
             wrong++;
             console.log(`differs        ${where}  was ${short(was)}, now ${short(isObj(mod) ? mod.magnitude : mod)}`);

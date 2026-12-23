@@ -455,6 +455,8 @@ The order is fixed by rule 4 above — application order — so the outcome is r
 
 > _Note:_ There is no `Divide` operation. A 50% reduction is expressed as `Multiply` with magnitude `0.5`. This eliminates the divide-by-zero edge case.
 
+`op` is another spelling of `operation`: a Modifier writes exactly one of the two, and a runtime MUST read them alike. The operation MAY be written with its first letter in lower case (`add`, `addPost`, `multiply`, `override` are `Add`, `AddPost`, `Multiply`, `Override`); this holds for this property only, not for other enumerated values.
+
 The magnitude of a `Multiply` modifier is the factor whatever its type (§9.4.2): a static `value`, what a curve gives, the result of an `AttributeBased` formula or of a `CustomCalculation`, the value a caller sets. An `AttributeBased` magnitude that gives +1% for each point of `Strength` is `coefficient: 0.01` with `postMultiplyAdditive: 1`.
 
 [source,typescript]
@@ -471,6 +473,9 @@ struct Modifier {
    * - Override: Replace the computed value entirely (pipeline step 6)
    */
   operation: ModifierOperation;
+
+  /** Another spelling of operation; not written beside it. */
+  op?: ModifierOperation;
 
   /** Magnitude calculation */
   magnitude: MagnitudeDefinition;

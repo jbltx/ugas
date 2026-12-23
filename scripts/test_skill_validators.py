@@ -335,11 +335,46 @@ class ValidatorTests(Workspace):
         self.assertEqual(status, 1, report)
         self.assertIn("rarity", self.messages(report))
 
+    def test_op_and_a_lower_case_operation_are_valid_and_their_near_misses_get_hints(self):
+        # §9.4: op is another spelling of operation, and the value may start with a lower-case letter.
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("poison-dot")
+                effect = directory / "effect_poison.yaml"
+                self.edit(effect, "operation: Add", "op: add")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual(status, 0, report)
+                for written, expected in (("op: set", "(write Override)"), ("operation: mul", "(write Multiply)"),
+                                          ("op: addpost", "(write AddPost)"), ("op: ADD", "(write Add)"),
+                                          ("op: Add\n    operation: Add", "(write operation or op, not both)")):
+                    effect.write_text(effect.read_text(encoding="utf-8").replace("op: add", written), encoding="utf-8")
+                    status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                    self.assertEqual(status, 1, report)
+                    self.assertIn(expected, self.messages(report))
+                    effect.write_text(effect.read_text(encoding="utf-8").replace(written, "op: add"), encoding="utf-8")
+                shutil.rmtree(self.tmp / "poison-dot")
+
+    def test_a_lower_case_multiply_gets_the_notes_and_the_version_hint(self):
+        directory = self.entities("freeze-beats-slow", "v0.0.0-older")
+        self.edit(directory / "effect_sprint.yaml", "operation: Multiply", "op: multiply")
+        status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
+        self.assertEqual(status, 1, report)
+        self.assertIn("In earlier drafts a `Multiply` magnitude was a bonus", self.messages(report))
+        shutil.rmtree(self.tmp / "freeze-beats-slow")
+        directory = self.entities("freeze-beats-slow")
+        self.edit(directory / "effect_sprint.yaml", "operation: Multiply", "op: multiply")
+        self.edit(directory / "effect_sprint.yaml", "value: 1.5", "value: 0")
+        status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
+        self.assertEqual(status, 0, report)
+        notes = [n["message"] for n in report["notes"] if "Multiply" in n["message"]]
+        self.assertEqual(len(notes), 1, report)
+        self.assertIn(": Multiply on MoveSpeed has factor 0", notes[0])
+        shutil.rmtree(self.tmp / "freeze-beats-slow")
+
     def test_a_wrong_key_gets_a_did_you_mean_hint(self):
         directory = self.entities("poison-dot")
         effect = directory / "effect_poison.yaml"
         self.edit(effect, "name: GE_Poison", "Name: GE_Poison\ncues: [A.B]")
-        self.edit(effect, "operation: Add", "op: Add")
         attributes = directory / "attribute_set.yaml"
         self.edit(attributes, "    defaultBaseValue: 100.0\n", "    initialValue: 100.0\n    Clamping: {Min: 0, Max: 100}\n")
         status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
@@ -349,7 +384,6 @@ class ValidatorTests(Workspace):
         messages = self.messages(report)
         for expected in ("did you mean name for 'Name'",
                          "did you mean gameplayCues for 'cues'",
-                         "did you mean operation for 'op'",
                          "write defaultBaseValue (or default) for 'initialValue'",
                          "did you mean min and max for 'Clamping' directly on the attribute; there is no clamping block"):
             self.assertIn(expected, messages)
