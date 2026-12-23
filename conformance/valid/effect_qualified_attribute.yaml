@@ -1,0 +1,11 @@
+# label: valid — an attribute reference may name its set: Set.Attribute (§6.5)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Bribe
+durationPolicy: Instant
+modifiers:
+  - attribute: FugitiveAttributes.Cash
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: FugitiveAttributes.Greed
+      coefficient: -2

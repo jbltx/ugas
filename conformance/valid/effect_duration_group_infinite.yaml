@@ -1,0 +1,6 @@
+# label: valid — a group with policy Infinite is an Infinite effect, so it may grant tags (§9.2, §9.7)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Aura
+duration: {policy: Infinite}
+grantedTags:
+  - State.Aura

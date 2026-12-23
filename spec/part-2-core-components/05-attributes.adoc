@@ -342,11 +342,11 @@ not a document of its own.
 [source,yaml]
 ----
 Attribute:
-  name: string              # Required: Unique identifier
+  name: string              # Required: Unique identifier; holds no dot
   defaultBaseValue: float   # Required: Initial base value
   category: enum            # Optional: Resource | Statistic | Meta
   min: float | string       # Optional: Static value or attribute reference
-  max: float | string       # Optional: Static value or attribute reference
+  max: float | string       # Optional: Static value or attribute reference (§6.5)
   replicationMode: enum     # Optional: None | OwnerOnly | All
   metadata:                 # Optional: Additional configuration
     displayName: string     # Human-readable name

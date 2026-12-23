@@ -63,6 +63,10 @@
     "keyword": "additionalProperties",
     "path": "attributes/0"
   },
+  "attribute_set_attribute_name_dot.yaml": {
+    "keyword": "pattern",
+    "path": "attributes/0/name"
+  },
   "attribute_set_derived_from.yaml": {
     "keyword": "additionalProperties",
     "path": "attributes/0"
@@ -155,6 +159,30 @@
     "keyword": "required",
     "path": "area"
   },
+  "effect_description_twice.yaml": {
+    "keyword": "not",
+    "path": "metadata"
+  },
+  "effect_duration_group_beside_policy.yaml": {
+    "keyword": "not",
+    "path": ""
+  },
+  "effect_duration_group_empty.yaml": {
+    "keyword": "minProperties",
+    "path": "duration"
+  },
+  "effect_duration_group_has_duration_alone.yaml": {
+    "keyword": "required",
+    "path": "duration"
+  },
+  "effect_duration_group_seconds_zero.yaml": {
+    "keyword": "exclusiveMinimum",
+    "path": "duration/seconds"
+  },
+  "effect_duration_group_type_key.yaml": {
+    "keyword": "enum",
+    "path": "duration/type"
+  },
   "effect_expiration_effects_infinite.yaml": {
     "keyword": "const",
     "path": "durationPolicy"
@@ -210,6 +238,10 @@
   "effect_overflow_policy_without_max_instances.yaml": {
     "keyword": "required",
     "path": ""
+  },
+  "effect_period_period_and_seconds.yaml": {
+    "keyword": "oneOf",
+    "path": "period"
   },
   "effect_period_without_duration_or_policy.yaml": {
     "keyword": "not",

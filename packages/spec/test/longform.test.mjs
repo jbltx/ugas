@@ -25,6 +25,12 @@ const SHORT_FORMS = [
   ['kind_short_effect.yaml', 'gameplay_effect'],
   ['kind_short_ability.yaml', 'gameplay_ability'],
   ['kind_short_controller.yaml', 'gameplay_controller'],
+  ['effect_root_description.yaml', 'gameplay_effect'],
+  ['effect_duration_group.yaml', 'gameplay_effect'],
+  ['effect_duration_group_infinite.yaml', 'gameplay_effect'],
+  ['effect_duration_group_seconds.yaml', 'gameplay_effect'],
+  ['effect_period_seconds.yaml', 'gameplay_effect'],
+  ['effect_qualified_attribute.yaml', 'gameplay_effect'],
 ];
 
 /** Paths of values that are still a short form: a number magnitude or a string list entry. */
@@ -41,7 +47,11 @@ function shortForms(type, doc) {
   if (type === 'gameplay_effect' && !('durationPolicy' in doc)) found.push('no durationPolicy');
   if (type === 'gameplay_ability' && 'effects' in doc) found.push('effects');
   if (['Effect', 'Ability', 'Controller'].includes(doc.kind)) found.push(`kind=${doc.kind}`);
+  if ('description' in doc && type !== 'gameplay_tag') found.push('root description');
+  if (doc.duration && typeof doc.duration === 'object' && !('type' in doc.duration)) found.push('duration group');
+  if (doc.period && typeof doc.period === 'object' && 'seconds' in doc.period) found.push('period seconds');
   JSON.stringify(doc, function (k, v) {
+    if (['attribute', 'backingAttribute'].includes(k) && typeof v === 'string' && v.includes('.')) found.push(`${k}=${v}`);
     // A number `period` is a short form at an effect's root only: inside {period: n} it is the long form.
     if ((['magnitude', 'duration'].includes(k) || (k === 'period' && this === doc)) && typeof v === 'number') found.push(`${k}=${v}`);
     return v;
@@ -123,4 +133,64 @@ test('longForm takes its type from kind, else $schema, and throws when neither n
   assert.deepEqual(longForm(ge), longForm(ge, 'gameplay_effect'));
   assert.throws(() => longForm({ name: 'GE' }), /names no type/);
   assert.throws(() => longForm({ kind: 'Cue', name: 'X' }), /names no type/);
+});
+
+test('longForm writes the step-five long forms', () => {
+  const ge = (doc) => longForm({ kind: 'Effect', name: 'GE', ...doc });
+  assert.deepEqual(ge({ duration: { policy: 'HasDuration', seconds: 5 } }), {
+    kind: 'GameplayEffect',
+    name: 'GE',
+    durationPolicy: 'HasDuration',
+    duration: { type: 'ScalableFloat', value: 5 },
+  });
+  const infinite = ge({ duration: { policy: 'Infinite' }, grantedTags: ['State.Aura'] });
+  assert.equal(infinite.durationPolicy, 'Infinite');
+  assert.equal('duration' in infinite, false);
+  const seconds = ge({ duration: { seconds: 3 } });
+  assert.equal(seconds.durationPolicy, 'HasDuration');
+  assert.deepEqual(seconds.duration, { type: 'ScalableFloat', value: 3 });
+  // Policy Instant with seconds is durationPolicy: Instant beside a duration, as the schema reads it.
+  const instant = ge({ duration: { policy: 'Instant', seconds: 2 } });
+  assert.equal(instant.durationPolicy, 'Instant');
+  assert.deepEqual(instant.duration, { type: 'ScalableFloat', value: 2 });
+  assert.deepEqual(ge({ durationPolicy: 'Infinite', period: { seconds: 1, executeOnApplication: true } }).period, { period: 1, executeOnApplication: true });
+  assert.deepEqual(ge({ description: 'Burns', metadata: { icon: 'fire' } }).metadata, { icon: 'fire', description: 'Burns' });
+  assert.deepEqual(ge({ description: 'Burns' }).metadata, { description: 'Burns' });
+  const q = ge({ modifiers: [{ attribute: 'Fugitive.Cash', operation: 'Add', magnitude: { type: 'AttributeBased', backingAttribute: 'Fugitive.Greed' } }] });
+  assert.equal(q.modifiers[0].attribute, 'Cash');
+  assert.equal(q.modifiers[0].magnitude.backingAttribute, 'Greed');
+  const set = longForm({ kind: 'AttributeSet', name: 'Vitals', description: 'Life', attributes: [{ name: 'Health', defaultBaseValue: 1, max: 'Vitals.MaxHealth' }] });
+  assert.equal(set.attributes[0].max, 'MaxHealth');
+  assert.deepEqual(set.metadata, { description: 'Life' });
+  const gc = longForm({ kind: 'Controller', name: 'GC', attributeSets: [{ name: 'Vitals', attributes: [{ name: 'Vitals.Health', baseValue: 5 }] }] });
+  assert.equal(gc.attributeSets[0].attributes[0].name, 'Health');
+  // A registry's name and description are not short forms: they stay.
+  assert.deepEqual(longForm({ kind: 'TagRegistry', name: 'BoardTags', description: 'Pieces', tags: [] }), { kind: 'TagRegistry', name: 'BoardTags', description: 'Pieces', tags: [] });
+});
+
+test('longForm leaves an invalid group, both period spellings and a description written twice as written', () => {
+  for (const doc of [
+    { duration: {} },
+    { duration: { policy: 'HasDuration' } },
+    { duration: { type: 'Duration', seconds: 4 } },
+    { duration: { seconds: 0 } },
+    { durationPolicy: 'HasDuration', duration: { policy: 'HasDuration', seconds: 5 } },
+  ]) {
+    const ge = longForm({ kind: 'Effect', name: 'GE', ...doc });
+    if (!('type' in doc.duration)) {
+      assert.deepEqual(ge.duration, doc.duration);
+      assert.equal(ge.durationPolicy, doc.durationPolicy);
+    }
+    assert.equal(validate(ge), false, JSON.stringify(doc));
+  }
+  const both = longForm({ kind: 'Effect', name: 'GE', durationPolicy: 'Infinite', period: { period: 1, seconds: 1 } });
+  assert.deepEqual(both.period, { period: 1, seconds: 1 });
+  assert.equal(validate(both), false);
+  const twice = longForm({ kind: 'Effect', name: 'GE', description: 'A', metadata: { description: 'B' } });
+  assert.equal(twice.description, 'A');
+  assert.deepEqual(twice.metadata, { description: 'B' });
+  assert.equal(validate(twice), false);
+  // Two dots stay as written: the reference check reports them.
+  const dots = longForm({ kind: 'Effect', name: 'GE', modifiers: [{ attribute: 'A.B.C', operation: 'Add', magnitude: 1 }] });
+  assert.equal(dots.modifiers[0].attribute, 'A.B.C');
 });

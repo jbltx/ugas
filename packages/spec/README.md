@@ -64,7 +64,7 @@ const issues = checkReferences([
 ```
 
 `longForm(document, type?)` returns a copy with every short form expanded (`abilities: [GA_X]` is
-`[{abilityClass: GA_X}]`, a number magnitude is `{type: ScalableFloat, value: n}`, an ability's `effects` is its `tasks`, an effect without `durationPolicy` gets the inferred one, `kind: Effect` is `kind: GameplayEffect`): call it first in a tool that reads the YAML itself. Without `type`, the document's `kind`, else its `$schema`, gives it.
+`[{abilityClass: GA_X}]`, a number magnitude is `{type: ScalableFloat, value: n}`, an ability's `effects` is its `tasks`, an effect without `durationPolicy` gets the inferred one, `kind: Effect` is `kind: GameplayEffect`, `duration: {policy: HasDuration, seconds: 5}` is `durationPolicy: HasDuration` with `duration: 5`, a root `description` is `metadata.description`, `Vitals.Health` is `Health`): call it first in a tool that reads the YAML itself. Without `type`, the document's `kind`, else its `$schema`, gives it.
 
 `@ugas/spec/format` holds the data migrations behind the `ugas-migrate` command.
 `multiplyFactorSince` is the first release in which a `Multiply` magnitude is a factor

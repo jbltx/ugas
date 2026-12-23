@@ -264,6 +264,10 @@ tags:
     description: "Actor is immune to stun effects"
 ----
 
+A registry MAY also write a `name` and a `description` at its root, for tools and people:
+`name: BoardTags`. Nothing refers to a registry by its name, the name need not be unique, and neither
+key changes a tag.
+
 A `tags` entry MAY be written as a string that follows the naming rules (§7.1):
 `- "State.Debuff.Stunned"` is the short form of `- tag: "State.Debuff.Stunned"`. It is the same
 document as that long form, so a runtime MUST read them alike.

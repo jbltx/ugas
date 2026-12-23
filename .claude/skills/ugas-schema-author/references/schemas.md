@@ -72,6 +72,17 @@ type: object
 required:
   - name
   - attributes
+# A root description is the short form of metadata.description (§1.3): not both.
+allOf:
+  - if:
+      required:
+        - description
+    then:
+      properties:
+        metadata:
+          not:
+            required:
+              - description
 additionalProperties: false
 properties:
   $schema:
@@ -82,7 +93,11 @@ properties:
     description: Type of this document (AttributeSet); optional when $schema names it, and decides when both are present
   name:
     type: string
-    description: Unique set identifier
+    pattern: "^[^.]*$"
+    description: Unique set identifier. It holds no dot, so Set.Attribute names an attribute of the set (§6.5)
+  description:
+    type: string
+    description: "Short form of metadata.description (§1.3); not written beside it"
   dependencies:
     type: array
     items:
@@ -111,7 +126,8 @@ $defs:
     properties:
       name:
         type: string
-        description: Unique identifier for this attribute
+        pattern: "^[^.]*$"
+        description: Unique identifier for this attribute. It holds no dot (§5.7)
       defaultBaseValue:
         type: number
         description: Initial base value
@@ -191,6 +207,12 @@ properties:
   kind:
     const: TagRegistry
     description: Type of this document (TagRegistry); optional when $schema names it, and decides when both are present
+  name:
+    type: string
+    description: "Optional name of the registry, for tools and people (§7.6). Nothing refers to it, it need not be unique, and it changes no tag."
+  description:
+    type: string
+    description: "Optional description of the registry, for tools and people (§7.6). It changes no tag."
   tags:
     type: array
     items:
@@ -424,6 +446,65 @@ allOf:
             - durationPolicy
         - required:
             - duration
+  # The duration group {policy, seconds} (§9.2) is durationPolicy and duration written together:
+  # not beside a root durationPolicy, and its policy follows the rules of a written durationPolicy.
+  - if:
+      required:
+        - durationPolicy
+        - duration
+      properties:
+        duration:
+          type: object
+          not:
+            required:
+              - type
+    then:
+      not:
+        required:
+          - durationPolicy
+  - if:
+      required:
+        - duration
+      properties:
+        duration:
+          type: object
+          required:
+            - policy
+          properties:
+            policy:
+              const: Instant
+    then:
+      not:
+        anyOf:
+          - required:
+              - grantedTags
+          - required:
+              - grantedAbilities
+  - if:
+      required:
+        - expirationEffects
+        - duration
+      properties:
+        duration:
+          type: object
+          required:
+            - policy
+    then:
+      properties:
+        duration:
+          properties:
+            policy:
+              const: HasDuration
+  # A root description is the short form of metadata.description (§1.3): not both.
+  - if:
+      required:
+        - description
+    then:
+      properties:
+        metadata:
+          not:
+            required:
+              - description
 additionalProperties: false
 properties:
   $schema:
@@ -437,6 +518,9 @@ properties:
   name:
     type: string
     description: Unique effect identifier
+  description:
+    type: string
+    description: "Short form of metadata.description (§1.3); not written beside it"
   durationPolicy:
     type: string
     description: "Optional: when absent it is HasDuration if the document has duration, else Instant (§9.2). Infinite is always written."
@@ -445,9 +529,17 @@ properties:
       - HasDuration
       - Infinite
   duration:
-    description: Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive.
+    description: "Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive. An object without type is the group {policy, seconds}, short for durationPolicy and duration (§9.2)."
     allOf:
-      - $ref: "#/$defs/MagnitudeDefinition"
+      - if:
+          type: object
+          not:
+            required:
+              - type
+        then:
+          $ref: "#/$defs/DurationGroup"
+        else:
+          $ref: "#/$defs/MagnitudeDefinition"
       - exclusiveMinimum: 0
         properties:
           value:
@@ -456,16 +548,26 @@ properties:
     type:
       - object
       - number
-    description: "Periodic execution (§9.3). A number n is the short form of {period: n}."
+    description: "Periodic execution (§9.3). A number n is the short form of {period: n}. seconds is another spelling of period: one of the two is written."
     exclusiveMinimum: 0
-    required:
-      - period
+    if:
+      type: object
+    then:
+      oneOf:
+        - required:
+            - period
+        - required:
+            - seconds
     additionalProperties: false
     properties:
       period:
         type: number
         exclusiveMinimum: 0
         description: Time interval for periodic execution
+      seconds:
+        type: number
+        exclusiveMinimum: 0
+        description: "Another spelling of period, in the same tick-time units (§9.3)"
       executeOnApplication:
         type: boolean
         default: false
@@ -658,6 +760,33 @@ properties:
         type: string
 
 $defs:
+  DurationGroup:
+    type: object
+    description: "{policy: P, seconds: n} is durationPolicy: P with duration: n (§9.2). seconds is a count of tick-time units. At least one of the two is written."
+    minProperties: 1
+    additionalProperties: false
+    properties:
+      policy:
+        type: string
+        enum:
+          - Instant
+          - HasDuration
+          - Infinite
+        description: The durationPolicy
+      seconds:
+        type: number
+        exclusiveMinimum: 0
+        description: The duration, a number above 0 in tick-time units
+    if:
+      required:
+        - policy
+      properties:
+        policy:
+          const: HasDuration
+    then:
+      required:
+        - seconds
+
   MagnitudeDefinition:
     type: [object, number]
     description: "A number n is the short form of {type: ScalableFloat, value: n} (§9.4.2)"
@@ -686,7 +815,7 @@ $defs:
         description: Input parameter for curve evaluation. Level (the EffectSpec level) is the only defined input (§9.4.2)
       backingAttribute:
         type: string
-        description: Attribute to use for AttributeBased magnitude
+        description: "Attribute to use for AttributeBased magnitude: its name, or Set.Attribute (§6.5)"
       source:
         type: string
         enum:
@@ -759,7 +888,7 @@ $defs:
     properties:
       attribute:
         type: string
-        description: Target attribute to modify
+        description: "Target attribute to modify: its name, or Set.Attribute (§6.5)"
       operation:
         type: string
         enum:
@@ -925,6 +1054,17 @@ not:
   required:
     - effects
     - tasks
+# A root description is the short form of metadata.description (§1.3): not both.
+allOf:
+  - if:
+      required:
+        - description
+    then:
+      properties:
+        metadata:
+          not:
+            required:
+              - description
 properties:
   $schema:
     type: string
@@ -937,6 +1077,9 @@ properties:
   name:
     type: string
     description: Unique identifier for this ability
+  description:
+    type: string
+    description: "Short form of metadata.description (§1.3); not written beside it"
   abilityTags:
     type: array
     items:
@@ -1406,6 +1549,17 @@ type: object
 required:
   - name
   - attributeSets
+# A root description is the short form of metadata.description (§1.3): not both.
+allOf:
+  - if:
+      required:
+        - description
+    then:
+      properties:
+        metadata:
+          not:
+            required:
+              - description
 additionalProperties: false
 properties:
   $schema:
@@ -1419,6 +1573,9 @@ properties:
   name:
     type: string
     description: "Unique identifier of this controller configuration; scene placements reference it (§18.2)"
+  description:
+    type: string
+    description: "Short form of metadata.description (§1.3); not written beside it"
   ownerActor:
     type: object
     description: "Logical owner of the GC (responsible for lifecycle, network authority, persistence). Optional: absent is the same as {} (§4.6)"

@@ -1,0 +1,4 @@
+# label: invalid — a group's seconds is a number above 0 (§9.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Haste
+duration: {seconds: 0}

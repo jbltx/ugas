@@ -37,7 +37,7 @@ function expandShort(s: Schema, v: unknown): Record<string, unknown> | undefined
   if (typeof v === 'number' && (t.includes('number') || t.includes('integer'))) {
     if ('type' in props && 'value' in props) return { type: 'ScalableFloat', value: v };
     // An effect's period (§9.3): a number n is {period: n}.
-    if (Array.isArray(s.required) && s.required.length === 1 && s.required[0] === 'period' && 'period' in props) return { period: v };
+    if ('period' in props && 'executeOnApplication' in props) return { period: v };
     return undefined;
   }
   if (typeof v === 'string' && t.includes('string')) {
@@ -111,18 +111,141 @@ function isEffectEntry(e: unknown): boolean {
   return typeof entry.effect === 'string' && (!('target' in entry) || entry.target === 'Self' || entry.target === 'Target');
 }
 
+type Dict = Record<string, unknown>;
+const isDict = (v: unknown): v is Dict => !!v && typeof v === 'object' && !Array.isArray(v);
+const isPositive = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v) && v > 0;
+
+/** An object with `key` replaced by `entries`, in its place. */
+function replaceKey(d: Dict, key: string, entries: Dict): Dict {
+  const out: Dict = {};
+  for (const [k, v] of Object.entries(d)) {
+    if (k === key) Object.assign(out, entries);
+    else out[k] = v;
+  }
+  return out;
+}
+
+/** The attribute a reference names: `Set.Attribute` is `Attribute` (§6.5). Two dots or more stay as written. */
+function bare(name: unknown): unknown {
+  if (typeof name !== 'string') return name;
+  const parts = name.split('.');
+  return parts.length === 2 ? parts[1] : name;
+}
+
+function bareMagnitude(m: unknown): unknown {
+  return isDict(m) && 'backingAttribute' in m ? { ...m, backingAttribute: bare(m.backingAttribute) } : m;
+}
+
+/** The types whose root `description` is the short form of `metadata.description` (§1.3). */
+const DESCRIBED: readonly EntityType[] = ['attribute_set', 'gameplay_effect', 'gameplay_ability', 'gameplay_controller'] as EntityType[];
+
+/** A root `description` moved under `metadata`; left as written when `metadata` has one. */
+function moveDescription(d: Dict): Dict {
+  if (!('description' in d)) return d;
+  const metadata = d.metadata;
+  if (metadata !== undefined && (!isDict(metadata) || 'description' in metadata)) return d;
+  const out: Dict = {};
+  for (const [k, v] of Object.entries(d)) {
+    if (k === 'description') continue;
+    out[k] = k === 'metadata' ? { ...(v as Dict), description: d.description } : v;
+  }
+  if (metadata === undefined) out.metadata = { description: d.description };
+  return out;
+}
+
+/** A `duration` group the expansion reads (§9.2): `policy` and/or `seconds`, valid, and no `durationPolicy` beside it. */
+function readableGroup(d: Dict): Dict | undefined {
+  const g = d.duration;
+  if (!isDict(g) || 'type' in g || 'durationPolicy' in d) return undefined;
+  const keys = Object.keys(g);
+  if (!keys.length || keys.some((k) => k !== 'policy' && k !== 'seconds')) return undefined;
+  if ('policy' in g && !['Instant', 'HasDuration', 'Infinite'].includes(g.policy as string)) return undefined;
+  if ('seconds' in g && !isPositive(g.seconds)) return undefined;
+  if (g.policy === 'HasDuration' && !('seconds' in g)) return undefined;
+  return g;
+}
+
+/** The effect-only expansions: the duration group, a period's `seconds`, qualified attribute names. */
+function effectForms(d: Dict): Dict {
+  let out = d;
+  const group = readableGroup(out);
+  if (group) {
+    const entries: Dict = {};
+    if ('policy' in group) entries.durationPolicy = group.policy;
+    if ('seconds' in group) entries.duration = { type: 'ScalableFloat', value: group.seconds };
+    out = replaceKey(out, 'duration', entries);
+  }
+  const period = out.period;
+  if (isDict(period) && 'seconds' in period && !('period' in period)) {
+    out = { ...out, period: replaceKey(period, 'seconds', { period: period.seconds }) };
+  }
+  if ('duration' in out) out = { ...out, duration: bareMagnitude(out.duration) };
+  if (Array.isArray(out.modifiers)) {
+    out = {
+      ...out,
+      modifiers: out.modifiers.map((m) => (isDict(m) ? { ...m, ...('attribute' in m ? { attribute: bare(m.attribute) } : {}), ...('magnitude' in m ? { magnitude: bareMagnitude(m.magnitude) } : {}) } : m)),
+    };
+  }
+  if (isDict(out.area) && 'radius' in out.area) out = { ...out, area: { ...out.area, radius: bareMagnitude(out.area.radius) } };
+  return out;
+}
+
+/** Qualified attribute names (§6.5) of the other types, written by the attribute's name alone. */
+function bareNames(d: Dict, type: EntityType): Dict {
+  if (type === 'attribute_set' && Array.isArray(d.attributes)) {
+    return {
+      ...d,
+      attributes: d.attributes.map((a) => {
+        if (!isDict(a)) return a;
+        const out = { ...a };
+        for (const bound of ['min', 'max']) if (typeof out[bound] === 'string') out[bound] = bare(out[bound]);
+        return out;
+      }),
+    };
+  }
+  if (type === 'gameplay_controller' && Array.isArray(d.attributeSets)) {
+    return {
+      ...d,
+      attributeSets: d.attributeSets.map((s) =>
+        isDict(s) && Array.isArray(s.attributes)
+          ? { ...s, attributes: s.attributes.map((a) => (isDict(a) && 'name' in a ? { ...a, name: bare(a.name) } : a)) }
+          : s,
+      ),
+    };
+  }
+  if (type === 'scene' && Array.isArray(d.placements)) {
+    return {
+      ...d,
+      placements: d.placements.map((p) =>
+        isDict(p) && isDict(p.attributeOverrides)
+          ? { ...p, attributeOverrides: Object.fromEntries(Object.entries(p.attributeOverrides).map(([k, v]) => [bare(k) as string, v])) }
+          : p,
+      ),
+    };
+  }
+  return d;
+}
+
 /**
  * The expansions the schema walk does not make: renamed keys and inferred values. An ability's
  * `effects` is expanded only when every entry is a non-empty name or `{effect, target?}` with
  * `target` absent, `Self` or `Target`; otherwise it is left as written, so validation reports
  * the entry where the author wrote it. An effect with a `period` and neither `duration` nor
- * `durationPolicy` gets no inferred policy, for the same reason.
+ * `durationPolicy` gets no inferred policy, for the same reason, and so does one whose `duration`
+ * group is not one the expansion reads. A root `description` written beside
+ * `metadata.description` stays where it is.
  */
 function finish(doc: unknown, type: EntityType, written: unknown): unknown {
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return doc;
-  const d = doc as Record<string, unknown>;
+  let d = doc as Record<string, unknown>;
   if (typeof d.kind === 'string' && Object.hasOwn(SHORT_KINDS, d.kind)) d.kind = SHORT_KINDS[d.kind];
+  if (DESCRIBED.includes(type)) d = moveDescription(d);
+  d = bareNames(d, type);
   if (type === 'gameplay_effect') {
+    d = effectForms(d);
+    // A duration group left as written (not one the expansion reads): nothing is inferred.
+    const g = d.duration;
+    if (isDict(g) && !('type' in g)) return d;
     // §9.2: an absent durationPolicy is HasDuration with a duration, else Instant. A period
     // with neither is invalid, so nothing is inferred and validation reports it.
     if (!('durationPolicy' in d) && ('duration' in d || !('period' in d))) {
@@ -165,7 +288,10 @@ function finish(doc: unknown, type: EntityType, written: unknown): unknown {
  * placement's `startupEffects` and of a tag registry's `tags` becomes its object; an effect
  * without `durationPolicy` gets the inferred one (none when it has a `period` and no `duration`);
  * an ability's `effects` becomes its `tasks` (left as written when an entry is not one it reads);
- * a short `kind` value becomes the long one. `type` defaults to the document's own type (its
+ * a short `kind` value becomes the long one; a `duration` group `{policy, seconds}` becomes
+ * `durationPolicy` and `duration`, and a period's `seconds` its `period`; a root `description`
+ * moves under `metadata`; an attribute reference `Set.Attribute` becomes `Attribute` (the
+ * reference check, not this function, checks the set). `type` defaults to the document's own type (its
  * `kind`, else its `$schema`). Returns a new value; the input is not changed.
  */
 export function longForm<T = unknown>(document: T, type?: EntityType): T {

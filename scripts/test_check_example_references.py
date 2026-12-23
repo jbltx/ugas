@@ -949,6 +949,83 @@ def main() -> int:
             "gb.yaml: cost 'GE_SlowCost' must be an Instant effect",
         ),
         expect(
+            "a qualified attribute reference resolves like the bare name (§6.5)",
+            run(vitals="""
+                kind: AttributeSet
+                name: Vitals
+                attributes:
+                  - {name: Health, defaultBaseValue: 100, max: Vitals.MaxHealth}
+                  - {name: MaxHealth, defaultBaseValue: 100}
+            """, wallet="""
+                kind: AttributeSet
+                name: Wallet
+                attributes:
+                  - {name: Cash, defaultBaseValue: 0}
+            """, ge="""
+                kind: Effect
+                name: GE_Pay
+                duration: {policy: HasDuration, seconds: 2}
+                modifiers:
+                  - attribute: Vitals.Health
+                    operation: Add
+                    magnitude: {type: AttributeBased, backingAttribute: Wallet.Cash}
+            """, gc="""
+                kind: Controller
+                name: GC_Hero
+                attributeSets:
+                  - name: Vitals
+                    attributes: [{name: Vitals.Health, baseValue: 50}]
+            """),
+        ),
+        expect(
+            "a qualified attribute reference names a defined set that declares it, with one dot (§6.5)",
+            run(vitals="""
+                kind: AttributeSet
+                name: Vitals
+                attributes:
+                  - {name: Health, defaultBaseValue: 100, max: Vitals.MaxHealth}
+                  - {name: MaxHealth, defaultBaseValue: 100}
+            """, wallet="""
+                kind: AttributeSet
+                name: Wallet
+                attributes:
+                  - {name: Cash, defaultBaseValue: 0}
+            """, ge="""
+                kind: Effect
+                name: GE_Pay
+                modifiers:
+                  - {attribute: Purse.Cash, operation: Add, magnitude: 1}
+                  - {attribute: Vitals.Cash, operation: Add, magnitude: 1}
+                  - {attribute: Vitals.Health.Max, operation: Add, magnitude: 1}
+                  - {attribute: Vitals.Mana, operation: Add, magnitude: 1}
+            """),
+            "ge.yaml: modifiers.attribute 'Purse.Cash' names set 'Purse', which is not defined",
+            "ge.yaml: modifiers.attribute 'Vitals.Cash': attribute 'Cash' is not declared in set 'Vitals' (it is declared in 'Wallet')",
+            "ge.yaml: modifiers.attribute 'Vitals.Health.Max' has more than one dot",
+            "ge.yaml: modifiers.attribute 'Vitals.Mana': attribute 'Mana' is not declared in set 'Vitals'",
+        ),
+        expect(
+            "a cost whose duration group says Instant is Instant; a group with seconds only is not (§8.3, §9.2)",
+            run(cost="""
+                kind: Effect
+                name: GE_Cost
+                duration: {policy: Instant}
+            """, slow="""
+                kind: Effect
+                name: GE_SlowCost
+                duration: {seconds: 2}
+            """, ga="""
+                kind: Ability
+                name: GA_A
+                cost: GE_Cost
+            """, gb="""
+                kind: Ability
+                name: GA_B
+                cost: GE_SlowCost
+            """),
+            "gb.yaml: cost 'GE_SlowCost' must be an Instant effect",
+        ),
+        expect(
             "ROOT_PROPERTIES lists the root properties of every schema",
             root_property_drift(),
         ),

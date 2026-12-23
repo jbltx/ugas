@@ -138,6 +138,112 @@
           }
         ]
       }
+    },
+    {
+      "if": {
+        "required": [
+          "durationPolicy",
+          "duration"
+        ],
+        "properties": {
+          "duration": {
+            "type": "object",
+            "not": {
+              "required": [
+                "type"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "durationPolicy"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "duration"
+        ],
+        "properties": {
+          "duration": {
+            "type": "object",
+            "required": [
+              "policy"
+            ],
+            "properties": {
+              "policy": {
+                "const": "Instant"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "grantedTags"
+              ]
+            },
+            {
+              "required": [
+                "grantedAbilities"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "expirationEffects",
+          "duration"
+        ],
+        "properties": {
+          "duration": {
+            "type": "object",
+            "required": [
+              "policy"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "duration": {
+            "properties": {
+              "policy": {
+                "const": "HasDuration"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "description"
+        ]
+      },
+      "then": {
+        "properties": {
+          "metadata": {
+            "not": {
+              "required": [
+                "description"
+              ]
+            }
+          }
+        }
+      }
     }
   ],
   "additionalProperties": false,
@@ -157,6 +263,10 @@
       "type": "string",
       "description": "Unique effect identifier"
     },
+    "description": {
+      "type": "string",
+      "description": "Short form of metadata.description (§1.3); not written beside it"
+    },
     "durationPolicy": {
       "type": "string",
       "description": "Optional: when absent it is HasDuration if the document has duration, else Instant (§9.2). Infinite is always written.",
@@ -167,10 +277,23 @@
       ]
     },
     "duration": {
-      "description": "Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive.",
+      "description": "Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive. An object without type is the group {policy, seconds}, short for durationPolicy and duration (§9.2).",
       "allOf": [
         {
-          "$ref": "#/$defs/MagnitudeDefinition"
+          "if": {
+            "type": "object",
+            "not": {
+              "required": [
+                "type"
+              ]
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/DurationGroup"
+          },
+          "else": {
+            "$ref": "#/$defs/MagnitudeDefinition"
+          }
         },
         {
           "exclusiveMinimum": 0,
@@ -187,17 +310,36 @@
         "object",
         "number"
       ],
-      "description": "Periodic execution (§9.3). A number n is the short form of {period: n}.",
+      "description": "Periodic execution (§9.3). A number n is the short form of {period: n}. seconds is another spelling of period: one of the two is written.",
       "exclusiveMinimum": 0,
-      "required": [
-        "period"
-      ],
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "oneOf": [
+          {
+            "required": [
+              "period"
+            ]
+          },
+          {
+            "required": [
+              "seconds"
+            ]
+          }
+        ]
+      },
       "additionalProperties": false,
       "properties": {
         "period": {
           "type": "number",
           "exclusiveMinimum": 0,
           "description": "Time interval for periodic execution"
+        },
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Another spelling of period, in the same tick-time units (§9.3)"
         },
         "executeOnApplication": {
           "type": "boolean",
@@ -463,6 +605,43 @@
     }
   },
   "$defs": {
+    "DurationGroup": {
+      "type": "object",
+      "description": "{policy: P, seconds: n} is durationPolicy: P with duration: n (§9.2). seconds is a count of tick-time units. At least one of the two is written.",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "type": "string",
+          "enum": [
+            "Instant",
+            "HasDuration",
+            "Infinite"
+          ],
+          "description": "The durationPolicy"
+        },
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The duration, a number above 0 in tick-time units"
+        }
+      },
+      "if": {
+        "required": [
+          "policy"
+        ],
+        "properties": {
+          "policy": {
+            "const": "HasDuration"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "seconds"
+        ]
+      }
+    },
     "MagnitudeDefinition": {
       "type": [
         "object",
@@ -501,7 +680,7 @@
         },
         "backingAttribute": {
           "type": "string",
-          "description": "Attribute to use for AttributeBased magnitude"
+          "description": "Attribute to use for AttributeBased magnitude: its name, or Set.Attribute (§6.5)"
         },
         "source": {
           "type": "string",
@@ -620,7 +799,7 @@
       "properties": {
         "attribute": {
           "type": "string",
-          "description": "Target attribute to modify"
+          "description": "Target attribute to modify: its name, or Set.Attribute (§6.5)"
         },
         "operation": {
           "type": "string",

@@ -14,7 +14,7 @@ import tempfile
 import unittest
 
 from run_authoring_evals import (DEFAULT_TASKS, PLACEHOLDER, STAGES, TaskError, checkout_version,
-                                 load_tasks, main, run)
+                                 grade_entities, load_tasks, main, run)
 
 VERSION = checkout_version()
 
@@ -377,6 +377,45 @@ class AuthoringEvalTests(unittest.TestCase):
         self.assertEqual((code, lines[-1]), (1, "authoring evals (outputs): FAILED — 0 of 1 tasks passed"))
         code, lines = call("--task", "no-such-task")
         self.assertEqual((code, lines[-1]), (2, "authoring evals: FAILED — the task set could not be loaded"))
+
+
+class ShortFormEntities(unittest.TestCase):
+    """The entities stage grades the long form a short form stands for."""
+
+    @staticmethod
+    def grade(required, document):
+        return grade_entities({"entities": [required]}, [("doc.yaml", document)])
+
+    def test_effect_duration_policy(self):
+        required = {"kind": "gameplay_effect", "name": "GE_Up", "fields": {"durationPolicy": "Instant"}}
+        effect = {"kind": "Effect", "name": "GE_Up"}
+        self.assertEqual(self.grade(required, {**effect, "duration": {"policy": "Instant"}}), [])
+        self.assertEqual(self.grade(required, effect), [])
+        self.assertNotEqual(self.grade(required, {**effect, "duration": {"policy": "Infinite"}}), [])
+        self.assertNotEqual(self.grade(required, {**effect, "duration": 5}), [])
+
+    def test_effect_period(self):
+        required = {"kind": "gameplay_effect", "name": "GE_Dot", "fields": {"period": {"period": 1}}}
+        effect = {"kind": "Effect", "name": "GE_Dot", "duration": {"policy": "HasDuration", "seconds": 5}}
+        self.assertEqual(self.grade(required, {**effect, "period": 1}), [])
+        self.assertEqual(self.grade(required, {**effect, "period": {"seconds": 1}}), [])
+
+    def test_qualified_attribute_name(self):
+        required = {"kind": "gameplay_effect", "name": "GE_Hit",
+                    "contains": {"modifiers": {"attribute": "Health", "operation": "Add"}}}
+        effect = {"kind": "Effect", "name": "GE_Hit",
+                  "modifiers": [{"attribute": "Vitals.Health", "operation": "Add", "magnitude": -5}]}
+        self.assertEqual(self.grade(required, effect), [])
+        required = {"kind": "attribute_set", "name": "Vitals",
+                    "contains": {"attributes": {"name": "Health", "max": "MaxHealth"}}}
+        attribute_set = {"kind": "AttributeSet", "name": "Vitals",
+                         "attributes": [{"name": "Health", "max": "Vitals.MaxHealth"}]}
+        self.assertEqual(self.grade(required, attribute_set), [])
+
+    def test_controller_string_entries(self):
+        required = {"kind": "gameplay_controller", "name": "Hero",
+                    "contains": {"abilities": {"abilityClass": "GA_Fireball"}}}
+        self.assertEqual(self.grade(required, {"kind": "Controller", "name": "Hero", "abilities": ["GA_Fireball"]}), [])
 
 
 if __name__ == "__main__":

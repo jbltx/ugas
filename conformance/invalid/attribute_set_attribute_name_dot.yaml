@@ -1,0 +1,6 @@
+# label: invalid — an attribute name holds no dot, so Set.Attribute is never ambiguous (§5.7)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
+name: Vitals
+attributes:
+  - name: Vitals.Health
+    defaultBaseValue: 100
