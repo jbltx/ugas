@@ -10,7 +10,9 @@ of truth for the UGAS version; this script rewrites everything
   (added when absent), and SPEC.adoc's `:revdate:` when its version changes;
 * the README citation;
 * the name/version recorded in each package-lock.json;
-* concrete site versions in authored data, back to `%%UGAS_VERSION%%`.
+* concrete site versions in authored data, back to `%%UGAS_VERSION%%`;
+* the first release of each format step in packages/spec/src/format/steps.json
+  whose `since` is still null (the release that ships it).
 
 Idempotent: a second run changes nothing.
 
@@ -31,6 +33,7 @@ from check_version_consistency import (  # noqa: E402
     PLACEHOLDER,
     README_CITATION,
     ROOT,
+    STEPS,
     data_files,
     doc_attributes,
     lockfiles,
@@ -90,6 +93,14 @@ def sync(root: Path = ROOT) -> tuple[str, list[Path]]:
         text = path.read_text(encoding="utf-8")
         if CONCRETE_URL.search(text):
             write_if_changed(path, CONCRETE_URL.sub(f"ugas.jbltx.com/{PLACEHOLDER}", text), changed)
+
+    steps_path = root / STEPS
+    if steps_path.is_file():
+        steps = json.loads(steps_path.read_text(encoding="utf-8"))
+        for step in steps.values():
+            if isinstance(step, dict) and step.get("since") is None:
+                step["since"] = version
+        write_if_changed(steps_path, json.dumps(steps, indent=2) + "\n", changed)
 
     return version, changed
 

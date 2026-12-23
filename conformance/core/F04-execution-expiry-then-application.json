@@ -6,7 +6,7 @@
     "9.2",
     "9.3"
   ],
-  "comment": "Poison lasts 2 with a Period of 1, adds -5 Health per execution and lists Burst, an Instant Multiply of -0.5 on Health. Poison at 0 executes at 1 (95) and at 2 (90), expires at 2, then Burst halves the Base Value: 45. Had Burst come before the last execution, Health would be 42.5.",
+  "comment": "Poison lasts 2 with a Period of 1, adds -5 Health per execution and lists Burst, an Instant Multiply of 0.5 on Health. Poison at 0 executes at 1 (95) and at 2 (90), expires at 2, then Burst halves the Base Value: 45. Had Burst come before the last execution, Health would be 42.5.",
   "world": {
     "attributes": [
       {
@@ -40,7 +40,7 @@
           {
             "attribute": "Health",
             "operation": "Multiply",
-            "magnitude": -0.5
+            "magnitude": 0.5
           }
         ]
       }

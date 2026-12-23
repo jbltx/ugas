@@ -1,8 +1,8 @@
 # Blocking: held while the block input is down (applied/removed by GA_Block). This is the genre's
 # signature defensive effect. Infinite and not periodic, so both modifiers are temporary and vanish
-# when GA_Block removes the effect. It puts a Multiply of -0.6 in the Block channel on IncomingDamage:
-# IncomingDamage x (1 - 0.6) = x0.40, the guard damage reduction the melee-resolution calc reads
-# when it resolves a blocked hit. It also slows movement with a Multiply of -0.5 in the Block channel
+# when GA_Block removes the effect. It puts a Multiply of 0.4 in the Block channel on IncomingDamage:
+# IncomingDamage x0.40, the guard damage reduction the melee-resolution calc reads
+# when it resolves a blocked hit. It also slows movement with a Multiply of 0.5 in the Block channel
 # (MoveSpeed x 0.50) - chip away at a defender's mobility for committing to guard - and grants
 # Combat.State.Blocking, the tag the calc keys its blocked-hit branch (guard damage, blockstun,
 # chip) off of. Because the reduction lives in its own named Block channel, additional defensive
@@ -17,13 +17,13 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: -0.6
+      value: 0.4
     channel: Block
   - attribute: MoveSpeed
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: -0.5
+      value: 0.5
     channel: Block
 grantedTags:
   - Combat.State.Blocking

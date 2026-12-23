@@ -80,8 +80,8 @@ according to the operation:
 
 * `Add` / `AddPost` — add the (signed) magnitude to the Base Value.
 * `Override` — set the Base Value to the magnitude.
-* `Multiply` — scale the Base Value by `stem:[(1 + m)]`, the same signed-bonus convention the
-  Current-Value pipeline uses (§5.3): a magnitude of `+1.0` doubles the Base Value, `-0.25` removes 25%.
+* `Multiply` — multiply the Base Value by the magnitude, a factor as in the Current-Value pipeline
+  (§5.3): a magnitude of `2` doubles the Base Value, `0.75` removes 25%.
   Channel grouping is a Current-Value concept and does not apply to a Base-Value write — each Instant
   `Multiply` scales the Base Value independently, in authored order.
 
@@ -102,7 +102,7 @@ that do not depend on one another, the order is that of their first write in ste
 clamped before `A`. Step 1 matters when a bound has dropped since the
 Base Value was last written (§5.4). These per-operation rules are *total*: an
 implementation MUST NOT silently drop any operation (a `Multiply` on an Instant effect is a Base-Value
-scale, not a no-op). An Instant `Multiply` with magnitude `0` is the identity (`stem:[times 1]`).
+scale, not a no-op). An Instant `Multiply` with magnitude `1` changes nothing, and one with magnitude `0` writes `0`.
 
 Giving an Attribute the Base Value it starts with is *not* a write. That value — the Attribute's
 `defaultBaseValue`, a Base Value set by a controller configuration (§4.2) or a scene placement
@@ -130,14 +130,14 @@ The Current Value stem:[V_{current}] is calculated as:
 
 [stem]
 ++++
-V_{current} = \max\left( V_{min},\ \min\left( V_{max},\ \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \left(1 + \sum_{k \in c} m_k\right) + \sum b_l \right) \right)
+V_{current} = \max\left( V_{min},\ \min\left( V_{max},\ \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \left(1 + \sum_{k \in c} (f_k - 1)\right) + \sum b_l \right) \right)
 ++++
 
 Where:
 - stem:[V_{base}] = Base Value
 - stem:[a_i] = Pre-multiply flat additive modifiers (`Add` operations)
-- stem:[C] = the set of distinct Channel values among active `Multiply` modifiers; each modifier without a `channel` belongs to its own unique implicit singleton channel
-- stem:[m_k] = signed bonus magnitude for each `Multiply` modifier (e.g., `+0.25` for a +25% bonus, `−0.25` for a 25% penalty)
+- stem:[C] = the set of distinct Channel values among active `Multiply` modifiers; each modifier without a `channel` belongs to its own unique implicit singleton channel, whose factor is its magnitude
+- stem:[f_k] = magnitude of each `Multiply` modifier, a factor: `1.25` multiplies by 1.25 (+25%), `0.75` by 0.75 (a 25% penalty), `1` changes nothing. stem:[f_k - 1] is the modifier's _bonus_: what it adds to, or takes from, a factor of 1
 - stem:[b_l] = Post-multiply flat additive modifiers (`AddPost` operations; very rare)
 - stem:[V_{min}], stem:[V_{max}] = clamping constraints
 
@@ -145,16 +145,16 @@ Note that clamping is not mandatory; the simplified form is:
 
 [stem]
 ++++
-V_{current} = \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \left(1 + \sum_{k \in c} m_k\right) + \sum b_l
+V_{current} = \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \left(1 + \sum_{k \in c} (f_k - 1)\right) + \sum b_l
 ++++
 
 ===== Channel Aggregation
 
-The channel product stem:[\prod_{c \in C}\!\left(1 + \sum_{k \in c} m_k\right)] is how the "damage bucket" design is expressed at the pipeline level:
+The channel product stem:[\prod_{c \in C}\!\left(1 + \sum_{k \in c} (f_k - 1)\right)] is how the "damage bucket" design is expressed at the pipeline level:
 
-- _Same channel → bonuses ADD._ All `Multiply` modifiers sharing a `channel` value contribute their magnitudes additively. The channel's effective factor is `1 + sum of magnitudes`. Two +20% bonuses in the same channel yield ×1.40, not ×1.44.
+- _Same channel → bonuses ADD._ All `Multiply` modifiers sharing a `channel` value add their bonuses. The channel's effective factor is `1 + sum of (magnitude − 1)`. Two modifiers of `1.20` in the same channel yield ×1.40, not ×1.44.
 - _Different channels → factors MULTIPLY._ Each channel produces one effective factor; those factors are multiplied together. A ×1.40 channel and a ×1.30 channel yield ×1.82.
-- _No channel → isolated singleton._ A `Multiply` modifier without a `channel` is in its own implicit channel, so its contribution is `1 + magnitude` — independent of all other modifiers.
+- _No channel → isolated singleton._ A `Multiply` modifier without a `channel` is in its own implicit channel, so its contribution is its magnitude — independent of all other modifiers. Two such modifiers of `1.20` yield ×1.44.
 
 This is the primary tool for preventing linear power creep: bonuses from the same source category (e.g., "damage bonuses from gear") are additive within a channel, while bonuses from categorically different sources (e.g., "gear bonuses" vs. "legendary powers") are multiplicative across channels.
 
@@ -164,7 +164,7 @@ The order of operations is CRITICAL for deterministic results:
 
 1. Sum all flat additive modifiers (`Add`): `flat = ΣAdd`
 2. Apply flat additions to Base Value: `value = Base + flat`
-3. Group `Multiply` modifiers by `channel`. For each channel, sum the magnitudes: `channel_factor = 1 + Σm_k`
+3. Group `Multiply` modifiers by `channel`. For each channel, add the bonuses: `channel_factor = 1 + Σ(f_k − 1)`. A modifier without a `channel` is its own channel: `channel_factor = f_k`
 4. Multiply all channel factors together and apply: `value *= Π channel_factor`
 5. Add sum of all post-multiply flat additive modifiers (`AddPost`): `value += ΣAddPost`
 6. Apply `Override` modifiers (if any, replacing the result) — see conflict resolution below
@@ -187,19 +187,19 @@ Given:
 - Base Value: 100
 - `Add` Modifier 1: +20
 - `Add` Modifier 2: +10
-- `Multiply` Modifier 1: +0.10, `channel: "Gear"`
-- `Multiply` Modifier 2: +0.15, `channel: "Gear"`
-- `Multiply` Modifier 3: +0.50, `channel: "Legendary"`
-- `Multiply` Modifier 4: +1.00, no `channel` (implicit singleton)
+- `Multiply` Modifier 1: 1.10, `channel: "Gear"`
+- `Multiply` Modifier 2: 1.15, `channel: "Gear"`
+- `Multiply` Modifier 3: 1.50, `channel: "Legendary"`
+- `Multiply` Modifier 4: 2.00, no `channel` (implicit singleton)
 - No `AddPost`, no `Override`
 
 Calculation:
 ----
 Step 1:   flat = 20 + 10 = 30
 Step 2:   value = 100 + 30 = 130
-Step 3:   channels → "Gear" = 1 + 0.10 + 0.15 = 1.25
-                     "Legendary" = 1 + 0.50 = 1.50
-                     <singleton> = 1 + 1.00 = 2.00
+Step 3:   channels → "Gear" = 1 + (1.10 − 1) + (1.15 − 1) = 1.25
+                     "Legendary" = 1.50
+                     <singleton> = 2.00
 Step 4:   value = 130 × 1.25 × 1.50 × 2.00 = 487.5
 Step 5:   value += 0  (no AddPost)
 Step 6:   no Override
@@ -208,7 +208,7 @@ Step 7:   clamp to the attribute's bounds
 
 Current Value = 487.5
 
-Note that the two `Gear` modifiers *add* their magnitudes into a single ×1.25 factor rather than
+Note that the two `Gear` modifiers *add* their bonuses into a single ×1.25 factor rather than
 compounding as `1.10 × 1.15`, while the separate channels multiply — this is the power-creep control
 described above. A modifier with no `channel` is its own singleton, not a member of a shared global
 channel.

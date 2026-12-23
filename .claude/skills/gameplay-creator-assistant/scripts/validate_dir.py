@@ -351,8 +351,11 @@ def validate_schema(documents: list[dict], bundle: dict) -> list[dict]:
     return failures
 
 
-def check_references(directory: Path, documents: list[dict]) -> tuple[str, list[dict]]:
-    """Return (status, failures); status is 'checked' or 'skipped: <why>'."""
+def check_references(directory: Path, documents: list[dict], notes: list[dict] | None = None) -> tuple[str, list[dict]]:
+    """Return (status, failures); status is 'checked' or 'skipped: <why>'.
+
+    The checker's notes on a static `Multiply` factor (below 0, 0 or 1) are appended to
+    `notes`, in the checker's words; they never fail."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     try:
         import check_references as checker
@@ -368,7 +371,33 @@ def check_references(directory: Path, documents: list[dict]) -> tuple[str, list[
     for error in checker.check_entities(entities, directory.name):
         path, _, message = error.partition(": ")
         failures.append({"path": path, "message": message})
+    if notes is not None:
+        for src, doc in entities.get("gameplay_effect", []):
+            for modifier in checker.items(doc.get("modifiers")):
+                note = checker.multiply_note(checker.mapping(modifier))
+                if note:
+                    message = f"{doc.get('name')}: Multiply on {checker.mapping(modifier).get('attribute')} {note}"
+                    notes.append({"path": src, "message": message})
     return "checked", failures
+
+
+def multiply_hint(version: str, directory: str) -> str:
+    """Said on a version mismatch when the set holds a `Multiply`."""
+    return (
+        ". In earlier drafts a `Multiply` magnitude was a bonus: `0.5` meant +50%; it is now a factor: `1.5`."
+        f" Convert with `ugas-migrate multiply --from {version} {directory}`, which also updates `$schema`,"
+        " instead of editing the version"
+    )
+
+
+def holds_multiply(documents: list[dict]) -> bool:
+    """Whether some document of the set holds a `Multiply` modifier."""
+    for doc in documents:
+        modifiers = doc["entity"].get("modifiers") if isinstance(doc["entity"], dict) else None
+        for modifier in modifiers if isinstance(modifiers, list) else []:
+            if isinstance(modifier, dict) and modifier.get("operation") == "Multiply":
+                return True
+    return False
 
 
 def run(args: argparse.Namespace) -> dict:
@@ -397,10 +426,11 @@ def run(args: argparse.Namespace) -> dict:
         if version and bundle_version and bundle_version not in (version, PLACEHOLDER):
             failures.append({
                 "path": ".",
-                "message": f"documents target {version} but the bundle is {bundle_version} ({bundle_source})",
+                "message": f"documents target {version} but the bundle is {bundle_version} ({bundle_source})"
+                + (multiply_hint(version, args.directory) if holds_multiply(documents) else ""),
             })
         failures += validate_schema(documents, bundle)
-    references, reference_failures = check_references(directory, documents)
+    references, reference_failures = check_references(directory, documents, notes)
     failures += reference_failures
 
     return {

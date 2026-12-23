@@ -29,7 +29,7 @@ WRONG_ANSWERS = [
     ("haste-and-chill", "effect_haste.yaml", "    channel: Haste\n", "", {"behaviour"}),
     ("haste-and-chill", "effect_chill.yaml", "channel: Chill", "channel: Haste", {"behaviour"}),
     ("haste-and-chill", "effect_haste.yaml", "operation: Multiply", "operation: Add", {"behaviour"}),
-    ("petrify", "effect_petrify.yaml", "operation: Override\n", "operation: Multiply\n", {"behaviour"}),
+    ("petrify", "effect_petrify.yaml", "operation: Override\n", "operation: Add\n", {"behaviour"}),
     ("petrify", "effect_petrify.yaml", "durationPolicy: HasDuration\nduration:\n  type: ScalableFloat\n  value: 3.0\n",
      "durationPolicy: Infinite\n", {"behaviour"}),
     ("vigor", "attribute_set.yaml", "max: MaxHealth", "max: 100", {"behaviour"}),

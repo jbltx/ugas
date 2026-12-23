@@ -68,11 +68,11 @@ CAUGHT, SURVIVED, EQUIVALENT, BROKEN = "CAUGHT", "SURVIVED", "EQUIVALENT", "BROK
 # behaviour-preserving edit with the reason in the description.
 MUTATIONS: list[tuple] = [
     # ---------------------------------------------------------------- Instant Multiply
-    ("M1", "released bug: Instant Multiply scales by the raw magnitude",
-     [("state.base_value *= 1.0 + mod.value", "state.base_value *= mod.value")],
+    ("M1", "old meaning: Instant Multiply scales by 1 + magnitude",
+     [("state.base_value *= mod.value", "state.base_value *= 1.0 + mod.value")],
      CAUGHT),
-    ("M2", "Instant Multiply sign inverted",
-     [("state.base_value *= 1.0 + mod.value", "state.base_value *= 1.0 - mod.value")],
+    ("M2", "Instant Multiply mirrored around 1",
+     [("state.base_value *= mod.value", "state.base_value *= 2.0 - mod.value")],
      CAUGHT),
     ("M3", "channel grouping applied to the Instant base write (durational semantics)",
      [("    written: List[str] = []\n    for mod in modifiers:",
@@ -95,7 +95,7 @@ MUTATIONS: list[tuple] = [
        '        elif mod.operation == "Multiply" and False:')],
      CAUGHT),
     ("M5", "Instant Multiply treated as Add",
-     [("state.base_value *= 1.0 + mod.value", "state.base_value += mod.value")],
+     [("state.base_value *= mod.value", "state.base_value += mod.value")],
      CAUGHT),
     ("M6a", "authored order broken: every Add applied first",
      [("    written: List[str] = []\n    for mod in modifiers:",
@@ -117,6 +117,9 @@ MUTATIONS: list[tuple] = [
     ("M8", "channel grouping removed from the Current-Value pipeline (the inverse)",
      [('key = channel if channel is not None else ("<singleton>", i)',
        'key = ("<singleton>", i)')],
+     CAUGHT),
+    ("M9", "a channel adds the factors, not the bonuses",
+     [("+ (factor - 1.0)", "+ factor")],
      CAUGHT),
 
     # ------------------------------------------------- the other operations (§5.2/§5.3)

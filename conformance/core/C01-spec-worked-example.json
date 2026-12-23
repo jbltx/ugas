@@ -5,7 +5,7 @@
   "spec": [
     "5.3"
   ],
-  "comment": "The example calculation of 5.3: (100 + 20 + 10) x Gear(1 + 0.10 + 0.15) x Legendary(1 + 0.50) x singleton(1 + 1.00) = 130 x 1.25 x 1.5 x 2 = 487.5. Durational modifiers never touch the Base Value.",
+  "comment": "The example calculation of 5.3: (100 + 20 + 10) x Gear(1 + 0.10 + 0.15) x Legendary(1.50) x no channel(2.00) = 130 x 1.25 x 1.5 x 2 = 487.5. The Gear modifiers are written 1.10 and 1.15. Durational modifiers never touch the Base Value.",
   "world": {
     "attributes": [
       {
@@ -43,7 +43,7 @@
           {
             "attribute": "Damage",
             "operation": "Multiply",
-            "magnitude": 0.1,
+            "magnitude": 1.1,
             "channel": "Gear"
           }
         ]
@@ -55,7 +55,7 @@
           {
             "attribute": "Damage",
             "operation": "Multiply",
-            "magnitude": 0.15,
+            "magnitude": 1.15,
             "channel": "Gear"
           }
         ]
@@ -67,7 +67,7 @@
           {
             "attribute": "Damage",
             "operation": "Multiply",
-            "magnitude": 0.5,
+            "magnitude": 1.5,
             "channel": "Legendary"
           }
         ]
@@ -79,7 +79,7 @@
           {
             "attribute": "Damage",
             "operation": "Multiply",
-            "magnitude": 1.0
+            "magnitude": 2.0
           }
         ]
       }

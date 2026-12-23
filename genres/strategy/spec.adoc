@@ -172,8 +172,8 @@ Shooter pack's channel showcase; here it is `AttackDamage`. Modifiers in the sam
 *additive within*; channels *multiply across* (§5.3), so a tech that has been researched twice stacks
 without any custom code:
 
-* `GE_WeaponUpgrade` (`entities/effect_weapon_upgrade.yaml`) puts a `Multiply` of latexmath:[+0.15]
-  in the `Upgrades` channel. Two researched ranks sum within the channel:
+* `GE_WeaponUpgrade` (`entities/effect_weapon_upgrade.yaml`) puts a `Multiply` of latexmath:[1.15]
+  in the `Upgrades` channel. Two researched ranks add their bonuses within the channel:
   latexmath:[1 + 0.15 + 0.15 = 1.30].
 * `GE_ArmorUpgrade` is the flat counterpart: `+2` `Armor` per rank (a plain additive, no channel).
 
@@ -186,7 +186,7 @@ A Siege Tank whose startup effects are two weapon-upgrade ranks and one armor-up
 
 The `Debuffs` channel used by `GE_Slow` multiplies *against* `Upgrades`, so a slow never simply
 cancels a movement upgrade — the two compose. `GE_Slow` is `RunInMerge`, so overlapping slows extend
-one instance rather than summing to latexmath:[-0.8] within the channel.
+one instance rather than adding a second -40% within the channel.
 
 [[genre-damage-matrix]]
 == The damage-type × armor-class matrix (signature mechanic B)
@@ -292,12 +292,12 @@ Commander abilities (granted by `entities/gameplay_controller_commander.yaml`):
   per tick for caster units.
 * `entities/effect_unit_damage.yaml` — `GE_UnitDamage`: instant; runs `ExecCalc_ArmorMitigation` (the
   matrix + flat armor).
-* `entities/effect_weapon_upgrade.yaml` — `GE_WeaponUpgrade`: `Infinite`; `Multiply +0.15` on
+* `entities/effect_weapon_upgrade.yaml` — `GE_WeaponUpgrade`: `Infinite`; `Multiply 1.15` on
   `AttackDamage` in the `Upgrades` channel; stacks additively per rank.
 * `entities/effect_armor_upgrade.yaml` — `GE_ArmorUpgrade`: `Infinite`; flat `+2` `Armor` per rank.
 * `entities/effect_constructing.yaml` — `GE_Constructing`: `HasDuration` `20`; grants
   `Unit.State.Constructing`, which blocks the unit abilities.
-* `entities/effect_slow.yaml` — `GE_Slow`: `HasDuration` `4`, `RunInMerge`; `Multiply -0.4` on
+* `entities/effect_slow.yaml` — `GE_Slow`: `HasDuration` `4`, `RunInMerge`; `Multiply 0.6` on
   `MoveSpeed` in the `Debuffs` channel; grants `Unit.State.Slowed`. Tower-defense flavour.
 * `entities/effect_areastrike_damage.yaml` — `GE_AreaStrikeDamage`: instant Magic damage via
   `ExecCalc_ArmorMitigation`.

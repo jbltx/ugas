@@ -1,12 +1,12 @@
 {
   "id": "C04-negative-multiply-is-a-penalty",
   "series": "C",
-  "title": "A negative Multiply magnitude is a signed penalty",
+  "title": "A Multiply magnitude below 1 is a penalty",
   "spec": [
     "5.3",
     "9.4.1"
   ],
-  "comment": "There is no Divide. -0.25 and -0.25 in one channel are 1 - 0.5 = x0.5: 200 -> 100. A magnitude is a signed bonus, never a raw factor (a raw factor of -0.25 would give a negative value).",
+  "comment": "There is no Divide. 0.75 and 0.75 in one channel are 1 - 0.25 - 0.25 = x0.5: 200 -> 100. Their product would give 112.5.",
   "world": {
     "attributes": [
       {
@@ -22,7 +22,7 @@
           {
             "attribute": "MoveSpeed",
             "operation": "Multiply",
-            "magnitude": -0.25,
+            "magnitude": 0.75,
             "channel": "Debuffs"
           }
         ]
@@ -34,7 +34,7 @@
           {
             "attribute": "MoveSpeed",
             "operation": "Multiply",
-            "magnitude": -0.25,
+            "magnitude": 0.75,
             "channel": "Debuffs"
           }
         ]

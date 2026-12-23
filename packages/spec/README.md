@@ -66,6 +66,12 @@ const issues = checkReferences([
 `longForm(document, type?)` returns a copy with every short form expanded (`abilities: [GA_X]` is
 `[{abilityClass: GA_X}]`, a number magnitude is `{type: ScalableFloat, value: n}`, an ability's `effects` is its `tasks`, an effect without `durationPolicy` gets the inferred one, `kind: Effect` is `kind: GameplayEffect`): call it first in a tool that reads the YAML itself. Without `type`, the document's `kind`, else its `$schema`, gives it.
 
+`@ugas/spec/format` holds the data migrations behind the `ugas-migrate` command.
+`multiplyFactorSince` is the first release in which a `Multiply` magnitude is a factor
+(`null` before that release), so a runtime need not write the version down. `ugas-migrate
+multiply --help` says how old data is converted: a file with anything a person must convert is
+left whole, and `--verify` checks every `Multiply` against the tree before.
+
 ## Files
 
 Paths match the published site, `https://ugas.jbltx.com/v<version>/<path>`, and are listed

@@ -14,7 +14,7 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 0.20
+      value: 1.20
     channel: DamageBonuses
 grantedTags:
   - Item.Equipped.Weapon

@@ -6,7 +6,7 @@
     "5.2",
     "5.4"
   ],
-  "comment": "Health 80 in [0, 100]: an Instant Multiply +1.0 scales the Base Value to 160 and the write's final clamp stores 100. The stored Base Value is asserted, not just the Current Value, which a read-time clamp would also show as 100.",
+  "comment": "Health 80 in [0, 100]: an Instant Multiply of 2 scales the Base Value to 160 and the write's final clamp stores 100. The stored Base Value is asserted, not just the Current Value, which a read-time clamp would also show as 100.",
   "world": {
     "attributes": [
       {
@@ -24,7 +24,7 @@
           {
             "attribute": "Health",
             "operation": "Multiply",
-            "magnitude": 1.0
+            "magnitude": 2.0
           }
         ]
       }

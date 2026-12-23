@@ -6,7 +6,7 @@
     "5.2",
     "9.3"
   ],
-  "comment": "A periodic effect with Add -5 and Multiply +0.5: executions apply Add / AddPost / Override only (9.3 rule 5). After two executions the Base Value is 90 - a compounding Multiply would give (100 - 5) x 1.5 = 142.5 and then 206.25. Only Base Values are asserted: this scenario does not pin how the Multiply shows in the Current Value while the effect is active.",
+  "comment": "A periodic effect with Add -5 and Multiply 1.5: executions apply Add / AddPost / Override only (9.3 rule 5). After two executions the Base Value is 90 - a compounding Multiply would give (100 - 5) x 1.5 = 142.5 and then 206.25. Only Base Values are asserted: this scenario does not pin how the Multiply shows in the Current Value while the effect is active.",
   "world": {
     "attributes": [
       {
@@ -31,7 +31,7 @@
           {
             "attribute": "Health",
             "operation": "Multiply",
-            "magnitude": 0.5
+            "magnitude": 1.5
           }
         ]
       }

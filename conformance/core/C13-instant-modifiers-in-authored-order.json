@@ -5,7 +5,7 @@
   "spec": [
     "5.2"
   ],
-  "comment": "Add +50 then Multiply +1.0 gives (100 + 50) x 2 = 300; Multiply then Add gives 100 x 2 + 50 = 250. A Base Value write is not the Current-Value pipeline: it does not sort operations.",
+  "comment": "Add +50 then Multiply 2 gives (100 + 50) x 2 = 300; Multiply then Add gives 100 x 2 + 50 = 250. A Base Value write is not the Current-Value pipeline: it does not sort operations.",
   "world": {
     "attributes": [
       {
@@ -30,12 +30,12 @@
           {
             "attribute": "AddFirst",
             "operation": "Multiply",
-            "magnitude": 1.0
+            "magnitude": 2.0
           },
           {
             "attribute": "MultiplyFirst",
             "operation": "Multiply",
-            "magnitude": 1.0
+            "magnitude": 2.0
           },
           {
             "attribute": "MultiplyFirst",

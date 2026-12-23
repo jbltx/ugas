@@ -1,5 +1,5 @@
 # Momentum boost: the team-momentum half of the signature mechanic. Applied by GA_MomentumSurge when
-# a full Momentum meter is spent. HasDuration 15, not periodic: a temporary Multiply of +0.20 on the
+# a full Momentum meter is spent. HasDuration 15, not periodic: a temporary Multiply of 1.20 on the
 # offensive skill stats in a dedicated Momentum channel - a DIFFERENT channel from GE_Fatigue's
 # Fatigue channel, so the two compose multiplicatively per the core pipeline (core spec 5.3).
 #   ShotPower    : base 80 x Momentum(1 + 0.20) = 96.0
@@ -17,13 +17,13 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 0.20
+      value: 1.20
     channel: Momentum
   - attribute: PassAccuracy
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 0.20
+      value: 1.20
     channel: Momentum
 grantedTags:
   - Team.State.HighMomentum

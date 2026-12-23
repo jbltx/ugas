@@ -6,7 +6,7 @@ duration: 5
 modifiers:
   - attribute: MoveSpeed
     operation: Multiply
-    magnitude: 0.25
+    magnitude: 1.25
   - attribute: Stamina
     operation: Add
     magnitude:

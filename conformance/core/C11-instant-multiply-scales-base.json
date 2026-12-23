@@ -1,11 +1,11 @@
 {
   "id": "C11-instant-multiply-scales-base",
   "series": "C",
-  "title": "An Instant Multiply scales the Base Value by (1 + m)",
+  "title": "An Instant Multiply multiplies the Base Value by its magnitude",
   "spec": [
     "5.2"
   ],
-  "comment": "+1.0 doubles (100 -> 200), -0.25 removes 25% (200 -> 150), 0 is the identity (150). A runtime that multiplies by the raw magnitude gives 100, -25 and 0.",
+  "comment": "2 doubles (100 -> 200), 0.75 removes 25% (200 -> 150), 1 changes nothing (150). A runtime that scales by (1 + m) gives 300, 525 and 1050.",
   "world": {
     "attributes": [
       {
@@ -21,7 +21,7 @@
           {
             "attribute": "Gold",
             "operation": "Multiply",
-            "magnitude": 1.0
+            "magnitude": 2.0
           }
         ]
       },
@@ -32,7 +32,7 @@
           {
             "attribute": "Gold",
             "operation": "Multiply",
-            "magnitude": -0.25
+            "magnitude": 0.75
           }
         ]
       },
@@ -43,7 +43,7 @@
           {
             "attribute": "Gold",
             "operation": "Multiply",
-            "magnitude": 0
+            "magnitude": 1
           }
         ]
       }

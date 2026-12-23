@@ -108,7 +108,7 @@ The central hub managing an Actor's gameplay state. The GC is the authoritative 
 
 Numeric values representing quantitative state (Health, Mana, Strength). Implements the dual-value pattern:
 
-$$V_{current} = \max\left( V_{min},\ \min\left( V_{max},\ \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \left(1 + \sum_{k \in c} m_k\right) + \sum b_l \right) \right)$$
+$$V_{current} = \max\left( V_{min},\ \min\left( V_{max},\ \left( V_{base} + \sum a_i \right) \times \prod_{c \in C} \left(1 + \sum_{k \in c} (f_k - 1)\right) + \sum b_l \right) \right)$$
 
 
 ### Gameplay Tags

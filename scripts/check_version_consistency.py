@@ -15,6 +15,11 @@ enforces, in the source tree:
    each genre AsciiDoc document, the README citation, and the name/version
    recorded in package-lock.json.
 
+3. Every format step of `packages/spec/src/format/steps.json` whose changeset
+   is listed in `.changeset/pre.json` (it is in a release) names the release it
+   shipped in (`since`). `ugas-migrate multiply` refuses nothing and converts
+   no versioned document while `since` is null.
+
 `scripts/sync_version.py` rewrites everything this check covers; `npm run
 version` runs it after `changeset version`.
 
@@ -40,6 +45,11 @@ DATA_DIRS = ("schemas", "genres", "conformance")
 DATA_SUFFIXES = {".json", ".yaml", ".yml", ".md", ".adoc"}
 
 README_CITATION = re.compile(r"(version\s*=\s*\{)([^}]*)(\})")
+
+# Format steps whose first release the migration tool must know, and the changeset
+# that ships each one.
+STEPS = Path("packages") / "spec" / "src" / "format" / "steps.json"
+STEP_CHANGESETS = {"multiplyFactor": "multiply-factor"}
 
 
 def data_files(root: Path) -> list[Path]:
@@ -129,6 +139,25 @@ def check_lockfiles(root: Path, errors: list[str]) -> None:
                     )
 
 
+def released_changesets(root: Path) -> list[str]:
+    pre = root / ".changeset" / "pre.json"
+    return json.loads(pre.read_text(encoding="utf-8")).get("changesets", []) if pre.is_file() else []
+
+
+def check_steps(root: Path, errors: list[str]) -> None:
+    path = root / STEPS
+    if not path.is_file():
+        return
+    steps = json.loads(path.read_text(encoding="utf-8"))
+    released = released_changesets(root)
+    for step, changeset in STEP_CHANGESETS.items():
+        if changeset in released and steps.get(step, {}).get("since") is None:
+            errors.append(
+                f"{STEPS.as_posix()} {step}.since is null but .changeset/pre.json lists {changeset}; "
+                f"run scripts/sync_version.py"
+            )
+
+
 def check(root: Path = ROOT) -> tuple[str, list[str]]:
     version = json.loads((root / "package.json").read_text(encoding="utf-8"))["version"]
     errors: list[str] = []
@@ -136,6 +165,7 @@ def check(root: Path = ROOT) -> tuple[str, list[str]]:
     check_doc_headers(root, version, errors)
     check_readme(root, version, errors)
     check_lockfiles(root, errors)
+    check_steps(root, errors)
     return version, errors
 
 

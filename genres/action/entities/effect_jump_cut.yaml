@@ -2,7 +2,7 @@
 # Raises gravity (the §16.1 "gravity multiplier for shorter jump") so the character falls sooner.
 # Infinite and not periodic, so the modifier is temporary: GravityScale returns to its Base Value
 # when GA_Jump's RemoveEffectFromOwner task removes the effect on landing (or on cancel).
-# Channel JumpControl: a channel's factor is (1 + sum of magnitudes) = 1 + 1.5 = 2.5x gravity.
+# Channel JumpControl: one modifier in the channel: factor 2.5x gravity.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 name: GE_JumpCut
@@ -12,5 +12,5 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 1.5
+      value: 2.5
     channel: JumpControl

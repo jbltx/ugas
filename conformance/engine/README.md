@@ -154,6 +154,8 @@ scenario is wrong, and the specification decides which.
 | `E122` | An effect a task applies to a target removes, by `removeEffectsWithTags`, the matching instance of the target and not the caster's | §9.1, §10.8 |
 | `E123` | An ability whose Cost effect lists `removeEffectsWithTags` is a grant the runtime refuses | §8.3, §9.1, §9.8 |
 | `E124` | An effect an expiry applies is applied with the expired instance's instigator, and with none once that instigator is destroyed: its `Source` read then reads the target | §4.3, §9.2, §9.4.2, §9.9 |
+| `E125` | An ability's `effects` list is its `ApplyEffectToTarget` and `ApplyEffectToOwner` tasks, in listed order | §9.5, §9.5.1, §10.7, §10.8 |
+| `E126` | An `AttributeBased` `Multiply` with `postMultiplyAdditive: 1` gives the factor, and follows its backing attribute: Speed 100, then 70 | §5.3, §9.4.1, §9.4.2 |
 
 `E05`, `E06` and `E28` only tell a runtime apart when the clock is advanced in large
 steps as well as small ones. Run them, like the core corpus, at several step sizes.

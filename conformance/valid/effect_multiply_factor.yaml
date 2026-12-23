@@ -1,0 +1,26 @@
+# label: valid — a Multiply magnitude is a factor (§5.3, §9.4.1): 1.5 is +50%, 0.75 is -25%, 2 doubles; an AttributeBased one adds 1 for "+1% per point"
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Factors
+durationPolicy: Infinite
+modifiers:
+  - attribute: Damage
+    operation: Multiply
+    magnitude: 1.5
+  - attribute: MoveSpeed
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.75
+  - attribute: Armor
+    operation: Multiply
+    magnitude: 2
+    channel: Gear
+  - attribute: WeaponDamage
+    operation: Multiply
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Strength
+      source: Target
+      coefficient: 0.01
+      postMultiplyAdditive: 1.0
+    channel: MainStat

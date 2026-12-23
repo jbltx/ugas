@@ -6,7 +6,7 @@
     "5.3",
     "9.1"
   ],
-  "comment": "genres/racing, GC_PlayerVehicle as shipped: GE_Tuning_Sport gives TireGripMultiplier 1.0 x Upgrades(1 + 0.10) = 1.10, MaxSpeed 250 + 20 = 270, EngineTorque 400 + 80 = 480. The timeline stands for the track regions of scene_test_track.yaml applying an effect on entry and removing it on exit: asphalt (no modifier), then a mud patch from t = 2 to 4 (GE_Biome_Mud: -0.6 in the Surface channel, -30 MaxSpeed): 1.0 x (1 - 0.6) x 1.10 = 0.44, 240. Every surface and tuning effect requires the Vehicle tag the controller owns.",
+  "comment": "genres/racing, GC_PlayerVehicle as shipped: GE_Tuning_Sport gives TireGripMultiplier 1.0 x Upgrades(1 + 0.10) = 1.10, MaxSpeed 250 + 20 = 270, EngineTorque 400 + 80 = 480. The timeline stands for the track regions of scene_test_track.yaml applying an effect on entry and removing it on exit: asphalt (no modifier), then a mud patch from t = 2 to 4 (GE_Biome_Mud: 0.4 in the Surface channel, -30 MaxSpeed): 1.0 x (1 - 0.6) x 1.10 = 0.44, 240. Every surface and tuning effect requires the Vehicle tag the controller owns.",
   "pack": {
     "name": "racing",
     "controller": "GC_PlayerVehicle",
