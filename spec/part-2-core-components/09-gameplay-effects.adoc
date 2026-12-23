@@ -639,7 +639,8 @@ Attribute at `0`, say — fails the application (§9.1) and never yields an inst
 Two rules fix the moment of evaluation where it could otherwise be read two ways:
 
 * *Evaluate, then write.* All the magnitudes of one execution — an `Instant` application or one
-  periodic execution — are evaluated before any of its Modifiers is written. Its Execution
+  periodic execution — are evaluated before any of its Modifiers is written; a `snapshot` or
+  `CustomCalculation` magnitude uses the value kept at application. Its Execution
   Calculations run in that same step, and their results are written after the Modifiers (§9.5). A Modifier whose
   magnitude reads an Attribute that another Modifier of the same effect writes sees the value from
   before the execution, whatever the authored order. This is also what lets an application that
@@ -648,7 +649,8 @@ Two rules fix the moment of evaluation where it could otherwise be read two ways
   application" — a `snapshot` magnitude, a `CustomCalculation` magnitude, `duration` — is evaluated when the application is made,
   together with the `Level`, `SetByCaller` magnitudes and context it carries (§9.9), also when the
   instance then waits in a `RunInSequence` queue (§9.6). Only its clocks wait: the duration starts to
-  run down, and the period schedule starts, when it becomes the running instance. A queued instance
+  run down, and the period schedule starts, when it becomes the running instance. It keeps the values
+  evaluated when it was queued: nothing is evaluated again when it starts running. A queued instance
   therefore never depends on a source GC that may be gone by the time it starts. Its live magnitudes
   are checked for cycles when it is queued, too (see above).
 
@@ -664,7 +666,9 @@ magnitude:
 
 A `CustomCalculation` magnitude is evaluated once, when the effect is applied, and the instance
 keeps the value for its life. Every periodic execution and every recalculation uses the kept value:
-the calculator is not run again. On an `Instant` effect that one evaluation is its execution. A
+the calculator is not run again. The evaluation comes before any execution made on application, so
+on a periodic effect with `executeOnApplication` that execution and every later one use the same
+value. On an `Instant` effect that one evaluation is its execution. A
 `RunInMerge` re-application evaluates it again, like a `snapshot` magnitude (§9.6). The magnitude is
 never live: it creates no dependency and is not part of the cycle check. `snapshot` beside it
 changes nothing. What the calculator may read when it runs is an engine seam (§15.5). The kept
@@ -775,7 +779,7 @@ class ExecCalc_PhysicalDamage extends ExecutionCalculation {
 
 _When a calculation runs and how its results are written (Normative)_
 
-. *Execute before any write.* In one execution (an `Instant` application or one periodic execution), every magnitude of the effect's `modifiers` is evaluated, every `OnExecution` capture is read and every `Execute` is called before anything of that execution is written (§9.4.2). The calculations run in declaration order, which is also their draw order (rule 3 of "Randomness in Execution Calculations" below). A calculation therefore sees the values from before the execution, also for an Attribute the effect's own `modifiers` write. A Modifier's magnitude does not see what a calculation returns.
+. *Execute before any write.* In one execution (an `Instant` application or one periodic execution), every magnitude of the effect's `modifiers` is evaluated (a `snapshot` or `CustomCalculation` magnitude uses the value kept at application), every `OnExecution` capture is read and every `Execute` is called before anything of that execution is written (§9.4.2). The calculations run in declaration order, which is also their draw order (rule 3 of "Randomness in Execution Calculations" below). A calculation therefore sees the values from before the execution, also for an Attribute the effect's own `modifiers` write. A Modifier's magnitude does not see what a calculation returns.
 . *Order of the writes.* Then the execution makes its one Base Value write (§5.2). Its operations are applied in this order, with no clamp between two of them: first the effect's `modifiers` in authored order, then the results of each calculation, calculations in declaration order, the results of one calculation in the order `Execute` returned them.
 . *How a result is written.* A result is written to the Base Value as an Instant Modifier is (§5.2), whatever the effect's duration policy: `Add` and `AddPost` add, `Override` sets, and `Multiply` multiplies the Base Value by the result's `Magnitude`. A result is made by one execution and is never held as a Current-Value modifier. The rule of §9.3 rule 5 that keeps a periodic effect's `Multiply` off its executions is about the effect's `modifiers`, not about results. A result whose `Attribute` the target GC does not register is skipped, as a Modifier is (§9.1).
 . *Same rule for every effect.* An effect with `executions` and no `modifiers` follows these rules, and so does one with both. An execution with no calculation is unchanged.
