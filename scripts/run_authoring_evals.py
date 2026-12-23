@@ -229,8 +229,27 @@ def document_type(document) -> str:
     return core.schema_kind(document)
 
 
+def long_form(kind: str, document: dict) -> dict:
+    """A document in the long form its short forms stand for, each attribute reference
+    by the attribute's name alone (§6.5), as the behaviour stage reads it: an effect's
+    duration group, inferred duration policy and period (§9.2, §9.3), a controller's
+    string list entries (§4.6), an ability's `effects` list (§8), an attribute's bounds."""
+    if kind == "gameplay_effect":
+        return core.bare_attributes(core.long_form_effect(document))
+    if kind == "gameplay_controller":
+        return core.long_form_controller(document)
+    if kind == "gameplay_ability":
+        return core.long_form_ability(document)
+    if kind == "attribute_set" and isinstance(document.get("attributes"), list):
+        return {**document, "attributes": [
+            {**a, **core.bounds_of(a)} if isinstance(a, dict) else a
+            for a in document["attributes"]]}
+    return document
+
+
 def grade_entities(task: dict, documents: list) -> list:
-    """The entities the task requires: present, and carrying the fields it names."""
+    """The entities the task requires: present, and carrying the fields it names, read
+    in long form so a short form grades as what it stands for."""
     failures = []
     for required in task["entities"]:
         kind, name = required["kind"], required["name"]
@@ -239,7 +258,7 @@ def grade_entities(task: dict, documents: list) -> list:
         if not found:
             failures.append(f"no {kind} named {name!r}")
             continue
-        document = found[0]
+        document = long_form(kind, found[0])
         for field, value in required.get("fields", {}).items():
             if document.get(field) != value:
                 failures.append(f"{name}: {field} is {document.get(field)!r}, expected {value!r}")
