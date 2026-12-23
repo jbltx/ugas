@@ -1,5 +1,16 @@
 # ugas
 
+## 1.0.0-draft.36
+
+### Patch Changes
+
+- 3bcb601: [Added] `id` is another spelling of a document's root `name` (§1.3), on every authored type whose root has one: a document writes one of the two, not both. `default`, `base` and `initial` are other spellings of an Attribute's `defaultBaseValue` (§5.7): an Attribute writes exactly one of the four. `longForm` writes `name` and `defaultBaseValue`, and the reference check, the core runner and the authoring-evals grader read the new spellings.
+- 99b9ee1: [Fixed] A `CustomCalculation` magnitude is evaluated once, when the effect is applied (or queued), and the instance keeps the value for its life: periodic executions and recalculations use it, it is never live and it never makes a late `Source` read; a `RunInMerge` re-application evaluates it again (§9.4.2, §9.6). A saved effect record gets the optional `customMagnitudes`, the kept value of each such modifier keyed by its index in `modifiers` (`{"0": 12.5}`); a load refuses a record that lacks one (`content-mismatch`, §14.3.2, §14.4.1). A runtime that re-evaluated these magnitudes after application must change. A save written before this rule has no `customMagnitudes` and is refused on load if its effect has such a modifier.
+- 73a4e9d: [Added] A modifier may write `op`, another spelling of `operation` (§9.4); it writes exactly one of the two. The operation's value may start with a lower-case letter (`add`, `addPost`, `multiply`, `override`), for this property only. `longForm` writes `op` as `operation` and the value with its upper-case letter; the reference notes, the validator's version hint and `ugas-migrate multiply` read both spellings. In the generated types, a modifier's `operation` becomes optional beside a new optional `op`, and both take the four values with a lower-case first letter too.
+- 4c404cb: [Added] An Attribute Set's `attributes` MAY be a mapping from each Attribute's name to the Attribute without `name` (§6.5): `Health: {default: 100}`. A controller's `attributeSets` entry MAY write `set` for `name`, and `initial: {Health: 100}` for `attributes: [{name: Health, baseValue: 100}]` (§4.6). A tag entry MAY write `name` for `tag` (§7). `longForm` writes the long forms, and the reference check, the core runner and the authoring-evals grader read the new ones. In the `@ugas/spec` types, `AttributeSet.attributes` is now `Attribute[]` or a mapping of `AttributeEntry` (an `Attribute` without `name`); `longForm` gives the list.
+
+  [Fixed] The reference check names a controller `attributeSets` entry that writes neither `name` nor `set` instead of printing `'None'`, and `ugas-migrate multiply` labels a site in an effect named by `id` with that `id`. The Python checks (the reference check, `validate_dir.py`, the YAML portability check and the conformance runner) refuse a YAML document that writes the same key twice in one mapping, naming the key and its line, where they kept the last value; the TypeScript `yaml` reader already refused it.
+
 ## 1.0.0-draft.35
 
 ### Patch Changes
