@@ -102,10 +102,10 @@ by name too.
 
 ## Validate before you finish
 
-Put the whole set in one directory. From this skill's folder, run:
+Put the whole set in one directory, then run:
 
 ```
-python3 scripts/validate_dir.py <directory>
+python3 .claude/skills/ugas-author-minimal/scripts/validate_dir.py <directory>
 ```
 
 It needs `pyyaml` and `jsonschema`, and checks schemas and names. Done means `all_valid: true`.
