@@ -1,12 +1,12 @@
 {
   "id": "C02-same-channel-adds",
   "series": "C",
-  "title": "Multiply magnitudes in one Channel add; Channels multiply",
+  "title": "Multiply modifiers in one Channel add their bonuses; Channels multiply",
   "spec": [
     "5.3",
     "9.4.1"
   ],
-  "comment": "Two +20% in channel Gear are x1.40, not 1.2 x 1.2 = x1.44. A third modifier in another channel multiplies across: 100 x 1.40 x 1.30 = 182.",
+  "comment": "Two x1.20 in channel Gear are x1.40, not 1.2 x 1.2 = x1.44. A third modifier, x1.30 in another channel, multiplies across: 100 x 1.40 x 1.30 = 182.",
   "world": {
     "attributes": [
       {
@@ -22,7 +22,7 @@
           {
             "attribute": "Damage",
             "operation": "Multiply",
-            "magnitude": 0.2,
+            "magnitude": 1.2,
             "channel": "Gear"
           }
         ]
@@ -34,7 +34,7 @@
           {
             "attribute": "Damage",
             "operation": "Multiply",
-            "magnitude": 0.2,
+            "magnitude": 1.2,
             "channel": "Gear"
           }
         ]
@@ -46,7 +46,7 @@
           {
             "attribute": "Damage",
             "operation": "Multiply",
-            "magnitude": 0.3,
+            "magnitude": 1.3,
             "channel": "Legendary"
           }
         ]

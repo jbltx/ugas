@@ -5,7 +5,7 @@
   "spec": [
     "5.2"
   ],
-  "comment": "Two Instant Multiply +0.5 modifiers sharing a Channel each scale the Base Value independently, in authored order: 100 x 1.5 x 1.5 = 225. The same two as durational modifiers would aggregate to x2.0 (Temporary: 100 -> 200).",
+  "comment": "Two Instant Multiply 1.5 modifiers sharing a Channel each scale the Base Value independently, in authored order: 100 x 1.5 x 1.5 = 225. The same two as durational modifiers would aggregate to x2.0 (Temporary: 100 -> 200).",
   "world": {
     "attributes": [
       {
@@ -25,13 +25,13 @@
           {
             "attribute": "Permanent",
             "operation": "Multiply",
-            "magnitude": 0.5,
+            "magnitude": 1.5,
             "channel": "Growth"
           },
           {
             "attribute": "Permanent",
             "operation": "Multiply",
-            "magnitude": 0.5,
+            "magnitude": 1.5,
             "channel": "Growth"
           }
         ]
@@ -43,13 +43,13 @@
           {
             "attribute": "Temporary",
             "operation": "Multiply",
-            "magnitude": 0.5,
+            "magnitude": 1.5,
             "channel": "Growth"
           },
           {
             "attribute": "Temporary",
             "operation": "Multiply",
-            "magnitude": 0.5,
+            "magnitude": 1.5,
             "channel": "Growth"
           }
         ]

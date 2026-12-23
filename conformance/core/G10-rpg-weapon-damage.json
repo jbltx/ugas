@@ -6,7 +6,7 @@
     "5.3",
     "9.4.2"
   ],
-  "comment": "genres/rpg, GC_PlayerCharacter as shipped. Startup effects: GE_MainStat_Strength (Multiply, AttributeBased on Strength: 0.01 x 50 = +0.5 in the MainStat channel) and GE_Weapon_FireSword (+0.20 in the DamageBonuses channel): 10 x 1.5 x 1.2 = 18.0. Strength is not modified in this scenario, so the live magnitude is constant.",
+  "comment": "genres/rpg, GC_PlayerCharacter as shipped. Startup effects: GE_MainStat_Strength (Multiply, AttributeBased on Strength: 1 + 0.01 x 50 = 1.5 in the MainStat channel) and GE_Weapon_FireSword (1.20 in the DamageBonuses channel): 10 x 1.5 x 1.2 = 18.0. Strength is not modified in this scenario, so the live magnitude is constant.",
   "pack": {
     "name": "rpg",
     "controller": "GC_PlayerCharacter",

@@ -32,7 +32,7 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 0.5
+      value: 1.5
 ---
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 name: GE_Inspiration

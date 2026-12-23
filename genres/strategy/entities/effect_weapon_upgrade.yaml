@@ -1,5 +1,5 @@
 # Weapon tech upgrade: a permanent, faction-wide research bonus. Infinite duration; a Multiply of
-# +0.15 in the "Upgrades" channel of the modifier pipeline. Researching the same tech multiple
+# 1.15 (+15%) in the "Upgrades" channel of the modifier pipeline. Researching the same tech multiple
 # times stacks DECLARATIVELY - two active instances add their bonuses WITHIN the channel
 # (+0.15 + 0.15 = +0.30 -> effective factor 1.30), so no custom code is needed for upgrade tiers.
 # The Upgrades channel multiplies against any other channel (e.g. Debuffs), exactly the
@@ -15,5 +15,5 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 0.15
+      value: 1.15
     channel: Upgrades

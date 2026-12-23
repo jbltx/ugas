@@ -383,7 +383,7 @@ rpg = R.pack_world(read(CORPUS, "G10-rpg-weapon-damage"), GENRES)
 strength = next(e for e in rpg["effects"] if e["name"] == "GE_MainStat_Strength")
 check("a constant AttributeBased magnitude is evaluated from the pack's numbers",
       strength["modifiers"] == [{"attribute": "WeaponDamage", "operation": "Multiply",
-                                 "magnitude": 0.5, "channel": "MainStat"}],
+                                 "magnitude": 1.5, "channel": "MainStat"}],
       str(strength["modifiers"]))
 check("startup effects come from the controller file, in declared order",
       rpg["startup"] == ["GE_MainStat_Strength", "GE_Weapon_FireSword"]
@@ -394,8 +394,8 @@ def edit_pack_file(corpus):
     shutil.copytree(GENRES / "combat", genres / "combat")
     path = genres / "combat" / "entities" / "effect_blocking.yaml"
     text = path.read_text(encoding="utf-8")
-    assert "value: -0.5" in text
-    path.write_text(text.replace("value: -0.5", "value: -0.25"), encoding="utf-8")
+    assert text.count("value: 0.5\n") == 1
+    path.write_text(text.replace("value: 0.5\n", "value: 0.75\n"), encoding="utf-8")
 with tempfile.TemporaryDirectory(prefix="ugas-core-") as tmp:
     corpus = Path(tmp) / "conformance" / "core"
     shutil.copytree(CORPUS, corpus)
@@ -1083,8 +1083,8 @@ expect_engine_failure("an activation has no level",
                       NITRO, lambda s: s["timeline"][0].update({"level": 2}), "timeline/0")
 
 def curve_in_a_pack(level):
-    """G16 on a copy of the combat pack whose block reads a curve: -0.5 at level 1,
-    -0.25 at level 3. Returns the run's failures."""
+    """G16 on a copy of the combat pack whose block reads a curve: a factor of 0.5 at
+    level 1, 0.75 at level 3. Returns the run's failures."""
     with tempfile.TemporaryDirectory(prefix="ugas-core-") as tmp:
         corpus = Path(tmp) / "conformance" / "core"
         shutil.copytree(CORPUS, corpus)
@@ -1097,13 +1097,13 @@ def curve_in_a_pack(level):
         shutil.copytree(GENRES / "combat", entities.parent)
         path = entities / "effect_blocking.yaml"
         text = path.read_text(encoding="utf-8")
-        line = next(l for l in text.splitlines() if l.strip() == "value: -0.5")
+        line = next(l for l in text.splitlines() if l.strip() == "value: 0.5")
         indent = line[:len(line) - len(line.lstrip())]
-        path.write_text(text.replace(line, f"{indent}value: -1.0\n{indent}curve: BlockByLevel"),
+        path.write_text(text.replace(line, f"{indent}value: 1.0\n{indent}curve: BlockByLevel"),
                         encoding="utf-8")
         (entities / "curves.yaml").write_text(
             "$schema: https://ugas.jbltx.com/0/schemas/curve.json\nname: BlockByLevel\n"
-            "points:\n  - {in: 1, out: 0.5}\n  - {in: 3, out: 0.25}\n", encoding="utf-8")
+            "points:\n  - {in: 1, out: 0.5}\n  - {in: 3, out: 0.75}\n", encoding="utf-8")
         scenario = read(corpus, "G16-combat-block-slows-movement")
         for step in scenario["timeline"]:
             if level is not None:

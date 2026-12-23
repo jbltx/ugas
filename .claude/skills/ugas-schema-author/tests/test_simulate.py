@@ -285,7 +285,7 @@ print("== 7. Interdependent batch is clamped in dependency order ==")
 # after its base is clamped, and both orders agree (which is why a display-only
 # assertion here tests nothing).
 #
-#   MaxHealth: base 100, static max 200, live Multiply -0.5
+#   MaxHealth: base 100, static max 200, live Multiply 0.5
 #   one Instant: Health += 600  (authored FIRST, the dependent)
 #                MaxHealth += 450 (authored second, the referenced)
 #
@@ -299,7 +299,7 @@ attrs7 = {"Health": S.AttributeState(100.0), "MaxHealth": S.AttributeState(100.0
 rules7 = S.parse_clamping(
     {"Health": {"max": "MaxHealth"}, "MaxHealth": {"max": 200}}, attrs7
 )
-S.add_duration_modifiers(0, [S.Modifier("MaxHealth", "Multiply", -0.5)], attrs7)
+S.add_duration_modifiers(0, [S.Modifier("MaxHealth", "Multiply", 0.5)], attrs7)
 written7 = S.apply_instant_modifiers(
     [S.Modifier("Health", "Add", 600.0), S.Modifier("MaxHealth", "Add", 450.0)], attrs7
 )
@@ -412,7 +412,7 @@ cfg7g = {
         {"name": "Debuff", "apply_at": 0.0, "duration_policy": "HasDuration",
          "duration": 3.0,
          "modifiers": [{"attribute": "MaxHealth", "operation": "Multiply",
-                        "value": -0.5}]},
+                        "value": 0.5}]},
         {"name": "Sip", "apply_at": 1.0, "duration_policy": "Instant",
          "modifiers": [{"attribute": "Mana", "operation": "Add", "value": -5.0}]},
     ],
@@ -451,7 +451,7 @@ print("== 7h. A base write stores the BASE, not the clamped current ==")
 # bake the modifier in permanently: base 110 -> 55.
 attrs7h = {"Health": S.AttributeState(100.0)}
 rules7h = S.parse_clamping({"Health": {"min": 0, "max": 1000}}, attrs7h)
-S.add_duration_modifiers(0, [S.Modifier("Health", "Multiply", -0.5)], attrs7h)
+S.add_duration_modifiers(0, [S.Modifier("Health", "Multiply", 0.5)], attrs7h)
 w7h = S.apply_instant_modifiers([S.Modifier("Health", "Add", 10.0)], attrs7h)
 S.clamp_base_values(w7h, attrs7h, rules7h)
 check("base is 110 (the base + 10), not 55 (the clamped current)",
@@ -484,7 +484,7 @@ print("== 7d. Ordering uses TRANSITIVE references (skip-intermediate) ==")
 # after B's base is clamped and both orderings agree (which is what made an
 # earlier version of this case pass under the direct-only mutation).
 #
-#   B: base 100 +450 -> 550, live Multiply -0.5, static max 200
+#   B: base 100 +450 -> 550, live Multiply 0.5, static max 200
 #      clamped current 200 before its base is clamped, 100 after (200 x 0.5)
 #   C: base 500, bound = B's clamped current -> 200 before, 100 after
 #   A: base 100 +600 -> 700, bound = C's clamped current
@@ -502,7 +502,7 @@ rules7d = S.parse_clamping(
 check("A reaches B transitively through C",
       S.transitive_references("A", rules7d) == {"B", "C"},
       f"got {S.transitive_references('A', rules7d)}")
-S.add_duration_modifiers(0, [S.Modifier("B", "Multiply", -0.5)], attrs7d)
+S.add_duration_modifiers(0, [S.Modifier("B", "Multiply", 0.5)], attrs7d)
 written7d = S.apply_instant_modifiers(
     [S.Modifier("A", "Add", 600.0), S.Modifier("B", "Add", 450.0)], attrs7d
 )
@@ -517,7 +517,7 @@ cfg8 = {
     "effects": [{"name": "MaxDebuff", "apply_at": 1.0,
                  "duration_policy": "HasDuration", "duration": 3.0,
                  "modifiers": [{"attribute": "MaxHealth", "operation": "Multiply",
-                                "value": -0.5}]}],
+                                "value": 0.5}]}],
 }
 rows = run(cfg8)
 check("Health reads 50 during debuff", col(rows, 2.0, "Health") == 50.0,
@@ -538,7 +538,7 @@ cfg9 = {
          "modifiers": [{"attribute": "Health", "operation": "Add", "value": 10.0}]},
         {"name": "ArmorBuff", "apply_at": 0.0, "duration_policy": "HasDuration",
          "duration": 15.0,
-         "modifiers": [{"attribute": "Armor", "operation": "Multiply", "value": 0.5,
+         "modifiers": [{"attribute": "Armor", "operation": "Multiply", "value": 1.5,
                         "channel": "Buffs"}]},
         {"name": "BigHit", "apply_at": 5.0, "duration_policy": "Instant",
          "modifiers": [{"attribute": "Health", "operation": "Add", "value": -40.0}]},
@@ -549,7 +549,7 @@ rows = run(cfg9, duration=20, timestep=0.1)
 # Pinned checkpoints. `MaxHealth` carries no clamp rule here, so clamped and
 # unclamped bound resolution coincide and this trace is unchanged by the #104
 # fix — which is the point: the doc example must keep working exactly as
-# documented. Armor 30 = 20 x (1 + 0.5) until the buff expires at t=15.
+# documented. Armor 30 = 20 x 1.5 until the buff expires at t=15.
 expected9 = {
     0.0: (100.0, 100.0, 50.0, 30.0),
     3.0: (95.0, 100.0, 50.0, 30.0),
@@ -692,14 +692,14 @@ cfg11g = {
     "effects": [{"name": "Squeeze", "apply_at": 1.0, "duration_policy": "HasDuration",
                  "duration": 2.0,
                  "modifiers": [{"attribute": f"A{DEPTH-1}", "operation": "Multiply",
-                                "value": -0.5}]}],
+                                "value": 0.5}]}],
 }
 cfg11g["clamping"][f"A{DEPTH-1}"] = {"max": 100}
 cfg11g["attributes"][f"A{DEPTH-1}"] = 100.0  # the tail starts inside its bound
 LABEL = f"{DEPTH}-deep chain propagates a live debuff on its tail to its head"
 rows = expect_within(LABEL, 10.0, lambda: run(cfg11g, duration=4))
 if rows is not None:
-    # Tail: base 100, then x(1 - 0.5) = 50 while the debuff is live.
+    # Tail: base 100, then x0.5 = 50 while the debuff is live.
     # Every attribute above it is bounded by the one below, so all read 50 — and 100
     # again after expiry, with no base permanently damaged.
     during = [col(rows, 2.0, n) for n in ("A0", "A100", f"A{DEPTH-1}")]
@@ -707,10 +707,10 @@ if rows is not None:
     check(LABEL, during == [50.0, 50.0, 50.0] and after == [100.0, 100.0, 100.0],
           f"during {during}, after {after}")
 
-print("== 12. #98 regression: Instant Multiply is (1 + magnitude) on the base ==")
-# The released code did `base *= mod.value`, so an Instant Multiply of 0 ZEROED the
-# attribute and -0.5 (authored as -50%) flipped the sign. Nothing covered this path:
-# every other Multiply in this file is durational. No clamping in these configs, so
+print("== 12. Instant Multiply multiplies the base by its magnitude ==")
+# A Multiply magnitude is a factor: an Instant Multiply of 1.5 writes base x 1.5, one
+# of 1 changes nothing, one of 0.5 halves. Nothing else covers this path: every
+# other Multiply in this file is durational. No clamping in these configs, so
 # the displayed value IS the base and trap #1 cannot bite.
 
 
@@ -730,50 +730,51 @@ def mult(value, channel=None):
     return m
 
 
-# 100 x (1 + 0.5). Rules out `*= value` (50), `*= 1 - value` (50), skipping
-# Multiply on the Instant path (100), and treating it as Add (100.5).
-got = instant_mult([mult(0.5)])
-check("Instant Multiply +0.5 gives 150 (released code: 50)", got == 150.0, f"got {got}")
-# Deliberately NOT discriminating for the sign/skip/Add mutations, which all give
-# 100 here. Its job is to be the cheapest tripwire for reintroducing `*= value`,
-# and to state "0 is the identity" as a claim in its own right — do not "simplify"
+# 100 x 1.5. Rules out `*= 1 + value` (250, the old meaning), `*= 2 - value` (50),
+# skipping Multiply on the Instant path (100), and treating it as Add (101.5).
+got = instant_mult([mult(1.5)])
+check("Instant Multiply 1.5 gives 150 (old meaning 1 + m: 250)", got == 150.0, f"got {got}")
+# Deliberately NOT discriminating for the mirror/skip mutations, which both give
+# 100 here. Its job is to be the cheapest tripwire for reintroducing `*= 1 + value`,
+# and to state "1 is the identity" as a claim in its own right — do not "simplify"
 # it into a duplicate of the case above.
-got = instant_mult([mult(0.0)])
-check("Instant Multiply 0 is the identity (released code: 0)", got == 100.0, f"got {got}")
-# Rules out `*= value` (-50, the sign flip), `*= 1 - value` (150), skip (100), Add (99.5).
-got = instant_mult([mult(-0.5)])
-check("Instant Multiply -0.5 halves, does not flip sign (released code: -50)",
+got = instant_mult([mult(1.0)])
+check("Instant Multiply 1 is the identity (old meaning 1 + m: 200)", got == 100.0, f"got {got}")
+# Rules out `*= 1 + value` (150), `*= 2 - value` (150), skip (100), Add (100.5).
+got = instant_mult([mult(0.5)])
+check("Instant Multiply 0.5 halves (old meaning 1 + m: 150)",
       got == 50.0, f"got {got}")
 
 # An Instant effect never expires, so "wrote the base x1.5" and "registered a
 # permanent Current-Value x1.5 modifier" are display-identical FOREVER — trap #1 in
 # this file's header. Only a direct base_value assertion separates them.
 attrs12 = {"X": S.AttributeState(base_value=100.0)}
-written12 = S.apply_instant_modifiers([S.Modifier("X", "Multiply", 0.5)], attrs12)
+written12 = S.apply_instant_modifiers([S.Modifier("X", "Multiply", 1.5)], attrs12)
 check("Instant Multiply writes the BASE: base_value is 150",
       attrs12["X"].base_value == 150.0, f"got {attrs12['X'].base_value}")
 check("the Multiply-only target is reported as written (so the clamp fires)",
       written12 == ["X"], f"got {written12}")
 
-# The star case: channel grouping does NOT apply to a Base-Value write. Two +0.5
+# The star case: channel grouping does NOT apply to a Base-Value write. Two 1.5
 # modifiers SHARING a channel scale independently, 100 x 1.5 x 1.5 (exact in binary
-# float). Grouping them would give 100 x (1 + 1.0) = 200.
-got = instant_mult([mult(0.5, "Buffs"), mult(0.5, "Buffs")])
-check("two Instant Multiply +0.5 on one channel give 225, not the grouped 200",
+# float). Grouping them would give 100 x (1 + 0.5 + 0.5) = 200.
+got = instant_mult([mult(1.5, "Buffs"), mult(1.5, "Buffs")])
+check("two Instant Multiply 1.5 on one channel give 225, not the grouped 200",
       got == 225.0, f"got {got}")
 # The durational contrast on the identical modifiers, which is what makes the 225
 # above meaningful rather than incidental: as Current-Value modifiers a shared
-# channel SUMS magnitudes, 100 x (1 + 0.5 + 0.5) = 200. This is also the first case
-# in the suite that sums two Multiplies on one channel, so it guards the inverse
+# channel adds their bonuses (1.5 - 1 each), 100 x (1 + 0.5 + 0.5) = 200. This is
+# also the first case in the suite that puts two Multiplies on one channel, so it
+# guards the inverse
 # mutation (channel grouping dropped from compute_unclamped, which would give 225).
 cfg12d = {
     "attributes": {"X": 100.0},
     "effects": [{"name": "Buff", "apply_at": 1.0, "duration_policy": "HasDuration",
                  "duration": 2.0,
-                 "modifiers": [mult(0.5, "Buffs"), mult(0.5, "Buffs")]}],
+                 "modifiers": [mult(1.5, "Buffs"), mult(1.5, "Buffs")]}],
 }
 rows = run(cfg12d, duration=5)
-check("the same two as duration modifiers sum on their channel: 200, not 225",
+check("the same two as duration modifiers add their bonuses on their channel: 200, not 225",
       col(rows, 1.0, "X") == 200.0, f"got {col(rows, 1.0, 'X')}")
 check("and the base is untouched — back to 100 after expiry",
       col(rows, 4.0, "X") == 100.0, f"got {col(rows, 4.0, 'X')}")
@@ -781,9 +782,9 @@ check("and the base is untouched — back to 100 after expiry",
 # Authored order, BOTH directions. The pair is required: "always Add first" passes
 # the first case and fails the second; "always Multiply first" does the reverse.
 # The first also rules out applying Multiply against a pre-effect snapshot (200).
-got = instant_mult([{"attribute": "X", "operation": "Add", "value": 50.0}, mult(0.5)])
+got = instant_mult([{"attribute": "X", "operation": "Add", "value": 50.0}, mult(1.5)])
 check("Add then Multiply: (100 + 50) x 1.5 = 225", got == 225.0, f"got {got}")
-got = instant_mult([mult(0.5), {"attribute": "X", "operation": "Add", "value": 50.0}])
+got = instant_mult([mult(1.5), {"attribute": "X", "operation": "Add", "value": 50.0}])
 check("Multiply then Add: 100 x 1.5 + 50 = 200", got == 200.0, f"got {got}")
 
 # The post-write clamp must fire for a Multiply-only target. Asserting t=1 would be
@@ -795,7 +796,7 @@ cfg12c = {
     "clamping": {"X": {"min": 0, "max": 120}},
     "effects": [
         {"name": "Buff", "apply_at": 1.0, "duration_policy": "Instant",
-         "modifiers": [mult(0.5)]},
+         "modifiers": [mult(1.5)]},
         {"name": "Chip", "apply_at": 2.0, "duration_policy": "Instant",
          "modifiers": [{"attribute": "X", "operation": "Add", "value": -10.0}]},
     ],
@@ -822,7 +823,7 @@ cfg12p = {
     "effects": [{"name": "Regen", "apply_at": 1.0, "duration_policy": "HasDuration",
                  "duration": 3.0, "period": 1.0, "execute_on_application": True,
                  "modifiers": [{"attribute": "X", "operation": "Multiply",
-                                "value": 0.10}]}],
+                                "value": 1.10}]}],
 }
 rows = run(cfg12p, duration=6)
 got = [col(rows, t, "X") for t in (1.0, 2.0, 3.0, 4.0, 5.0)]
@@ -835,7 +836,7 @@ check("periodic Multiply is flat +10% while active, then gone "
 # then +50 = 275, whereas treating AddPost as Add would give (100+100)*1.5 = 300.
 attrs12b = {"X": S.AttributeState(base_value=100.0)}
 S.add_duration_modifiers(0, [S.Modifier("X", "Add", 50.0),
-                             S.Modifier("X", "Multiply", 0.5),
+                             S.Modifier("X", "Multiply", 1.5),
                              S.Modifier("X", "AddPost", 50.0)], attrs12b)
 got = S.compute_unclamped(attrs12b["X"])
 check("AddPost applies after the multiply steps: 275, not 300 (as Add) or 225 (dropped)",
@@ -1216,7 +1217,7 @@ mixed_effects = [
         mods=[("Health", "Add", 7.0)]),
     eff("Cap", "HasDuration", at=2.2, duration=1.35,
         mods=[("MaxHealth", "Add", -700.0)]),
-    eff("Hit", "Instant", at=3.5, mods=[("Health", "Multiply", -0.5)]),
+    eff("Hit", "Instant", at=3.5, mods=[("Health", "Multiply", 0.5)]),
     eff("Late", "Instant", at=5.55, mods=[("Health", "AddPost", 3.0)]),
 ]
 mixed = world(mixed_effects, {"Health": 1000.0, "MaxHealth": 1000.0},
@@ -1345,7 +1346,7 @@ check("execution on application: the hit is visible (70)",
       tr.value_at("Health", 7.0) == 70.0, f"got {tr.value_at('Health', 7.0)}")
 # ...and for the other operations: -50% of what is displayed, not of the hidden 150.
 tr = S.run_trace(overcap(eff("Halve", "Instant", at=7.0,
-                             mods=[("Health", "Multiply", -0.5)])), 10.0)
+                             mods=[("Health", "Multiply", 0.5)])), 10.0)
 check("Instant Multiply scales the re-clamped Base (50, not 75)",
       tr.value_at("Health", 7.0) == 50.0, f"got {tr.value_at('Health', 7.0)}")
 # The leading clamp uses the bounds as they are AT THE WRITE: while the buff still
@@ -1368,7 +1369,7 @@ check("a write to another attribute does not re-clamp this one (Base stays 150)"
 # A temporary MaxHealth DEBUFF with no hit still recovers: no write, no clamp.
 tr = S.run_trace(world(
     [eff("Curse", "HasDuration", at=1.0, duration=3.0,
-         mods=[("MaxHealth", "Multiply", -0.5)])],
+         mods=[("MaxHealth", "Multiply", 0.5)])],
     {"Health": 100.0, "MaxHealth": 100.0},
     {"Health": {"min": 0, "max": "MaxHealth"}}), 6.0)
 check("temporary MaxHealth debuff, no hit: 50 while cursed, 100 after",
@@ -1392,7 +1393,7 @@ tr = S.run_trace(world(
     [eff("Buff", "HasDuration", duration=5.0, mods=[("MaxHealth", "Add", 50.0)]),
      eff("Heal", "Instant", at=1.0, mods=[("Health", "Add", 50.0)]),
      eff("Chill", "HasDuration", at=6.0, duration=2.0, period=1.0,
-         mods=[("Health", "Multiply", -0.1), ("Mana", "Add", -5.0)])],
+         mods=[("Health", "Multiply", 0.9), ("Mana", "Add", -5.0)])],
     {"Health": 100.0, "MaxHealth": 100.0, "Mana": 50.0},
     {"Health": {"min": 0, "max": "MaxHealth"}}), 10.0)
 check("a periodic Multiply target is not re-clamped by the execution",
@@ -1416,7 +1417,7 @@ print("== 20. RunInMerge: one logical instance, the end time extends ==")
 def merged(times, duration=8.0, **kw):
     return world([eff("Shield", "HasDuration", at=t, duration=duration,
                       execution_policy="RunInMerge",
-                      mods=[("Armor", "Multiply", 0.5), ("Health", "Add", -1.0)],
+                      mods=[("Armor", "Multiply", 1.5), ("Health", "Add", -1.0)],
                       **kw) for t in times],
                  {"Health": 1000.0, "Armor": 10.0})
 
@@ -1930,7 +1931,7 @@ check("...the removal is a `remove` event and releases the tag",
       kinds(tr, "Charge")[-1] == ("remove", 1.6) and tr.tag_count("Charging", 1.5) == 1
       and tr.tag_count("Charging", 1.6) == 0, f"got {kinds(tr, 'Charge')}")
 tr = S.run_trace(world([eff("Guard", "Infinite", at=1.0, remove_at=3.0,
-                            mods=[("Health", "Multiply", -0.5)])]), 5.0)
+                            mods=[("Health", "Multiply", 0.5)])]), 5.0)
 check("a removed non-periodic effect's modifier leaves with it",
       [tr.value_at("Health", t) for t in (0.5, 2.0, 3.0)] == [1000.0, 500.0, 1000.0])
 tr = S.run_trace(world([eff("Dot", "Infinite", at=0.0, period=1.0, remove_at=2.0,
@@ -2084,7 +2085,7 @@ check("a removal, also at the instant of the expiry, applies nothing",
       f"got {kinds(tr)}")
 poison = eff("Poison", "HasDuration", at=0.0, duration=2.0, period=1.0,
              mods=[("Health", "Add", -5.0)], expiration_effects=["Burst"])
-burst = eff("Burst", "Instant", at=None, mods=[("Health", "Multiply", -0.5)])
+burst = eff("Burst", "Instant", at=None, mods=[("Health", "Multiply", 0.5)])
 check("the execution due at the expiry fires first, then the expiry, then the application",
       S.run_trace(world([poison, burst], {"Health": 100.0}), 3.0).value_at("Health", 2.0) == 45.0)
 seq = eff("Seq", "HasDuration", at=0.0, duration=2.0, execution_policy="RunInSequence",

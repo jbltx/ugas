@@ -1,4 +1,4 @@
-# An Instant Multiply scales the Base Value by (1 + 0.2) (5.2).
+# An Instant Multiply multiplies the Base Value by 1.2 (5.2).
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 name: GE_Toughness
 durationPolicy: Instant
@@ -7,4 +7,4 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 0.2
+      value: 1.2

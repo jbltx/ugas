@@ -2,7 +2,7 @@
 # Infinite, with no duration of its own: it is region-applied (core spec §17.4). A mud region lists
 # it under appliedEffects, applies it when the vehicle's anchor enters and removes it on exit - see
 # scene_test_track.yaml. Surface.Mud therefore comes from this effect, never from the vehicle
-# configuration. Two overlapping mud regions would each apply an instance, and their -0.6 would sum
+# configuration. Two overlapping mud regions would each apply an instance, and their -60% would add
 # within the Surface channel, so author mud regions without overlap.
 
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
@@ -15,7 +15,7 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: -0.6
+      value: 0.4
     channel: Surface
   - attribute: MaxSpeed
     operation: Add

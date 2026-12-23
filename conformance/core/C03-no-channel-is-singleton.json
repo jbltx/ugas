@@ -5,7 +5,7 @@
   "spec": [
     "5.3"
   ],
-  "comment": "Two unchannelled +20% modifiers each contribute (1 + 0.2): 100 x 1.2 x 1.2 = 144. They do not share a default channel (that would be 140).",
+  "comment": "Two unchannelled x1.2 modifiers each multiply: 100 x 1.2 x 1.2 = 144. They do not share a default channel (that would be 140).",
   "world": {
     "attributes": [
       {
@@ -21,7 +21,7 @@
           {
             "attribute": "Damage",
             "operation": "Multiply",
-            "magnitude": 0.2
+            "magnitude": 1.2
           }
         ]
       },
@@ -32,7 +32,7 @@
           {
             "attribute": "Damage",
             "operation": "Multiply",
-            "magnitude": 0.2
+            "magnitude": 1.2
           }
         ]
       }
