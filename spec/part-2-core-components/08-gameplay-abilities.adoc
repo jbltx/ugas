@@ -458,7 +458,6 @@ function CancelAbility(handle: AbilitySpecHandle): void {
 ----
 Ability:
   name: string                    # Required: Unique identifier
-  id: string                      # Another spelling of name; not both (§1.3)
   description: string             # Short form of metadata.description; not both (§1.3)
 
   abilityTags: [string]           # Tags describing this ability
@@ -498,8 +497,7 @@ an effect name, or `{effect, target}` with `target` `Self` (the default: the GC 
 ability) or `Target`. The list is the short form of a `tasks` list with one task per entry, in
 listed order: `ApplyEffectToOwner` for `Self` and `ApplyEffectToTarget` for `Target`, each with
 `params: {effectClass: <effect>}` and nothing else (§10.8). `effects: [GE_ManaSurge, {effect:
-GE_FireballDamage, target: Target}]` is the same document as that `tasks` list, so a runtime MUST
-read them alike. A document does not write both `effects` and `tasks`.
+GE_FireballDamage, target: Target}]` stands for that `tasks` list (§1.3). A document does not write both `effects` and `tasks`.
 
 '''
 

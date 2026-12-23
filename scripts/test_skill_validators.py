@@ -169,7 +169,7 @@ class ValidatorTests(Workspace):
                 directory = self.entities("fireball")
                 cooldown = directory / "effect_fireball_cooldown.yaml"
                 self.edit(cooldown, "durationPolicy: HasDuration\nduration:\n  type: ScalableFloat\n  value: 4.0\n",
-                          "description: The wait before the next cast\nduration: {policy: HasDuration, seconds: 4}\n")
+                          "description: The wait before the next cast\nduration: 4\n")
                 cost = directory / "effect_fireball_cost.yaml"
                 self.edit(cost, "attribute: Mana", "attribute: MageAttributes.Mana")
                 status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
@@ -183,7 +183,8 @@ class ValidatorTests(Workspace):
                               self.messages(report))
             shutil.rmtree(self.tmp / "fireball")
 
-    def test_the_three_shapes_are_valid_and_their_near_misses_get_hints(self):
+    def test_the_three_shapes_are_read_with_notes_and_their_near_misses_get_hints(self):
+        # Tolerated spellings: the schemas refuse them, the validator rewrites them and notes them.
         for skill in SKILLS:
             with self.subTest(skill=skill):
                 directory = self.entities("fireball")
@@ -209,24 +210,23 @@ class ValidatorTests(Workspace):
                 status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
                 self.assertEqual(status, 1, report)
                 messages = self.messages(report)
-                self.assertIn("(write MaxHealth: {default: 100})", messages)
-                self.assertIn("(write name or set, not both)", messages)
-                self.assertIn("(write tag or name, not both)", messages)
+                self.assertIn("(write attributes as a list: - {name: Health, defaultBaseValue: 100})", messages)
+                self.assertIn("(write name, not set)", messages)
+                self.assertIn("(write tag, not name)", messages)
             shutil.rmtree(self.tmp / "fireball")
 
-    def test_near_misses_of_the_duration_group_and_period_get_hints(self):
+    def test_a_period_written_twice_and_a_policy_as_duration_get_hints(self):
         for skill in SKILLS:
             with self.subTest(skill=skill):
                 directory = self.entities("fireball")
                 self.edit(directory / "effect_fireball_cooldown.yaml",
                           "durationPolicy: HasDuration\nduration:\n  type: ScalableFloat\n  value: 4.0\n",
-                          "duration: {type: Duration, seconds: 4}\nperiod: {period: 1, seconds: 1}\n")
+                          "duration: 4\nperiod: {period: 1, seconds: 1}\n")
                 self.edit(directory / "effect_fireball_cost.yaml", "durationPolicy: Instant\n", "duration: instant\n")
                 status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
                 self.assertEqual(status, 1, report)
                 messages = self.messages(report)
-                self.assertIn("(write policy, not type: duration: {policy: HasDuration, seconds: n})", messages)
-                self.assertIn("(write period or seconds, not both)", messages)
+                self.assertIn("(write period, not seconds)", messages)
                 self.assertIn("(write durationPolicy: Instant)", messages)
             shutil.rmtree(self.tmp / "fireball")
 
@@ -341,7 +341,27 @@ class ValidatorTests(Workspace):
                 )
                 self.assertEqual(out.returncode, 0, out.stdout)
                 self.assertRegex(out.stdout, r"NOTE .*effect_poison\.yaml: gameplay_effect GE_Poison: 'op' at modifiers\[0\] is a tolerated spelling")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle), "--strict")
+                self.assertEqual(status, 1, report)
+                self.assertIn("'id' is a tolerated spelling; the format's key is 'name' (--strict)", self.messages(report))
                 shutil.rmtree(self.tmp / "poison-dot")
+
+    def test_strict_fails_only_on_a_tolerated_spelling(self):
+        # A Multiply note is not a tolerated spelling: --strict lets the set pass.
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("freeze-beats-slow")
+                self.edit(directory / "effect_sprint.yaml", "value: 1.5", "value: 1")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle), "--strict")
+                self.assertTrue(any(": Multiply on" in n["message"] for n in report["notes"]), report)
+                self.assertEqual((status, report["failures"]), (0, []), report)
+                self.edit(directory / "effect_sprint.yaml", "operation: Multiply", "op: Multiply")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle), "--strict")
+                self.assertEqual(status, 1, report)
+                self.assertEqual([f["message"] for f in report["failures"] if "(--strict)" in f["message"]],
+                                 [f["message"] for f in report["failures"]], report)
+                self.assertIn("'op' at modifiers[0] is a tolerated spelling", self.messages(report))
+                shutil.rmtree(self.tmp / "freeze-beats-slow")
 
     def test_every_tolerated_spelling_of_the_checker_gets_its_note(self):
         sys.path.insert(0, str(ROOT / "scripts"))
@@ -389,8 +409,9 @@ class ValidatorTests(Workspace):
         self.assertEqual(status, 1, report)
         self.assertIn("rarity", self.messages(report))
 
-    def test_op_and_a_lower_case_operation_are_valid_and_their_near_misses_get_hints(self):
-        # §9.4: op is another spelling of operation, and the value may start with a lower-case letter.
+    def test_op_and_a_lower_case_operation_are_read_and_their_near_misses_get_hints(self):
+        # Tolerated spellings of a modifier's operation (§9.4): op, and a lower-case first letter.
+        # An op whose value is no operation is left as written, so the schema refuses it.
         for skill in SKILLS:
             with self.subTest(skill=skill):
                 directory = self.entities("poison-dot")
@@ -398,9 +419,9 @@ class ValidatorTests(Workspace):
                 self.edit(effect, "operation: Add", "op: add")
                 status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
                 self.assertEqual(status, 0, report)
-                for written, expected in (("op: set", "(write Override)"), ("operation: mul", "(write Multiply)"),
-                                          ("op: addpost", "(write AddPost)"), ("op: ADD", "(write Add)"),
-                                          ("op: Add\n    operation: Add", "(write operation or op, not both)")):
+                for written, expected in (("op: set", "(write operation for 'op')"), ("operation: mul", "(write Multiply)"),
+                                          ("operation: addpost", "(write AddPost)"), ("operation: ADD", "(write Add)"),
+                                          ("op: Add\n    operation: Add", "(write operation, not op)")):
                     effect.write_text(effect.read_text(encoding="utf-8").replace("op: add", written), encoding="utf-8")
                     status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
                     self.assertEqual(status, 1, report)
@@ -438,7 +459,7 @@ class ValidatorTests(Workspace):
         messages = self.messages(report)
         for expected in ("did you mean name for 'Name'",
                          "did you mean gameplayCues for 'cues'",
-                         "write defaultBaseValue (or default) for 'initialValue'",
+                         "write defaultBaseValue for 'initialValue'",
                          "did you mean min and max for 'Clamping' directly on the attribute; there is no clamping block"):
             self.assertIn(expected, messages)
 

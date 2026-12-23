@@ -47,6 +47,8 @@ test('each tolerated spelling gets its note, in the words of the Python checker'
 test('the normalization corpus: a note for every tolerated case input, none for a format one or a long form', () => {
   for (const id of JSON.parse(readFileSync(path.join(CORPUS, 'manifest.json'), 'utf8')).cases) {
     const c = JSON.parse(readFileSync(path.join(CORPUS, `${id}.json`), 'utf8'));
+    // A refused case is not rewritten, so it gets no note on a tolerated spelling.
+    if (c.refused) continue;
     const kind = { attribute_set: 'AttributeSet', gameplay_tag: 'TagRegistry', gameplay_effect: 'GameplayEffect', gameplay_ability: 'GameplayAbility', gameplay_controller: 'GameplayController', scene: 'Scene', curve: 'Curve' }[c.type];
     // The case gives the type beside the document; the notes read it from kind.
     const typed = (doc) => [{ path: id, entity: { ...doc, kind } }];

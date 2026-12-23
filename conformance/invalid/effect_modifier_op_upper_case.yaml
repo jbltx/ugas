@@ -1,5 +1,0 @@
-# label: invalid — only the first letter of an operation may be written in lower case (§9.4)
-$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-name: GE_Heal
-modifiers:
-  - {attribute: Health, op: ADD, magnitude: 20}

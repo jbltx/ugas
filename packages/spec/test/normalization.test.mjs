@@ -1,12 +1,15 @@
 // The normalization corpus (conformance/normalization): longForm gives each case's
-// expected document, and expected is its own long form. Both are valid for their type.
+// expected document, and expected is its own long form. expected is valid for its type; input
+// is valid as written in tier format, and in tier tolerated refused as written and valid once
+// formatSpelling has rewritten its tolerated spellings. A refused case stays refused after
+// formatSpelling, and has no expected to check.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
-import { longForm, schemas } from '../build/dist/index.js';
+import { formatSpelling, longForm, schemas } from '../build/dist/index.js';
 
 const CORPUS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'conformance', 'normalization');
 const read = (name) => JSON.parse(readFileSync(path.join(CORPUS, name), 'utf8'));
@@ -33,7 +36,17 @@ for (const id of ids) {
     assert.ok(checkCase(c), JSON.stringify(checkCase.errors));
     assert.equal(c.id, id);
     assert.equal(c.tier === 'tolerated', c.forms.some((f) => TOLERATED_FORMS.has(f)), `tier ${c.tier} vs forms ${c.forms}`);
-    assert.ok(validator(c.type)(c.input), `input: ${JSON.stringify(validators[c.type].errors)}`);
+    if (c.tier === 'tolerated') {
+      assert.equal(validator(c.type)(c.input), false, 'input with a tolerated spelling is refused as written');
+      const spelled = formatSpelling(c.input, c.type).document;
+      if (c.refused) {
+        assert.equal(validator(c.type)(spelled), false, 'a refused input stays refused after formatSpelling');
+        return;
+      }
+      assert.ok(validator(c.type)(spelled), `input after formatSpelling: ${JSON.stringify(validators[c.type].errors)}`);
+    } else {
+      assert.ok(validator(c.type)(c.input), `input: ${JSON.stringify(validators[c.type].errors)}`);
+    }
     assert.ok(validator(c.type)(c.expected), `expected: ${JSON.stringify(validators[c.type].errors)}`);
     const before = structuredClone(c.input);
     assert.deepEqual(longForm(c.input, c.type), c.expected);

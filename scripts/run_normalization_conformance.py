@@ -3,9 +3,13 @@
 long-form helpers of `run_core_conformance.py`.
 
 Each case is a document as written (`input`) and its long form (`expected`). For each
-case this checks the case format, that `input` and `expected` are valid against the
-schema of the case's type, that the helper gives `expected` for `input`, and that it
-gives `expected` again for `expected` (the fixed point). The TypeScript `longForm` is
+case this checks the case format, that `expected` is valid against the schema of the
+case's type, that `input` is valid as written for tier `format` and, for tier
+`tolerated`, refused as written and valid once `format_spelling` (of
+`check_example_references.py`) has rewritten its tolerated spellings (a `refused` case
+stays refused after it, and has no `expected`), that the helper
+gives `expected` for `input`, and that it gives `expected` again for `expected` (the fixed
+point). The TypeScript `longForm` is
 the reference: `packages/spec/test/normalization.test.mjs` runs every case through it.
 
 The Python helpers serve the core runner, which reads magnitudes as plain numbers and
@@ -34,6 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import run_core_conformance as core  # noqa: E402
+from check_example_references import format_spelling  # noqa: E402
 
 CORPUS = ROOT / "conformance" / "normalization"
 SCHEMAS = ROOT / "schemas"
@@ -139,13 +144,29 @@ def run(corpus: Path = CORPUS) -> tuple[list[str], dict]:
     failures: list[str] = []
     cases = load_cases(corpus, failures)
     validators: dict[str, Draft7Validator] = {}
-    counts = {"cases": len(cases), "compared": 0, "known": 0, "no_helper": 0}
+    counts = {"cases": len(cases), "compared": 0, "known": 0, "no_helper": 0, "refused": 0}
     for case in cases:
         cid, kind = case["id"], case["type"]
         if kind not in validators:
             validators[kind] = Draft7Validator(json.loads((SCHEMAS / f"{kind}.json").read_text(encoding="utf-8")))
-        for field in ("input", "expected"):
-            for error in sorted(validators[kind].iter_errors(case[field]), key=lambda e: list(e.absolute_path)):
+        # A tolerated spelling is not part of the format: the schema refuses it as written,
+        # and accepts the document once the tolerated spellings are rewritten.
+        if case.get("refused"):
+            counts["refused"] += 1
+            if validators[kind].is_valid(case["input"]):
+                failures.append(f"{cid}: input is a valid {kind} as written; a refused case is refused by the schema")
+            if validators[kind].is_valid(format_spelling(json.loads(json.dumps(case["input"])), kind)):
+                failures.append(f"{cid}: input is valid after format_spelling; a refused case stays refused")
+            continue
+        checked = {"expected": case["expected"]}
+        if case["tier"] == "tolerated":
+            if validators[kind].is_valid(case["input"]):
+                failures.append(f"{cid}: input is a valid {kind} as written; a tolerated spelling is refused by the schema")
+            checked["input after format_spelling"] = format_spelling(json.loads(json.dumps(case["input"])), kind)
+        else:
+            checked["input"] = case["input"]
+        for field, document in checked.items():
+            for error in sorted(validators[kind].iter_errors(document), key=lambda e: list(e.absolute_path)):
                 where = "/".join(str(p) for p in error.absolute_path) or "(root)"
                 failures.append(f"{cid}: {field} is not a valid {kind}: {where}: {error.message}")
         if cid.startswith("L") and case["input"] != case["expected"]:
@@ -181,7 +202,8 @@ def main() -> int:
     for failure in failures:
         print(failure)
     print(f"{counts['cases']} case(s): {counts['compared']} compared with the Python helpers, "
-          f"{counts['known']} known disagreement(s), {counts['no_helper']} of a type with no helper; "
+          f"{counts['known']} known disagreement(s), {counts['no_helper']} of a type with no helper, "
+          f"{counts['refused']} refused; "
           f"{len(failures)} failure(s)")
     return 1 if failures else 0
 

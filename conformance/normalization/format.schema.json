@@ -4,7 +4,10 @@
   "description": "One case: a document as an author may write it and the long form it stands for. See README.md in the same directory.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "title", "type", "tier", "forms", "input", "expected"],
+  "required": ["id", "title", "type", "tier", "forms", "input"],
+  "if": {"not": {"required": ["refused"], "properties": {"refused": {"const": true}}}},
+  "then": {"required": ["expected"]},
+  "else": {"not": {"required": ["expected"]}, "properties": {"tier": {"const": "tolerated"}}},
   "properties": {
     "id": {
       "description": "The case id, also the file name without .json: a series letter (F, T, C or L), two digits, then words in lower case joined by hyphens.",
@@ -36,6 +39,7 @@
         ]
       }
     },
+    "refused": {"description": "true: input writes a tolerated spelling beside the format's key, so a tool does not rewrite it and input stays refused after the tolerated rewrite. Such a case has no expected and tier tolerated.", "type": "boolean"},
     "input": {"description": "The document as written. Valid against the schema of its type.", "type": "object"},
     "expected": {"description": "The long form of input. Valid against the same schema, and its own long form.", "type": "object"}
   }

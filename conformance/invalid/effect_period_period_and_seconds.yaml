@@ -1,5 +1,0 @@
-# label: invalid — a period writes period or seconds, not both (§9.3)
-$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-name: GE_Poison
-durationPolicy: Infinite
-period: {period: 1, seconds: 1}

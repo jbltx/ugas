@@ -10,6 +10,7 @@
  */
 import { schemas } from './generated/data.js';
 import type { EntityType } from './generated/meta.js';
+import { formNotes, schemaType, type ReferenceIssue } from './references.js';
 
 type Schema = Record<string, unknown>;
 
@@ -209,10 +210,14 @@ function renamed(d: Dict, spellings: readonly string[], to: string): Dict {
   return replaceKey(d, written[0]!, { [to]: d[written[0]!] });
 }
 
-/** The types whose root `id` is another spelling of `name` (§1.3): those whose schema declares one. */
-const hasRootId = (type: EntityType): boolean => Object.hasOwn(((schemas[type] as Schema).properties ?? {}) as Schema, 'id');
+/** The types whose root `id` is a tolerated spelling of `name`: those whose root has a `name`. */
+const ROOT_ID_TYPES: readonly string[] = [
+  'attribute_set', 'curve', 'gameplay_ability', 'gameplay_controller', 'gameplay_effect',
+  'gameplay_tag', 'input_action', 'input_action_set', 'input_modifier', 'scene',
+];
+const hasRootId = (type: EntityType): boolean => ROOT_ID_TYPES.includes(type);
 
-/** An attribute's other spellings of `defaultBaseValue` (§5.7). */
+/** An attribute's tolerated spellings of `defaultBaseValue` (§5.7). */
 const BASE_VALUE_SPELLINGS = ['default', 'base', 'initial'] as const;
 
 /** `attributes` written as a mapping (§6.5) as its list, each value named by its key, in written order; undefined when a value is not an object or writes `name`. */
@@ -351,9 +356,81 @@ function finish(doc: unknown, type: EntityType, written: unknown): unknown {
  * `kind`, else its `$schema`). Returns a new value; the input is not changed.
  */
 export function longForm<T = unknown>(document: T, type?: EntityType): T {
+  const { root, t } = schemaOf(document, type);
+  return finish(walk(root, root, structuredClone(document), 0), t, document) as T;
+}
+
+function schemaOf(document: unknown, type?: EntityType): { root: Schema; t: EntityType } {
   const t = type ?? typeOf(document);
   if (!t) throw new Error('the document names no type: pass one, or give it a kind or a $schema');
   const root = schemas[t] as unknown as Schema;
   if (!root) throw new Error(`unknown document type ${String(t)}`);
-  return finish(walk(root, root, structuredClone(document), 0), t, document) as T;
+  return { root, t };
+}
+
+/** The tolerated spellings of a document of `type` written as the format writes them; see `formatSpelling`. */
+function toleratedSpellings(doc: unknown, type: EntityType): unknown {
+  if (!isDict(doc)) return doc;
+  let d = doc;
+  if (hasRootId(type)) d = renamed(d, ['id'], 'name');
+  if (type === 'attribute_set' && isDict(d.attributes)) {
+    const listed = keyedAttributes(d.attributes);
+    if (listed) d = { ...d, attributes: listed };
+  }
+  if (type === 'attribute_set' && Array.isArray(d.attributes)) {
+    d = { ...d, attributes: d.attributes.map((a) => (isDict(a) ? renamed(a, BASE_VALUE_SPELLINGS, 'defaultBaseValue') : a)) };
+  }
+  if (type === 'gameplay_controller' && Array.isArray(d.attributeSets)) d = { ...d, attributeSets: d.attributeSets.map(setEntryForms) };
+  if (type === 'gameplay_tag' && Array.isArray(d.tags)) d = { ...d, tags: d.tags.map((t) => (isDict(t) ? renamed(t, ['name'], 'tag') : t)) };
+  if (type === 'gameplay_effect') {
+    const group = readableGroup(d);
+    if (group) {
+      const entries: Dict = {};
+      if ('policy' in group) entries.durationPolicy = group.policy;
+      if ('seconds' in group) entries.duration = group.seconds;
+      d = replaceKey(d, 'duration', entries);
+    }
+    const period = d.period;
+    if (isDict(period) && 'seconds' in period && !('period' in period)) d = { ...d, period: replaceKey(period, 'seconds', { period: period.seconds }) };
+    if (Array.isArray(d.modifiers)) d = { ...d, modifiers: d.modifiers.map((m) => (isDict(m) ? modifierOperation(m) : m)) };
+  }
+  return d;
+}
+
+/** The long `kind` value of a type, for notes on a document typed only by the caller. */
+function kindOf(type: EntityType): string | undefined {
+  const k = ((schemas[type] as Schema).properties as Record<string, Schema> | undefined)?.kind;
+  const values = k ? (Array.isArray(k.enum) ? k.enum : [k.const]) : [];
+  return typeof values[0] === 'string' ? values[0] : undefined;
+}
+
+/**
+ * The document with each tolerated spelling written as the format writes it, and the notes that
+ * name them. A tolerated spelling is one the schemas refuse and the tools read, because authors
+ * guess it: a root `id` for `name`; an attribute's `default`, `base` or `initial` for
+ * `defaultBaseValue`; `attributes` as a mapping keyed by name; a controller's `attributeSets`
+ * entry's `set` for `name` and `initial` for `attributes`; a tag entry's `name` for `tag`; a
+ * modifier's `op` for `operation`, and an operation written with a lower-case first letter; an
+ * effect's `duration` group `{policy, seconds}` for `durationPolicy` and `duration`; a period's
+ * `seconds` for `period`. Nothing else changes: the format's own short forms (a number magnitude,
+ * a plain name, an inferred `durationPolicy`, ...) stay as written. Where the rewrite would hide an
+ * error the place is left as written, so schema validation still refuses it: a key written beside
+ * the one it stands for (`id` with `name`, `op` with `operation`, `tag` with `name`, ...), two
+ * spellings of one key, an operation that is no operation (`op: ADD`, `operation: set`), a mapping
+ * value that is not an Attribute or writes `name`, a `duration` group beside `durationPolicy` or
+ * not one the format can say. `notes` is `formNotes` of the document as written, each at `path`.
+ * `type` defaults to the document's own type; a document with no type (no `type` given, and
+ * neither a `kind` nor a `$schema` that names one) is returned unchanged, with no notes. Returns a
+ * new value; the input is not changed.
+ */
+export function formatSpelling<T = unknown>(document: T, type?: EntityType, path = ''): { document: T; notes: ReferenceIssue[] } {
+  if (!(type ?? typeOf(document))) return { document: structuredClone(document), notes: [] };
+  const { t } = schemaOf(document, type);
+  const written = structuredClone(document);
+  let entity: unknown = written;
+  if (isDict(written) && schemaType(written) !== t) {
+    const kind = kindOf(t);
+    if (kind) entity = { ...written, kind };
+  }
+  return { document: toleratedSpellings(written, t) as T, notes: formNotes([{ path, entity }]) };
 }

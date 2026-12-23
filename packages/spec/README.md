@@ -26,6 +26,7 @@ import {
   genres,         // genres() -> [{ id: 'rpg', specPath: 'genres/rpg/spec.adoc', entities: [{ id, type, path }] }]
   checkReferences,
   longForm,       // longForm(doc, 'gameplay_controller'): every short form expanded
+  formatSpelling, // formatSpelling(doc) -> { document, notes }: tolerated spellings in the format's
   CORE_TASK_TYPES,          // the §10.8 vocabulary
   PRESENTATION_TASK_TYPES,  // PlayMontage, SpawnProjectile, ...
   taskClass,                // taskClass('ApplyEffectToSelf') -> 'extension'
@@ -64,7 +65,9 @@ const issues = checkReferences([
 ```
 
 `longForm(document, type?)` returns a copy with every short form expanded (`abilities: [GA_X]` is
-`[{abilityClass: GA_X}]`, a number magnitude is `{type: ScalableFloat, value: n}`, an ability's `effects` is its `tasks`, an effect without `durationPolicy` gets the inferred one, `kind: Effect` is `kind: GameplayEffect`, `duration: {policy: HasDuration, seconds: 5}` is `durationPolicy: HasDuration` with `duration: 5`, a root `description` is `metadata.description`, `Vitals.Health` is `Health`, a root `id` is `name`, an attribute's `default`, `base` or `initial` is `defaultBaseValue`, `attributes: {Health: {default: 100}}` is `[{name: Health, defaultBaseValue: 100}]`, a controller entry's `set` is `name` and `initial: {Health: 100}` is `attributes: [{name: Health, baseValue: 100}]`, a tag entry's `name` is `tag`, a modifier's `op` is `operation` and `op: add` is `operation: Add`): call it first in a tool that reads the YAML itself. Without `type`, the document's `kind`, else its `$schema`, gives it.
+`[{abilityClass: GA_X}]`, a number magnitude is `{type: ScalableFloat, value: n}`, an ability's `effects` is its `tasks`, an effect without `durationPolicy` gets the inferred one, `kind: Effect` is `kind: GameplayEffect`, a root `description` is `metadata.description`, `Vitals.Health` is `Health`): call it first in a tool that reads the YAML itself. Its output is always in the format. It also reads the tolerated spellings. Without `type`, the document's `kind`, else its `$schema`, gives it.
+
+A tolerated spelling is one the schemas refuse and authors often guess: a root `id` for `name`, an attribute's `default`, `base` or `initial` for `defaultBaseValue`, `attributes` as a mapping keyed by name, a controller entry's `set` and `initial`, a tag entry's `name`, a modifier's `op` and a lower-case operation (`add`), `duration: {policy, seconds}`, `period: {seconds}`. `formatSpelling(document, type?, path?)` rewrites only those into the format's spelling, leaves the format's short forms as written, and returns `{ document, notes }`, the notes being `formNotes` of the document as written. Where a rewrite would hide an error (`id` beside `name`, `op` beside `operation`, `op: ADD`), it leaves the document as written there, so validation still refuses it. A document with no type is returned unchanged, with no notes. A loader that rewrites before checking references gets issues that name the rewritten document (a wrong key under a controller entry's `initial` is reported under `attributes`), so a loader that wants the authored paths runs its checks before the rewrite.
 
 `@ugas/spec/format` holds the data migrations behind the `ugas-migrate` command.
 `multiplyFactorSince` is the first release in which a `Multiply` magnitude is a factor

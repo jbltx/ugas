@@ -1,6 +1,0 @@
-# label: valid — id is another spelling of the root name (§1.3); an attribute keeps name
-$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
-id: VitalsSet
-attributes:
-  - name: Health
-    defaultBaseValue: 100

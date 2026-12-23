@@ -3,6 +3,7 @@
 
 type: object
 required:
+  - name
   - type
 allOf:
   - if:
@@ -18,12 +19,6 @@ allOf:
         params:
           required:
             - calculatorClass
-  # id is another spelling of name (§1.3): exactly one of the two is written.
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 additionalProperties: false
 properties:
   $schema:
@@ -35,9 +30,6 @@ properties:
   name:
     type: string
     description: Unique identifier for this modifier
-  id:
-    type: string
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   type:
     type: string
     enum:

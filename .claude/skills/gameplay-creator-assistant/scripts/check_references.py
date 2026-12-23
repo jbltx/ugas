@@ -31,11 +31,11 @@ same directory:
   regions[].grantedTags and filter.requireTags / excludeTags, spawnPoints[].tags, input actionTags,
   activationTags and binding requiredTags
 
-A document's name is its root name, or its root id, another spelling of it (§1.3).
-An attribute set's attributes may be a mapping keyed by each attribute's name (§6.5); a
-YAML document that writes the same key twice in one mapping is refused, anywhere in it. A
-controller's attributeSets entry may write set for name and initial for attributes
-(§4.6), and a tag entry name for tag (§7).
+A YAML document that writes the same key twice in one mapping is refused, anywhere in it.
+The check also reads the tolerated spellings, which the schemas refuse: a root id for
+name, attributes as a mapping keyed by name, set and initial in a controller's
+attributeSets entry, name in a tag entry (format_spelling rewrites them; form_notes names
+them).
 An attribute reference may be written Set.Attribute (§6.5): the set must be defined and
 must declare the attribute, and a reference holds at most one dot.
 
@@ -180,34 +180,34 @@ KINDS = {
 # The root properties of each type ($schema and kind aside), from schemas/. A typed
 # document with none of them is likely not in this format (an old PascalCase document, say).
 ROOT_PROPERTIES = {
-    "attribute_set": ("name", "id", "description", "dependencies", "attributes", "metadata"),
+    "attribute_set": ("name", "description", "dependencies", "attributes", "metadata"),
     "gameplay_effect": (
-        "name", "id", "description", "durationPolicy", "duration", "period", "executionPolicy", "maxInstances",
+        "name", "description", "durationPolicy", "duration", "period", "executionPolicy", "maxInstances",
         "overflowPolicy", "priority", "modifiers", "executions", "grantedTags", "effectTags",
         "applicationRequiredTags", "applicationBlockedTags", "removeEffectsWithTags",
         "expirationEffects", "grantedAbilities", "gameplayCues", "area", "metadata",
     ),
     "gameplay_ability": (
-        "name", "id", "description", "abilityTags", "blockAbilitiesWithTags", "cancelAbilitiesWithTags",
+        "name", "description", "abilityTags", "blockAbilitiesWithTags", "cancelAbilitiesWithTags",
         "activationRequiredTags", "activationBlockedTags", "activationOwnedTags", "cost",
         "cooldown", "instancing", "maxRange", "asyncValidation", "tasks", "effects", "metadata",
     ),
-    "gameplay_tag": ("name", "id", "description", "tags"),
+    "gameplay_tag": ("name", "description", "tags"),
     "gameplay_controller": (
-        "name", "id", "description", "ownerActor", "avatarActor", "attributeSets", "abilities", "startupEffects",
+        "name", "description", "ownerActor", "avatarActor", "attributeSets", "abilities", "startupEffects",
         "ownedTags", "team", "replicationMode", "metadata",
     ),
-    "scene": ("name", "id", "extends", "placements", "regions", "spawnPoints", "metadata"),
+    "scene": ("name", "extends", "placements", "regions", "spawnPoints", "metadata"),
     "input_action": (
-        "name", "id", "valueType", "triggerBehavior", "tapThreshold", "doubleTapWindow",
+        "name", "valueType", "triggerBehavior", "tapThreshold", "doubleTapWindow",
         "consumeInput", "tags", "metadata",
     ),
     "input_action_set": (
-        "name", "id", "actions", "priority", "activationTags", "exclusive", "inputBuffer", "metadata",
+        "name", "actions", "priority", "activationTags", "exclusive", "inputBuffer", "metadata",
     ),
     "input_mapping": ("actionSet", "platform", "bindings", "metadata"),
-    "input_modifier": ("name", "id", "type", "params", "userConfigurable", "metadata"),
-    "curve": ("name", "id", "points", "metadata"),
+    "input_modifier": ("name", "type", "params", "userConfigurable", "metadata"),
+    "curve": ("name", "points", "metadata"),
     "gc_snapshot": (
         "version", "ownerActorId", "captureTimestamp", "attributeSets", "activeEffects",
         "lastEffectHandle", "lastGrantHandle", "grantedAbilities", "regions", "stream",
@@ -258,7 +258,7 @@ def load(directory: Path, errors: list[str] | None = None):
 
 
 def root_name(doc: dict):
-    """A document's name: its root `name`, or `id`, another spelling of it (§1.3)."""
+    """A document's name: its root `name`, or `id`, a tolerated spelling of it (§1.3)."""
     return doc["name"] if "name" in doc else doc.get("id")
 
 
@@ -285,13 +285,13 @@ def members(aset: dict) -> list:
 
 
 def tag_of(entry):
-    """A tag entry's tag: `tag`, or `name`, another spelling of it (§7)."""
+    """A tag entry's tag: `tag`, or `name`, a tolerated spelling of it (§7)."""
     return entry.get("tag") if "tag" in mapping(entry) else mapping(entry).get("name")
 
 
 def set_entry(entry: dict) -> tuple:
     """A controller's attributeSets entry as (set name, [(attribute name, field)]): `set` is
-    another spelling of `name`, and `initial` the short form of `attributes` (§4.6)."""
+    a tolerated spelling of `name`, and `initial` the short form of `attributes` (§4.6)."""
     entry = mapping(entry)
     name = entry.get("name") if "name" in entry else entry.get("set")
     listed = [(mapping(a).get("name"), "attributeSets.attributes.name") for a in items(entry.get("attributes"))]
@@ -642,8 +642,8 @@ def notes(entities: dict) -> list[str]:
     return found
 
 
-# Tolerated spellings: forms the format accepts only because authors guess them. Each one
-# gets a note that names the format's spelling; the forms the format teaches get none.
+# Tolerated spellings: keys and values the format refuses and the tools read, because authors
+# guess them. Each one gets a note that names the format's spelling; the forms the format teaches get none.
 # packages/spec/src/references.ts (formNotes) writes the same notes in the same words.
 ROOT_ID_TYPES = frozenset({
     "attribute_set", "curve", "gameplay_ability", "gameplay_controller", "gameplay_effect",
@@ -711,6 +711,107 @@ def form_notes(entities: dict) -> list[str]:
     return found
 
 
+def _renamed(d: dict, spellings: tuple, to: str) -> dict:
+    """The one key of `spellings` that `d` writes, renamed `to` in its place; `d` as written
+    when it writes the format's key, or two or more of the keys."""
+    written = [k for k in (to, *spellings) if k in d]
+    if len(written) != 1 or written[0] == to:
+        return d
+    return {(to if k == written[0] else k): v for k, v in d.items()}
+
+
+def _replace_key(d: dict, key: str, entries: dict) -> dict:
+    out: dict = {}
+    for k, v in d.items():
+        if k == key:
+            out.update(entries)
+        else:
+            out[k] = v
+    return out
+
+
+def _is_positive(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and v != float("inf")
+
+
+def _readable_group(d: dict) -> dict | None:
+    """A duration group {policy, seconds} that reads as durationPolicy and duration: valid,
+    and no durationPolicy beside it."""
+    g = d.get("duration")
+    if not isinstance(g, dict) or "type" in g or "durationPolicy" in d:
+        return None
+    if not g or any(k not in ("policy", "seconds") for k in g):
+        return None
+    if "policy" in g and g["policy"] not in ("Instant", "HasDuration", "Infinite"):
+        return None
+    if "seconds" in g and not _is_positive(g["seconds"]):
+        return None
+    if g.get("policy") == "HasDuration" and "seconds" not in g:
+        return None
+    return g
+
+
+def _modifier_spelling(m: dict) -> dict:
+    """`op` as `operation`, and a lower-case first letter upper-cased; both keys written, or a
+    value that is no operation, leave the modifier as written."""
+    out = _renamed(m, ("op",), "operation")
+    op = out.get("operation")
+    if "op" in out or not isinstance(op, str):
+        return m
+    if op in LOWER_OPERATIONS:
+        return {**out, "operation": LOWER_OPERATIONS[op]}
+    return out if op in LOWER_OPERATIONS.values() else m
+
+
+def format_spelling(document, kind: str | None):
+    """The document with each tolerated spelling written as the format writes it, and nothing
+    else changed: the forms the format teaches (a number magnitude, a plain name, ...) stay as
+    written. Where the rewrite would hide an error (a key written beside the one it stands
+    for, an operation that is no operation, a mapping value that is not an Attribute) the
+    document is left as written there, so schema validation still refuses it. `form_notes`
+    of the document as written names each spelling. A document with no type (`kind` None) is
+    returned unchanged. The input is not changed."""
+    if not isinstance(document, dict):
+        return document
+    d = document
+    if kind in ROOT_ID_TYPES:
+        d = _renamed(d, ("id",), "name")
+    if kind == "attribute_set":
+        attributes = d.get("attributes")
+        if isinstance(attributes, dict) and all(isinstance(v, dict) and "name" not in v for v in attributes.values()):
+            d = {**d, "attributes": [{"name": k, **v} for k, v in attributes.items()]}
+        if isinstance(d.get("attributes"), list):
+            d = {**d, "attributes": [_renamed(a, BASE_VALUE_SPELLINGS, "defaultBaseValue") if isinstance(a, dict) else a
+                                     for a in d["attributes"]]}
+    if kind == "gameplay_controller" and isinstance(d.get("attributeSets"), list):
+        entries = []
+        for entry in d["attributeSets"]:
+            if isinstance(entry, dict):
+                entry = _renamed(entry, ("set",), "name")
+                if isinstance(entry.get("initial"), dict) and "attributes" not in entry:
+                    entry = _replace_key(entry, "initial", {"attributes": [
+                        {"name": k, "baseValue": v} for k, v in entry["initial"].items()]})
+            entries.append(entry)
+        d = {**d, "attributeSets": entries}
+    if kind == "gameplay_tag" and isinstance(d.get("tags"), list):
+        d = {**d, "tags": [_renamed(t, ("name",), "tag") if isinstance(t, dict) else t for t in d["tags"]]}
+    if kind == "gameplay_effect":
+        group = _readable_group(d)
+        if group is not None:
+            entries = {}
+            if "policy" in group:
+                entries["durationPolicy"] = group["policy"]
+            if "seconds" in group:
+                entries["duration"] = group["seconds"]
+            d = _replace_key(d, "duration", entries)
+        period = d.get("period")
+        if isinstance(period, dict) and "seconds" in period and "period" not in period:
+            d = {**d, "period": _renamed(period, ("seconds",), "period")}
+        if isinstance(d.get("modifiers"), list):
+            d = {**d, "modifiers": [_modifier_spelling(m) if isinstance(m, dict) else m for m in d["modifiers"]]}
+    return d
+
+
 def static_magnitude(magnitude) -> float | None:
     """A number, or a ScalableFloat's value when it has no curve; else None."""
     if isinstance(magnitude, (int, float)) and not isinstance(magnitude, bool):
@@ -725,7 +826,7 @@ def static_magnitude(magnitude) -> float | None:
 def multiply_note(modifier: dict) -> str | None:
     """A Multiply magnitude is a factor (§5.3). Three static values are most likely data written
     for the earlier reading (the change, not the factor). The number is not printed: Python and JavaScript print
-    it differently. `op` is another spelling of `operation`, and `multiply` is `Multiply` (§9.4)."""
+    it differently. `op` is a tolerated spelling of `operation`, and `multiply` is `Multiply` (§9.4)."""
     operation = modifier["operation"] if "operation" in modifier else modifier.get("op")
     if operation not in ("Multiply", "multiply"):
         return None

@@ -75,9 +75,6 @@ struct GameplayEffect {
 
   /** Short form of metadata.description (§1.3); not written beside it. */
   description?: string;
-
-  /** Another spelling of name (§1.3); not written beside it. */
-  id?: string;
 }
 
 struct EffectMetadata {
@@ -220,22 +217,9 @@ Infinite Effects::
   Modify the Current Value indefinitely until explicitly removed. Classic examples: passive auras, equipment bonuses, persistent status effects.
 
 `durationPolicy` MAY be left out: an effect without it is `HasDuration` when it has a `duration`,
-and `Instant` when it has none. `Infinite` is always written. Such an effect is the same document as
-the one with the inferred policy written, so a runtime MUST read them alike, and every rule for that
-policy holds for it. An effect with a `period` writes a `duration` or `durationPolicy: Infinite`; one
+and `Instant` when it has none. `Infinite` is always written. Such an effect stands for
+the one with the inferred policy written (§1.3), and every rule for that policy holds for it. An effect with a `period` writes a `duration` or `durationPolicy: Infinite`; one
 with a `period` and neither `duration` nor `durationPolicy` is invalid.
-
-`duration` MAY also be written as a group, an object without `type` that holds `policy`, `seconds` or
-both: `duration: {policy: HasDuration, seconds: 5}` is `durationPolicy: HasDuration` with
-`duration: 5`, `{policy: Infinite}` is `durationPolicy: Infinite`, and `{seconds: 3}` is
-`duration: 3` with the policy inferred as above. `policy` takes the values of `durationPolicy`, and
-`seconds` is a number above 0; a magnitude object stays in the long form. The group is the same
-document as that long form, so a runtime MUST read them alike, and every rule of the long form holds
-for it: a group is not written beside `durationPolicy`, an empty group is invalid, and `policy:
-HasDuration` needs `seconds`. Time in a document is in tick-time units (see the note below). The key
-is named `seconds` because a real-time title passes seconds; the number it holds is a count of
-tick-time units like every other duration. A turn-based title writes the number forms (`duration: 3`,
-`period: 1`), so that no key says seconds.
 
 A durational effect that declares a `period` (§9.3) is the exception to "Base Value unchanged": its
 `Add`, `AddPost` and `Override` modifiers are not held as Current-Value modifiers. Each periodic
@@ -314,11 +298,8 @@ struct PeriodicSettings {
 }
 ----
 
-A `period` MAY be written as a number: `period: 1.0` is the short form of `period: { period: 1.0 }`.
-It is the same document as that long form, so a runtime MUST read them alike. In the object, `seconds`
-is another spelling of `period`, in the same tick-time units (§9.2): `period: {seconds: 1.0,
-executeOnApplication: true}` is `period: {period: 1.0, executeOnApplication: true}`. Exactly one of
-the two is written.
+A `period` MAY be written as a number: `period: 1.0` is the short form of `period: { period: 1.0 }`
+(§1.3).
 
 Periodic effects behave like repeated Instant effects within a duration container. A periodic
 effect's `Add`, `AddPost` and `Override` modifiers are not Current-Value modifiers: each execution
@@ -455,8 +436,6 @@ The order is fixed by rule 4 above — application order — so the outcome is r
 
 > _Note:_ There is no `Divide` operation. A 50% reduction is expressed as `Multiply` with magnitude `0.5`. This eliminates the divide-by-zero edge case.
 
-`op` is another spelling of `operation`: a Modifier writes exactly one of the two, and a runtime MUST read them alike. The operation MAY be written with its first letter in lower case (`add`, `addPost`, `multiply`, `override` are `Add`, `AddPost`, `Multiply`, `Override`); this holds for this property only, not for other enumerated values.
-
 The magnitude of a `Multiply` modifier is the factor whatever its type (§9.4.2): a static `value`, what a curve gives, the result of an `AttributeBased` formula or of a `CustomCalculation`, the value a caller sets. An `AttributeBased` magnitude that gives +1% for each point of `Strength` is `coefficient: 0.01` with `postMultiplyAdditive: 1`.
 
 [source,typescript]
@@ -473,9 +452,6 @@ struct Modifier {
    * - Override: Replace the computed value entirely (pipeline step 6)
    */
   operation: ModifierOperation;
-
-  /** Another spelling of operation; not written beside it. */
-  op?: ModifierOperation;
 
   /** Magnitude calculation */
   magnitude: MagnitudeDefinition;
@@ -523,8 +499,8 @@ The result is `value` when only `value` is present, `Curve(x)` when only `curve`
 of the application (§9.9) — is the default and the only input this specification defines.
 
 A magnitude MAY be written as a number, a `duration` included: `magnitude: 25.0` is the short form
-of `magnitude: { type: ScalableFloat, value: 25.0 }`. It is the same document as that long form, so
-a runtime MUST read them alike, and every rule for a static `value` holds for the number.
+of `magnitude: { type: ScalableFloat, value: 25.0 }` (§1.3). Every rule for a static `value` holds
+for the number.
 
 A curve is a named table of points, each an input `in` and the output `out` the curve has there. It
 is data, written as a `curve` entity (§9.10):

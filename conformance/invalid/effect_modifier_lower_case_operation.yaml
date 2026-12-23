@@ -1,0 +1,5 @@
+# label: invalid — an operation value is PascalCase: Add, not add (§9.4)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Heal
+modifiers:
+  - {attribute: Health, operation: add, magnitude: 20}

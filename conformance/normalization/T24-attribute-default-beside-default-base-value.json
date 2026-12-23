@@ -1,0 +1,20 @@
+{
+  "id": "T24-attribute-default-beside-default-base-value",
+  "title": "A default beside defaultBaseValue is not rewritten: the attribute set stays refused",
+  "type": "attribute_set",
+  "tier": "tolerated",
+  "forms": [
+    "start-value-spelling"
+  ],
+  "refused": true,
+  "input": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "Health",
+        "default": 100,
+        "defaultBaseValue": 100
+      }
+    ]
+  }
+}

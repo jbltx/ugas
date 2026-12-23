@@ -183,10 +183,8 @@ When the user asks you to create a gameplay entity:
    myself" is `{type: ApplyEffectToTarget, params: {effectClass: GE_X, affiliation: Allied}}`, as
    `Allied` includes the owner); an effect without `durationPolicy` (`HasDuration` with a
    `duration`, else `Instant`); a number `period`; `kind` `Effect`, `Ability`, `Controller`;
-   `duration: {policy: HasDuration, seconds: 5}` for `durationPolicy` with `duration` (write
-   `policy`, not `type`); `period: {seconds: 1}`; a root `description` for
-   `metadata.description`; a registry's `name` and `description`. `seconds` counts tick-time
-   units: a turn-based game writes `duration: 3`, `period: 1`. A tool that reads the YAML
+   a root `description` for `metadata.description`; a registry's `name` and `description`.
+   A duration counts tick-time units: a turn-based game writes `duration: 3`, `period: 1`. A tool that reads the YAML
    itself expands them first with `longForm` from `@ugas/spec`.
 
 4. **Generate YAML** — Produce clean, commented YAML files. Use the examples in

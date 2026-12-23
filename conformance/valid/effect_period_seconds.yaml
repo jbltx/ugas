@@ -1,9 +1,0 @@
-# label: valid — seconds is another spelling of a period's period (§9.3)
-$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-name: GE_Poison
-duration: {policy: HasDuration, seconds: 6}
-period: {seconds: 1, executeOnApplication: true}
-modifiers:
-  - attribute: Health
-    operation: Add
-    magnitude: -3

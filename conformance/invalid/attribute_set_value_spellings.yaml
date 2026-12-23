@@ -1,7 +1,6 @@
-# label: invalid — an attribute writes one of defaultBaseValue, default, base and initial (§5.7)
+# label: invalid — default is not the format's key; an Attribute writes defaultBaseValue (§5.7)
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
 name: CoreStats
 attributes:
   - name: Health
-    defaultBaseValue: 100
     default: 100

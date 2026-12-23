@@ -15,8 +15,10 @@ The runner needs Python with `PyYAML` and `jsonschema` installed.
 
 - **format**: forms the format teaches, the long form and its short forms (a number for a
   magnitude, a plain name for a list entry, an inferred `durationPolicy`, and so on).
-- **tolerated**: spellings the format accepts only because authors guess them (a root `id`,
-  `op`, `add`, a `duration` group, and so on). Validators print a note for each one.
+- **tolerated**: spellings that are not part of the format (a root `id`, `op`, `add`, a
+  `duration` group, and so on). A schema refuses them. The tools of `packages/spec` and the
+  validators accept them because authors guess them: they rewrite each one into the format
+  and print a note for it.
 
 ## Case format
 
@@ -30,10 +32,15 @@ One JSON file per case, `<id>.json`, validated against [`format.schema.json`](fo
 | `tier` | `format` or `tolerated` |
 | `forms` | The forms `input` uses, from the list below; empty for a document already long |
 | `input` | The document as written |
-| `expected` | Its long form |
+| `expected` | Its long form; absent when `refused` is true |
+| `refused` | Optional; `true` when `input` writes a tolerated spelling beside the format's key |
+
+A case with `refused: true` holds a document that a tool must not rewrite, because the format's key is also written. Its `input` is refused as written and still refused after its tolerated spellings are rewritten; it has no `expected`, and its long form is not checked.
 
 `tier` is `tolerated` exactly when one of the case's forms is a tolerated one. A runtime that
 reads some forms in place, without rewriting the document, can skip the cases that use them.
+A runtime may also skip a case by its `type`, when it does not build documents of that type,
+or by form.
 
 ## Forms
 
@@ -68,7 +75,10 @@ in one document, **L** a document already long (`expected` equals `input`).
 
 A normalizer passes a case when the long form of `input` equals `expected` (same keys, same
 values, list order kept; key order does not matter) and the long form of `expected` is
-`expected` again. `input` and `expected` are both valid against the schema of `type`.
+`expected` again. `expected` is valid against the schema of `type`. A tier `format` `input` is
+valid as written. A tier `tolerated` `input` is refused as written, and valid once its
+tolerated spellings are rewritten into the format's (`formatSpelling` in `packages/spec`,
+`format_spelling` in `scripts/check_example_references.py`).
 
 Only the document is compared: a case's document may name things that no other document
 defines, so a loader that also checks references will report them, and that is not a failure

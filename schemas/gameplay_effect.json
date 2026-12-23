@@ -4,6 +4,9 @@
   "title": "GameplayEffect Definition Schema",
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Appendix B",
   "type": "object",
+  "required": [
+    "name"
+  ],
   "allOf": [
     {
       "if": {
@@ -139,94 +142,6 @@
     {
       "if": {
         "required": [
-          "durationPolicy",
-          "duration"
-        ],
-        "properties": {
-          "duration": {
-            "type": "object",
-            "not": {
-              "required": [
-                "type"
-              ]
-            }
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "durationPolicy"
-          ]
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "duration"
-        ],
-        "properties": {
-          "duration": {
-            "type": "object",
-            "required": [
-              "policy"
-            ],
-            "properties": {
-              "policy": {
-                "const": "Instant"
-              }
-            }
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "grantedTags"
-              ]
-            },
-            {
-              "required": [
-                "grantedAbilities"
-              ]
-            }
-          ]
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "expirationEffects",
-          "duration"
-        ],
-        "properties": {
-          "duration": {
-            "type": "object",
-            "required": [
-              "policy"
-            ]
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "duration": {
-            "properties": {
-              "policy": {
-                "const": "HasDuration"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "required": [
           "description"
         ]
       },
@@ -241,20 +156,6 @@
           }
         }
       }
-    },
-    {
-      "oneOf": [
-        {
-          "required": [
-            "name"
-          ]
-        },
-        {
-          "required": [
-            "id"
-          ]
-        }
-      ]
     }
   ],
   "additionalProperties": false,
@@ -274,10 +175,6 @@
       "type": "string",
       "description": "Unique effect identifier"
     },
-    "id": {
-      "type": "string",
-      "description": "Another spelling of name (§1.3). One of the two is written, not both."
-    },
     "description": {
       "type": "string",
       "description": "Short form of metadata.description (§1.3); not written beside it"
@@ -292,23 +189,10 @@
       ]
     },
     "duration": {
-      "description": "Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive. An object without type is the group {policy, seconds}, short for durationPolicy and duration (§9.2).",
+      "description": "Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive.",
       "allOf": [
         {
-          "if": {
-            "type": "object",
-            "not": {
-              "required": [
-                "type"
-              ]
-            }
-          },
-          "then": {
-            "$ref": "#/$defs/DurationGroup"
-          },
-          "else": {
-            "$ref": "#/$defs/MagnitudeDefinition"
-          }
+          "$ref": "#/$defs/MagnitudeDefinition"
         },
         {
           "exclusiveMinimum": 0,
@@ -325,36 +209,17 @@
         "object",
         "number"
       ],
-      "description": "Periodic execution (§9.3). A number n is the short form of {period: n}. seconds is another spelling of period: one of the two is written.",
+      "description": "Periodic execution (§9.3). A number n is the short form of {period: n}.",
       "exclusiveMinimum": 0,
-      "if": {
-        "type": "object"
-      },
-      "then": {
-        "oneOf": [
-          {
-            "required": [
-              "period"
-            ]
-          },
-          {
-            "required": [
-              "seconds"
-            ]
-          }
-        ]
-      },
+      "required": [
+        "period"
+      ],
       "additionalProperties": false,
       "properties": {
         "period": {
           "type": "number",
           "exclusiveMinimum": 0,
           "description": "Time interval for periodic execution"
-        },
-        "seconds": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "description": "Another spelling of period, in the same tick-time units (§9.3)"
         },
         "executeOnApplication": {
           "type": "boolean",
@@ -620,43 +485,6 @@
     }
   },
   "$defs": {
-    "DurationGroup": {
-      "type": "object",
-      "description": "{policy: P, seconds: n} is durationPolicy: P with duration: n (§9.2). seconds is a count of tick-time units. At least one of the two is written.",
-      "minProperties": 1,
-      "additionalProperties": false,
-      "properties": {
-        "policy": {
-          "type": "string",
-          "enum": [
-            "Instant",
-            "HasDuration",
-            "Infinite"
-          ],
-          "description": "The durationPolicy"
-        },
-        "seconds": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "description": "The duration, a number above 0 in tick-time units"
-        }
-      },
-      "if": {
-        "required": [
-          "policy"
-        ],
-        "properties": {
-          "policy": {
-            "const": "HasDuration"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "seconds"
-        ]
-      }
-    },
     "MagnitudeDefinition": {
       "type": [
         "object",
@@ -807,23 +635,8 @@
       "type": "object",
       "required": [
         "attribute",
+        "operation",
         "magnitude"
-      ],
-      "allOf": [
-        {
-          "oneOf": [
-            {
-              "required": [
-                "operation"
-              ]
-            },
-            {
-              "required": [
-                "op"
-              ]
-            }
-          ]
-        }
       ],
       "additionalProperties": false,
       "properties": {
@@ -837,27 +650,9 @@
             "Add",
             "AddPost",
             "Multiply",
-            "Override",
-            "add",
-            "addPost",
-            "multiply",
-            "override"
+            "Override"
           ],
-          "description": "Mathematical operation to apply. One of operation and op is written, not both. The value may start with a lower-case letter (add is Add); this holds for this property only (§9.4). Add: pre-multiply flat additive (pipeline step 2, before the multiply steps). Multiply: a factor, aggregated per channel at step 4 — 1.25 means +25%, 0.75 means -25% and 1 changes nothing; the channel factor is 1 + the sum of (magnitude - 1). There is no Divide operation: express a 50% reduction as Multiply with magnitude 0.5. AddPost: post-multiply flat additive (pipeline step 5, after all multiply steps; very rare). Override: replaces the computed result at step 6. Step numbers refer to the Current-Value pipeline (§5.3). On an Instant effect each modifier instead writes the Base Value directly in authored order, where Multiply multiplies the base by the magnitude with no channel grouping — so magnitude 1 is the identity (§5.2)."
-        },
-        "op": {
-          "type": "string",
-          "enum": [
-            "Add",
-            "AddPost",
-            "Multiply",
-            "Override",
-            "add",
-            "addPost",
-            "multiply",
-            "override"
-          ],
-          "description": "Another spelling of operation (§9.4). One of the two is written, not both."
+          "description": "Mathematical operation to apply. Add: pre-multiply flat additive (pipeline step 2, before the multiply steps). Multiply: a factor, aggregated per channel at step 4 — 1.25 means +25%, 0.75 means -25% and 1 changes nothing; the channel factor is 1 + the sum of (magnitude - 1). There is no Divide operation: express a 50% reduction as Multiply with magnitude 0.5. AddPost: post-multiply flat additive (pipeline step 5, after all multiply steps; very rare). Override: replaces the computed result at step 6. Step numbers refer to the Current-Value pipeline (§5.3). On an Instant effect each modifier instead writes the Base Value directly in authored order, where Multiply multiplies the base by the magnitude with no channel grouping — so magnitude 1 is the identity (§5.2)."
         },
         "magnitude": {
           "$ref": "#/$defs/MagnitudeDefinition"

@@ -1,4 +1,4 @@
-# label: valid — id is another spelling of the root name (§1.3)
+# label: invalid — a root id is not the format's key; the root writes name (§1.3)
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 id: GE_Heal
 modifiers:

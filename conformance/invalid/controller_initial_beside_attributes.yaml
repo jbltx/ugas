@@ -1,9 +1,0 @@
-# label: invalid — an attributeSets entry writes initial or attributes, not both (§4.6)
-$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
-name: GC_Hero
-attributeSets:
-  - set: Vitals
-    initial: {Health: 100}
-    attributes:
-      - name: Health
-        baseValue: 100

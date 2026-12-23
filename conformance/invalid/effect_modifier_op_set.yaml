@@ -1,5 +1,0 @@
-# label: invalid — set is not an operation: write Override (§9.4)
-$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-name: GE_Heal
-modifiers:
-  - {attribute: Health, op: set, magnitude: 20}

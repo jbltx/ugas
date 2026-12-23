@@ -1,0 +1,25 @@
+{
+  "id": "T23-modifier-op-beside-operation",
+  "title": "An op beside operation is not rewritten: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "op"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "op": "Add",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -10
+        }
+      }
+    ]
+  }
+}

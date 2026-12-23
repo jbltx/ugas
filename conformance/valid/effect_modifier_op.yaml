@@ -1,9 +1,0 @@
-# label: valid — op is another spelling of operation, and the operation may start with a lower-case letter (§9.4)
-$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
-name: GE_Blessing
-durationPolicy: Infinite
-modifiers:
-  - {attribute: Health, op: add, magnitude: 20}
-  - {attribute: Health, op: Multiply, magnitude: 1.5}
-  - {attribute: Armor, operation: override, magnitude: 10}
-  - {attribute: Health, op: addPost, magnitude: 5}

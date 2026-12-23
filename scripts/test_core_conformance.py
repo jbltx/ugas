@@ -4621,7 +4621,7 @@ check("the format schema refuses a removeEffectsWithTags entry that is not a tag
 
 print("== Expiration effects (9.2), series F ==")
 F = sorted(s["id"][:3] for s in by_series["F"])
-check("series F has the eight scenarios F01 to F08", F == [f"F{n:02}" for n in range(1, 9)], f"got {F}")
+check("series F has the seven scenarios F01 to F07", F == [f"F{n:02}" for n in range(1, 8)], f"got {F}")
 
 
 def drop_expiration(scenario):

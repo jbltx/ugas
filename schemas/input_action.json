@@ -5,23 +5,8 @@
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Section 11",
   "type": "object",
   "required": [
+    "name",
     "valueType"
-  ],
-  "allOf": [
-    {
-      "oneOf": [
-        {
-          "required": [
-            "name"
-          ]
-        },
-        {
-          "required": [
-            "id"
-          ]
-        }
-      ]
-    }
   ],
   "additionalProperties": false,
   "properties": {
@@ -36,10 +21,6 @@
     "name": {
       "type": "string",
       "description": "Unique identifier for this action, referenced by inputId on granted abilities"
-    },
-    "id": {
-      "type": "string",
-      "description": "Another spelling of name (§1.3). One of the two is written, not both."
     },
     "valueType": {
       "type": "string",

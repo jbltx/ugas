@@ -1,0 +1,6 @@
+# label: invalid — duration is a magnitude; the policy is written in durationPolicy (§9.2)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Haste
+duration: {policy: HasDuration, seconds: 5}
+modifiers:
+  - {attribute: MoveSpeed, operation: Multiply, magnitude: 1.25}

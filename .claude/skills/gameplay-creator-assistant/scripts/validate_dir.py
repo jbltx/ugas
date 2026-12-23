@@ -30,8 +30,14 @@ The bundle is taken from, in order:
   4. `https://ugas.jbltx.com/<version>/schemas/bundle.json`, where <version> is
      the one the entities name.
 
+A tolerated spelling (a root `id` for `name`, `op` for `operation`, ...) is not part of the
+format, and a schema refuses it. With `check_references.py` beside this script, each one is
+rewritten into the format's spelling before schema validation, and a NOTE names it: the
+set stays valid. `--strict` makes each note on a tolerated spelling a failure; other notes
+never fail.
+
 Usage:
-    validate_dir.py <directory> [--bundle FILE] [--json] [--allow-placeholder]
+    validate_dir.py <directory> [--bundle FILE] [--json] [--allow-placeholder] [--strict]
 
 Exit status: 0 all valid, 1 at least one failure, 2 could not run.
 Requires: pyyaml, jsonschema.
@@ -296,23 +302,22 @@ def place(path: list) -> str:
     return "/".join("*" if isinstance(part, int) else str(part) for part in path)
 
 
-# Keys written twice under two spellings (§1.3, §5.7, §7, §9.4): one of each group is written.
-SPELLINGS = (("name", "id"), ("defaultBaseValue", "default", "base", "initial"), ("tag", "name"),
-             ("operation", "op"))
+# A tolerated spelling and the format's keys it may stand for, at the place that takes them.
+# It is left as written when the rewrite would hide an error (written beside the format's key).
+FORMAT_KEYS = {"id": ("name",), "default": ("defaultBaseValue",), "base": ("defaultBaseValue",),
+               "initial": ("defaultBaseValue", "attributes"), "set": ("name",), "name": ("tag",),
+               "op": ("operation",), "seconds": ("period",), "policy": ("durationPolicy",)}
 
 # A modifier's operation (§9.4), by its value in lower case, and values written for one of them.
 OPERATIONS = {"add": "Add", "addpost": "AddPost", "multiply": "Multiply", "override": "Override",
               "set": "Override", "mul": "Multiply", "mult": "Multiply", "times": "Multiply"}
-
-# A controller's attributeSets entry (§4.6): each pair is one key under two spellings or forms.
-SET_ENTRY_PAIRS = (("name", "set"), ("initial", "attributes"))
 
 
 def key_hint(key: object, allowed: list[str], aliases: dict[str, tuple[str, ...]]) -> str | None:
     if isinstance(key, str) and key in aliases:
         targets = aliases[key]
         if targets == ("defaultBaseValue",):
-            return f"write defaultBaseValue (or default) for {key!r}"
+            return f"write defaultBaseValue for {key!r}"
         listed = " and ".join(targets) if len(targets) < 3 else ", ".join(targets[:-1]) + " and " + targets[-1]
         return f"did you mean {listed} for {key!r}" + ALIAS_NOTES.get(targets[0], "")
     wanted = {canon(a): a for a in allowed}
@@ -324,49 +329,23 @@ def key_hint(key: object, allowed: list[str], aliases: dict[str, tuple[str, ...]
 def hint(error, kind: str | None) -> str | None:
     """A "did you mean" for a schema error, or None. Never changes pass or fail."""
     path = list(error.absolute_path)
-    # An effect's duration group (§9.2) is {policy, seconds}; `type` is the key of a magnitude.
-    group_with_type = "write policy, not type: duration: {policy: HasDuration, seconds: n}"
-    if kind == "gameplay_effect" and path[-1:] == ["duration"]:
-        if isinstance(error.instance, str):
-            policies = {p.lower(): p for p in ("Instant", "HasDuration", "Infinite")}
-            policy = policies.get(error.instance.replace(" ", "").lower())
-            return f"write durationPolicy: {policy}" if policy else "write the number: duration: 3"
-        if (error.validator == "additionalProperties" and isinstance(error.instance, dict)
-                and "type" in error.instance and ("seconds" in error.instance or "policy" in error.instance)):
-            return group_with_type
-    if kind == "gameplay_effect" and path[-2:] == ["duration", "type"] and error.validator == "enum":
-        return group_with_type
+    if kind == "gameplay_effect" and path[-1:] == ["duration"] and isinstance(error.instance, str):
+        policies = {p.lower(): p for p in ("Instant", "HasDuration", "Infinite")}
+        policy = policies.get(error.instance.replace(" ", "").lower())
+        return f"write durationPolicy: {policy}" if policy else "write the number: duration: 3"
     if (kind == "gameplay_effect" and len(path) == 3 and path[0] == "modifiers"
-            and path[2] in ("operation", "op") and error.validator == "enum"
+            and path[2] == "operation" and error.validator == "enum"
             and isinstance(error.instance, str) and error.instance.lower() in OPERATIONS):
         return f"write {OPERATIONS[error.instance.lower()]}"
-    if (kind == "gameplay_effect" and path[-1:] == ["period"] and error.validator == "oneOf"
-            and isinstance(error.instance, dict) and {"period", "seconds"} <= set(error.instance)):
-        return "write period or seconds, not both"
-    # Attributes as a mapping (§6.5): each value is the Attribute, without its name.
-    if kind == "attribute_set" and len(path) == 2 and path[0] == "attributes" and isinstance(path[1], str):
-        if error.validator == "type" and isinstance(error.instance, (int, float)) and not isinstance(error.instance, bool):
-            return f"write {path[1]}: {{default: {error.instance}}}"
-        if error.validator == "not" and isinstance(error.instance, dict) and "name" in error.instance:
-            return "the key is the Attribute's name: leave name out"
-    # A controller's initial (§4.6) maps each Attribute name to its Base Value.
-    if (kind == "gameplay_controller" and path[-1:] == ["initial"] and error.validator == "type"
-            and isinstance(error.instance, list)):
-        return "write initial as a mapping: initial: {Health: 100}"
-    if kind == "gameplay_controller" and error.validator == "not" and isinstance(error.instance, dict):
-        for pair in SET_ENTRY_PAIRS:
-            if set(pair) <= set(error.instance) and set(pair) <= set(error.validator_value.get("required", [])):
-                return f"write {' or '.join(pair)}, not both"
-    if error.validator == "oneOf" and isinstance(error.instance, dict):
-        for group in SPELLINGS:
-            written = [k for k in group if k in error.instance]
-            if len(written) > 1:
-                return (f"write {' or '.join(written)}, not both" if len(written) == 2
-                        else f"write one of {', '.join(written)}")
+    # attributes is a list (§6.5); a mapping the tools could not rewrite is reported here.
+    if (kind == "attribute_set" and path == ["attributes"] and error.validator == "type"
+            and isinstance(error.instance, dict)):
+        return "write attributes as a list: - {name: Health, defaultBaseValue: 100}"
     if error.validator == "additionalProperties" and isinstance(error.instance, dict):
         allowed = list(error.schema.get("properties", {}))
         aliases = ALIASES.get(kind or "", {}).get(place(path), {})
-        hints = [key_hint(k, allowed, aliases) for k in error.instance if k not in allowed]
+        hints = [spelling_hint(k, allowed, error.instance) or key_hint(k, allowed, aliases)
+                 for k in error.instance if k not in allowed]
         hints = [h for h in hints if h]
         return "; ".join(hints) or None
     if error.validator == "not" and isinstance(error.instance, dict):
@@ -375,8 +354,14 @@ def hint(error, kind: str | None) -> str | None:
             return "write effects or tasks, not both"
         if "period" in doc and "duration" not in doc and "durationPolicy" not in doc:
             return "an effect with a period writes a duration or durationPolicy: Infinite"
-        if "durationPolicy" in doc and isinstance(doc.get("duration"), dict) and "type" not in doc["duration"]:
-            return "write the policy once: durationPolicy beside a number duration, or the group {policy, seconds}"
+    return None
+
+
+def spelling_hint(key: object, allowed: list[str], instance: dict) -> str | None:
+    """For a tolerated spelling left as written: the format's key to write instead."""
+    for target in FORMAT_KEYS.get(key, ()) if isinstance(key, str) else ():
+        if target in allowed:
+            return f"write {target}, not {key}" if target in instance else f"write {target} for {key!r}"
     return None
 
 
@@ -442,12 +427,29 @@ def check_references(directory: Path, documents: list[dict], notes: list[dict] |
                 if note:
                     message = f"{doc.get('name')}: Multiply on {checker.mapping(modifier).get('attribute')} {note}"
                     notes.append({"path": src, "message": message})
-        # A tolerated spelling (a root `id`, `op`, `multiply`, ...) is valid: a note names the
-        # format's spelling. The notes come from the checker, so both read the same.
-        for note in checker.form_notes(entities):
-            path, _, message = note.partition(": ")
-            notes.append({"path": path, "message": message})
     return "checked", failures
+
+
+def format_spellings(documents: list[dict], notes: list[dict]) -> list[dict]:
+    """The documents with each tolerated spelling rewritten into the format's (a root `id`
+    as `name`, `op` as `operation`, ...), and one note per spelling, in the checker's words.
+    Without check_references.py beside this script, the documents as written."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import check_references as checker
+    except ImportError:
+        return documents
+    entities: dict = {}
+    spelled = []
+    for doc in documents:
+        kind = document_type(doc["entity"])
+        if kind is not None:
+            entities.setdefault(kind, []).append((doc["path"], doc["entity"]))
+        spelled.append({**doc, "entity": checker.format_spelling(doc["entity"], kind)})
+    for note in checker.form_notes(entities):
+        path, _, message = note.partition(": ")
+        notes.append({"path": path, "message": message})
+    return spelled
 
 
 def multiply_hint(version: str, directory: str) -> str:
@@ -461,7 +463,7 @@ def multiply_hint(version: str, directory: str) -> str:
 
 def holds_multiply(documents: list[dict]) -> bool:
     """Whether some document of the set holds a `Multiply` modifier: its `operation`, or
-    `op`, another spelling of it, is `Multiply` or `multiply` (§9.4)."""
+    `op`, a tolerated spelling of it, is `Multiply` or `multiply` (§9.4)."""
     for doc in documents:
         modifiers = doc["entity"].get("modifiers") if isinstance(doc["entity"], dict) else None
         for modifier in modifiers if isinstance(modifiers, list) else []:
@@ -493,6 +495,10 @@ def run(args: argparse.Namespace) -> dict:
         bundle, bundle_source = None, "none"
         failures.append({"path": ".", "message": f"schema validation did not run: {exc}"})
 
+    written = documents
+    spelling_start = len(notes)
+    documents = format_spellings(documents, notes)
+    spelling_notes = notes[spelling_start:]
     if bundle is not None:
         bundle_id = BUNDLE_ID.match(str(bundle.get("$id", "")))
         bundle_version = bundle_id.group("version") if bundle_id else None
@@ -500,11 +506,13 @@ def run(args: argparse.Namespace) -> dict:
             failures.append({
                 "path": ".",
                 "message": f"documents target {version} but the bundle is {bundle_version} ({bundle_source})"
-                + (multiply_hint(version, args.directory) if holds_multiply(documents) else ""),
+                + (multiply_hint(version, args.directory) if holds_multiply(written) else ""),
             })
         failures += validate_schema(documents, bundle)
     references, reference_failures = check_references(directory, documents, notes)
     failures += reference_failures
+    if getattr(args, "strict", False):
+        failures += [{"path": n["path"], "message": f"{n['message']} (--strict)"} for n in spelling_notes]
 
     return {
         "directory": str(directory),
@@ -528,6 +536,10 @@ def main() -> int:
     parser.add_argument(
         "--allow-placeholder", action="store_true",
         help=f"accept {PLACEHOLDER} in $schema (only correct inside the UGAS repository)",
+    )
+    parser.add_argument(
+        "--strict", action="store_true",
+        help="fail on each note on a tolerated spelling",
     )
     args = parser.parse_args()
     try:
