@@ -120,7 +120,7 @@ A string that looks like one of these is written in quotes (`'010'`, `"yes"`). P
 
 #### Document Type
 
-Each document names its type with the root property `kind`, whose value is fixed per type: `AttributeSet` (`attribute_set`), `TagRegistry` (`gameplay_tag`), `GameplayEffect` (`gameplay_effect`), `GameplayAbility` (`gameplay_ability`), `GameplayController` (`gameplay_controller`), `Curve` (`curve`), `Scene` (`scene`), `InputAction` (`input_action`), `InputActionSet` (`input_action_set`), `InputMapping` (`input_mapping`), `InputModifier` (`input_modifier`), `GCSnapshot` (`gc_snapshot`) and `WorldSave` (`world_save`). `kind` is optional. When it is present, it decides the type. A document with no `kind` is typed by its `$schema`, the URL of its schema. A runtime does not validate a document against the URL in `$schema`. When a document has both, the document is read as its `kind`; when its `$schema` is not the canonical URL of that `` kind’s schema (`https://ugas.jbltx.com/<version>/schemas/<type>.json ``, any version), because it names another type or is not a canonical URL at all, a tool SHOULD report the mismatch as a note and MUST NOT refuse the document for it. A `kind` that is no known type, or that names another type than the one the document’s place expects, is refused, even with a valid `$schema`; a standalone file has no such place, so its `kind` is its type. A document embedded in another (a configuration in a scenario’s world, a snapshot in a world save) is read as the type its place expects; a file that has neither `kind` nor `$schema` is refused. `$schema` is what pins the spec version of a file; a file typed only by `kind` pins none.
+Each document names its type with the root property `kind`, whose value is fixed per type: `AttributeSet` (`attribute_set`), `TagRegistry` (`gameplay_tag`), `GameplayEffect` (`gameplay_effect`), `GameplayAbility` (`gameplay_ability`), `GameplayController` (`gameplay_controller`), `Curve` (`curve`), `Scene` (`scene`), `InputAction` (`input_action`), `InputActionSet` (`input_action_set`), `InputMapping` (`input_mapping`), `InputModifier` (`input_modifier`), `GCSnapshot` (`gc_snapshot`) and `WorldSave` (`world_save`). Three types also take a short value: `Effect` is `GameplayEffect`, `Ability` is `GameplayAbility` and `Controller` is `GameplayController`; a short value is the same document as the long one, so a runtime MUST read them alike. No other type has one. `kind` is optional. When it is present, it decides the type. A document with no `kind` is typed by its `$schema`, the URL of its schema. A runtime does not validate a document against the URL in `$schema`. When a document has both, the document is read as its `kind`; when its `$schema` is not the canonical URL of that `` kind’s schema (`https://ugas.jbltx.com/<version>/schemas/<type>.json ``, any version), because it names another type or is not a canonical URL at all, a tool SHOULD report the mismatch as a note and MUST NOT refuse the document for it. A `kind` that is no known type, or that names another type than the one the document’s place expects, is refused, even with a valid `$schema`; a standalone file has no such place, so its `kind` is its type. A document embedded in another (a configuration in a scenario’s world, a snapshot in a world save) is read as the type its place expects; a file that has neither `kind` nor `$schema` is refused. `$schema` is what pins the spec version of a file; a file typed only by `kind` pins none.
 
 ### 1.4 Normative References
 
@@ -944,7 +944,7 @@ A GC holds an Attribute only as a member of a registered set. A controller confi
 #### Combat Attribute Set
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: "CombatAttributeSet"
 attributes:
   - name: "Health"
@@ -981,7 +981,7 @@ attributes:
 #### Movement Attribute Set
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: "MovementAttributeSet"
 attributes:
   - name: "MoveSpeed"
@@ -1007,7 +1007,7 @@ attributes:
 #### Vehicle Attribute Set
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: "VehicleAttributeSet"
 attributes:
   - name: "EngineTorque"
@@ -1038,7 +1038,7 @@ attributes:
 Attributes MAY reference Attributes from other registered sets:
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: "DerivedStatsSet"
 dependencies:
   - "CombatAttributeSet"
@@ -1052,7 +1052,7 @@ There is no expression language for derived Attributes. An Attribute that follow
 
 ``` yaml
 # MaxHealth = 100 + 10 per point of Vitality (Vitality is declared in CombatAttributeSet)
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_Derived_MaxHealth"
 durationPolicy: Infinite
 modifiers:
@@ -1297,7 +1297,7 @@ TagDefinition:
 Tag definitions MAY be collected in a tag registry:
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   - tag: "State.Debuff.Stunned"
     description: "Actor is unable to perform actions"
@@ -1612,7 +1612,7 @@ Costs and Cooldowns are NOT separate variables but are implemented as specialize
 #### Cost Effect Pattern
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_Fireball_Cost"
 durationPolicy: Instant
 modifiers:
@@ -1628,7 +1628,7 @@ modifiers:
 #### Cooldown Effect Pattern
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_Fireball_Cooldown"
 durationPolicy: HasDuration
 duration:
@@ -1641,7 +1641,7 @@ grantedTags:
 This pattern enables external modification of costs and cooldowns. Because the cost above reads the caster’s `ManaCostMultiplier` attribute (default Base Value `1.0`), a "Mana Efficiency" buff lowers every cost authored this way by modifying that one attribute:
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_ManaEfficiency_Buff"
 durationPolicy: HasDuration
 duration:
@@ -1738,11 +1738,17 @@ Ability:
     - type: string                # Task type name (§10.8)
       params: object              # Task-specific parameters
 
+  effects:                        # Short form of tasks; not written beside them
+    - effect: string              # Effect name; a string entry is {effect: <string>}
+      target: enum                # Self (default) | Target
+
   metadata:
     displayName: string
     description: string
     icon: string
 ```
+
+An ability whose tasks only apply effects MAY write `effects` instead of `tasks`, a list of at least one entry. Each entry is an effect name, or `{effect, target}` with `target` `Self` (the default: the GC that owns the ability) or `Target`. The list is the short form of a `tasks` list with one task per entry, in listed order: `ApplyEffectToOwner` for `Self` and `ApplyEffectToTarget` for `Target`, each with `params: {effectClass: <effect>}` and nothing else (§10.8). `effects: [GE_ManaSurge, {effect: GE_FireballDamage, target: Target}]` is the same document as that `tasks` list, so a runtime MUST read them alike. A document does not write both `effects` and `tasks`.
 
 ### 8.8 Asynchronous Validation and Predicted Activation
 
@@ -1987,6 +1993,8 @@ Modify the Current Value for a specified duration. When the timer expires, the m
 Infinite Effects  
 Modify the Current Value indefinitely until explicitly removed. Classic examples: passive auras, equipment bonuses, persistent status effects.
 
+`durationPolicy` MAY be left out: an effect without it is `HasDuration` when it has a `duration`, and `Instant` when it has none. `Infinite` is always written. Such an effect is the same document as the one with the inferred policy written, so a runtime MUST read them alike, and every rule for that policy holds for it. An effect with a `period` writes a `duration` or `durationPolicy: Infinite`; one with a `period` and neither `duration` nor `durationPolicy` is invalid.
+
 A durational effect that declares a `period` (§9.3) is the exception to "Base Value unchanged": its `Add`, `AddPost` and `Override` modifiers are not held as Current-Value modifiers. Each periodic execution writes them to the Base Value like an Instant effect, and those writes do **not** revert when the effect ends. Its `Multiply` modifiers, if any, are never executed: they stay ordinary Current-Value modifiers for as long as the effect is active (§5.2). This is what makes a damage-over-time effect deal damage rather than lend it.
 
 > [!NOTE]
@@ -2028,6 +2036,8 @@ struct PeriodicSettings {
 }
 ```
 
+A `period` MAY be written as a number: `period: 1.0` is the short form of `period: { period: 1.0 }`. It is the same document as that long form, so a runtime MUST read them alike.
+
 Periodic effects behave like repeated Instant effects within a duration container. A periodic effect’s `Add`, `AddPost` and `Override` modifiers are not Current-Value modifiers: each execution writes them to the Base Value (§5.2), and those writes are permanent.
 
 #### Timing (normative)
@@ -2062,7 +2072,7 @@ Let $`t_0`$ be the time the instance became active, $`P`$ its period and $`D`$ i
 > Two runtimes with different time resolutions can order differently two events that are closer together than the larger of the two. Content whose outcome depends on the order of such events is not portable.
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_Poison"
 durationPolicy: HasDuration
 duration:
@@ -2565,7 +2575,7 @@ Generated effects have no authored definition, are never serialized (§14) and a
 A generated effect has no rank among the running instances (§9.3 rule 4). It has no Modifier, no execution and no expiry, so no rule reads one, and a save holds none for it (§14.3.5). Where generated effects are removed with others, the rule that removes them fixes their place: a region’s exit (§17.4), a destruction (§4.3).
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_Burning"
 durationPolicy: HasDuration
 duration:
@@ -2610,7 +2620,7 @@ struct AbilityGrant {
 ```
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_FireSword_Equipped"
 durationPolicy: Infinite
 grantedAbilities:
@@ -3127,6 +3137,8 @@ Each task is authored as `{ type, params }`. The table lists every `params` key;
 | `ApplyEffectToTarget` | `effectClass` (required), `maxRange`, `affiliation`, `requireTags`, `excludeTags` | Instantaneous. Applies the effect to one target, selected as described below. If no target is selected, nothing is applied and the sequence continues. |
 | `ApplyEffectToActorsInRadius` | `effectClass` (required), `radius` (required, number \> 0), `affiliation`, `requireTags`, `excludeTags`, `maxTargets` | Instantaneous. Applies the effect to every GC returned by `OverlapSphere` (§17.2) around the owner’s anchor, ordered by distance then creation order and truncated to `maxTargets` when it is greater than `0` (the §17.3 order). An owner without an anchor affects nobody. |
 | `WaitAny` | `tasks` (required, one or more task definitions) | Activates every child, completes when the first one completes, cancels the rest (§10.7). |
+
+An ability’s `effects` list (§8.7) is a list of these tasks: each entry is `ApplyEffectToOwner` (`target: Self`, the default) or `ApplyEffectToTarget` (`target: Target`) with only its `effectClass`, so the defaults above hold for it.
 
 #### Target selection
 
@@ -3700,7 +3712,7 @@ Gameplay Cues enforce strict separation between Mechanics and Aesthetics. This s
 Cues are triggered by Tags following the `GameplayCue.*` convention:
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_FireDamage"
 durationPolicy: Instant
 modifiers:
@@ -4957,7 +4969,7 @@ Normative:
 #### Effect Definition
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_BasicDamage"
 durationPolicy: Instant
 modifiers:
@@ -5024,7 +5036,7 @@ class HealthObserver implements IAttributeChangeObserver {
 #### Temporary Modifier
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_StrengthBuff"
 durationPolicy: HasDuration
 duration:
@@ -5230,7 +5242,7 @@ A distributed data set — a genre pack, a sample, a title’s exported definiti
 #### Movement Attributes
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: "PlatformerMovementSet"
 attributes:
   - name: "GravityScale"
@@ -5325,7 +5337,7 @@ The class above is a code-defined ability. The same jump can be authored as data
 #### Power-Up Effects
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_SuperMushroom"
 durationPolicy: Infinite
 grantedTags:
@@ -5342,7 +5354,7 @@ gameplayCues:
 # The extra hit point is a separate Instant effect. As a modifier on the Infinite
 # effect above it would be a permanent +1 on the Current Value, and Health could
 # never be reduced below 1 while the power-up lasted.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_SuperMushroom_Heal"
 durationPolicy: Instant
 modifiers:
@@ -5358,7 +5370,7 @@ modifiers:
 #### Vehicle Attribute Sets
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: "VehiclePerformanceSet"
 attributes:
   - name: "EngineTorque"
@@ -5393,7 +5405,7 @@ attributes:
 #### Biome-Based Area Effects
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_Biome_Mud"
 durationPolicy: Infinite
 applicationRequiredTags:
@@ -5412,7 +5424,7 @@ modifiers:
 grantedTags:
   - "Surface.Mud"
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_Biome_Asphalt"
 durationPolicy: Infinite
 applicationRequiredTags:
@@ -5480,7 +5492,7 @@ Three canonical buckets:
 
 ``` yaml
 # GE_Weapon_FireSword.yaml — item that grants a fire damage bonus
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: "GE_Weapon_FireSword"
 durationPolicy: Infinite
 modifiers:
@@ -5641,7 +5653,7 @@ class ItemEquipSystem {
 #### Grid Cell Attributes
 
 ``` yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: "PuzzleCellSet"
 attributes:
   - name: "CellValue"
@@ -6354,7 +6366,7 @@ All `$schema` URLs in UGAS data files use the pattern:
 
     https://ugas.jbltx.com/{version}/schemas/{schema-name}.json
 
-Where `{version}` is the published UGAS release the data file was authored against (e.g. `v1.0.0-draft.32`). This is the canonical, resolvable URL: it is served by the docs site, and each schema’s own `$id` is set to the same URL, so an authored file’s `$schema` both identifies and (when a network is available) resolves to the exact schema it was validated against. Each released version MUST maintain stable schema URLs — schemas at a given version MUST NOT be modified after release.
+Where `{version}` is the published UGAS release the data file was authored against (e.g. `v1.0.0-draft.33`). This is the canonical, resolvable URL: it is served by the docs site, and each schema’s own `$id` is set to the same URL, so an authored file’s `$schema` both identifies and (when a network is available) resolves to the exact schema it was validated against. Each released version MUST maintain stable schema URLs — schemas at a given version MUST NOT be modified after release.
 
 Data files SHOULD pin to the exact UGAS version they were authored against. Tooling that processes UGAS data files SHOULD validate against the schema the file names by `kind` or `$schema`; because a `$schema` value is a stable **identifier**, validators MAY resolve it offline (e.g. against the version’s bundled schema set) rather than over the network, and SHOULD fail clearly when the schema cannot be resolved rather than silently skipping validation.
 
@@ -6362,7 +6374,7 @@ Data files SHOULD pin to the exact UGAS version they were authored against. Tool
 
 ``` yaml
 # Gameplay Controller Interface Schema Definition
-# Based on UGAS Specification v1.0.0-draft.32 - Section 4
+# Based on UGAS Specification v1.0.0-draft.33 - Section 4
 
 type: object
 # A controller CONFIGURATION (§4.6): what a GC is created from. It holds no saved state; a save is
@@ -6377,8 +6389,10 @@ properties:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayController
-    description: Type of this document (GameplayController); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayController
+      - Controller
+    description: Type of this document (GameplayController, or its short value Controller); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: "Unique identifier of this controller configuration; scene placements reference it (§18.2)"
@@ -6512,7 +6526,7 @@ properties:
 
 ``` yaml
 # AttributeSet Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Appendix B
+# Based on UGAS Specification v1.0.0-draft.33 - Appendix B
 
 type: object
 required:
@@ -6595,19 +6609,25 @@ $defs:
 
 ``` yaml
 # Ability Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Appendix B
+# Based on UGAS Specification v1.0.0-draft.33 - Appendix B
 
 type: object
 required:
   - name
 additionalProperties: false
+not:
+  required:
+    - effects
+    - tasks
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayAbility
-    description: Type of this document (GameplayAbility); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayAbility
+      - Ability
+    description: Type of this document (GameplayAbility, or its short value Ability); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: Unique identifier for this ability
@@ -6698,6 +6718,29 @@ properties:
     description: Task sequence run in declaration order after Commit (§10.7). Core task types and their params are defined in §10.8.
     items:
       $ref: "#/$defs/Task"
+  effects:
+    type: array
+    minItems: 1
+    description: "Short form of tasks (§8, §10.8): one task per entry, in listed order; target Self is ApplyEffectToOwner, Target is ApplyEffectToTarget. Not written beside tasks."
+    items:
+      type:
+        - object
+        - string
+      description: "A string is the short form of {effect: <string>}"
+      required:
+        - effect
+      additionalProperties: false
+      properties:
+        effect:
+          type: string
+          description: GameplayEffect class reference
+        target:
+          type: string
+          enum:
+            - Self
+            - Target
+          default: Self
+          description: "Self: the GC that owns the ability (ApplyEffectToOwner); Target: the activation's target (ApplyEffectToTarget)"
   metadata:
     type: object
     additionalProperties: false
@@ -6989,12 +7032,11 @@ $defs:
 
 ``` yaml
 # GameplayEffect Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Appendix B
+# Based on UGAS Specification v1.0.0-draft.33 - Appendix B
 
 type: object
 required:
   - name
-  - durationPolicy
 allOf:
   - if:
       required:
@@ -7031,19 +7073,49 @@ allOf:
       properties:
         durationPolicy:
           const: HasDuration
+  # Without durationPolicy, the inferred policy (§9.2): Instant when there is no duration,
+  # so no granted tags, granted abilities or period; and expirationEffects needs a duration (HasDuration).
+  - if:
+      not:
+        anyOf:
+          - required:
+              - durationPolicy
+          - required:
+              - duration
+    then:
+      not:
+        anyOf:
+          - required:
+              - grantedTags
+          - required:
+              - grantedAbilities
+          - required:
+              - period
+  - if:
+      required:
+        - expirationEffects
+    then:
+      anyOf:
+        - required:
+            - durationPolicy
+        - required:
+            - duration
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayEffect
-    description: Type of this document (GameplayEffect); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayEffect
+      - Effect
+    description: Type of this document (GameplayEffect, or its short value Effect); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: Unique effect identifier
   durationPolicy:
     type: string
+    description: "Optional: when absent it is HasDuration if the document has duration, else Instant (§9.2). Infinite is always written."
     enum:
       - Instant
       - HasDuration
@@ -7057,7 +7129,11 @@ properties:
           value:
             exclusiveMinimum: 0
   period:
-    type: object
+    type:
+      - object
+      - number
+    description: "Periodic execution (§9.3). A number n is the short form of {period: n}."
+    exclusiveMinimum: 0
     required:
       - period
     additionalProperties: false
@@ -7397,7 +7473,7 @@ $defs:
 
 ``` yaml
 # Curve Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Section 9.4.2
+# Based on UGAS Specification v1.0.0-draft.33 - Section 9.4.2
 
 type: object
 required:
@@ -7450,7 +7526,7 @@ properties:
 
 ``` yaml
 # Tag Registry Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Appendix B
+# Based on UGAS Specification v1.0.0-draft.33 - Appendix B
 
 type: object
 required:
@@ -7491,7 +7567,7 @@ properties:
 
 ``` yaml
 # Input Action Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Section 11
+# Based on UGAS Specification v1.0.0-draft.33 - Section 11
 
 type: object
 required:
@@ -7574,7 +7650,7 @@ properties:
 
 ``` yaml
 # Input Action Set Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Section 11
+# Based on UGAS Specification v1.0.0-draft.33 - Section 11
 
 type: object
 required:
@@ -7657,7 +7733,7 @@ properties:
 
 ``` yaml
 # Input Mapping Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Section 11
+# Based on UGAS Specification v1.0.0-draft.33 - Section 11
 
 type: object
 required:
@@ -8009,7 +8085,7 @@ $defs:
 
 ``` yaml
 # Input Modifier Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Section 11
+# Based on UGAS Specification v1.0.0-draft.33 - Section 11
 
 type: object
 required:
@@ -8182,7 +8258,7 @@ properties:
 
 ``` yaml
 # Scene Composition Schema Definition
-# Based on UGAS Specification v1.0.0-draft.32 - Section 18
+# Based on UGAS Specification v1.0.0-draft.33 - Section 18
 
 type: object
 required:
@@ -8435,7 +8511,7 @@ properties:
 
 ``` yaml
 # GC Snapshot Schema Definition
-# Based on UGAS Specification v1.0.0-draft.32 - Section 14.2. A state document: a runtime writes it, no author does
+# Based on UGAS Specification v1.0.0-draft.33 - Section 14.2. A state document: a runtime writes it, no author does
 
 type: object
 required:
@@ -8745,7 +8821,7 @@ $defs:
 
 ``` yaml
 # World Save Schema Definition
-# Based on UGAS Specification v1.0.0-draft.32 - Section 14.6. A state document: a runtime writes it, no author does
+# Based on UGAS Specification v1.0.0-draft.33 - Section 14.6. A state document: a runtime writes it, no author does
 
 type: object
 required:
@@ -9227,7 +9303,7 @@ The following YAML schemas define the data format for each UGAS entity type.
 
 ```yaml
 # AttributeSet Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Appendix B
+# Based on UGAS Specification v1.0.0-draft.33 - Appendix B
 
 type: object
 required:
@@ -9310,7 +9386,7 @@ $defs:
 
 ```yaml
 # Curve Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Section 9.4.2
+# Based on UGAS Specification v1.0.0-draft.33 - Section 9.4.2
 
 type: object
 required:
@@ -9363,19 +9439,25 @@ properties:
 
 ```yaml
 # Ability Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Appendix B
+# Based on UGAS Specification v1.0.0-draft.33 - Appendix B
 
 type: object
 required:
   - name
 additionalProperties: false
+not:
+  required:
+    - effects
+    - tasks
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayAbility
-    description: Type of this document (GameplayAbility); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayAbility
+      - Ability
+    description: Type of this document (GameplayAbility, or its short value Ability); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: Unique identifier for this ability
@@ -9466,6 +9548,29 @@ properties:
     description: Task sequence run in declaration order after Commit (§10.7). Core task types and their params are defined in §10.8.
     items:
       $ref: "#/$defs/Task"
+  effects:
+    type: array
+    minItems: 1
+    description: "Short form of tasks (§8, §10.8): one task per entry, in listed order; target Self is ApplyEffectToOwner, Target is ApplyEffectToTarget. Not written beside tasks."
+    items:
+      type:
+        - object
+        - string
+      description: "A string is the short form of {effect: <string>}"
+      required:
+        - effect
+      additionalProperties: false
+      properties:
+        effect:
+          type: string
+          description: GameplayEffect class reference
+        target:
+          type: string
+          enum:
+            - Self
+            - Target
+          default: Self
+          description: "Self: the GC that owns the ability (ApplyEffectToOwner); Target: the activation's target (ApplyEffectToTarget)"
   metadata:
     type: object
     additionalProperties: false
@@ -9757,7 +9862,7 @@ $defs:
 
 ```yaml
 # Gameplay Controller Interface Schema Definition
-# Based on UGAS Specification v1.0.0-draft.32 - Section 4
+# Based on UGAS Specification v1.0.0-draft.33 - Section 4
 
 type: object
 # A controller CONFIGURATION (§4.6): what a GC is created from. It holds no saved state; a save is
@@ -9772,8 +9877,10 @@ properties:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayController
-    description: Type of this document (GameplayController); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayController
+      - Controller
+    description: Type of this document (GameplayController, or its short value Controller); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: "Unique identifier of this controller configuration; scene placements reference it (§18.2)"
@@ -9907,12 +10014,11 @@ properties:
 
 ```yaml
 # GameplayEffect Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Appendix B
+# Based on UGAS Specification v1.0.0-draft.33 - Appendix B
 
 type: object
 required:
   - name
-  - durationPolicy
 allOf:
   - if:
       required:
@@ -9949,19 +10055,49 @@ allOf:
       properties:
         durationPolicy:
           const: HasDuration
+  # Without durationPolicy, the inferred policy (§9.2): Instant when there is no duration,
+  # so no granted tags, granted abilities or period; and expirationEffects needs a duration (HasDuration).
+  - if:
+      not:
+        anyOf:
+          - required:
+              - durationPolicy
+          - required:
+              - duration
+    then:
+      not:
+        anyOf:
+          - required:
+              - grantedTags
+          - required:
+              - grantedAbilities
+          - required:
+              - period
+  - if:
+      required:
+        - expirationEffects
+    then:
+      anyOf:
+        - required:
+            - durationPolicy
+        - required:
+            - duration
 additionalProperties: false
 properties:
   $schema:
     type: string
     description: Schema URL this document declares; ignored by runtimes
   kind:
-    const: GameplayEffect
-    description: Type of this document (GameplayEffect); optional when $schema names it, and decides when both are present
+    enum:
+      - GameplayEffect
+      - Effect
+    description: Type of this document (GameplayEffect, or its short value Effect); optional when $schema names it, and decides when both are present
   name:
     type: string
     description: Unique effect identifier
   durationPolicy:
     type: string
+    description: "Optional: when absent it is HasDuration if the document has duration, else Instant (§9.2). Infinite is always written."
     enum:
       - Instant
       - HasDuration
@@ -9975,7 +10111,11 @@ properties:
           value:
             exclusiveMinimum: 0
   period:
-    type: object
+    type:
+      - object
+      - number
+    description: "Periodic execution (§9.3). A number n is the short form of {period: n}."
+    exclusiveMinimum: 0
     required:
       - period
     additionalProperties: false
@@ -10315,7 +10455,7 @@ $defs:
 
 ```yaml
 # Tag Registry Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Appendix B
+# Based on UGAS Specification v1.0.0-draft.33 - Appendix B
 
 type: object
 required:
@@ -10356,7 +10496,7 @@ properties:
 
 ```yaml
 # GC Snapshot Schema Definition
-# Based on UGAS Specification v1.0.0-draft.32 - Section 14.2. A state document: a runtime writes it, no author does
+# Based on UGAS Specification v1.0.0-draft.33 - Section 14.2. A state document: a runtime writes it, no author does
 
 type: object
 required:
@@ -10666,7 +10806,7 @@ $defs:
 
 ```yaml
 # Input Action Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Section 11
+# Based on UGAS Specification v1.0.0-draft.33 - Section 11
 
 type: object
 required:
@@ -10749,7 +10889,7 @@ properties:
 
 ```yaml
 # Input Action Set Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Section 11
+# Based on UGAS Specification v1.0.0-draft.33 - Section 11
 
 type: object
 required:
@@ -10832,7 +10972,7 @@ properties:
 
 ```yaml
 # Input Mapping Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Section 11
+# Based on UGAS Specification v1.0.0-draft.33 - Section 11
 
 type: object
 required:
@@ -11184,7 +11324,7 @@ $defs:
 
 ```yaml
 # Input Modifier Definition Schema
-# Based on UGAS Specification v1.0.0-draft.32 - Section 11
+# Based on UGAS Specification v1.0.0-draft.33 - Section 11
 
 type: object
 required:
@@ -11357,7 +11497,7 @@ properties:
 
 ```yaml
 # Scene Composition Schema Definition
-# Based on UGAS Specification v1.0.0-draft.32 - Section 18
+# Based on UGAS Specification v1.0.0-draft.33 - Section 18
 
 type: object
 required:
@@ -11610,7 +11750,7 @@ properties:
 
 ```yaml
 # World Save Schema Definition
-# Based on UGAS Specification v1.0.0-draft.32 - Section 14.6. A state document: a runtime writes it, no author does
+# Based on UGAS Specification v1.0.0-draft.33 - Section 14.6. A state document: a runtime writes it, no author does
 
 type: object
 required:
@@ -12024,7 +12164,7 @@ The following YAML files are concrete examples of UGAS entity definitions.
 # These are configurations, not snapshots: no handles, no current values. ownedTags are tags the
 # controller always has; they are granted through a runtime-generated Infinite effect (§4.3).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: PlayerCharacter
 ownerActor:
   actorType: PlayerState
@@ -12048,7 +12188,7 @@ replicationMode: Mixed
 metadata:
   displayName: Player Character
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: Goblin
 ownerActor:
   actorType: Enemy
@@ -12076,7 +12216,7 @@ metadata:
 # The lava pit shows both region forms (§17.4): an effect applied on entry and removed on exit,
 # and the grantedTags shorthand.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/scene.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/scene.json
 name: Arena
 placements:
   - controller: PlayerCharacter
@@ -12115,7 +12255,7 @@ spawnPoints:
 ## Example: Async Abilities
 
 ```yaml
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: ServerValidatedAbility
 asyncValidation:
   required: true
@@ -12123,7 +12263,7 @@ asyncValidation:
   timeoutMs: 5000
   predicted: false
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: PredictedValidatedAbility
 asyncValidation:
   required: true
@@ -12138,7 +12278,7 @@ asyncValidation:
 # Example: Attribute Set
 # A small set of combat statistics shared by the example controllers.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: CombatStatsSet
 attributes:
   - name: AttackPower
@@ -12161,7 +12301,7 @@ metadata:
 # curve reads as damage: 25 at level 1, 60 at level 5, 42.5 at level 3 (halfway between the two
 # points around it) and 90 from level 10 up.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/curve.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/curve.json
 name: DamageByLevel
 points:
   - { in: 1, out: 25 }
@@ -12179,7 +12319,7 @@ metadata:
 # Demonstrates an instant effect that reduces health. The amount scales with the level the effect
 # is applied at: Value × Curve(Level), so -25 at level 1 and -60 at level 5 (§9.4.2).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: SimpleDamageEffect
 durationPolicy: Instant
 modifiers:
@@ -12199,7 +12339,7 @@ gameplayCues:
 # Example: Fire Action (Shooter)
 # Demonstrates a digital combat action with press-to-activate trigger behavior
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Fire
 valueType: Digital
 triggerBehavior: OnPressed
@@ -12223,7 +12363,7 @@ metadata:
 # an ApplyEffectToTarget on the nearest hostile controller in range (§10.8). Who is hostile is
 # answered by the team model (§17.2).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: FireballAbility
 abilityTags:
   - Ability.Magic.Fireball
@@ -12270,7 +12410,7 @@ metadata:
 # Example: Fireball Cooldown Effect
 # Demonstrates an ability cooldown as a duration effect granting a cooldown tag (§8.5)
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: FireballCooldown_5s
 durationPolicy: HasDuration
 duration:
@@ -12288,7 +12428,7 @@ grantedTags:
 # the modifier a periodic execution that writes the Base Value (§9.3); the granted tag lasts as
 # long as the effect does.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: LavaBurnEffect
 durationPolicy: Infinite
 period:
@@ -12316,7 +12456,7 @@ metadata:
 # Example: Mana Cost Effect
 # Demonstrates an ability cost as an instant effect (§8.5): the Fireball's Cost
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: ManaCostEffect_25
 durationPolicy: Instant
 modifiers:
@@ -12333,7 +12473,7 @@ modifiers:
 # Example: Mouse Sensitivity Modifier
 # Demonstrates a user-configurable per-axis sensitivity multiplier for mouse look
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: MouseSensitivity
 type: Sensitivity
 params:
@@ -12352,7 +12492,7 @@ metadata:
 # Example: OnFoot Action Set (Shooter)
 # Demonstrates tag-driven activation with input buffering
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: OnFoot
 actions:
   - Move
@@ -12387,7 +12527,7 @@ metadata:
 # The rest of the OnFoot set's actions (Fire lives in fire_action.yaml), one per document.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Move
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -12401,7 +12541,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Look
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -12415,7 +12555,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Aim
 valueType: Digital
 triggerBehavior: WhileHeld
@@ -12429,7 +12569,7 @@ metadata:
   category: Combat
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Reload
 valueType: Digital
 triggerBehavior: OnPressed
@@ -12443,7 +12583,7 @@ metadata:
   category: Combat
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Jump
 valueType: Digital
 triggerBehavior: OnPressed
@@ -12457,7 +12597,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Sprint
 valueType: Digital
 triggerBehavior: WhileHeld
@@ -12471,7 +12611,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Interact
 valueType: Digital
 triggerBehavior: OnPressed
@@ -12484,7 +12624,7 @@ metadata:
   category: General
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: CycleWeapon
 valueType: Digital
 triggerBehavior: OnPressed
@@ -12504,7 +12644,7 @@ metadata:
 # Example: OnFoot PC Mapping (Shooter)
 # Demonstrates keyboard+mouse bindings with WASD composition and modifier references
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: OnFoot
 platform: PC
 bindings:
@@ -12578,7 +12718,7 @@ metadata:
 # Registered only by controllers that cast. The goblins of the arena do not have it,
 # so an effect that spends Mana changes nothing on them (§9.1).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: SpellcastingSet
 attributes:
   - name: Mana
@@ -12603,7 +12743,7 @@ metadata:
 # Example: Stick Deadzone Modifier
 # Demonstrates a user-configurable radial dead zone for gamepad analog sticks
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: StickDeadzone
 type: DeadZone
 params:
@@ -12622,7 +12762,7 @@ metadata:
 # Example: Tag Registry
 # Demonstrates hierarchical tag definitions for a game
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # State tags
   - tag: State.Alive
@@ -12752,7 +12892,7 @@ tags:
 # Registered by every combatant in the arena. Health is bounded by MaxHealth, so a
 # MaxHealth buff raises the cap and its expiry lowers it again (§5.4).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: VitalStatsSet
 attributes:
   - name: MaxHealth
@@ -12798,7 +12938,7 @@ The following files are schema-conformant template entities from the genre packs
 # ability_jump.yaml. Affiliation is relative to the owner, so the same ability works on either team.
 # Targets holding Immunity.Contact are skipped by GE_ContactDamage's own applicationBlockedTags.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_GroundPound
 abilityTags:
   - Ability.Type.Attack
@@ -12852,7 +12992,7 @@ metadata:
 # the release until landing. The cut also applies to a release on the way down (a fast fall); a title
 # that wants it only while rising gates on VerticalVelocity in physics.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Jump
 abilityTags:
   - Ability.Type.Movement
@@ -12900,7 +13040,7 @@ metadata:
 # Platformer movement attribute set: jump feel, air control, plus vitals and size for power-ups.
 # Extends the core spec's attribute model (no core attribute is redefined here).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: PlatformerMovementSet
 attributes:
   # --- Jump & movement feel (tuned for "game feel"; read by the movement abilities) ---
@@ -13009,7 +13149,7 @@ metadata:
 # applicationBlockedTags makes Immunity.Contact real for every applier: the application fails and
 # changes nothing while the target holds the tag (§9.1), e.g. during GE_InvincibilityStar.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_ContactDamage
 durationPolicy: Instant
 effectTags:
@@ -13036,7 +13176,7 @@ gameplayCues:
 # this effect early if the hero jumps. The tag lets other systems (animation, AI, a wall-slide
 # ability) tell real ground from the grace window; GA_Jump itself only needs State.Grounded.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_CoyoteTime
 durationPolicy: HasDuration
 duration:
@@ -13056,7 +13196,7 @@ grantedTags:
 # satisfies GA_Jump's activationRequiredTags. Abilities only read State.Grounded; none applies or
 # removes this effect.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Grounded
 durationPolicy: Infinite
 grantedTags:
@@ -13072,7 +13212,7 @@ grantedTags:
 # The speed modifier is temporary (not periodic). Channel SpeedBonuses: factor = 1 + 0.3 = 1.3x,
 # so HorizontalSpeed is 600 x 1.3 = 780 while active and 600 again after expiry.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_InvincibilityStar
 durationPolicy: HasDuration
 duration:
@@ -13101,7 +13241,7 @@ gameplayCues:
 # when GA_Jump's RemoveEffectFromOwner task removes the effect on landing (or on cancel).
 # Channel JumpControl: a channel's factor is (1 + sum of magnitudes) = 1 + 1.5 = 2.5x gravity.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_JumpCut
 durationPolicy: Infinite
 modifiers:
@@ -13130,7 +13270,7 @@ modifiers:
 # With the split: small hero Health 1 -> pickup -> 2 -> contact -> 1 -> contact -> 0.
 # Losing the form on a hit, and death at Health 0, are threshold reactions (engine seams).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SuperMushroom
 durationPolicy: Infinite
 grantedTags:
@@ -13145,7 +13285,7 @@ modifiers:
 gameplayCues:
   - GameplayCue.PowerUp.Super
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SuperMushroom_Heal
 durationPolicy: Instant
 modifiers:
@@ -13171,7 +13311,7 @@ modifiers:
 # ownedTags lists only what the hero always has. State.Grounded is not here: the physics seam
 # applies GE_Grounded when the hero is on the ground.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_PlayerCharacter
 ownerActor:
   actorId: Hero_Platformer_01
@@ -13221,7 +13361,7 @@ metadata:
 # Input buffering is enabled with a generous 0.15 s window and depth of 3, which
 # smooths out rapid jump-chains and coyote-time sequences typical of the genre.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: OnFoot
 actions:
   - Move
@@ -13250,7 +13390,7 @@ metadata:
 # GroundPound is digital OnPressed; it is gated to State.InAir twice - by the binding's
 # requiredTags in the input mappings and by GA_GroundPound's activationRequiredTags.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Move
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -13263,7 +13403,7 @@ metadata:
   description: Horizontal movement along the ground or in the air
   category: Movement
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Jump
 valueType: Digital
 triggerBehavior: OnPressed
@@ -13277,7 +13417,7 @@ metadata:
   icon: ui/icons/jump.png
   category: Movement
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: GroundPound
 valueType: Digital
 triggerBehavior: OnPressed
@@ -13301,7 +13441,7 @@ metadata:
 # Jump is mapped to FaceBottom (A / Cross) and GroundPound to LeftTrigger; the trigger
 # binding is gated behind State.InAir so it only fires while airborne.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: OnFoot
 platform: Console
 bindings:
@@ -13337,7 +13477,7 @@ metadata:
 # Jump maps to Space; GroundPound maps to S but is gated behind State.InAir so
 # it only activates when airborne (prevents conflict with the downward Move axis).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: OnFoot
 platform: PC
 bindings:
@@ -13379,7 +13519,7 @@ metadata:
 # drift near the center (Inner 0.15) and snapping to full deflection near the edge
 # (Outer 0.95). Marked userConfigurable so players can tune thresholds in settings.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: StickDeadzone
 type: DeadZone
 params:
@@ -13400,7 +13540,7 @@ metadata:
 # §16.1 case study. The core lifecycle tag it uses (State.Alive) is declared at the end so the
 # pack resolves as a standalone entity set.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # --- Movement states (granted by Effects; tag ownership follows responsibility, §3.1) ---
   - tag: State.Grounded
@@ -13471,7 +13611,7 @@ tags:
 # rations it, so the booster runs at most one minute in five and never stacks with itself. Whatever
 # grants the reward (the ad SDK, the chest UI) is engine logic; it fires the Boost action when done.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Boost
 abilityTags:
   - Ability.Type.Boost
@@ -13498,7 +13638,7 @@ metadata:
 # NOTE: as shipped the price is flat. Idle prices usually scale geometrically with the count owned;
 # see effect_buy_generator_cost.yaml for how to make the cost follow a price attribute.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_BuyGenerator
 abilityTags:
   - Ability.Type.Buy
@@ -13526,7 +13666,7 @@ metadata:
 # The round itself is title logic. As shipped the ability only pays the round's reward as data - one
 # GE_TapReward (+1 Currency) - and ends; replace that task with your round's own payload.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Play
 abilityTags:
   - Ability.Type.Play
@@ -13557,7 +13697,7 @@ metadata:
 # GE_PrestigeReady, resetting Stage/Level - is engine logic that runs when this ability ends. UGAS data captures the
 # permanent reward (GE_PrestigeBoost) and the gate; the bookkeeping of the wipe is an engine seam.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Prestige
 abilityTags:
   - Ability.Type.Prestige
@@ -13580,7 +13720,7 @@ metadata:
 # always available, no cost, no cooldown - applying GE_TapReward (+Currency) to the owner. Early on
 # tapping drives progress; as generators come online passive income takes over.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Tap
 abilityTags:
   - Ability.Type.Tap
@@ -13602,7 +13742,7 @@ metadata:
 # Extends the core spec's attribute model (no core attribute is redefined here).
 # Base values make a fresh idle game playable as shipped: 0 income, full energy, run 1.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: IdleEconomySet
 attributes:
   # --- Soft currency (the resource the whole loop accumulates; grows without bound) ---
@@ -13696,7 +13836,7 @@ metadata:
 # Cooldown for GA_Boost: 300 seconds from activation. Longer than GE_DoubleIncome's 60-second run, so
 # a booster always ends before the next one can start and the Booster channel never holds two.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_BoostCooldown
 durationPolicy: HasDuration
 duration:
@@ -13715,7 +13855,7 @@ grantedTags:
 # derived from an Attribute (§8.5), so a title that wants the usual geometric price curve makes this
 # magnitude AttributeBased on a price attribute it maintains.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_BuyGeneratorCost
 durationPolicy: Instant
 modifiers:
@@ -13736,7 +13876,7 @@ modifiers:
 # flat income and the Prestige channel. Grants Booster.State.DoubleIncome for the duration so the
 # UI can show the boosted state and other systems can gate on it. GA_Boost (ability_boost.yaml) applies it.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_DoubleIncome
 durationPolicy: HasDuration
 duration:
@@ -13764,7 +13904,7 @@ gameplayCues:
 # energy gate - GA_Play spends Energy, this slowly gives it back, so active play is rationed over
 # a session in the classic casual energy/lives loop.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_EnergyRegen
 durationPolicy: Infinite
 period:
@@ -13786,7 +13926,7 @@ modifiers:
 # generator income is flat Add, mines and factories sum in the same additive pass (spec section 5.3)
 # before the multiplicative Prestige / Booster channels apply. Grants Generator.Type.Factory.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Generator_Factory
 durationPolicy: Infinite
 modifiers:
@@ -13810,7 +13950,7 @@ gameplayCues:
 # contribute +5N before the Prestige and Booster channels multiply across the total. Grants
 # Generator.Type.Mine (allowMultiple) so the engine can count installed mines.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Generator_Mine
 durationPolicy: Infinite
 modifiers:
@@ -13836,7 +13976,7 @@ gameplayCues:
 # seam where the genre's signature math plugs into UGAS. Implement ExecCalc_OfflineProgress in your
 # engine (e.g. Currency += CurrencyPerSecond * min(OfflineSeconds, OfflineCap) * OfflineEfficiency).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_OfflineProgress
 durationPolicy: Instant
 executions:
@@ -13853,7 +13993,7 @@ gameplayCues:
 # is above 0 again (the first GE_EnergyRegen tick). While it is active, Session.State.OutOfEnergy
 # lets the UI present a refill prompt and blocks GA_Play. The gate itself does not depend on it:
 # GA_Play is already unaffordable whenever Energy is below its 20-point cost (§8.3).
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_OutOfEnergy
 durationPolicy: Infinite
 grantedTags:
@@ -13873,7 +14013,7 @@ grantedTags:
 # however it was applied (as a startup effect it has no ability behind it). A periodic magnitude is
 # evaluated at each execution, so a booster that starts or ends between ticks changes the next tick.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PassiveIncome
 durationPolicy: Infinite
 period:
@@ -13899,7 +14039,7 @@ gameplayCues:
 # Cost for GA_Play: spends 20 Energy per round (five plays from a full 100-point pool). An empty
 # Energy pool cannot pay it, which is the energy gate. GE_EnergyRegen refills it over time.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PlayCost
 durationPolicy: Instant
 modifiers:
@@ -13923,7 +14063,7 @@ modifiers:
 # NOTE: the reset itself (zeroing Currency / generators / Stage) is engine logic that follows
 # GA_Prestige; this effect only applies the resulting permanent multiplier.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PrestigeBoost
 durationPolicy: Infinite
 modifiers:
@@ -13952,7 +14092,7 @@ gameplayCues:
 # seam (core spec §15.5): the title applies this effect once LifetimeCurrency reaches its prestige
 # requirement and removes it as part of the prestige reset. Meta.State.PrestigeReady is the tag
 # GA_Prestige requires.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PrestigeReady
 durationPolicy: Infinite
 grantedTags:
@@ -13967,7 +14107,7 @@ grantedTags:
 # quickly dwarfed by passive income - the intended idle arc from active tapping to idle automation.
 # Tuned per game; a curve-backed magnitude could scale it with Stage.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_TapReward
 durationPolicy: Instant
 modifiers:
@@ -14000,7 +14140,7 @@ gameplayCues:
 #   Energy:                 40, +5 every 5.0 from GE_EnergyRegen, capped at MaxEnergy 100
 # After GA_Boost (GE_DoubleIncome, 60):
 #   CurrencyPerSecond:      65.0 x Prestige(3.0) x Booster(1 + 1.0)     = 390.0 -> +390 per tick
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_PlayerProfile
 ownerActor:
   actorId: IdleProfile_01
@@ -14068,7 +14208,7 @@ metadata:
 # with a generous window so a flurry of taps all register - the opposite tuning from a twitch shooter,
 # matching casual's forgiving feel.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: Idle
 actions:
   - Tap
@@ -14100,7 +14240,7 @@ metadata:
 # the rest are OnPressed buttons.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Tap
 valueType: Digital
 triggerBehavior: OnTap
@@ -14116,7 +14256,7 @@ metadata:
   category: Core
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: BuyGenerator
 valueType: Digital
 triggerBehavior: OnPressed
@@ -14131,7 +14271,7 @@ metadata:
   category: Economy
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Prestige
 valueType: Digital
 triggerBehavior: OnPressed
@@ -14146,7 +14286,7 @@ metadata:
   category: Meta
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Play
 valueType: Digital
 triggerBehavior: OnPressed
@@ -14161,7 +14301,7 @@ metadata:
   category: Core
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Boost
 valueType: Digital
 triggerBehavior: OnPressed
@@ -14185,7 +14325,7 @@ metadata:
 # Boost has no binding on purpose: it is a reward, fired by engine logic once a rewarded ad or a
 # chest pays out (see ability_boost.yaml). A key would hand out the booster for free.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: Idle
 platform: PC
 bindings:
@@ -14225,7 +14365,7 @@ metadata:
 # Boost has no button on purpose: it is a reward, fired by engine logic once a rewarded ad or a
 # chest pays out (see ability_boost.yaml). A button would hand out the booster for free.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: Idle
 platform: Mobile
 bindings:
@@ -14266,7 +14406,7 @@ metadata:
 # are simple, so the set is small and tap-centric.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: TapDebounce
 type: Custom
 params:
@@ -14277,7 +14417,7 @@ metadata:
   description: Swallows a second tap fired within a few frames of the first, so rapid tapping does not double-count a single press
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: TouchPressThreshold
 type: TriggerThreshold
 params:
@@ -14296,7 +14436,7 @@ metadata:
 # standalone entity set. Dynamic states are granted by Effects
 # (spec section 9.7), never written directly by abilities.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # --- Meta-progression states (granted by Effects; gate the prestige ability) ---
   - tag: Meta.State.PrestigeReady
@@ -14391,7 +14531,7 @@ tags:
 # Cannot raise guard while in hitstun, blockstun, staggered, or during an attack's startup or
 # recovery. Each blocked hit chips GuardHealth; the guard break at GuardHealth 0 is an engine seam.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Block
 abilityTags:
   - Ability.Type.Block
@@ -14434,7 +14574,7 @@ metadata:
 # remove its GE_MoveRecovery before this ability's tasks start.
 # Cannot start while in hitstun, blockstun, staggered, blocking, or during any wind-up.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_HeavyAttack
 abilityTags:
   - Ability.Type.Heavy
@@ -14494,7 +14634,7 @@ metadata:
 # light. They ARE blocked by Combat.Move.Startup, so the wind-up cannot be skipped.
 # Cannot start while in hitstun, blockstun, staggered, blocking, or during any move phase.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_LightAttack
 abilityTags:
   - Ability.Type.Light
@@ -14556,7 +14696,7 @@ metadata:
 # The hit applies GE_MeleeDamage to the nearest Hostile GC within maxRange 2.5.
 # Cannot start while in hitstun, blockstun, staggered, blocking, or during any wind-up.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Special
 abilityTags:
   - Ability.Type.Special
@@ -14616,7 +14756,7 @@ metadata:
 # all-rounder fighter so the set is playable as shipped: 200 HP, a 100-point poise bar, an
 # empty 100-point super gauge, and 80 points of guard stamina.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: FighterCombatSet
 attributes:
   # --- Survivability (depleted by GE_MeleeDamage; reaching 0 Health is a KO) ---
@@ -14750,7 +14890,7 @@ metadata:
 # layers (e.g. a parry or a guard upgrade in a separate channel) multiply across it cleanly, exactly
 # like the shooter's Aim and Attachments channels compose on Spread.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Blocking
 durationPolicy: Infinite
 modifiers:
@@ -14781,7 +14921,7 @@ gameplayCues:
 # light's recovery (0.18: the jab is safe on block) and ends before the heavy's (0.35: a blocked
 # heavy is punishable for 0.10).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Blockstun
 durationPolicy: HasDuration
 duration:
@@ -14798,7 +14938,7 @@ gameplayCues:
 ```yaml
 # Cooldown for GA_HeavyAttack: covers the heavy's longer startup and recovery.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_HeavyAttackCooldown
 durationPolicy: HasDuration
 duration:
@@ -14817,7 +14957,7 @@ grantedTags:
 # (engine seam) on a clean (unblocked) hit. The duration is the hitstun window in tick-time units;
 # one value serves every move as shipped.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Hitstun
 durationPolicy: HasDuration
 duration:
@@ -14834,7 +14974,7 @@ gameplayCues:
 ```yaml
 # Cooldown for GA_LightAttack: a short lockout covering the jab's startup and recovery.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_LightAttackCooldown
 durationPolicy: HasDuration
 duration:
@@ -14857,7 +14997,7 @@ grantedTags:
 # out in spec.adoc, "Engine seams". Friendly fire needs no check here: the abilities only target
 # Hostile GCs.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_MeleeDamage
 durationPolicy: Instant
 executions:
@@ -14878,13 +15018,13 @@ gameplayCues:
 #   Combat.Move.Recovery blocks Light and Block, but not Heavy or Special - those two cancel the
 #                        recovering normal instead (their cancelAbilitiesWithTags).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_MoveStartup
 durationPolicy: Infinite
 grantedTags:
   - Combat.Move.Startup
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_MoveRecovery
 durationPolicy: Infinite
 grantedTags:
@@ -14896,7 +15036,7 @@ grantedTags:
 ```yaml
 # Cooldown for GA_Special: a long lockout so the super cannot be chained even with meter to spare.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SpecialCooldown
 durationPolicy: HasDuration
 duration:
@@ -14916,7 +15056,7 @@ grantedTags:
 # (§15.5): the runtime applies GE_Stagger, cancels the fighter's active abilities, and refills
 # Poise. The state itself is still granted by this Effect, never written directly.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Stagger
 durationPolicy: HasDuration
 duration:
@@ -14934,7 +15074,7 @@ gameplayCues:
 # Cost for GA_Special: spends a full bar of Super (MaxSuper 100). A partial gauge cannot pay it,
 # so the special is gated on meter with no extra check.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SuperCost
 durationPolicy: Instant
 modifiers:
@@ -14966,7 +15106,7 @@ modifiers:
 #   and while GE_Blocking is active (temporary modifier, Base Value unchanged):
 #     MoveSpeed:       500 x Block(1 - 0.5 = 0.50)                          = 250.0
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_PlayerCharacter
 ownerActor:
   actorId: Fighter_Brawler_01
@@ -15032,7 +15172,7 @@ metadata:
 # fast cancel strings - light buffered into heavy, special buffered out of a launcher - register on
 # the frame they become legal rather than being dropped, the responsiveness fighting games demand.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: Brawl
 actions:
   - LightAttack
@@ -15066,7 +15206,7 @@ metadata:
 # Block is held (its ability waits on the matching release); Move is a continuous 2D vector.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: LightAttack
 valueType: Digital
 triggerBehavior: OnPressed
@@ -15081,7 +15221,7 @@ metadata:
   category: Combat
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: HeavyAttack
 valueType: Digital
 triggerBehavior: OnPressed
@@ -15096,7 +15236,7 @@ metadata:
   category: Combat
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Block
 valueType: Digital
 triggerBehavior: WhileHeld
@@ -15111,7 +15251,7 @@ metadata:
   category: Combat
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Special
 valueType: Digital
 triggerBehavior: OnPressed
@@ -15126,7 +15266,7 @@ metadata:
   category: Combat
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Move
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -15149,7 +15289,7 @@ metadata:
 # threshold so a half-pull does not drop guard). The left stick passes through a radial dead zone
 # and radial scaling so diagonal walk/crouch inputs read consistently.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: Brawl
 platform: Console
 bindings:
@@ -15197,7 +15337,7 @@ metadata:
 # modifiers sit in the per-binding modifier pipeline and run in the order listed on each binding.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: StickDeadzone
 type: DeadZone
 params:
@@ -15210,7 +15350,7 @@ metadata:
   description: Radial dead zone for the walk/crouch stick - ignores drift below 20% and saturates above 90%
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: RadialScaling
 type: RadialScaling
 params:
@@ -15221,7 +15361,7 @@ metadata:
   description: Normalizes stick input to a maximum radius of 1.0 for consistent diagonal walk/crouch
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: TriggerThreshold
 type: TriggerThreshold
 params:
@@ -15240,7 +15380,7 @@ metadata:
 # end so the pack resolves as a standalone entity set. Frame-data states and the
 # stagger/block states are all GRANTED BY EFFECTS; abilities only gate on them.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # --- Combat states (granted by Effects; the frame-data + stagger/guard state machine) ---
   - tag: Combat.State.Hitstun
@@ -15346,7 +15486,7 @@ tags:
 # GE_PowerupBomb bonus, wait until the board resolver reports the board settled, then release the
 # cascade instances and the resolving state. The cascades the blast causes are scored by the board
 # resolver through the normal pipeline (GE_CascadeChain + GE_MatchClear + GE_ComboBuild per cascade).
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_ActivatePowerup
 abilityTags:
   - Ability.Type.Powerup
@@ -15408,7 +15548,7 @@ metadata:
 # Steps 6-7 are cleanup tasks, so they also run if the ability is cancelled mid-resolution.
 # Blocked while the board is resolving (Matching / Cascading) or has no legal move (Stuck);
 # requires the Playing phase.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_SwapTiles
 abilityTags:
   - Ability.Type.Swap
@@ -15457,7 +15597,7 @@ metadata:
 # ends; it applies no effect. Drawing the highlight is presentation the title hangs off the ability.
 # GE_HintCooldown (effect_hint_cooldown.yaml) is a short duration granting a cooldown tag.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_UseHint
 abilityTags:
   - Ability.Type.Hint
@@ -15485,7 +15625,7 @@ metadata:
 # Base values describe a default match-3 level (target 1000, 25 moves) so the set is
 # playable as shipped: ten plain matches, or far fewer with a combo or a cascade, clear it.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: PuzzleBoardSet
 attributes:
   # --- Score (the win resource; large headroom, never negative) ---
@@ -15600,7 +15740,7 @@ metadata:
 # GA_ActivatePowerup apply it once the move is confirmed and remove it (RemoveEffectFromOwner, a
 # cleanup task that also runs on cancel) when the board resolver reports Event.Puzzle.BoardSettled.
 # While it is active the board has Puzzle.State.Matching, which blocks both move abilities.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_BoardResolving
 durationPolicy: Infinite
 grantedTags:
@@ -15613,7 +15753,7 @@ grantedTags:
 # Board stuck: no legal swap remains. Board-owned state (engine seam): the board applies this
 # effect when its move search finds nothing and removes it after reshuffling. While it is active
 # Puzzle.State.Stuck blocks GA_SwapTiles and GA_UseHint.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_BoardStuck
 durationPolicy: Infinite
 grantedTags:
@@ -15637,7 +15777,7 @@ grantedTags:
 # When the board settles, GA_SwapTiles / GA_ActivatePowerup run RemoveEffectFromOwner
 # GE_CascadeChain, which removes every instance at once: ChainLength falls back to 0 and the
 # Cascading tag is released. No separate reset effect is needed.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_CascadeChain
 durationPolicy: Infinite
 executionPolicy: RunInParallel
@@ -15667,7 +15807,7 @@ gameplayCues:
 # base of 1 once the player stops matching. A re-application does NOT refresh the older instances
 # (that would be RunInMerge, which holds a single instance and so could never exceed x2).
 # ExecCalc_MatchScore reads the Current Value of ComboMultiplier.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_ComboBuild
 durationPolicy: HasDuration
 duration:
@@ -15689,7 +15829,7 @@ gameplayCues:
 ```yaml
 # Cooldown for GA_UseHint: hints are free but rate-limited so they cannot be spammed.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_HintCooldown
 durationPolicy: HasDuration
 duration:
@@ -15713,19 +15853,19 @@ grantedTags:
 # GE_PhasePlaying and applies the matching end-phase effect. Removing Puzzle.Phase.Playing is what
 # closes the move abilities and the BoardControls action set.
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PhasePlaying
 durationPolicy: Infinite
 grantedTags:
   - Puzzle.Phase.Playing
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PhaseCleared
 durationPolicy: Infinite
 grantedTags:
   - Puzzle.Phase.Cleared
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PhaseGameOver
 durationPolicy: Infinite
 grantedTags:
@@ -15745,7 +15885,7 @@ grantedTags:
 # LastMatchScore (the product) and TilesCleared (the size of the match, which the calculator gets
 # from the board; it is NOT a factor of the score).
 # The effect is Instant, so it grants no tag: Puzzle.State.Matching comes from GE_BoardResolving.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_MatchClear
 durationPolicy: Instant
 executions:
@@ -15760,7 +15900,7 @@ gameplayCues:
 # Cost for GA_SwapTiles and GA_ActivatePowerup: spends one move. At 0 MovesRemaining no move can
 # pay it, which is what ends the level.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_MoveCost
 durationPolicy: Instant
 modifiers:
@@ -15783,7 +15923,7 @@ modifiers:
 # cascades; those are scored by the board resolver through the normal pipeline, and each one
 # applies GE_CascadeChain, which is what grants Puzzle.State.Cascading. Powerup classification is
 # carried by tags (Powerup.Type.Bomb) on the special tile, not by this effect.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PowerupBomb
 durationPolicy: Instant
 modifiers:
@@ -15804,7 +15944,7 @@ gameplayCues:
 # Special tile selected: board-owned state (engine seam). The board applies this effect while the
 # currently selected tile carries a powerup payload and removes it when the selection changes.
 # Tile.Type.Special on the board is what GA_ActivatePowerup requires to activate.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SpecialTileSelected
 durationPolicy: Infinite
 grantedTags:
@@ -15819,7 +15959,7 @@ grantedTags:
 # attribute set, so a bonus can never push the clock above its ceiling. Move-limited levels simply
 # never apply this effect. Kept declarative - a flat resource add needs no Execution.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_TimeBonus
 durationPolicy: Instant
 modifiers:
@@ -15849,7 +15989,7 @@ gameplayCues:
 #   t=1.5  board settles: GE_CascadeChain removed, ChainLength 0; ComboMultiplier reads 4.
 #   t=2.5 / 3.5 / 3.7  combo instances expire: ComboMultiplier 3 / 2 / 1.
 # Score 900 < TargetScore 1000 with 23 moves left: the board stays in Puzzle.Phase.Playing.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_PuzzleBoard
 ownerActor:
   actorId: PuzzleBoard_Level07_01
@@ -15907,7 +16047,7 @@ metadata:
 # that a swap queued during a cascade animation fires the moment the board becomes interactive again -
 # the responsiveness players expect from a match-3 board.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: BoardControls
 actions:
   - SelectTile
@@ -15940,7 +16080,7 @@ metadata:
 # second tile (SelectTile's adjacent-tile confirmation), so there is no separate drag/swipe action.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: SelectTile
 valueType: Digital
 triggerBehavior: OnPressed
@@ -15955,7 +16095,7 @@ metadata:
   category: Board
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: ActivatePowerup
 valueType: Digital
 triggerBehavior: OnDoubleTap
@@ -15970,7 +16110,7 @@ metadata:
   category: Board
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: UseHint
 valueType: Digital
 triggerBehavior: OnPressed
@@ -15994,7 +16134,7 @@ metadata:
 # both platforms unchanged. Select and powerup share the left button: the actions differ by their
 # triggerBehavior (OnPressed, OnDoubleTap), not by the input they are bound to.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: BoardControls
 platform: PC
 bindings:
@@ -16024,7 +16164,7 @@ metadata:
 # a match-3 puzzle. Tapping selects a tile, and tapping an adjacent tile confirms the swap; a
 # double-tap detonates a special tile; a dedicated on-screen Hint button requests a move.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: BoardControls
 platform: Mobile
 bindings:
@@ -16054,7 +16194,7 @@ metadata:
 # Every tag the pack's entities use is declared here, so the pack resolves as a standalone entity set.
 # Board states and level phases are GRANTED BY durational EFFECTS, never written directly.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # --- Board resolution states (granted by scoring effects; gate the swap/cascade loop) ---
   - tag: Puzzle.State.Matching
@@ -16164,7 +16304,7 @@ tags:
 #                                            automatically when an ability ends (§10.7).
 # Example: held from t = 0 and released at t = 1.6 -> ticks at 0.5, 1.0, 1.5 -> +30 Boost, and no
 # further tick after the release.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Drift
 abilityTags:
   - Ability.Type.Handling
@@ -16202,7 +16342,7 @@ metadata:
 # Nitro boost ability: spend the boost resource for a short burst of power.
 # Costs boost (GE_NitroCost) and goes on cooldown (GE_NitroCooldown); applies GE_NitroBoost to self.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_NitroBoost
 abilityTags:
   - Ability.Type.Boost
@@ -16229,7 +16369,7 @@ metadata:
 # Vehicle performance attribute set: drivetrain, aero, tires, and the boost resource.
 # Extends the core spec's attribute model (no core attribute is redefined here).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: VehiclePerformanceSet
 attributes:
   # --- Drivetrain (the power the engine puts to the wheels) ---
@@ -16327,7 +16467,7 @@ metadata:
 # Region-applied (core spec §17.4): the track's asphalt region lists it under appliedEffects, so it
 # is applied when the vehicle's anchor enters and removed when it leaves - see scene_test_track.yaml.
 # Leaving a mud patch needs no "clearing": the mud region removes GE_Biome_Mud on exit.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Biome_Asphalt
 durationPolicy: Infinite
 applicationRequiredTags:
@@ -16346,7 +16486,7 @@ grantedTags:
 # configuration. Two overlapping mud regions would each apply an instance, and their -0.6 would sum
 # within the Surface channel, so author mud regions without overlap.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Biome_Mud
 durationPolicy: Infinite
 applicationRequiredTags:
@@ -16377,7 +16517,7 @@ grantedTags:
 # applies it and removes it with RemoveEffectFromOwner when the input is released (or the car spins
 # out), which is what makes it last exactly as long as the drift. Vehicle.State.Drifting comes from
 # the ability's activationOwnedTags, not from this effect.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_DriftCharge
 durationPolicy: Infinite
 period:
@@ -16397,7 +16537,7 @@ modifiers:
 # Nitro boost: a short burst of extra power applied by GA_NitroBoost.
 # HasDuration so it self-expires; grants Vehicle.State.Boosting for cues and ability gating.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_NitroBoost
 durationPolicy: HasDuration
 duration:
@@ -16425,7 +16565,7 @@ gameplayCues:
 ```yaml
 # Cooldown for GA_NitroBoost: matches the 3 s GE_NitroBoost burst so bursts cannot overlap.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_NitroCooldown
 durationPolicy: HasDuration
 duration:
@@ -16442,7 +16582,7 @@ grantedTags:
 # The cost is affordable while Boost - 25 >= 0 (core spec §8.3). Drifting refills Boost: +10 every
 # 0.5 held (GE_DriftCharge).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_NitroCost
 durationPolicy: Instant
 modifiers:
@@ -16464,25 +16604,25 @@ modifiers:
 # when the leader starts the last lap. Race.Phase.Racing is what GA_NitroBoost and the
 # RacingOnTrack action set require.
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_RacePhase_Countdown
 durationPolicy: Infinite
 grantedTags:
   - Race.Phase.Countdown
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_RacePhase_Racing
 durationPolicy: Infinite
 grantedTags:
   - Race.Phase.Racing
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_RacePhase_Finished
 durationPolicy: Infinite
 grantedTags:
   - Race.Phase.Finished
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_RaceStatus_FinalLap
 durationPolicy: Infinite
 grantedTags:
@@ -16496,7 +16636,7 @@ grantedTags:
 # simulation applies this effect when it detects a spin. For 2.0 the vehicle has
 # Vehicle.State.SpunOut, which blocks GA_NitroBoost and GA_Drift, ends a drift in progress
 # (GA_Drift waits on the tag) and deactivates the RacingOnTrack action set.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SpunOut
 durationPolicy: HasDuration
 duration:
@@ -16514,7 +16654,7 @@ grantedTags:
 # AvailableTraction. Instant; the physics simulation applies it to the vehicle each physics step
 # (engine seam). ExecCalc_VehicleTraction is an engine seam too; core spec §16.2 has a reference body.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Traction_Update
 durationPolicy: Instant
 executions:
@@ -16527,7 +16667,7 @@ executions:
 # Sport tuning package: a permanent performance upgrade fitted to the vehicle.
 # Raises drivetrain output (flat) and grip in the "Upgrades" channel of the traction pipeline.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Tuning_Sport
 durationPolicy: Infinite
 applicationRequiredTags:
@@ -16568,7 +16708,7 @@ grantedTags:
 # While the car is inside a mud region (GE_Biome_Mud applied by the region):
 #   TireGripMultiplier: 1.0 x Surface(1 - 0.6 = 0.40) x Upgrades(1.10) = 0.44
 #   MaxSpeed:           250 + 20 - 30                            = 240.0
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_PlayerVehicle
 ownerActor:
   actorId: Vehicle_SportCar_01
@@ -16616,7 +16756,7 @@ metadata:
 # Active only while the vehicle is racing (Race.Phase.Racing, from GE_RacePhase_Racing) and not spun
 # out (Vehicle.State.SpunOut, from GE_SpunOut).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: RacingOnTrack
 actions:
   - Steer
@@ -16644,7 +16784,7 @@ metadata:
 # Steer, Throttle, Brake are analog axes; Boost and Drift are digital triggers;
 # Look provides a free-look camera axis while driving.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Steer
 valueType: Axis1D
 triggerBehavior: WhileHeld
@@ -16656,7 +16796,7 @@ metadata:
   description: Horizontal steering axis (-1 full left, +1 full right)
   category: Driving
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Throttle
 valueType: Axis1D
 triggerBehavior: WhileHeld
@@ -16668,7 +16808,7 @@ metadata:
   description: Analog throttle input (0 idle, 1 full power)
   category: Driving
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Brake
 valueType: Axis1D
 triggerBehavior: WhileHeld
@@ -16680,7 +16820,7 @@ metadata:
   description: Analog brake input (0 no braking, 1 full braking)
   category: Driving
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Boost
 valueType: Digital
 triggerBehavior: OnPressed
@@ -16692,7 +16832,7 @@ metadata:
   description: Activate nitro boost
   category: Driving
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Drift
 valueType: Digital
 triggerBehavior: WhileHeld
@@ -16704,7 +16844,7 @@ metadata:
   description: Hold to initiate and sustain a drift through corners
   category: Driving
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Look
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -16723,7 +16863,7 @@ metadata:
 # Gamepad bindings for the RacingOnTrack action set (Console platform).
 # Maps standard gamepad controls to driving actions with appropriate modifiers.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: RacingOnTrack
 platform: Console
 bindings:
@@ -16772,7 +16912,7 @@ metadata:
 # StickDeadzone and TriggerDeadzone clean up analog noise;
 # SteeringSensitivity applies an S-curve for progressive steering feel.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: StickDeadzone
 type: DeadZone
 params:
@@ -16784,7 +16924,7 @@ metadata:
   displayName: Stick Dead Zone
   description: Radial dead zone for analog stick inputs
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: TriggerDeadzone
 type: DeadZone
 params:
@@ -16796,7 +16936,7 @@ metadata:
   displayName: Trigger Dead Zone
   description: Axial dead zone for trigger inputs
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: SteeringSensitivity
 type: ResponseCurve
 params:
@@ -16820,7 +16960,7 @@ metadata:
 # leaves the patch: GE_Biome_Mud is removed and the car is back to its asphalt numbers.
 # The placement starts the vehicle in the Racing phase so the scene is drivable on its own; a race
 # with a countdown has the race director apply the phase effects instead.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/scene.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/scene.json
 name: TestTrack
 placements:
   - controller: GC_PlayerVehicle
@@ -16855,7 +16995,7 @@ regions:
 # Racing genre tag taxonomy. ADDITIVE: this registry introduces genre-specific tags only.
 # Every tag the pack's entities use is declared here, so the pack resolves as a standalone entity set.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # --- Track surfaces (granted by the region-applied biome effects, core spec 17.4; Gravel, Ice and
   #     Wet are vocabulary for biome effects a title adds - no shipped effect grants them) ---
@@ -16957,7 +17097,7 @@ tags:
 # relative to the attacker, so the same ability can be granted to a monster. Targets holding
 # Immunity.Physical are refused by the effect's own applicationBlockedTags.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_BasicAttack
 abilityTags:
   - Ability.Type.Melee
@@ -16996,7 +17136,7 @@ metadata:
 # ApplyEffectToTarget applies GE_BasicAttackDamage to the supplied target, or the nearest Hostile
 # GC within maxRange 2.5 (§10.8). Targets holding Immunity.Physical are refused by that effect.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_FlameStrike
 abilityTags:
   - Ability.Type.Melee
@@ -17038,7 +17178,7 @@ metadata:
 # owner. Affiliation: Hostile is relative to the owner and excludes the owner and its allies.
 # The immunity check of the §16.3 example is the effect's applicationBlockedTags (Immunity.Physical).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Whirlwind
 abilityTags:
   - Ability.Type.Melee
@@ -17073,7 +17213,7 @@ metadata:
 # RPG core attribute set: primary stats, derived combat stats, vitals, and progression.
 # Extends the core spec's attribute model (no core attribute is redefined here).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: RPGCoreAttributes
 attributes:
   # --- Primary attributes (player-allocated, drive everything else) ---
@@ -17203,7 +17343,7 @@ metadata:
 # Armor, CritChance and CritDamage are not read here; a title that wants mitigation or crits
 # replaces the modifier with an Execution of its own.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_BasicAttackDamage
 durationPolicy: Instant
 effectTags:
@@ -17227,7 +17367,7 @@ gameplayCues:
 ```yaml
 # Cooldown for GA_FlameStrike.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_FlameStrikeCooldown
 durationPolicy: HasDuration
 duration:
@@ -17242,7 +17382,7 @@ grantedTags:
 ```yaml
 # Cost for GA_FlameStrike: spends 10 Mana per strike.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_FlameStrikeCost
 durationPolicy: Instant
 modifiers:
@@ -17262,7 +17402,7 @@ modifiers:
 # GC that carries the effect). Infinite and not periodic: the magnitude is live (§9.4.2), so
 # WeaponDamage follows Strength as it changes. Strength 50 -> 0.01 x 50 = 0.5 -> channel factor 1.5.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_MainStat_Strength
 durationPolicy: Infinite
 modifiers:
@@ -17285,7 +17425,7 @@ modifiers:
 # Health's Base Value, clamped to MaxHealth, so it restores up to 25 and nothing is taken back at
 # expiry.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Regeneration
 durationPolicy: HasDuration
 duration:
@@ -17315,13 +17455,13 @@ grantedTags:
 #   GE_Stunned  - applied by whatever stuns the character (a monster skill, a trap); expires
 #                 after 2.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Dead
 durationPolicy: Infinite
 grantedTags:
   - State.Dead
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Stunned
 durationPolicy: HasDuration
 duration:
@@ -17342,7 +17482,7 @@ grantedTags:
 # (§9.8): the running instance holds the grant, so unequip removes the grant too and cancels an
 # activation of it that is still running.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Weapon_FireSword
 durationPolicy: Infinite
 modifiers:
@@ -17367,7 +17507,7 @@ grantedAbilities:
 ```yaml
 # Cooldown for GA_Whirlwind.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_WhirlwindCooldown
 durationPolicy: HasDuration
 duration:
@@ -17382,7 +17522,7 @@ grantedTags:
 ```yaml
 # Cost for GA_Whirlwind: spends 15 Mana per spin (three spins from the base 50-point pool).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_WhirlwindCost
 durationPolicy: Instant
 modifiers:
@@ -17409,7 +17549,7 @@ modifiers:
 # GA_FlameStrike (Level 2, Ability2), which comes after them in grant order (§8.1). Unequipping
 # removes the effect, the grant with it, and cancels an activation of it still running (§9.8).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_PlayerCharacter
 ownerActor:
   actorId: Hero_Barbarian_01
@@ -17455,7 +17595,7 @@ metadata:
 # RPG on-foot action set. Active while the character is alive and not dead: State.Alive is a
 # controller OwnedTag, and GE_Dead (applied by the death seam) grants the State.Dead that suspends it.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: OnFoot
 actions:
   - BasicAttack
@@ -17482,7 +17622,7 @@ metadata:
 # Ability2 is the second: the Fire Sword binds its GA_FlameStrike grant to it.
 # Move and Look are standard 2D axes for character movement and camera control.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: BasicAttack
 valueType: Digital
 triggerBehavior: OnPressed
@@ -17495,7 +17635,7 @@ metadata:
   description: Primary melee or ranged attack
   category: Combat
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Ability1
 valueType: Digital
 triggerBehavior: OnPressed
@@ -17508,7 +17648,7 @@ metadata:
   description: First ability hotbar slot
   category: Combat
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Ability2
 valueType: Digital
 triggerBehavior: OnPressed
@@ -17521,7 +17661,7 @@ metadata:
   description: Second ability hotbar slot
   category: Combat
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Move
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -17534,7 +17674,7 @@ metadata:
   description: Directional movement vector
   category: Movement
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Look
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -17553,7 +17693,7 @@ metadata:
 ```yaml
 # RPG PC keyboard+mouse bindings for on-foot gameplay.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: OnFoot
 platform: PC
 bindings:
@@ -17605,7 +17745,7 @@ metadata:
 ```yaml
 # Reusable input modifiers for the RPG genre pack.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: MouseSensitivity
 type: Sensitivity
 params:
@@ -17625,7 +17765,7 @@ metadata:
 # The core State.* / Ability.* tags it uses are declared at the end so the pack resolves as a
 # standalone entity set.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # --- Damage types (used by abilities, immunities, and conditional effects) ---
   - tag: DamageType.Physical
@@ -17746,7 +17886,7 @@ tags:
 # is cancelled - which GA_Reload does on Commit. Cannot start aiming mid-reload. Aim is a WhileHeld
 # action, so a still-held aim input re-activates the ability once the reload is over.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Aim
 abilityTags:
   - Ability.Type.Aim
@@ -17786,7 +17926,7 @@ metadata:
 # an ally. AUTOMATIC FIRE: the Fire input action is WhileHeld, so activation is requested on every
 # update while the trigger is held; the cooldown tag rejects all but one request per 1 / FireRate.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Fire
 abilityTags:
   - Ability.Type.Fire
@@ -17827,7 +17967,7 @@ metadata:
 # comparison, which activation tags cannot express; the title decides when to request the reload,
 # and ExecCalc_MagazineReload moves 0 rounds when there is nothing to move.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Reload
 abilityTags:
   - Ability.Type.Reload
@@ -17863,7 +18003,7 @@ metadata:
 # ammo economy. Extends the core spec's attribute model (no core attribute is redefined here).
 # Base values describe a default automatic rifle so the set is playable as shipped.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: ShooterCombatSet
 attributes:
   # --- Survivability (shield absorbs first, then health; the shield regenerates through
@@ -18011,7 +18151,7 @@ metadata:
 # MoveSpeed x (1 - 0.3) = x0.70. Spread sits in the Aim channel; the Attachments channel
 # (GE_AttachmentBarrel) multiplies across it. Grants State.Aiming.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_ADS
 durationPolicy: Infinite
 modifiers:
@@ -18042,7 +18182,7 @@ gameplayCues:
 # base Spread 2.0 x Attachments 0.50 = 1.0 from the hip, x Aim 0.25 = 0.25 while aiming.
 # EffectiveRange is a flat additive bonus: 50 + 30 = 80.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_AttachmentBarrel
 durationPolicy: Infinite
 modifiers:
@@ -18073,7 +18213,7 @@ grantedTags:
 # has Immunity.Ballistic (core spec 9.1), before the calculation runs. effectTags classifies the
 # effect and is never granted to the target.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_BallisticDamage
 durationPolicy: Instant
 executions:
@@ -18095,7 +18235,7 @@ gameplayCues:
 # removing this effect and applying another equip effect (title logic; the CycleWeapon action is
 # bound to no ability in this pack).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_EquipRifle
 durationPolicy: Infinite
 grantedTags:
@@ -18116,7 +18256,7 @@ gameplayCues:
 # cooldown is applied, so a FireRate upgrade shortens the next cooldown. A runtime that cannot
 # evaluate it fails the application (core spec 9.1) and GA_Fire cannot commit.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_FireCooldown
 durationPolicy: HasDuration
 duration:
@@ -18133,7 +18273,7 @@ grantedTags:
 # would leave -1, below the attribute's Min of 0, so it is not affordable - which is what stops the
 # gun firing until GA_Reload refills Ammo.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_FireCost
 durationPolicy: Instant
 modifiers:
@@ -18153,7 +18293,7 @@ modifiers:
 # n = min(MagazineSize - Ammo, ReserveAmmo) and returns Ammo +n and ReserveAmmo -n (n may be 0).
 # Example: Ammo 0, MagazineSize 30, ReserveAmmo 90 -> Ammo 30, ReserveAmmo 60.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Reload
 durationPolicy: Instant
 executions:
@@ -18169,7 +18309,7 @@ executions:
 # GA_Fire, GA_Aim and a second GA_Reload. GA_Reload applies it, waits for the tag to go (expiry),
 # then applies GE_Reload; if the reload is cancelled GA_Reload's cleanup task removes it early.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Reloading
 durationPolicy: HasDuration
 duration:
@@ -18191,7 +18331,7 @@ gameplayCues:
 # "delay after taking damage": pausing regeneration on a hit would be title logic that removes and
 # re-applies this effect. Health does not regenerate in this pack.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_ShieldRegen
 durationPolicy: Infinite
 period:
@@ -18213,7 +18353,7 @@ modifiers:
 # the immunity tag. ENGINE SEAM (core spec 15.5): no ability applies it; the title applies it when
 # it spawns or respawns a character. RunInMerge so a re-application refreshes it.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SpawnProtection
 durationPolicy: HasDuration
 duration:
@@ -18242,7 +18382,7 @@ grantedTags:
 # Resulting Current Values at start: Spread 2.0 x 0.50 = 1.0, EffectiveRange 50 + 30 = 80,
 # MoveSpeed 600. While GA_Aim holds GE_ADS: Spread 2.0 x 0.25 x 0.50 = 0.25, MoveSpeed 600 x 0.70 = 420.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_PlayerCharacter
 ownerActor:
   actorId: Soldier_FPS_01
@@ -18281,7 +18421,7 @@ metadata:
 # enabled with a tight 0.12 s window (max 2 queued events) so that rapid fire/reload
 # sequences feel responsive without swallowing unintended repeats.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: OnFoot
 actions:
   - Fire
@@ -18320,7 +18460,7 @@ metadata:
 # by the title's movement, interaction and loadout code (engine seams).
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Fire
 valueType: Digital
 triggerBehavior: WhileHeld
@@ -18336,7 +18476,7 @@ metadata:
   category: Combat
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Aim
 valueType: Digital
 triggerBehavior: WhileHeld
@@ -18351,7 +18491,7 @@ metadata:
   category: Combat
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Reload
 valueType: Digital
 triggerBehavior: OnPressed
@@ -18366,7 +18506,7 @@ metadata:
   category: Combat
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Move
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -18381,7 +18521,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Look
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -18396,7 +18536,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Jump
 valueType: Digital
 triggerBehavior: OnPressed
@@ -18411,7 +18551,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Sprint
 valueType: Digital
 triggerBehavior: WhileHeld
@@ -18426,7 +18566,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Interact
 valueType: Digital
 triggerBehavior: OnPressed
@@ -18440,7 +18580,7 @@ metadata:
   category: General
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: CycleWeapon
 valueType: Digital
 triggerBehavior: OnPressed
@@ -18463,7 +18603,7 @@ metadata:
 # Both sticks pass through a radial dead zone; the right stick additionally gets an
 # AimAssistCurve (exponential response) for smoother aim control on a gamepad.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: OnFoot
 platform: Console
 bindings:
@@ -18537,7 +18677,7 @@ metadata:
 # Move uses a WASD composite; Look uses raw mouse axes with a MouseSensitivity modifier
 # so the player can tune X/Y sensitivity independently in the settings screen.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: OnFoot
 platform: PC
 bindings:
@@ -18613,7 +18753,7 @@ metadata:
 # in the order they are listed on each binding.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: StickDeadzone
 type: DeadZone
 params:
@@ -18626,7 +18766,7 @@ metadata:
   description: Radial dead zone for analog sticks - ignores drift below 15% and saturates above 95%
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: MouseSensitivity
 type: Sensitivity
 params:
@@ -18639,7 +18779,7 @@ metadata:
   description: Per-axis mouse sensitivity multiplier exposed in the player settings screen
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: TriggerThreshold
 type: TriggerThreshold
 params:
@@ -18650,7 +18790,7 @@ metadata:
   description: Analog trigger press threshold - values below 0.5 are treated as released
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: AimAssistCurve
 type: ResponseCurve
 params:
@@ -18662,7 +18802,7 @@ metadata:
   description: Exponential response curve for gamepad aiming - slower near center, faster at extremes
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: RadialScaling
 type: RadialScaling
 params:
@@ -18681,7 +18821,7 @@ metadata:
 # standalone entity set. Team membership is NOT a tag: GA_Fire filters its target with a relative
 # Affiliation (core spec 10.8), answered from the Team of each GC (core spec 17.2).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # --- Weapon-handling states (granted by Effects) ---
   - tag: State.Aiming
@@ -18798,7 +18938,7 @@ tags:
 # already running. It has no inputId: the title requests it for each athlete of the team when the
 # meter fills (or binds it to an input of its own).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_MomentumSurge
 abilityTags:
   - Ability.Type.Momentum
@@ -18827,7 +18967,7 @@ metadata:
 # relative to the passer, so the same ability works for either team. The ball's flight, how cleanly
 # it arrives (PassAccuracy) and the transfer of possession are the engine's.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Pass
 abilityTags:
   - Ability.Type.Pass
@@ -18861,7 +19001,7 @@ metadata:
 # Composure / defender pressure into EffectiveShotPower and GoalProbability. A tired athlete shoots
 # with reduced ShotAccuracy (the GE_Fatigue coupling), so stamina management feeds into finishing.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Shoot
 abilityTags:
   - Ability.Type.Shoot
@@ -18896,7 +19036,7 @@ metadata:
 # without montages completes it immediately, and the 0.6 evasion still runs its full duration.
 # Blocked while Fatigued - a tired athlete can't pull off flair - and while Tackled.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_SkillMove
 abilityTags:
   - Ability.Type.Skill
@@ -18934,7 +19074,7 @@ metadata:
 # when the fatigue seam applies GE_Fatigued. Sprint is a WhileHeld action, so a held trigger starts
 # the next sprint as soon as Athlete.State.Fatigued is gone.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Sprint
 abilityTags:
   - Ability.Type.Sprint
@@ -18976,7 +19116,7 @@ metadata:
 # nothing is applied and the cost and cooldown are still paid. Whether the ball comes loose, and
 # whether the challenge was a foul (GE_Injury), is the engine's. Cannot be used while holding the ball.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Tackle
 abilityTags:
   - Ability.Type.Tackle
@@ -19011,7 +19151,7 @@ metadata:
 # Extends the core spec's attribute model (no core attribute is redefined here).
 # Base values describe a competent all-round outfield athlete so the set is playable as shipped.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: AthletePerformanceSet
 attributes:
   # --- Stamina resource (drains with sprint/actions; backs the fatigue coupling) ---
@@ -19139,7 +19279,7 @@ metadata:
 # dispossessed, out of play). No ability in this pack applies or removes it. GA_Pass, GA_Shoot and
 # GA_SkillMove require the tag; GA_Tackle only targets an opponent who has it.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_BallPossession
 durationPolicy: Infinite
 grantedTags:
@@ -19169,7 +19309,7 @@ grantedTags:
 # effect, GE_Fatigued. The constant 100 is the default MaxStamina; a title with a different maximum
 # changes preMultiplyAdditive to match.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Fatigue
 durationPolicy: Infinite
 modifiers:
@@ -19202,7 +19342,7 @@ modifiers:
 # penalty is entirely GE_Fatigue's. It grants Athlete.State.Fatigued, which blocks GA_Sprint and
 # GA_SkillMove on activation and ends a sprint in progress (GA_Sprint waits on the tag).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Fatigued
 durationPolicy: Infinite
 grantedTags:
@@ -19221,7 +19361,7 @@ gameplayCues:
 # spec 15.5): no ability applies it - the title applies it when its foul / collision logic judges a
 # heavy challenge.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Injury
 durationPolicy: HasDuration
 duration:
@@ -19260,7 +19400,7 @@ gameplayCues:
 #   PassAccuracy : base 70 x Momentum(1 + 0.20) = 84.0
 # Grants Team.State.HighMomentum for cues and AI, and to block a second surge while it runs.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_MomentumBoost
 durationPolicy: HasDuration
 duration:
@@ -19293,7 +19433,7 @@ gameplayCues:
 # this effect to every athlete of a team when that team completes a pass, wins a tackle or puts a
 # shot on target. Ten gains fill the meter from 0, which makes GA_MomentumSurge affordable.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_MomentumGain
 durationPolicy: Instant
 modifiers:
@@ -19310,7 +19450,7 @@ modifiers:
 # Cost for GA_MomentumSurge (Instant, core spec 8.3): spends the whole 100-point Momentum meter. The
 # cost is affordable only when Momentum is at 100, so the cost check IS the "meter is full" gate.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_MomentumSurgeCost
 durationPolicy: Instant
 modifiers:
@@ -19326,7 +19466,7 @@ modifiers:
 ```yaml
 # Cooldown for GA_Pass.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PassCooldown
 durationPolicy: HasDuration
 duration:
@@ -19341,7 +19481,7 @@ grantedTags:
 ```yaml
 # Cost for GA_Pass: a light Stamina spend per pass.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PassCost
 durationPolicy: Instant
 modifiers:
@@ -19361,7 +19501,7 @@ modifiers:
 # GE_BallPossession are the engine's (physics seam); how cleanly the pass arrives is read by the
 # engine from the passer's PassAccuracy Current Value.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PassTarget
 durationPolicy: HasDuration
 duration:
@@ -19377,7 +19517,7 @@ grantedTags:
 ```yaml
 # Cooldown for GA_Shoot: covers the shot animation and recovery.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_ShootCooldown
 durationPolicy: HasDuration
 duration:
@@ -19392,7 +19532,7 @@ grantedTags:
 ```yaml
 # Cost for GA_Shoot: a shot on goal is a hard effort.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_ShootCost
 durationPolicy: Instant
 modifiers:
@@ -19415,7 +19555,7 @@ modifiers:
 # EffectiveShotPower and GoalProbability (both Meta) on the target - the keeper facing the shot. The
 # title reads GoalProbability to decide the goal. A runtime without the calculation applies nothing.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_ShotAttempt
 durationPolicy: Instant
 executions:
@@ -19431,7 +19571,7 @@ gameplayCues:
 # Athlete.State.Evading. GA_Tackle excludes targets with that tag, so for 0.6 the dribbler cannot be
 # tackled - that is how a skill move "beats a defender" in data.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SkillMove
 durationPolicy: HasDuration
 duration:
@@ -19447,7 +19587,7 @@ grantedTags:
 ```yaml
 # Cooldown for GA_SkillMove.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SkillMoveCooldown
 durationPolicy: HasDuration
 duration:
@@ -19462,7 +19602,7 @@ grantedTags:
 ```yaml
 # Cost for GA_SkillMove: Stamina spent on a technical dribble.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SkillMoveCost
 durationPolicy: Instant
 modifiers:
@@ -19484,7 +19624,7 @@ modifiers:
 # (recover +3 executes first, then -4), i.e. 96 - 5n at whole n, and 17 at t = 15.5 - below the
 # fatigue threshold of 20, where the fatigue seam applies GE_Fatigued and the sprint ends.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SprintDrain
 durationPolicy: Infinite
 period:
@@ -19508,7 +19648,7 @@ grantedTags:
 # It is never paused or removed - it also runs during a sprint, where GE_SprintDrain's 8 per 1.0
 # outpaces it for a net -5 per 1.0.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_StaminaRecover
 durationPolicy: Infinite
 period:
@@ -19527,7 +19667,7 @@ modifiers:
 ```yaml
 # Cooldown for GA_Tackle: a mistimed lunge leaves the defender exposed.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_TackleCooldown
 durationPolicy: HasDuration
 duration:
@@ -19542,7 +19682,7 @@ grantedTags:
 ```yaml
 # Cost for GA_Tackle: Stamina spent on a challenge for the ball.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_TackleCost
 durationPolicy: Instant
 modifiers:
@@ -19564,7 +19704,7 @@ modifiers:
 # GA_Tackle for the stagger. Whether the ball comes loose is the engine's (physics seam: it removes
 # GE_BallPossession). RunInMerge: a second tackle extends the stagger, it does not stack the slow.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Tackled
 durationPolicy: HasDuration
 duration:
@@ -19604,7 +19744,7 @@ gameplayCues:
 # GA_MomentumSurge has no inputId: the title requests it when the Momentum meter is full.
 # The worked numbers (a striker at Stamina 40 on a momentum surge) are in the pack spec.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_PlayerCharacter
 ownerActor:
   actorId: Athlete_Striker_09
@@ -19651,7 +19791,7 @@ metadata:
 # 0.12 s window so quick pass/skill-move sequences feel responsive without swallowing repeats - the
 # same convention the shooter pack uses for its on-foot set.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: Outfield
 actions:
   - Move
@@ -19684,7 +19824,7 @@ metadata:
 # abilities in gameplay_controller.yaml (Sprint, Pass, Shoot, Tackle, SkillMove).
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Move
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -19698,7 +19838,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Look
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -19712,7 +19852,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Sprint
 valueType: Digital
 triggerBehavior: WhileHeld
@@ -19727,7 +19867,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Pass
 valueType: Digital
 triggerBehavior: OnPressed
@@ -19742,7 +19882,7 @@ metadata:
   category: OnBall
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Shoot
 valueType: Digital
 triggerBehavior: OnPressed
@@ -19757,7 +19897,7 @@ metadata:
   category: OnBall
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Tackle
 valueType: Digital
 triggerBehavior: OnPressed
@@ -19772,7 +19912,7 @@ metadata:
   category: OffBall
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: SkillMove
 valueType: Digital
 triggerBehavior: OnPressed
@@ -19796,7 +19936,7 @@ metadata:
 # partial pulls don't drain stamina. Pass / Shoot / Skill Move sit on the face buttons; Tackle on a
 # shoulder so a defender can challenge without taking a thumb off the move stick.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: Outfield
 platform: Console
 bindings:
@@ -19858,7 +19998,7 @@ metadata:
 # knobs. Mirrors the shooter/racing modifier conventions.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: StickDeadzone
 type: DeadZone
 params:
@@ -19871,7 +20011,7 @@ metadata:
   description: Radial dead zone for analog sticks - ignores drift below 15% and saturates above 95%
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: RadialScaling
 type: RadialScaling
 params:
@@ -19882,7 +20022,7 @@ metadata:
   description: Normalizes stick input to a maximum radius of 1.0 so diagonal runs match cardinal speed
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: TriggerThreshold
 type: TriggerThreshold
 params:
@@ -19902,7 +20042,7 @@ metadata:
 # applies that effect. Team membership is NOT a tag: abilities filter targets with a relative
 # Affiliation (core spec 10.8), answered from the Team of each GC (core spec 17.2).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # --- Athlete states (granted by Effects) ---
   - tag: Athlete.State.Sprinting
@@ -20021,7 +20161,7 @@ tags:
 # works unchanged for either side; no absolute faction tag is tested. The blast is centred on the
 # caster (ApplyEffectToActorsInRadius queries around the owner's anchor, §10.8); a ground-targeted
 # variant needs an extension task.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_AreaStrike
 abilityTags:
   - Ability.Type.Cast
@@ -20065,7 +20205,7 @@ metadata:
 # AttackRange attribute, so a unit with a different range ships its own ability variant. With no
 # hostile in range the ability still commits (the cooldown starts) and applies nothing.
 # One activation is one shot: re-activating when the cooldown ends is the unit AI's job.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_AutoAttack
 abilityTags:
   - Ability.Type.Attack
@@ -20105,7 +20245,7 @@ metadata:
 #                          keeps the effect off anything that is not one of the player's structures.
 # The ability then ends; GE_Constructing runs out on its own 20 later and the structure is live.
 # The commander can place the next building immediately.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_ConstructBuilding
 abilityTags:
   - Ability.Type.Build
@@ -20141,7 +20281,7 @@ metadata:
 # Cooldown: GE_TrainCooldown (15) is the production timer and matches the WaitDelay below, so the
 # commander trains one unit at a time. When the ability ends the title spawns the unit (engine
 # seam). A cancelled training is not refunded (§8.6).
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_TrainUnit
 abilityTags:
   - Ability.Type.Train
@@ -20179,7 +20319,7 @@ metadata:
 # configuration (gameplay_controller.yaml) populates the combat attributes, the commander
 # configuration (gameplay_controller_commander.yaml) the economy.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: UnitStatsSet
 attributes:
   # --- Survivability (damage spills into Health once mitigation resolves; 0 is a kill) ---
@@ -20330,7 +20470,7 @@ metadata:
 ```yaml
 # Cooldown for GA_AreaStrike.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_AreaStrikeCooldown
 durationPolicy: HasDuration
 duration:
@@ -20347,7 +20487,7 @@ grantedTags:
 # affordable only once GE_EnergyRegen (+5 every 2.0, a startup effect of the unit) has brought Energy
 # to 75 - five ticks, t = 10. From 0 after a cast, the next one takes 15 ticks (30).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_AreaStrikeCost
 durationPolicy: Instant
 modifiers:
@@ -20368,7 +20508,7 @@ modifiers:
 # rules as single-target fire. Who is hit is decided by the applying task (GA_AreaStrike uses
 # Affiliation: Hostile, relative to the caster); the effect itself carries no faction test.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_AreaStrikeDamage
 durationPolicy: Instant
 executions:
@@ -20386,7 +20526,7 @@ gameplayCues:
 # weakest against high-multiplier siege - which keeps the rock-paper-scissors matrix meaningful even
 # at full upgrades. Stacks by applying multiple instances (additive flat Add). Requires a built unit.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_ArmorUpgrade
 durationPolicy: Infinite
 applicationRequiredTags:
@@ -20406,7 +20546,7 @@ modifiers:
 # A reciprocal is not a linear AttributeBased magnitude, so the duration is a custom calculation that
 # reads the current AttackSpeed: an attack-speed buff shortens the cooldown.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_AttackCooldown
 durationPolicy: HasDuration
 duration:
@@ -20424,7 +20564,7 @@ grantedTags:
 # Cost for GA_ConstructBuilding: 150 Minerals, paid by the commander on Commit. Below 150 the cost
 # is not affordable (core spec §8.3), so the build cannot start.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_BuildCost
 durationPolicy: Instant
 modifiers:
@@ -20446,7 +20586,7 @@ modifiers:
 # seam). Duration mirrors a typical structure build time. The cue is added with the effect and
 # removed when it expires; its removal handler (core spec §12) plays the building-finished flourish.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Constructing
 durationPolicy: HasDuration
 duration:
@@ -20466,7 +20606,7 @@ gameplayCues:
 # attribute's own clamp. Demonstrates that periodic income is not economy-only - the same construct
 # regenerates a per-unit caster pool.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_EnergyRegen
 durationPolicy: Infinite
 period:
@@ -20491,7 +20631,7 @@ modifiers:
 # removes an instance as harvesters start and stop working (engine seam). executeOnApplication is false so the first
 # payout lands one full second after the harvester starts, not instantly.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_MineralIncome
 durationPolicy: Infinite
 executionPolicy: RunInParallel
@@ -20518,7 +20658,7 @@ modifiers:
 # RunInMerge (core spec §9.6): a second slow on the same unit extends the one instance instead of
 # adding a second -0.4, which would sum within the channel to -0.8.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Slow
 durationPolicy: HasDuration
 duration:
@@ -20545,7 +20685,7 @@ gameplayCues:
 # is an engine seam (core spec §15.5): the title applies this effect while Supply + 3 (the trained
 # unit's SupplyCost) would exceed MaxSupply - with the default MaxSupply 10, from Supply 8 upward -
 # and removes it when there is room again. Commander.State.SupplyCapped blocks GA_TrainUnit.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SupplyCapped
 durationPolicy: Infinite
 grantedTags:
@@ -20557,7 +20697,7 @@ grantedTags:
 ```yaml
 # Supply release: gives back the 3 Supply a unit held. Applied to the commander by the title when
 # one of its trained units is destroyed (engine seam: the death threshold at Health 0).
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SupplyRelease
 durationPolicy: Instant
 modifiers:
@@ -20574,7 +20714,7 @@ modifiers:
 # Cooldown for GA_TrainUnit: the production timer; the next unit cannot be queued until it ends.
 # Matches the ability's 15 WaitDelay, so Cooldown.Ability.Train lasts for the whole build.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_TrainCooldown
 durationPolicy: HasDuration
 duration:
@@ -20591,7 +20731,7 @@ grantedTags:
 # (the default unit's SupplyCost). Training is affordable from 50 Minerals (50 - 50 = 0, the
 # attribute's Min). Supply is clamped to MaxSupply; keeping the commander from over-training is
 # GE_SupplyCapped's job (see ability_train_unit.yaml).
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_TrainCost
 durationPolicy: Instant
 modifiers:
@@ -20621,7 +20761,7 @@ modifiers:
 # of the shooter's hit-resolution calc and the racing pack's traction calc - the seam where the
 # genre's signature math plugs into UGAS.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_UnitDamage
 durationPolicy: Instant
 executions:
@@ -20640,7 +20780,7 @@ gameplayCues:
 # The Upgrades channel multiplies against any other channel (e.g. Debuffs), exactly the
 # damage-bucket mechanism from the core spec, reused for tech. Requires a built unit.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_WeaponUpgrade
 durationPolicy: Infinite
 applicationRequiredTags:
@@ -20672,7 +20812,7 @@ modifiers:
 #
 # The damage matrix worked example in spec.adoc fires THIS tank's Siege attack (AttackDamage 39) at a
 # Light infantry target (Siege vs Light = 1.25, target Armor 2): 39 x 1.25 - 2 = 46.75 final damage.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_PlayerUnit
 ownerActor:
   actorId: Unit_SiegeTank_01
@@ -20743,7 +20883,7 @@ metadata:
 #            Cooldown.Ability.Train until t = 30, when the unit is produced.
 # Supply: three units bring Supply to 9; from Supply 8 the title holds GE_SupplyCapped, which
 # blocks a fourth until a unit is lost (GE_SupplyRelease) or MaxSupply is raised.
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_Commander
 ownerActor:
   actorId: Commander_Player_01
@@ -20786,7 +20926,7 @@ metadata:
 # GC has State.Alive (both shipped configurations list it in ownedTags). Input buffering is enabled with a short window so that
 # rapid build/train hotkey sequences register without swallowing repeats.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: Command
 actions:
   - Select
@@ -20820,7 +20960,7 @@ metadata:
 # CameraPan is a continuous 2D vector for edge/keyboard scrolling.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Select
 valueType: Digital
 triggerBehavior: OnPressed
@@ -20834,7 +20974,7 @@ metadata:
   category: Command
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: AttackMove
 valueType: Digital
 triggerBehavior: OnPressed
@@ -20849,7 +20989,7 @@ metadata:
   category: Command
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Build
 valueType: Digital
 triggerBehavior: OnPressed
@@ -20864,7 +21004,7 @@ metadata:
   category: Production
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Train
 valueType: Digital
 triggerBehavior: OnPressed
@@ -20879,7 +21019,7 @@ metadata:
   category: Production
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: CastAbility
 valueType: Digital
 triggerBehavior: OnPressed
@@ -20894,7 +21034,7 @@ metadata:
   category: Command
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: CameraPan
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -20917,7 +21057,7 @@ metadata:
 # and keyboard scrolling share one tuned response. The order and camera bindings are non-rebindable
 # anchors of the scheme; the hotkeys remain rebindable.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: Command
 platform: PC
 bindings:
@@ -20977,7 +21117,7 @@ metadata:
 # the others are designer-owned tuning knobs for camera feel.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: EdgePanScaling
 type: Sensitivity
 params:
@@ -20990,7 +21130,7 @@ metadata:
   description: Player-tunable multiplier on map-scroll speed, shared by edge-pan and keyboard panning
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: CameraDeadzone
 type: DeadZone
 params:
@@ -21003,7 +21143,7 @@ metadata:
   description: Radial dead zone for analog camera-pan input - ignores stick drift below 10%
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: CameraSmoothing
 type: ResponseCurve
 params:
@@ -21026,7 +21166,7 @@ metadata:
 #   - DamageType.* : carried by the attacker (its weapon), read by ExecCalc_ArmorMitigation.
 #   - Armor.Class.*: carried by the target, read by the same calc to pick the RPS multiplier.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # --- Unit type / role (listed in the unit configuration's ownedTags; used for bulk queries) ---
   - tag: Unit.Type.Infantry
@@ -21139,7 +21279,7 @@ tags:
 # the structure is outside the attribute/effect model - the title spawns it when GA_Build ends
 # without being cancelled. Blocked while gathering or crafting.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Build
 abilityTags:
   - Ability.Type.Build
@@ -21167,7 +21307,7 @@ metadata:
 # After Commit: a 1.5 eat wait, then the instant GE_EatFood (+40 Hunger). The ration is spent on
 # Commit, so a cancelled meal is lost (core spec 8.6: no refund). Blocked while crafting.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_ConsumeFood
 abilityTags:
   - Ability.Type.Consume
@@ -21200,7 +21340,7 @@ metadata:
 # while the survivor already has the tool. If the craft is cancelled the cleanup task still removes
 # GE_Crafting, the tool is not produced and the materials stay spent (core spec 8.6).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Craft
 abilityTags:
   - Ability.Type.Craft
@@ -21237,7 +21377,7 @@ metadata:
 # (GE_DrinkCost: Water -1) is what requires a ration. After Commit: a 1.5 drink wait, then the
 # instant GE_DrinkWater (+50 Thirst). Blocked while crafting.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Drink
 abilityTags:
   - Ability.Type.Consume
@@ -21269,7 +21409,7 @@ metadata:
 # harvested. ENGINE SEAM (core spec 15.5): "is the survivor facing a Resource.Node in reach" is not
 # expressed here - the title only requests activation when its interaction trace hits a node.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Gather
 abilityTags:
   - Ability.Type.Gather
@@ -21312,7 +21452,7 @@ metadata:
 # at Stamina 0. The Sprint action is WhileHeld, so a held key re-activates the sprint as soon as it
 # is allowed again (Exhausted and Overencumbered both block activation).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_ability.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json
 name: GA_Sprint
 abilityTags:
   - Ability.Type.Movement
@@ -21360,7 +21500,7 @@ metadata:
 # description says "the seam applies", that is an attribute-threshold engine seam (core spec 15.5)
 # listed in the pack spec; no effect is applied by an attribute value on its own.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/attribute_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json
 name: SurvivorVitalsSet
 attributes:
   # --- Survivability (Health is the sink the cascading threshold penalties drain) ---
@@ -21529,7 +21669,7 @@ metadata:
 # Cost for GA_Build (Instant, core spec 8.3): spends 10 Materials per placed structure and takes
 # their 10 kg off CarryWeight (1 kg per unit, as in GE_GatherResource and GE_CraftCost).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_BuildCost
 durationPolicy: Instant
 modifiers:
@@ -21552,7 +21692,7 @@ modifiers:
 # CarryWeight - a unit of Materials weighs 1 kg, the same 1:1 ratio GE_GatherResource adds. With
 # fewer than 20 Materials the cost is not affordable, so crafting is gated.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_CraftCost
 durationPolicy: Instant
 modifiers:
@@ -21577,7 +21717,7 @@ modifiers:
 # survivor already has Item.Type.Tool, so the bonus is not applied twice. Nothing in this pack
 # removes it; a game with tool durability removes the effect when the tool breaks.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_CraftedTool
 durationPolicy: Infinite
 modifiers:
@@ -21600,7 +21740,7 @@ gameplayCues:
 # then removes it with RemoveEffectFromOwner - a cleanup task, so a cancelled craft does not leave
 # the state behind. The state blocks gathering, building, consuming and other crafts.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Crafting
 durationPolicy: Infinite
 grantedTags:
@@ -21619,7 +21759,7 @@ gameplayCues:
 # Survival.State.Dehydrated. When both are active they are two independent periodic effects, so
 # Health loses 2 + 3 = 5 per 1.0.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Dehydration
 durationPolicy: Infinite
 period:
@@ -21644,7 +21784,7 @@ gameplayCues:
 # cost is not affordable, so the ability cannot activate - the same cost-as-gate convention as
 # GE_CraftCost. This is the pack's source of "has water": a counted attribute, not a tag.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_DrinkCost
 durationPolicy: Instant
 modifiers:
@@ -21662,7 +21802,7 @@ modifiers:
 # Applied by GA_Drink at the end of its drink wait. Lifting Thirst off 0 is what lets the
 # dehydration seam remove GE_Dehydration.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_DrinkWater
 durationPolicy: Instant
 modifiers:
@@ -21682,7 +21822,7 @@ gameplayCues:
 # cost is not affordable, so the ability cannot activate - the same cost-as-gate convention as
 # GE_CraftCost. This is the pack's source of "has food": a counted attribute, not a tag.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_EatCost
 durationPolicy: Instant
 modifiers:
@@ -21700,7 +21840,7 @@ modifiers:
 # [0, MaxHunger]. Applied by GA_ConsumeFood at the end of its eat wait. Lifting Hunger off 0 is what
 # lets the starvation seam remove GE_Starvation.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_EatFood
 durationPolicy: Instant
 modifiers:
@@ -21722,7 +21862,7 @@ gameplayCues:
 # GA_Sprint lists Survival.State.Exhausted in activationBlockedTags (cannot start a sprint) and waits
 # on the same tag with WaitTagAdded (a sprint in progress ends).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Exhaustion
 durationPolicy: Infinite
 grantedTags:
@@ -21742,7 +21882,7 @@ gameplayCues:
 # settles at 33 C under exposure and recovers to 37 C after leaving. Being below the 36 C comfort
 # bound is a separate state (Survival.State.Hypothermic), applied by the temperature seam.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Exposure_Cold
 durationPolicy: Infinite
 period:
@@ -21770,7 +21910,7 @@ gameplayCues:
 # 37 C after leaving. This pack ships no hot-side Health penalty: a heatstroke effect would mirror
 # GE_Hypothermia and need its own threshold seam above 38 C.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Exposure_Heat
 durationPolicy: Infinite
 period:
@@ -21798,7 +21938,7 @@ gameplayCues:
 # applies GE_Overencumbered. A real game would vary the yield by node type
 # (Resource.Node.Tree/Rock/Bush); this is the baseline haul.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_GatherResource
 durationPolicy: Instant
 modifiers:
@@ -21824,7 +21964,7 @@ gameplayCues:
 # RemoveEffectFromOwner - a cleanup task, so a cancelled gather does not leave the state behind. The
 # state blocks conflicting actions (no crafting mid-swing).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Gathering
 durationPolicy: Infinite
 grantedTags:
@@ -21841,7 +21981,7 @@ gameplayCues:
 # GE_Poison). A startup effect in the controller configuration, never removed. From a full 100,
 # Hunger reaches its clamp floor of 0 at t = 200; the starvation seam then applies GE_Starvation.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_HungerDecay
 durationPolicy: Infinite
 period:
@@ -21867,7 +22007,7 @@ modifiers:
 # movement penalty is a separate non-periodic effect because a periodic effect holds no temporary
 # modifiers (core spec 9.2).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Hypothermia
 durationPolicy: Infinite
 period:
@@ -21894,7 +22034,7 @@ gameplayCues:
 # channel is distinct from GE_Overencumbered's Encumbrance channel, so the two factors multiply:
 # 300 x 0.60 x 0.75 = 135.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_HypothermiaSlow
 durationPolicy: Infinite
 modifiers:
@@ -21917,7 +22057,7 @@ modifiers:
 # GA_Sprint. The channel is distinct from GE_HypothermiaSlow's Cold channel, so an overencumbered
 # AND hypothermic survivor multiplies the two factors (300 x 0.60 x 0.75 = 135).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Overencumbered
 durationPolicy: Infinite
 modifiers:
@@ -21941,7 +22081,7 @@ gameplayCues:
 # logic applies it to the survivor when a world item tagged Item.Type.Food is collected. Rations
 # are weightless in this pack.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PickupFood
 durationPolicy: Instant
 modifiers:
@@ -21960,7 +22100,7 @@ modifiers:
 # logic applies it to the survivor when a world item tagged Item.Type.Water is collected. Rations
 # are weightless in this pack.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_PickupWater
 durationPolicy: Instant
 modifiers:
@@ -21980,7 +22120,7 @@ modifiers:
 # the net is -5 Stamina per 1.0. From a full 100: 90 on activation, then 85, 80, ... and 0 at t = 18
 # (regen executes first because it was applied first, core spec 9.3 rule 4: 5 -> 10 -> 0).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SprintDrain
 durationPolicy: Infinite
 period:
@@ -22005,7 +22145,7 @@ modifiers:
 # periodic effect (GE_SprintDrain): a periodic effect's modifiers are Base-Value writes, so the speed
 # bonus cannot live in the same effect.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Sprinting
 durationPolicy: Infinite
 modifiers:
@@ -22028,7 +22168,7 @@ grantedTags:
 # exhausted survivor stops, this effect alone refills Stamina: 0 -> 25 (the exhaustion recovery
 # margin) in 5 executions, 0 -> 100 in 20.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_StaminaRegen
 durationPolicy: Infinite
 period:
@@ -22051,7 +22191,7 @@ modifiers:
 # Health Base Value for as long as the survivor starves. Grants Survival.State.Starving. Detection is
 # the seam; the drain is data.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Starvation
 durationPolicy: Infinite
 period:
@@ -22081,7 +22221,7 @@ gameplayCues:
 # on application. It is NOT a startup effect of the shipped controller: use EITHER this single calc
 # OR the individual GE_Starvation / GE_Dehydration / GE_Hypothermia drains.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_SurvivalTick
 durationPolicy: Infinite
 period:
@@ -22106,7 +22246,7 @@ executions:
 # Against GE_Exposure_Heat the balance point is 41 C. Out of the exposure region the gap decays as
 # 37 - 4 x 0.9^n, so from 33 the survivor is back at or above 36 after 14 executions.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_Thermoregulation
 durationPolicy: Infinite
 period:
@@ -22131,7 +22271,7 @@ modifiers:
 # never removed. From a full 100, Thirst reaches its clamp floor of 0 at t = 125; the dehydration
 # seam then applies GE_Dehydration.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_effect.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
 name: GE_ThirstDecay
 durationPolicy: Infinite
 period:
@@ -22166,7 +22306,7 @@ modifiers:
 # The worked scenarios (sprint, cold exposure, the cold + starving + overencumbered survivor) are in
 # the pack spec, computed from this starting state.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_controller.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
 name: GC_PlayerCharacter
 ownerActor:
   actorId: Survivor_01
@@ -22219,7 +22359,7 @@ metadata:
 # menu or cutscene. Input buffering is enabled with a short window so a queued Gather or Eat fires as
 # soon as the previous activity wait ends, without swallowing repeats.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action_set.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action_set.json
 name: SurvivalOnFoot
 actions:
   - Move
@@ -22254,7 +22394,7 @@ metadata:
 # gameplay_controller.yaml reference (Gather -> GA_Gather, Sprint -> GA_Sprint, etc.).
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Move
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -22269,7 +22409,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Look
 valueType: Axis2D
 triggerBehavior: WhileHeld
@@ -22284,7 +22424,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Jump
 valueType: Digital
 triggerBehavior: OnPressed
@@ -22299,7 +22439,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Sprint
 valueType: Digital
 triggerBehavior: WhileHeld
@@ -22314,7 +22454,7 @@ metadata:
   category: Movement
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Gather
 valueType: Digital
 triggerBehavior: OnPressed
@@ -22329,7 +22469,7 @@ metadata:
   category: Survival
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Craft
 valueType: Digital
 triggerBehavior: OnPressed
@@ -22344,7 +22484,7 @@ metadata:
   category: Survival
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Build
 valueType: Digital
 triggerBehavior: OnPressed
@@ -22359,7 +22499,7 @@ metadata:
   category: Survival
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: ConsumeFood
 valueType: Digital
 triggerBehavior: OnPressed
@@ -22374,7 +22514,7 @@ metadata:
   category: Survival
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_action.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json
 name: Drink
 valueType: Digital
 triggerBehavior: OnPressed
@@ -22397,7 +22537,7 @@ metadata:
 # (holdThreshold distinguishes a quick interact tap from a sustained gather); Eat and Drink sit on
 # the number row; Craft and Build open their respective modes.
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_mapping.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
 actionSet: SurvivalOnFoot
 platform: PC
 bindings:
@@ -22474,7 +22614,7 @@ metadata:
 # for a future gamepad mapping; MovementNormalize keeps diagonal WASD/stick movement at unit speed.
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: MouseSensitivity
 type: Sensitivity
 params:
@@ -22487,7 +22627,7 @@ metadata:
   description: Per-axis mouse sensitivity multiplier exposed in the player settings screen
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: StickDeadzone
 type: DeadZone
 params:
@@ -22500,7 +22640,7 @@ metadata:
   description: Radial dead zone for analog sticks - ignores drift below 15% and saturates above 95%
 
 ---
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/input_modifier.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_modifier.json
 name: MovementNormalize
 type: Normalize
 params:
@@ -22520,7 +22660,7 @@ metadata:
 # Every survival state below is GRANTED BY AN EFFECT; each description names the effect and what
 # applies it (an ability, a region, or an engine seam listed in the pack spec).
 
-$schema: https://ugas.jbltx.com/v1.0.0-draft.32/schemas/gameplay_tag.json
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
 tags:
   # --- Survival states (granted by the threshold and exposure effects; gate abilities and cues) ---
   - tag: Survival.State.Starving

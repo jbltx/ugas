@@ -1,0 +1,85 @@
+{
+  "id": "B09-instant-at-the-instant-of-expiry",
+  "series": "B",
+  "title": "An Instant write at the instant a buff expires is made under the buff",
+  "spec": [
+    "9.3",
+    "5.4"
+  ],
+  "comment": "9.3 rule 4: an application made at the instant of an expiry is processed first. MaxHealth +50 runs from 0 to 5; a +30 heal at exactly t = 5 is clamped to 150, so the Base Value becomes 130. Then the buff expires and Health reads 100.",
+  "world": {
+    "attributes": [
+      {
+        "name": "MaxHealth",
+        "baseValue": 100
+      },
+      {
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Vigor",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "modifiers": [
+          {
+            "attribute": "MaxHealth",
+            "operation": "Add",
+            "magnitude": 50
+          }
+        ]
+      },
+      {
+        "name": "Heal",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 30
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Vigor"
+    },
+    {
+      "id": "heal",
+      "at": 5,
+      "apply": "Heal"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "state",
+      "after": "heal",
+      "current": {
+        "Health": 130,
+        "MaxHealth": 150
+      },
+      "base": {
+        "Health": 130
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "Health": 100,
+        "MaxHealth": 100
+      },
+      "base": {
+        "Health": 130
+      }
+    }
+  ]
+}

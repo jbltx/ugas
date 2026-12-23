@@ -1,0 +1,63 @@
+# Action / platformer genre tag taxonomy. ADDITIVE: introduces genre-specific tags only,
+# including the platformer movement states under the core State.* namespace as used by the
+# §16.1 case study. The core lifecycle tag it uses (State.Alive) is declared at the end so the
+# pack resolves as a standalone entity set.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_tag.json
+tags:
+  # --- Movement states (granted by Effects; tag ownership follows responsibility, §3.1) ---
+  - tag: State.Grounded
+    description: Character may jump from the ground; granted by the physics-owned GE_Grounded
+    allowMultiple: false
+  - tag: State.InAir
+    description: Character is in a jump; owned by GA_Jump while it is active (activationOwnedTags)
+    allowMultiple: false
+  - tag: Status.CoyoteTime
+    description: Grace window after leaving a ledge; granted by the physics-owned GE_CoyoteTime
+    allowMultiple: false
+
+  # --- Power-up states (granted by power-up Effects) ---
+  - tag: State.PowerUp.Super
+    description: Enlarged "super" form; granted by GE_SuperMushroom
+    allowMultiple: false
+  - tag: State.PowerUp.Fire
+    description: Fire form; enables a ranged attack (extension point - no effect in this pack grants it)
+    allowMultiple: false
+  - tag: State.PowerUp.Invincible
+    description: Temporary invincibility (star); granted by GE_InvincibilityStar
+    allowMultiple: false
+
+  # --- Ability classification ---
+  - tag: Ability.Type.Movement
+    description: Locomotion ability (jump, dash, climb)
+    allowMultiple: false
+  - tag: Ability.Type.Attack
+    description: Offensive ability (stomp, ground pound, projectile)
+    allowMultiple: false
+
+  # --- Hazards & combat (the action-adventure surface) ---
+  - tag: DamageType.Contact
+    description: Damage from touching an enemy or hazard; EffectTag of GE_ContactDamage
+    allowMultiple: false
+  - tag: DamageType.Pit
+    description: Falling out of bounds (extension point - no effect in this pack uses it)
+    allowMultiple: false
+  - tag: Immunity.Contact
+    description: Blocks GE_ContactDamage applications; granted by GE_InvincibilityStar
+    allowMultiple: false
+
+  # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
+  - tag: State.Alive
+    description: Entity is alive and active; controller ownedTags
+    allowMultiple: false
+
+  # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
+  - tag: GameplayCue.Character.Hit
+    description: Plays hit flash and knockback feedback when contact damage lands
+    allowMultiple: false
+  - tag: GameplayCue.PowerUp.Star
+    description: Plays the invincibility sparkle and star music
+    allowMultiple: false
+  - tag: GameplayCue.PowerUp.Super
+    description: Plays the grow-to-super transformation
+    allowMultiple: false

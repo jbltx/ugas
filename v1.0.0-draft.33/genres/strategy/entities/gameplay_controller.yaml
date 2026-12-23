@@ -1,0 +1,66 @@
+# Unit configuration (core spec §4.6): a Siege Tank (Unit.Type.Vehicle, Armor.Class.Heavy) that
+# starts with two ranks of the weapon upgrade and one rank of the armor upgrade researched, and
+# with its energy regeneration running. ownedTags are the tags the unit has for its whole life;
+# which side it is on is NOT a tag - affiliation is resolved by the engine's team model (§17.2).
+#
+# What the pipeline (§5.3) produces from the Base Values and the startup effects:
+#   AttackDamage: base 30 x Upgrades(1 + 0.15 + 0.15 = 1.30)        = 39.0
+#   Armor:        base 1  + ArmorUpgrade(+2)                        = 3.0
+#   Energy:       50 at spawn, +5 every 2.0 (GE_EnergyRegen) -> 75 at t = 10: the first moment
+#                 GA_AreaStrike (cost 75) is affordable. Capped at MaxEnergy 200.
+# Everything else is at base. The economy attributes (Minerals, Gas, Supply, ...) belong to the
+# player's commander GC (gameplay_controller_commander.yaml), so they are not listed here.
+#
+# The damage matrix worked example in spec.adoc fires THIS tank's Siege attack (AttackDamage 39) at a
+# Light infantry target (Siege vs Light = 1.25, target Armor 2): 39 x 1.25 - 2 = 46.75 final damage.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
+name: GC_PlayerUnit
+ownerActor:
+  actorId: Unit_SiegeTank_01
+  actorType: PlayerUnit
+attributeSets:
+  - name: UnitStatsSet
+    attributes:
+      - name: MaxHealth
+        baseValue: 150.0
+      - name: Health
+        baseValue: 150.0
+      - name: Armor
+        baseValue: 1.0
+      - name: AttackDamage
+        baseValue: 30.0
+      - name: AttackSpeed
+        baseValue: 0.8
+      - name: AttackRange
+        baseValue: 7.0
+      - name: MoveSpeed
+        baseValue: 320.0
+      - name: SupplyCost
+        baseValue: 3.0
+      - name: BuildProgress
+        baseValue: 100.0
+      - name: Energy
+        baseValue: 50.0
+      - name: MaxEnergy
+        baseValue: 200.0
+abilities:
+  - abilityClass: GA_AutoAttack
+    level: 1
+    inputId: AttackMove
+  - abilityClass: GA_AreaStrike
+    level: 1
+    inputId: CastAbility
+startupEffects:
+  - effectClass: GE_WeaponUpgrade
+  - effectClass: GE_WeaponUpgrade
+  - effectClass: GE_ArmorUpgrade
+  - effectClass: GE_EnergyRegen
+ownedTags:
+  - State.Alive
+  - Unit.Type.Vehicle
+  - Armor.Class.Heavy
+replicationMode: Mixed
+metadata:
+  displayName: Siege Tank (2x Weapon Upgrade, 1x Armor Upgrade)
+  description: Unit configuration showing tech-upgrade channel aggregation on AttackDamage, the damage matrix attacker, and energy regeneration
+  debugCategory: strategy-pack-example

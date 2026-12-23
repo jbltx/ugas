@@ -1,0 +1,51 @@
+# Vehicle configuration (core spec §4.6): a Sport-class car with the sport tuning package fitted.
+# ownedTags are the tags the car always has. Everything situational comes from an effect that is
+# applied and removed: Vehicle.Tuned from GE_Tuning_Sport (the one startup effect), Surface.* from
+# the track's regions (scene_test_track.yaml), Race.Phase.* from the race director's phase effects.
+#
+# What the pipeline (§5.3) produces from the Base Values and the startup effect:
+#   TireGripMultiplier: base 1.0 x Upgrades(1 + 0.10)            = 1.10
+#   MaxSpeed:           base 250 + Tuning(+20)                   = 270.0
+#   EngineTorque:       base 400 + Tuning(+80)                   = 480.0
+# While the car is inside a mud region (GE_Biome_Mud applied by the region):
+#   TireGripMultiplier: 1.0 x Surface(1 - 0.6 = 0.40) x Upgrades(1.10) = 0.44
+#   MaxSpeed:           250 + 20 - 30                            = 240.0
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
+name: GC_PlayerVehicle
+ownerActor:
+  actorId: Vehicle_SportCar_01
+  actorType: PlayerVehicle
+attributeSets:
+  - name: VehiclePerformanceSet
+    attributes:
+      - name: EngineTorque
+        baseValue: 400.0
+      - name: MaxSpeed
+        baseValue: 250.0
+      - name: TireGripMultiplier
+        baseValue: 1.0
+      - name: AeroDownforce
+        baseValue: 100.0
+      - name: TireTemperature
+        baseValue: 80.0
+      - name: MaxBoost
+        baseValue: 100.0
+      - name: Boost
+        baseValue: 100.0
+abilities:
+  - abilityClass: GA_NitroBoost
+    level: 1
+    inputId: Boost
+  - abilityClass: GA_Drift
+    level: 1
+    inputId: Drift
+startupEffects:
+  - effectClass: GE_Tuning_Sport
+ownedTags:
+  - Vehicle
+  - Vehicle.Class.Sport
+replicationMode: Mixed
+metadata:
+  displayName: Sport Car (Tuned)
+  description: Vehicle configuration showing traction-pipeline aggregation on TireGripMultiplier; surfaces are applied by track regions
+  debugCategory: racing-pack-example

@@ -1,0 +1,8 @@
+# label: valid — typed by kind alone, without $schema
+kind: GameplayEffect
+name: GE_KindOnly
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: -10

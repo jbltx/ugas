@@ -1,0 +1,5 @@
+# label: invalid — a number Duration is a static Value, so it must be positive too (§9.4.2)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
+name: GE_Blink
+durationPolicy: HasDuration
+duration: 0

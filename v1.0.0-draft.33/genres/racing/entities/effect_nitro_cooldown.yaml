@@ -1,0 +1,10 @@
+# Cooldown for GA_NitroBoost: matches the 3 s GE_NitroBoost burst so bursts cannot overlap.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
+name: GE_NitroCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 3.0
+grantedTags:
+  - Cooldown.Ability.Nitro

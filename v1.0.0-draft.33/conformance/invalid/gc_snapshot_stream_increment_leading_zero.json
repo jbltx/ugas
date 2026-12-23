@@ -1,0 +1,88 @@
+{
+  "$schema": "https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gc_snapshot.json",
+  "version": 1,
+  "ownerActorId": "hero",
+  "attributeSets": [
+    {
+      "name": "VitalStatsSet",
+      "attributes": [
+        {
+          "name": "Health",
+          "baseValue": 98
+        }
+      ]
+    }
+  ],
+  "activeEffects": [
+    {
+      "handle": "1",
+      "effectClass": "GE_Hail",
+      "durationPolicy": "HasDuration",
+      "level": 1,
+      "instigatorGC": "hero",
+      "remainingDuration": 1.5,
+      "periodicState": {
+        "periodElapsed": 0.5,
+        "executionCount": 2
+      },
+      "activationOrder": 1,
+      "stream": {
+        "profile": "ugas-pcg32-v1",
+        "state": "6594675440590357916",
+        "increment": "1",
+        "draws": 2
+      }
+    },
+    {
+      "handle": "2",
+      "effectClass": "GE_Jinx",
+      "durationPolicy": "HasDuration",
+      "level": 1,
+      "instigatorGC": "hero",
+      "remainingDuration": 0.5,
+      "periodicState": {
+        "periodElapsed": 0.5,
+        "executionCount": 0
+      },
+      "executionPolicyState": {
+        "queueIndex": 0
+      },
+      "activationOrder": 2,
+      "stream": {
+        "profile": "ugas-pcg32-v1",
+        "state": "10592518344793203959",
+        "increment": "1",
+        "draws": 0
+      }
+    },
+    {
+      "handle": "3",
+      "effectClass": "GE_Jinx",
+      "durationPolicy": "HasDuration",
+      "level": 1,
+      "instigatorGC": "hero",
+      "remainingDuration": 4,
+      "periodicState": {
+        "periodElapsed": 0,
+        "executionCount": 0
+      },
+      "executionPolicyState": {
+        "queueIndex": 1
+      },
+      "stream": {
+        "profile": "ugas-pcg32-v1",
+        "state": "1093394360837150337",
+        "increment": "1",
+        "draws": 0
+      }
+    }
+  ],
+  "lastEffectHandle": "3",
+  "grantedAbilities": [],
+  "stream": {
+    "profile": "ugas-pcg32-v1",
+    "state": "10078222240308808746",
+    "increment": "01",
+    "draws": 6
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ugas.jbltx.com/v1.0.0-draft.33/schemas/attribute_set.json",
+  "title": "AttributeSet Definition Schema",
+  "description": "Based on UGAS Specification v1.0.0-draft.33 - Appendix B",
+  "type": "object",
+  "required": [
+    "name",
+    "attributes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
+    "kind": {
+      "const": "AttributeSet",
+      "description": "Type of this document (AttributeSet); optional when $schema names it, and decides when both are present"
+    },
+    "name": {
+      "type": "string",
+      "description": "Unique set identifier"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Required attribute sets"
+    },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Attribute"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Attribute": {
+      "type": "object",
+      "required": [
+        "name",
+        "defaultBaseValue"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Unique identifier for this attribute"
+        },
+        "defaultBaseValue": {
+          "type": "number",
+          "description": "Initial base value"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Resource",
+            "Statistic",
+            "Meta"
+          ],
+          "default": "Statistic"
+        },
+        "min": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "max": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "replicationMode": {
+          "type": "string",
+          "enum": [
+            "None",
+            "OwnerOnly",
+            "All"
+          ],
+          "default": "All"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "displayName": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "uiCategory": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "M11-unresolved-curve-fails-the-application",
+  "series": "M",
+  "title": "A magnitude that names no curve of the world fails the application, and nothing changes",
+  "spec": [
+    "9.4.2",
+    "9.1"
+  ],
+  "comment": "Cursed reads a curve the world does not hold, on one of its two modifiers. The application fails as a whole: the modifier with a static magnitude is not applied and the tag is not granted. Hit reads a curve that exists and is applied.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      },
+      {
+        "name": "Armor",
+        "baseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "name": "Cursed",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "modifiers": [
+          {
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": -5
+          },
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "NoSuchCurve"
+            }
+          }
+        ],
+        "grantedTags": [
+          "State.Debuff.Cursed"
+        ]
+      },
+      {
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "DamageByLevel"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "DamageByLevel",
+        "points": [
+          {
+            "in": 1,
+            "out": 25
+          },
+          {
+            "in": 5,
+            "out": 60
+          },
+          {
+            "in": 10,
+            "out": 90
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "curse",
+      "at": 1,
+      "apply": "Cursed"
+    },
+    {
+      "id": "hit",
+      "at": 2,
+      "apply": "Hit"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "application",
+      "id": "curse",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 100,
+        "Armor": 10
+      },
+      "tags": {
+        "State.Debuff.Cursed": 0
+      }
+    },
+    {
+      "check": "application",
+      "id": "hit",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 75
+      }
+    }
+  ]
+}

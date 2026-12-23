@@ -1,0 +1,10 @@
+# label: valid — with no durationPolicy, an effect that has a duration is HasDuration (§9.2)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
+name: GE_Haste
+duration: 5
+grantedTags:
+  - State.Hasted
+modifiers:
+  - attribute: MoveSpeed
+    operation: Multiply
+    magnitude: 0.25

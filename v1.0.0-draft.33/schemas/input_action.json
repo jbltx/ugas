@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_action.json",
+  "title": "Input Action Definition Schema",
+  "description": "Based on UGAS Specification v1.0.0-draft.33 - Section 11",
+  "type": "object",
+  "required": [
+    "name",
+    "valueType"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
+    "kind": {
+      "const": "InputAction",
+      "description": "Type of this document (InputAction); optional when $schema names it, and decides when both are present"
+    },
+    "name": {
+      "type": "string",
+      "description": "Unique identifier for this action, referenced by inputId on granted abilities"
+    },
+    "valueType": {
+      "type": "string",
+      "enum": [
+        "Digital",
+        "Axis1D",
+        "Axis2D",
+        "Axis3D"
+      ],
+      "description": "Semantic value type this action produces. Digital actions emit trigger events (Started/Ongoing/Completed). Axis actions emit a continuous value each frame while nonzero."
+    },
+    "triggerBehavior": {
+      "type": "string",
+      "enum": [
+        "OnPressed",
+        "OnReleased",
+        "WhileHeld",
+        "OnTap",
+        "OnDoubleTap"
+      ],
+      "default": "OnPressed",
+      "description": "When this action fires its trigger event. OnPressed fires once on activation. WhileHeld fires every frame while input is nonzero. OnTap fires at a release at most tapThreshold after its press; OnDoubleTap at the release of a second tap (§11.2)."
+    },
+    "tapThreshold": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0.2,
+      "description": "Maximum seconds of tick time from press to release, inclusive, for a tap of OnTap and OnDoubleTap"
+    },
+    "doubleTapWindow": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0.3,
+      "description": "Maximum seconds of tick time, inclusive, from the release of the first tap to the press of the second for OnDoubleTap"
+    },
+    "consumeInput": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether an on binding of this action hides each Device Input it uses from the bindings of other actions with a strictly lower binding priority (§11.2)"
+    },
+    "tags": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actionTags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+          },
+          "description": "Tags describing this action for bulk queries (e.g. disable all combat inputs)"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "Localization-friendly name shown in control remapping UI"
+        },
+        "description": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "UI grouping for settings screens (e.g. Movement, Combat)"
+        }
+      }
+    }
+  }
+}
