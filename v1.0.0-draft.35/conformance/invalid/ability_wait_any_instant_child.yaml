@@ -1,0 +1,13 @@
+# label: invalid — a WaitAny child is a task that can wait, not an instantaneous one (§10.7)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_ability.json
+name: GA_Example
+tasks:
+  - type: WaitAny
+    params:
+      tasks:
+        - type: ApplyEffectToOwner
+          params:
+            effectClass: GE_Example
+        - type: WaitDelay
+          params:
+            duration: 1

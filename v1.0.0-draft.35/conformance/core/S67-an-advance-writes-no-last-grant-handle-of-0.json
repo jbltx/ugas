@@ -1,0 +1,164 @@
+{
+  "id": "S67-an-advance-writes-no-last-grant-handle-of-0",
+  "series": "S",
+  "title": "An advance writes lastEffectHandle alone when no grant handle was issued, and an advance by 0 writes neither",
+  "spec": [
+    "9.9",
+    "14.4",
+    "14.5"
+  ],
+  "comment": "A written document without lastEffectHandle or lastGrantHandle and with no grant: Aura (Infinite, handle 1) and Charm (1 left, handle 2). lastEffectHandle defaults to 2, held by Charm; lastGrantHandle to 0. Advanced by 2, Charm expires. The advance writes lastEffectHandle 2, as the document as given defaults it, and no lastGrantHandle: a value of 0 stays absent (14.5). The same document advanced by 0 changes nothing and writes neither.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Mana",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Aura",
+        "durationPolicy": "Infinite"
+      },
+      {
+        "name": "Charm",
+        "durationPolicy": "HasDuration",
+        "duration": 1
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "advance": {
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
+          {
+            "name": "attributes",
+            "attributes": [
+              {
+                "name": "Mana",
+                "baseValue": 100
+              }
+            ]
+          }
+        ],
+        "activeEffects": [
+          {
+            "handle": "1",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
+          },
+          {
+            "handle": "2",
+            "effectClass": "Charm",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1
+          }
+        ],
+        "grantedAbilities": []
+      },
+      "by": 2,
+      "as": "late"
+    },
+    {
+      "at": 0,
+      "advance": {
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
+          {
+            "name": "attributes",
+            "attributes": [
+              {
+                "name": "Mana",
+                "baseValue": 100
+              }
+            ]
+          }
+        ],
+        "activeEffects": [
+          {
+            "handle": "1",
+            "effectClass": "Aura",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller"
+          },
+          {
+            "handle": "2",
+            "effectClass": "Charm",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 1
+          }
+        ],
+        "grantedAbilities": []
+      },
+      "by": 0,
+      "as": "same"
+    }
+  ],
+  "duration": 0,
+  "expect": [
+    {
+      "check": "advance",
+      "as": "late",
+      "outcome": "advanced",
+      "issues_grant_handles": false
+    },
+    {
+      "check": "saved",
+      "save": "late",
+      "last_handles": {
+        "effect": 2,
+        "grant": null
+      },
+      "grants": [],
+      "effects": [
+        {
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
+        }
+      ]
+    },
+    {
+      "check": "advance",
+      "as": "same",
+      "outcome": "advanced",
+      "issues_grant_handles": false
+    },
+    {
+      "check": "saved",
+      "save": "same",
+      "last_handles": {
+        "effect": null,
+        "grant": null
+      },
+      "grants": [],
+      "effects": [
+        {
+          "effectClass": "Aura",
+          "durationPolicy": "Infinite",
+          "level": 1,
+          "instigatorGC": "controller"
+        },
+        {
+          "effectClass": "Charm",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 1
+        }
+      ]
+    }
+  ]
+}

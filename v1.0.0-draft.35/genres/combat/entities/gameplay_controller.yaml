@@ -1,0 +1,73 @@
+# A fighter at the start of a round: the configuration (§4.6) both duelists are created from.
+# Base Values are the FighterCombatSet defaults. No startup effects: every state in this pack is
+# applied during play (GE_Blocking by GA_Block, stuns by the hit resolution, GE_Stagger by the
+# Poise threshold seam). ownedTags lists only what a fighter in a match always has; which fighter is
+# hostile to which follows from the Team of each fighter (core spec 17.2), not from a tag.
+#
+# Worked example - this fighter holds Block and takes one heavy hit (attacker AttackPower 20 x the
+# heavy's move multiplier 2.5 = 50 raw). ExecCalc_MeleeResolution writes the results to the Base
+# Values (Instant):
+#     IncomingDamage:  50 raw x Block(1 - 0.6 = 0.40)                       = 20.0  (post-block)
+#     EffectiveDamage: max(0, 20 post-block - Defense 10)                   = 10.0
+#     Health:          200 - 10 (EffectiveDamage)                           = 190.0
+#     GuardHealth:     80 - 30 (heavy guard damage, chipped while blocking) = 50.0
+#     Poise:           100 - 10 (heavy block-poise chip)                    = 90.0
+#     Super:           0 + 8 (meter gained for taking the hit)              = 8.0
+#   and while GE_Blocking is active (temporary modifier, Base Value unchanged):
+#     MoveSpeed:       500 x Block(1 - 0.5 = 0.50)                          = 250.0
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_controller.json
+name: GC_PlayerCharacter
+ownerActor:
+  actorId: Fighter_Brawler_01
+  actorType: PlayerCharacter
+attributeSets:
+  - name: FighterCombatSet
+    attributes:
+      - name: MaxHealth
+        baseValue: 200.0
+      - name: Health
+        baseValue: 200.0
+      - name: MaxPoise
+        baseValue: 100.0
+      - name: Poise
+        baseValue: 100.0
+      - name: MaxSuper
+        baseValue: 100.0
+      - name: Super
+        baseValue: 0.0
+      - name: AttackPower
+        baseValue: 20.0
+      - name: Defense
+        baseValue: 10.0
+      - name: MaxGuardHealth
+        baseValue: 80.0
+      - name: GuardHealth
+        baseValue: 80.0
+      - name: MoveSpeed
+        baseValue: 500.0
+      - name: IncomingDamage
+        baseValue: 0.0
+      - name: EffectiveDamage
+        baseValue: 0.0
+abilities:
+  - abilityClass: GA_LightAttack
+    level: 1
+    inputId: LightAttack
+  - abilityClass: GA_HeavyAttack
+    level: 1
+    inputId: HeavyAttack
+  - abilityClass: GA_Block
+    level: 1
+    inputId: Block
+  - abilityClass: GA_Special
+    level: 1
+    inputId: Special
+ownedTags:
+  - State.Alive
+  - State.Combat
+replicationMode: Mixed
+metadata:
+  displayName: Brawler
+  description: Default all-rounder fighter at the start of a round
+  debugCategory: combat-pack-example

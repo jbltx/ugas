@@ -1,0 +1,109 @@
+{
+  "id": "C06-override-replaces-the-result",
+  "series": "C",
+  "title": "An Override replaces the computed value while it is active",
+  "spec": [
+    "5.3"
+  ],
+  "comment": "Pipeline step 6: with an Override of 42 active the result is 42 whatever the other modifiers give ((100 + 20) x 1.5 + 7 = 187). When the Override's effect is removed the others show again.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Power",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Flat",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": 20
+          }
+        ]
+      },
+      {
+        "name": "Percent",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Power",
+            "operation": "Multiply",
+            "magnitude": 1.5
+          }
+        ]
+      },
+      {
+        "name": "Late",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Power",
+            "operation": "AddPost",
+            "magnitude": 7
+          }
+        ]
+      },
+      {
+        "name": "Pin",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Power",
+            "operation": "Override",
+            "magnitude": 42
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Flat"
+    },
+    {
+      "at": 0,
+      "apply": "Percent"
+    },
+    {
+      "at": 0,
+      "apply": "Late"
+    },
+    {
+      "at": 1,
+      "apply": "Pin",
+      "remove_at": 2
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Power": 187
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Power": 42
+      },
+      "base": {
+        "Power": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "Power": 187
+      }
+    }
+  ]
+}

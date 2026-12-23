@@ -1,0 +1,11 @@
+# label: invalid — a region's anchor is Origin (§17.4); Position is not a region field
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/scene.json
+name: Arena
+placements: []
+regions:
+  - name: LavaPit
+    shape: Sphere
+    Position: [0, 0, 10]
+    radius: 4
+    grantedTags:
+      - Zone.Hazard.Fire

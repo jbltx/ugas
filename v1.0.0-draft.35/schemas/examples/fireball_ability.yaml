@@ -1,0 +1,46 @@
+# Example: Fireball Ability
+# An offensive magic ability with tag-based requirements. Its Tasks are the whole ability: a
+# runtime needs no code for it (§10.7). The two presentation tasks only change how the cast looks,
+# and a runtime without them completes them at once. The cast time is a WaitDelay, and the hit is
+# an ApplyEffectToTarget on the nearest hostile controller in range (§10.8). Who is hostile is
+# answered by the team model (§17.2).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_ability.json
+name: FireballAbility
+abilityTags:
+  - Ability.Magic.Fireball
+  - Ability.Offensive
+activationRequiredTags:
+  - State.CanCast
+activationBlockedTags:
+  - State.Dead
+  - State.Silenced
+  - State.Stunned
+  - State.Disarmed.Magic
+activationOwnedTags:
+  - State.Casting
+  - State.Busy
+cost: ManaCostEffect_25
+cooldown: FireballCooldown_5s
+tasks:
+  - type: PlayMontage
+    params:
+      MontageToPlay: Anim_CastFireball
+      PlayRate: 1.0
+  - type: WaitDelay
+    params:
+      duration: 0.5  # cast time, in tick-time units
+  - type: SpawnProjectile
+    params:
+      ProjectileClass: Projectile_Fireball
+      Speed: 2000.0
+      Gravity: -980.0
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: SimpleDamageEffect
+      affiliation: Hostile
+      maxRange: 20
+metadata:
+  displayName: Fireball
+  description: Launch a ball of fire at the target, dealing damage on impact
+  icon: ui/icons/fireball.png

@@ -1,0 +1,13 @@
+# Skill move payload: applied by GA_SkillMove to its owner. HasDuration 0.6, not periodic; grants
+# Athlete.State.Evading. GA_Tackle excludes targets with that tag, so for 0.6 the dribbler cannot be
+# tackled - that is how a skill move "beats a defender" in data.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_effect.json
+name: GE_SkillMove
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 0.6
+executionPolicy: RunInMerge
+grantedTags:
+  - Athlete.State.Evading

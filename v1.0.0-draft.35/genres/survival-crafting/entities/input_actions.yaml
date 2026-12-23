@@ -1,0 +1,139 @@
+# Survival / Crafting genre input actions. Each document defines a single action that an ability or
+# movement system listens for. Actions are grouped into Action Sets (see input_action_set_survival.yaml)
+# and bound to hardware in Input Mappings. The action Names are the inputId values the abilities in
+# gameplay_controller.yaml reference (Gather -> GA_Gather, Sprint -> GA_Sprint, etc.).
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Move
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Movement
+metadata:
+  displayName: Move
+  description: Omnidirectional ground movement
+  icon: ui/icons/move.png
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Look
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Movement
+metadata:
+  displayName: Look
+  description: Camera / aim direction
+  icon: ui/icons/look.png
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Jump
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Movement
+metadata:
+  displayName: Jump
+  description: Jump or vault over obstacles
+  icon: ui/icons/jump.png
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Sprint
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Movement
+metadata:
+  displayName: Sprint
+  description: Hold to sprint at increased speed, draining stamina
+  icon: ui/icons/sprint.png
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Gather
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Gather
+metadata:
+  displayName: Gather / Interact
+  description: Harvest the targeted resource node or interact with the world
+  icon: ui/icons/gather.png
+  category: Survival
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Craft
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Craft
+metadata:
+  displayName: Open Crafting
+  description: Open the crafting menu / craft the selected recipe
+  icon: ui/icons/craft.png
+  category: Survival
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Build
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Build
+metadata:
+  displayName: Build
+  description: Enter build mode and place a structure
+  icon: ui/icons/build.png
+  category: Survival
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: ConsumeFood
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Consume
+metadata:
+  displayName: Eat
+  description: Eat the selected food item to restore satiation
+  icon: ui/icons/eat.png
+  category: Survival
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Drink
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Consume
+metadata:
+  displayName: Drink
+  description: Drink from the selected water container to restore hydration
+  icon: ui/icons/drink.png
+  category: Survival

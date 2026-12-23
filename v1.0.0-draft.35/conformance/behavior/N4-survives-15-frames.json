@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "N4-survives-15-frames",
+  "description": "Fifteen simulated steps are inside the frame limit; the sixteenth reaches it and is not simulated.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 15,
+        "frames": 15
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          1
+        ],
+        "history_frames": 16,
+        "ready": true
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 0,
+        "frames": 1
+      },
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "journal": [],
+        "history_frames": 0,
+        "ready": false,
+        "pending": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "expired"
+        ]
+      }
+    }
+  ]
+}

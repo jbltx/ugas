@@ -1,0 +1,10 @@
+# Cooldown for GA_HeavyAttack: covers the heavy's longer startup and recovery.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_effect.json
+name: GE_HeavyAttackCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 0.6
+grantedTags:
+  - Cooldown.Ability.HeavyAttack

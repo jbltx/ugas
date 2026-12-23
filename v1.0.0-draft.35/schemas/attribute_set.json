@@ -1,0 +1,153 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ugas.jbltx.com/v1.0.0-draft.35/schemas/attribute_set.json",
+  "title": "AttributeSet Definition Schema",
+  "description": "Based on UGAS Specification v1.0.0-draft.35 - Appendix B",
+  "type": "object",
+  "required": [
+    "name",
+    "attributes"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "description"
+        ]
+      },
+      "then": {
+        "properties": {
+          "metadata": {
+            "not": {
+              "required": [
+                "description"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
+    "kind": {
+      "const": "AttributeSet",
+      "description": "Type of this document (AttributeSet); optional when $schema names it, and decides when both are present"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[^.]*$",
+      "description": "Unique set identifier. It holds no dot, so Set.Attribute names an attribute of the set (§6.5)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Short form of metadata.description (§1.3); not written beside it"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Required attribute sets"
+    },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Attribute"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Attribute": {
+      "type": "object",
+      "required": [
+        "name",
+        "defaultBaseValue"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[^.]*$",
+          "description": "Unique identifier for this attribute. It holds no dot (§5.7)"
+        },
+        "defaultBaseValue": {
+          "type": "number",
+          "description": "Initial base value"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Resource",
+            "Statistic",
+            "Meta"
+          ],
+          "default": "Statistic"
+        },
+        "min": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "max": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "replicationMode": {
+          "type": "string",
+          "enum": [
+            "None",
+            "OwnerOnly",
+            "All"
+          ],
+          "default": "All"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "displayName": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "uiCategory": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "id": "N4-window-slides-time",
+  "description": "The time limit is measured from the oldest speculative record still retained, so it slides when a checkpoint retires earlier records.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 100
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 20
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "history_frames": 2
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 100
+      },
+      "expect": {
+        "history_frames": 3,
+        "ready": true
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              true
+            ]
+          }
+        ],
+        "resolved_through": 1,
+        "checkpoint_frame": 1
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          2
+        ],
+        "history_frames": 2,
+        "pending": [
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "send:2",
+          "replay:2",
+          "replay-step:2",
+          "update:1"
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 100
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          2
+        ],
+        "history_frames": 3,
+        "ready": true
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 49,
+        "frames": 0
+      },
+      "expect": {
+        "history_frames": 3,
+        "ready": true
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 1,
+        "frames": 0
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "journal": [],
+        "history_frames": 0,
+        "ready": false,
+        "pending": [
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "predict:2",
+          "send:2",
+          "replay:2",
+          "replay-step:2",
+          "update:1",
+          "expired"
+        ]
+      }
+    }
+  ]
+}

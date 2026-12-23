@@ -1,0 +1,21 @@
+# Example: Spellcasting resources
+# Registered only by controllers that cast. The goblins of the arena do not have it,
+# so an effect that spends Mana changes nothing on them (§9.1).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/attribute_set.json
+name: SpellcastingSet
+attributes:
+  - name: Mana
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0
+    max: 100
+    replicationMode: All
+    metadata:
+      displayName: Mana Points
+      description: Resource spent to cast spells
+      uiCategory: Vital Stats
+      icon: ui/icons/mana.png
+metadata:
+  displayName: Spellcasting
+  description: Resources spent by abilities

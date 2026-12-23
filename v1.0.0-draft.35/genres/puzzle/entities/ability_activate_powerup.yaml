@@ -1,0 +1,45 @@
+# Activate powerup: detonate a special tile's payload (here, a bomb that clears a radial area).
+# Like a swap it spends a move (Cost: GE_MoveCost, paid on Commit), so powerups draw from the same
+# move economy and cannot be activated once moves run out. It requires the Playing phase and
+# Tile.Type.Special on the board - held while the selected tile is a special one, through
+# GE_SpecialTileSelected, which the board applies and removes (engine seam) - and is blocked while
+# the board is still resolving.
+#
+# Task sequence (§10.7): confirm the tile (presentation), mark the board resolving, apply the flat
+# GE_PowerupBomb bonus, wait until the board resolver reports the board settled, then release the
+# cascade instances and the resolving state. The cascades the blast causes are scored by the board
+# resolver through the normal pipeline (GE_CascadeChain + GE_MatchClear + GE_ComboBuild per cascade).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_ability.json
+name: GA_ActivatePowerup
+abilityTags:
+  - Ability.Type.Powerup
+activationRequiredTags:
+  - Puzzle.Phase.Playing
+  - Tile.Type.Special
+activationBlockedTags:
+  - Puzzle.State.Matching
+  - Puzzle.State.Cascading
+cost: GE_MoveCost
+tasks:
+  - type: WaitConfirm
+    params:
+      TargetingMethod: SingleTile
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_BoardResolving
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_PowerupBomb
+  - type: WaitGameplayEvent
+    params:
+      eventTag: Event.Puzzle.BoardSettled
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_CascadeChain
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_BoardResolving
+metadata:
+  displayName: Activate Powerup
+  description: Detonate a selected special tile's board-clearing payload
+  icon: ui/icons/powerup.png

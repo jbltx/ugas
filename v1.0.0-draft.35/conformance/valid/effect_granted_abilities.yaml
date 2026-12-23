@@ -1,0 +1,11 @@
+# label: valid — an Infinite effect that grants two abilities while it runs (§9.8)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_effect.json
+name: GE_FireSword_Equipped
+durationPolicy: Infinite
+grantedTags:
+  - Item.Equipped.Weapon
+grantedAbilities:
+  - abilityClass: GA_FlameStrike
+    level: 2
+    inputId: WeaponSpecial
+  - abilityClass: GA_Parry

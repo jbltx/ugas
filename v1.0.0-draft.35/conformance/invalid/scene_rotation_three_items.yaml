@@ -1,0 +1,6 @@
+# label: invalid — a Rotation is a quaternion with exactly four components
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/scene.json
+name: Arena
+placements:
+  - controller: GC_Goblin
+    rotation: [0, 90, 0]

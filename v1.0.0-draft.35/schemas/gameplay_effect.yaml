@@ -1,0 +1,543 @@
+# GameplayEffect Definition Schema
+# Based on UGAS Specification v1.0.0-draft.35 - Appendix B
+
+type: object
+required:
+  - name
+allOf:
+  - if:
+      required:
+        - durationPolicy
+      properties:
+        durationPolicy:
+          const: HasDuration
+    then:
+      required:
+        - duration
+  - if:
+      required:
+        - durationPolicy
+      properties:
+        durationPolicy:
+          const: Instant
+    then:
+      not:
+        anyOf:
+          - required:
+              - grantedTags
+          - required:
+              - grantedAbilities
+  - if:
+      required:
+        - overflowPolicy
+    then:
+      required:
+        - maxInstances
+  - if:
+      required:
+        - expirationEffects
+    then:
+      properties:
+        durationPolicy:
+          const: HasDuration
+  # Without durationPolicy, the inferred policy (§9.2): Instant when there is no duration,
+  # so no granted tags, granted abilities or period; and expirationEffects needs a duration (HasDuration).
+  - if:
+      not:
+        anyOf:
+          - required:
+              - durationPolicy
+          - required:
+              - duration
+    then:
+      not:
+        anyOf:
+          - required:
+              - grantedTags
+          - required:
+              - grantedAbilities
+          - required:
+              - period
+  - if:
+      required:
+        - expirationEffects
+    then:
+      anyOf:
+        - required:
+            - durationPolicy
+        - required:
+            - duration
+  # The duration group {policy, seconds} (§9.2) is durationPolicy and duration written together:
+  # not beside a root durationPolicy, and its policy follows the rules of a written durationPolicy.
+  - if:
+      required:
+        - durationPolicy
+        - duration
+      properties:
+        duration:
+          type: object
+          not:
+            required:
+              - type
+    then:
+      not:
+        required:
+          - durationPolicy
+  - if:
+      required:
+        - duration
+      properties:
+        duration:
+          type: object
+          required:
+            - policy
+          properties:
+            policy:
+              const: Instant
+    then:
+      not:
+        anyOf:
+          - required:
+              - grantedTags
+          - required:
+              - grantedAbilities
+  - if:
+      required:
+        - expirationEffects
+        - duration
+      properties:
+        duration:
+          type: object
+          required:
+            - policy
+    then:
+      properties:
+        duration:
+          properties:
+            policy:
+              const: HasDuration
+  # A root description is the short form of metadata.description (§1.3): not both.
+  - if:
+      required:
+        - description
+    then:
+      properties:
+        metadata:
+          not:
+            required:
+              - description
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
+  kind:
+    enum:
+      - GameplayEffect
+      - Effect
+    description: Type of this document (GameplayEffect, or its short value Effect); optional when $schema names it, and decides when both are present
+  name:
+    type: string
+    description: Unique effect identifier
+  description:
+    type: string
+    description: "Short form of metadata.description (§1.3); not written beside it"
+  durationPolicy:
+    type: string
+    description: "Optional: when absent it is HasDuration if the document has duration, else Instant (§9.2). Infinite is always written."
+    enum:
+      - Instant
+      - HasDuration
+      - Infinite
+  duration:
+    description: "Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive. An object without type is the group {policy, seconds}, short for durationPolicy and duration (§9.2)."
+    allOf:
+      - if:
+          type: object
+          not:
+            required:
+              - type
+        then:
+          $ref: "#/$defs/DurationGroup"
+        else:
+          $ref: "#/$defs/MagnitudeDefinition"
+      - exclusiveMinimum: 0
+        properties:
+          value:
+            exclusiveMinimum: 0
+  period:
+    type:
+      - object
+      - number
+    description: "Periodic execution (§9.3). A number n is the short form of {period: n}. seconds is another spelling of period: one of the two is written."
+    exclusiveMinimum: 0
+    if:
+      type: object
+    then:
+      oneOf:
+        - required:
+            - period
+        - required:
+            - seconds
+    additionalProperties: false
+    properties:
+      period:
+        type: number
+        exclusiveMinimum: 0
+        description: Time interval for periodic execution
+      seconds:
+        type: number
+        exclusiveMinimum: 0
+        description: "Another spelling of period, in the same tick-time units (§9.3)"
+      executeOnApplication:
+        type: boolean
+        default: false
+        description: Whether to execute immediately on application
+  executionPolicy:
+    type: string
+    enum:
+      - RunInParallel
+      - RunInSequence
+      - RunInMerge
+    default: RunInParallel
+    description: How instances of this effect on one target interact; instances are keyed by (target GC, effect name) (§9.6)
+  maxInstances:
+    type: integer
+    minimum: 1
+    description: Cap on concurrent instances (running and queued) on one target. What an application at the cap does is overflowPolicy. Absent = unbounded; no effect under RunInMerge (§9.6)
+  overflowPolicy:
+    type: string
+    enum:
+      - Reject
+      - RefreshDuration
+      - ReplaceOldest
+    default: Reject
+    description: >-
+      What an application does when the effect is at its maxInstances on the target (§9.6).
+      Reject - it fails. RefreshDuration - no new instance; every running instance restarts its
+      duration. ReplaceOldest - the new instance is made and the oldest one is removed. Requires maxInstances.
+  priority:
+    type: integer
+    default: 0
+    description: >-
+      Override conflict resolution priority. When multiple active effects apply an Override
+      modifier to the same Attribute, the effect with the highest priority value wins.
+      On equal priority, last-applied wins (LIFO). Negative values are valid.
+  modifiers:
+    type: array
+    items:
+      $ref: "#/$defs/Modifier"
+  executions:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required:
+        - calculatorClass
+      properties:
+        calculatorClass:
+          type: string
+          description: Custom calculation class reference (an engine seam, §15.5)
+  grantedTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Tags granted to the target while this effect is active. Not permitted on an Instant effect (§9.7)
+  effectTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Tags describing the effect itself; never granted to the target (§9.1)
+  applicationRequiredTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Application fails unless the target has all of these tags when the effect is applied (§9.1)
+  applicationBlockedTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Application fails if the target has any of these tags when the effect is applied (immunity, §9.1)
+  removeEffectsWithTags:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: When this effect is applied to a target, every instance on that target of another effect whose grantedTags or effectTags match one of these tags (or a descendant) is removed, after the application (§9.1). Absent = none.
+  expirationEffects:
+    type: array
+    items:
+      type: string
+    description: Names of effects applied to the target when an instance of this effect expires (§9.2). Not applied when the instance is removed. Only on a HasDuration effect. Absent = none.
+  grantedAbilities:
+    type: array
+    items:
+      type: object
+      required:
+        - abilityClass
+      additionalProperties: false
+      properties:
+        abilityClass:
+          type: string
+          description: Name of the ability to grant
+        level:
+          type: integer
+          default: 1
+          minimum: 1
+          description: Level of the grant. The level the effect was applied at plays no part (§9.8)
+        inputId:
+          type: string
+          description: Optional input binding. References an Action Name from the input layer (§11.2)
+    description: "Abilities granted to the target while an instance of this effect runs: the running instance holds one grant per entry, and the grants go when the instance ends. Not permitted on an Instant effect (§9.8)"
+  gameplayCues:
+    type: array
+    items:
+      type: string
+      pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+    description: Visual/audio cues to trigger
+  area:
+    type: object
+    description: "Optional area application (§17.3). When present, every application of the effect is an area application: the effect is applied to every GC a §17.2 query returns around its origin (a supplied WorldOrigin, otherwise the anchor of the GC it is made to), each as a single-target application. Not allowed on an ability's cost or cooldown effect (§8.3) or on an effect a region applies (§17.4)."
+    required:
+      - shape
+    additionalProperties: false
+    properties:
+      shape:
+        type: string
+        enum:
+          - Sphere
+          - Cone
+        description: "Query shape at the origin of the area application: EffectContext.WorldOrigin (§9.9) when supplied, otherwise the anchor of the GC the application is made to (§17.3). A Cone points along the instigator's facing (§17.1)."
+      radius:
+        description: "Sphere radius / cone range, evaluated once per area application, before its query. May be AttributeBased to scale with an attribute (§9.4.2): Source reads the instigator, Target the GC the application is made to. A static value, or a number, must be positive; when an evaluated one is not finite and positive, the area application is not made."
+        allOf:
+          - $ref: "#/$defs/MagnitudeDefinition"
+          - exclusiveMinimum: 0
+            properties:
+              value:
+                exclusiveMinimum: 0
+      halfAngleDeg:
+        type: number
+        minimum: 0
+        maximum: 180
+        description: "Cone half-angle in degrees (Cone shape only)."
+      requireTags:
+        type: array
+        items:
+          type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+        description: "Candidate must own all these tags (§7, hierarchical). Empty = no requirement."
+      excludeTags:
+        type: array
+        items:
+          type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+        description: "Candidate must own none of these tags."
+      affiliation:
+        type: string
+        enum:
+          - Any
+          - Allied
+          - Hostile
+          - Neutral
+          - SelfOnly
+          - ExcludeSelf
+        default: ExcludeSelf
+        description: "Affiliation of candidates relative to the instigator (§17.2, §17.3)."
+      maxTargets:
+        type: integer
+        minimum: 0
+        description: "Cap on affected targets (0 = unbounded), applied after ordering."
+    allOf:
+      - if:
+          properties:
+            shape:
+              const: Sphere
+        then:
+          required:
+            - radius
+      - if:
+          properties:
+            shape:
+              const: Cone
+        then:
+          required:
+            - radius
+            - halfAngleDeg
+  metadata:
+    type: object
+    description: "Display data for tools and UI (§9.1). Never changes how the effect applies."
+    additionalProperties: false
+    properties:
+      displayName:
+        type: string
+      description:
+        type: string
+      icon:
+        type: string
+
+$defs:
+  DurationGroup:
+    type: object
+    description: "{policy: P, seconds: n} is durationPolicy: P with duration: n (§9.2). seconds is a count of tick-time units. At least one of the two is written."
+    minProperties: 1
+    additionalProperties: false
+    properties:
+      policy:
+        type: string
+        enum:
+          - Instant
+          - HasDuration
+          - Infinite
+        description: The durationPolicy
+      seconds:
+        type: number
+        exclusiveMinimum: 0
+        description: The duration, a number above 0 in tick-time units
+    if:
+      required:
+        - policy
+      properties:
+        policy:
+          const: HasDuration
+    then:
+      required:
+        - seconds
+
+  MagnitudeDefinition:
+    type: [object, number]
+    description: "A number n is the short form of {type: ScalableFloat, value: n} (§9.4.2)"
+    required:
+      - type
+    additionalProperties: false
+    properties:
+      type:
+        type: string
+        enum:
+          - ScalableFloat
+          - AttributeBased
+          - CustomCalculation
+          - SetByCaller
+      value:
+        type: number
+        description: Static value for ScalableFloat. A ScalableFloat needs value, curve, or both; with both the result is value × curve(x) (§9.4.2).
+      curve:
+        type: string
+        description: Curve table reference
+      curveInput:
+        type: string
+        enum:
+          - Level
+        default: Level
+        description: Input parameter for curve evaluation. Level (the EffectSpec level) is the only defined input (§9.4.2)
+      backingAttribute:
+        type: string
+        description: "Attribute to use for AttributeBased magnitude: its name, or Set.Attribute (§6.5)"
+      source:
+        type: string
+        enum:
+          - Source
+          - Target
+        default: Source
+        description: Which GC to read the backing attribute from. Source is the instigator (§9.4.2)
+      snapshot:
+        type: boolean
+        default: false
+        description: AttributeBased only. False (default) keeps a durational modifier live; true captures the value at application (§9.4.2)
+      coefficient:
+        type: number
+        default: 1
+        description: Multiplicative coefficient
+      preMultiplyAdditive:
+        type: number
+        default: 0
+        description: Value added before multiplication
+      postMultiplyAdditive:
+        type: number
+        default: 0
+        description: Value added after multiplication
+      calculatorClass:
+        type: string
+        description: Custom calculation class for CustomCalculation type
+      dataTag:
+        type: string
+        description: Tag for SetByCaller data lookup
+    allOf:
+      - if:
+          properties:
+            type:
+              const: ScalableFloat
+        then:
+          anyOf:
+            - required:
+                - value
+            - required:
+                - curve
+      - if:
+          properties:
+            type:
+              const: AttributeBased
+        then:
+          required:
+            - backingAttribute
+      - if:
+          properties:
+            type:
+              const: CustomCalculation
+        then:
+          required:
+            - calculatorClass
+      - if:
+          properties:
+            type:
+              const: SetByCaller
+        then:
+          required:
+            - dataTag
+
+  Modifier:
+    type: object
+    required:
+      - attribute
+      - operation
+      - magnitude
+    additionalProperties: false
+    properties:
+      attribute:
+        type: string
+        description: "Target attribute to modify: its name, or Set.Attribute (§6.5)"
+      operation:
+        type: string
+        enum:
+          - Add
+          - AddPost
+          - Multiply
+          - Override
+        description: >-
+          Mathematical operation to apply.
+          Add: pre-multiply flat additive (pipeline step 2, before the multiply steps).
+          Multiply: a factor, aggregated per channel at step 4 — 1.25 means +25%, 0.75 means -25%
+          and 1 changes nothing; the channel factor is 1 + the sum of (magnitude - 1). There is no
+          Divide operation: express a 50% reduction as Multiply with magnitude 0.5.
+          AddPost: post-multiply flat additive (pipeline step 5, after all multiply steps; very rare).
+          Override: replaces the computed result at step 6.
+          Step numbers refer to the Current-Value pipeline (§5.3). On an Instant effect each
+          modifier instead writes the Base Value directly in authored order, where Multiply
+          multiplies the base by the magnitude with no channel grouping — so magnitude 1 is the
+          identity (§5.2).
+      magnitude:
+        $ref: "#/$defs/MagnitudeDefinition"
+      channel:
+        type: string
+        description: >-
+          Optional named aggregation channel for Multiply modifiers. Modifiers sharing a channel
+          add their bonuses (magnitude - 1) into a single factor of 1 + sum; distinct channels produce factors
+          that multiply against each other. Used for damage-bucket systems (see §5.3 Channel
+          Aggregation). Omit to place the modifier in its own implicit singleton channel,
+          contributing its magnitude as a factor independently of every other modifier — omission does NOT
+          pool modifiers into a shared global channel. Ignored on Add, AddPost, and Override
+          modifiers.
