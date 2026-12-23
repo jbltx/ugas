@@ -32,7 +32,10 @@ One JSON file per case, `<id>.json`, validated against [`format.schema.json`](fo
 | `tier` | `format` or `tolerated` |
 | `forms` | The forms `input` uses, from the list below; empty for a document already long |
 | `input` | The document as written |
-| `expected` | Its long form |
+| `expected` | Its long form; absent when `refused` is true |
+| `refused` | Optional; `true` when `input` writes a tolerated spelling beside the format's key |
+
+A case with `refused: true` holds a document that a tool must not rewrite, because the format's key is also written. Its `input` is refused as written and still refused after its tolerated spellings are rewritten; it has no `expected`, and its long form is not checked.
 
 `tier` is `tolerated` exactly when one of the case's forms is a tolerated one. A runtime that
 reads some forms in place, without rewriting the document, can skip the cases that use them.

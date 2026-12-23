@@ -419,9 +419,12 @@ function kindOf(type: EntityType): string | undefined {
  * spellings of one key, an operation that is no operation (`op: ADD`, `operation: set`), a mapping
  * value that is not an Attribute or writes `name`, a `duration` group beside `durationPolicy` or
  * not one the format can say. `notes` is `formNotes` of the document as written, each at `path`.
- * `type` defaults to the document's own type. Returns a new value; the input is not changed.
+ * `type` defaults to the document's own type; a document with no type (no `type` given, and
+ * neither a `kind` nor a `$schema` that names one) is returned unchanged, with no notes. Returns a
+ * new value; the input is not changed.
  */
 export function formatSpelling<T = unknown>(document: T, type?: EntityType, path = ''): { document: T; notes: ReferenceIssue[] } {
+  if (!(type ?? typeOf(document))) return { document: structuredClone(document), notes: [] };
   const { t } = schemaOf(document, type);
   const written = structuredClone(document);
   let entity: unknown = written;

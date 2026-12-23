@@ -134,6 +134,8 @@ def format_spelling_mismatches() -> list[str]:
         ("attribute_set", {"name": "S", "attributes": [{"name": "A", "base": 1, "initial": 1}]}),
         ("attribute_set", {"name": "S", "attributes": {"A": 1}}),
         ("gameplay_tag", {"tags": [{"tag": "A.B", "name": "A.B"}]}),
+        # A document with no type is returned unchanged.
+        (None, {"id": "GE_A", "modifiers": [{"attribute": "H", "op": "add", "magnitude": 1}]}),
     ]
     found = []
     for kind, written, want in cases + [(k, d, d) for k, d in unchanged]:

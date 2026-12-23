@@ -157,7 +157,7 @@ python3 .claude/skills/gameplay-creator-assistant/scripts/validate_dir.py ugas/<
 A spelling that authors often guess but the format does not have (a root `id` for `name`, `op`
 for `operation`, ...) is refused by the schemas. `validate_dir.py` rewrites it into the format's
 spelling before validation and prints a `NOTE` naming the format's key, so the set stays valid;
-`--strict` makes every note a failure.
+`--strict` makes each note on a tolerated spelling a failure; other notes never fail.
 
 The reference check reports what `checkReferences` from `@ugas/spec` reports. Both skills carry
 generated copies of the same two scripts; `scripts/sync_skill_scripts.py` writes them.

@@ -6,6 +6,11 @@ conformance/invalid/ is rejected for the reason conformance/invalid/expected.jso
 declares (failing keyword + instance path) — a shared, labelled corpus that regression-
 tests the schemas here and that downstream loaders/validators can run too.
 
+An entry with `"tolerated": true` marks a fixture that is invalid only because it writes
+tolerated spellings (§1.3): it is valid once `format_spelling` rewrites them, so a runtime
+that reads those spellings can pick these fixtures out. An unmarked fixture stays invalid
+after `format_spelling`.
+
 Validation goes through the in-memory schema bundle (built from schemas/), so
 this also exercises the bundle's offline $ref resolution and its dispatch on kind,
 then on $schema.
@@ -22,7 +27,7 @@ from jsonschema import Draft7Validator
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_schema_bundle  # noqa: E402
-from check_example_references import load_yaml_all  # noqa: E402  (refuses a key written twice)
+from check_example_references import format_spelling, load_yaml_all  # noqa: E402  (refuses a key written twice)
 
 EXPECTED = "expected.json"
 
@@ -125,8 +130,9 @@ def main() -> int:
         if len(docs) > 1:
             errors.append(f"invalid/{path.name}: an invalid fixture holds exactly one document")
         want = expected.get(path.name)
-        if not isinstance(want, dict) or set(want) != {"keyword", "path"}:
-            errors.append(f"invalid/{path.name}: no {{keyword, path}} entry in {EXPECTED}")
+        if (not isinstance(want, dict) or not {"keyword", "path"} <= set(want) <= {"keyword", "path", "tolerated"}
+                or want.get("tolerated", True) is not True):
+            errors.append(f"invalid/{path.name}: no {{keyword, path}} entry (with an optional tolerated: true) in {EXPECTED}")
             continue
         for doc in docs:
             n_invalid += 1
@@ -143,6 +149,13 @@ def main() -> int:
                 errors.append(
                     f"invalid/{path.name}: rejected, but not by {want['keyword']} at '{want['path']}' (got: {seen})"
                 )
+            # The tolerated marker holds both ways: a marked fixture is valid once its
+            # tolerated spellings are rewritten, and an unmarked one is not made valid by it.
+            spelled = format_spelling(json.loads(json.dumps(doc)), schema_type(doc, kinds))
+            if want.get("tolerated") and failures(validator, spelled):
+                errors.append(f"invalid/{path.name}: marked tolerated, but still invalid after format_spelling")
+            elif not want.get("tolerated") and not failures(validator, spelled):
+                errors.append(f"invalid/{path.name}: valid after format_spelling; mark it tolerated: true in {EXPECTED}")
 
     if errors:
         print(f"✗ {len(errors)} conformance failure(s):", file=sys.stderr)

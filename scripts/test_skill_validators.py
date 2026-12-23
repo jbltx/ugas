@@ -346,6 +346,23 @@ class ValidatorTests(Workspace):
                 self.assertIn("'id' is a tolerated spelling; the format's key is 'name' (--strict)", self.messages(report))
                 shutil.rmtree(self.tmp / "poison-dot")
 
+    def test_strict_fails_only_on_a_tolerated_spelling(self):
+        # A Multiply note is not a tolerated spelling: --strict lets the set pass.
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("freeze-beats-slow")
+                self.edit(directory / "effect_sprint.yaml", "value: 1.5", "value: 1")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle), "--strict")
+                self.assertTrue(any(": Multiply on" in n["message"] for n in report["notes"]), report)
+                self.assertEqual((status, report["failures"]), (0, []), report)
+                self.edit(directory / "effect_sprint.yaml", "operation: Multiply", "op: Multiply")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle), "--strict")
+                self.assertEqual(status, 1, report)
+                self.assertEqual([f["message"] for f in report["failures"] if "(--strict)" in f["message"]],
+                                 [f["message"] for f in report["failures"]], report)
+                self.assertIn("'op' at modifiers[0] is a tolerated spelling", self.messages(report))
+                shutil.rmtree(self.tmp / "freeze-beats-slow")
+
     def test_every_tolerated_spelling_of_the_checker_gets_its_note(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         import check_example_references as checker

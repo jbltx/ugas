@@ -69,7 +69,8 @@
   },
   "attribute_set_attributes_mapping.yaml": {
     "keyword": "type",
-    "path": "attributes"
+    "path": "attributes",
+    "tolerated": true
   },
   "attribute_set_derived_from.yaml": {
     "keyword": "additionalProperties",
@@ -93,7 +94,8 @@
   },
   "attribute_set_value_spellings.yaml": {
     "keyword": "additionalProperties",
-    "path": "attributes/0"
+    "path": "attributes/0",
+    "tolerated": true
   },
   "bundle_kind_unknown_short_value.yaml": {
     "keyword": "enum",
@@ -125,7 +127,8 @@
   },
   "controller_set_initial.yaml": {
     "keyword": "additionalProperties",
-    "path": "attributeSets/0"
+    "path": "attributeSets/0",
+    "tolerated": true
   },
   "controller_stacks.yaml": {
     "keyword": "additionalProperties",
@@ -177,7 +180,8 @@
   },
   "effect_duration_group.yaml": {
     "keyword": "additionalProperties",
-    "path": "duration"
+    "path": "duration",
+    "tolerated": true
   },
   "effect_expiration_effects_infinite.yaml": {
     "keyword": "const",
@@ -209,7 +213,8 @@
   },
   "effect_id.yaml": {
     "keyword": "additionalProperties",
-    "path": ""
+    "path": "",
+    "tolerated": true
   },
   "effect_instant_granted_abilities.yaml": {
     "keyword": "not",
@@ -221,7 +226,8 @@
   },
   "effect_modifier_lower_case_operation.yaml": {
     "keyword": "enum",
-    "path": "modifiers/0/operation"
+    "path": "modifiers/0/operation",
+    "tolerated": true
   },
   "effect_modifier_no_operation.yaml": {
     "keyword": "required",
@@ -229,7 +235,8 @@
   },
   "effect_modifier_op.yaml": {
     "keyword": "additionalProperties",
-    "path": "modifiers/0"
+    "path": "modifiers/0",
+    "tolerated": true
   },
   "effect_modifier_unknown_property.yaml": {
     "keyword": "additionalProperties",
@@ -253,7 +260,8 @@
   },
   "effect_period_seconds.yaml": {
     "keyword": "additionalProperties",
-    "path": "period"
+    "path": "period",
+    "tolerated": true
   },
   "effect_period_without_duration_or_policy.yaml": {
     "keyword": "not",
@@ -505,7 +513,8 @@
   },
   "tag_registry_name_entries.yaml": {
     "keyword": "additionalProperties",
-    "path": "tags/0"
+    "path": "tags/0",
+    "tolerated": true
   },
   "tag_registry_string_bad_pattern.yaml": {
     "keyword": "pattern",

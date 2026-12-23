@@ -36,7 +36,8 @@ The bundle is taken from, in order:
 A tolerated spelling (a root `id` for `name`, `op` for `operation`, ...) is not part of the
 format, and a schema refuses it. With `check_references.py` beside this script, each one is
 rewritten into the format's spelling before schema validation, and a NOTE names it: the
-set stays valid. `--strict` makes every note a failure.
+set stays valid. `--strict` makes each note on a tolerated spelling a failure; other notes
+never fail.
 
 Usage:
     validate_dir.py <directory> [--bundle FILE] [--json] [--allow-placeholder] [--strict]
@@ -498,7 +499,9 @@ def run(args: argparse.Namespace) -> dict:
         failures.append({"path": ".", "message": f"schema validation did not run: {exc}"})
 
     written = documents
+    spelling_start = len(notes)
     documents = format_spellings(documents, notes)
+    spelling_notes = notes[spelling_start:]
     if bundle is not None:
         bundle_id = BUNDLE_ID.match(str(bundle.get("$id", "")))
         bundle_version = bundle_id.group("version") if bundle_id else None
@@ -512,7 +515,7 @@ def run(args: argparse.Namespace) -> dict:
     references, reference_failures = check_references(directory, documents, notes)
     failures += reference_failures
     if getattr(args, "strict", False):
-        failures += [{"path": n["path"], "message": f"{n['message']} (--strict)"} for n in notes]
+        failures += [{"path": n["path"], "message": f"{n['message']} (--strict)"} for n in spelling_notes]
 
     return {
         "directory": str(directory),
@@ -539,7 +542,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--strict", action="store_true",
-        help="fail on every note, a tolerated spelling included",
+        help="fail on each note on a tolerated spelling",
     )
     args = parser.parse_args()
     try:

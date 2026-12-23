@@ -769,7 +769,8 @@ def format_spelling(document, kind: str | None):
     written. Where the rewrite would hide an error (a key written beside the one it stands
     for, an operation that is no operation, a mapping value that is not an Attribute) the
     document is left as written there, so schema validation still refuses it. `form_notes`
-    of the document as written names each spelling. The input is not changed."""
+    of the document as written names each spelling. A document with no type (`kind` None) is
+    returned unchanged. The input is not changed."""
     if not isinstance(document, dict):
         return document
     d = document

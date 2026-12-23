@@ -114,10 +114,10 @@ The long form is the canonical form of a document. Each short form the format ha
 | §9.3
 
 | No `durationPolicy`
-| `durationPolicy: HasDuration` when the effect has a `duration`, else `durationPolicy: Instant`
+| `durationPolicy: HasDuration` when the effect has a `duration`, else `durationPolicy: Instant` (`Infinite` is always written)
 | §9.2
 
-| A string for an `attributeSets`, `abilities` or `startupEffects` entry, a placement's included: `- GE_Regen`
+| A string for an `attributeSets`, `abilities` or `startupEffects` entry of a controller, or a `startupEffects` entry of a scene placement: `- GE_Regen`
 | The entry with only `name`, `abilityClass` or `effectClass`: `- effectClass: GE_Regen`
 | §4.6, §18.2
 
@@ -134,7 +134,7 @@ The long form is the canonical form of a document. Each short form the format ha
 | §1.3
 
 | An Attribute reference written `Set.Attribute`
-| The Attribute's name alone
+| The Attribute's name alone; the reference check still refuses a set that does not declare it (§6.5)
 | §6.5
 
 | `kind: Effect`, `kind: Ability`, `kind: Controller`
@@ -142,7 +142,7 @@ The long form is the canonical form of a document. Each short form the format ha
 | §1.3
 |===
 
-A document does not write a short form beside its long form: such a document is invalid.
+Where a short form and its long form are written under different keys (a root `description` and `metadata.description`; an ability's `effects` and `tasks`), a document writes one of them: a document with both is invalid.
 
 Normalization rewrites a document into its canonical form by this table and changes nothing else. The rules of this specification are stated over the canonical form. An implementation that reads authored documents MUST read each short form as the long form the table gives. The normalization corpus (`conformance/normalization`, tier `format`) tests this.
 

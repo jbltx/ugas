@@ -24,6 +24,11 @@ test('formatSpelling writes each tolerated spelling as the format does, with a n
   assert.match(notes[0].message, /'id' is a tolerated spelling; the format's key is 'name'$/);
 });
 
+test('formatSpelling returns a document with no type unchanged, with no notes', () => {
+  const written = { id: 'GE_A', modifiers: [{ attribute: 'H', op: 'add', magnitude: 1 }] };
+  assert.deepEqual(formatSpelling(written), { document: written, notes: [] });
+});
+
 test('formatSpelling covers the other types and leaves the format short forms as written', () => {
   const set = formatSpelling({ kind: 'AttributeSet', id: 'Vitals', attributes: { Health: { default: 1, max: 'Vitals.MaxHealth' }, MaxHealth: { base: 2 } } });
   assert.deepEqual(set.document, {

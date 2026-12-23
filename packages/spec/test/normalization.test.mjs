@@ -1,7 +1,8 @@
 // The normalization corpus (conformance/normalization): longForm gives each case's
 // expected document, and expected is its own long form. expected is valid for its type; input
 // is valid as written in tier format, and in tier tolerated refused as written and valid once
-// formatSpelling has rewritten its tolerated spellings.
+// formatSpelling has rewritten its tolerated spellings. A refused case stays refused after
+// formatSpelling, and has no expected to check.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -38,6 +39,10 @@ for (const id of ids) {
     if (c.tier === 'tolerated') {
       assert.equal(validator(c.type)(c.input), false, 'input with a tolerated spelling is refused as written');
       const spelled = formatSpelling(c.input, c.type).document;
+      if (c.refused) {
+        assert.equal(validator(c.type)(spelled), false, 'a refused input stays refused after formatSpelling');
+        return;
+      }
       assert.ok(validator(c.type)(spelled), `input after formatSpelling: ${JSON.stringify(validators[c.type].errors)}`);
     } else {
       assert.ok(validator(c.type)(c.input), `input: ${JSON.stringify(validators[c.type].errors)}`);
