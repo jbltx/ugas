@@ -543,10 +543,13 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["attribute", "operation", "magnitude"],
+            "description": "A modifier (9.4). `op` is another spelling of its `operation`: one of the two is written. The operation's value may start with a lower-case letter (`add` is `Add`), for this property only.",
+            "required": ["attribute", "magnitude"],
+            "oneOf": [{"required": ["operation"]}, {"required": ["op"]}],
             "properties": {
               "attribute": {"$ref": "#/definitions/name"},
-              "operation": {"enum": ["Add", "Multiply", "AddPost", "Override"]},
+              "operation": {"enum": ["Add", "Multiply", "AddPost", "Override", "add", "multiply", "addPost", "override"]},
+              "op": {"enum": ["Add", "Multiply", "AddPost", "Override", "add", "multiply", "addPost", "override"]},
               "magnitude": {
                 "type": ["number", "object"],
                 "if": {"type": "object"},

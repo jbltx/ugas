@@ -254,7 +254,6 @@ ABILITY_TAG_LISTS = (
 ALIASES: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
     "gameplay_effect": {
         "": {"cues": ("gameplayCues",)},
-        "modifiers/*": {"op": ("operation",)},
     },
     "gameplay_ability": {
         "": {
@@ -300,8 +299,13 @@ def place(path: list) -> str:
     return "/".join("*" if isinstance(part, int) else str(part) for part in path)
 
 
-# Keys written twice under two spellings (§1.3, §5.7, §7): one of each group is written.
-SPELLINGS = (("name", "id"), ("defaultBaseValue", "default", "base", "initial"), ("tag", "name"))
+# Keys written twice under two spellings (§1.3, §5.7, §7, §9.4): one of each group is written.
+SPELLINGS = (("name", "id"), ("defaultBaseValue", "default", "base", "initial"), ("tag", "name"),
+             ("operation", "op"))
+
+# A modifier's operation (§9.4), by its value in lower case, and values written for one of them.
+OPERATIONS = {"add": "Add", "addpost": "AddPost", "multiply": "Multiply", "override": "Override",
+              "set": "Override", "mul": "Multiply", "mult": "Multiply", "times": "Multiply"}
 
 # A controller's attributeSets entry (§4.6): each pair is one key under two spellings or forms.
 SET_ENTRY_PAIRS = (("name", "set"), ("initial", "attributes"))
@@ -335,6 +339,10 @@ def hint(error, kind: str | None) -> str | None:
             return group_with_type
     if kind == "gameplay_effect" and path[-2:] == ["duration", "type"] and error.validator == "enum":
         return group_with_type
+    if (kind == "gameplay_effect" and len(path) == 3 and path[0] == "modifiers"
+            and path[2] in ("operation", "op") and error.validator == "enum"
+            and isinstance(error.instance, str) and error.instance.lower() in OPERATIONS):
+        return f"write {OPERATIONS[error.instance.lower()]}"
     if (kind == "gameplay_effect" and path[-1:] == ["period"] and error.validator == "oneOf"
             and isinstance(error.instance, dict) and {"period", "seconds"} <= set(error.instance)):
         return "write period or seconds, not both"
@@ -450,11 +458,15 @@ def multiply_hint(version: str, directory: str) -> str:
 
 
 def holds_multiply(documents: list[dict]) -> bool:
-    """Whether some document of the set holds a `Multiply` modifier."""
+    """Whether some document of the set holds a `Multiply` modifier: its `operation`, or
+    `op`, another spelling of it, is `Multiply` or `multiply` (§9.4)."""
     for doc in documents:
         modifiers = doc["entity"].get("modifiers") if isinstance(doc["entity"], dict) else None
         for modifier in modifiers if isinstance(modifiers, list) else []:
-            if isinstance(modifier, dict) and modifier.get("operation") == "Multiply":
+            if not isinstance(modifier, dict):
+                continue
+            operation = modifier["operation"] if "operation" in modifier else modifier.get("op")
+            if operation in ("Multiply", "multiply"):
                 return True
     return False
 

@@ -43,6 +43,17 @@ modifiers:
   - {{attribute: Health, operation: Multiply, magnitude: {{type: AttributeBased, backingAttribute: Health, coefficient: 0}}}}
   - {{attribute: Health, operation: Add, magnitude: 0}}
 """
+# The same notes for op, another spelling of operation, and for multiply, Multiply (§9.4).
+MULTIPLY_NOTES_OP = f"""
+$schema: {BASE}gameplay_effect.json
+name: GE_Old
+durationPolicy: Infinite
+modifiers:
+  - {{attribute: Health, op: multiply, magnitude: 0}}
+  - {{attribute: Health, operation: multiply, magnitude: 1}}
+  - {{attribute: Health, op: Multiply, magnitude: 1.5}}
+  - {{attribute: Health, op: add, magnitude: 0}}
+"""
 
 
 def run(**files: str) -> list[str]:
@@ -896,6 +907,12 @@ def main() -> int:
             "a Multiply factor below 0, of 0 or of 1 gets a note (§5.3): likely data written as the change",
             run_notes(attr=ATTRIBUTE, ge=MULTIPLY_NOTES),
             "ge.yaml: GE_Old: Multiply on Health has a negative factor: the value changes sign. A cut is written below 1 (0.75 for -25%)",
+            "ge.yaml: GE_Old: Multiply on Health has factor 0: the value is 0 while the effect applies. No change is 1",
+            "ge.yaml: GE_Old: Multiply on Health has factor 1: it changes nothing. +100% is 2",
+        ),
+        expect(
+            "a factor of 0 or 1 under op, or written multiply, gets the same note (§9.4)",
+            run_notes(attr=ATTRIBUTE, ge=MULTIPLY_NOTES_OP),
             "ge.yaml: GE_Old: Multiply on Health has factor 0: the value is 0 while the effect applies. No change is 1",
             "ge.yaml: GE_Old: Multiply on Health has factor 1: it changes nothing. +100% is 2",
         ),

@@ -165,6 +165,18 @@ function readableGroup(d: Dict): Dict | undefined {
   return g;
 }
 
+/** The four operations (§9.4), each by its value written with a lower-case first letter. */
+const OPERATIONS: Record<string, string> = { add: 'Add', addPost: 'AddPost', multiply: 'Multiply', override: 'Override' };
+
+/** A modifier with `op` as `operation` and the operation's lower-case first letter upper-cased (§9.4); both keys written, or another value, are left as written. */
+function modifierOperation(m: Dict): Dict {
+  const out = renamed(m, ['op'], 'operation');
+  const op = out.operation;
+  if ('op' in out || typeof op !== 'string') return m;
+  if (Object.hasOwn(OPERATIONS, op)) return { ...out, operation: OPERATIONS[op] };
+  return Object.values(OPERATIONS).includes(op) ? out : m;
+}
+
 /** The effect-only expansions: the duration group, a period's `seconds`, qualified attribute names. */
 function effectForms(d: Dict): Dict {
   let out = d;
@@ -183,7 +195,7 @@ function effectForms(d: Dict): Dict {
   if (Array.isArray(out.modifiers)) {
     out = {
       ...out,
-      modifiers: out.modifiers.map((m) => (isDict(m) ? { ...m, ...('attribute' in m ? { attribute: bare(m.attribute) } : {}), ...('magnitude' in m ? { magnitude: bareMagnitude(m.magnitude) } : {}) } : m)),
+      modifiers: out.modifiers.map((m) => (isDict(m) ? { ...modifierOperation(m), ...('attribute' in m ? { attribute: bare(m.attribute) } : {}), ...('magnitude' in m ? { magnitude: bareMagnitude(m.magnitude) } : {}) } : m)),
     };
   }
   if (isDict(out.area) && 'radius' in out.area) out = { ...out, area: { ...out.area, radius: bareMagnitude(out.area.radius) } };
@@ -333,7 +345,8 @@ function finish(doc: unknown, type: EntityType, written: unknown): unknown {
  * attribute's `default`, `base` or `initial` its `defaultBaseValue`; `attributes` written as a
  * mapping becomes the list, each value with `name` set to its key, in the order written; a
  * controller's `attributeSets` entry's `set` becomes `name` and its `initial` becomes
- * `attributes`; a tag entry's `name` becomes `tag`. A document that writes two
+ * `attributes`; a tag entry's `name` becomes `tag`; a modifier's `op` becomes `operation`, and an
+ * operation written with a lower-case first letter is written with its upper-case one. A document that writes two
  * spellings of one key is left as written there. `type` defaults to the document's own type (its
  * `kind`, else its `$schema`). Returns a new value; the input is not changed.
  */

@@ -1804,13 +1804,35 @@ def long_form_controller(controller: dict) -> dict:
     return controller
 
 
+# The four operations of a modifier (§9.4), each by its value with a lower-case first letter.
+OPERATIONS = {"add": "Add", "addPost": "AddPost", "multiply": "Multiply", "override": "Override"}
+
+
+def long_form_modifier(modifier: object) -> object:
+    """A modifier with `op`, another spelling of `operation`, written as `operation`, and an
+    operation written with a lower-case first letter written with its upper-case one (§9.4).
+    A modifier that writes both keys, or another value, is left as written."""
+    if not isinstance(modifier, dict):
+        return modifier
+    long = renamed(modifier, ("op",), "operation")
+    operation = long.get("operation")
+    if "op" in long or not isinstance(operation, str):
+        return modifier
+    if operation in OPERATIONS:
+        return {**long, "operation": OPERATIONS[operation]}
+    return long if operation in OPERATIONS.values() else modifier
+
+
 def long_form_effect(effect: dict) -> dict:
     """An effect in the long form its short forms stand for: a `duration` group
     `{policy, seconds}` is `durationPolicy` and `duration` (§9.2); an absent `durationPolicy`
     is `HasDuration` with a `duration`, else `Instant` (§9.2); a number `period` n is
     `{period: n}`, and a period's `seconds` is its `period` (§9.3); a root `id` is its
-    `name` (§1.3)."""
+    `name` (§1.3); a modifier's `op` is its `operation`, and a lower-case operation the
+    upper-case one (§9.4)."""
     effect = dict(named(effect))
+    if isinstance(effect.get("modifiers"), list):
+        effect["modifiers"] = [long_form_modifier(m) for m in effect["modifiers"]]
     group = effect.get("duration")
     if isinstance(group, dict) and "type" not in group and "durationPolicy" not in effect:
         effect = {k: v for k, v in effect.items() if k != "duration"}

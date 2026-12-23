@@ -115,6 +115,16 @@ test('a site is labelled by the effect id when the effect writes no name', () =>
   assert.deepEqual(r.documents[0].sites.map((s) => [s.effect, s.attribute]), [['GE_Slow', 'Speed']]);
 });
 
+test('a multiply written with op or a lower-case value is a site too, not skipped (§9.4)', () => {
+  const text = `$schema: ${url(OLD)}\nname: GE_Slow\nmodifiers:\n  - attribute: Speed\n    op: multiply\n    magnitude: -0.5\n  - attribute: Armor\n    operation: multiply\n    magnitude: 0.25\n`;
+  const r = convertMultiplyText(text, opts());
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.documents[0].sites.map((s) => [s.attribute, s.from, s.to]), [['Speed', '-0.5', '0.5'], ['Armor', '0.25', '1.25']]);
+  assert.match(r.text, /op: multiply\n    magnitude: 0\.5\n/);
+  const doc = convertMultiplyDocument({ name: 'GE_Slow', modifiers: [{ attribute: 'Speed', op: 'multiply', magnitude: -0.5 }] });
+  assert.equal(doc.document.modifiers[0].magnitude, 0.5);
+});
+
 test('block and flow YAML: each form converted, comments and blank lines kept, $schema stamped', () => {
   const r = convertMultiplyText(BLOCK, opts());
   assert.deepEqual(r.errors, []);

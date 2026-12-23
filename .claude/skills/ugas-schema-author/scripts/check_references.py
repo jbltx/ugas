@@ -656,8 +656,9 @@ def static_magnitude(magnitude) -> float | None:
 def multiply_note(modifier: dict) -> str | None:
     """A Multiply magnitude is a factor (§5.3). Three static values are most likely data written
     for the earlier reading (the change, not the factor). The number is not printed: Python and JavaScript print
-    it differently."""
-    if modifier.get("operation") != "Multiply":
+    it differently. `op` is another spelling of `operation`, and `multiply` is `Multiply` (§9.4)."""
+    operation = modifier["operation"] if "operation" in modifier else modifier.get("op")
+    if operation not in ("Multiply", "multiply"):
         return None
     f = static_magnitude(modifier.get("magnitude"))
     if f is None:

@@ -282,3 +282,37 @@ test('longForm leaves an invalid mapping, entry or tag as written', () => {
   assert.deepEqual(reg.tags, [{ tag: 'A', name: 'A' }]);
   assert.equal(validate(reg), false);
 });
+
+test('longForm writes a modifier op as operation and a lower-case operation with its upper-case letter', () => {
+  const ge = longForm({
+    kind: 'Effect', name: 'GE', durationPolicy: 'Infinite',
+    modifiers: [
+      { attribute: 'Health', op: 'add', magnitude: 1 },
+      { attribute: 'Health', op: 'Multiply', magnitude: 1.5 },
+      { attribute: 'Health', operation: 'override', magnitude: 2 },
+      { attribute: 'Health', op: 'addPost', magnitude: 3 },
+      { attribute: 'Health', operation: 'Add', magnitude: 4 },
+    ],
+  });
+  assert.deepEqual(ge.modifiers.map((m) => [Object.keys(m)[1], m.operation]), [
+    ['operation', 'Add'], ['operation', 'Multiply'], ['operation', 'Override'], ['operation', 'AddPost'], ['operation', 'Add'],
+  ]);
+  assert.equal(validate(ge), true);
+  assert.deepEqual(longForm(ge), ge, 'expanding twice changes nothing');
+  const fixture = longForm(load('effect_modifier_op.yaml'), 'gameplay_effect');
+  assert.equal(validate(fixture), true);
+  assert.deepEqual(fixture.modifiers.map((m) => m.operation), ['Add', 'Multiply', 'Override', 'AddPost']);
+  assert.deepEqual(longForm(fixture, 'gameplay_effect'), fixture);
+});
+
+test('longForm leaves a modifier with op and operation, or another value, as written', () => {
+  const written = [
+    { attribute: 'Health', op: 'Add', operation: 'Add', magnitude: 1 },
+    { attribute: 'Health', op: 'ADD', magnitude: 1 },
+    { attribute: 'Health', op: 'set', magnitude: 1 },
+    { attribute: 'Health', operation: 'addpost', magnitude: 1 },
+  ];
+  const ge = longForm({ kind: 'Effect', name: 'GE', durationPolicy: 'Infinite', modifiers: written });
+  assert.deepEqual(ge.modifiers, written.map((m) => ({ ...m, magnitude: { type: 'ScalableFloat', value: 1 } })));
+  assert.equal(validate(ge), false);
+});
