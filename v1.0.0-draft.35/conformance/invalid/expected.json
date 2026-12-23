@@ -1,0 +1,502 @@
+{
+  "ability_async_negative_timeout.json": {
+    "keyword": "exclusiveMinimum",
+    "path": "asyncValidation/timeoutMs"
+  },
+  "ability_async_prediction_disabled_required.json": {
+    "keyword": "const",
+    "path": "asyncValidation/required"
+  },
+  "ability_async_prediction_without_required.json": {
+    "keyword": "required",
+    "path": "asyncValidation"
+  },
+  "ability_async_zero_timeout.json": {
+    "keyword": "exclusiveMinimum",
+    "path": "asyncValidation/timeoutMs"
+  },
+  "ability_bad_instancing.yaml": {
+    "keyword": "enum",
+    "path": "instancing"
+  },
+  "ability_blocked_by_tags.yaml": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "ability_core_task_unknown_param.yaml": {
+    "keyword": "additionalProperties",
+    "path": "tasks/0/params"
+  },
+  "ability_effects_beside_tasks.yaml": {
+    "keyword": "not",
+    "path": ""
+  },
+  "ability_effects_empty.yaml": {
+    "keyword": "minItems",
+    "path": "effects"
+  },
+  "ability_effects_entry_unknown_key.yaml": {
+    "keyword": "additionalProperties",
+    "path": "effects/0"
+  },
+  "ability_effects_target_lower_case.yaml": {
+    "keyword": "enum",
+    "path": "effects/0/target"
+  },
+  "ability_wait_any_child_invalid.yaml": {
+    "keyword": "minimum",
+    "path": "tasks/0/params/tasks/0/params/duration"
+  },
+  "ability_wait_any_instant_child.yaml": {
+    "keyword": "not",
+    "path": "tasks/0/params/tasks/0"
+  },
+  "ability_wait_input_release_missing_input.yaml": {
+    "keyword": "required",
+    "path": "tasks/0"
+  },
+  "attribute_clamping_block.yaml": {
+    "keyword": "additionalProperties",
+    "path": "attributes/0"
+  },
+  "attribute_set_attribute_description.yaml": {
+    "keyword": "additionalProperties",
+    "path": "attributes/0"
+  },
+  "attribute_set_attribute_name_dot.yaml": {
+    "keyword": "pattern",
+    "path": "attributes/0/name"
+  },
+  "attribute_set_derived_from.yaml": {
+    "keyword": "additionalProperties",
+    "path": "attributes/0"
+  },
+  "attribute_set_member_bad_category_enum.yaml": {
+    "keyword": "enum",
+    "path": "attributes/0/category"
+  },
+  "attribute_set_member_missing_default.yaml": {
+    "keyword": "required",
+    "path": "attributes/0"
+  },
+  "attribute_set_member_placeholder_scalar.yaml": {
+    "keyword": "type",
+    "path": "attributes/0/defaultBaseValue"
+  },
+  "attribute_set_missing_attributes.yaml": {
+    "keyword": "required",
+    "path": ""
+  },
+  "bundle_kind_unknown_short_value.yaml": {
+    "keyword": "enum",
+    "path": "kind"
+  },
+  "bundle_missing_schema.yaml": {
+    "keyword": "required",
+    "path": ""
+  },
+  "bundle_unknown_kind.yaml": {
+    "keyword": "enum",
+    "path": "kind"
+  },
+  "bundle_unknown_schema.yaml": {
+    "keyword": "pattern",
+    "path": "$schema"
+  },
+  "controller_active_effects_key.yaml": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "controller_current_value.yaml": {
+    "keyword": "additionalProperties",
+    "path": "attributeSets/0/attributes/0"
+  },
+  "controller_missing_name.yaml": {
+    "keyword": "required",
+    "path": ""
+  },
+  "controller_stacks.yaml": {
+    "keyword": "additionalProperties",
+    "path": "startupEffects/0"
+  },
+  "controller_startup_effect_duration.yaml": {
+    "keyword": "additionalProperties",
+    "path": "startupEffects/0"
+  },
+  "curve_no_points.yaml": {
+    "keyword": "minItems",
+    "path": "points"
+  },
+  "curve_point_missing_out.yaml": {
+    "keyword": "required",
+    "path": "points/1"
+  },
+  "curve_point_pair.yaml": {
+    "keyword": "type",
+    "path": "points/0"
+  },
+  "curve_point_x_y.yaml": {
+    "keyword": "required",
+    "path": "points/0"
+  },
+  "effect_bad_duration_policy.yaml": {
+    "keyword": "enum",
+    "path": "durationPolicy"
+  },
+  "effect_bad_modifier_operation.yaml": {
+    "keyword": "enum",
+    "path": "modifiers/0/operation"
+  },
+  "effect_bad_overflow_policy.yaml": {
+    "keyword": "enum",
+    "path": "overflowPolicy"
+  },
+  "effect_bad_tag_pattern.yaml": {
+    "keyword": "pattern",
+    "path": "grantedTags/0"
+  },
+  "effect_cone_area_missing_range_angle.yaml": {
+    "keyword": "required",
+    "path": "area"
+  },
+  "effect_description_twice.yaml": {
+    "keyword": "not",
+    "path": "metadata"
+  },
+  "effect_duration_group_beside_policy.yaml": {
+    "keyword": "not",
+    "path": ""
+  },
+  "effect_duration_group_empty.yaml": {
+    "keyword": "minProperties",
+    "path": "duration"
+  },
+  "effect_duration_group_has_duration_alone.yaml": {
+    "keyword": "required",
+    "path": "duration"
+  },
+  "effect_duration_group_seconds_zero.yaml": {
+    "keyword": "exclusiveMinimum",
+    "path": "duration/seconds"
+  },
+  "effect_duration_group_type_key.yaml": {
+    "keyword": "enum",
+    "path": "duration/type"
+  },
+  "effect_expiration_effects_infinite.yaml": {
+    "keyword": "const",
+    "path": "durationPolicy"
+  },
+  "effect_expiration_effects_instant.yaml": {
+    "keyword": "const",
+    "path": "durationPolicy"
+  },
+  "effect_granted_ability_level_zero.yaml": {
+    "keyword": "minimum",
+    "path": "grantedAbilities/0/level"
+  },
+  "effect_granted_ability_missing_class.yaml": {
+    "keyword": "required",
+    "path": "grantedAbilities/0"
+  },
+  "effect_granted_ability_remove_on_effect_removal.yaml": {
+    "keyword": "additionalProperties",
+    "path": "grantedAbilities/0"
+  },
+  "effect_granted_ability_string.yaml": {
+    "keyword": "type",
+    "path": "grantedAbilities/0"
+  },
+  "effect_has_duration_missing_duration.yaml": {
+    "keyword": "required",
+    "path": ""
+  },
+  "effect_instant_granted_abilities.yaml": {
+    "keyword": "not",
+    "path": ""
+  },
+  "effect_instant_granted_tags.yaml": {
+    "keyword": "not",
+    "path": ""
+  },
+  "effect_modifier_unknown_property.yaml": {
+    "keyword": "additionalProperties",
+    "path": "modifiers/0"
+  },
+  "effect_negative_duration.yaml": {
+    "keyword": "exclusiveMinimum",
+    "path": "duration/value"
+  },
+  "effect_number_duration_zero.yaml": {
+    "keyword": "exclusiveMinimum",
+    "path": "duration"
+  },
+  "effect_number_period_zero.yaml": {
+    "keyword": "exclusiveMinimum",
+    "path": "period"
+  },
+  "effect_overflow_policy_without_max_instances.yaml": {
+    "keyword": "required",
+    "path": ""
+  },
+  "effect_period_period_and_seconds.yaml": {
+    "keyword": "oneOf",
+    "path": "period"
+  },
+  "effect_period_without_duration_or_policy.yaml": {
+    "keyword": "not",
+    "path": ""
+  },
+  "effect_remove_effects_bad_tag.yaml": {
+    "keyword": "pattern",
+    "path": "removeEffectsWithTags/0"
+  },
+  "effect_scalable_float_missing_value_and_curve.yaml": {
+    "keyword": "required",
+    "path": "modifiers/0/magnitude"
+  },
+  "effect_unknown_property.yaml": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "effect_zero_area_radius.yaml": {
+    "keyword": "exclusiveMinimum",
+    "path": "area/radius/value"
+  },
+  "effect_zero_max_instances.yaml": {
+    "keyword": "minimum",
+    "path": "maxInstances"
+  },
+  "effect_zero_period.yaml": {
+    "keyword": "exclusiveMinimum",
+    "path": "period/period"
+  },
+  "envelope_kind_mismatch.yaml": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "gc_snapshot_ability_active_flag.json": {
+    "keyword": "additionalProperties",
+    "path": "grantedAbilities/0"
+  },
+  "gc_snapshot_captured_attributes_flat.json": {
+    "keyword": "additionalProperties",
+    "path": "activeEffects/0/capturedAttributes"
+  },
+  "gc_snapshot_content_version.json": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "gc_snapshot_extensions.json": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "gc_snapshot_grant_handle_not_decimal.json": {
+    "keyword": "pattern",
+    "path": "grantedAbilities/0/handle"
+  },
+  "gc_snapshot_grant_handles_empty.json": {
+    "keyword": "minItems",
+    "path": "activeEffects/0/grantHandles"
+  },
+  "gc_snapshot_grant_handles_not_decimal.json": {
+    "keyword": "pattern",
+    "path": "activeEffects/0/grantHandles/0"
+  },
+  "gc_snapshot_grant_without_handle.json": {
+    "keyword": "required",
+    "path": "grantedAbilities/0"
+  },
+  "gc_snapshot_handle_not_decimal.json": {
+    "keyword": "pattern",
+    "path": "activeEffects/0/handle"
+  },
+  "gc_snapshot_has_duration_without_remaining.json": {
+    "keyword": "required",
+    "path": "activeEffects/1"
+  },
+  "gc_snapshot_infinite_with_remaining.json": {
+    "keyword": "not",
+    "path": "activeEffects/0"
+  },
+  "gc_snapshot_instance_count.json": {
+    "keyword": "additionalProperties",
+    "path": "activeEffects/0"
+  },
+  "gc_snapshot_last_grant_handle_not_decimal.json": {
+    "keyword": "pattern",
+    "path": "lastGrantHandle"
+  },
+  "gc_snapshot_missing_version.json": {
+    "keyword": "required",
+    "path": ""
+  },
+  "gc_snapshot_period_elapsed_negative.json": {
+    "keyword": "minimum",
+    "path": "activeEffects/1/periodicState/periodElapsed"
+  },
+  "gc_snapshot_region_without_applied_effects.json": {
+    "keyword": "required",
+    "path": "regions/0"
+  },
+  "gc_snapshot_remaining_zero.json": {
+    "keyword": "exclusiveMinimum",
+    "path": "activeEffects/1/remainingDuration"
+  },
+  "gc_snapshot_stream_by_reference.json": {
+    "keyword": "type",
+    "path": "activeEffects/0/stream"
+  },
+  "gc_snapshot_stream_even_increment.json": {
+    "keyword": "pattern",
+    "path": "activeEffects/0/stream/increment"
+  },
+  "gc_snapshot_stream_increment_leading_zero.json": {
+    "keyword": "pattern",
+    "path": "stream/increment"
+  },
+  "gc_snapshot_stream_state_as_number.json": {
+    "keyword": "type",
+    "path": "stream/state"
+  },
+  "gc_snapshot_stream_state_leading_zero.json": {
+    "keyword": "pattern",
+    "path": "stream/state"
+  },
+  "gc_snapshot_stream_state_not_decimal.json": {
+    "keyword": "pattern",
+    "path": "activeEffects/0/stream/state"
+  },
+  "gc_snapshot_stream_table.json": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "gc_snapshot_stream_without_draws.json": {
+    "keyword": "required",
+    "path": "activeEffects/0/stream"
+  },
+  "gc_snapshot_tag_field.json": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "gc_snapshot_version_as_string.json": {
+    "keyword": "type",
+    "path": "version"
+  },
+  "gc_snapshot_waiting_execution_count.json": {
+    "keyword": "const",
+    "path": "activeEffects/2/periodicState/executionCount"
+  },
+  "gc_snapshot_waiting_period_elapsed.json": {
+    "keyword": "const",
+    "path": "activeEffects/2/periodicState/periodElapsed"
+  },
+  "gc_snapshot_waiting_stream_with_draws.json": {
+    "keyword": "const",
+    "path": "activeEffects/2/stream/draws"
+  },
+  "gc_snapshot_waiting_with_activation_order.json": {
+    "keyword": "not",
+    "path": "activeEffects/4"
+  },
+  "gc_snapshot_waiting_with_grant_handles.json": {
+    "keyword": "not",
+    "path": "activeEffects/4"
+  },
+  "input_binding_inputs_and_composite.yaml": {
+    "keyword": "oneOf",
+    "path": "bindings/0"
+  },
+  "input_binding_no_inputs.yaml": {
+    "keyword": "required",
+    "path": "bindings/0"
+  },
+  "input_mapping_gesture_as_input.yaml": {
+    "keyword": "enum",
+    "path": "bindings/0/inputs/0/input"
+  },
+  "input_mapping_key_not_catalogued.yaml": {
+    "keyword": "enum",
+    "path": "bindings/0/inputs/0/input"
+  },
+  "input_modifier_custom_missing_calculator.yaml": {
+    "keyword": "required",
+    "path": "params"
+  },
+  "old_format_ability_tags_block.yaml": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "old_format_clamping.yaml": {
+    "keyword": "additionalProperties",
+    "path": "attributes/0"
+  },
+  "old_format_name.yaml": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
+  "scene_placement_empty_team.yaml": {
+    "keyword": "minLength",
+    "path": "placements/0/team"
+  },
+  "scene_placement_negative_player_index.yaml": {
+    "keyword": "minimum",
+    "path": "placements/0/playerIndex"
+  },
+  "scene_position_two_items.yaml": {
+    "keyword": "minItems",
+    "path": "placements/0/position"
+  },
+  "scene_region_box_missing_half_extents.yaml": {
+    "keyword": "required",
+    "path": "regions/0"
+  },
+  "scene_region_filter_affiliation.yaml": {
+    "keyword": "additionalProperties",
+    "path": "regions/0/filter"
+  },
+  "scene_region_no_effect_or_tags.yaml": {
+    "keyword": "required",
+    "path": "regions/0"
+  },
+  "scene_region_position.yaml": {
+    "keyword": "additionalProperties",
+    "path": "regions/0"
+  },
+  "scene_rotation_three_items.yaml": {
+    "keyword": "minItems",
+    "path": "placements/0/rotation"
+  },
+  "scene_spawn_point_missing_position.yaml": {
+    "keyword": "required",
+    "path": "spawnPoints/0"
+  },
+  "tag_registry_missing_tags.yaml": {
+    "keyword": "required",
+    "path": ""
+  },
+  "tag_registry_string_bad_pattern.yaml": {
+    "keyword": "pattern",
+    "path": "tags/0"
+  },
+  "world_save_instance_without_snapshot.json": {
+    "keyword": "required",
+    "path": "instances/1"
+  },
+  "world_save_missing_time.json": {
+    "keyword": "required",
+    "path": ""
+  },
+  "world_save_negative_time.json": {
+    "keyword": "minimum",
+    "path": "time"
+  },
+  "world_save_rotation_without_position.json": {
+    "keyword": "dependencies",
+    "path": "instances/0"
+  },
+  "world_save_running_without_activation_order.json": {
+    "keyword": "required",
+    "path": "instances/0/snapshot/activeEffects/2"
+  }
+}

@@ -1,0 +1,31 @@
+# Gamepad bindings for the OnFoot action set (Console platform).
+# Move uses the left stick with a radial dead-zone modifier for clean directional input.
+# Jump is mapped to FaceBottom (A / Cross) and GroundPound to LeftTrigger; the trigger
+# binding is gated behind State.InAir so it only fires while airborne.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_mapping.json
+actionSet: OnFoot
+platform: Console
+bindings:
+  - action: Move
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStick.X
+      - device: Gamepad
+        input: Gamepad.LeftStick.Y
+    modifiers:
+      - StickDeadzone
+  - action: Jump
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceBottom
+  - action: GroundPound
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftTrigger
+    tags:
+      requiredTags:
+        - State.InAir
+metadata:
+  displayName: On Foot (Gamepad)
+  description: Standard console gamepad layout for platformer on-foot controls

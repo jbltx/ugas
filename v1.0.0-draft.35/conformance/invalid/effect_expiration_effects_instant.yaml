@@ -1,0 +1,6 @@
+# label: invalid — an Instant effect is never active: expirationEffects is only on a HasDuration effect (§9.2)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_effect.json
+name: GE_Hit
+durationPolicy: Instant
+expirationEffects:
+  - GE_Followup

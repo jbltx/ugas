@@ -1,0 +1,98 @@
+{
+  "id": "E59-a-record-without-the-kept-source-value-is-refused",
+  "series": "E",
+  "title": "A record whose instigator is another GC and whose live Source magnitude has no sourceLastValues entry: the load is refused as content-mismatch",
+  "spec": [
+    "9.4.2",
+    "14.3.2",
+    "14.4.1"
+  ],
+  "comment": "Anthem adds 2 x Charisma to Attack, read live from the instigator. The record names the instigator bard, which is not the controller and is no GC of the world, and holds no sourceLastValues: its magnitude cannot be read, so the load is refused whether bard exists or not. A refused load changes nothing: the controller had no effect, and Attack still reads its Base Value 50.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Attack",
+        "baseValue": 50
+      },
+      {
+        "name": "Charisma",
+        "baseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "name": "Anthem",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
+          {
+            "attribute": "Attack",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
+          {
+            "name": "attributes",
+            "attributes": [
+              {
+                "name": "Attack",
+                "baseValue": 50
+              },
+              {
+                "name": "Charisma",
+                "baseValue": 10
+              }
+            ]
+          }
+        ],
+        "activeEffects": [
+          {
+            "handle": "1",
+            "effectClass": "Anthem",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "bard",
+            "remainingDuration": 6
+          }
+        ],
+        "grantedAbilities": []
+      }
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "content-mismatch"
+    },
+    {
+      "check": "state",
+      "after": "bad",
+      "current": {
+        "Attack": 50,
+        "Charisma": 10
+      },
+      "base": {
+        "Attack": 50,
+        "Charisma": 10
+      }
+    }
+  ]
+}

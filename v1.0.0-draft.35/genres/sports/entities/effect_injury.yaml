@@ -1,0 +1,33 @@
+# Injury (knock): a timed debuff. HasDuration 30, not periodic, so every modifier is temporary and
+# reverts on expiry: Speed -15, Acceleration -20, MaxStamina -20. With MaxStamina at 80 the Stamina
+# Current Value is capped at 80 (core spec 5.4), which the GE_Fatigue coupling reads as fatigue.
+# Grants Athlete.State.Injured for cues, substitution AI, and broadcast overlays. ENGINE SEAM (core
+# spec 15.5): no ability applies it - the title applies it when its foul / collision logic judges a
+# heavy challenge.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_effect.json
+name: GE_Injury
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 30.0
+modifiers:
+  - attribute: Speed
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -15.0
+  - attribute: Acceleration
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -20.0
+  - attribute: MaxStamina
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -20.0
+grantedTags:
+  - Athlete.State.Injured
+gameplayCues:
+  - GameplayCue.Athlete.Injury

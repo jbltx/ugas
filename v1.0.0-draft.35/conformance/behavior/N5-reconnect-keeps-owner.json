@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "id": "N5-reconnect-keeps-owner",
+  "description": "Reconnect retires the epoch, clears speculation and request identities, keeps the owning GC, and can never return to a retired epoch.",
+  "model": "prediction",
+  "initial": {
+    "owner": "hero",
+    "epoch": 5
+  },
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1
+        ]
+      }
+    },
+    {
+      "op": "reconnect",
+      "args": {
+        "epoch": 6
+      },
+      "expect": {
+        "epoch": 6,
+        "ready": false,
+        "pending": [],
+        "journal": [],
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "revision": 0,
+        "watermark": 0,
+        "trace": [
+          "predict:1",
+          "send:1",
+          "reconnect"
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 80,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [],
+        "epoch": 6,
+        "owner": "player"
+      },
+      "expect": {
+        "revision": 0,
+        "ready": false,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        }
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 80,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [],
+        "epoch": 6,
+        "owner": "hero"
+      },
+      "expect": {
+        "revision": 1,
+        "ready": true,
+        "state": {
+          "mana": 80,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        }
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "pending": [
+          1
+        ],
+        "journal": [
+          1
+        ]
+      }
+    },
+    {
+      "op": "reconnect",
+      "args": {
+        "epoch": 5
+      },
+      "error": "epoch already retired",
+      "expect": {
+        "epoch": 6,
+        "ready": true,
+        "pending": [
+          1
+        ],
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        }
+      }
+    },
+    {
+      "op": "reconnect",
+      "args": {
+        "epoch": 6
+      },
+      "error": "epoch must change",
+      "expect": {
+        "epoch": 6,
+        "ready": true,
+        "pending": [
+          1
+        ],
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        }
+      }
+    },
+    {
+      "op": "reconnect",
+      "args": {
+        "epoch": 7
+      },
+      "expect": {
+        "epoch": 7,
+        "ready": false,
+        "pending": [],
+        "state": {
+          "mana": 80,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "revision": 0
+      }
+    },
+    {
+      "op": "reconnect",
+      "args": {
+        "epoch": 6
+      },
+      "error": "epoch already retired",
+      "expect": {
+        "epoch": 7
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 9,
+        "state": {
+          "mana": 0,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [],
+        "epoch": 6,
+        "owner": "hero"
+      },
+      "expect": {
+        "epoch": 7,
+        "revision": 0,
+        "ready": false,
+        "state": {
+          "mana": 80,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        }
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 60,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [],
+        "epoch": 7
+      },
+      "expect": {
+        "epoch": 7,
+        "revision": 1,
+        "ready": true,
+        "state": {
+          "mana": 60,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        }
+      }
+    }
+  ]
+}

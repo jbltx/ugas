@@ -1,0 +1,15 @@
+# Template entity: Input Action Set (file: input_action_set_<set>.yaml).
+# Active while the owner has every RequiredTag; State.Alive comes from the controller's ownedTags.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action_set.json
+name: Default
+actions:
+  - Example
+  - Move
+priority: 0
+activationTags:
+  requiredTags:
+    - State.Alive
+metadata:
+  displayName: Default
+  description: Replace with a genre-specific action set

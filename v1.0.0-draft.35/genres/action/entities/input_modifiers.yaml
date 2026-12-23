@@ -1,0 +1,16 @@
+# Input modifiers for the action / platformer genre pack.
+# StickDeadzone applies a radial dead-zone to analog stick input, filtering out
+# drift near the center (Inner 0.15) and snapping to full deflection near the edge
+# (Outer 0.95). Marked userConfigurable so players can tune thresholds in settings.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_modifier.json
+name: StickDeadzone
+type: DeadZone
+params:
+  deadZoneShape: Radial
+  innerThreshold: 0.15
+  outerThreshold: 0.95
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Radial dead-zone for analog sticks; filters center drift and snaps near full deflection

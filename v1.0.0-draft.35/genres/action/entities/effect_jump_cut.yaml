@@ -1,0 +1,16 @@
+# Variable-height jump cut: applied by GA_Jump when the jump button is released before landing.
+# Raises gravity (the §16.1 "gravity multiplier for shorter jump") so the character falls sooner.
+# Infinite and not periodic, so the modifier is temporary: GravityScale returns to its Base Value
+# when GA_Jump's RemoveEffectFromOwner task removes the effect on landing (or on cancel).
+# Channel JumpControl: one modifier in the channel: factor 2.5x gravity.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_effect.json
+name: GE_JumpCut
+durationPolicy: Infinite
+modifiers:
+  - attribute: GravityScale
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 2.5
+    channel: JumpControl

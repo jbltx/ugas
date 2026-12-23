@@ -1,0 +1,21 @@
+# Contact damage: one hit point removed on touch. Instant, so the -1 is written to Health's Base
+# Value (§5.2). Used both ways - by hazards/enemies striking the player (applied by the collision
+# seam), and by GA_GroundPound striking enemies.
+# applicationBlockedTags makes Immunity.Contact real for every applier: the application fails and
+# changes nothing while the target holds the tag (§9.1), e.g. during GE_InvincibilityStar.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_effect.json
+name: GE_ContactDamage
+durationPolicy: Instant
+effectTags:
+  - DamageType.Contact
+applicationBlockedTags:
+  - Immunity.Contact
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -1.0
+gameplayCues:
+  - GameplayCue.Character.Hit

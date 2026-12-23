@@ -1,0 +1,10 @@
+# Cooldown for GA_Special: a long lockout so the super cannot be chained even with meter to spare.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_effect.json
+name: GE_SpecialCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 8.0
+grantedTags:
+  - Cooldown.Ability.Special

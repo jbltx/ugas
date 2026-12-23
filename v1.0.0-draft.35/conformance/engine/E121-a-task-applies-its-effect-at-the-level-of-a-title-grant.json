@@ -1,0 +1,115 @@
+{
+  "id": "E121-a-task-applies-its-effect-at-the-level-of-a-title-grant",
+  "series": "E",
+  "title": "An effect a task applies is applied at the level of a grant a timeline entry made",
+  "spec": [
+    "4.5",
+    "9.9",
+    "10.8"
+  ],
+  "comment": "The grant entry at 1 grants Strike by title code with level 3 (4.5). 9.9 Level: every effect one of an ability's tasks applies is applied at the level of the grant (10.8). At 2 Strike commits and its one task applies Smite to the owner at level 3: Tier(3) = 30, Health 100 - 30 = 70. The curve has a point at every level, so no interpolation is involved. A runtime that applied Smite at level 1 would show Health 90. Smite is instantaneous and is the last task, so Strike has ended when the attempt returns (10.7 rule 3).",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      }
+    ],
+    "curves": [
+      {
+        "name": "Tier",
+        "points": [
+          {
+            "in": 1,
+            "out": 10
+          },
+          {
+            "in": 2,
+            "out": 20
+          },
+          {
+            "in": 3,
+            "out": 30
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "name": "Smite",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "Tier"
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Strike",
+        "tasks": [
+          {
+            "type": "ApplyEffectToOwner",
+            "params": {
+              "effectClass": "Smite"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "g",
+      "at": 1,
+      "grant": "Strike",
+      "level": 3
+    },
+    {
+      "id": "strike",
+      "at": 2,
+      "activate": "Strike"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "g",
+      "grants": [
+        {
+          "ability": "Strike",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "strike",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "strike",
+      "current": {
+        "Health": 70
+      },
+      "base": {
+        "Health": 70
+      }
+    },
+    {
+      "check": "active",
+      "at": 2,
+      "ability": "Strike",
+      "active": false
+    }
+  ]
+}

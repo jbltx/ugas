@@ -1,0 +1,77 @@
+{
+  "id": "Q09-a-failed-application-sends-nothing",
+  "series": "Q",
+  "title": "A failed application sends no notification",
+  "spec": [
+    "12.4",
+    "9.1"
+  ],
+  "comment": "Hit (Instant) and Burn (Duration 3) both require State.Exposed, which the controller does not hold, and list cue tags. Both applications at 1 fail (9.1): they change nothing and send nothing, not even the Instant effect's Execute. The list of notifications is empty.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "gameplayCues": [
+          "GameplayCue.Hit"
+        ],
+        "applicationRequiredTags": [
+          "State.Exposed"
+        ],
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "gameplayCues": [
+          "GameplayCue.Fire"
+        ],
+        "applicationRequiredTags": [
+          "State.Exposed"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Hit",
+      "id": "a"
+    },
+    {
+      "at": 1,
+      "apply": "Burn",
+      "id": "b"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "application",
+      "id": "a",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "rejected"
+    },
+    {
+      "check": "cues",
+      "sequence": []
+    }
+  ]
+}

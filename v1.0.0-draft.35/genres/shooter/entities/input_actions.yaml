@@ -1,0 +1,143 @@
+# Shooter genre input actions. Each document defines a single action that an ability or
+# movement system can listen for. Actions are grouped into Action Sets (see
+# input_action_set_onfoot.yaml) and bound to hardware in Input Mappings.
+# Digital actions produce trigger events; Axis2D actions produce a continuous 2D vector.
+# Fire is WhileHeld because the shipped rifle is automatic: activation of GA_Fire is requested on
+# every update while the trigger is held and the per-shot cooldown rejects the surplus. Fire, Aim
+# and Reload are bound to abilities; Move, Look, Jump, Sprint, Interact and CycleWeapon are consumed
+# by the title's movement, interaction and loadout code (engine seams).
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Fire
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Fire
+    - DamageType.Ballistic
+metadata:
+  displayName: Fire
+  description: Primary fire - hold the trigger for automatic fire, paced by the GE_FireCooldown tag
+  icon: ui/icons/fire.png
+  category: Combat
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Aim
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Aim
+metadata:
+  displayName: Aim Down Sights
+  description: Hold to aim down sights for reduced spread and slower movement
+  icon: ui/icons/aim.png
+  category: Combat
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Reload
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Reload
+metadata:
+  displayName: Reload
+  description: Reload the currently equipped weapon
+  icon: ui/icons/reload.png
+  category: Combat
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Move
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Movement
+metadata:
+  displayName: Move
+  description: Omnidirectional ground movement
+  icon: ui/icons/move.png
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Look
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Movement
+metadata:
+  displayName: Look
+  description: Camera / aim direction
+  icon: ui/icons/look.png
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Jump
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Movement
+metadata:
+  displayName: Jump
+  description: Jump or vault over obstacles
+  icon: ui/icons/jump.png
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Sprint
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Movement
+metadata:
+  displayName: Sprint
+  description: Hold to sprint at increased speed
+  icon: ui/icons/sprint.png
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: Interact
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags: []
+metadata:
+  displayName: Interact
+  description: Context-sensitive interaction (doors, pickups, objectives)
+  icon: ui/icons/interact.png
+  category: General
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/input_action.json
+name: CycleWeapon
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Fire
+metadata:
+  displayName: Cycle Weapon
+  description: Switch to the next weapon in the loadout
+  icon: ui/icons/cycle_weapon.png
+  category: Combat

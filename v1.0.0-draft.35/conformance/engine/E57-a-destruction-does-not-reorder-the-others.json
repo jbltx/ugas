@@ -1,0 +1,132 @@
+{
+  "id": "E57-a-destruction-does-not-reorder-the-others",
+  "series": "E",
+  "title": "Destroying the first of three equally near targets leaves the others in creation order",
+  "spec": [
+    "4.2",
+    "4.3",
+    "10.8",
+    "17.2"
+  ],
+  "comment": "E08 with a third rival: genres/rpg, four shipped Barbarians, Health 200 and a basic attack of 18 (G10). r1, r2 and r3 are each two units from hero; declared order is creation order (17.2). At 0.5 r1 is destroyed: it leaves the world and has no place in creation order, and the order of the others does not change (4.3 step 5, 17.2 rule 3; an identity is not an order, 4.2). At 1 hero activates GA_BasicAttack with no supplied target: the target is the first result of Nearest (10.8 rule 2), and of r2 and r3, equally near, the one created first is r2: Health 182 at 1.25, and 164 after the second swing at 1.75. r3 is never hit, although its coordinates come first and it is the last controller (a runtime that moved it into r1's place would hit it). r1 reads its Base Value, 200.",
+  "pack": {
+    "name": "rpg",
+    "controllers": [
+      {
+        "id": "hero",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "team": "heroes"
+      },
+      {
+        "id": "r1",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          2,
+          0,
+          0
+        ],
+        "team": "rivals"
+      },
+      {
+        "id": "r2",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          0,
+          2,
+          0
+        ],
+        "team": "rivals"
+      },
+      {
+        "id": "r3",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          -2,
+          0,
+          0
+        ],
+        "team": "rivals"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "d",
+      "at": 0.5,
+      "destroy": "r1"
+    },
+    {
+      "id": "swing",
+      "at": 1,
+      "activate": "GA_BasicAttack",
+      "controller": "hero"
+    },
+    {
+      "id": "again",
+      "at": 1.5,
+      "activate": "GA_BasicAttack",
+      "controller": "hero"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "swing",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "r2",
+      "at": 1.25,
+      "current": {
+        "Health": 182
+      }
+    },
+    {
+      "check": "state",
+      "controller": "r3",
+      "at": 1.25,
+      "current": {
+        "Health": 200
+      }
+    },
+    {
+      "check": "activation",
+      "id": "again",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "r2",
+      "at": 1.75,
+      "current": {
+        "Health": 164
+      }
+    },
+    {
+      "check": "state",
+      "controller": "r3",
+      "at": 2,
+      "current": {
+        "Health": 200
+      }
+    },
+    {
+      "check": "state",
+      "controller": "r1",
+      "at": 2,
+      "current": {
+        "Health": 200
+      },
+      "base": {
+        "Health": 200
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# The two states the abilities gate on (activationBlockedTags). Neither is applied by a shipped
+# ability; each is the named effect an engine seam applies (§15.5), so the state still arrives
+# through an Effect and never by writing a tag.
+#   GE_Dead     - applied by the Health-reaches-0 threshold reaction; Infinite until a revive
+#                 removes it. Blocks both abilities and suspends the OnFoot action set.
+#   GE_Stunned  - applied by whatever stuns the character (a monster skill, a trap); expires
+#                 after 2.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_effect.json
+name: GE_Dead
+durationPolicy: Infinite
+grantedTags:
+  - State.Dead
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/gameplay_effect.json
+name: GE_Stunned
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 2.0
+grantedTags:
+  - State.Debuff.Stunned

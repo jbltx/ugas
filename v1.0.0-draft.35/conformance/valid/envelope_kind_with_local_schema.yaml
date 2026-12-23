@@ -1,0 +1,9 @@
+# label: valid — kind decides: a $schema that is not a canonical URL does not make the document invalid
+$schema: ./my-schemas/effects.json
+kind: GameplayEffect
+name: GE_LocalSchema
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: 5

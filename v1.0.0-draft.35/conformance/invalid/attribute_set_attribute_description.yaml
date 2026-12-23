@@ -1,0 +1,7 @@
+# label: invalid — Description belongs under Metadata, not on the attribute
+$schema: https://ugas.jbltx.com/v1.0.0-draft.35/schemas/attribute_set.json
+name: VehicleSet
+attributes:
+  - name: EngineTorque
+    defaultBaseValue: 400
+    Description: Base torque in Nm
