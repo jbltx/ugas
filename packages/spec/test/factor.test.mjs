@@ -3,7 +3,7 @@
 // its stamp, and the proof against the tree before (--verify).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -305,8 +305,9 @@ function cli(args, cwd) {
   return spawnSync(process.execPath, [CLI, 'multiply', ...args], { cwd, encoding: 'utf8' });
 }
 
-test('cli: --from is required; --check changes nothing; a run converts; --verify reports +0 and +2', () => {
+test('cli: --from is required; --check changes nothing; a run converts; --verify reports +0 and +2', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const before = path.join(dir, 'before');
   const work = path.join(dir, 'work');
   for (const root of [before, work]) {
@@ -346,8 +347,9 @@ test('cli: --from is required; --check changes nothing; a run converts; --verify
   assert.match(bad.stdout, /differs +data\/b\.json \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+2, expected \+1/);
 });
 
-test('cli: --verify applies the guard of the run: a document it leaves is expected as it was', () => {
+test('cli: --verify applies the guard of the run: a document it leaves is expected as it was', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const before = path.join(dir, 'before');
   const work = path.join(dir, 'work');
   const other = 'https://ugas.jbltx.com/v0.0.1/schemas/gameplay_effect.json';
@@ -371,8 +373,9 @@ test('cli: --verify applies the guard of the run: a document it leaves is expect
   assert.match(strict.stdout, /differs +data\/a\.yaml \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+1, expected \+0/);
 });
 
-test('cli F1: a file mixing a convertible and an anchored site is left byte-identical and listed on every run', () => {
+test('cli F1: a file mixing a convertible and an anchored site is left byte-identical and listed on every run', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(path.join(dir, 'data'));
   const mixed = 'name: M\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: 0.5}\n  - {attribute: B, operation: Multiply, magnitude: &m 0.25}\n';
   writeFileSync(path.join(dir, 'data', 'm.yaml'), mixed);
@@ -392,8 +395,9 @@ test('cli F1: a file mixing a convertible and an anchored site is left byte-iden
   assert.equal(readFileSync(path.join(dir, 'data', 'm.yaml'), 'utf8'), mixed);
 });
 
-test('cli F2: a save whose key feeds a SetByCaller Multiply is not stamped and stays listed', () => {
+test('cli F2: a save whose key feeds a SetByCaller Multiply is not stamped and stays listed', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(path.join(dir, 'data'));
   const save = `$schema: ${url(OLD, 'gc_snapshot')}\nsetByCallerMagnitudes:\n  Data.Scale: 0.5\n`;
   writeFileSync(path.join(dir, 'data', 'e.yaml'), 'name: E\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: {type: SetByCaller, dataTag: Data.Scale}}\n');
@@ -404,8 +408,9 @@ test('cli F2: a save whose key feeds a SetByCaller Multiply is not stamped and s
   assert.equal(readFileSync(path.join(dir, 'data', 's.yaml'), 'utf8'), save);
 });
 
-test('cli F3: --verify checks every Multiply, prints other differences without failing, fails on 0 files', () => {
+test('cli F3: --verify checks every Multiply, prints other differences without failing, fails on 0 files', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const before = path.join(dir, 'before');
   const work = path.join(dir, 'work');
   for (const root of [before, work]) mkdirSync(path.join(root, 'data'), { recursive: true });
@@ -425,8 +430,9 @@ test('cli F3: --verify checks every Multiply, prints other differences without f
   assert.match(none.stdout, /^0 file\(s\) compared/m);
 });
 
-test('cli F8, F9: prose in data is a code line; the help says every document at --from is stamped', () => {
+test('cli F8, F9: prose in data is a code line; the help says every document at --from is stamped', (t) => {
   const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(path.join(dir, 'data'));
   writeFileSync(path.join(dir, 'data', 'd.yaml'), 'name: D\ndescription: a Multiply of 0.5 is +50%\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: 0.5}\n');
   const r = cli(['--from', OLD, '--unversioned', '--check', 'data'], dir);
