@@ -58,6 +58,24 @@ rewriting the site's `v<version>/` prefix.
 7. **Refresh via manifest diff.** On a new UGAS version, diff `index.json` (compare `sha256`s)
    to see exactly what changed and re-vendor only those pieces.
 
+## When a `Multiply` magnitude became a factor
+
+A `Multiply` modifier's magnitude is a factor (`1.5` is +50%), where earlier drafts read the
+change (`0.5` was +50%). Old data still validates, so convert it once, in this order:
+
+1. Upgrade `@ugas/spec` to the release that made the change. Commit nothing else in the same
+   commit.
+2. Run `npx -p @ugas/spec ugas-migrate multiply --from <your current $schema version> --check <data folders>`
+   and read the list.
+3. Run it again without `--check`. Add `--unversioned` only for folders whose documents carry
+   no versioned `$schema`, named one by one. Convert the `needs a person` and `code` lines by
+   hand.
+4. Run `ugas-migrate multiply --from <same version> [--unversioned] --verify <the tree before> <data folders>`
+   against the commit before (`git archive <commit> | tar -x -C <dir>`). Paste its last line in
+   the pull request.
+5. Change the runtime (aggregator, Instant write, calculation result, cost check) in the same
+   pull request, and run the corpora of the new package.
+
 ## Validating an entity offline
 
 Every authored entity carries a `$schema` id like
