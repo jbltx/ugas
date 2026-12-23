@@ -28,6 +28,7 @@ same directory:
   regions[].grantedTags and filter.requireTags / excludeTags, spawnPoints[].tags, input actionTags,
   activationTags and binding requiredTags
 
+A document's name is its root name, or its root id, another spelling of it (§1.3).
 An attribute reference may be written Set.Attribute (§6.5): the set must be defined and
 must declare the attribute, and a reference holds at most one dot.
 
@@ -142,34 +143,34 @@ KINDS = {
 # The root properties of each type ($schema and kind aside), from schemas/. A typed
 # document with none of them is likely not in this format (an old PascalCase document, say).
 ROOT_PROPERTIES = {
-    "attribute_set": ("name", "description", "dependencies", "attributes", "metadata"),
+    "attribute_set": ("name", "id", "description", "dependencies", "attributes", "metadata"),
     "gameplay_effect": (
-        "name", "description", "durationPolicy", "duration", "period", "executionPolicy", "maxInstances",
+        "name", "id", "description", "durationPolicy", "duration", "period", "executionPolicy", "maxInstances",
         "overflowPolicy", "priority", "modifiers", "executions", "grantedTags", "effectTags",
         "applicationRequiredTags", "applicationBlockedTags", "removeEffectsWithTags",
         "expirationEffects", "grantedAbilities", "gameplayCues", "area", "metadata",
     ),
     "gameplay_ability": (
-        "name", "description", "abilityTags", "blockAbilitiesWithTags", "cancelAbilitiesWithTags",
+        "name", "id", "description", "abilityTags", "blockAbilitiesWithTags", "cancelAbilitiesWithTags",
         "activationRequiredTags", "activationBlockedTags", "activationOwnedTags", "cost",
         "cooldown", "instancing", "maxRange", "asyncValidation", "tasks", "effects", "metadata",
     ),
-    "gameplay_tag": ("name", "description", "tags"),
+    "gameplay_tag": ("name", "id", "description", "tags"),
     "gameplay_controller": (
-        "name", "description", "ownerActor", "avatarActor", "attributeSets", "abilities", "startupEffects",
+        "name", "id", "description", "ownerActor", "avatarActor", "attributeSets", "abilities", "startupEffects",
         "ownedTags", "team", "replicationMode", "metadata",
     ),
-    "scene": ("name", "extends", "placements", "regions", "spawnPoints", "metadata"),
+    "scene": ("name", "id", "extends", "placements", "regions", "spawnPoints", "metadata"),
     "input_action": (
-        "name", "valueType", "triggerBehavior", "tapThreshold", "doubleTapWindow",
+        "name", "id", "valueType", "triggerBehavior", "tapThreshold", "doubleTapWindow",
         "consumeInput", "tags", "metadata",
     ),
     "input_action_set": (
-        "name", "actions", "priority", "activationTags", "exclusive", "inputBuffer", "metadata",
+        "name", "id", "actions", "priority", "activationTags", "exclusive", "inputBuffer", "metadata",
     ),
     "input_mapping": ("actionSet", "platform", "bindings", "metadata"),
-    "input_modifier": ("name", "type", "params", "userConfigurable", "metadata"),
-    "curve": ("name", "points", "metadata"),
+    "input_modifier": ("name", "id", "type", "params", "userConfigurable", "metadata"),
+    "curve": ("name", "id", "points", "metadata"),
     "gc_snapshot": (
         "version", "ownerActorId", "captureTimestamp", "attributeSets", "activeEffects",
         "lastEffectHandle", "lastGrantHandle", "grantedAbilities", "regions", "stream",
@@ -210,6 +211,11 @@ def load(directory: Path):
     return entities
 
 
+def root_name(doc: dict):
+    """A document's name: its root `name`, or `id`, another spelling of it (§1.3)."""
+    return doc["name"] if "name" in doc else doc.get("id")
+
+
 def items(value) -> list:
     return value if isinstance(value, list) else []
 
@@ -240,7 +246,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     ]
 
     def names(kind: str) -> set:
-        return {e.get("name") for _, e in entities.get(kind, [])}
+        return {root_name(e) for _, e in entities.get(kind, [])}
 
     known = {
         "attribute": {a.get("name") for _, a in attributes},
@@ -286,7 +292,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
 
     duplicates("attribute", [(src, a.get("name")) for src, a in attributes])
     for label, kind in NAMED_SCHEMAS:
-        duplicates(label, [(src, e.get("name")) for src, e in entities.get(kind, [])])
+        duplicates(label, [(src, root_name(e)) for src, e in entities.get(kind, [])])
     duplicates("tag", [
         (src, t.get("tag"))
         for src, reg in entities.get("gameplay_tag", [])
@@ -302,7 +308,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
             expect(src, field, name, kind)
 
     set_attributes = {
-        aset.get("name"): {a.get("name") for a in items(aset.get("attributes"))}
+        root_name(aset): {a.get("name") for a in items(aset.get("attributes"))}
         for _, aset in entities.get("attribute_set", [])
     }
 
@@ -358,14 +364,14 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         xs = [mapping(point).get("in") for point in items(curve.get("points"))]
         xs = [x for x in xs if isinstance(x, (int, float)) and not isinstance(x, bool)]
         if any(b <= a for a, b in zip(xs, xs[1:])):
-            errors.append(f"{src}: curve '{curve.get('name')}' has points that are not in strictly ascending in (§9.4.2)")
+            errors.append(f"{src}: curve '{root_name(curve)}' has points that are not in strictly ascending in (§9.4.2)")
 
     # §11.6: a Custom response curve is read by the In of its points, so no two share one.
     for src, mod in entities.get("input_modifier", []):
         xs = [mapping(point).get("in") for point in items(mapping(mod.get("params")).get("curvePoints"))]
         xs = [x for x in xs if isinstance(x, (int, float)) and not isinstance(x, bool)]
         if len(set(xs)) < len(xs):
-            errors.append(f"{src}: input modifier '{mod.get('name')}' has curvePoints with a repeated in (§11.6)")
+            errors.append(f"{src}: input modifier '{root_name(mod)}' has curvePoints with a repeated in (§11.6)")
 
     for src, effect in entities.get("gameplay_effect", []):
         magnitude(src, "duration", effect.get("duration"))
@@ -381,7 +387,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         tags(src, "area.requireTags", area.get("requireTags"))
         tags(src, "area.excludeTags", area.get("excludeTags"))
 
-    effects_by_name = {e.get("name"): e for _, e in entities.get("gameplay_effect", [])}
+    effects_by_name = {root_name(e): e for _, e in entities.get("gameplay_effect", [])}
 
     def policy(effect: dict):
         """The effect's durationPolicy; absent, HasDuration with a duration, else Instant (§9.2).
@@ -436,7 +442,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     # What each controller registers: every attribute of every set it names.
     controller_attributes: dict = {}
     for src, gc in entities.get("gameplay_controller", []):
-        registered_here = controller_attributes.setdefault(gc.get("name"), set())
+        registered_here = controller_attributes.setdefault(root_name(gc), set())
         for aset in entries(gc.get("attributeSets"), "name"):
             set_name = aset.get("name")
             registered_here |= set_attributes.get(set_name, set())
@@ -490,10 +496,10 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         tags(src, "activationTags.blockedTags", activation.get("blockedTags"))
 
     set_actions = {
-        aset.get("name"): set(items(aset.get("actions")))
+        root_name(aset): set(items(aset.get("actions")))
         for _, aset in entities.get("input_action_set", [])
     }
-    action_types = {a.get("name"): a.get("valueType") for _, a in entities.get("input_action", [])}
+    action_types = {root_name(a): a.get("valueType") for _, a in entities.get("input_action", [])}
     for src, imap in entities.get("input_mapping", []):
         set_name = imap.get("actionSet")
         expect(src, "actionSet", set_name, "input action set")
@@ -559,7 +565,7 @@ def notes(entities: dict) -> list[str]:
         for modifier in items(doc.get("modifiers")):
             note = multiply_note(mapping(modifier))
             if note:
-                found.append(f"{src}: {doc.get('name')}: Multiply on {mapping(modifier).get('attribute')} {note}")
+                found.append(f"{src}: {root_name(doc)}: Multiply on {mapping(modifier).get('attribute')} {note}")
     return found
 
 

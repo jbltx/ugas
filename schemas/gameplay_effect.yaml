@@ -2,8 +2,6 @@
 # Based on UGAS Specification %%UGAS_VERSION%% - Appendix B
 
 type: object
-required:
-  - name
 allOf:
   - if:
       required:
@@ -126,6 +124,12 @@ allOf:
           not:
             required:
               - description
+  # id is another spelling of name (§1.3): exactly one of the two is written.
+  - oneOf:
+      - required:
+          - name
+      - required:
+          - id
 additionalProperties: false
 properties:
   $schema:
@@ -139,6 +143,9 @@ properties:
   name:
     type: string
     description: Unique effect identifier
+  id:
+    type: string
+    description: "Another spelling of name (§1.3). One of the two is written, not both."
   description:
     type: string
     description: "Short form of metadata.description (§1.3); not written beside it"

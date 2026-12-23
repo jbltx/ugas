@@ -507,13 +507,14 @@
       "oneOf": [{"type": "number"}, {"$ref": "#/definitions/name"}]
     },
     "effect": {
-      "description": "A Gameplay Effect with the entity schema's field names. `durationPolicy` may be left out: it is then HasDuration with a `duration`, else Instant (9.2). `period` may be a number n, short for {period: n}, and `seconds` is another spelling of its `period` (9.3). `duration` may be the group {policy, seconds}, short for `durationPolicy` and `duration` (9.2). Duration and Magnitude are plain numbers (the value a ScalableFloat with a static Value resolves to), or a ScalableFloat object that reads a curve, or an AttributeBased object. On a Duration, Snapshot is allowed and changes nothing: a Duration is evaluated once, at application (9.4.2).",
+      "description": "A Gameplay Effect with the entity schema's field names. `id` is another spelling of its `name`: one of the two is written (1.3). `durationPolicy` may be left out: it is then HasDuration with a `duration`, else Instant (9.2). `period` may be a number n, short for {period: n}, and `seconds` is another spelling of its `period` (9.3). `duration` may be the group {policy, seconds}, short for `durationPolicy` and `duration` (9.2). Duration and Magnitude are plain numbers (the value a ScalableFloat with a static Value resolves to), or a ScalableFloat object that reads a curve, or an AttributeBased object. On a Duration, Snapshot is allowed and changes nothing: a Duration is evaluated once, at application (9.4.2).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["name"],
+      "oneOf": [{"required": ["name"]}, {"required": ["id"]}],
       "dependencies": {"overflowPolicy": ["maxInstances"]},
       "properties": {
         "name": {"$ref": "#/definitions/name"},
+        "id": {"$ref": "#/definitions/name"},
         "durationPolicy": {"enum": ["Instant", "HasDuration", "Infinite"]},
         "duration": {
           "type": ["number", "object"],

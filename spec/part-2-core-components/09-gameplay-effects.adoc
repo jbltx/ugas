@@ -75,6 +75,9 @@ struct GameplayEffect {
 
   /** Short form of metadata.description (§1.3); not written beside it. */
   description?: string;
+
+  /** Another spelling of name (§1.3); not written beside it. */
+  id?: string;
 }
 
 struct EffectMetadata {

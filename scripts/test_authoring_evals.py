@@ -418,5 +418,15 @@ class ShortFormEntities(unittest.TestCase):
         self.assertEqual(self.grade(required, {"kind": "Controller", "name": "Hero", "abilities": ["GA_Fireball"]}), [])
 
 
+    def test_root_id_and_base_value_spellings(self):
+        required = {"kind": "gameplay_effect", "name": "GE_Up", "fields": {"durationPolicy": "Instant"}}
+        self.assertEqual(self.grade(required, {"kind": "Effect", "id": "GE_Up"}), [])
+        required = {"kind": "attribute_set", "name": "Vitals",
+                    "contains": {"attributes": {"name": "Health", "defaultBaseValue": 100}}}
+        for key in ("default", "base", "initial"):
+            attribute_set = {"kind": "AttributeSet", "id": "Vitals", "attributes": [{"name": "Health", key: 100}]}
+            self.assertEqual(self.grade(required, attribute_set), [], key)
+
+
 if __name__ == "__main__":
     unittest.main()

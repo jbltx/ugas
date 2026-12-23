@@ -1,0 +1,9 @@
+# label: valid — id is another spelling of the root name (§1.3); a nested entry keeps name
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
+id: GC_Hero
+attributeSets:
+  - name: VitalsSet
+    attributes:
+      - name: Health
+        baseValue: 80
+abilities: [GA_Heal]

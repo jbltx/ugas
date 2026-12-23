@@ -58,14 +58,22 @@ export const KINDS = {
 /**
  * Keys of short forms added after the migration, per place of the old schema. They are camelCase
  * already: declared so the converter places them and renames nothing in them. A registry's name and
- * description, a root description, a duration group's policy and seconds, a period's seconds.
+ * description, a root description, a duration group's policy and seconds, a period's seconds, a
+ * root id (another spelling of name), an attribute's default, base and initial.
  */
 const ADDED = {
-  'gameplay_tag#': ['name', 'description'],
-  'attribute_set#': ['description'],
-  'gameplay_effect#': ['description'],
-  'gameplay_ability#': ['description'],
-  'gameplay_controller#': ['description'],
+  'gameplay_tag#': ['name', 'description', 'id'],
+  'attribute_set#': ['description', 'id'],
+  'attribute_set#/$defs/Attribute': ['default', 'base', 'initial'],
+  'gameplay_effect#': ['description', 'id'],
+  'gameplay_ability#': ['description', 'id'],
+  'gameplay_controller#': ['description', 'id'],
+  'curve#': ['id'],
+  'scene#': ['id'],
+  'input_action#': ['id'],
+  'input_action_set#': ['id'],
+  'input_modifier#': ['id'],
+  'scenario#/definitions/effect': ['id'],
   'gameplay_effect#/properties/Duration': ['policy', 'seconds'],
   'gameplay_effect#/properties/Period': ['seconds'],
   'scenario#/definitions/effect/properties/Duration': ['policy', 'seconds'],

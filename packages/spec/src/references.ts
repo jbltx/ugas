@@ -100,34 +100,34 @@ const NAMED_SCHEMAS: [string, string][] = [
  * document with none of them is likely not in this format (an old PascalCase document, say).
  */
 const ROOT_PROPERTIES: Record<string, readonly string[]> = {
-  attribute_set: ['name', 'description', 'dependencies', 'attributes', 'metadata'],
+  attribute_set: ['name', 'id', 'description', 'dependencies', 'attributes', 'metadata'],
   gameplay_effect: [
-    'name', 'description', 'durationPolicy', 'duration', 'period', 'executionPolicy', 'maxInstances',
+    'name', 'id', 'description', 'durationPolicy', 'duration', 'period', 'executionPolicy', 'maxInstances',
     'overflowPolicy', 'priority', 'modifiers', 'executions', 'grantedTags', 'effectTags',
     'applicationRequiredTags', 'applicationBlockedTags', 'removeEffectsWithTags',
     'expirationEffects', 'grantedAbilities', 'gameplayCues', 'area', 'metadata',
   ],
   gameplay_ability: [
-    'name', 'description', 'abilityTags', 'blockAbilitiesWithTags', 'cancelAbilitiesWithTags',
+    'name', 'id', 'description', 'abilityTags', 'blockAbilitiesWithTags', 'cancelAbilitiesWithTags',
     'activationRequiredTags', 'activationBlockedTags', 'activationOwnedTags', 'cost',
     'cooldown', 'instancing', 'maxRange', 'asyncValidation', 'tasks', 'effects', 'metadata',
   ],
-  gameplay_tag: ['name', 'description', 'tags'],
+  gameplay_tag: ['name', 'id', 'description', 'tags'],
   gameplay_controller: [
-    'name', 'description', 'ownerActor', 'avatarActor', 'attributeSets', 'abilities', 'startupEffects',
+    'name', 'id', 'description', 'ownerActor', 'avatarActor', 'attributeSets', 'abilities', 'startupEffects',
     'ownedTags', 'team', 'replicationMode', 'metadata',
   ],
-  scene: ['name', 'extends', 'placements', 'regions', 'spawnPoints', 'metadata'],
+  scene: ['name', 'id', 'extends', 'placements', 'regions', 'spawnPoints', 'metadata'],
   input_action: [
-    'name', 'valueType', 'triggerBehavior', 'tapThreshold', 'doubleTapWindow',
+    'name', 'id', 'valueType', 'triggerBehavior', 'tapThreshold', 'doubleTapWindow',
     'consumeInput', 'tags', 'metadata',
   ],
   input_action_set: [
-    'name', 'actions', 'priority', 'activationTags', 'exclusive', 'inputBuffer', 'metadata',
+    'name', 'id', 'actions', 'priority', 'activationTags', 'exclusive', 'inputBuffer', 'metadata',
   ],
   input_mapping: ['actionSet', 'platform', 'bindings', 'metadata'],
-  input_modifier: ['name', 'type', 'params', 'userConfigurable', 'metadata'],
-  curve: ['name', 'points', 'metadata'],
+  input_modifier: ['name', 'id', 'type', 'params', 'userConfigurable', 'metadata'],
+  curve: ['name', 'id', 'points', 'metadata'],
   gc_snapshot: [
     'version', 'ownerActorId', 'captureTimestamp', 'attributeSets', 'activeEffects',
     'lastEffectHandle', 'lastGrantHandle', 'grantedAbilities', 'regions', 'stream',
@@ -145,6 +145,8 @@ const entries = (v: unknown, key: string): unknown[] =>
   items(v).map((e) => (typeof e === 'string' ? { [key]: e } : e));
 /** Python's dict.get: a missing key and an explicit null are both None. */
 const get = (d: unknown, key: string): unknown => (isDict(d) && d[key] !== undefined ? d[key] : null);
+/** A document's name: its root `name`, or `id`, another spelling of it (§1.3). */
+const rootName = (d: unknown): unknown => (isDict(d) && 'name' in d ? get(d, 'name') : get(d, 'id'));
 
 /** Python's str() of a YAML/JSON value, so messages read the same in both checkers. */
 function pyStr(v: unknown): string {
@@ -224,7 +226,7 @@ export function checkReferences(
   for (const [src, aset] of of('attribute_set')) {
     for (const a of items(get(aset, 'attributes'))) attributes.push([src, a]);
   }
-  const names = (type: string) => new Set(of(type).map(([, e]) => get(e, 'name')));
+  const names = (type: string) => new Set(of(type).map(([, e]) => rootName(e)));
   const known: Record<Kind, Set<unknown>> = {
     attribute: new Set(attributes.map(([, a]) => get(a, 'name'))),
     'attribute set': names('attribute_set'),
@@ -273,7 +275,7 @@ export function checkReferences(
   };
   duplicates('attribute', attributes.map(([src, a]) => [src, get(a, 'name')]));
   for (const [label, kind] of NAMED_SCHEMAS) {
-    duplicates(label, of(kind).map(([src, e]) => [src, get(e, 'name')]));
+    duplicates(label, of(kind).map(([src, e]) => [src, rootName(e)]));
   }
   const tagSources: [string, unknown][] = [];
   for (const [src, reg] of of('gameplay_tag')) {
@@ -291,7 +293,7 @@ export function checkReferences(
   };
   const setAttributes = new Map<unknown, Set<unknown>>();
   for (const [, aset] of of('attribute_set')) {
-    setAttributes.set(get(aset, 'name'), new Set(items(get(aset, 'attributes')).map((a) => get(a, 'name'))));
+    setAttributes.set(rootName(aset), new Set(items(get(aset, 'attributes')).map((a) => get(a, 'name'))));
   }
   /** Check an attribute reference, bare or Set.Attribute (§6.5); return the bare name. */
   const attribute = (src: string, field: string, name: unknown): unknown => {
@@ -361,7 +363,7 @@ export function checkReferences(
     if (xs.some((x, i) => i > 0 && x <= xs[i - 1]!)) {
       issues.push({
         path: src,
-        message: `curve '${pyStr(get(curve, 'name'))}' has points that are not in strictly ascending in (§9.4.2)`,
+        message: `curve '${pyStr(rootName(curve))}' has points that are not in strictly ascending in (§9.4.2)`,
       });
     }
   }
@@ -374,7 +376,7 @@ export function checkReferences(
     if (new Set(xs).size < xs.length) {
       issues.push({
         path: src,
-        message: `input modifier '${pyStr(get(mod, 'name'))}' has curvePoints with a repeated in (§11.6)`,
+        message: `input modifier '${pyStr(rootName(mod))}' has curvePoints with a repeated in (§11.6)`,
       });
     }
   }
@@ -395,7 +397,7 @@ export function checkReferences(
   }
 
   const effectsByName = new Map<unknown, unknown>();
-  for (const [, e] of of('gameplay_effect')) effectsByName.set(get(e, 'name'), e);
+  for (const [, e] of of('gameplay_effect')) effectsByName.set(rootName(e), e);
 
   const taskRefs = (src: string, taskList: unknown) => {
     for (const task of items(taskList)) {
@@ -464,7 +466,7 @@ export function checkReferences(
   // What each controller registers: every attribute of every set it names.
   const controllerAttributes = new Map<unknown, Set<unknown>>();
   for (const [src, gc] of of('gameplay_controller')) {
-    const gcName = get(gc, 'name');
+    const gcName = rootName(gc);
     if (!controllerAttributes.has(gcName)) controllerAttributes.set(gcName, new Set());
     const registeredHere = controllerAttributes.get(gcName)!;
     for (const aset of entries(get(gc, 'attributeSets'), 'name')) {
@@ -534,10 +536,10 @@ export function checkReferences(
 
   const setActions = new Map<unknown, Set<unknown>>();
   for (const [, aset] of of('input_action_set')) {
-    setActions.set(get(aset, 'name'), new Set(items(get(aset, 'actions'))));
+    setActions.set(rootName(aset), new Set(items(get(aset, 'actions'))));
   }
   const actionTypes = new Map<unknown, unknown>();
-  for (const [, action] of of('input_action')) actionTypes.set(get(action, 'name'), get(action, 'valueType'));
+  for (const [, action] of of('input_action')) actionTypes.set(rootName(action), get(action, 'valueType'));
   for (const [src, imap] of of('input_mapping')) {
     const setName = get(imap, 'actionSet');
     expect(src, 'actionSet', setName, 'input action set');
@@ -651,7 +653,7 @@ export function referenceNotes(entities: Iterable<EntitySource>): ReferenceIssue
     for (const modifier of Array.isArray(doc.modifiers) ? doc.modifiers : []) {
       const m = isDict(modifier) ? modifier : {};
       const note = multiplyNote(m);
-      if (note) notes.push({ path: src, message: `${String(doc.name)}: Multiply on ${String(m.attribute)} ${note}` });
+      if (note) notes.push({ path: src, message: `${String('name' in doc ? doc.name : doc.id)}: Multiply on ${String(m.attribute)} ${note}` });
     }
   }
   return notes;

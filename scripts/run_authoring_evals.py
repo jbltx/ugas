@@ -233,18 +233,22 @@ def long_form(kind: str, document: dict) -> dict:
     """A document in the long form its short forms stand for, each attribute reference
     by the attribute's name alone (§6.5), as the behaviour stage reads it: an effect's
     duration group, inferred duration policy and period (§9.2, §9.3), a controller's
-    string list entries (§4.6), an ability's `effects` list (§8), an attribute's bounds."""
+    string list entries (§4.6), an ability's `effects` list (§8), an attribute's bounds
+    and its other spellings of `defaultBaseValue` (§5.7), a root `id` (§1.3)."""
     if kind == "gameplay_effect":
         return core.bare_attributes(core.long_form_effect(document))
     if kind == "gameplay_controller":
         return core.long_form_controller(document)
     if kind == "gameplay_ability":
         return core.long_form_ability(document)
-    if kind == "attribute_set" and isinstance(document.get("attributes"), list):
-        return {**document, "attributes": [
-            {**a, **core.bounds_of(a)} if isinstance(a, dict) else a
-            for a in document["attributes"]]}
-    return document
+    if kind == "attribute_set":
+        document = core.long_form_attribute_set(document)
+        if isinstance(document.get("attributes"), list):
+            return {**document, "attributes": [
+                {**a, **core.bounds_of(a)} if isinstance(a, dict) else a
+                for a in document["attributes"]]}
+        return document
+    return core.named(document)
 
 
 def grade_entities(task: dict, documents: list) -> list:
@@ -253,8 +257,9 @@ def grade_entities(task: dict, documents: list) -> list:
     failures = []
     for required in task["entities"]:
         kind, name = required["kind"], required["name"]
+        # A root `id` is another spelling of `name` (§1.3).
         found = [doc for _, doc in documents
-                 if document_type(doc) == kind and doc.get("name") == name]
+                 if document_type(doc) == kind and core.named(doc).get("name") == name]
         if not found:
             failures.append(f"no {kind} named {name!r}")
             continue

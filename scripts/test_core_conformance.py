@@ -1063,6 +1063,21 @@ check("a duration group is durationPolicy and duration; a period's seconds is it
       == {"name": "B", "durationPolicy": "Infinite"}
       and R.long_form_effect({"name": "C", "duration": {"seconds": 2}})
       == {"name": "C", "duration": 2, "durationPolicy": "HasDuration"})
+check("a root id is the name; written beside name, both are left as written (§1.3)",
+      R.long_form_effect({"id": "A", "durationPolicy": "Instant"}) == {"name": "A", "durationPolicy": "Instant"}
+      and list(R.long_form_ability({"kind": "Ability", "id": "GA", "cost": "GE"})) == ["kind", "name", "cost"]
+      and R.long_form_controller({"id": "GC", "attributeSets": ["S"]})
+      == {"name": "GC", "attributeSets": [{"name": "S"}]}
+      and R.named({"name": "A", "id": "B"}) == {"name": "A", "id": "B"}
+      and R.named(R.named({"id": "A"})) == {"name": "A"})
+check("an attribute's default, base or initial is its defaultBaseValue; two spellings are left as written (§5.7)",
+      R.long_form_attribute_set({"id": "S", "attributes": [
+          {"name": "A", "default": 1}, {"name": "B", "base": 2, "max": 9}, {"name": "C", "initial": 3},
+          {"name": "D", "defaultBaseValue": 4}, {"name": "E", "base": 5, "initial": 5}]})
+      == {"name": "S", "attributes": [
+          {"name": "A", "defaultBaseValue": 1}, {"name": "B", "defaultBaseValue": 2, "max": 9},
+          {"name": "C", "defaultBaseValue": 3}, {"name": "D", "defaultBaseValue": 4},
+          {"name": "E", "base": 5, "initial": 5}]})
 check("a pack effect's Set.Attribute references are its attributes' names (§6.5)",
       R.bare_attributes({"name": "D", "modifiers": [
           {"attribute": "Vitals.Health", "operation": "Add",
@@ -2494,6 +2509,21 @@ with tempfile.TemporaryDirectory(prefix="ugas-genres-") as tmp:
     check("a runtime's snapshot that drops the empty set fails",
           len(failures) == 1 and "attributeSets are ['ShooterCombatSet']" in failures[0],
           f"got {failures!r}")
+
+# A pack written with root `id` (§1.3) and `default` (§5.7) runs like the pack written
+# with `name` and `defaultBaseValue`: every pack scenario gives the same result.
+with tempfile.TemporaryDirectory(prefix="ugas-genres-") as tmp:
+    genres = Path(tmp) / "genres"
+    shutil.copytree(GENRES, genres)
+    rewritten = 0
+    for path in genres.glob("*/entities/*.yaml"):
+        text = path.read_text(encoding="utf-8")
+        new = re.sub(r"^name:", "id:", text, flags=re.M).replace("defaultBaseValue:", "default:")
+        rewritten += new != text
+        path.write_text(new, encoding="utf-8")
+    failures = R.run(CORPUS, genres)["failures"]
+    check("a pack written with id and default runs like its long form",
+          rewritten > 0 and failures == [], f"got {failures[:2]!r}")
 
 # Engine scenarios of abilities granted by an effect (E37 to E52): abilities written
 # inline, an input trigger, and RemoveAbility on a grant an instance holds.

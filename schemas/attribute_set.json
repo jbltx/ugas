@@ -5,7 +5,6 @@
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Appendix B",
   "type": "object",
   "required": [
-    "name",
     "attributes"
   ],
   "allOf": [
@@ -26,6 +25,20 @@
           }
         }
       }
+    },
+    {
+      "oneOf": [
+        {
+          "required": [
+            "name"
+          ]
+        },
+        {
+          "required": [
+            "id"
+          ]
+        }
+      ]
     }
   ],
   "additionalProperties": false,
@@ -42,6 +55,11 @@
       "type": "string",
       "pattern": "^[^.]*$",
       "description": "Unique set identifier. It holds no dot, so Set.Attribute names an attribute of the set (§6.5)"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[^.]*$",
+      "description": "Another spelling of name (§1.3). One of the two is written, not both."
     },
     "description": {
       "type": "string",
@@ -77,8 +95,33 @@
     "Attribute": {
       "type": "object",
       "required": [
-        "name",
-        "defaultBaseValue"
+        "name"
+      ],
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "defaultBaseValue"
+              ]
+            },
+            {
+              "required": [
+                "default"
+              ]
+            },
+            {
+              "required": [
+                "base"
+              ]
+            },
+            {
+              "required": [
+                "initial"
+              ]
+            }
+          ]
+        }
       ],
       "additionalProperties": false,
       "properties": {
@@ -90,6 +133,18 @@
         "defaultBaseValue": {
           "type": "number",
           "description": "Initial base value"
+        },
+        "default": {
+          "type": "number",
+          "description": "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+        },
+        "base": {
+          "type": "number",
+          "description": "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+        },
+        "initial": {
+          "type": "number",
+          "description": "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
         },
         "category": {
           "type": "string",

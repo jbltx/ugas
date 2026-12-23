@@ -188,6 +188,7 @@ Cross-set references are resolved at runtime. Implementations MUST:
 ----
 AttributeSet:
   name: string                    # Required: Unique set identifier; holds no dot
+  id: string                      # Another spelling of name; not both (§1.3)
   description: string             # Optional: short form of metadata.description; not both
   dependencies: [string]          # Optional: Required attribute sets
   attributes: [Attribute]         # Required: List of attributes
