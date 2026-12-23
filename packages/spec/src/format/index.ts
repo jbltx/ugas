@@ -5,3 +5,5 @@ export { convertText } from './text.js';
 export type { ConvertTextOptions, DocumentReport, TextResult } from './text.js';
 export { convertSchemaText } from './schema.js';
 export type { SchemaTextOptions, SchemaTextResult } from './schema.js';
+export { bareVersion, compareVersions, convertMultiplyDocument, convertMultiplyText, plusOne, refuseFrom } from './factor.js';
+export type { MultiplyDocumentReport, MultiplyDocumentResult, MultiplySite, MultiplyStatus, MultiplyTextOptions, MultiplyTextResult } from './factor.js';

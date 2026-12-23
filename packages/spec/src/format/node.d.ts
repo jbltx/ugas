@@ -6,6 +6,7 @@ declare module 'node:fs' {
   export function copyFileSync(from: string, to: string): void;
   export function mkdirSync(path: string, options?: { recursive?: boolean }): void;
   export function readdirSync(path: string): string[];
+  export function existsSync(path: string): boolean;
   export function statSync(path: string): { isDirectory(): boolean };
 }
 declare module 'node:path' {
@@ -18,4 +19,4 @@ declare module 'node:path' {
   };
   export default path;
 }
-declare const process: { argv: string[]; exitCode?: number; exit(code: number): never };
+declare const process: { argv: string[]; exitCode?: number; exit(code: number): never; cwd(): string };

@@ -91,6 +91,7 @@ jobs:
       - name: Check version consistency
         run: |
           python scripts/check_version_consistency.py
+          python scripts/test_version_scripts.py
 
       - name: Check the device input catalogue matches the schema
         run: |
