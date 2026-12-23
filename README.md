@@ -1,19 +1,34 @@
 # Universal Gameplay Ability System (UGAS)
 
-> An open, engine-agnostic specification for standardizing gameplay logic across game engines and AI world models.
+> An open, executable specification for gameplay mechanics that humans and AI agents can author, test, and run across game engines.
 
 ## Overview
 
-UGAS defines a unified architecture for implementing gameplay abilities, attributes, effects, and state management that can be deployed on platforms ranging from traditional game engines (Unreal Engine, Unity, Godot) to next-generation generative world models such as Google Genie. By decoupling gameplay logic from execution environment, UGAS enables portable, deterministic, and network-ready gameplay systems.
+UGAS writes gameplay as data: attributes, tags, effects, abilities and controllers, in YAML or JSON.
+JSON Schemas validate that data.
+Conformance corpora say what a runtime must do with it, as executable scenarios with expected observations.
+So the same files can be checked without an engine, then run in one.
+
+## What exists today
+
+- [SPEC.adoc](SPEC.adoc): the specification.
+- [schemas/](schemas/): JSON Schemas for every entity file.
+- [conformance/](conformance/): [core](conformance/core/README.md) (one controller over time), [engine](conformance/engine/README.md) (several controllers, abilities, scenes), [behavior](conformance/behavior/README.md) (prediction, deterministic RNG, async activation), and [valid](conformance/valid/) and [invalid](conformance/invalid/) schema fixtures.
+- [genres/](genres/README.md): genre packs with extra specs and ready-to-use templates.
+- [.claude/skills/](.claude/skills/): authoring skills for agents, `ugas-schema-author`, `gameplay-creator-assistant` and `ugas-harness`.
+- [`@ugas/spec`](https://www.npmjs.com/package/@ugas/spec): the spec, schemas, corpora, genre packs and skills as an npm package, with TypeScript types and a cross-entity reference checker.
+- [ugas-js](https://github.com/jbltx/ugas-js): a headless TypeScript runtime ([`@ugas/runtime`](https://www.npmjs.com/package/@ugas/runtime)) with a three.js viewer, sample games and deterministic playtests.
+- [ugas-unity](https://github.com/jbltx/ugas-unity): a Unity implementation driven by data authored as ScriptableObjects.
+- [ugas-benchmark](https://github.com/jbltx/ugas-benchmark): a benchmark of coding agents that build gameplay with UGAS, graded on behaviour.
+
+Both runtimes run the conformance corpora of this repo.
 
 ## Key Features
 
-- **Four-Pillar Architecture**: Attributes (numeric state), Tags (semantic state), Abilities (behavioral logic), Effects (mutation logic)
-- **Reactive, Data-Driven Design**: Event-driven state changes eliminate polling; all mutations flow through a single tracked layer
-- **Dual-Value Attribute Pattern**: Base Values for permanent changes, Current Values for temporary modifiers
-- **Execution Policy Model**: Clean semantics for effect interaction (Parallel, Sequence, Merge)
-- **Network Replication Support**: Client-side prediction and server reconciliation built into the specification
-- **Engine-Agnostic Schemas**: YAML/JSON definitions for cross-engine portability
+- **Four pillars**: attributes (numeric state), tags (semantic state), abilities (behaviour) and effects (mutations).
+- **Base and current values**: permanent changes go to the base value, temporary modifiers to the current value.
+- **Execution policies**: `RunInParallel` (default), `RunInSequence` and `RunInMerge` decide how several instances of the same effect interact.
+- **Networking**: client-side prediction and server reconciliation are part of the spec.
 
 ## Documentation
 
