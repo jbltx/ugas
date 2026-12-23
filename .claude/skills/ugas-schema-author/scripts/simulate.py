@@ -4,12 +4,12 @@
 Simulates how attributes evolve over time under gameplay effects,
 following the UGAS modifier pipeline (spec §5.3):
 
-  CurrentValue = (BaseValue + Σ Add) × Π_channels (1 + Σ magnitudes) + Σ AddPost
+  CurrentValue = (BaseValue + Σ Add) × Π_channels (1 + Σ (factor − 1)) + Σ AddPost
   then apply Override, then clamp.
 
-`Multiply` magnitudes are SIGNED BONUSES (+0.25 = +25%, -0.25 = -25%), not raw
-factors. Modifiers sharing a Channel add their magnitudes into one factor;
-distinct channels multiply. A modifier with no Channel is its own singleton.
+`Multiply` magnitudes are factors (1.25 = +25%, 0.75 = -25%). Modifiers sharing a
+Channel add their bonuses (factor − 1) into one factor; distinct channels
+multiply. A modifier with no Channel is its own singleton.
 
 Time is event-driven, not step-driven. Every application, periodic execution and
 expiry is an event at an absolute time (execution `n` of an effect lands at
@@ -312,7 +312,7 @@ class AttributeState:
     # between — and two effects sharing a `name` remain independent.
     # (owner_id, magnitude)
     add_modifiers: List[tuple] = field(default_factory=list)
-    # (owner_id, channel, signed magnitude); channel None = own singleton channel
+    # (owner_id, channel, factor); channel None = own singleton channel
     multiply_modifiers: List[tuple] = field(default_factory=list)
     # (owner_id, magnitude)
     add_post_modifiers: List[tuple] = field(default_factory=list)
@@ -1043,18 +1043,22 @@ def compute_unclamped(state: AttributeState) -> float:
     # Step 2: Add modifiers (pre-multiply)
     result += sum(magnitude for _owner, magnitude in state.add_modifiers)
 
-    # Step 3: group Multiply modifiers by Channel. Each channel's effective factor is
-    # (1 + Σ magnitudes) — magnitudes are SIGNED BONUSES (+0.25 = +25%, -0.25 = -25%),
-    # not raw factors. A modifier with no Channel is its own implicit singleton channel,
-    # contributing (1 + magnitude) independently of every other modifier.
-    channel_sums: Dict[Any, float] = {}
-    for i, (_owner, channel, magnitude) in enumerate(state.multiply_modifiers):
+    # Step 3: group Multiply modifiers by Channel. A magnitude is a factor (1.25 = +25%,
+    # 0.75 = -25%). Modifiers sharing a Channel add their bonuses (factor - 1); a modifier
+    # with no Channel is its own implicit singleton channel.
+    bonus: Dict[Any, float] = {}
+    count: Dict[Any, int] = {}
+    alone: Dict[Any, float] = {}
+    for i, (_owner, channel, factor) in enumerate(state.multiply_modifiers):
         key = channel if channel is not None else ("<singleton>", i)
-        channel_sums[key] = channel_sums.get(key, 0.0) + magnitude
+        bonus[key] = bonus.get(key, 0.0) + (factor - 1.0)
+        count[key] = count.get(key, 0) + 1
+        alone[key] = factor
 
-    # Step 4: multiply all channel factors together
-    for channel_total in channel_sums.values():
-        result *= 1.0 + channel_total
+    # Step 4: multiply all channel factors together. A channel of one modifier is that
+    # modifier's factor, exactly.
+    for key, total in bonus.items():
+        result *= alone[key] if count[key] == 1 else 1.0 + total
 
     # Step 5: AddPost
     result += sum(magnitude for _owner, magnitude in state.add_post_modifiers)
@@ -1089,11 +1093,11 @@ def apply_instant_modifiers(
         if mod.operation == "Add":
             state.base_value += mod.value
         elif mod.operation == "Multiply":
-            # Spec §5.2: an Instant Multiply scales the Base Value by (1 + magnitude),
-            # the same signed-bonus convention the Current-Value pipeline uses. Channel
-            # grouping does not apply to a Base-Value write; each Instant Multiply scales
-            # independently in authored order. Magnitude 0 is therefore the identity.
-            state.base_value *= 1.0 + mod.value
+            # Spec §5.2: an Instant Multiply multiplies the Base Value by the magnitude,
+            # a factor as in the Current-Value pipeline. Channel grouping does not apply
+            # to a Base-Value write; each Instant Multiply scales independently in
+            # authored order. A magnitude of 1 is therefore the identity.
+            state.base_value *= mod.value
         elif mod.operation == "Override":
             state.base_value = mod.value
         elif mod.operation == "AddPost":
