@@ -157,3 +157,20 @@ test('a numbered list keeps the start the source gives (§14.4 load steps from 0
   assert.match(md, /^0\.\s+\*\*Check\.\*\*/m, 'the §14.4 load steps must start at step 0, as the text cites them');
   assert.match(md, /^1\.\s+\*\*Restore Attribute Base Values\.\*\*/m);
 });
+
+test('a list attribute requires name in the types; a mapping value has none (§6.5)', () => {
+  const dts = readFileSync(path.join(BUILD, 'dist', 'generated', 'types', 'attribute_set.d.ts'), 'utf8');
+  const body = (name) => dts.match(new RegExp(`export type ${name} = \\{([\\s\\S]*?)\\n\\};`))[1];
+  assert.match(body('Attribute'), /^\s{4}name: string;$/m);
+  assert.doesNotMatch(body('AttributeEntry'), /^\s{4}name\??:/m);
+  assert.match(dts, /attributes: Attribute\[\] \| \{\s*\/\*\*[\s\S]*?\*\/\s*\[k: string\]: AttributeEntry;/);
+});
+
+test('a mapping value of an attribute set has the properties of an attribute but name', () => {
+  const { $defs } = ugas.schemas.attribute_set;
+  const { name, ...rest } = $defs.Attribute.properties;
+  assert.ok(name);
+  assert.deepEqual($defs.AttributeEntry.properties, rest);
+  assert.deepEqual($defs.AttributeEntry.allOf, $defs.Attribute.allOf);
+  assert.equal($defs.AttributeEntry.additionalProperties, false);
+});

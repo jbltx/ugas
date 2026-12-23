@@ -117,15 +117,12 @@ properties:
     type: [array, object]
     description: "A list of Attributes, or a mapping from each Attribute's name to the Attribute without its name (§6.5)"
     items:
-      allOf:
-        - $ref: "#/$defs/Attribute"
-      required:
-        - name
+      $ref: "#/$defs/Attribute"
     propertyNames:
       pattern: "^[^.]*$"
     additionalProperties:
       allOf:
-        - $ref: "#/$defs/Attribute"
+        - $ref: "#/$defs/AttributeEntry"
       not:
         type: object
         required:
@@ -143,7 +140,8 @@ properties:
 $defs:
   Attribute:
     type: object
-    # name is required in a list entry and left out of a mapping value (§6.5).
+    required:
+      - name
     # default, base and initial are other spellings of defaultBaseValue (§5.7): one of the four is written.
     allOf:
       - oneOf:
@@ -161,6 +159,63 @@ $defs:
         type: string
         pattern: "^[^.]*$"
         description: Unique identifier for this attribute. It holds no dot (§5.7)
+      defaultBaseValue:
+        type: number
+        description: Initial base value
+      default:
+        type: number
+        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+      base:
+        type: number
+        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+      initial:
+        type: number
+        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+      category:
+        type: string
+        enum: [Resource, Statistic, Meta]
+        default: Statistic
+      min:
+        oneOf:
+          - type: number
+          - type: string
+      max:
+        oneOf:
+          - type: number
+          - type: string
+      replicationMode:
+        type: string
+        enum: [None, OwnerOnly, All]
+        default: All
+      metadata:
+        type: object
+        additionalProperties: false
+        properties:
+          displayName:
+            type: string
+          description:
+            type: string
+          uiCategory:
+            type: string
+          icon:
+            type: string
+  # The properties of Attribute but name, which is its key (§6.5). packages/spec/test/package.test.mjs keeps the two lists equal.
+  AttributeEntry:
+    type: object
+    description: "An Attribute written as a mapping value: the properties of Attribute but name, which is its key (§6.5)"
+    # default, base and initial are other spellings of defaultBaseValue (§5.7): one of the four is written.
+    allOf:
+      - oneOf:
+          - required:
+              - defaultBaseValue
+          - required:
+              - default
+          - required:
+              - base
+          - required:
+              - initial
+    additionalProperties: false
+    properties:
       defaultBaseValue:
         type: number
         description: Initial base value
