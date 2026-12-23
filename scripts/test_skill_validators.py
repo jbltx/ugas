@@ -183,6 +183,37 @@ class ValidatorTests(Workspace):
                               self.messages(report))
             shutil.rmtree(self.tmp / "fireball")
 
+    def test_the_three_shapes_are_valid_and_their_near_misses_get_hints(self):
+        for skill in SKILLS:
+            with self.subTest(skill=skill):
+                directory = self.entities("fireball")
+                attribute_set = directory / "attribute_set.yaml"
+                controller = directory / "gameplay_controller.yaml"
+                self.edit(attribute_set, "attributes:\n  - name: MaxHealth\n    defaultBaseValue: 100.0\n",
+                          "attributes:\n  MaxHealth:\n    default: 100.0\n")
+                for name in ("Health", "MaxMana", "Mana"):
+                    self.edit(attribute_set, f"  - name: {name}\n    defaultBaseValue: 100.0\n",
+                              f"  {name}:\n    default: 100.0\n")
+                self.edit(controller, "  - name: MageAttributes\n    attributes:\n", "  - set: MageAttributes\n    initial:\n")
+                for name in ("MaxHealth", "Health", "MaxMana", "Mana"):
+                    self.edit(controller, f"      - name: {name}\n        baseValue: 100.0\n",
+                              f"      MageAttributes.{name}: 100.0\n")
+                self.edit(directory / "tag_registry.yaml", "  - tag: Ability.Type.Spell", "  - name: Ability.Type.Spell")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual((status, report.get("failures")), (0, []), report)
+                self.assertEqual(report["references"], "checked")
+
+                self.edit(attribute_set, "  MaxHealth:\n    default: 100.0\n    category: Statistic\n", "  MaxHealth: 100\n")
+                self.edit(controller, "  - set: MageAttributes\n", "  - set: MageAttributes\n    name: MageAttributes\n")
+                self.edit(directory / "tag_registry.yaml", "  - name: Ability.Type.Spell", "  - name: Ability.Type.Spell\n    tag: Ability.Type.Spell")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual(status, 1, report)
+                messages = self.messages(report)
+                self.assertIn("(write MaxHealth: {default: 100})", messages)
+                self.assertIn("(write name or set, not both)", messages)
+                self.assertIn("(write tag or name, not both)", messages)
+            shutil.rmtree(self.tmp / "fireball")
+
     def test_near_misses_of_the_duration_group_and_period_get_hints(self):
         for skill in SKILLS:
             with self.subTest(skill=skill):

@@ -59,12 +59,16 @@ export const KINDS = {
  * Keys of short forms added after the migration, per place of the old schema. They are camelCase
  * already: declared so the converter places them and renames nothing in them. A registry's name and
  * description, a root description, a duration group's policy and seconds, a period's seconds, a
- * root id (another spelling of name), an attribute's default, base and initial.
+ * root id (another spelling of name), an attribute's default, base and initial, a controller
+ * attribute set entry's set (another spelling of name) and initial, a tag entry's name (another
+ * spelling of tag).
  */
 const ADDED = {
   'gameplay_tag#': ['name', 'description', 'id'],
   'attribute_set#': ['description', 'id'],
   'attribute_set#/$defs/Attribute': ['default', 'base', 'initial'],
+  'gameplay_controller#/properties/AttributeSets/items': ['set', 'initial'],
+  'gameplay_tag#/properties/Tags/items': ['name'],
   'gameplay_effect#': ['description', 'id'],
   'gameplay_ability#': ['description', 'id'],
   'gameplay_controller#': ['description', 'id'],

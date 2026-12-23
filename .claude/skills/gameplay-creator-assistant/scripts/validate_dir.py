@@ -285,8 +285,11 @@ def place(path: list) -> str:
     return "/".join("*" if isinstance(part, int) else str(part) for part in path)
 
 
-# Keys written twice under two spellings (§1.3, §5.7): one of each group is written.
-SPELLINGS = (("name", "id"), ("defaultBaseValue", "default", "base", "initial"))
+# Keys written twice under two spellings (§1.3, §5.7, §7): one of each group is written.
+SPELLINGS = (("name", "id"), ("defaultBaseValue", "default", "base", "initial"), ("tag", "name"))
+
+# A controller's attributeSets entry (§4.6): each pair is one key under two spellings or forms.
+SET_ENTRY_PAIRS = (("name", "set"), ("initial", "attributes"))
 
 
 def key_hint(key: object, allowed: list[str], aliases: dict[str, tuple[str, ...]]) -> str | None:
@@ -320,6 +323,20 @@ def hint(error, kind: str | None) -> str | None:
     if (kind == "gameplay_effect" and path[-1:] == ["period"] and error.validator == "oneOf"
             and isinstance(error.instance, dict) and {"period", "seconds"} <= set(error.instance)):
         return "write period or seconds, not both"
+    # Attributes as a mapping (§6.5): each value is the Attribute, without its name.
+    if kind == "attribute_set" and len(path) == 2 and path[0] == "attributes" and isinstance(path[1], str):
+        if error.validator == "type" and isinstance(error.instance, (int, float)) and not isinstance(error.instance, bool):
+            return f"write {path[1]}: {{default: {error.instance}}}"
+        if error.validator == "not" and isinstance(error.instance, dict) and "name" in error.instance:
+            return "the key is the Attribute's name: leave name out"
+    # A controller's initial (§4.6) maps each Attribute name to its Base Value.
+    if (kind == "gameplay_controller" and path[-1:] == ["initial"] and error.validator == "type"
+            and isinstance(error.instance, list)):
+        return "write initial as a mapping: initial: {Health: 100}"
+    if kind == "gameplay_controller" and error.validator == "not" and isinstance(error.instance, dict):
+        for pair in SET_ENTRY_PAIRS:
+            if set(pair) <= set(error.instance) and set(pair) <= set(error.validator_value.get("required", [])):
+                return f"write {' or '.join(pair)}, not both"
     if error.validator == "oneOf" and isinstance(error.instance, dict):
         for group in SPELLINGS:
             written = [k for k in group if k in error.instance]

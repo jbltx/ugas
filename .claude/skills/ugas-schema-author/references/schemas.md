@@ -112,10 +112,25 @@ properties:
     items:
       type: string
     description: Required attribute sets
+  # A list of Attributes, or a mapping keyed by each Attribute's name (§6.5).
   attributes:
-    type: array
+    type: [array, object]
+    description: "A list of Attributes, or a mapping from each Attribute's name to the Attribute without its name (§6.5)"
     items:
-      $ref: "#/$defs/Attribute"
+      allOf:
+        - $ref: "#/$defs/Attribute"
+      required:
+        - name
+    propertyNames:
+      pattern: "^[^.]*$"
+    additionalProperties:
+      allOf:
+        - $ref: "#/$defs/Attribute"
+      not:
+        type: object
+        required:
+          - name
+      description: "The Attribute its key names. The key is its name, so it does not write name (§6.5)"
   metadata:
     type: object
     additionalProperties: false
@@ -128,8 +143,7 @@ properties:
 $defs:
   Attribute:
     type: object
-    required:
-      - name
+    # name is required in a list entry and left out of a mapping value (§6.5).
     # default, base and initial are other spellings of defaultBaseValue (§5.7): one of the four is written.
     allOf:
       - oneOf:
@@ -256,14 +270,26 @@ properties:
       type: [object, string]
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       description: "A string is the short form of {tag: <string>} (§7)"
-      required:
-        - tag
+      # name is another spelling of tag (§7): an object entry writes exactly one of the two.
+      allOf:
+        - if:
+            type: object
+          then:
+            oneOf:
+              - required:
+                  - tag
+              - required:
+                  - name
       additionalProperties: false
       properties:
         tag:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           description: Hierarchical tag in dot notation (e.g., State.Debuff.Stunned)
+        name:
+          type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+          description: "Another spelling of tag (§7). One of the two is written, not both."
         description:
           type: string
         allowMultiple:
@@ -1674,11 +1700,26 @@ properties:
     items:
       type: [object, string]
       description: "A string is the short form of {name: <string>} (§4.6)"
+      # set is another spelling of name; initial is the short form of attributes (§4.6): not both.
+      allOf:
+        - not:
+            type: object
+            required:
+              - name
+              - set
+        - not:
+            type: object
+            required:
+              - initial
+              - attributes
       additionalProperties: false
       properties:
         name:
           type: string
           description: AttributeSet identifier
+        set:
+          type: string
+          description: "Another spelling of name (§4.6). One of the two is written, not both."
         attributes:
           type: array
           items:
@@ -1690,6 +1731,11 @@ properties:
               baseValue:
                 type: number
                 description: Overrides the attribute's defaultBaseValue
+        initial:
+          type: object
+          description: "Short form of attributes: each key names an Attribute, each value is its baseValue (§4.6). Not written beside attributes."
+          additionalProperties:
+            type: number
     minItems: 1
     description: Registered attribute containers
 

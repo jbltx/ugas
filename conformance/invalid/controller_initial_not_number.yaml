@@ -1,0 +1,6 @@
+# label: invalid — each value of initial is a number (§4.6)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_controller.json
+name: GC_Hero
+attributeSets:
+  - set: Vitals
+    initial: {Health: full}

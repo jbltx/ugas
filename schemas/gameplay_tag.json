@@ -48,8 +48,26 @@
         ],
         "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$",
         "description": "A string is the short form of {tag: <string>} (§7)",
-        "required": [
-          "tag"
+        "allOf": [
+          {
+            "if": {
+              "type": "object"
+            },
+            "then": {
+              "oneOf": [
+                {
+                  "required": [
+                    "tag"
+                  ]
+                },
+                {
+                  "required": [
+                    "name"
+                  ]
+                }
+              ]
+            }
+          }
         ],
         "additionalProperties": false,
         "properties": {
@@ -57,6 +75,11 @@
             "type": "string",
             "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$",
             "description": "Hierarchical tag in dot notation (e.g., State.Debuff.Stunned)"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$",
+            "description": "Another spelling of tag (§7). One of the two is written, not both."
           },
           "description": {
             "type": "string"

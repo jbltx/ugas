@@ -45,10 +45,25 @@ properties:
     items:
       type: string
     description: Required attribute sets
+  # A list of Attributes, or a mapping keyed by each Attribute's name (§6.5).
   attributes:
-    type: array
+    type: [array, object]
+    description: "A list of Attributes, or a mapping from each Attribute's name to the Attribute without its name (§6.5)"
     items:
-      $ref: "#/$defs/Attribute"
+      allOf:
+        - $ref: "#/$defs/Attribute"
+      required:
+        - name
+    propertyNames:
+      pattern: "^[^.]*$"
+    additionalProperties:
+      allOf:
+        - $ref: "#/$defs/Attribute"
+      not:
+        type: object
+        required:
+          - name
+      description: "The Attribute its key names. The key is its name, so it does not write name (§6.5)"
   metadata:
     type: object
     additionalProperties: false
@@ -61,8 +76,7 @@ properties:
 $defs:
   Attribute:
     type: object
-    required:
-      - name
+    # name is required in a list entry and left out of a mapping value (§6.5).
     # default, base and initial are other spellings of defaultBaseValue (§5.7): one of the four is written.
     allOf:
       - oneOf:

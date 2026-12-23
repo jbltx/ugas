@@ -1641,6 +1641,9 @@ def load_pack(genres: Path, name: str) -> dict:
             document = named(document)
             if "name" not in document:
                 continue
+            if schema_kind(document) == "attribute_set":
+                # Every reader of the pack's sets sees the long form of their attributes.
+                document = long_form_attribute_set(document)
             bucket = index.setdefault(schema_kind(document), {})
             if document["name"] in bucket:
                 raise CorpusError(f"genre pack {name!r}: two "
@@ -1747,10 +1750,23 @@ def named(document: dict) -> dict:
     return renamed(document, ("id",), "name")
 
 
+def keyed_attributes(attributes):
+    """`attributes` written as a mapping (§6.5) as the list it is short for: each value
+    with `name` set to its key, in the order the keys are written. A mapping with a value
+    that is not an object, or that writes `name` (invalid), is left as written."""
+    if not isinstance(attributes, dict) or not all(
+            isinstance(v, dict) and "name" not in v for v in attributes.values()):
+        return attributes
+    return [{"name": k, **v} for k, v in attributes.items()]
+
+
 def long_form_attribute_set(attribute_set: dict) -> dict:
-    """An attribute set with its root `id` as `name` (§1.3) and each attribute's
-    `default`, `base` or `initial` as its `defaultBaseValue` (§5.7)."""
+    """An attribute set with its root `id` as `name` (§1.3), `attributes` written as a
+    mapping as its list (§6.5) and each attribute's `default`, `base` or `initial` as
+    its `defaultBaseValue` (§5.7)."""
     attribute_set = named(attribute_set)
+    if isinstance(attribute_set.get("attributes"), dict):
+        attribute_set = {**attribute_set, "attributes": keyed_attributes(attribute_set["attributes"])}
     if isinstance(attribute_set.get("attributes"), list):
         attribute_set = {**attribute_set, "attributes": [
             renamed(a, ("default", "base", "initial"), "defaultBaseValue")
@@ -1758,15 +1774,33 @@ def long_form_attribute_set(attribute_set: dict) -> dict:
     return attribute_set
 
 
+def long_form_set_entry(entry):
+    """A controller's `attributeSets` entry in its long form (§4.6): `set` is its `name`,
+    and `initial` is `attributes`, one `{name, baseValue}` per key in the order written.
+    Written beside the key it stands for (invalid), each is left as written."""
+    if not isinstance(entry, dict):
+        return entry
+    entry = renamed(entry, ("set",), "name")
+    initial = entry.get("initial")
+    if isinstance(initial, dict) and "attributes" not in entry:
+        entry = {("attributes" if k == "initial" else k):
+                 ([{"name": n, "baseValue": b} for n, b in initial.items()] if k == "initial" else v)
+                 for k, v in entry.items()}
+    return entry
+
+
 def long_form_controller(controller: dict) -> dict:
     """A controller configuration with its root `id` as `name` (§1.3) and each string
     entry of its lists in the long form it is short for (§4.6): `attributeSets` `{name}`,
-    `abilities` `{abilityClass}`, `startupEffects` `{effectClass}`."""
+    `abilities` `{abilityClass}`, `startupEffects` `{effectClass}`. An `attributeSets`
+    entry's `set` and `initial` are its `name` and `attributes` (§4.6)."""
     controller = dict(named(controller))
     for field, key in (("attributeSets", "name"), ("abilities", "abilityClass"),
                        ("startupEffects", "effectClass")):
         if field in controller:
             controller[field] = [{key: e} if isinstance(e, str) else e for e in controller[field]]
+    if isinstance(controller.get("attributeSets"), list):
+        controller["attributeSets"] = [long_form_set_entry(e) for e in controller["attributeSets"]]
     return controller
 
 

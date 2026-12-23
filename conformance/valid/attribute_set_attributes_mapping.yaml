@@ -1,0 +1,13 @@
+# label: valid — attributes as a mapping keyed by each Attribute's name (§6.5)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
+name: Vitals
+attributes:
+  MaxHealth:
+    default: 100
+  Health:
+    base: 100
+    min: 0
+    max: MaxHealth
+  Stamina:
+    initial: 30
+    max: 50

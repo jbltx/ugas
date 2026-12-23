@@ -72,11 +72,26 @@ properties:
     items:
       type: [object, string]
       description: "A string is the short form of {name: <string>} (§4.6)"
+      # set is another spelling of name; initial is the short form of attributes (§4.6): not both.
+      allOf:
+        - not:
+            type: object
+            required:
+              - name
+              - set
+        - not:
+            type: object
+            required:
+              - initial
+              - attributes
       additionalProperties: false
       properties:
         name:
           type: string
           description: AttributeSet identifier
+        set:
+          type: string
+          description: "Another spelling of name (§4.6). One of the two is written, not both."
         attributes:
           type: array
           items:
@@ -88,6 +103,11 @@ properties:
               baseValue:
                 type: number
                 description: Overrides the attribute's defaultBaseValue
+        initial:
+          type: object
+          description: "Short form of attributes: each key names an Attribute, each value is its baseValue (§4.6). Not written beside attributes."
+          additionalProperties:
+            type: number
     minItems: 1
     description: Registered attribute containers
 

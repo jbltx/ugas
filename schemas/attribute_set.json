@@ -73,9 +73,37 @@
       "description": "Required attribute sets"
     },
     "attributes": {
-      "type": "array",
+      "type": [
+        "array",
+        "object"
+      ],
+      "description": "A list of Attributes, or a mapping from each Attribute's name to the Attribute without its name (§6.5)",
       "items": {
-        "$ref": "#/$defs/Attribute"
+        "allOf": [
+          {
+            "$ref": "#/$defs/Attribute"
+          }
+        ],
+        "required": [
+          "name"
+        ]
+      },
+      "propertyNames": {
+        "pattern": "^[^.]*$"
+      },
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Attribute"
+          }
+        ],
+        "not": {
+          "type": "object",
+          "required": [
+            "name"
+          ]
+        },
+        "description": "The Attribute its key names. The key is its name, so it does not write name (§6.5)"
       }
     },
     "metadata": {
@@ -94,9 +122,6 @@
   "$defs": {
     "Attribute": {
       "type": "object",
-      "required": [
-        "name"
-      ],
       "allOf": [
         {
           "oneOf": [

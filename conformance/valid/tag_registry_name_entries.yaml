@@ -1,0 +1,9 @@
+# label: valid — a tags entry may write name in place of tag (§7)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
+tags:
+  - State.Dead
+  - tag: State.Stunned
+    description: Unable to act
+  - name: State.Boss.Engaged
+  - name: State.Boss.Enraged
+    allowMultiple: false
