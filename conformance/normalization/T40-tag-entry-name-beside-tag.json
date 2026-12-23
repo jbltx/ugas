@@ -1,0 +1,18 @@
+{
+  "id": "T40-tag-entry-name-beside-tag",
+  "title": "A name beside tag in a tag entry is not rewritten: the registry stays refused",
+  "type": "gameplay_tag",
+  "tier": "tolerated",
+  "forms": [
+    "tag-entry-name"
+  ],
+  "refused": true,
+  "input": {
+    "tags": [
+      {
+        "tag": "State.Stunned",
+        "name": "State.Stunned"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "T32-duration-group-beside-duration-policy",
+  "title": "A duration group beside durationPolicy is not rewritten: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "duration-group"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GE_Haste",
+    "durationPolicy": "HasDuration",
+    "duration": {
+      "policy": "HasDuration",
+      "seconds": 5
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "T36-attributes-mapping-value-name",
+  "title": "An attributes mapping value writing name is not rewritten: the attribute set stays refused",
+  "type": "attribute_set",
+  "tier": "tolerated",
+  "forms": [
+    "attributes-mapping",
+    "start-value-spelling"
+  ],
+  "refused": true,
+  "input": {
+    "name": "Vitals",
+    "attributes": {
+      "Health": {
+        "name": "Health",
+        "default": 100
+      }
+    }
+  }
+}

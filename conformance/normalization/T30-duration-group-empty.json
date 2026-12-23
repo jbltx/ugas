@@ -1,0 +1,14 @@
+{
+  "id": "T30-duration-group-empty",
+  "title": "An empty duration group is not rewritten: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "duration-group"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GE_Haste",
+    "duration": {}
+  }
+}

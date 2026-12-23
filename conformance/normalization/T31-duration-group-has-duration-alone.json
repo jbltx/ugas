@@ -1,0 +1,16 @@
+{
+  "id": "T31-duration-group-has-duration-alone",
+  "title": "A duration group of policy HasDuration without seconds: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "duration-group"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GE_Haste",
+    "duration": {
+      "policy": "HasDuration"
+    }
+  }
+}

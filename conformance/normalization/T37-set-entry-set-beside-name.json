@@ -1,0 +1,19 @@
+{
+  "id": "T37-set-entry-set-beside-name",
+  "title": "A set beside name in an attributeSets entry is not rewritten: the controller stays refused",
+  "type": "gameplay_controller",
+  "tier": "tolerated",
+  "forms": [
+    "set-entry-set"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals",
+        "set": "Vitals"
+      }
+    ]
+  }
+}
