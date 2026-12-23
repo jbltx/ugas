@@ -1,0 +1,106 @@
+{
+  "id": "P01-duration-over-period-executions",
+  "series": "P",
+  "title": "A HasDuration effect executes floor(D / P) times, the last at expiry",
+  "spec": [
+    "9.3"
+  ],
+  "comment": "GE_Poison of 9.3: Duration 10, Period 1, no execution on application: 10 executions at t = 1 ... 10 for 50 damage. The execution due at t = 10 fires before the effect is removed.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "GE_Poison",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "period": {
+          "period": 1.0,
+          "executeOnApplication": false
+        },
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -5
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "GE_Poison"
+    }
+  ],
+  "duration": 12,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 0.5,
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 95
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_Poison",
+      "until": 9.5,
+      "count": 9
+    },
+    {
+      "check": "state",
+      "at": 9.5,
+      "current": {
+        "Health": 55
+      }
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "current": {
+        "Health": 50
+      },
+      "base": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "executions",
+      "effect": "GE_Poison",
+      "count": 10
+    },
+    {
+      "check": "state",
+      "at": 12,
+      "current": {
+        "Health": 50
+      },
+      "base": {
+        "Health": 50
+      },
+      "comment": "Executions are Base Value writes: nothing returns at expiry."
+    }
+  ]
+}

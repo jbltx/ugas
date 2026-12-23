@@ -1,0 +1,107 @@
+{
+  "id": "C17-one-channel-adds-what-each-factor-changes",
+  "series": "C",
+  "title": "In one channel each factor counts for what it adds to or takes from 1",
+  "spec": [
+    "5.3"
+  ],
+  "comment": "Damage 200. Up x1.5, Down x0.75 and Flat x1 share the channel Gear: 1 + 0.5 - 0.25 + 0 = x1.25, so 250. Their product would give 225. A runtime that adds the magnitudes as signed bonuses gives 1 + 1.5 + 0.75 + 1 = x4.25, 850. Other, x2 in no channel, multiplies across: 500.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Damage",
+        "baseValue": 200
+      }
+    ],
+    "effects": [
+      {
+        "name": "Up",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 1.5,
+            "channel": "Gear"
+          }
+        ]
+      },
+      {
+        "name": "Down",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 0.75,
+            "channel": "Gear"
+          }
+        ]
+      },
+      {
+        "name": "Flat",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 1,
+            "channel": "Gear"
+          }
+        ]
+      },
+      {
+        "name": "Other",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 2
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Up"
+    },
+    {
+      "at": 0,
+      "apply": "Down"
+    },
+    {
+      "at": 0,
+      "apply": "Flat"
+    },
+    {
+      "at": 2,
+      "apply": "Other"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Damage": 250
+      },
+      "base": {
+        "Damage": 200
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "current": {
+        "Damage": 500
+      },
+      "base": {
+        "Damage": 200
+      }
+    }
+  ]
+}

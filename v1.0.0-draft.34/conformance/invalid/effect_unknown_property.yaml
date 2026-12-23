@@ -1,0 +1,5 @@
+# label: invalid — unknown top-level property: Modifers is a typo for Modifiers
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_effect.json
+name: GE_Typo
+durationPolicy: Instant
+Modifers: []

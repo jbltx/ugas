@@ -1,0 +1,23 @@
+# Barrel/muzzle attachment: a loadout upgrade that tightens the cone and extends range. INFINITE,
+# not periodic; a startup effect of the shipped controller. The Spread modifier sits in the
+# Attachments channel - a different channel from GE_ADS's Aim channel - so the two multiply:
+# base Spread 2.0 x Attachments 0.50 = 1.0 from the hip, x Aim 0.25 = 0.25 while aiming.
+# EffectiveRange is a flat additive bonus: 50 + 30 = 80.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_effect.json
+name: GE_AttachmentBarrel
+durationPolicy: Infinite
+modifiers:
+  - attribute: Spread
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 0.5
+    channel: Attachments
+  - attribute: EffectiveRange
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 30.0
+grantedTags:
+  - Weapon.Attachment.Barrel

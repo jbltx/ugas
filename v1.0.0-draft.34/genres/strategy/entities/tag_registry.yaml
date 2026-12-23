@@ -1,0 +1,109 @@
+# Strategy genre tag taxonomy. ADDITIVE: introduces genre-specific tags only.
+# The core lifecycle tag it uses (State.Alive) is declared at the end so the pack resolves as a
+# standalone entity set. Which side a unit is on is NOT a tag: targeting uses the relative
+# Affiliation filter (core spec §17.2), resolved from the Team of each GC.
+#
+# Two tag families drive the signature mechanic and never become attributes:
+#   - DamageType.* : carried by the attacker (its weapon), read by ExecCalc_ArmorMitigation.
+#   - Armor.Class.*: carried by the target, read by the same calc to pick the RPS multiplier.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_tag.json
+tags:
+  # --- Unit type / role (listed in the unit configuration's ownedTags; used for bulk queries) ---
+  - tag: Unit.Type.Infantry
+    description: Foot soldier; typically Armor.Class.Light
+    allowMultiple: false
+  - tag: Unit.Type.Vehicle
+    description: Ground vehicle; typically Armor.Class.Heavy
+    allowMultiple: false
+  - tag: Unit.Type.Air
+    description: Flying unit; typically Armor.Class.Light and only hit by anti-air weapons
+    allowMultiple: false
+  - tag: Unit.Type.Structure
+    description: Building; typically Armor.Class.Fortified, immobile
+    allowMultiple: false
+
+  # --- Armor classes (target side of the damage matrix; selected by ExecCalc_ArmorMitigation) ---
+  - tag: Armor.Class.Light
+    description: Light armour; extra damage from Piercing, slightly less from Magic
+    allowMultiple: false
+  - tag: Armor.Class.Heavy
+    description: Heavy armour; resists Siege, neutral to most other damage
+    allowMultiple: false
+  - tag: Armor.Class.Fortified
+    description: Fortified structure armour; takes bonus Siege but resists Normal/Piercing/Magic
+    allowMultiple: false
+  - tag: Armor.Class.Shielded
+    description: Energy-shielded armour; weak to Magic, resists Siege and Piercing
+    allowMultiple: false
+
+  # --- Damage types (attacker side of the matrix; carried by the weapon / GA_AutoAttack) ---
+  - tag: DamageType.Normal
+    description: Standard kinetic damage; no strong matchups, never penalised
+    allowMultiple: false
+  - tag: DamageType.Piercing
+    description: Armour-piercing rounds; strong vs Light, weak vs Fortified
+    allowMultiple: false
+  - tag: DamageType.Siege
+    description: Explosive siege damage; strong vs Fortified, weak vs Heavy/Shielded
+    allowMultiple: false
+  - tag: DamageType.Magic
+    description: Energy/spell damage; strong vs Shielded, weak vs Light/Fortified
+    allowMultiple: false
+
+  # --- Unit dynamic states (granted by Effects; never written directly by abilities) ---
+  - tag: Unit.State.Constructing
+    description: Unit/structure is under construction; granted by GE_Constructing, blocks its abilities
+    allowMultiple: false
+  - tag: Unit.State.Slowed
+    description: Movement is reduced by a slow field; granted by GE_Slow
+    allowMultiple: false
+  # --- Commander states (granted by Effects the title applies at a threshold) ---
+  - tag: Commander.State.SupplyCapped
+    description: Supply in use leaves no room for another unit; granted by GE_SupplyCapped, blocks GA_TrainUnit
+    allowMultiple: false
+
+  # --- Ability classification ---
+  - tag: Ability.Type.Attack
+    description: Weapon attack ability (GA_AutoAttack)
+    allowMultiple: false
+  - tag: Ability.Type.Build
+    description: Construction ability that places a structure (GA_ConstructBuilding)
+    allowMultiple: false
+  - tag: Ability.Type.Train
+    description: Production ability that queues a unit (GA_TrainUnit)
+    allowMultiple: false
+  - tag: Ability.Type.Cast
+    description: Caster ability that spends Energy for an effect (GA_AreaStrike)
+    allowMultiple: false
+
+
+  # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
+  - tag: State.Alive
+    description: Entity is alive and active; held through the controller configurations' ownedTags
+    allowMultiple: false
+
+  # --- Cooldowns (granted by the abilities' cooldown Effects) ---
+  - tag: Cooldown.Ability.Attack
+    description: Weapon is reloading between auto-attacks (1 / AttackSpeed)
+    allowMultiple: false
+  - tag: Cooldown.Ability.Train
+    description: Production structure is busy training the queued unit
+    allowMultiple: false
+  - tag: Cooldown.Ability.AreaStrike
+    description: Area strike is on cooldown
+    allowMultiple: false
+
+  # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
+  - tag: GameplayCue.Unit.WeaponImpact
+    description: Plays the projectile or melee impact on the target
+    allowMultiple: false
+  - tag: GameplayCue.Unit.AreaStrike
+    description: Plays the area strike blast
+    allowMultiple: false
+  - tag: GameplayCue.Unit.Slowed
+    description: Shows the slow debuff visual on the unit
+    allowMultiple: false
+  - tag: GameplayCue.Unit.ConstructionComplete
+    description: Plays the building-finished flourish and notification
+    allowMultiple: false

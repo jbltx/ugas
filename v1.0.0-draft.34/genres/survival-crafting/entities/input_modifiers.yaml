@@ -1,0 +1,41 @@
+# Reusable input modifiers for the survival genre. Referenced by name in Input Mappings. They sit in
+# the per-binding modifier pipeline and run in the order listed on each binding. MouseSensitivity is
+# player-configurable (exposed in the settings screen); StickDeadzone cleans up analog stick drift
+# for a future gamepad mapping; MovementNormalize keeps diagonal WASD/stick movement at unit speed.
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/input_modifier.json
+name: MouseSensitivity
+type: Sensitivity
+params:
+  multiplier: 1.0
+  multiplierX: 1.0
+  multiplierY: 1.0
+userConfigurable: true
+metadata:
+  displayName: Mouse Sensitivity
+  description: Per-axis mouse sensitivity multiplier exposed in the player settings screen
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/input_modifier.json
+name: StickDeadzone
+type: DeadZone
+params:
+  deadZoneShape: Radial
+  innerThreshold: 0.15
+  outerThreshold: 0.95
+userConfigurable: true
+metadata:
+  displayName: Stick Dead Zone
+  description: Radial dead zone for analog sticks - ignores drift below 15% and saturates above 95%
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/input_modifier.json
+name: MovementNormalize
+type: Normalize
+params:
+  maxRadius: 1.0
+userConfigurable: false
+metadata:
+  displayName: Movement Normalize
+  description: Normalizes the movement vector so diagonal input is not faster than cardinal input

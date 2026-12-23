@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "id": "N4-expiry-inside-multi-frame-advance",
+  "description": "A multi-frame advance checks the limit before each step and expires once; a fresh checkpoint starts a new window at the current frame.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 0,
+        "frames": 20
+      },
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "history_frames": 0,
+        "ready": false,
+        "pending": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "expired"
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              false
+            ]
+          }
+        ],
+        "resolved_through": 1,
+        "checkpoint_frame": 20
+      },
+      "expect": {
+        "ready": true,
+        "pending": [],
+        "history_frames": 0
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "2:0"
+          ],
+          "tags": [
+            "2:0"
+          ],
+          "effects": []
+        },
+        "journal": [
+          2
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 0,
+        "frames": 15
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "2:0"
+          ],
+          "tags": [
+            "2:0"
+          ],
+          "effects": []
+        },
+        "history_frames": 16,
+        "ready": true
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 0,
+        "frames": 3
+      },
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "history_frames": 0,
+        "ready": false,
+        "pending": [
+          2
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "expired",
+          "update:1",
+          "predict:2",
+          "send:2",
+          "expired"
+        ]
+      }
+    }
+  ]
+}

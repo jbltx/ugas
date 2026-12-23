@@ -1,0 +1,113 @@
+# RPG genre tag taxonomy. ADDITIVE: this registry introduces genre-specific tags only.
+# The core State.* / Ability.* tags it uses are declared at the end so the pack resolves as a
+# standalone entity set.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_tag.json
+tags:
+  # --- Damage types (used by abilities, immunities, and conditional effects) ---
+  - tag: DamageType.Physical
+    description: Physical (weapon) damage
+    allowMultiple: false
+  - tag: DamageType.Fire
+    description: Fire elemental damage
+    allowMultiple: false
+  - tag: DamageType.Cold
+    description: Cold elemental damage
+    allowMultiple: false
+  - tag: DamageType.Lightning
+    description: Lightning elemental damage
+    allowMultiple: false
+  - tag: DamageType.Poison
+    description: Poison damage, typically applied over time
+    allowMultiple: false
+
+  # --- Ability classification ---
+  - tag: Ability.Type.Melee
+    description: Close-range physical ability
+    allowMultiple: false
+  - tag: Ability.Type.Ranged
+    description: Projectile or distance physical ability
+    allowMultiple: false
+  - tag: Ability.Type.Spell
+    description: Magic ability that consumes mana
+    allowMultiple: false
+
+  # --- Combat status (vocabulary for conditional damage buckets and immunities; of these only
+  #     Immunity.Physical is read by a shipped effect, and none has a shipped source) ---
+  - tag: Status.Vulnerable
+    description: Target takes increased damage while present
+    allowMultiple: false
+  - tag: Status.FightingElite
+    description: Source is engaged with an elite enemy
+    allowMultiple: false
+  - tag: Immunity.Physical
+    description: Target refuses GE_BasicAttackDamage (its applicationBlockedTags)
+    allowMultiple: false
+  - tag: Immunity.Fire
+    description: Target ignores incoming fire damage
+    allowMultiple: false
+
+  # --- Items (granted by equip effects) ---
+  - tag: Item.Equipped.Weapon
+    description: A weapon is equipped in the main hand
+    allowMultiple: false
+  - tag: Item.Equipped.Armor
+    description: A body armor piece is equipped
+    allowMultiple: false
+  - tag: Item.Type.Sword
+    description: Item is a sword
+    allowMultiple: false
+  - tag: Item.Rarity.Legendary
+    description: Item is of legendary rarity
+    allowMultiple: false
+
+  # --- Character classes ---
+  - tag: Class.Barbarian
+    description: Strength-based melee class
+    allowMultiple: false
+  - tag: Class.Sorcerer
+    description: Intelligence-based caster class
+    allowMultiple: false
+  - tag: Class.Rogue
+    description: Dexterity-based skirmisher class
+    allowMultiple: false
+
+  # --- Core lifecycle tags (declared here so the pack resolves as a standalone entity set) ---
+  - tag: State.Alive
+    description: Entity is alive and active; controller ownedTags
+    allowMultiple: false
+  - tag: State.Dead
+    description: Entity is dead; granted by GE_Dead, blocks abilities and the OnFoot action set
+    allowMultiple: false
+
+  # --- Buffs and debuffs (granted by Effects) ---
+  - tag: State.Buff.Regenerating
+    description: Health is regenerating over time (GE_Regeneration)
+    allowMultiple: false
+  - tag: State.Debuff.Stunned
+    description: Cannot act; granted by GE_Stunned, blocks ability activation
+    allowMultiple: false
+
+  # --- Ability input classification (routes hotbar and movement inputs) ---
+  - tag: Ability.Type.Attack
+    description: Basic attack bound to the primary attack input
+    allowMultiple: false
+  - tag: Ability.Type.Active
+    description: Active skill bound to a hotbar slot
+    allowMultiple: false
+  - tag: Ability.Type.Movement
+    description: Locomotion and camera input
+    allowMultiple: false
+
+  # --- Cooldowns (granted by the abilities' cooldown Effects) ---
+  - tag: Cooldown.Ability.Whirlwind
+    description: Whirlwind is on cooldown
+    allowMultiple: false
+  - tag: Cooldown.Ability.FlameStrike
+    description: Flame Strike is on cooldown
+    allowMultiple: false
+
+  # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
+  - tag: GameplayCue.Character.Damage
+    description: Plays hit feedback when a character takes damage
+    allowMultiple: false

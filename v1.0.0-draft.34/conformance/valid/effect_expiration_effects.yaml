@@ -1,0 +1,13 @@
+# label: valid — a stun that applies a short immunity when it expires (expirationEffects, §9.2)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_effect.json
+name: GE_Stun
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 2
+grantedTags:
+  - State.Stunned
+applicationBlockedTags:
+  - State.Immune.Stun
+expirationEffects:
+  - GE_StunImmunity

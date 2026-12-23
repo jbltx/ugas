@@ -1,0 +1,14 @@
+# Example: Mouse Sensitivity Modifier
+# Demonstrates a user-configurable per-axis sensitivity multiplier for mouse look
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/input_modifier.json
+name: MouseSensitivity
+type: Sensitivity
+params:
+  multiplier: 1.0
+  multiplierX: 1.0
+  multiplierY: 1.0
+userConfigurable: true
+metadata:
+  displayName: Mouse Sensitivity
+  description: Per-axis mouse sensitivity multiplier exposed in player settings

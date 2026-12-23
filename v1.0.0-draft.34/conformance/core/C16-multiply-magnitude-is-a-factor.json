@@ -1,0 +1,139 @@
+{
+  "id": "C16-multiply-magnitude-is-a-factor",
+  "series": "C",
+  "title": "A Multiply magnitude is the factor: 0.5 halves, 1 changes nothing, 1.5 adds half, 0 gives 0",
+  "spec": [
+    "5.3",
+    "9.4.1"
+  ],
+  "comment": "Speed 100, one modifier at a time, none in a channel: x0.5 = 50, x1 = 100, x1.5 = 150, x0 = 0. The Base Value stays 100. A runtime that reads the magnitude as a signed bonus (1 + m) gives 150, 200, 250 and 100.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Speed",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Half",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "modifiers": [
+          {
+            "attribute": "Speed",
+            "operation": "Multiply",
+            "magnitude": 0.5
+          }
+        ]
+      },
+      {
+        "name": "Same",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "modifiers": [
+          {
+            "attribute": "Speed",
+            "operation": "Multiply",
+            "magnitude": 1
+          }
+        ]
+      },
+      {
+        "name": "Boost",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "modifiers": [
+          {
+            "attribute": "Speed",
+            "operation": "Multiply",
+            "magnitude": 1.5
+          }
+        ]
+      },
+      {
+        "name": "Zero",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "modifiers": [
+          {
+            "attribute": "Speed",
+            "operation": "Multiply",
+            "magnitude": 0
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Half"
+    },
+    {
+      "at": 2,
+      "apply": "Same"
+    },
+    {
+      "at": 4,
+      "apply": "Boost"
+    },
+    {
+      "at": 6,
+      "apply": "Zero"
+    }
+  ],
+  "duration": 8,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0.5,
+      "current": {
+        "Speed": 50
+      },
+      "base": {
+        "Speed": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 2.5,
+      "current": {
+        "Speed": 100
+      },
+      "base": {
+        "Speed": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 4.5,
+      "current": {
+        "Speed": 150
+      },
+      "base": {
+        "Speed": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 6.5,
+      "current": {
+        "Speed": 0
+      },
+      "base": {
+        "Speed": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 7.5,
+      "current": {
+        "Speed": 100
+      },
+      "base": {
+        "Speed": 100
+      }
+    }
+  ]
+}

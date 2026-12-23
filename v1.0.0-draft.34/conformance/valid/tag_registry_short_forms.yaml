@@ -1,0 +1,6 @@
+# label: valid — a string entry "State.Stunned" is {tag: State.Stunned}; a registry may mix both forms (§7)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.34/schemas/gameplay_tag.json
+tags:
+  - State.Stunned
+  - tag: State.Alive
+    description: Entity is alive
