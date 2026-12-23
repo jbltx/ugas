@@ -63,37 +63,17 @@
     "keyword": "additionalProperties",
     "path": "attributes/0"
   },
-  "attribute_set_attribute_id.yaml": {
-    "keyword": "additionalProperties",
-    "path": "attributes/0"
-  },
   "attribute_set_attribute_name_dot.yaml": {
     "keyword": "pattern",
     "path": "attributes/0/name"
   },
-  "attribute_set_base_beside_initial.yaml": {
-    "keyword": "oneOf",
-    "path": "attributes/0"
-  },
-  "attribute_set_default_beside_default_base_value.yaml": {
-    "keyword": "oneOf",
-    "path": "attributes/0"
+  "attribute_set_attributes_mapping.yaml": {
+    "keyword": "type",
+    "path": "attributes"
   },
   "attribute_set_derived_from.yaml": {
     "keyword": "additionalProperties",
     "path": "attributes/0"
-  },
-  "attribute_set_mapping_key_dot.yaml": {
-    "keyword": "pattern",
-    "path": "attributes"
-  },
-  "attribute_set_mapping_value_name.yaml": {
-    "keyword": "not",
-    "path": "attributes/Health"
-  },
-  "attribute_set_mapping_value_number.yaml": {
-    "keyword": "type",
-    "path": "attributes/Health"
   },
   "attribute_set_member_bad_category_enum.yaml": {
     "keyword": "enum",
@@ -110,6 +90,10 @@
   "attribute_set_missing_attributes.yaml": {
     "keyword": "required",
     "path": ""
+  },
+  "attribute_set_value_spellings.yaml": {
+    "keyword": "additionalProperties",
+    "path": "attributes/0"
   },
   "bundle_kind_unknown_short_value.yaml": {
     "keyword": "enum",
@@ -135,20 +119,12 @@
     "keyword": "additionalProperties",
     "path": "attributeSets/0/attributes/0"
   },
-  "controller_initial_beside_attributes.yaml": {
-    "keyword": "not",
-    "path": "attributeSets/0"
-  },
-  "controller_initial_not_number.yaml": {
-    "keyword": "type",
-    "path": "attributeSets/0/initial/Health"
-  },
   "controller_missing_name.yaml": {
     "keyword": "required",
     "path": ""
   },
-  "controller_set_beside_name.yaml": {
-    "keyword": "not",
+  "controller_set_initial.yaml": {
+    "keyword": "additionalProperties",
     "path": "attributeSets/0"
   },
   "controller_stacks.yaml": {
@@ -199,25 +175,9 @@
     "keyword": "not",
     "path": "metadata"
   },
-  "effect_duration_group_beside_policy.yaml": {
-    "keyword": "not",
-    "path": ""
-  },
-  "effect_duration_group_empty.yaml": {
-    "keyword": "minProperties",
+  "effect_duration_group.yaml": {
+    "keyword": "additionalProperties",
     "path": "duration"
-  },
-  "effect_duration_group_has_duration_alone.yaml": {
-    "keyword": "required",
-    "path": "duration"
-  },
-  "effect_duration_group_seconds_zero.yaml": {
-    "keyword": "exclusiveMinimum",
-    "path": "duration/seconds"
-  },
-  "effect_duration_group_type_key.yaml": {
-    "keyword": "enum",
-    "path": "duration/type"
   },
   "effect_expiration_effects_infinite.yaml": {
     "keyword": "const",
@@ -247,6 +207,10 @@
     "keyword": "required",
     "path": ""
   },
+  "effect_id.yaml": {
+    "keyword": "additionalProperties",
+    "path": ""
+  },
   "effect_instant_granted_abilities.yaml": {
     "keyword": "not",
     "path": ""
@@ -255,29 +219,21 @@
     "keyword": "not",
     "path": ""
   },
+  "effect_modifier_lower_case_operation.yaml": {
+    "keyword": "enum",
+    "path": "modifiers/0/operation"
+  },
   "effect_modifier_no_operation.yaml": {
     "keyword": "required",
     "path": "modifiers/0"
   },
-  "effect_modifier_op_and_operation.yaml": {
-    "keyword": "oneOf",
+  "effect_modifier_op.yaml": {
+    "keyword": "additionalProperties",
     "path": "modifiers/0"
-  },
-  "effect_modifier_op_set.yaml": {
-    "keyword": "enum",
-    "path": "modifiers/0/op"
-  },
-  "effect_modifier_op_upper_case.yaml": {
-    "keyword": "enum",
-    "path": "modifiers/0/op"
   },
   "effect_modifier_unknown_property.yaml": {
     "keyword": "additionalProperties",
     "path": "modifiers/0"
-  },
-  "effect_name_and_id.yaml": {
-    "keyword": "oneOf",
-    "path": ""
   },
   "effect_negative_duration.yaml": {
     "keyword": "exclusiveMinimum",
@@ -295,8 +251,8 @@
     "keyword": "required",
     "path": ""
   },
-  "effect_period_period_and_seconds.yaml": {
-    "keyword": "oneOf",
+  "effect_period_seconds.yaml": {
+    "keyword": "additionalProperties",
     "path": "period"
   },
   "effect_period_without_duration_or_policy.yaml": {
@@ -543,13 +499,13 @@
     "keyword": "required",
     "path": "spawnPoints/0"
   },
-  "tag_registry_entry_tag_and_name.yaml": {
-    "keyword": "oneOf",
-    "path": "tags/0"
-  },
   "tag_registry_missing_tags.yaml": {
     "keyword": "required",
     "path": ""
+  },
+  "tag_registry_name_entries.yaml": {
+    "keyword": "additionalProperties",
+    "path": "tags/0"
   },
   "tag_registry_string_bad_pattern.yaml": {
     "keyword": "pattern",

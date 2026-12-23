@@ -267,10 +267,9 @@ Use this as the completeness checklist:
    a plain name (`- GA_Jump`). Write the long forms; these short forms are also valid: an
    ability's `effects` list for tasks that only apply effects, an effect without
    `durationPolicy` (`HasDuration` with a `duration`, else `Instant`), a number `period`,
-   `kind` `Effect`, `Ability` or `Controller`, `duration: {policy: HasDuration, seconds: 5}`,
-   `period: {seconds: 1}`, a root `description` for `metadata.description`, a registry's
-   `name` and `description`, and an attribute reference written `Set.Attribute`. `seconds`
-   counts tick-time units: a turn-based game writes `duration: 3`, `period: 1`. A tool that
+   `kind` `Effect`, `Ability` or `Controller`, a root `description` for `metadata.description`,
+   a registry's `name` and `description`, and an attribute reference written `Set.Attribute`.
+   A duration counts tick-time units: a turn-based game writes `duration: 3`, `period: 1`. A tool that
    reads the YAML itself expands short forms first with `longForm` from `@ugas/spec`.
 6. **Engine seams** — the list of what the engine must supply for the data to play (§15.5).
    See *Name the engine seams* below.

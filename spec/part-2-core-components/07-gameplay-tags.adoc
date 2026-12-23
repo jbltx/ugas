@@ -233,7 +233,7 @@ This decouples the "How" of a state (animation, logic freeze) from the "What" of
 [source,yaml]
 ----
 TagDefinition:
-  tag: string                     # Full hierarchical tag name (or name; not both, §7)
+  tag: string                     # Full hierarchical tag name
   description: string             # Human-readable description
   allowMultiple: boolean          # Authoring hint only, see below (default: false)
   devComment: string              # Developer notes
@@ -269,11 +269,7 @@ A registry MAY also write a `name` and a `description` at its root, for tools an
 key changes a tag.
 
 A `tags` entry MAY be written as a string that follows the naming rules (§7.1):
-`- "State.Debuff.Stunned"` is the short form of `- tag: "State.Debuff.Stunned"`. It is the same
-document as that long form, so a runtime MUST read them alike.
-
-A `tags` entry written as an object MAY write `name` in place of `tag`: it is another spelling of
-`tag`, with the same rules, and an entry writes exactly one of the two.
+`- "State.Debuff.Stunned"` is the short form of `- tag: "State.Debuff.Stunned"` (§1.3).
 
 '''
 

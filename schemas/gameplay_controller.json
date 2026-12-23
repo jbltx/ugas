@@ -5,6 +5,7 @@
   "description": "Based on UGAS Specification %%UGAS_VERSION%% - Section 4",
   "type": "object",
   "required": [
+    "name",
     "attributeSets"
   ],
   "allOf": [
@@ -25,20 +26,6 @@
           }
         }
       }
-    },
-    {
-      "oneOf": [
-        {
-          "required": [
-            "name"
-          ]
-        },
-        {
-          "required": [
-            "id"
-          ]
-        }
-      ]
     }
   ],
   "additionalProperties": false,
@@ -57,10 +44,6 @@
     "name": {
       "type": "string",
       "description": "Unique identifier of this controller configuration; scene placements reference it (§18.2)"
-    },
-    "id": {
-      "type": "string",
-      "description": "Another spelling of name (§1.3). One of the two is written, not both."
     },
     "description": {
       "type": "string",
@@ -104,35 +87,11 @@
           "string"
         ],
         "description": "A string is the short form of {name: <string>} (§4.6)",
-        "allOf": [
-          {
-            "not": {
-              "type": "object",
-              "required": [
-                "name",
-                "set"
-              ]
-            }
-          },
-          {
-            "not": {
-              "type": "object",
-              "required": [
-                "initial",
-                "attributes"
-              ]
-            }
-          }
-        ],
         "additionalProperties": false,
         "properties": {
           "name": {
             "type": "string",
             "description": "AttributeSet identifier"
-          },
-          "set": {
-            "type": "string",
-            "description": "Another spelling of name (§4.6). One of the two is written, not both."
           },
           "attributes": {
             "type": "array",
@@ -148,13 +107,6 @@
                   "description": "Overrides the attribute's defaultBaseValue"
                 }
               }
-            }
-          },
-          "initial": {
-            "type": "object",
-            "description": "Short form of attributes: each key names an Attribute, each value is its baseValue (§4.6). Not written beside attributes.",
-            "additionalProperties": {
-              "type": "number"
             }
           }
         }

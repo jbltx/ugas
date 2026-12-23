@@ -100,34 +100,34 @@ const NAMED_SCHEMAS: [string, string][] = [
  * document with none of them is likely not in this format (an old PascalCase document, say).
  */
 const ROOT_PROPERTIES: Record<string, readonly string[]> = {
-  attribute_set: ['name', 'id', 'description', 'dependencies', 'attributes', 'metadata'],
+  attribute_set: ['name', 'description', 'dependencies', 'attributes', 'metadata'],
   gameplay_effect: [
-    'name', 'id', 'description', 'durationPolicy', 'duration', 'period', 'executionPolicy', 'maxInstances',
+    'name', 'description', 'durationPolicy', 'duration', 'period', 'executionPolicy', 'maxInstances',
     'overflowPolicy', 'priority', 'modifiers', 'executions', 'grantedTags', 'effectTags',
     'applicationRequiredTags', 'applicationBlockedTags', 'removeEffectsWithTags',
     'expirationEffects', 'grantedAbilities', 'gameplayCues', 'area', 'metadata',
   ],
   gameplay_ability: [
-    'name', 'id', 'description', 'abilityTags', 'blockAbilitiesWithTags', 'cancelAbilitiesWithTags',
+    'name', 'description', 'abilityTags', 'blockAbilitiesWithTags', 'cancelAbilitiesWithTags',
     'activationRequiredTags', 'activationBlockedTags', 'activationOwnedTags', 'cost',
     'cooldown', 'instancing', 'maxRange', 'asyncValidation', 'tasks', 'effects', 'metadata',
   ],
-  gameplay_tag: ['name', 'id', 'description', 'tags'],
+  gameplay_tag: ['name', 'description', 'tags'],
   gameplay_controller: [
-    'name', 'id', 'description', 'ownerActor', 'avatarActor', 'attributeSets', 'abilities', 'startupEffects',
+    'name', 'description', 'ownerActor', 'avatarActor', 'attributeSets', 'abilities', 'startupEffects',
     'ownedTags', 'team', 'replicationMode', 'metadata',
   ],
-  scene: ['name', 'id', 'extends', 'placements', 'regions', 'spawnPoints', 'metadata'],
+  scene: ['name', 'extends', 'placements', 'regions', 'spawnPoints', 'metadata'],
   input_action: [
-    'name', 'id', 'valueType', 'triggerBehavior', 'tapThreshold', 'doubleTapWindow',
+    'name', 'valueType', 'triggerBehavior', 'tapThreshold', 'doubleTapWindow',
     'consumeInput', 'tags', 'metadata',
   ],
   input_action_set: [
-    'name', 'id', 'actions', 'priority', 'activationTags', 'exclusive', 'inputBuffer', 'metadata',
+    'name', 'actions', 'priority', 'activationTags', 'exclusive', 'inputBuffer', 'metadata',
   ],
   input_mapping: ['actionSet', 'platform', 'bindings', 'metadata'],
-  input_modifier: ['name', 'id', 'type', 'params', 'userConfigurable', 'metadata'],
-  curve: ['name', 'id', 'points', 'metadata'],
+  input_modifier: ['name', 'type', 'params', 'userConfigurable', 'metadata'],
+  curve: ['name', 'points', 'metadata'],
   gc_snapshot: [
     'version', 'ownerActorId', 'captureTimestamp', 'attributeSets', 'activeEffects',
     'lastEffectHandle', 'lastGrantHandle', 'grantedAbilities', 'regions', 'stream',
@@ -145,7 +145,7 @@ const entries = (v: unknown, key: string): unknown[] =>
   items(v).map((e) => (typeof e === 'string' ? { [key]: e } : e));
 /** Python's dict.get: a missing key and an explicit null are both None. */
 const get = (d: unknown, key: string): unknown => (isDict(d) && d[key] !== undefined ? d[key] : null);
-/** A document's name: its root `name`, or `id`, another spelling of it (§1.3). */
+/** A document's name: its root `name`, or `id`, a tolerated spelling of it (§1.3). */
 const rootName = (d: unknown): unknown => (isDict(d) && 'name' in d ? get(d, 'name') : get(d, 'id'));
 /** An attribute set's attributes: its list, or its mapping as that list, each value named by its key (§6.5). */
 const members = (aset: unknown): unknown[] => {
@@ -153,9 +153,9 @@ const members = (aset: unknown): unknown[] => {
   if (isDict(value)) return Object.entries(value).map(([k, v]) => ({ ...mapping(v), name: k }));
   return items(value);
 };
-/** A tag entry's tag: `tag`, or `name`, another spelling of it (§7). */
+/** A tag entry's tag: `tag`, or `name`, a tolerated spelling of it (§7). */
 const tagOf = (t: unknown): unknown => (isDict(t) && 'tag' in t ? get(t, 'tag') : get(t, 'name'));
-/** A controller's attributeSets entry: its set name (`name`, or `set`, another spelling) and its attributes, `attributes` or the short form `initial` (§4.6). */
+/** A controller's attributeSets entry: its set name (`name`, or `set`, a tolerated spelling) and its attributes, `attributes` or the short form `initial` (§4.6). */
 function setEntry(entry: unknown): [unknown, [unknown, string][]] {
   const name = isDict(entry) && 'name' in entry ? get(entry, 'name') : get(entry, 'set');
   const listed: [unknown, string][] = items(get(entry, 'attributes')).map((a) => [get(a, 'name'), 'attributeSets.attributes.name']);
@@ -684,8 +684,8 @@ const BASE_VALUE_SPELLINGS = ['default', 'base', 'initial'];
 const LOWER_OPERATIONS: Record<string, string> = { add: 'Add', addPost: 'AddPost', multiply: 'Multiply', override: 'Override' };
 
 /**
- * Notes, not issues: one per tolerated spelling in `entities`, a spelling the format accepts
- * only because authors guess it (a root `id`, `op`, `multiply`, `attributes` as a mapping, a
+ * Notes, not issues: one per tolerated spelling in `entities`, a spelling the format refuses
+ * and the tools read because authors guess it (a root `id`, `op`, `multiply`, `attributes` as a mapping, a
  * `duration` group, ...). Each names what was written, where, and the format's spelling:
  * `gameplay_effect GE_Burn: 'op' at modifiers[0] is a tolerated spelling; the format's key is 'operation'`.
  * The forms the format teaches (a number magnitude, a plain name, ...) get none. Same words,
@@ -766,7 +766,7 @@ function staticMagnitude(magnitude: unknown): number | null {
 /**
  * A Multiply magnitude is a factor (§5.3). Three static values are most likely data written
  * for the earlier reading (the change, not the factor). The number is not printed: Python and JavaScript print
- * it differently. `op` is another spelling of `operation`, and `multiply` is `Multiply` (§9.4).
+ * it differently. `op` is a tolerated spelling of `operation`, and `multiply` is `Multiply` (§9.4).
  */
 function multiplyNote(modifier: Dict): string | null {
   const operation = 'operation' in modifier ? modifier.operation : modifier.op;

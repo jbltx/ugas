@@ -213,7 +213,10 @@ def grade_schema(documents: list, validator, version: str) -> list:
             what = ("carries the placeholder" if match.group("version") == PLACEHOLDER
                     else f"names version {match.group('version')!r}")
             failures.append(f"{label}: $schema {what}, expected {version!r}")
-        for error in sorted(validator.iter_errors(document), key=lambda e: list(e.absolute_path)):
+        # A tolerated spelling (a root `id`, `op`, ...) is refused by the schemas and read by
+        # the tools: it is graded as the format's spelling, as validate_dir.py reads it.
+        spelled = check_example_references.format_spelling(document, document_type(document) or None)
+        for error in sorted(validator.iter_errors(spelled), key=lambda e: list(e.absolute_path)):
             leaf = error
             while leaf.context:  # report the failing keyword, not the if/then dispatch
                 leaf = min(leaf.context, key=lambda e: -len(list(e.absolute_path)))
@@ -234,7 +237,7 @@ def long_form(kind: str, document: dict) -> dict:
     by the attribute's name alone (§6.5), as the behaviour stage reads it: an effect's
     duration group, inferred duration policy and period (§9.2, §9.3), a controller's
     string list entries (§4.6), an ability's `effects` list (§8), an attribute's bounds
-    and its other spellings of `defaultBaseValue` (§5.7), a root `id` (§1.3)."""
+    and its tolerated spellings of `defaultBaseValue` (§5.7), a root `id` (§1.3)."""
     if kind == "gameplay_effect":
         return core.bare_attributes(core.long_form_effect(document))
     if kind == "gameplay_controller":
@@ -257,7 +260,7 @@ def grade_entities(task: dict, documents: list) -> list:
     failures = []
     for required in task["entities"]:
         kind, name = required["kind"], required["name"]
-        # A root `id` is another spelling of `name` (§1.3).
+        # A root `id` is a tolerated spelling of `name` (§1.3).
         found = [doc for _, doc in documents
                  if document_type(doc) == kind and core.named(doc).get("name") == name]
         if not found:

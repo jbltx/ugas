@@ -191,7 +191,7 @@ export interface MultiplyDocumentResult {
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /**
- * Whether a modifier is a `Multiply`: its `operation`, or `op`, another spelling of it, is
+ * Whether a modifier is a `Multiply`: its `operation`, or `op`, a tolerated spelling of it, is
  * `Multiply` or `multiply` (§9.4). The lower-case value is newer than the factor reading, but it
  * is read the same so that no site is skipped.
  */
@@ -344,7 +344,7 @@ function scan(text: string, root: YNode | null | undefined, json: boolean): Foun
       return;
     }
     if (!isMap(n)) return;
-    // A site is labelled by the nearest enclosing name, or by an id, another spelling of it (§1.3).
+    // A site is labelled by the nearest enclosing name, or by an id, a tolerated spelling of it (§1.3).
     const name = scalarString(n, 'name') ?? scalarString(n, 'id');
     const here = name ? [...names, name] : names;
     if (scalarString(n, 'Operation') === 'Multiply') found.oldSpelling = true;

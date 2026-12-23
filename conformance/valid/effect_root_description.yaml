@@ -2,6 +2,6 @@
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 name: GE_Burn
 description: Burns the target for 5 seconds
-duration: {policy: HasDuration, seconds: 5}
+duration: 5
 metadata:
   displayName: Burn

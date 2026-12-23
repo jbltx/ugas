@@ -3,14 +3,8 @@
 
 type: object
 required:
+  - name
   - placements
-# id is another spelling of name (§1.3): exactly one of the two is written.
-allOf:
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 additionalProperties: false
 properties:
   $schema:
@@ -22,9 +16,6 @@ properties:
   name:
     type: string
     description: Unique scene identifier
-  id:
-    type: string
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   extends:
     type: array
     description: Names of parent scenes this scene composes on top of, additively

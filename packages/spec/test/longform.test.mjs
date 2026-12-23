@@ -10,8 +10,10 @@ import { bundle, longForm } from '../build/dist/index.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const validate = new Ajv({ strict: false, allErrors: true }).compile(bundle);
-const load = (name) =>
-  parse(readFileSync(path.join(REPO, 'conformance', 'valid', name), 'utf8').replaceAll('%%UGAS_VERSION%%', 'v1'));
+const load = (name, folder = 'valid') =>
+  parse(readFileSync(path.join(REPO, 'conformance', folder, name), 'utf8').replaceAll('%%UGAS_VERSION%%', 'v1'));
+// A tolerated spelling is refused by the schemas; longForm still reads it.
+const loadTolerated = (name) => load(name, 'invalid');
 
 const SHORT_FORMS = [
   ['controller_short_forms.yaml', 'gameplay_controller'],
@@ -26,10 +28,6 @@ const SHORT_FORMS = [
   ['kind_short_ability.yaml', 'gameplay_ability'],
   ['kind_short_controller.yaml', 'gameplay_controller'],
   ['effect_root_description.yaml', 'gameplay_effect'],
-  ['effect_duration_group.yaml', 'gameplay_effect'],
-  ['effect_duration_group_infinite.yaml', 'gameplay_effect'],
-  ['effect_duration_group_seconds.yaml', 'gameplay_effect'],
-  ['effect_period_seconds.yaml', 'gameplay_effect'],
   ['effect_qualified_attribute.yaml', 'gameplay_effect'],
 ];
 
@@ -209,8 +207,9 @@ test('longForm writes a root id as name and an attribute value spelling as defau
   assert.deepEqual(set.attributes.map((a) => a.defaultBaseValue), [1, 2, 3, 4]);
   assert.ok(set.attributes.every((a) => Object.keys(a).join() === 'name,defaultBaseValue'));
   assert.equal(validate(set), true);
-  for (const [name, type] of [['effect_id.yaml', 'gameplay_effect'], ['attribute_set_value_spellings.yaml', 'attribute_set'], ['controller_id.yaml', 'gameplay_controller']]) {
-    const once = longForm(load(name), type);
+  for (const [name, type] of [['effect_id.yaml', 'gameplay_effect'], ['attribute_set_value_spellings.yaml', 'attribute_set']]) {
+    assert.equal(validate(loadTolerated(name)), false, `${name} is refused as written`);
+    const once = longForm(loadTolerated(name), type);
     assert.equal(validate(once), true, name);
     assert.deepEqual(longForm(once, type), once, `${name}: expanding twice changes nothing`);
   }
@@ -241,8 +240,8 @@ test('longForm writes attributes as a mapping as the list, in the order the keys
   ]);
   assert.equal(validate(set), true);
   assert.deepEqual(longForm(set), set, 'expanding twice changes nothing');
-  const fixture = longForm(load('attribute_set_attributes_mapping.yaml'), 'attribute_set');
-  assert.deepEqual(fixture.attributes.map((a) => a.name), ['MaxHealth', 'Health', 'Stamina']);
+  const fixture = longForm(loadTolerated('attribute_set_attributes_mapping.yaml'), 'attribute_set');
+  assert.deepEqual(fixture.attributes.map((a) => a.name), ['Health']);
   assert.equal(validate(fixture), true);
 });
 
@@ -256,7 +255,7 @@ test('longForm writes a controller entry set as name and initial as attributes',
   ]);
   assert.equal(validate(gc), true);
   assert.deepEqual(longForm(gc), gc, 'expanding twice changes nothing');
-  const fixture = longForm(load('controller_set_initial.yaml'), 'gameplay_controller');
+  const fixture = longForm(loadTolerated('controller_set_initial.yaml'), 'gameplay_controller');
   assert.equal(validate(fixture), true);
   assert.deepEqual(longForm(fixture, 'gameplay_controller'), fixture);
 });
@@ -266,7 +265,7 @@ test('longForm writes a tag entry name as tag', () => {
   assert.deepEqual(reg.tags, [{ tag: 'A.B' }, { tag: 'C' }, { tag: 'D.E', description: 'x' }]);
   assert.deepEqual(Object.keys(reg.tags[2]), ['tag', 'description']);
   assert.equal(validate(reg), true);
-  const fixture = longForm(load('tag_registry_name_entries.yaml'), 'gameplay_tag');
+  const fixture = longForm(loadTolerated('tag_registry_name_entries.yaml'), 'gameplay_tag');
   assert.equal(validate(fixture), true);
   assert.deepEqual(longForm(fixture, 'gameplay_tag'), fixture);
 });
@@ -299,9 +298,9 @@ test('longForm writes a modifier op as operation and a lower-case operation with
   ]);
   assert.equal(validate(ge), true);
   assert.deepEqual(longForm(ge), ge, 'expanding twice changes nothing');
-  const fixture = longForm(load('effect_modifier_op.yaml'), 'gameplay_effect');
+  const fixture = longForm(loadTolerated('effect_modifier_op.yaml'), 'gameplay_effect');
   assert.equal(validate(fixture), true);
-  assert.deepEqual(fixture.modifiers.map((m) => m.operation), ['Add', 'Multiply', 'Override', 'AddPost']);
+  assert.deepEqual(fixture.modifiers.map((m) => m.operation), ['Add']);
   assert.deepEqual(longForm(fixture, 'gameplay_effect'), fixture);
 });
 

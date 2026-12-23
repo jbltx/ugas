@@ -1745,7 +1745,7 @@ def renamed(document: dict, spellings: tuple, to: str) -> dict:
 
 
 def named(document: dict) -> dict:
-    """A document whose root `id` is written as `name`: `id` is another spelling of
+    """A document whose root `id` is written as `name`: `id` is a tolerated spelling of
     the root `name` (§1.3). A document that writes both is left as written."""
     return renamed(document, ("id",), "name")
 
@@ -1809,7 +1809,7 @@ OPERATIONS = {"add": "Add", "addPost": "AddPost", "multiply": "Multiply", "overr
 
 
 def long_form_modifier(modifier: object) -> object:
-    """A modifier with `op`, another spelling of `operation`, written as `operation`, and an
+    """A modifier with `op`, a tolerated spelling of `operation`, written as `operation`, and an
     operation written with a lower-case first letter written with its upper-case one (§9.4).
     A modifier that writes both keys, or another value, is left as written."""
     if not isinstance(modifier, dict):

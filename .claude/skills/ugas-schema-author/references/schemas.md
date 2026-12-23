@@ -70,6 +70,7 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json`.
 
 type: object
 required:
+  - name
   - attributes
 # A root description is the short form of metadata.description (§1.3): not both.
 allOf:
@@ -82,12 +83,6 @@ allOf:
           not:
             required:
               - description
-  # id is another spelling of name (§1.3): exactly one of the two is written.
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 additionalProperties: false
 properties:
   $schema:
@@ -100,10 +95,6 @@ properties:
     type: string
     pattern: "^[^.]*$"
     description: Unique set identifier. It holds no dot, so Set.Attribute names an attribute of the set (§6.5)
-  id:
-    type: string
-    pattern: "^[^.]*$"
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   description:
     type: string
     description: "Short form of metadata.description (§1.3); not written beside it"
@@ -112,22 +103,10 @@ properties:
     items:
       type: string
     description: Required attribute sets
-  # A list of Attributes, or a mapping keyed by each Attribute's name (§6.5).
   attributes:
-    type: [array, object]
-    description: "A list of Attributes, or a mapping from each Attribute's name to the Attribute without its name (§6.5)"
+    type: array
     items:
       $ref: "#/$defs/Attribute"
-    propertyNames:
-      pattern: "^[^.]*$"
-    additionalProperties:
-      allOf:
-        - $ref: "#/$defs/AttributeEntry"
-      not:
-        type: object
-        required:
-          - name
-      description: "The Attribute its key names. The key is its name, so it does not write name (§6.5)"
   metadata:
     type: object
     additionalProperties: false
@@ -142,17 +121,7 @@ $defs:
     type: object
     required:
       - name
-    # default, base and initial are other spellings of defaultBaseValue (§5.7): one of the four is written.
-    allOf:
-      - oneOf:
-          - required:
-              - defaultBaseValue
-          - required:
-              - default
-          - required:
-              - base
-          - required:
-              - initial
+      - defaultBaseValue
     additionalProperties: false
     properties:
       name:
@@ -162,72 +131,6 @@ $defs:
       defaultBaseValue:
         type: number
         description: Initial base value
-      default:
-        type: number
-        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
-      base:
-        type: number
-        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
-      initial:
-        type: number
-        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
-      category:
-        type: string
-        enum: [Resource, Statistic, Meta]
-        default: Statistic
-      min:
-        oneOf:
-          - type: number
-          - type: string
-      max:
-        oneOf:
-          - type: number
-          - type: string
-      replicationMode:
-        type: string
-        enum: [None, OwnerOnly, All]
-        default: All
-      metadata:
-        type: object
-        additionalProperties: false
-        properties:
-          displayName:
-            type: string
-          description:
-            type: string
-          uiCategory:
-            type: string
-          icon:
-            type: string
-  # The properties of Attribute but name, which is its key (§6.5). packages/spec/test/package.test.mjs keeps the two lists equal.
-  AttributeEntry:
-    type: object
-    description: "An Attribute written as a mapping value: the properties of Attribute but name, which is its key (§6.5)"
-    # default, base and initial are other spellings of defaultBaseValue (§5.7): one of the four is written.
-    allOf:
-      - oneOf:
-          - required:
-              - defaultBaseValue
-          - required:
-              - default
-          - required:
-              - base
-          - required:
-              - initial
-    additionalProperties: false
-    properties:
-      defaultBaseValue:
-        type: number
-        description: Initial base value
-      default:
-        type: number
-        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
-      base:
-        type: number
-        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
-      initial:
-        type: number
-        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
       category:
         type: string
         enum: [Resource, Statistic, Meta]
@@ -296,12 +199,6 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json`. 
 type: object
 required:
   - tags
-# id is another spelling of name (§1.3): not both.
-allOf:
-  - not:
-      required:
-        - name
-        - id
 additionalProperties: false
 properties:
   $schema:
@@ -313,9 +210,6 @@ properties:
   name:
     type: string
     description: "Optional name of the registry, for tools and people (§7.6). Nothing refers to it, it need not be unique, and it changes no tag."
-  id:
-    type: string
-    description: "Another spelling of name (§1.3). Not written beside it."
   description:
     type: string
     description: "Optional description of the registry, for tools and people (§7.6). It changes no tag."
@@ -325,26 +219,14 @@ properties:
       type: [object, string]
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       description: "A string is the short form of {tag: <string>} (§7)"
-      # name is another spelling of tag (§7): an object entry writes exactly one of the two.
-      allOf:
-        - if:
-            type: object
-          then:
-            oneOf:
-              - required:
-                  - tag
-              - required:
-                  - name
+      required:
+        - tag
       additionalProperties: false
       properties:
         tag:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           description: Hierarchical tag in dot notation (e.g., State.Debuff.Stunned)
-        name:
-          type: string
-          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
-          description: "Another spelling of tag (§7). One of the two is written, not both."
         description:
           type: string
         allowMultiple:
@@ -499,6 +381,8 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 # Based on UGAS Specification %%UGAS_VERSION%% - Appendix B
 
 type: object
+required:
+  - name
 allOf:
   - if:
       required:
@@ -562,55 +446,6 @@ allOf:
             - durationPolicy
         - required:
             - duration
-  # The duration group {policy, seconds} (§9.2) is durationPolicy and duration written together:
-  # not beside a root durationPolicy, and its policy follows the rules of a written durationPolicy.
-  - if:
-      required:
-        - durationPolicy
-        - duration
-      properties:
-        duration:
-          type: object
-          not:
-            required:
-              - type
-    then:
-      not:
-        required:
-          - durationPolicy
-  - if:
-      required:
-        - duration
-      properties:
-        duration:
-          type: object
-          required:
-            - policy
-          properties:
-            policy:
-              const: Instant
-    then:
-      not:
-        anyOf:
-          - required:
-              - grantedTags
-          - required:
-              - grantedAbilities
-  - if:
-      required:
-        - expirationEffects
-        - duration
-      properties:
-        duration:
-          type: object
-          required:
-            - policy
-    then:
-      properties:
-        duration:
-          properties:
-            policy:
-              const: HasDuration
   # A root description is the short form of metadata.description (§1.3): not both.
   - if:
       required:
@@ -621,12 +456,6 @@ allOf:
           not:
             required:
               - description
-  # id is another spelling of name (§1.3): exactly one of the two is written.
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 additionalProperties: false
 properties:
   $schema:
@@ -640,9 +469,6 @@ properties:
   name:
     type: string
     description: Unique effect identifier
-  id:
-    type: string
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   description:
     type: string
     description: "Short form of metadata.description (§1.3); not written beside it"
@@ -654,17 +480,9 @@ properties:
       - HasDuration
       - Infinite
   duration:
-    description: "Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive. An object without type is the group {policy, seconds}, short for durationPolicy and duration (§9.2)."
+    description: Duration in tick-time units (§9.2), evaluated once at application. A static value, or a number, must be positive.
     allOf:
-      - if:
-          type: object
-          not:
-            required:
-              - type
-        then:
-          $ref: "#/$defs/DurationGroup"
-        else:
-          $ref: "#/$defs/MagnitudeDefinition"
+      - $ref: "#/$defs/MagnitudeDefinition"
       - exclusiveMinimum: 0
         properties:
           value:
@@ -673,26 +491,16 @@ properties:
     type:
       - object
       - number
-    description: "Periodic execution (§9.3). A number n is the short form of {period: n}. seconds is another spelling of period: one of the two is written."
+    description: "Periodic execution (§9.3). A number n is the short form of {period: n}."
     exclusiveMinimum: 0
-    if:
-      type: object
-    then:
-      oneOf:
-        - required:
-            - period
-        - required:
-            - seconds
+    required:
+      - period
     additionalProperties: false
     properties:
       period:
         type: number
         exclusiveMinimum: 0
         description: Time interval for periodic execution
-      seconds:
-        type: number
-        exclusiveMinimum: 0
-        description: "Another spelling of period, in the same tick-time units (§9.3)"
       executeOnApplication:
         type: boolean
         default: false
@@ -885,33 +693,6 @@ properties:
         type: string
 
 $defs:
-  DurationGroup:
-    type: object
-    description: "{policy: P, seconds: n} is durationPolicy: P with duration: n (§9.2). seconds is a count of tick-time units. At least one of the two is written."
-    minProperties: 1
-    additionalProperties: false
-    properties:
-      policy:
-        type: string
-        enum:
-          - Instant
-          - HasDuration
-          - Infinite
-        description: The durationPolicy
-      seconds:
-        type: number
-        exclusiveMinimum: 0
-        description: The duration, a number above 0 in tick-time units
-    if:
-      required:
-        - policy
-      properties:
-        policy:
-          const: HasDuration
-    then:
-      required:
-        - seconds
-
   MagnitudeDefinition:
     type: [object, number]
     description: "A number n is the short form of {type: ScalableFloat, value: n} (§9.4.2)"
@@ -1007,13 +788,8 @@ $defs:
     type: object
     required:
       - attribute
+      - operation
       - magnitude
-    allOf:
-      - oneOf:
-          - required:
-              - operation
-          - required:
-              - op
     additionalProperties: false
     properties:
       attribute:
@@ -1026,14 +802,8 @@ $defs:
           - AddPost
           - Multiply
           - Override
-          - add
-          - addPost
-          - multiply
-          - override
         description: >-
-          Mathematical operation to apply. One of operation and op is written, not both.
-          The value may start with a lower-case letter (add is Add); this holds for this
-          property only (§9.4).
+          Mathematical operation to apply.
           Add: pre-multiply flat additive (pipeline step 2, before the multiply steps).
           Multiply: a factor, aggregated per channel at step 4 — 1.25 means +25%, 0.75 means -25%
           and 1 changes nothing; the channel factor is 1 + the sum of (magnitude - 1). There is no
@@ -1044,18 +814,6 @@ $defs:
           modifier instead writes the Base Value directly in authored order, where Multiply
           multiplies the base by the magnitude with no channel grouping — so magnitude 1 is the
           identity (§5.2).
-      op:
-        type: string
-        enum:
-          - Add
-          - AddPost
-          - Multiply
-          - Override
-          - add
-          - addPost
-          - multiply
-          - override
-        description: Another spelling of operation (§9.4). One of the two is written, not both.
       magnitude:
         $ref: "#/$defs/MagnitudeDefinition"
       channel:
@@ -1116,14 +874,8 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/curve.json`. Spec: �
 
 type: object
 required:
+  - name
   - points
-# id is another spelling of name (§1.3): exactly one of the two is written.
-allOf:
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 additionalProperties: false
 properties:
   $schema:
@@ -1136,10 +888,6 @@ properties:
     type: string
     minLength: 1
     description: Unique identifier for this curve. A ScalableFloat magnitude names it in curve (§9.4.2)
-  id:
-    type: string
-    minLength: 1
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   points:
     type: array
     minItems: 1
@@ -1205,6 +953,8 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.jso
 # Based on UGAS Specification %%UGAS_VERSION%% - Appendix B
 
 type: object
+required:
+  - name
 additionalProperties: false
 not:
   required:
@@ -1221,12 +971,6 @@ allOf:
           not:
             required:
               - description
-  # id is another spelling of name (§1.3): exactly one of the two is written.
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 properties:
   $schema:
     type: string
@@ -1239,9 +983,6 @@ properties:
   name:
     type: string
     description: Unique identifier for this ability
-  id:
-    type: string
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   description:
     type: string
     description: "Short form of metadata.description (§1.3); not written beside it"
@@ -1712,6 +1453,7 @@ type: object
 # a gc_snapshot or world_save document (§14).
 
 required:
+  - name
   - attributeSets
 # A root description is the short form of metadata.description (§1.3): not both.
 allOf:
@@ -1724,12 +1466,6 @@ allOf:
           not:
             required:
               - description
-  # id is another spelling of name (§1.3): exactly one of the two is written.
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 additionalProperties: false
 properties:
   $schema:
@@ -1743,9 +1479,6 @@ properties:
   name:
     type: string
     description: "Unique identifier of this controller configuration; scene placements reference it (§18.2)"
-  id:
-    type: string
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   description:
     type: string
     description: "Short form of metadata.description (§1.3); not written beside it"
@@ -1778,26 +1511,11 @@ properties:
     items:
       type: [object, string]
       description: "A string is the short form of {name: <string>} (§4.6)"
-      # set is another spelling of name; initial is the short form of attributes (§4.6): not both.
-      allOf:
-        - not:
-            type: object
-            required:
-              - name
-              - set
-        - not:
-            type: object
-            required:
-              - initial
-              - attributes
       additionalProperties: false
       properties:
         name:
           type: string
           description: AttributeSet identifier
-        set:
-          type: string
-          description: "Another spelling of name (§4.6). One of the two is written, not both."
         attributes:
           type: array
           items:
@@ -1809,11 +1527,6 @@ properties:
               baseValue:
                 type: number
                 description: Overrides the attribute's defaultBaseValue
-        initial:
-          type: object
-          description: "Short form of attributes: each key names an Attribute, each value is its baseValue (§4.6). Not written beside attributes."
-          additionalProperties:
-            type: number
     minItems: 1
     description: Registered attribute containers
 
@@ -1960,14 +1673,8 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json`. 
 
 type: object
 required:
+  - name
   - valueType
-# id is another spelling of name (§1.3): exactly one of the two is written.
-allOf:
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 additionalProperties: false
 properties:
   $schema:
@@ -1979,9 +1686,6 @@ properties:
   name:
     type: string
     description: Unique identifier for this action, referenced by inputId on granted abilities
-  id:
-    type: string
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   valueType:
     type: string
     enum:
@@ -2080,6 +1784,7 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json`
 
 type: object
 required:
+  - name
   - type
 allOf:
   - if:
@@ -2095,12 +1800,6 @@ allOf:
         params:
           required:
             - calculatorClass
-  # id is another spelling of name (§1.3): exactly one of the two is written.
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 additionalProperties: false
 properties:
   $schema:
@@ -2112,9 +1811,6 @@ properties:
   name:
     type: string
     description: Unique identifier for this modifier
-  id:
-    type: string
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   type:
     type: string
     enum:
@@ -2721,14 +2417,8 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.jso
 
 type: object
 required:
+  - name
   - actions
-# id is another spelling of name (§1.3): exactly one of the two is written.
-allOf:
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 additionalProperties: false
 properties:
   $schema:
@@ -2740,9 +2430,6 @@ properties:
   name:
     type: string
     description: Unique identifier for this action set
-  id:
-    type: string
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   actions:
     type: array
     items:
@@ -2855,14 +2542,8 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json`. Spec: �
 
 type: object
 required:
+  - name
   - placements
-# id is another spelling of name (§1.3): exactly one of the two is written.
-allOf:
-  - oneOf:
-      - required:
-          - name
-      - required:
-          - id
 additionalProperties: false
 properties:
   $schema:
@@ -2874,9 +2555,6 @@ properties:
   name:
     type: string
     description: Unique scene identifier
-  id:
-    type: string
-    description: "Another spelling of name (§1.3). One of the two is written, not both."
   extends:
     type: array
     description: Names of parent scenes this scene composes on top of, additively

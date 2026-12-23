@@ -43,7 +43,7 @@ modifiers:
   - {{attribute: Health, operation: Multiply, magnitude: {{type: AttributeBased, backingAttribute: Health, coefficient: 0}}}}
   - {{attribute: Health, operation: Add, magnitude: 0}}
 """
-# The same notes for op, another spelling of operation, and for multiply, Multiply (§9.4).
+# The same notes for op, a tolerated spelling of operation, and for multiply, Multiply (§9.4).
 MULTIPLY_NOTES_OP = f"""
 $schema: {BASE}gameplay_effect.json
 name: GE_Old
@@ -95,6 +95,55 @@ def root_property_drift() -> list[str]:
             drift.append(f"{path.stem}: schema {sorted(declared)} != ROOT_PROPERTIES "
                          f"{sorted(ROOT_PROPERTIES[path.stem])}")
     return drift
+
+
+def format_spelling_mismatches() -> list[str]:
+    """format_spelling writes each tolerated spelling as the format does, leaves the format's
+    short forms as written, and leaves a place as written where the rewrite would hide an error."""
+    from check_example_references import format_spelling
+
+    cases = [
+        ("gameplay_effect",
+         {"id": "GE_Burn", "duration": {"policy": "HasDuration", "seconds": 6}, "period": {"seconds": 1},
+          "modifiers": [{"attribute": "Health", "op": "add", "magnitude": -4},
+                        {"attribute": "Health", "operation": "override", "magnitude": 1}]},
+         {"name": "GE_Burn", "durationPolicy": "HasDuration", "duration": 6, "period": {"period": 1},
+          "modifiers": [{"attribute": "Health", "operation": "Add", "magnitude": -4},
+                        {"attribute": "Health", "operation": "Override", "magnitude": 1}]}),
+        # The format's short forms stay as written: a number duration, an inferred policy.
+        ("gameplay_effect", {"name": "GE_A", "duration": {"seconds": 3}, "period": 1},
+         {"name": "GE_A", "duration": 3, "period": 1}),
+        ("attribute_set", {"id": "Vitals", "attributes": {"Health": {"default": 1}, "Mana": {"base": 2, "max": "Vitals.Health"}}},
+         {"name": "Vitals", "attributes": [{"name": "Health", "defaultBaseValue": 1},
+                                           {"name": "Mana", "defaultBaseValue": 2, "max": "Vitals.Health"}]}),
+        ("gameplay_controller", {"name": "GC", "attributeSets": ["Movement", {"set": "Vitals", "initial": {"Health": 1}}]},
+         {"name": "GC", "attributeSets": ["Movement", {"name": "Vitals", "attributes": [{"name": "Health", "baseValue": 1}]}]}),
+        ("gameplay_tag", {"tags": ["State.Alive", {"name": "State.Stunned"}]},
+         {"tags": ["State.Alive", {"tag": "State.Stunned"}]}),
+    ]
+    # Left as written: both keys, an operation that is no operation, two value spellings,
+    # a mapping value that is not an Attribute, a group beside durationPolicy, an empty group.
+    unchanged = [
+        ("gameplay_effect", {"name": "A", "id": "B"}),
+        ("gameplay_effect", {"name": "A", "modifiers": [{"attribute": "H", "op": "add", "operation": "Add", "magnitude": 1}]}),
+        ("gameplay_effect", {"name": "A", "modifiers": [{"attribute": "H", "op": "ADD", "magnitude": 1}]}),
+        ("gameplay_effect", {"name": "A", "modifiers": [{"attribute": "H", "operation": "set", "magnitude": 1}]}),
+        ("gameplay_effect", {"name": "A", "durationPolicy": "Infinite", "duration": {"seconds": 1}}),
+        ("gameplay_effect", {"name": "A", "duration": {}}),
+        ("gameplay_effect", {"name": "A", "duration": 1, "period": {"period": 1, "seconds": 1}}),
+        ("attribute_set", {"name": "S", "attributes": [{"name": "A", "base": 1, "initial": 1}]}),
+        ("attribute_set", {"name": "S", "attributes": {"A": 1}}),
+        ("gameplay_tag", {"tags": [{"tag": "A.B", "name": "A.B"}]}),
+    ]
+    found = []
+    for kind, written, want in cases + [(k, d, d) for k, d in unchanged]:
+        before = json.dumps(written)
+        got = format_spelling(written, kind)
+        if got != want:
+            found.append(f"{kind} {before}: got {got}, expected {want}")
+        if json.dumps(written) != before:
+            found.append(f"{kind} {before}: the input was changed")
+    return found
 
 
 def expect(name: str, errors: list[str], *needles: str) -> bool:
@@ -1206,6 +1255,10 @@ def main() -> int:
                   - {attribute: Health, op: add, magnitude: -4}
                   - {attribute: Health, operation: override, magnitude: 1}
             """),
+        ),
+        expect(
+            "format_spelling rewrites the tolerated spellings only, and none that would hide an error",
+            format_spelling_mismatches(),
         ),
         expect(
             "ROOT_PROPERTIES lists the root properties of every schema",

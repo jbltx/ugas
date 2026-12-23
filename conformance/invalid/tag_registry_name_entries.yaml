@@ -1,0 +1,4 @@
+# label: invalid — a tags entry writes tag, not name (§7.6)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json
+tags:
+  - name: State.Stunned
