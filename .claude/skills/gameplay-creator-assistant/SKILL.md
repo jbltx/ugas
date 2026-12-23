@@ -256,12 +256,12 @@ Use this as the completeness checklist:
    transfer, hit resolution) goes through an `executions` `calculatorClass` (an `ExecCalc_*`
    engine seam), not a static modifier.
 5. **Gameplay Controller** — the actor that ties it together. It is a *configuration*
-   (§4.6): a required `name` (what a scene placement refers to), its `attributeSets` with Base
+   (§4.6): a required name, written `name` (what a scene placement refers to), its `attributeSets` with Base
    Values, `abilities`, startup effects under `startupEffects` (`effectClass` and
    optionally `level` only), and `ownedTags`. It holds no saved state (no `currentValue`,
    `handle` or `remainingDuration`): a save is a `gc_snapshot` document (§14). Provide at least the
    player; add enemies/NPCs when the brief calls for combat targets. A controller configuration
-   requires `name` and at least one `attributeSets` entry. An entry of its three lists may be
+   requires a name and at least one `attributeSets` entry. An entry of its three lists may be
    a plain name (`- GA_Jump`). Write the long forms; these short forms are also valid: an
    ability's `effects` list for tasks that only apply effects, an effect without
    `durationPolicy` (`HasDuration` with a `duration`, else `Instant`), a number `period`,

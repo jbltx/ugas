@@ -951,7 +951,7 @@ $defs:
       snapshot:
         type: boolean
         default: false
-        description: AttributeBased only. False (default) keeps a durational modifier live; true captures the value at application (§9.4.2)
+        description: AttributeBased only; beside a CustomCalculation it changes nothing. False (default) keeps a durational modifier live; true captures the value at application (§9.4.2)
       coefficient:
         type: number
         default: 1
@@ -3395,6 +3395,12 @@ $defs:
         type: object
         additionalProperties: *id001
         description: SetByCaller magnitudes supplied at application time, keyed by data tag
+      customMagnitudes:
+        type: object
+        propertyNames:
+          pattern: ^(0|[1-9][0-9]*)$
+        additionalProperties: *id001
+        description: 'Kept value of each modifier whose magnitude is a CustomCalculation, evaluated once at application (§9.4.2), keyed by the modifier''s index in the effect''s modifiers list as decimal digits ("0" is the first). Required, for every such modifier, on a record whose effect has one; a load refuses a record that lacks one (§14.3.2, §14.4.1). Absent on a record whose effect has none; an empty object reads as absent'
       grantHandles:
         type: array
         minItems: 1
@@ -3806,6 +3812,12 @@ $defs:
         type: object
         additionalProperties: *id001
         description: SetByCaller magnitudes supplied at application time, keyed by data tag
+      customMagnitudes:
+        type: object
+        propertyNames:
+          pattern: ^(0|[1-9][0-9]*)$
+        additionalProperties: *id001
+        description: 'Kept value of each modifier whose magnitude is a CustomCalculation, evaluated once at application (§9.4.2), keyed by the modifier''s index in the effect''s modifiers list as decimal digits ("0" is the first). Required, for every such modifier, on a record whose effect has one; a load refuses a record that lacks one (§14.3.2, §14.4.1). Absent on a record whose effect has none; an empty object reads as absent'
       grantHandles:
         type: array
         minItems: 1

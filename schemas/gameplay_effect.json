@@ -709,7 +709,7 @@
         "snapshot": {
           "type": "boolean",
           "default": false,
-          "description": "AttributeBased only. False (default) keeps a durational modifier live; true captures the value at application (§9.4.2)"
+          "description": "AttributeBased only; beside a CustomCalculation it changes nothing. False (default) keeps a durational modifier live; true captures the value at application (§9.4.2)"
         },
         "coefficient": {
           "type": "number",

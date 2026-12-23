@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gc_snapshot.json",
+  "version": 1,
+  "ownerActorId": "hero",
+  "captureTimestamp": 1766102400,
+  "attributeSets": [
+    {
+      "name": "VitalStatsSet",
+      "attributes": [
+        {
+          "name": "Health",
+          "baseValue": 80
+        }
+      ]
+    }
+  ],
+  "activeEffects": [
+    {
+      "handle": "1",
+      "effectClass": "GE_CriticalBleed",
+      "durationPolicy": "HasDuration",
+      "level": 1,
+      "instigatorGC": "rogue",
+      "remainingDuration": 3,
+      "customMagnitudes": {
+        "0": 12.5,
+        "2": 4
+      }
+    }
+  ],
+  "lastEffectHandle": "1",
+  "grantedAbilities": []
+}

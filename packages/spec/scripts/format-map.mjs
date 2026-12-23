@@ -61,7 +61,8 @@ export const KINDS = {
  * description, a root description, a duration group's policy and seconds, a period's seconds, a
  * root id (another spelling of name), an attribute's default, base and initial, a controller
  * attribute set entry's set (another spelling of name) and initial, a tag entry's name (another
- * spelling of tag), a modifier's op (another spelling of operation).
+ * spelling of tag), a modifier's op (another spelling of operation), a saved effect record's
+ * customMagnitudes.
  */
 const ADDED = {
   'gameplay_tag#': ['name', 'description', 'id'],
@@ -84,6 +85,8 @@ const ADDED = {
   'gameplay_effect#/properties/Period': ['seconds'],
   'scenario#/definitions/effect/properties/Duration': ['policy', 'seconds'],
   'scenario#/definitions/effect/properties/Period': ['seconds'],
+  'gc_snapshot#/$defs/ActiveEffectRecord': ['customMagnitudes'],
+  'world_save#/$defs/ActiveEffectRecord': ['customMagnitudes'],
 };
 
 /** Schema bodies that repeat another type's root take its kind too (a snapshot in a world save). */
