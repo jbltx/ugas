@@ -241,7 +241,9 @@ Use this as the completeness checklist:
      still runs when the ability is cancelled.
    - Target enemies with `Affiliation: Hostile`, not with an absolute team tag. A side is the
      `team` of a controller configuration or of a scene placement (§17.2): same team `Allied`,
-     different teams `Hostile`, no team `Neutral`.
+     different teams `Hostile`, no team `Neutral`. A target task defaults to `ExcludeSelf`, so a heal
+     or buff that may land on the caster needs the task form with `affiliation: Allied`, which
+     includes the owner; the short `effects` entry cannot set it.
    - Presentation tasks (`PlayMontage`, `SpawnProjectile`, `WaitTargetData`, …) are engine
      seams and never change Attributes or Tags; any other task `type` is an extension task the
      engine must implement, or it refuses to grant the ability. Use one only when the core
