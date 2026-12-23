@@ -498,7 +498,7 @@ instigator and the ability as `SourceAbility` (§9.9).
 | `RemoveEffectFromOwner`
 | `effectClass` (required)
 | Instantaneous, *cleanup task*. Removes every active and queued instance of the effect from the
-  owning GC, whoever applied it (the §9.6 instance key), in the order of §9.6 rule 5. No-op when there is none.
+  owning GC, whatever their instigator (the instigator is not part of the §9.6 instance key), in the order of §9.6 rule 5. No-op when there is none.
 
 | `ApplyEffectToTarget`
 | `effectClass` (required), `maxRange`, `affiliation`, `requireTags`, `excludeTags`
