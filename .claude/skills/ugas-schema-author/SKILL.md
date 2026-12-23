@@ -162,9 +162,9 @@ When the user asks you to create a gameplay entity:
    `https://ugas.jbltx.com/<version>/schemas/<type>.json`
    (use the concrete resolved version outside the repo — see the note above; only inside the
    UGAS repo is the `%%UGAS_VERSION%%` placeholder correct).
-   Common wrong guesses: keys are lowerCamelCase (`name`, `modifiers`, `grantedTags`); enum
-   values stay PascalCase. A document may carry `kind` (`GameplayEffect`, `GameplayAbility`,
-   `AttributeSet`, `TagRegistry`, `GameplayController`, ...); there is no `id` key.
+   Common wrong guesses: keys are lowerCamelCase (`name`, `modifiers`, `grantedTags`); write
+   enum values in PascalCase. A document may carry `kind` (`GameplayEffect`, `GameplayAbility`,
+   `AttributeSet`, `TagRegistry`, `GameplayController`, ...); write `name` (not `id`).
    `magnitude` and `duration` are `{type: ScalableFloat, value: -30}`, or the number alone
    (`-30`); an effect has `durationPolicy` and `duration`. An ability acts through `tasks`
    (`{type: ApplyEffectToTarget, params: {effectClass: GE_X}}`), not `onHit` or `steps`,
@@ -173,7 +173,7 @@ When the user asks you to create a gameplay entity:
    (`Health`), or `Set.Attribute` (`Vitals.Health`, the set must declare it); names of sets
    and attributes hold no dot. `Multiply` is a factor: `1.5` is +50%, `0.5` halves, `1` does nothing. A
    controller lists `abilities`, an effect lists `gameplayCues`. A controller
-   configuration requires `name` and at least one `attributeSets` entry. Short forms: a
+   configuration requires a name (write `name`) and at least one `attributeSets` entry. Short forms: a
    controller's `attributeSets`, `abilities` and `startupEffects` entries and a registry's
    `tags` entries may be a plain name (`- GE_Regen` is `- effectClass: GE_Regen`). Also valid,
    though the long forms stay the default: an ability's `effects` list in place of `tasks`
@@ -282,7 +282,7 @@ immediately, then move to the next category:
 
 6. **Schema-encoded rules** — Check that rules the spec states as invalid are rejected by
    the schema rather than left to prose: `HasDuration` requires `duration`; `grantedTags`
-   on an `Instant` effect is invalid (§9.7); a controller requires `name` (§4.6).
+   on an `Instant` effect is invalid (§9.7); a controller requires a name (§4.6).
 
 7. **Example file validation** — Run the validators and report their output:
    ```bash

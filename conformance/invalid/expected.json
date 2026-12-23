@@ -343,6 +343,22 @@
     "keyword": "additionalProperties",
     "path": ""
   },
+  "gc_snapshot_custom_magnitude_key_leading_zero.json": {
+    "keyword": "pattern",
+    "path": "activeEffects/0/customMagnitudes"
+  },
+  "gc_snapshot_custom_magnitude_key_name.json": {
+    "keyword": "pattern",
+    "path": "activeEffects/0/customMagnitudes"
+  },
+  "gc_snapshot_custom_magnitude_key_negative.json": {
+    "keyword": "pattern",
+    "path": "activeEffects/0/customMagnitudes"
+  },
+  "gc_snapshot_custom_magnitude_not_number.json": {
+    "keyword": "type",
+    "path": "activeEffects/0/customMagnitudes/0"
+  },
   "gc_snapshot_extensions.json": {
     "keyword": "additionalProperties",
     "path": ""

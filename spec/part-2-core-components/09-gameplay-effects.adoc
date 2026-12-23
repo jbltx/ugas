@@ -587,7 +587,7 @@ When the value is read depends on how the magnitude is used:
 
 * On an `Instant` effect, and on the `Add`, `AddPost` and `Override` modifiers that each periodic
   execution writes (§9.3), the magnitude is evaluated at that execution, unless it is `snapshot: true`
-  (below).
+  (below). A `CustomCalculation` magnitude is evaluated at application only (below).
 * On a modifier held as a Current-Value modifier — that of a durational, non-periodic effect, or a
   `Multiply` modifier of a periodic effect (§9.2) — the magnitude is *live* by default: it is re-evaluated
   whenever the backing Attribute's Current Value changes, and the modified Attribute recalculates.
@@ -601,7 +601,8 @@ When the value is read depends on how the magnitude is used:
 
 A *late `Source` read* is a read of an instigator's Attribute that an instance makes other than
 once at application: a live `Source` magnitude, a `Source` magnitude without `snapshot` evaluated at a periodic
-execution, and a `Source` capture with `CaptureTime: OnExecution` (§9.5). When the instigator GC no
+execution, and a `Source` capture with `CaptureTime: OnExecution` (§9.5). A `CustomCalculation`
+magnitude never makes one, whatever its calculator read (below). When the instigator GC no
 longer exists, every late `Source` read of the instance keeps a last value: for each Attribute of
 the instigator the instance can still read, its Current Value at the moment the instigator stopped
 existing (for a destroyed GC, step 2 of the cleanup, §4.3). There is one value per Attribute, and
@@ -618,7 +619,7 @@ magnitudes to those that stand already, from other live magnitudes and from attr
 bounds, on every GC involved: a backing Attribute read from another GC links the two GCs. If they
 would form a cycle, the application fails (§9.1). A live magnitude whose backing Attribute is the
 Attribute it modifies, on the same GC, is a cycle by itself. Only live magnitudes create
-dependencies: a `snapshot` magnitude, an `Instant` effect and the `Add`, `AddPost` and `Override`
+dependencies: a `snapshot` magnitude, a `CustomCalculation` magnitude, an `Instant` effect and the `Add`, `AddPost` and `Override`
 modifiers of a periodic effect, which its executions write (§9.3), read the backing Attribute once and
 create none. The `Multiply` modifiers of a periodic effect stay Current-Value modifiers (§9.2), so a
 live magnitude on one is a dependency like any other. A `RunInMerge` re-application is checked the same way, against the
@@ -644,7 +645,7 @@ Two rules fix the moment of evaluation where it could otherwise be read two ways
   before the execution, whatever the authored order. This is also what lets an application that
   fails test 3 of §9.1 change nothing.
 * *A queued instance is evaluated when it is queued.* Everything this section evaluates "at
-  application" — a `snapshot` magnitude, `duration` — is evaluated when the application is made,
+  application" — a `snapshot` magnitude, a `CustomCalculation` magnitude, `duration` — is evaluated when the application is made,
   together with the `Level`, `SetByCaller` magnitudes and context it carries (§9.9), also when the
   instance then waits in a `RunInSequence` queue (§9.6). Only its clocks wait: the duration starts to
   run down, and the period schedule starts, when it becomes the running instance. A queued instance
@@ -660,6 +661,14 @@ magnitude:
   type: CustomCalculation
   calculatorClass: "MMC_CriticalDamage"
 ----
+
+A `CustomCalculation` magnitude is evaluated once, when the effect is applied, and the instance
+keeps the value for its life. Every periodic execution and every recalculation uses the kept value:
+the calculator is not run again. On an `Instant` effect that one evaluation is its execution. A
+`RunInMerge` re-application evaluates it again, like a `snapshot` magnitude (§9.6). The magnitude is
+never live: it creates no dependency and is not part of the cycle check. `snapshot` beside it
+changes nothing. What the calculator may read when it runs is an engine seam (§15.5). The kept
+value is part of the effect's persisted state (§14.3.2).
 
 SetByCaller::
   Runtime-provided value via EffectSpec. If the spec carries no magnitude for `dataTag` when the
@@ -1030,8 +1039,8 @@ exists under the key does not create a second one. Instead, on the existing inst
 * `Level`, `SetByCaller` magnitudes and the `EffectContext` are replaced by those of the latest
   application, and magnitudes are re-evaluated from them;
 * a merge is an application, so every magnitude is evaluated again as for a new one (§9.4.2): a
-  `snapshot` magnitude is captured again from the latest application's context, and its new value
-  replaces the old one; a live `AttributeBased` magnitude follows the latest application's source;
+  `snapshot` magnitude is captured again from the latest application's context, a `CustomCalculation`
+  magnitude is evaluated again, and the new value replaces the old one; a live `AttributeBased` magnitude follows the latest application's source;
 * a merge whose live magnitudes, following the latest application's source, would close a
   dependency cycle fails (§9.1, §9.4.2), and the instance stays exactly as it was: its end time,
   `Level`, `EffectContext`, source and captured values do not change;
