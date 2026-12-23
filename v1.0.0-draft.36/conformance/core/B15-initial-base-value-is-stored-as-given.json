@@ -1,0 +1,67 @@
+{
+  "id": "B15-initial-base-value-is-stored-as-given",
+  "series": "B",
+  "title": "A Base Value that starts outside its bounds is stored as given; only reads are clamped",
+  "spec": [
+    "5.2",
+    "5.4"
+  ],
+  "comment": "Health starts at 100 under a MaxHealth of 80. Building the controller is not a write, so the Base Value stays 100 and the Current Value reads 80. A +20 MaxHealth buff with no write to Health in between shows the 100 that was there: a Base Value clamped at construction would still read 80.",
+  "world": {
+    "attributes": [
+      {
+        "name": "MaxHealth",
+        "baseValue": 80
+      },
+      {
+        "name": "Health",
+        "baseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Armor",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "MaxHealth",
+            "operation": "Add",
+            "magnitude": 20
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Armor"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Health": 80
+      },
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Health": 100,
+        "MaxHealth": 100
+      },
+      "base": {
+        "Health": 100
+      }
+    }
+  ]
+}

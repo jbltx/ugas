@@ -1,0 +1,44 @@
+# Example: Gameplay Controller configurations (§4.6)
+# The two controllers the arena scene places (arena_scene.yaml references them by Name).
+# These are configurations, not snapshots: no handles, no current values. ownedTags are tags the
+# controller always has; they are granted through a runtime-generated Infinite effect (§4.3).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_controller.json
+name: PlayerCharacter
+ownerActor:
+  actorType: PlayerState
+avatarActor:
+  actorType: PlayerCharacter
+attributeSets:
+  - name: VitalStatsSet
+  - name: SpellcastingSet
+  - name: CombatStatsSet
+    attributes:
+      - name: AttackPower
+        baseValue: 15.0
+abilities:
+  - abilityClass: FireballAbility
+    level: 1
+    inputId: Fire
+ownedTags:
+  - State.Alive
+  - State.CanCast
+replicationMode: Mixed
+metadata:
+  displayName: Player Character
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_controller.json
+name: Goblin
+ownerActor:
+  actorType: Enemy
+attributeSets:
+  - name: VitalStatsSet
+  - name: CombatStatsSet
+    attributes:
+      - name: Armor
+        baseValue: 5.0
+ownedTags:
+  - State.Alive
+replicationMode: Minimal
+metadata:
+  displayName: Goblin

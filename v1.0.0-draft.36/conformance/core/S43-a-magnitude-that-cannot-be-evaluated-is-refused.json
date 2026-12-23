@@ -1,0 +1,126 @@
+{
+  "id": "S43-a-magnitude-that-cannot-be-evaluated-is-refused",
+  "series": "S",
+  "title": "A record whose magnitude reads a curve the runtime cannot resolve: the load is refused as content-mismatch",
+  "spec": [
+    "9.4.2",
+    "14.4.1"
+  ],
+  "comment": "Surge reads the curve Missing, which the world does not have. Its record cannot be evaluated at its Level. The controller holds a Shield (+50 Armor, base 10) applied at 0 when the load is attempted at 1. A refused load changes nothing: Armor still reads 60 after it, and the Shield expires at 4 as it would have.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Armor",
+        "baseValue": 10
+      }
+    ],
+    "effects": [
+      {
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
+          {
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
+          }
+        ]
+      },
+      {
+        "name": "Surge",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "modifiers": [
+          {
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "Missing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield"
+    },
+    {
+      "at": 1,
+      "id": "bad",
+      "load": {
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
+          {
+            "name": "attributes",
+            "attributes": [
+              {
+                "name": "Armor",
+                "baseValue": 10
+              }
+            ]
+          }
+        ],
+        "activeEffects": [
+          {
+            "handle": "1",
+            "effectClass": "Surge",
+            "durationPolicy": "HasDuration",
+            "level": 1,
+            "instigatorGC": "controller",
+            "remainingDuration": 3
+          }
+        ],
+        "grantedAbilities": []
+      }
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "load",
+      "id": "bad",
+      "outcome": "refused",
+      "reason": "content-mismatch"
+    },
+    {
+      "check": "state",
+      "after": "bad",
+      "current": {
+        "Armor": 60
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Shield",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 4
+        }
+      ]
+    }
+  ]
+}

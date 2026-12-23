@@ -6,6 +6,7 @@
 
 | Version | Date | Status | Specification | Schemas |
 |---------|------|--------|---------------|---------|
+| [v1.0.0-draft.36](v1.0.0-draft.36/) | 2026-12-23 | Pre-release | [Spec](v1.0.0-draft.36/index.html) | [Schemas](v1.0.0-draft.36/schemas/) |
 | [v1.0.0-draft.35](v1.0.0-draft.35/) | 2026-12-23 | Pre-release | [Spec](v1.0.0-draft.35/index.html) | [Schemas](v1.0.0-draft.35/schemas/) |
 | [v1.0.0-draft.34](v1.0.0-draft.34/) | 2026-12-23 | Pre-release | [Spec](v1.0.0-draft.34/index.html) | [Schemas](v1.0.0-draft.34/schemas/) |
 | [v1.0.0-draft.33](v1.0.0-draft.33/) | 2026-12-23 | Pre-release | [Spec](v1.0.0-draft.33/index.html) | [Schemas](v1.0.0-draft.33/schemas/) |

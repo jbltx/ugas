@@ -1,0 +1,164 @@
+{
+  "id": "M12-a-refused-curve-resolves-nothing",
+  "series": "M",
+  "title": "A curve whose points do not ascend, and every curve of a repeated name, is refused: a magnitude that names one fails its application",
+  "spec": [
+    "9.4.2",
+    "9.1"
+  ],
+  "comment": "Falling has its points out of order. Twice is written two times, each well formed. A runtime refuses all three and does not pick one of the two, so both applications fail. The world still loads: Hit reads DamageByLevel and is applied.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Drop",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "Falling"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Double",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "Twice"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "DamageByLevel"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "Falling",
+        "points": [
+          {
+            "in": 5,
+            "out": 1
+          },
+          {
+            "in": 1,
+            "out": 2
+          }
+        ]
+      },
+      {
+        "name": "Twice",
+        "points": [
+          {
+            "in": 1,
+            "out": 3
+          }
+        ]
+      },
+      {
+        "name": "Twice",
+        "points": [
+          {
+            "in": 1,
+            "out": 4
+          }
+        ]
+      },
+      {
+        "name": "DamageByLevel",
+        "points": [
+          {
+            "in": 1,
+            "out": 25
+          },
+          {
+            "in": 5,
+            "out": 60
+          },
+          {
+            "in": 10,
+            "out": 90
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "drop",
+      "at": 1,
+      "apply": "Drop"
+    },
+    {
+      "id": "double",
+      "at": 2,
+      "apply": "Double"
+    },
+    {
+      "id": "hit",
+      "at": 3,
+      "apply": "Hit"
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "application",
+      "id": "drop",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "double",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "application",
+      "id": "hit",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Health": 75
+      }
+    }
+  ]
+}

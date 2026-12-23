@@ -1,0 +1,106 @@
+# Sports genre tag taxonomy. ADDITIVE: introduces genre-specific tags only.
+# The core lifecycle tag it uses (State.Alive) is declared at the end so the pack resolves as a
+# standalone entity set. Each state tag's description names the effect that grants it and what
+# applies that effect. Team membership is NOT a tag: abilities filter targets with a relative
+# Affiliation (core spec 10.8), answered from the Team of each GC (core spec 17.2).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_tag.json
+tags:
+  # --- Athlete states (granted by Effects) ---
+  - tag: Athlete.State.Sprinting
+    description: Athlete is sprinting; granted by GE_SprintDrain, applied and removed by GA_Sprint
+    allowMultiple: false
+  - tag: Athlete.State.Fatigued
+    description: Stamina fell below 20 and is not yet back at 40; granted by GE_Fatigued, which the fatigue seam applies. Ends and blocks GA_Sprint, blocks GA_SkillMove
+    allowMultiple: false
+  - tag: Athlete.State.Injured
+    description: Athlete is carrying a knock; granted by GE_Injury, which the title's foul logic applies
+    allowMultiple: false
+  - tag: Athlete.State.HasBall
+    description: Athlete controls the ball; granted by GE_BallPossession, which the engine applies and removes (physics-owned)
+    allowMultiple: false
+  - tag: Athlete.State.ReceivingPass
+    description: A pass is on its way to this athlete; granted by GE_PassTarget, applied by the passer's GA_Pass
+    allowMultiple: false
+  - tag: Athlete.State.Tackled
+    description: Staggered by a tackle; granted by GE_Tackled, applied by the tackler's GA_Tackle. Blocks the athlete's abilities
+    allowMultiple: false
+  - tag: Athlete.State.Evading
+    description: Mid skill move; granted by GE_SkillMove, applied by GA_SkillMove. GA_Tackle cannot target the athlete
+    allowMultiple: false
+
+  # --- Team states (the momentum surge swings these on) ---
+  - tag: Team.State.HighMomentum
+    description: The team is on top; granted by GE_MomentumBoost, applied by GA_MomentumSurge. Blocks a second surge
+    allowMultiple: false
+
+  # --- Player roles (positional classification, listed in each controller's ownedTags; GA_Shoot
+  #     targets the opposing Role.Goalkeeper) ---
+  - tag: Role.Striker
+    description: Forward; finishing and off-ball movement
+    allowMultiple: false
+  - tag: Role.Midfielder
+    description: Central player; passing range and stamina
+    allowMultiple: false
+  - tag: Role.Defender
+    description: Back-line player; tackling and strength
+    allowMultiple: false
+  - tag: Role.Goalkeeper
+    description: Last line; shot-stopping and distribution
+    allowMultiple: false
+
+  # --- Ability classification ---
+  - tag: Ability.Type.Sprint
+    description: Burst-movement ability that drains stamina
+    allowMultiple: false
+  - tag: Ability.Type.Pass
+    description: Distribute the ball to a team-mate
+    allowMultiple: false
+  - tag: Ability.Type.Shoot
+    description: Attempt on goal
+    allowMultiple: false
+  - tag: Ability.Type.Tackle
+    description: Challenge for the ball
+    allowMultiple: false
+  - tag: Ability.Type.Skill
+    description: Technical dribbling/skill move
+    allowMultiple: false
+  - tag: Ability.Type.Momentum
+    description: Spends the team momentum meter
+    allowMultiple: false
+
+  # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
+  - tag: State.Alive
+    description: Entity is active in the match; held through the controller's ownedTags for the GC's lifetime
+    allowMultiple: false
+
+  # --- Cooldowns (granted by the abilities' cooldown Effects) ---
+  - tag: Cooldown.Ability.Pass
+    description: Pass recovery window
+    allowMultiple: false
+  - tag: Cooldown.Ability.Shoot
+    description: Shot animation and recovery window
+    allowMultiple: false
+  - tag: Cooldown.Ability.SkillMove
+    description: Skill move recovery window
+    allowMultiple: false
+  - tag: Cooldown.Ability.Tackle
+    description: Tackle recovery; a mistimed lunge leaves the defender exposed
+    allowMultiple: false
+
+  # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
+  - tag: GameplayCue.Athlete.Fatigued
+    description: Shows the tired animation set and heavy breathing
+    allowMultiple: false
+  - tag: GameplayCue.Athlete.Tackled
+    description: Plays the stumble reaction when a tackle lands
+    allowMultiple: false
+  - tag: GameplayCue.Athlete.Injury
+    description: Plays the injury reaction and medical indicator
+    allowMultiple: false
+  - tag: GameplayCue.Team.MomentumSurge
+    description: Plays the crowd roar and momentum meter flare
+    allowMultiple: false
+  - tag: GameplayCue.Ball.Shot
+    description: Plays the strike sound and ball trail
+    allowMultiple: false

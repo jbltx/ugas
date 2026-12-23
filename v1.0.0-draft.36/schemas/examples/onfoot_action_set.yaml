@@ -1,0 +1,29 @@
+# Example: OnFoot Action Set (Shooter)
+# Demonstrates tag-driven activation with input buffering
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action_set.json
+name: OnFoot
+actions:
+  - Move
+  - Look
+  - Fire
+  - Aim
+  - Reload
+  - Jump
+  - Sprint
+  - Interact
+  - CycleWeapon
+priority: 0
+activationTags:
+  requiredTags:
+    - State.Alive
+  blockedTags:
+    - State.InVehicle
+    - State.Cutscene
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.12
+  maxBufferSize: 2
+metadata:
+  displayName: On Foot
+  description: Standard FPS controls while on foot

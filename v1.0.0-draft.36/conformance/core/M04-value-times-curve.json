@@ -1,0 +1,96 @@
+{
+  "id": "M04-value-times-curve",
+  "series": "M",
+  "title": "With a Value the magnitude is Value x Curve(level); without one it is Curve(level)",
+  "spec": [
+    "9.4.2"
+  ],
+  "comment": "At level 5 the curve is 60. Plain reads it as it is. Half has Value 0.5 and adds 30: the Value scales the curve, it is not added to it and does not replace it. 0 -> 60 -> 90.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Score",
+        "baseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "name": "Plain",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Score",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "DamageByLevel"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Half",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Score",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": 0.5,
+              "curve": "DamageByLevel"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "DamageByLevel",
+        "points": [
+          {
+            "in": 1,
+            "out": 25
+          },
+          {
+            "in": 5,
+            "out": 60
+          },
+          {
+            "in": 10,
+            "out": 90
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Plain",
+      "level": 5
+    },
+    {
+      "at": 2,
+      "apply": "Half",
+      "level": 5
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Score": 60
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Score": 90
+      }
+    }
+  ]
+}

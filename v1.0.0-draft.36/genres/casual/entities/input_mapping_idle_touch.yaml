@@ -1,0 +1,38 @@
+# Touch mapping for the Idle action set (Mobile platform) - the primary control scheme for casual.
+# Tap is the whole-screen click; the economy/meta actions are on-screen buttons (distinct touch
+# targets). Tap runs through TapDebounce so an accidental double-fire within a few frames is
+# swallowed, keeping rapid tapping clean. Buttons are not rebindable (they are UI elements).
+# Boost has no button on purpose: it is a reward, fired by engine logic once a rewarded ad or a
+# chest pays out (see ability_boost.yaml). A button would hand out the booster for free.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_mapping.json
+actionSet: Idle
+platform: Mobile
+bindings:
+  - action: Tap
+    inputs:
+      - device: Touch
+        input: Touch.Tap
+    modifiers:
+      - TapDebounce
+
+  - action: BuyGenerator
+    inputs:
+      - device: Touch
+        input: Touch.Button.Buy
+    isRebindable: false
+
+  - action: Prestige
+    inputs:
+      - device: Touch
+        input: Touch.Button.Prestige
+    isRebindable: false
+
+  - action: Play
+    inputs:
+      - device: Touch
+        input: Touch.Button.Play
+    isRebindable: false
+metadata:
+  displayName: Idle - Touch
+  description: Touch bindings for the idle action set; whole-screen tap plus on-screen economy buttons

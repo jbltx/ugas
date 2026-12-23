@@ -1,0 +1,7 @@
+# label: invalid — a mapping value does not write name: its key is the name (§6.5)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/attribute_set.json
+name: Vitals
+attributes:
+  Health:
+    name: Health
+    default: 100

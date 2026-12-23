@@ -1,0 +1,113 @@
+# Example: OnFoot Actions (Shooter)
+# The rest of the OnFoot set's actions (Fire lives in fire_action.yaml), one per document.
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Move
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Input.Type.Movement
+metadata:
+  displayName: Move
+  description: Omnidirectional ground movement
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Look
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Input.Type.Movement
+metadata:
+  displayName: Look
+  description: Camera and aim direction
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Aim
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Input.Type.Combat
+metadata:
+  displayName: Aim Down Sights
+  description: Hold to aim down sights
+  category: Combat
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Reload
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Input.Type.Combat
+metadata:
+  displayName: Reload
+  description: Reload the equipped weapon
+  category: Combat
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Jump
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Input.Type.Movement
+metadata:
+  displayName: Jump
+  description: Jump or vault over obstacles
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Sprint
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Input.Type.Movement
+metadata:
+  displayName: Sprint
+  description: Hold to sprint
+  category: Movement
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Interact
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags: []
+metadata:
+  displayName: Interact
+  description: Context-sensitive interaction (doors, pickups)
+  category: General
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: CycleWeapon
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Input.Type.Combat
+metadata:
+  displayName: Cycle Weapon
+  description: Switch to the next weapon
+  category: Combat

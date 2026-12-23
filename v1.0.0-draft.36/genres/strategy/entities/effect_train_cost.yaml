@@ -1,0 +1,18 @@
+# Cost for GA_TrainUnit, paid by the commander on Commit: 50 Minerals, and 3 Supply taken into use
+# (the default unit's SupplyCost). Training is affordable from 50 Minerals (50 - 50 = 0, the
+# attribute's Min). Supply is clamped to MaxSupply; keeping the commander from over-training is
+# GE_SupplyCapped's job (see ability_train_unit.yaml).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_effect.json
+name: GE_TrainCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Minerals
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -50.0
+  - attribute: Supply
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 3.0

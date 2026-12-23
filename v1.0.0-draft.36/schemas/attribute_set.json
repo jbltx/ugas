@@ -1,0 +1,334 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ugas.jbltx.com/v1.0.0-draft.36/schemas/attribute_set.json",
+  "title": "AttributeSet Definition Schema",
+  "description": "Based on UGAS Specification v1.0.0-draft.36 - Appendix B",
+  "type": "object",
+  "required": [
+    "attributes"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "description"
+        ]
+      },
+      "then": {
+        "properties": {
+          "metadata": {
+            "not": {
+              "required": [
+                "description"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "oneOf": [
+        {
+          "required": [
+            "name"
+          ]
+        },
+        {
+          "required": [
+            "id"
+          ]
+        }
+      ]
+    }
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
+    "kind": {
+      "const": "AttributeSet",
+      "description": "Type of this document (AttributeSet); optional when $schema names it, and decides when both are present"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[^.]*$",
+      "description": "Unique set identifier. It holds no dot, so Set.Attribute names an attribute of the set (§6.5)"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[^.]*$",
+      "description": "Another spelling of name (§1.3). One of the two is written, not both."
+    },
+    "description": {
+      "type": "string",
+      "description": "Short form of metadata.description (§1.3); not written beside it"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Required attribute sets"
+    },
+    "attributes": {
+      "type": [
+        "array",
+        "object"
+      ],
+      "description": "A list of Attributes, or a mapping from each Attribute's name to the Attribute without its name (§6.5)",
+      "items": {
+        "$ref": "#/$defs/Attribute"
+      },
+      "propertyNames": {
+        "pattern": "^[^.]*$"
+      },
+      "additionalProperties": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/AttributeEntry"
+          }
+        ],
+        "not": {
+          "type": "object",
+          "required": [
+            "name"
+          ]
+        },
+        "description": "The Attribute its key names. The key is its name, so it does not write name (§6.5)"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Attribute": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "defaultBaseValue"
+              ]
+            },
+            {
+              "required": [
+                "default"
+              ]
+            },
+            {
+              "required": [
+                "base"
+              ]
+            },
+            {
+              "required": [
+                "initial"
+              ]
+            }
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[^.]*$",
+          "description": "Unique identifier for this attribute. It holds no dot (§5.7)"
+        },
+        "defaultBaseValue": {
+          "type": "number",
+          "description": "Initial base value"
+        },
+        "default": {
+          "type": "number",
+          "description": "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+        },
+        "base": {
+          "type": "number",
+          "description": "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+        },
+        "initial": {
+          "type": "number",
+          "description": "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Resource",
+            "Statistic",
+            "Meta"
+          ],
+          "default": "Statistic"
+        },
+        "min": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "max": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "replicationMode": {
+          "type": "string",
+          "enum": [
+            "None",
+            "OwnerOnly",
+            "All"
+          ],
+          "default": "All"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "displayName": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "uiCategory": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "AttributeEntry": {
+      "type": "object",
+      "description": "An Attribute written as a mapping value: the properties of Attribute but name, which is its key (§6.5)",
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "defaultBaseValue"
+              ]
+            },
+            {
+              "required": [
+                "default"
+              ]
+            },
+            {
+              "required": [
+                "base"
+              ]
+            },
+            {
+              "required": [
+                "initial"
+              ]
+            }
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "defaultBaseValue": {
+          "type": "number",
+          "description": "Initial base value"
+        },
+        "default": {
+          "type": "number",
+          "description": "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+        },
+        "base": {
+          "type": "number",
+          "description": "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+        },
+        "initial": {
+          "type": "number",
+          "description": "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Resource",
+            "Statistic",
+            "Meta"
+          ],
+          "default": "Statistic"
+        },
+        "min": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "max": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "replicationMode": {
+          "type": "string",
+          "enum": [
+            "None",
+            "OwnerOnly",
+            "All"
+          ],
+          "default": "All"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "displayName": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "uiCategory": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

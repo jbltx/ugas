@@ -1,0 +1,78 @@
+# Combat genre input actions. Each document defines a single action that an ability listens for via
+# its inputId. Actions are grouped into the Brawl action set (see input_action_set_brawl.yaml) and
+# bound to hardware in the input mappings. LightAttack / HeavyAttack / Special are press triggers;
+# Block is held (its ability waits on the matching release); Move is a continuous 2D vector.
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: LightAttack
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Light
+metadata:
+  displayName: Light Attack
+  description: Fast jab - the combo starter
+  icon: ui/icons/light_attack.png
+  category: Combat
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: HeavyAttack
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Heavy
+metadata:
+  displayName: Heavy Attack
+  description: Slow, heavy blow that cancels light-attack recovery
+  icon: ui/icons/heavy_attack.png
+  category: Combat
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Block
+valueType: Digital
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Block
+metadata:
+  displayName: Block
+  description: Hold to guard against incoming attacks
+  icon: ui/icons/block.png
+  category: Combat
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Special
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Special
+metadata:
+  displayName: Special
+  description: Spend a full super bar for a super move
+  icon: ui/icons/special.png
+  category: Combat
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action.json
+name: Move
+valueType: Axis2D
+triggerBehavior: WhileHeld
+consumeInput: true
+tags:
+  actionTags: []
+metadata:
+  displayName: Move
+  description: Walk, dash, and crouch direction (crouch enables low blocking)
+  icon: ui/icons/move.png
+  category: Movement

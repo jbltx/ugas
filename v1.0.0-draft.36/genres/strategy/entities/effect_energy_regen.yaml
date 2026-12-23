@@ -1,0 +1,17 @@
+# Energy regeneration: a second periodic infinite effect, a startup effect of caster units
+# (gameplay_controller.yaml startupEffects) so GA_AreaStrike becomes affordable over time. +5 Energy every 2 seconds, clamped to MaxEnergy by the
+# attribute's own clamp. Demonstrates that periodic income is not economy-only - the same construct
+# regenerates a per-unit caster pool.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/gameplay_effect.json
+name: GE_EnergyRegen
+durationPolicy: Infinite
+period:
+  period: 2.0
+  executeOnApplication: false
+modifiers:
+  - attribute: Energy
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0

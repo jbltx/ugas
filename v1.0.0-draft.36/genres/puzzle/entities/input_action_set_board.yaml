@@ -1,0 +1,27 @@
+# Board action set: the input context active while a puzzle level is being played. Groups the three
+# board actions into one set that is live only during Puzzle.Phase.Playing and is deactivated once
+# the level ends (Cleared or GameOver). Input buffering is enabled with a generous 0.20 s window so
+# that a swap queued during a cascade animation fires the moment the board becomes interactive again -
+# the responsiveness players expect from a match-3 board.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.36/schemas/input_action_set.json
+name: BoardControls
+actions:
+  - SelectTile
+  - ActivatePowerup
+  - UseHint
+priority: 0
+activationTags:
+  requiredTags:
+    - Puzzle.Phase.Playing
+  blockedTags:
+    - Puzzle.Phase.Cleared
+    - Puzzle.Phase.GameOver
+exclusive: false
+inputBuffer:
+  enabled: true
+  bufferWindow: 0.20
+  maxBufferSize: 2
+metadata:
+  displayName: Board Controls
+  description: Tile-selection, swipe, powerup, and hint inputs active during a live puzzle level
