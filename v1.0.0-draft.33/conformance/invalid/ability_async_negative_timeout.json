@@ -1,0 +1,8 @@
+{
+  "$schema": "https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_ability.json",
+  "name": "ability_async_negative_timeout",
+  "asyncValidation": {
+    "required": true,
+    "timeoutMs": -1
+  }
+}

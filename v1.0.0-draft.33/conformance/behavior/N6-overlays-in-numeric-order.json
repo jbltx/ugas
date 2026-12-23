@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "id": "N6-overlays-in-numeric-order",
+  "description": "Overlay labels ascend by Base, then by Sub, as numbers: 2:0 precedes 10:0.",
+  "model": "prediction",
+  "initial": {
+    "max_actions": 16
+  },
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1,
+            "target": "enemy"
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 3,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 4,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 5,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 6,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 7,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 8,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 9,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1
+          }
+        ]
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 10,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 1,
+            "target": "enemy"
+          },
+          {
+            "sub": 1,
+            "parent": 0,
+            "cost": 1,
+            "target": "enemy"
+          }
+        ]
+      },
+      "expect": {
+        "overlays": [
+          "2:0",
+          "10:0",
+          "10:1"
+        ],
+        "pending": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    }
+  ]
+}

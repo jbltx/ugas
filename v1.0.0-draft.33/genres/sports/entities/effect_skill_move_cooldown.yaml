@@ -1,0 +1,10 @@
+# Cooldown for GA_SkillMove.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
+name: GE_SkillMoveCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 2.0
+grantedTags:
+  - Cooldown.Ability.SkillMove

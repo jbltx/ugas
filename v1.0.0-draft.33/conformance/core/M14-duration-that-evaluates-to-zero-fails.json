@@ -1,0 +1,128 @@
+{
+  "id": "M14-duration-that-evaluates-to-zero-fails",
+  "series": "M",
+  "title": "A Duration that a curve evaluates to zero fails the application",
+  "spec": [
+    "9.4.2",
+    "9.1"
+  ],
+  "comment": "Fuse is (1, 0), (3, 4). At level 1 the Duration comes out 0, so the application fails and never yields an instance that ends at once: no tag, no modifier. At level 3 it lasts 4.",
+  "world": {
+    "attributes": [
+      {
+        "name": "MoveSpeed",
+        "baseValue": 300
+      }
+    ],
+    "effects": [
+      {
+        "name": "Root",
+        "durationPolicy": "HasDuration",
+        "duration": {
+          "type": "ScalableFloat",
+          "curve": "Fuse"
+        },
+        "modifiers": [
+          {
+            "attribute": "MoveSpeed",
+            "operation": "Override",
+            "magnitude": 0
+          }
+        ],
+        "grantedTags": [
+          "State.Debuff.Rooted"
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "Fuse",
+        "points": [
+          {
+            "in": 1,
+            "out": 0
+          },
+          {
+            "in": 3,
+            "out": 4
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "weak",
+      "at": 1,
+      "apply": "Root",
+      "level": 1
+    },
+    {
+      "id": "strong",
+      "at": 2,
+      "apply": "Root",
+      "level": 3
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "application",
+      "id": "weak",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MoveSpeed": 300
+      },
+      "tags": {
+        "State.Debuff.Rooted": 0
+      }
+    },
+    {
+      "check": "application",
+      "id": "strong",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "current": {
+        "MoveSpeed": 0
+      },
+      "tags": {
+        "State.Debuff.Rooted": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 6,
+      "current": {
+        "MoveSpeed": 300
+      },
+      "tags": {
+        "State.Debuff.Rooted": 0
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Root",
+      "sequence": [
+        {
+          "event": "rejected",
+          "at": 1
+        },
+        {
+          "event": "applied",
+          "at": 2
+        },
+        {
+          "event": "expired",
+          "at": 6
+        }
+      ]
+    }
+  ]
+}

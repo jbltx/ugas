@@ -1,0 +1,101 @@
+{
+  "id": "X12-different-effects-never-interact",
+  "series": "X",
+  "title": "The instance key is the effect Name: two effects granting one tag do not merge",
+  "spec": [
+    "9.6"
+  ],
+  "comment": "ChillA and ChillB are both RunInMerge and grant the same tag. They are different effects, so each holds its own instance: both modifiers contribute and the tag is held twice.",
+  "world": {
+    "attributes": [
+      {
+        "name": "MoveSpeed",
+        "baseValue": 300
+      }
+    ],
+    "effects": [
+      {
+        "name": "ChillA",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
+          {
+            "attribute": "MoveSpeed",
+            "operation": "Add",
+            "magnitude": -50
+          }
+        ],
+        "grantedTags": [
+          "State.Debuff.Chilled"
+        ],
+        "executionPolicy": "RunInMerge"
+      },
+      {
+        "name": "ChillB",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
+          {
+            "attribute": "MoveSpeed",
+            "operation": "Add",
+            "magnitude": -50
+          }
+        ],
+        "grantedTags": [
+          "State.Debuff.Chilled"
+        ],
+        "executionPolicy": "RunInMerge"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "ChillA"
+    },
+    {
+      "id": "b",
+      "at": 1,
+      "apply": "ChillB"
+    }
+  ],
+  "duration": 6,
+  "expect": [
+    {
+      "check": "application",
+      "id": "b",
+      "outcome": "applied"
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "MoveSpeed": 200
+      },
+      "tags": {
+        "State.Debuff.Chilled": 2
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "MoveSpeed": 250
+      },
+      "tags": {
+        "State.Debuff.Chilled": 1
+      }
+    },
+    {
+      "check": "state",
+      "at": 5,
+      "current": {
+        "MoveSpeed": 300
+      },
+      "tags": {
+        "State.Debuff.Chilled": 0
+      }
+    }
+  ]
+}

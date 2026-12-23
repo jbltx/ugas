@@ -1,0 +1,58 @@
+# Console gamepad mapping for the Outfield action set - the standard sports-game pad layout.
+# Both sticks pass through a radial dead zone; the left stick is additionally radius-normalized so
+# diagonal runs match cardinal speed. Sprint is bound to the right trigger with a press threshold so
+# partial pulls don't drain stamina. Pass / Shoot / Skill Move sit on the face buttons; Tackle on a
+# shoulder so a defender can challenge without taking a thumb off the move stick.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/input_mapping.json
+actionSet: Outfield
+platform: Console
+bindings:
+  - action: Move
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStick.X
+      - device: Gamepad
+        input: Gamepad.LeftStick.Y
+    modifiers:
+      - StickDeadzone
+      - RadialScaling
+
+  - action: Look
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightStick.X
+      - device: Gamepad
+        input: Gamepad.RightStick.Y
+    modifiers:
+      - StickDeadzone
+
+  - action: Sprint
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightTrigger
+    modifiers:
+      - TriggerThreshold
+
+  - action: Pass
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceLeft
+
+  - action: Shoot
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceBottom
+
+  - action: SkillMove
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceRight
+
+  - action: Tackle
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightShoulder
+metadata:
+  displayName: Outfield - Gamepad
+  description: Console gamepad bindings for the outfield action set with dead zones and a sprint trigger threshold

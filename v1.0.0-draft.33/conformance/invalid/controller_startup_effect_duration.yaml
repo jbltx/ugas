@@ -1,0 +1,10 @@
+# label: invalid — startupEffects has no Duration key; an infinite effect is not "Duration: -1"
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_controller.json
+name: GC_Car
+ownerActor:
+  actorType: Vehicle
+attributeSets:
+  - name: VehicleSet
+startupEffects:
+  - effectClass: GE_Tuning
+    duration: -1

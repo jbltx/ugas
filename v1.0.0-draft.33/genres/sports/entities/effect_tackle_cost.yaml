@@ -1,0 +1,11 @@
+# Cost for GA_Tackle: Stamina spent on a challenge for the ball.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
+name: GE_TackleCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Stamina
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -6.0

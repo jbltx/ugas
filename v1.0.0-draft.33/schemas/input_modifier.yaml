@@ -1,0 +1,168 @@
+# Input Modifier Definition Schema
+# Based on UGAS Specification v1.0.0-draft.33 - Section 11
+
+type: object
+required:
+  - name
+  - type
+allOf:
+  - if:
+      required:
+        - type
+      properties:
+        type:
+          const: Custom
+    then:
+      required:
+        - params
+      properties:
+        params:
+          required:
+            - calculatorClass
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+    description: Schema URL this document declares; ignored by runtimes
+  kind:
+    const: InputModifier
+    description: Type of this document (InputModifier); optional when $schema names it, and decides when both are present
+  name:
+    type: string
+    description: Unique identifier for this modifier
+  type:
+    type: string
+    enum:
+      - DeadZone
+      - Sensitivity
+      - ResponseCurve
+      - AxisInvert
+      - AxisScale
+      - AxisSwizzle
+      - RadialScaling
+      - Normalize
+      - TriggerThreshold
+      - Clamp
+      - Custom
+    description: The processing operation this modifier performs
+  params:
+    type: object
+    description: Type-specific parameters
+    additionalProperties: false
+    properties:
+      innerThreshold:
+        type: number
+        minimum: 0
+        maximum: 1
+        description: "DeadZone: length at or below which the output is zero; between it and outerThreshold the output is rescaled continuously from 0 to 1 (§11.6)"
+      outerThreshold:
+        type: number
+        minimum: 0
+        maximum: 1
+        description: "DeadZone: length at or above which the output is full (sign, or unit vector); the output is continuous (§11.6)"
+      deadZoneShape:
+        type: string
+        enum:
+          - Axial
+          - Radial
+        description: "DeadZone: Axial rescales each component, Radial rescales the length of the whole vector (§11.6)"
+      multiplier:
+        type: number
+        description: "Sensitivity: linear multiplier (1.0 = no change)"
+      multiplierX:
+        type: number
+        description: "Sensitivity: multiplier of the X component (defaults to multiplier)"
+      multiplierY:
+        type: number
+        description: "Sensitivity: multiplier of the Y component (defaults to multiplier)"
+      multiplierZ:
+        type: number
+        description: "Sensitivity: multiplier of the Z component (defaults to multiplier)"
+      curveType:
+        type: string
+        enum:
+          - Linear
+          - Exponential
+          - SCurve
+          - Custom
+        description: "ResponseCurve: curve shape"
+      exponent:
+        type: number
+        description: "ResponseCurve: exponent for Exponential curves (1.0 = linear, 2.0 = quadratic)"
+      curvePoints:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - in
+            - out
+          properties:
+            in:
+              type: number
+            out:
+              type: number
+        description: "ResponseCurve: input-to-output points of a Custom curve, read in ascending in whatever their written order. The curve is linear between two points and takes the first or last out outside them; one point makes it constant. It applies to the length of the value and keeps the direction. Two points with the same in are an authoring error (§11.6)"
+      invertX:
+        type: boolean
+        default: false
+        description: "AxisInvert: invert horizontal axis"
+      invertY:
+        type: boolean
+        default: false
+        description: "AxisInvert: invert vertical axis"
+      scaleX:
+        type: number
+        description: "AxisScale: horizontal scale factor"
+      scaleY:
+        type: number
+        description: "AxisScale: vertical scale factor"
+      scaleZ:
+        type: number
+        description: "AxisScale: depth scale factor (for Axis3D)"
+      swizzleOrder:
+        type: string
+        enum:
+          - XYZ
+          - XZY
+          - YXZ
+          - YZX
+          - ZXY
+          - ZYX
+          - XY
+          - YX
+        description: "AxisSwizzle: letter i names the input component that output component i takes (e.g. YXZ swaps X and Y)"
+      maxRadius:
+        type: number
+        description: "RadialScaling: maximum radius for normalization"
+      pressThreshold:
+        type: number
+        minimum: 0
+        maximum: 1
+        default: 0.5
+        description: "TriggerThreshold: analog value above which a trigger counts as pressed"
+      min:
+        type: number
+        description: "Clamp: minimum value"
+      max:
+        type: number
+        description: "Clamp: maximum value"
+      calculatorClass:
+        type: string
+        description: "Custom: engine-specific class implementing the modifier logic"
+  userConfigurable:
+    type: boolean
+    default: false
+    description: >-
+      Whether this modifier's params are exposed in the player's settings screen.
+      When true, the runtime SHOULD present relevant params (e.g. sensitivity
+      slider, invert-Y toggle) in the controls menu.
+  metadata:
+    type: object
+    additionalProperties: false
+    properties:
+      displayName:
+        type: string
+        description: Name shown in settings UI when userConfigurable
+      description:
+        type: string

@@ -1,0 +1,353 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ugas.jbltx.com/v1.0.0-draft.33/schemas/scene.json",
+  "title": "Scene Composition Schema",
+  "description": "Based on UGAS Specification v1.0.0-draft.33 - Section 18",
+  "type": "object",
+  "required": [
+    "name",
+    "placements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Schema URL this document declares; ignored by runtimes"
+    },
+    "kind": {
+      "const": "Scene",
+      "description": "Type of this document (Scene); optional when $schema names it, and decides when both are present"
+    },
+    "name": {
+      "type": "string",
+      "description": "Unique scene identifier"
+    },
+    "extends": {
+      "type": "array",
+      "description": "Names of parent scenes this scene composes on top of, additively",
+      "items": {
+        "type": "string"
+      }
+    },
+    "placements": {
+      "type": "array",
+      "description": "Gameplay Controller instances placed into the world",
+      "items": {
+        "type": "object",
+        "required": [
+          "controller"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "controller": {
+            "type": "string",
+            "description": "Name of the gameplay_controller configuration to instantiate (§18.2)"
+          },
+          "instanceId": {
+            "type": "string",
+            "description": "Stable identity for this instance, used as the persistence key"
+          },
+          "playerIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The local player whose input is routed to this instance, numbered from 0 (§11.9). Omitted = the instance receives no input. Unique among the enabled placements of a loaded world"
+          },
+          "position": {
+            "type": "array",
+            "description": "World position as x, y, z",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotation": {
+            "type": "array",
+            "description": "World rotation as a quaternion x, y, z, w",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "team": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The instance's team, in place of the one its controller configuration names (§17.2). Two instances of one team are Allied, of two teams Hostile; without a team, Neutral"
+          },
+          "startupTags": {
+            "type": "array",
+            "description": "Tags held by the instance for its lifetime, granted through one runtime-generated Infinite effect (§18.2)",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+            }
+          },
+          "startupEffects": {
+            "type": "array",
+            "description": "Effects applied to the instance on spawn, in listed order, after its configuration's startup effects and the placement's startupTags (§18.2 rule 3); the same entries as a configuration's startupEffects (§4.6)",
+            "items": {
+              "type": [
+                "object",
+                "string"
+              ],
+              "description": "A string is the short form of {effectClass: <string>} (§4.6)",
+              "required": [
+                "effectClass"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "effectClass": {
+                  "type": "string",
+                  "description": "GameplayEffect class reference"
+                },
+                "level": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 1
+                }
+              }
+            }
+          },
+          "attributeOverrides": {
+            "type": "object",
+            "description": "Base Values that replace the configuration's, before any effect is applied (§18.2 rule 3); each key names an attribute the controller registers",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the instance spawns active (default true)"
+          }
+        }
+      }
+    },
+    "regions": {
+      "type": "array",
+      "description": "Standing zones active while the scene is loaded",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "shape",
+          "origin"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "appliedEffects"
+            ]
+          },
+          {
+            "required": [
+              "grantedTags"
+            ]
+          }
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Region identifier"
+          },
+          "shape": {
+            "type": "string",
+            "description": "Volume shape (§17.2)",
+            "enum": [
+              "Sphere",
+              "Box",
+              "Capsule"
+            ]
+          },
+          "origin": {
+            "type": "array",
+            "description": "World position as x, y, z. Sphere or box centre; for a capsule, the point p0 and p1 are measured from (§17.4)",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "radius": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Sphere or capsule radius"
+          },
+          "halfExtents": {
+            "type": "array",
+            "description": "Box half extents as x, y, z",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "orientation": {
+            "type": "array",
+            "description": "Box rotation as a quaternion x, y, z, w; identity if absent",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "p0": {
+            "type": "array",
+            "description": "First capsule end point, as an x, y, z offset from origin (§17.4)",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "p1": {
+            "type": "array",
+            "description": "Second capsule end point, as an x, y, z offset from origin (§17.4)",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "filter": {
+            "type": "object",
+            "description": "Which GCs the region acts on (§17.4). Only requireTags and excludeTags, since a region is not a GC and has no affiliation or result cap; omitted = all spatial GCs",
+            "additionalProperties": false,
+            "properties": {
+              "requireTags": {
+                "type": "array",
+                "description": "Candidate must own all these tags (§7, hierarchical)",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+                }
+              },
+              "excludeTags": {
+                "type": "array",
+                "description": "Candidate must own none of these tags",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+                }
+              }
+            }
+          },
+          "appliedEffects": {
+            "type": "array",
+            "description": "Names of effects applied to a GC on entry and removed on exit (§17.4)",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "grantedTags": {
+            "type": "array",
+            "description": "Tags held by occupants while inside the region; shorthand for one runtime-generated Infinite effect (§17.4)",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "Sphere"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "radius"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "Box"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "halfExtents"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "Capsule"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "p0",
+                "p1",
+                "radius"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "spawnPoints": {
+      "type": "array",
+      "description": "Named poses for dynamic spawning at runtime",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "position"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Spawn point identifier"
+          },
+          "position": {
+            "type": "array",
+            "description": "Spawn position as x, y, z",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotation": {
+            "type": "array",
+            "description": "Spawn rotation as a quaternion x, y, z, w",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "tags": {
+            "type": "array",
+            "description": "Classification tags for spawn selection",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+            }
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Non-normative authoring metadata",
+      "additionalProperties": true
+    }
+  }
+}

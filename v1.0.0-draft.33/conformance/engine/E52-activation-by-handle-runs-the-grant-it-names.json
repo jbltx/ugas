@@ -1,0 +1,163 @@
+{
+  "id": "E52-activation-by-handle-runs-the-grant-it-names",
+  "series": "E",
+  "title": "Activation by handle runs the grant it names, not the first in grant order, and does not fall back to another grant",
+  "spec": [
+    "4.5",
+    "8.1",
+    "8.3",
+    "9.8"
+  ],
+  "comment": "The world of E49: the configuration grants Strike at level 1; Sword, applied at 1, grants Strike again at Level 2, two grants in grant order configuration first (8.1, 9.8 rule 8). Strike's cost reads Tier at the grant's level: 10 or 20 Mana. At 2 TryActivateAbility names Sword's grant by its handle (8.3: an activation names one grant, by its handle): that grant commits at level 2, although the configuration's grant is first and free: Mana 80, not 90, State.Striking. At 3 the same handle is activated again: that grant's attempt is still active (a wait of 5) and Instancing Single fails it (8.3 check 2). The call names one grant only, so it does not go on to the configuration's free grant: rejected, nothing changed, Mana 80.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      },
+      {
+        "name": "Mana",
+        "baseValue": 100
+      }
+    ],
+    "grants": [
+      {
+        "abilityClass": "Strike"
+      }
+    ],
+    "curves": [
+      {
+        "name": "Tier",
+        "points": [
+          {
+            "in": 1,
+            "out": 10
+          },
+          {
+            "in": 2,
+            "out": 20
+          },
+          {
+            "in": 3,
+            "out": 30
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "name": "Sword",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
+          {
+            "abilityClass": "Strike",
+            "level": 2
+          }
+        ]
+      },
+      {
+        "name": "StrikeCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "Tier"
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Strike",
+        "cost": "StrikeCost",
+        "activationOwnedTags": [
+          "State.Striking"
+        ],
+        "tasks": [
+          {
+            "type": "WaitDelay",
+            "params": {
+              "duration": 5
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "s",
+      "at": 1,
+      "apply": "Sword"
+    },
+    {
+      "id": "first",
+      "at": 2,
+      "activate": "Strike",
+      "handle": {
+        "held_by": "s"
+      }
+    },
+    {
+      "id": "second",
+      "at": 3,
+      "activate": "Strike",
+      "handle": {
+        "held_by": "s"
+      }
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "grants",
+      "after": "s",
+      "grants": [
+        {
+          "ability": "Strike",
+          "level": 1
+        },
+        {
+          "ability": "Strike",
+          "level": 2,
+          "held_by": "s"
+        }
+      ]
+    },
+    {
+      "check": "activation",
+      "id": "first",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "after": "first",
+      "current": {
+        "Mana": 80
+      },
+      "tags": {
+        "State.Striking": 1
+      }
+    },
+    {
+      "check": "activation",
+      "id": "second",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "after": "second",
+      "current": {
+        "Mana": 80
+      },
+      "tags": {
+        "State.Striking": 1
+      }
+    }
+  ]
+}

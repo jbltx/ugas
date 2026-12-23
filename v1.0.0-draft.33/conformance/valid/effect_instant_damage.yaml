@@ -1,0 +1,10 @@
+# label: valid — instant effect with a modifier (exercises nested $defs/Modifier + MagnitudeDefinition)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
+name: GE_Damage
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -25.0

@@ -1,0 +1,11 @@
+# label: valid — a ScalableFloat magnitude may read a Curve instead of a Value (§9.4.2)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.33/schemas/gameplay_effect.json
+name: GE_ScaledDamage
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      curve: DamageCurve
+      curveInput: Level

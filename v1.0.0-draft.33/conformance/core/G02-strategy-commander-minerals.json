@@ -1,0 +1,122 @@
+{
+  "id": "G02-strategy-commander-minerals",
+  "series": "G",
+  "title": "Strategy: two harvesters pay for the first building at t = 10",
+  "spec": [
+    "9.3",
+    "9.6",
+    "8.3"
+  ],
+  "comment": "genres/strategy, GC_Commander as shipped: two parallel GE_MineralIncome instances, +5 Minerals per 1.0 each. Minerals 50 -> 150 at t = 10, when GE_BuildCost (-150, GA_ConstructBuilding's Cost) becomes affordable. The build is committed at 10.5 (Minerals 0); at t = 15 Minerals are 50 and GE_TrainCost (-50 Minerals, +3 Supply) is affordable.",
+  "pack": {
+    "name": "strategy",
+    "controller": "GC_Commander",
+    "attributes": [
+      "Minerals",
+      "Supply",
+      "MaxSupply"
+    ]
+  },
+  "timeline": [
+    {
+      "at": 10.5,
+      "apply": "GE_BuildCost",
+      "comment": "GA_ConstructBuilding Commit: the Cost effect is applied."
+    },
+    {
+      "at": 15.5,
+      "apply": "GE_TrainCost",
+      "comment": "GA_TrainUnit Commit: the Cost effect is applied."
+    }
+  ],
+  "duration": 16,
+  "expect": [
+    {
+      "check": "state",
+      "at": 0,
+      "current": {
+        "Minerals": 50
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 0,
+      "cost": "GE_BuildCost",
+      "affordable": false
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Minerals": 60
+      }
+    },
+    {
+      "check": "state",
+      "at": 9,
+      "current": {
+        "Minerals": 140
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 9,
+      "cost": "GE_BuildCost",
+      "affordable": false
+    },
+    {
+      "check": "state",
+      "at": 10,
+      "current": {
+        "Minerals": 150
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 10,
+      "cost": "GE_BuildCost",
+      "affordable": true
+    },
+    {
+      "check": "executions",
+      "effect": "GE_MineralIncome",
+      "until": 10,
+      "count": 20
+    },
+    {
+      "check": "state",
+      "at": 10.5,
+      "current": {
+        "Minerals": 0
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 14,
+      "cost": "GE_TrainCost",
+      "affordable": false
+    },
+    {
+      "check": "state",
+      "at": 15,
+      "current": {
+        "Minerals": 50,
+        "Supply": 0
+      }
+    },
+    {
+      "check": "affordable",
+      "at": 15,
+      "cost": "GE_TrainCost",
+      "affordable": true
+    },
+    {
+      "check": "state",
+      "at": 15.5,
+      "current": {
+        "Minerals": 0,
+        "Supply": 3
+      }
+    }
+  ]
+}

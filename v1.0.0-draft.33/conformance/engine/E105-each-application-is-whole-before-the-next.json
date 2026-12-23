@@ -1,0 +1,127 @@
+{
+  "id": "E105-each-application-is-whole-before-the-next",
+  "series": "E",
+  "title": "The applications of an area application are made one after another: the second reads what the first changed",
+  "spec": [
+    "9.4.2",
+    "17.3"
+  ],
+  "comment": "Sap is Instant, Power + (-0.5 x the instigator's Power) (Source: Source), with an Area: a sphere of Radius 10, Affiliation Any. Nobody has a team. caster has Power 8 and stands at the origin, g has Power 10 and stands at 3. At 1 caster applies Sap to itself. Affiliation Any includes the instigator (17.2 rule 2). Targets by distance: caster at 0, g at 3. First application, to caster: -0.5 x 8 = -4, Power 4. Second application, to g: it reads the instigator's Power at its own turn, which is now 4: -0.5 x 4 = -2, Power 8. A runtime that evaluated the magnitudes once for the whole area application gives g -4: Power 6.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Caster",
+        "attributes": [
+          {
+            "name": "Power",
+            "baseValue": 8
+          }
+        ]
+      },
+      {
+        "name": "Other",
+        "attributes": [
+          {
+            "name": "Power",
+            "baseValue": 10
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "name": "Sap",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Power",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Power",
+              "source": "Source",
+              "coefficient": -0.5
+            }
+          }
+        ],
+        "area": {
+          "shape": "Sphere",
+          "radius": 10,
+          "affiliation": "Any"
+        }
+      }
+    ],
+    "scene": {
+      "name": "Field",
+      "placements": [
+        {
+          "controller": "Caster",
+          "instanceId": "caster",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Other",
+          "instanceId": "g",
+          "position": [
+            3,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "sap",
+      "at": 1,
+      "apply": "Sap",
+      "source": "caster",
+      "target": "caster"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "application",
+      "id": "sap",
+      "outcome": "made",
+      "targets": [
+        {
+          "controller": "caster",
+          "outcome": "applied"
+        },
+        {
+          "controller": "g",
+          "outcome": "applied"
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "controller": "caster",
+      "at": 2,
+      "current": {
+        "Power": 4
+      },
+      "base": {
+        "Power": 4
+      }
+    },
+    {
+      "check": "state",
+      "controller": "g",
+      "at": 2,
+      "current": {
+        "Power": 8
+      },
+      "base": {
+        "Power": 8
+      }
+    }
+  ]
+}

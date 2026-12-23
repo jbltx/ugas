@@ -1,0 +1,112 @@
+{
+  "id": "E08-equally-near-targets-are-taken-in-creation-order",
+  "series": "E",
+  "title": "Of two hostile targets equally near, an ability without a supplied target hits the one created first",
+  "spec": [
+    "10.8",
+    "17.2"
+  ],
+  "comment": "genres/rpg, three shipped Barbarians: Health 200 and WeaponDamage 10 x 1.5 x 1.2 = 18 each (G10). The hero stands between two rivals, each two units away. GA_BasicAttack waits 0.25, then applies GE_BasicAttackDamage to the nearest Hostile target within 2.5. No target is supplied, so the target is the first result of Nearest (10.8 rule 2), and the tie between the two rivals is broken by creation order (17.2): `first`, declared before `second`, is hit at 1.25 (200 - 18 = 182) and again at 1.75 (164). `second` is never hit, although it has the smaller x coordinate.",
+  "pack": {
+    "name": "rpg",
+    "controllers": [
+      {
+        "id": "hero",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "team": "heroes"
+      },
+      {
+        "id": "first",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          2,
+          0,
+          0
+        ],
+        "team": "rivals"
+      },
+      {
+        "id": "second",
+        "controller": "GC_PlayerCharacter",
+        "position": [
+          -2,
+          0,
+          0
+        ],
+        "team": "rivals"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "swing",
+      "at": 1,
+      "activate": "GA_BasicAttack",
+      "controller": "hero"
+    },
+    {
+      "id": "again",
+      "at": 1.5,
+      "activate": "GA_BasicAttack",
+      "controller": "hero"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "swing",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "first",
+      "at": 1.25,
+      "current": {
+        "Health": 182
+      }
+    },
+    {
+      "check": "state",
+      "controller": "second",
+      "at": 1.25,
+      "current": {
+        "Health": 200
+      }
+    },
+    {
+      "check": "activation",
+      "id": "again",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "first",
+      "at": 1.75,
+      "current": {
+        "Health": 164
+      }
+    },
+    {
+      "check": "state",
+      "controller": "second",
+      "at": 2,
+      "current": {
+        "Health": 200
+      }
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "at": 2,
+      "current": {
+        "Health": 200
+      }
+    }
+  ]
+}
