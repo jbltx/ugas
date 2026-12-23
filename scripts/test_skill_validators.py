@@ -220,7 +220,35 @@ class ValidatorTests(Workspace):
         status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
         self.assertEqual(status, 1, report)
         self.assertIn(f"documents target v0.0.0-older but the bundle is {VERSION}", self.messages(report))
-        self.assertIn("is a factor now (`1.5` is +50%): convert with `ugas-migrate multiply`", self.messages(report))
+        messages = self.messages(report)
+        self.assertIn("In earlier drafts a `Multiply` magnitude was a bonus: `0.5` meant +50%; it is now a factor: `1.5`", messages)
+        self.assertIn(f"`ugas-migrate multiply --from v0.0.0-older {directory}`", messages)
+
+    def test_a_static_multiply_factor_below_0_of_0_or_of_1_gets_a_note(self):
+        # The reference checker's three notes come out of validate_dir.py too, in its words,
+        # and never fail the set.
+        for skill in SKILLS:
+            for value, words in (("-0.5", "has a negative factor"), ("0", "has factor 0"), ("1", "has factor 1"), ("1.5", None)):
+                directory = self.entities("freeze-beats-slow")
+                self.edit(directory / "effect_sprint.yaml", "value: 1.5", f"value: {value}")
+                status, report = self.validate(skill, directory, "--bundle", str(self.bundle))
+                self.assertEqual(status, 0, report)
+                notes = [n["message"] for n in report["notes"] if "Multiply" in n["message"]]
+                if words is None:
+                    self.assertEqual(notes, [], value)
+                else:
+                    self.assertEqual(len(notes), 1, report)
+                    self.assertIn(f": Multiply on MoveSpeed {words}", notes[0])
+                    self.assertTrue(notes[0].startswith("GE_"), notes[0])
+                shutil.rmtree(self.tmp / "freeze-beats-slow")
+            directory = self.entities("freeze-beats-slow")
+            self.edit(directory / "effect_sprint.yaml", "value: 1.5", "value: 1")
+            out = subprocess.run(
+                [sys.executable, str(validator(skill)), str(directory), "--bundle", str(self.bundle)],
+                capture_output=True, text=True, cwd=self.tmp, env={**os.environ, "PATH": ""}, check=False,
+            ).stdout
+            self.assertRegex(out, r"NOTE .*effect_sprint\.yaml: \S+: Multiply on MoveSpeed has factor 1: it changes nothing\. \+100% is 2")
+            shutil.rmtree(self.tmp / "freeze-beats-slow")
 
     def test_a_schema_error_is_still_reported(self):
         directory = self.entities("poison-dot")

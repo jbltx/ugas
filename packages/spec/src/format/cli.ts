@@ -18,10 +18,11 @@
  *   ugas-migrate multiply --from VERSION [--unversioned] [--check] PATH...
  *   ugas-migrate multiply --from VERSION [--unversioned] --verify OLD_DIR PATH...
  *       Convert `Multiply` magnitudes from a bonus to a factor (`+ 1`, see factor.ts).
- *       Only documents whose `$schema` names VERSION are converted, and their `$schema` is
- *       rewritten to this package's version: for this subcommand only, the tool touches
- *       `$schema`, because that version is what tells a converted document from an old one.
- *       --verify compares a tree with the tree before the conversion (OLD_DIR).
+ *       Only documents whose `$schema` names VERSION are converted, and the `$schema` of
+ *       every document at VERSION is rewritten to this package's version: for this subcommand
+ *       only, the tool touches `$schema`, because that version is what tells a converted
+ *       document from an old one. A file with anything a person must convert is left whole.
+ *       --verify checks every `Multiply` against the tree before the conversion (OLD_DIR).
  *
  * It reports every file it changes, every key it could not place and every document it
  * could not type.
@@ -31,9 +32,8 @@ import path from 'node:path';
 import { parseAllDocuments } from 'yaml';
 import { VERSION } from '../generated/meta.js';
 import { FORMAT_TYPES, type FormatType } from './convert.js';
-import { bareVersion, convertMultiplyText, type MultiplyDocumentReport, refuseFrom } from './factor.js';
+import { bareVersion, convertMultiplyText, multiplyFactorSince, type MultiplyDocumentReport, plusOne, refuseFrom } from './factor.js';
 import { convertSchemaText } from './schema.js';
-import steps from './steps.json' with { type: 'json' };
 import { convertText } from './text.js';
 
 const DATA = /\.(ya?ml|json)$/i;
@@ -94,20 +94,32 @@ function multiplyUsage(code: number): never {
       '',
       'A `Multiply` magnitude was a bonus (0.5 = +50%) and is a factor now (1.5 = x1.5).',
       'Converts each magnitude by + 1: a number, a ScalableFloat value with no curve, an',
-      'AttributeBased postMultiplyAdditive (added as 1.0 when absent). Curves, SetByCaller and',
-      'CustomCalculation magnitudes are listed for a person.',
+      'AttributeBased postMultiplyAdditive (added as 1.0 when absent). A curve, SetByCaller,',
+      'CustomCalculation, a value behind a YAML anchor or written as a string, and a save whose',
+      'setByCallerMagnitudes key feeds a Multiply are listed as "needs a person". A file that holds',
+      'one is left entirely as it is (no value converted, no $schema stamped) and is listed again on',
+      'every run, which exits 1 while any remains: convert the whole file by hand and change its',
+      '$schema version by hand.',
+      'String values that mention Multiply (a description, a hint) and code files are listed as',
+      '"code" lines to read; they are never edited.',
       '--from VERSION  the version the documents were written for (required). Only documents',
       '                whose $schema names it are converted.',
       '--unversioned   also convert documents with no versioned $schema (none, the',
       '                %%UGAS_VERSION%% placeholder, scenario files). A second run would convert',
       '                them again: prove the result with --verify.',
       '--check         changes nothing; exits 1 when anything would change or needs a person.',
-      '--verify DIR    compares each data file with its copy under DIR (the tree before the',
-      '                conversion) converted in memory with the same --from and --unversioned;',
-      '                exits 0 when every file agrees.',
+      '--verify DIR    DIR is the tree before the conversion, with the same relative paths:',
+      '                PATH (relative to the current folder) is read as DIR/PATH. Checks every',
+      '                Multiply of every file present in both trees: + 1 where the same --from',
+      '                and --unversioned convert it, + 0 where they leave it; prints each other',
+      '                delta (+0 a missed one, +2 one converted twice). Other differences (a title,',
+      '                a comment) are printed as "other" lines and do not fail. Exits 1 when a',
+      '                Multiply is wrong or no file was compared; the last line counts the files',
+      '                and Multiply sites compared.',
       `Unlike the key conversion, this subcommand rewrites the version in $schema to ${VERSION}`,
-      'in every document it converts: that version is what tells a converted document from an',
-      'old one, so a second run changes nothing.',
+      'in every document at --from of every file it converts, with or without a Multiply, except',
+      'the files left for a person: that version is what tells a converted document from an old',
+      'one, so a second run changes nothing.',
     ].join('\n'),
   );
   return process.exit(code);
@@ -130,26 +142,49 @@ function versionAside(doc: unknown): unknown {
   return { ...d, $schema: d.$schema.replace(/(ugas\.jbltx\.com\/)[^/]+(\/schemas\/)/, '$1*$2') };
 }
 
-/** The first path where a and b differ, or null. */
-function firstDifference(a: unknown, b: unknown, at: (string | number)[] = []): (string | number)[] | null {
-  if (Object.is(a, b)) return null;
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** Every path under `v` of an object with `operation: Multiply`. */
+function multiplyPaths(v: unknown, at: (string | number)[] = [], out: (string | number)[][] = []): (string | number)[][] {
+  if (Array.isArray(v)) v.forEach((x, i) => multiplyPaths(x, [...at, i], out));
+  else if (isObj(v)) {
+    if (v.operation === 'Multiply') out.push(at);
+    for (const [k, x] of Object.entries(v)) multiplyPaths(x, [...at, k], out);
+  }
+  return out;
+}
+
+/** The number a tool converts in a magnitude, or null (a curve, SetByCaller, ...). */
+function factorNumber(mag: unknown): number | null {
+  if (typeof mag === 'number') return mag;
+  if (!isObj(mag)) return null;
+  if (mag.type === 'ScalableFloat' && !('curve' in mag)) return typeof mag.value === 'number' ? mag.value : null;
+  if (mag.type === 'AttributeBased') return mag.postMultiplyAdditive === undefined ? 0 : typeof mag.postMultiplyAdditive === 'number' ? mag.postMultiplyAdditive : null;
+  return null;
+}
+
+/** A copy without the magnitudes of `Multiply` modifiers. */
+function withoutFactors(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(withoutFactors);
+  if (!isObj(v)) return v;
+  const out: Record<string, unknown> = {};
+  for (const [k, x] of Object.entries(v)) if (!(k === 'magnitude' && v.operation === 'Multiply')) out[k] = withoutFactors(x);
+  return out;
+}
+
+/** Every path where a and b differ. */
+function differences(a: unknown, b: unknown, at: (string | number)[] = [], out: (string | number)[][] = []): (string | number)[][] {
+  if (Object.is(a, b)) return out;
   if (Array.isArray(a) && Array.isArray(b)) {
-    for (let i = 0; i < Math.max(a.length, b.length); i++) {
-      const d = firstDifference(a[i], b[i], [...at, i]);
-      if (d) return d;
-    }
-    return null;
+    for (let i = 0; i < Math.max(a.length, b.length); i++) differences(a[i], b[i], [...at, i], out);
+    return out;
   }
-  if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
-    const ao = a as Record<string, unknown>;
-    const bo = b as Record<string, unknown>;
-    for (const k of new Set([...Object.keys(ao), ...Object.keys(bo)])) {
-      const d = firstDifference(ao[k], bo[k], [...at, k]);
-      if (d) return d;
-    }
-    return null;
+  if (isObj(a) && isObj(b)) {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) differences(a[k], b[k], [...at, k], out);
+    return out;
   }
-  return at;
+  out.push(at);
+  return out;
 }
 
 function valueAt(v: unknown, at: (string | number)[]): unknown {
@@ -157,8 +192,12 @@ function valueAt(v: unknown, at: (string | number)[]): unknown {
 }
 
 const showPath = (at: (string | number)[]) => '$' + at.map((k) => (typeof k === 'number' ? `[${k}]` : `.${k}`)).join('');
+const short = (v: unknown) => {
+  const s = JSON.stringify(v) ?? 'nothing';
+  return s.length > 60 ? `${s.slice(0, 57)}...` : s;
+};
 
-/** The guard of a run: the same `--from` / `--unversioned` decide what --verify converts. */
+/** The guard of a run: the same `--from` / `--unversioned` decide what --verify expects. */
 interface Guard {
   from: string;
   unversioned: boolean;
@@ -167,7 +206,12 @@ interface Guard {
 
 function verify(oldDir: string, inputs: string[], guard: Guard): number {
   let compared = 0;
-  let differ = 0;
+  let broken = 0;
+  let sites = 0;
+  let plus = 0;
+  let kept = 0;
+  let wrong = 0;
+  let withOther = 0;
   let onlyNew = 0;
   let onlyOld = 0;
   const seen = new Set<string>();
@@ -188,26 +232,43 @@ function verify(oldDir: string, inputs: string[], guard: Guard): number {
       const before = parseAll(oldText, format);
       const after = parseAll(readFileSync(file, 'utf8'), format);
       if (!before || !after) {
-        differ++;
+        broken++;
         console.log(`differs        ${rel}: does not parse${before ? '' : ' (old)'}`);
         continue;
       }
-      // The old text converted as the run converts it: a document the guard leaves (another
-      // version, unversioned without the flag) is expected as it was.
-      const converted = convertMultiplyText(oldText, { format, from: guard.from, to: VERSION, unversioned: guard.unversioned, since: guard.since });
-      const expected = (parseAll(converted.text, format) ?? before).map(versionAside);
-      const got = after.map(versionAside);
-      const d = firstDifference(expected, got);
-      if (!d) continue;
-      differ++;
-      const [doc, ...inner] = d;
-      const was = valueAt(before, d);
-      const now = valueAt(after, d);
-      const delta =
-        typeof was === 'number' && typeof now === 'number'
-          ? `  delta ${now - was >= 0 ? '+' : ''}${Number((now - was).toFixed(9))} (+0 is a missed one, +2 one converted twice)`
-          : `  was ${JSON.stringify(was)}, now ${JSON.stringify(now)}`;
-      console.log(`differs        ${rel} [document ${doc}] at ${showPath(inner)}${delta}`);
+      // What the run converts: + 1 in a document the guard converts, + 0 in one it leaves.
+      const report = convertMultiplyText(oldText, { format, from: guard.from, to: VERSION, unversioned: guard.unversioned, since: guard.since });
+      before.forEach((doc, i) => {
+        const step = report.documents[i]?.status === 'convert' ? 1 : 0;
+        for (const at of multiplyPaths(doc)) {
+          const was = factorNumber(valueAt(doc, [...at, 'magnitude']));
+          if (was === null) continue;
+          sites++;
+          const where = `${rel} [document ${i}] at ${showPath([...at, 'magnitude'])}`;
+          const mod = valueAt(after[i], at);
+          const now = isObj(mod) && mod.operation === 'Multiply' ? factorNumber(mod.magnitude) : null;
+          if (now === null) {
+            wrong++;
+            console.log(`differs        ${where}  was ${short(was)}, now ${short(isObj(mod) ? mod.magnitude : mod)}`);
+            continue;
+          }
+          const want = step ? Number(plusOne(String(was))) : was;
+          if (now === want) {
+            if (step) plus++;
+            else kept++;
+            continue;
+          }
+          wrong++;
+          const d = Number((now - was).toFixed(9));
+          console.log(`differs        ${where}  delta ${d >= 0 ? '+' : ''}${d}, expected +${step} (+0 is a missed one, +2 one converted twice)`);
+        }
+      });
+      const diffs = differences(withoutFactors(before.map(versionAside)), withoutFactors(after.map(versionAside)));
+      if (diffs.length) withOther++;
+      for (const d of diffs) {
+        const [doc, ...inner] = d;
+        console.log(`other          ${rel} [document ${doc}] at ${showPath(inner)}  was ${short(valueAt(before, d))}, now ${short(valueAt(after, d))}`);
+      }
     }
     const oldInput = path.join(oldDir, path.relative(process.cwd(), path.resolve(input)));
     if (existsSync(oldInput)) {
@@ -221,8 +282,11 @@ function verify(oldDir: string, inputs: string[], guard: Guard): number {
       }
     }
   }
-  console.log(`${compared} file(s) compared: ${compared - differ} agree, ${differ} differ; ${onlyNew} only in the new tree, ${onlyOld} only in the old tree`);
-  return differ ? 1 : 0;
+  if (!compared) console.log(`no file compared: is ${oldDir} laid out with the same relative paths as PATH?`);
+  console.log(
+    `${compared} file(s) compared (${broken} do not parse, ${withOther} with other differences), ${sites} Multiply site(s) compared: ${plus} + 1, ${kept} left as they were, ${wrong} wrong; ${onlyNew} only in the new tree, ${onlyOld} only in the old tree`,
+  );
+  return wrong || broken || !compared ? 1 : 0;
 }
 
 function multiplyMain(argv: string[]): number {
@@ -246,7 +310,7 @@ function multiplyMain(argv: string[]): number {
     console.error('--from VERSION is required: the version the documents were written for.');
     return 2;
   }
-  const since = (steps as { multiplyFactor: { since: string | null } }).multiplyFactor.since;
+  const since = multiplyFactorSince;
   const refused = refuseFrom(from, since);
   if (refused) {
     console.error(refused);
@@ -257,12 +321,14 @@ function multiplyMain(argv: string[]): number {
 
   interface Done {
     file: string;
+    held: boolean;
     docs: MultiplyDocumentReport[];
   }
   const done: Done[] = [];
   const code: string[] = [];
   let read = 0;
   let failed = 0;
+  const data: { file: string; text: string }[] = [];
   for (const input of inputs) {
     for (const file of allFiles(input)) {
       if (CODE.test(file)) {
@@ -275,26 +341,38 @@ function multiplyMain(argv: string[]): number {
       }
       if (!DATA.test(file) || /\.schema\.json$/i.test(file)) continue;
       read++;
-      const text = readFileSync(file, 'utf8');
-      const r = convertMultiplyText(text, { format: fmt(file), from, to: VERSION, unversioned, since });
-      for (const e of r.errors) {
-        failed++;
-        console.log(`error          ${file}: ${e}`);
-      }
-      done.push({ file, docs: r.documents });
-      if (!check && r.changed) writeFileSync(file, r.text);
+      data.push({ file, text: readFileSync(file, 'utf8') });
     }
   }
+  const options = (file: string, holdTags: string[] = []) => ({ format: fmt(file), from, to: VERSION, unversioned, since, holdTags });
+  // The SetByCaller tags that feed a converted Multiply: a save holding one is left for a person.
+  const tags = [
+    ...new Set(
+      data.flatMap(({ file, text }) =>
+        convertMultiplyText(text, options(file)).documents.flatMap((x) => (x.status === 'convert' ? x.sites : []).flatMap((s) => (s.dataTag ? [s.dataTag] : []))),
+      ),
+    ),
+  ];
+  for (const { file, text } of data) {
+    const r = convertMultiplyText(text, options(file, tags));
+    for (const e of r.errors) {
+      failed++;
+      console.log(`error          ${file}: ${e}`);
+    }
+    for (const d of r.documents) for (const l of d.mentions) code.push(`code           ${file}:${l}  mentions Multiply: read by hand`);
+    done.push({ file, held: r.held, docs: r.documents });
+    if (!check && r.changed) writeFileSync(file, r.text);
+  }
 
-  const tags = new Set(done.flatMap((d) => d.docs.flatMap((x) => (x.status === 'convert' ? x.sites : []).flatMap((s) => (s.dataTag ? [s.dataTag] : [])))));
   let convert = 0;
   let person = 0;
+  let byHand = 0;
   let unv = 0;
   let already = 0;
   let stamped = 0;
   let unvConverted = 0;
   const verb = check ? 'would convert ' : 'converted     ';
-  for (const { file, docs } of done) {
+  for (const { file, held, docs } of done) {
     for (const d of docs) {
       const where = docs.length > 1 ? `${file} [document ${d.index}]` : file;
       const n = d.sites.length;
@@ -308,9 +386,10 @@ function multiplyMain(argv: string[]): number {
             console.log(`needs a person ${file}:${s.line}  ${who}  ${s.reason}`);
             continue;
           }
-          convert++;
           const what = s.kind === 'attributeBased' ? `AttributeBased: postMultiplyAdditive ${s.from} -> ${s.to}` : `value ${s.from} -> ${s.to}`;
-          console.log(`${verb} ${file}:${s.line}  ${who}  ${what}${s.comment ? `   # ${s.comment}` : ''}`);
+          if (held) byHand++;
+          else convert++;
+          console.log(`${held ? 'by hand       ' : verb} ${file}:${s.line}  ${who}  ${what}${s.comment ? `   # ${s.comment}` : ''}`);
         }
       } else if (n && d.status === 'unversioned') {
         unv += n;
@@ -325,15 +404,12 @@ function multiplyMain(argv: string[]): number {
       } else if (d.status === 'oldSpelling') {
         console.log(`old spelling   ${where}  run ugas-migrate first`);
       }
-      if (['gc_snapshot', 'world_save'].includes(d.type ?? '')) {
-        for (const k of d.setByCallerKeys) {
-          if (tags.has(k)) {
-            person++;
-            console.log(`needs a person ${where}  setByCallerMagnitudes ${k} feeds a Multiply: old + 1`);
-          }
-        }
+      for (const k of d.heldKeys) {
+        person++;
+        console.log(`needs a person ${where}  setByCallerMagnitudes ${k} feeds a Multiply: old + 1`);
       }
     }
+    if (held) console.log(`left as it is  ${file}  needs a person: convert the whole file by hand, then change its $schema version by hand`);
   }
   if (stamped) console.log(`${check ? 'would stamp' : 'stamped'}    ${stamped} document(s) from ${fromTag} to v${bareVersion(VERSION)}`);
   for (const l of code) console.log(l);
@@ -341,7 +417,7 @@ function multiplyMain(argv: string[]): number {
     console.log(`warning        ${unvConverted} unversioned document(s) converted: a second run would convert them again; prove the result with --verify`);
   }
   console.log(
-    `${read} file(s) read, ${convert + person + unv + already} Multiply modifier(s): ${convert} to convert, ${person} need a person, ${unv} unversioned, ${already} already converted, ${code.length} line(s) of code to read`,
+    `${read} file(s) read, ${convert + person + byHand + unv + already} Multiply modifier(s): ${convert} to convert, ${person} need a person, ${byHand} by hand in a file left for a person, ${unv} unversioned, ${already} already converted, ${code.length} line(s) of code to read`,
   );
   if (failed) return 1;
   if (check) return convert || person || stamped ? 1 : 0;

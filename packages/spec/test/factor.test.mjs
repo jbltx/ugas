@@ -9,7 +9,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { VERSION } from '../build/dist/index.js';
-import { compareVersions, convertMultiplyDocument, convertMultiplyText, plusOne, refuseFrom } from '../build/dist/format/index.js';
+import { compareVersions, convertMultiplyDocument, convertMultiplyText, multiplyFactorSince, plusOne, refuseFrom } from '../build/dist/format/index.js';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = path.join(PKG, 'build', 'dist', 'format', 'cli.js');
@@ -208,7 +208,58 @@ modifiers:
   assert.equal(sites.length, 6);
   assert.ok(sites.every((s) => s.kind === 'person'));
   assert.equal(sites[2].dataTag, 'Data.Scale');
-  assert.equal(r.text, text.replace(OLD, `v${VERSION}`), 'only the stamp changes');
+  assert.equal(r.held, true);
+  assert.equal(r.text, text, 'the file is left whole, not even stamped');
+  assert.ok(r.documents.every((d) => !d.stamped));
+});
+
+test('F1: a file with one site for a person is left whole; the other files are converted', () => {
+  const mixed = `$schema: ${url(OLD)}\nname: M\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: 0.5}\n  - {attribute: B, operation: Multiply, magnitude: &m 0.5}\n---\n$schema: ${url(OLD, 'attribute_set')}\nname: S\n`;
+  const r = convertMultiplyText(mixed, opts());
+  assert.equal(r.held, true);
+  assert.equal(r.changed, false);
+  assert.equal(r.text, mixed);
+  const fine = convertMultiplyText(`$schema: ${url(OLD)}\nname: F\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: 0.5}\n`, opts());
+  assert.equal(fine.held, false);
+  assert.match(fine.text, /magnitude: 1\.5/);
+});
+
+test('F2: a save whose setByCallerMagnitudes key feeds a Multiply is held; another save is stamped', () => {
+  const save = (k) => `$schema: ${url(OLD, 'gc_snapshot')}\nsetByCallerMagnitudes:\n  ${k}: 0.5\n`;
+  const held = convertMultiplyText(save('Data.Scale'), opts({ holdTags: ['Data.Scale'] }));
+  assert.equal(held.held, true);
+  assert.equal(held.text, save('Data.Scale'));
+  assert.deepEqual(held.documents[0].heldKeys, ['Data.Scale']);
+  const free = convertMultiplyText(save('Data.Other'), opts({ holdTags: ['Data.Scale'] }));
+  assert.equal(free.held, false);
+  assert.equal(free.text, save('Data.Other').replace(OLD, `v${VERSION}`));
+});
+
+test('F5: a curve of any form needs a person in both modes; no space before the colon without a name', () => {
+  const text = `$schema: ${url(OLD)}\nname: P\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: {type: ScalableFloat, value: 0.5, curve: {points: [[0, 1]]}}}\n  - {attribute: A, operation: Multiply, magnitude: {type: CustomCalculation}}\n  - {attribute: A, operation: Multiply, magnitude: {type: SetByCaller}}\n`;
+  const sites = convertMultiplyText(text, opts()).documents[0].sites;
+  assert.ok(sites.every((s) => s.kind === 'person'));
+  assert.match(sites[0].reason, /^curve: every out \+ 1/);
+  assert.match(sites[1].reason, /^CustomCalculation: /);
+  assert.match(sites[2].reason, /^SetByCaller: /);
+  const o = convertMultiplyDocument({
+    modifiers: [
+      { operation: 'Multiply', magnitude: { type: 'ScalableFloat', value: 0.5, curve: { points: [] } } },
+      { operation: 'Multiply', magnitude: { type: 'CustomCalculation' } },
+    ],
+  });
+  assert.equal(o.converted, 0);
+  assert.match(o.person[0], /: curve: every out \+ 1/);
+  assert.match(o.person[1], /: CustomCalculation: /);
+});
+
+test('F6: the cut is exported from @ugas/spec/format', () => {
+  assert.equal(multiplyFactorSince, STEPS.multiplyFactor.since);
+});
+
+test('F8: a string value that mentions Multiply is listed, an operation value is not', () => {
+  const text = `$schema: ${url(OLD)}\nname: D\ndescription: Multiply 0.5 for +50%\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: 0.5}\n`;
+  assert.deepEqual(convertMultiplyText(text, opts()).documents[0].mentions, [3]);
 });
 
 test('unversioned documents are untouched without the flag, converted with it', () => {
@@ -284,15 +335,15 @@ test('cli: --from is required; --check changes nothing; a run converts; --verify
   assert.equal(cli(['--verify', before, 'data'], work).status, 2, '--verify needs --from too');
   const ok = cli(['--from', OLD, '--unversioned', '--verify', before, 'data'], work);
   assert.equal(ok.status, 0, ok.stdout);
-  assert.match(ok.stdout, /2 file\(s\) compared: 2 agree, 0 differ/);
+  assert.match(ok.stdout, /2 file\(s\) compared \(0 do not parse, 0 with other differences\), 2 Multiply site\(s\) compared: 2 \+ 1, 0 left as they were, 0 wrong/);
 
   // A missed one (+0) and one converted twice (+2).
   writeFileSync(path.join(work, 'data', 'a.yaml'), readFileSync(path.join(before, 'data', 'a.yaml'), 'utf8'));
   writeFileSync(path.join(work, 'data', 'b.json'), '{"name": "B", "modifiers": [{"attribute": "X", "operation": "Multiply", "magnitude": 1.75}]}\n');
   const bad = cli(['--from', OLD, '--unversioned', '--verify', before, 'data'], work);
   assert.equal(bad.status, 1);
-  assert.match(bad.stdout, /differs +data\/a\.yaml \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+0 /);
-  assert.match(bad.stdout, /differs +data\/b\.json \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+2 /);
+  assert.match(bad.stdout, /differs +data\/a\.yaml \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+0, expected \+1/);
+  assert.match(bad.stdout, /differs +data\/b\.json \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+2, expected \+1/);
 });
 
 test('cli: --verify applies the guard of the run: a document it leaves is expected as it was', () => {
@@ -312,12 +363,78 @@ test('cli: --verify applies the guard of the run: a document it leaves is expect
 
   const ok = cli(['--from', OLD, '--unversioned', '--verify', before, 'data'], work);
   assert.equal(ok.status, 0, ok.stdout);
-  assert.match(ok.stdout, /2 file\(s\) compared: 2 agree, 0 differ/);
+  assert.match(ok.stdout, /2 Multiply site\(s\) compared: 1 \+ 1, 1 left as they were, 0 wrong/);
 
   // Without --unversioned the run would not have converted a.yaml: --verify says so.
   const strict = cli(['--from', OLD, '--verify', before, 'data'], work);
   assert.equal(strict.status, 1, strict.stdout);
-  assert.match(strict.stdout, /differs +data\/a\.yaml \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+1 /);
+  assert.match(strict.stdout, /differs +data\/a\.yaml \[document 0\] at \$\.modifiers\[0\]\.magnitude +delta \+1, expected \+0/);
+});
+
+test('cli F1: a file mixing a convertible and an anchored site is left byte-identical and listed on every run', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  mkdirSync(path.join(dir, 'data'));
+  const mixed = 'name: M\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: 0.5}\n  - {attribute: B, operation: Multiply, magnitude: &m 0.25}\n';
+  writeFileSync(path.join(dir, 'data', 'm.yaml'), mixed);
+  writeFileSync(path.join(dir, 'data', 'f.yaml'), 'name: F\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: 0.5}\n');
+  const person = (out) => out.split('\n').filter((l) => l.startsWith('needs a person'));
+  const first = cli(['--from', OLD, '--unversioned', 'data'], dir);
+  assert.equal(first.status, 1, first.stdout);
+  assert.equal(readFileSync(path.join(dir, 'data', 'm.yaml'), 'utf8'), mixed, 'byte-identical');
+  assert.match(readFileSync(path.join(dir, 'data', 'f.yaml'), 'utf8'), /magnitude: 1\.5/);
+  assert.match(first.stdout, /by hand +data\/m\.yaml:3 +M A +value 0\.5 -> 1\.5/);
+  assert.match(first.stdout, /left as it is +data\/m\.yaml +needs a person/);
+  assert.equal(person(first.stdout).length, 1);
+  assert.match(person(first.stdout)[0], /data\/m\.yaml:4 +M B +a magnitude behind a YAML anchor/);
+  const second = cli(['--from', OLD, '--unversioned', 'data'], dir);
+  assert.equal(second.status, 1);
+  assert.deepEqual(person(second.stdout), person(first.stdout));
+  assert.equal(readFileSync(path.join(dir, 'data', 'm.yaml'), 'utf8'), mixed);
+});
+
+test('cli F2: a save whose key feeds a SetByCaller Multiply is not stamped and stays listed', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  mkdirSync(path.join(dir, 'data'));
+  const save = `$schema: ${url(OLD, 'gc_snapshot')}\nsetByCallerMagnitudes:\n  Data.Scale: 0.5\n`;
+  writeFileSync(path.join(dir, 'data', 'e.yaml'), 'name: E\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: {type: SetByCaller, dataTag: Data.Scale}}\n');
+  writeFileSync(path.join(dir, 'data', 's.yaml'), save);
+  const r = cli(['--from', OLD, '--unversioned', 'data'], dir);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /needs a person +data\/s\.yaml +setByCallerMagnitudes Data\.Scale feeds a Multiply/);
+  assert.equal(readFileSync(path.join(dir, 'data', 's.yaml'), 'utf8'), save);
+});
+
+test('cli F3: --verify checks every Multiply, prints other differences without failing, fails on 0 files', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  const before = path.join(dir, 'before');
+  const work = path.join(dir, 'work');
+  for (const root of [before, work]) mkdirSync(path.join(root, 'data'), { recursive: true });
+  writeFileSync(path.join(before, 'data', 'a.yaml'), 'name: A\ntitle: Old\nmodifiers:\n  - {attribute: X, operation: Multiply, magnitude: 0.5}\n  - {attribute: Y, operation: Multiply, magnitude: 0.5}\n');
+  // A title edited by hand, the first site converted twice and the second right.
+  writeFileSync(path.join(work, 'data', 'a.yaml'), 'name: A\ntitle: New\nmodifiers:\n  - {attribute: X, operation: Multiply, magnitude: 2.5}\n  - {attribute: Y, operation: Multiply, magnitude: 1.5}\n');
+  const bad = cli(['--from', OLD, '--unversioned', '--verify', before, 'data'], work);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /other +data\/a\.yaml \[document 0\] at \$\.title +was "Old", now "New"/);
+  assert.match(bad.stdout, /modifiers\[0\]\.magnitude +delta \+2, expected \+1/);
+  assert.match(bad.stdout, /1 file\(s\) compared \(0 do not parse, 1 with other differences\), 2 Multiply site\(s\) compared: 1 \+ 1, 0 left as they were, 1 wrong/);
+  writeFileSync(path.join(work, 'data', 'a.yaml'), 'name: A\ntitle: New\nmodifiers:\n  - {attribute: X, operation: Multiply, magnitude: 1.5}\n  - {attribute: Y, operation: Multiply, magnitude: 1.5}\n');
+  const ok = cli(['--from', OLD, '--unversioned', '--verify', before, 'data'], work);
+  assert.equal(ok.status, 0, ok.stdout);
+  const none = cli(['--from', OLD, '--unversioned', '--verify', path.join(dir, 'nowhere'), 'data'], work);
+  assert.equal(none.status, 1);
+  assert.match(none.stdout, /^0 file\(s\) compared/m);
+});
+
+test('cli F8, F9: prose in data is a code line; the help says every document at --from is stamped', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'ugas-multiply-'));
+  mkdirSync(path.join(dir, 'data'));
+  writeFileSync(path.join(dir, 'data', 'd.yaml'), 'name: D\ndescription: a Multiply of 0.5 is +50%\nmodifiers:\n  - {attribute: A, operation: Multiply, magnitude: 0.5}\n');
+  const r = cli(['--from', OLD, '--unversioned', '--check', 'data'], dir);
+  assert.match(r.stdout, /code +data\/d\.yaml:2 +mentions Multiply: read by hand/);
+  assert.doesNotMatch(r.stdout, /d\.yaml:4 +mentions/);
+  const help = cli(['--help'], dir);
+  assert.match(help.stderr, /in every document at --from of every file it converts, with or without a Multiply, except\nthe files left for a person/);
+  assert.match(help.stderr, /PATH \(relative to the current folder\) is read as DIR\/PATH/);
 });
 
 test('--from at or above the cut is refused', () => {

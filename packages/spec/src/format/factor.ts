@@ -14,9 +14,20 @@
  * guard: a document is converted only when its `$schema` names the version given as `from`,
  * and the same edit rewrites that version to this package's version (the stamp). Documents
  * with no versioned `$schema` are converted only when `unversioned` is set.
+ *
+ * A file is converted whole or not at all: when one of its converted documents holds a
+ * magnitude a person must convert (or a save of it holds a `holdTags` key), nothing of the
+ * file changes, not even the stamp, so the next run finds it at `from` and lists it again.
  */
 import { isAlias, isMap, isScalar, isSeq, parseAllDocuments, type Node as YNode, type Pair, type Scalar, type YAMLMap } from 'yaml';
 import { documentType } from './convert.js';
+import steps from './steps.json' with { type: 'json' };
+
+/**
+ * The first release in which a `Multiply` magnitude is a factor (`steps.json` `since`), or
+ * null before that release: a runtime reads it instead of writing the version down.
+ */
+export const multiplyFactorSince: string | null = (steps as { multiplyFactor: { since: string | null } }).multiplyFactor.since;
 
 /** A `Multiply` magnitude, as the conversion sees it. */
 export interface MultiplySite {
@@ -65,11 +76,17 @@ export interface MultiplyDocumentReport {
   type: string | null;
   /** For a save document: the keys of its `setByCallerMagnitudes` maps. */
   setByCallerKeys: string[];
+  /** For a save document: the keys among `holdTags` (each feeds a `Multiply`). */
+  heldKeys: string[];
+  /** Lines of string values (not an `operation`) that mention `Multiply` as a word: prose to read. */
+  mentions: number[];
 }
 
 export interface MultiplyTextResult {
   text: string;
   changed: boolean;
+  /** True when the file is left whole for a person (see the module comment). */
+  held: boolean;
   documents: MultiplyDocumentReport[];
   errors: string[];
 }
@@ -85,11 +102,14 @@ export interface MultiplyTextOptions {
   unversioned?: boolean;
   /** The first release in which `Multiply` is a factor, or null before it is released. */
   since?: string | null;
+  /** `setByCaller` keys that feed a `Multiply`: a save document holding one holds its file. */
+  holdTags?: string[];
 }
 
 const NUMBER = /^([-+]?)(\d*)(?:\.(\d*))?(?:[eE]([-+]?\d+))?$/;
 const SCHEMA_URL = /^https:\/\/ugas\.jbltx\.com\/(v?\d[^/]*)\/schemas\/[a-z_]+\.(?:json|ya?ml)$/;
 const PLACEHOLDER = '%%UGAS_VERSION%%';
+const SAVES = ['gc_snapshot', 'world_save'];
 
 /**
  * `token + 1`, in decimal on the written token: `0.1` gives `1.1`, `-0.6` gives `0.4`,
@@ -170,20 +190,23 @@ export interface MultiplyDocumentResult {
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/** `what name`, or `what` alone when the name is not a non-empty string. */
+const named = (what: string, name: unknown) => (typeof name === 'string' && name ? `${what} ${name}` : what);
+
 /** Why a magnitude cannot be converted by a tool, or null when it can. */
 function personReason(mag: unknown): string | null {
   if (typeof mag === 'number') return null;
   if (!isObject(mag)) return typeof mag === 'string' ? 'a number written as a string' : 'no magnitude';
   const type = mag.type;
   if (type === 'ScalableFloat') {
-    if ('curve' in mag) return `curve ${String(mag.curve)}: every out + 1${'value' in mag ? ', with the value folded in' : ''}`;
+    if ('curve' in mag) return `${named('curve', mag.curve)}: every out + 1${'value' in mag ? ', with the value folded in' : ''}`;
     return typeof mag.value === 'number' ? null : 'a ScalableFloat value that is not a number';
   }
   if (type === 'AttributeBased') {
     return mag.postMultiplyAdditive === undefined || typeof mag.postMultiplyAdditive === 'number' ? null : 'a postMultiplyAdditive that is not a number';
   }
-  if (type === 'SetByCaller') return `SetByCaller ${String(mag.dataTag)}: the caller must set old + 1`;
-  if (type === 'CustomCalculation') return `CustomCalculation ${String(mag.calculatorClass)}: the calculator must return old + 1`;
+  if (type === 'SetByCaller') return `${named('SetByCaller', mag.dataTag)}: the caller must set old + 1`;
+  if (type === 'CustomCalculation') return `${named('CustomCalculation', mag.calculatorClass)}: the calculator must return old + 1`;
   return `magnitude type ${String(type)}`;
 }
 
@@ -295,12 +318,17 @@ interface Found {
   edits: Edit[];
   oldSpelling: boolean;
   setByCallerKeys: string[];
+  mentions: number[];
 }
 
 /** Find the `Multiply` modifiers of one document and the edits that convert them. */
 function scan(text: string, root: YNode | null | undefined, json: boolean): Found {
-  const found: Found = { sites: [], edits: [], oldSpelling: false, setByCallerKeys: [] };
-  const walk = (n: YNode | null | undefined, names: string[]) => {
+  const found: Found = { sites: [], edits: [], oldSpelling: false, setByCallerKeys: [], mentions: [] };
+  const walk = (n: YNode | null | undefined, names: string[], key: unknown = null) => {
+    if (isScalar(n) && typeof n.value === 'string' && /\bMultiply\b/.test(n.value) && key !== 'operation' && key !== 'Operation') {
+      found.mentions.push(lineOf(text, (n.range as number[])[0]));
+      return;
+    }
     if (isSeq(n)) {
       for (const i of n.items) walk(i as YNode, names);
       return;
@@ -314,7 +342,7 @@ function scan(text: string, root: YNode | null | undefined, json: boolean): Foun
       for (const p of sbc.value.items as Pair<YNode, YNode | null>[]) if (isScalar(p.key)) found.setByCallerKeys.push(String(p.key.value));
     }
     if (scalarString(n, 'operation') === 'Multiply') modifier(n, here);
-    for (const p of n.items as Pair<YNode, YNode | null>[]) walk(p.value, here);
+    for (const p of n.items as Pair<YNode, YNode | null>[]) walk(p.value, here, isScalar(p.key) ? p.key.value : null);
   };
 
   const modifier = (mod: YAMLMap, names: string[]) => {
@@ -346,9 +374,12 @@ function scan(text: string, root: YNode | null | undefined, json: boolean): Foun
       if (p.value && (isAlias(p.value) || p.value.anchor)) return person(magAt, 'a magnitude behind a YAML anchor or alias');
     }
     if (type === 'ScalableFloat') {
-      const curve = scalarString(mag, 'curve');
+      const curve = get(mag, 'curve');
       const value = get(mag, 'value');
-      if (curve !== null) return person(magAt, `curve ${curve}: every out + 1${value ? ', with the value folded in' : ''} (see the migration note)`);
+      if (curve) {
+        const name = isScalar(curve.value) ? curve.value.value : null;
+        return person(magAt, `${named('curve', name)}: every out + 1${value ? ', with the value folded in' : ''} (see the migration note)`);
+      }
       const tok = numberToken(text, value?.value);
       return tok ? edit(tok, 'static') : person(magAt, 'a ScalableFloat value that is not a plain number');
     }
@@ -365,9 +396,9 @@ function scan(text: string, root: YNode | null | undefined, json: boolean): Foun
     }
     if (type === 'SetByCaller') {
       const tag = scalarString(mag, 'dataTag') ?? '';
-      return person(magAt, `SetByCaller ${tag}: the caller must set old + 1`, { dataTag: tag });
+      return person(magAt, `${named('SetByCaller', tag)}: the caller must set old + 1`, { dataTag: tag });
     }
-    if (type === 'CustomCalculation') return person(magAt, `CustomCalculation ${scalarString(mag, 'calculatorClass') ?? ''}: the calculator must return old + 1`);
+    if (type === 'CustomCalculation') return person(magAt, `${named('CustomCalculation', scalarString(mag, 'calculatorClass'))}: the calculator must return old + 1`);
     return person(magAt, type ? `magnitude type ${type}` : 'a magnitude with no type');
   };
 
@@ -377,7 +408,8 @@ function scan(text: string, root: YNode | null | undefined, json: boolean): Foun
 
 /**
  * Convert the `Multiply` magnitudes of the documents of one file, by the version guard, and
- * stamp `$schema` of every document at `from` with `to`.
+ * stamp `$schema` of every document at `from` with `to` (with or without a `Multiply`), unless
+ * the file is held for a person: then nothing changes.
  */
 export function convertMultiplyText(text: string, options: MultiplyTextOptions): MultiplyTextResult {
   const json = options.format === 'json';
@@ -430,11 +462,18 @@ export function convertMultiplyText(text: string, options: MultiplyTextOptions):
         }
       }
     }
-    documents.push({ index, version, status, sites: found.sites, stamped, type, setByCallerKeys: found.setByCallerKeys });
+    const hold = new Set(options.holdTags ?? []);
+    const heldKeys = SAVES.includes(type ?? '') ? found.setByCallerKeys.filter((k) => hold.has(k)) : [];
+    documents.push({ index, version, status, sites: found.sites, stamped, type, setByCallerKeys: found.setByCallerKeys, heldKeys, mentions: found.mentions });
   });
-  if (errors.length) return { text, changed: false, documents, errors };
+  if (errors.length) return { text, changed: false, held: false, documents, errors };
+  const held = documents.some((d) => d.heldKeys.length || (d.status === 'convert' && d.sites.some((s) => s.kind === 'person')));
+  if (held) {
+    for (const d of documents) d.stamped = false;
+    return { text, changed: false, held, documents, errors };
+  }
   const out = applyEdits(text, edits);
-  return { text: out, changed: out !== text, documents, errors };
+  return { text: out, changed: out !== text, held, documents, errors };
 }
 
 /**

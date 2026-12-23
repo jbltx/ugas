@@ -68,13 +68,22 @@ change (`0.5` was +50%). Old data still validates, so convert it once, in this o
 2. Run `npx -p @ugas/spec ugas-migrate multiply --from <your current $schema version> --check <data folders>`
    and read the list.
 3. Run it again without `--check`. Add `--unversioned` only for folders whose documents carry
-   no versioned `$schema`, named one by one. Convert the `needs a person` and `code` lines by
-   hand.
+   no versioned `$schema`, named one by one. The tool rewrites the `$schema` version of every
+   document at `--from` in each file it converts, with or without a `Multiply`. A file with a
+   `needs a person` line (a curve, `SetByCaller`, `CustomCalculation`, a value behind a YAML
+   anchor or written as a string, a save whose `setByCallerMagnitudes` key feeds a `Multiply`)
+   is left entirely as it is, and every run lists it again and exits 1: convert the whole file
+   by hand (its `by hand` lines give the new values) and change its `$schema` version by hand.
+   Read the `code` lines too: code files, and string values in data such as a description.
 4. Run `ugas-migrate multiply --from <same version> [--unversioned] --verify <the tree before> <data folders>`
-   against the commit before (`git archive <commit> | tar -x -C <dir>`). Paste its last line in
-   the pull request.
+   against the commit before (`git archive <commit> | tar -x -C <dir>`): `<dir>` holds the same
+   relative paths as the data folders. It checks every `Multiply` (`+ 1`, or `+ 0` where the
+   guard leaves it), prints other differences as `other` lines without failing, and exits 1 when
+   a `Multiply` is wrong or no file was compared. Paste its last line in the pull request.
 5. Change the runtime (aggregator, Instant write, calculation result, cost check) in the same
-   pull request, and run the corpora of the new package.
+   pull request, and run the corpora of the new package. Results of converted data are equal
+   up to floating-point rounding for every converted `Multiply`: the old `1 + (-0.7)` is
+   `0.30000000000000004`, the new `0.3` is exact.
 
 ## Validating an entity offline
 
