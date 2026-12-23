@@ -230,3 +230,55 @@ test('longForm leaves two spellings of a name or a base value as written', () =>
   const nested = longForm({ kind: 'AttributeSet', name: 'S', attributes: [{ id: 'A', defaultBaseValue: 1 }] });
   assert.deepEqual(nested.attributes[0], { id: 'A', defaultBaseValue: 1 });
 });
+
+test('longForm writes attributes as a mapping as the list, in the order the keys are written', () => {
+  const set = longForm({ kind: 'AttributeSet', id: 'Vitals', attributes: { MaxHealth: { default: 100 }, Health: { base: 100, min: 0, max: 'Vitals.MaxHealth' }, Stamina: { initial: 30 } } });
+  assert.equal(set.name, 'Vitals');
+  assert.deepEqual(set.attributes, [
+    { name: 'MaxHealth', defaultBaseValue: 100 },
+    { name: 'Health', defaultBaseValue: 100, min: 0, max: 'MaxHealth' },
+    { name: 'Stamina', defaultBaseValue: 30 },
+  ]);
+  assert.equal(validate(set), true);
+  assert.deepEqual(longForm(set), set, 'expanding twice changes nothing');
+  const fixture = longForm(load('attribute_set_attributes_mapping.yaml'), 'attribute_set');
+  assert.deepEqual(fixture.attributes.map((a) => a.name), ['MaxHealth', 'Health', 'Stamina']);
+  assert.equal(validate(fixture), true);
+});
+
+test('longForm writes a controller entry set as name and initial as attributes', () => {
+  const gc = longForm({ kind: 'Controller', id: 'GC', attributeSets: ['A', { set: 'B', initial: { X: 1, 'B.Y': 2 } }, { name: 'C', initial: { Z: 3 } }, { set: 'D', attributes: [{ name: 'W', baseValue: 4 }] }] });
+  assert.deepEqual(gc.attributeSets, [
+    { name: 'A' },
+    { name: 'B', attributes: [{ name: 'X', baseValue: 1 }, { name: 'Y', baseValue: 2 }] },
+    { name: 'C', attributes: [{ name: 'Z', baseValue: 3 }] },
+    { name: 'D', attributes: [{ name: 'W', baseValue: 4 }] },
+  ]);
+  assert.equal(validate(gc), true);
+  assert.deepEqual(longForm(gc), gc, 'expanding twice changes nothing');
+  const fixture = longForm(load('controller_set_initial.yaml'), 'gameplay_controller');
+  assert.equal(validate(fixture), true);
+  assert.deepEqual(longForm(fixture, 'gameplay_controller'), fixture);
+});
+
+test('longForm writes a tag entry name as tag', () => {
+  const reg = longForm({ kind: 'TagRegistry', tags: ['A.B', { tag: 'C' }, { name: 'D.E', description: 'x' }] });
+  assert.deepEqual(reg.tags, [{ tag: 'A.B' }, { tag: 'C' }, { tag: 'D.E', description: 'x' }]);
+  assert.deepEqual(Object.keys(reg.tags[2]), ['tag', 'description']);
+  assert.equal(validate(reg), true);
+  const fixture = longForm(load('tag_registry_name_entries.yaml'), 'gameplay_tag');
+  assert.equal(validate(fixture), true);
+  assert.deepEqual(longForm(fixture, 'gameplay_tag'), fixture);
+});
+
+test('longForm leaves an invalid mapping, entry or tag as written', () => {
+  const named = { Health: { name: 'Health', default: 1 } };
+  assert.deepEqual(longForm({ kind: 'AttributeSet', name: 'S', attributes: named }).attributes, named);
+  assert.deepEqual(longForm({ kind: 'AttributeSet', name: 'S', attributes: { Health: 100 } }).attributes, { Health: 100 });
+  const gc = longForm({ kind: 'Controller', name: 'GC', attributeSets: [{ name: 'A', set: 'A' }, { set: 'B', initial: { X: 1 }, attributes: [] }] });
+  assert.deepEqual(gc.attributeSets, [{ name: 'A', set: 'A' }, { name: 'B', initial: { X: 1 }, attributes: [] }]);
+  assert.equal(validate(gc), false);
+  const reg = longForm({ kind: 'TagRegistry', tags: [{ tag: 'A', name: 'A' }] });
+  assert.deepEqual(reg.tags, [{ tag: 'A', name: 'A' }]);
+  assert.equal(validate(reg), false);
+});

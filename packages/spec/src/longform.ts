@@ -203,6 +203,21 @@ const hasRootId = (type: EntityType): boolean => Object.hasOwn(((schemas[type] a
 /** An attribute's other spellings of `defaultBaseValue` (§5.7). */
 const BASE_VALUE_SPELLINGS = ['default', 'base', 'initial'] as const;
 
+/** `attributes` written as a mapping (§6.5) as its list, each value named by its key, in written order; undefined when a value is not an object or writes `name`. */
+function keyedAttributes(attributes: Dict): unknown[] | undefined {
+  const values = Object.values(attributes);
+  if (!values.every((v) => isDict(v) && !('name' in v))) return undefined;
+  return Object.entries(attributes).map(([name, v]) => ({ name, ...(v as Dict) }));
+}
+
+/** A controller's `attributeSets` entry with `set` as `name` and `initial` as `attributes` (§4.6); a key written beside the one it stands for is left as written. */
+function setEntryForms(entry: unknown): unknown {
+  if (!isDict(entry)) return entry;
+  const e = renamed(entry, ['set'], 'name');
+  if (!isDict(e.initial) || 'attributes' in e) return e;
+  return replaceKey(e, 'initial', { attributes: Object.entries(e.initial).map(([name, baseValue]) => ({ name, baseValue })) });
+}
+
 /** Qualified attribute names (§6.5) of the other types, written by the attribute's name alone. */
 function bareNames(d: Dict, type: EntityType): Dict {
   if (type === 'attribute_set' && Array.isArray(d.attributes)) {
@@ -253,6 +268,12 @@ function finish(doc: unknown, type: EntityType, written: unknown): unknown {
   let d = doc as Record<string, unknown>;
   if (typeof d.kind === 'string' && Object.hasOwn(SHORT_KINDS, d.kind)) d.kind = SHORT_KINDS[d.kind];
   if (hasRootId(type)) d = renamed(d, ['id'], 'name');
+  if (type === 'attribute_set' && isDict(d.attributes)) {
+    const listed = keyedAttributes(d.attributes);
+    if (listed) d = { ...d, attributes: listed };
+  }
+  if (type === 'gameplay_controller' && Array.isArray(d.attributeSets)) d = { ...d, attributeSets: d.attributeSets.map(setEntryForms) };
+  if (type === 'gameplay_tag' && Array.isArray(d.tags)) d = { ...d, tags: d.tags.map((t) => (isDict(t) ? renamed(t, ['name'], 'tag') : t)) };
   if (type === 'attribute_set' && Array.isArray(d.attributes)) {
     d = { ...d, attributes: d.attributes.map((a) => (isDict(a) ? renamed(a, BASE_VALUE_SPELLINGS, 'defaultBaseValue') : a)) };
   }
@@ -309,7 +330,10 @@ function finish(doc: unknown, type: EntityType, written: unknown): unknown {
  * `durationPolicy` and `duration`, and a period's `seconds` its `period`; a root `description`
  * moves under `metadata`; an attribute reference `Set.Attribute` becomes `Attribute` (the
  * reference check, not this function, checks the set); a root `id` becomes `name`, and an
- * attribute's `default`, `base` or `initial` its `defaultBaseValue`. A document that writes two
+ * attribute's `default`, `base` or `initial` its `defaultBaseValue`; `attributes` written as a
+ * mapping becomes the list, each value with `name` set to its key, in the order written; a
+ * controller's `attributeSets` entry's `set` becomes `name` and its `initial` becomes
+ * `attributes`; a tag entry's `name` becomes `tag`. A document that writes two
  * spellings of one key is left as written there. `type` defaults to the document's own type (its
  * `kind`, else its `$schema`). Returns a new value; the input is not changed.
  */

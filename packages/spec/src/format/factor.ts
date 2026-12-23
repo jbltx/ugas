@@ -334,7 +334,8 @@ function scan(text: string, root: YNode | null | undefined, json: boolean): Foun
       return;
     }
     if (!isMap(n)) return;
-    const name = scalarString(n, 'name');
+    // A site is labelled by the nearest enclosing name, or by an id, another spelling of it (§1.3).
+    const name = scalarString(n, 'name') ?? scalarString(n, 'id');
     const here = name ? [...names, name] : names;
     if (scalarString(n, 'Operation') === 'Multiply') found.oldSpelling = true;
     const sbc = get(n, 'setByCallerMagnitudes');

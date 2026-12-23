@@ -383,6 +383,14 @@ form of an entry with only `name`, `abilityClass` or `effectClass`: `- GE_Regen`
 `- effectClass: GE_Regen`. A short form is the same document as its long form, so a runtime MUST
 read them alike.
 
+An `attributeSets` entry MAY write `set` in place of `name`: it is another spelling of the
+entry's `name`, and an entry does not write both. It MAY write `initial` in place of `attributes`:
+a mapping from an Attribute name to a number, the short form of one `{name, baseValue}` per key,
+in the order written. `{set: Vitals, initial: {Health: 100}}` is
+`{name: Vitals, attributes: [{name: Health, baseValue: 100}]}`. An entry does not write both
+`initial` and `attributes`. A key of `initial` names an Attribute like a `name` of `attributes`,
+so it MAY be written `Set.Attribute` (§6.5).
+
 `team` is the team every GC created from the configuration is on, unless a scene placement or the
 creating code names another (§17.2). It decides who is `Allied`, `Hostile` and `Neutral` to the GC
 in spatial queries, and it is never part of a save (§14).

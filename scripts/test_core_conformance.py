@@ -1078,6 +1078,21 @@ check("an attribute's default, base or initial is its defaultBaseValue; two spel
           {"name": "A", "defaultBaseValue": 1}, {"name": "B", "defaultBaseValue": 2, "max": 9},
           {"name": "C", "defaultBaseValue": 3}, {"name": "D", "defaultBaseValue": 4},
           {"name": "E", "base": 5, "initial": 5}]})
+check("attributes as a mapping are the list, in written order; an invalid mapping is left as written (§6.5)",
+      R.long_form_attribute_set({"id": "S", "attributes": {"B": {"default": 2, "max": 9}, "A": {"base": 1}}})
+      == {"name": "S", "attributes": [{"name": "B", "defaultBaseValue": 2, "max": 9},
+                                      {"name": "A", "defaultBaseValue": 1}]}
+      and R.long_form_attribute_set({"name": "S", "attributes": {"A": 1}}) == {"name": "S", "attributes": {"A": 1}}
+      and R.long_form_attribute_set({"name": "S", "attributes": {"A": {"name": "A", "default": 1}}})
+      == {"name": "S", "attributes": {"A": {"name": "A", "default": 1}}})
+check("a controller entry's set is its name and initial its attributes; both spellings are left as written (§4.6)",
+      R.long_form_controller({"name": "GC", "attributeSets": [
+          "A", {"set": "B", "initial": {"X": 1, "B.Y": 2}}, {"name": "C", "initial": {"Z": 3}},
+          {"name": "D", "set": "D"}, {"set": "E", "initial": {"X": 1}, "attributes": []}]})
+      == {"name": "GC", "attributeSets": [
+          {"name": "A"}, {"name": "B", "attributes": [{"name": "X", "baseValue": 1}, {"name": "B.Y", "baseValue": 2}]},
+          {"name": "C", "attributes": [{"name": "Z", "baseValue": 3}]},
+          {"name": "D", "set": "D"}, {"name": "E", "initial": {"X": 1}, "attributes": []}]})
 check("a pack effect's Set.Attribute references are its attributes' names (§6.5)",
       R.bare_attributes({"name": "D", "modifiers": [
           {"attribute": "Vitals.Health", "operation": "Add",
@@ -2524,6 +2539,62 @@ with tempfile.TemporaryDirectory(prefix="ugas-genres-") as tmp:
     failures = R.run(CORPUS, genres)["failures"]
     check("a pack written with id and default runs like its long form",
           rewritten > 0 and failures == [], f"got {failures[:2]!r}")
+
+
+def three_shapes(document):
+    """A pack document rewritten in the three shapes: attributes as a mapping (§6.5), a
+    controller's attributeSets entries as {set, initial} (§4.6), tag entries as {name} (§7)."""
+    if not isinstance(document, dict):
+        return document, set()
+    kind, used = R.schema_kind(document), set()
+    if kind == "attribute_set" and isinstance(document.get("attributes"), list):
+        document = {**document, "attributes": {
+            a["name"]: {k: v for k, v in a.items() if k != "name"} for a in document["attributes"]}}
+        used.add("mapping")
+    if kind == "gameplay_controller" and isinstance(document.get("attributeSets"), list):
+        entries = []
+        for entry in document["attributeSets"]:
+            entry = {"name": entry} if isinstance(entry, str) else entry
+            entry = {("set" if k == "name" else k): v for k, v in entry.items()}
+            if isinstance(entry.get("attributes"), list) and all(
+                    set(a) == {"name", "baseValue"} for a in entry["attributes"]):
+                entry = {("initial" if k == "attributes" else k):
+                         ({a["name"]: a["baseValue"] for a in v} if k == "attributes" else v)
+                         for k, v in entry.items()}
+                used.add("initial")
+            entries.append(entry)
+        document = {**document, "attributeSets": entries}
+        used.add("set")
+    if kind == "gameplay_tag" and isinstance(document.get("tags"), list):
+        document = {**document, "tags": [
+            {("name" if k == "tag" else k): v for k, v in t.items()} if isinstance(t, dict) else {"name": t}
+            for t in document["tags"]]}
+        used.add("name")
+    return document, used
+
+
+# A pack whose attribute sets are mappings, whose controller entries are {set, initial} and
+# whose tag entries are {name} runs like the pack written the long way: every pack scenario
+# gives the same result, and the reference check finds nothing new.
+import check_example_references as REFS  # noqa: E402
+
+with tempfile.TemporaryDirectory(prefix="ugas-genres-") as tmp:
+    genres = Path(tmp) / "genres"
+    shutil.copytree(GENRES, genres)
+    shapes: set = set()
+    for path in genres.glob("*/entities/*.yaml"):
+        documents = []
+        for document in yaml.safe_load_all(path.read_text(encoding="utf-8")):
+            document, used = three_shapes(document)
+            shapes |= used
+            documents.append(document)
+        path.write_text(yaml.safe_dump_all(documents, sort_keys=False), encoding="utf-8")
+    failures = R.run(CORPUS, genres)["failures"]
+    check("a pack written in the three shapes runs like its long form",
+          shapes == {"mapping", "set", "initial", "name"} and failures == [],
+          f"shapes {sorted(shapes)}, got {failures[:2]!r}")
+    problems = [e for pack in sorted(genres.glob("*/entities")) for e in REFS.check(pack)]
+    check("a pack written in the three shapes resolves as a set", problems == [], f"got {problems[:2]!r}")
 
 # Engine scenarios of abilities granted by an effect (E37 to E52): abilities written
 # inline, an input trigger, and RemoveAbility on a grant an instance holds.

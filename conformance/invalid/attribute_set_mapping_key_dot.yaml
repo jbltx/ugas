@@ -1,0 +1,6 @@
+# label: invalid — a mapping key is an Attribute name, which holds no dot (§6.5)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
+name: Vitals
+attributes:
+  Vitals.Health:
+    default: 100

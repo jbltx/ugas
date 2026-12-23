@@ -17,12 +17,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import yaml
 from jsonschema import Draft7Validator
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_schema_bundle  # noqa: E402
+from check_example_references import load_yaml_all  # noqa: E402  (refuses a key written twice)
 
 EXPECTED = "expected.json"
 
@@ -31,7 +31,7 @@ def load_docs(path: Path):
     if path.suffix == ".json":
         import json
         return [json.loads(path.read_text(encoding="utf-8"))]
-    return [d for d in yaml.safe_load_all(path.read_text(encoding="utf-8")) if d]
+    return [d for d in load_yaml_all(path.read_text(encoding="utf-8")) if d]
 
 
 def kinds_of(bundle: dict) -> dict[str, str]:

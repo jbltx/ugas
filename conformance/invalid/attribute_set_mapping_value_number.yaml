@@ -1,0 +1,5 @@
+# label: invalid — a mapping value is an Attribute, not a number: write Health: {default: 100} (§6.5)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json
+name: Vitals
+attributes:
+  Health: 100

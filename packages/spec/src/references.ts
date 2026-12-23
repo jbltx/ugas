@@ -147,6 +147,21 @@ const entries = (v: unknown, key: string): unknown[] =>
 const get = (d: unknown, key: string): unknown => (isDict(d) && d[key] !== undefined ? d[key] : null);
 /** A document's name: its root `name`, or `id`, another spelling of it (§1.3). */
 const rootName = (d: unknown): unknown => (isDict(d) && 'name' in d ? get(d, 'name') : get(d, 'id'));
+/** An attribute set's attributes: its list, or its mapping as that list, each value named by its key (§6.5). */
+const members = (aset: unknown): unknown[] => {
+  const value = get(aset, 'attributes');
+  if (isDict(value)) return Object.entries(value).map(([k, v]) => ({ ...mapping(v), name: k }));
+  return items(value);
+};
+/** A tag entry's tag: `tag`, or `name`, another spelling of it (§7). */
+const tagOf = (t: unknown): unknown => (isDict(t) && 'tag' in t ? get(t, 'tag') : get(t, 'name'));
+/** A controller's attributeSets entry: its set name (`name`, or `set`, another spelling) and its attributes, `attributes` or the short form `initial` (§4.6). */
+function setEntry(entry: unknown): [unknown, [unknown, string][]] {
+  const name = isDict(entry) && 'name' in entry ? get(entry, 'name') : get(entry, 'set');
+  const listed: [unknown, string][] = items(get(entry, 'attributes')).map((a) => [get(a, 'name'), 'attributeSets.attributes.name']);
+  for (const k of Object.keys(mapping(get(entry, 'initial')))) listed.push([k, 'attributeSets.initial']);
+  return [name, listed];
+}
 
 /** Python's str() of a YAML/JSON value, so messages read the same in both checkers. */
 function pyStr(v: unknown): string {
@@ -224,7 +239,7 @@ export function checkReferences(
   // An Attribute exists only as a member of an Attribute Set (§6.2).
   const attributes: [string, unknown][] = [];
   for (const [src, aset] of of('attribute_set')) {
-    for (const a of items(get(aset, 'attributes'))) attributes.push([src, a]);
+    for (const a of members(aset)) attributes.push([src, a]);
   }
   const names = (type: string) => new Set(of(type).map(([, e]) => rootName(e)));
   const known: Record<Kind, Set<unknown>> = {
@@ -241,7 +256,7 @@ export function checkReferences(
   };
   const registered = new Set<unknown>();
   for (const [, reg] of of('gameplay_tag')) {
-    for (const t of entries(get(reg, 'tags'), 'tag')) registered.add(get(t, 'tag'));
+    for (const t of entries(get(reg, 'tags'), 'tag')) registered.add(tagOf(t));
   }
 
   const issues: ReferenceIssue[] = [];
@@ -279,7 +294,7 @@ export function checkReferences(
   }
   const tagSources: [string, unknown][] = [];
   for (const [src, reg] of of('gameplay_tag')) {
-    for (const t of entries(get(reg, 'tags'), 'tag')) tagSources.push([src, get(t, 'tag')]);
+    for (const t of entries(get(reg, 'tags'), 'tag')) tagSources.push([src, tagOf(t)]);
   }
   duplicates('tag', tagSources);
 
@@ -293,7 +308,7 @@ export function checkReferences(
   };
   const setAttributes = new Map<unknown, Set<unknown>>();
   for (const [, aset] of of('attribute_set')) {
-    setAttributes.set(rootName(aset), new Set(items(get(aset, 'attributes')).map((a) => get(a, 'name'))));
+    setAttributes.set(rootName(aset), new Set(members(aset).map((a) => get(a, 'name'))));
   }
   /** Check an attribute reference, bare or Set.Attribute (§6.5); return the bare name. */
   const attribute = (src: string, field: string, name: unknown): unknown => {
@@ -470,18 +485,19 @@ export function checkReferences(
     if (!controllerAttributes.has(gcName)) controllerAttributes.set(gcName, new Set());
     const registeredHere = controllerAttributes.get(gcName)!;
     for (const aset of entries(get(gc, 'attributeSets'), 'name')) {
-      const setName = get(aset, 'name');
+      const [setName, listed] = setEntry(aset);
+      if (setName === null) {
+        issues.push({ path: src, message: 'an attributeSets entry writes neither name nor set: it names no attribute set' });
+        continue;
+      }
       for (const member of setAttributes.get(setName) ?? []) registeredHere.add(member);
       expect(src, 'attributeSets.name', setName, 'attribute set');
-      for (const attr of items(get(aset, 'attributes'))) {
-        const attrName = attribute(src, 'attributeSets.attributes.name', get(attr, 'name'));
+      for (const [written, field] of listed) {
+        const attrName = attribute(src, field, written);
         // An attribute listed under a set must be declared by that set, not merely exist.
-        const members = setAttributes.get(setName);
-        if (members !== undefined && known.attribute.has(attrName) && !members.has(attrName)) {
-          issues.push({
-            path: src,
-            message: `attributeSets.attributes.name '${pyStr(get(attr, 'name'))}' is not in attribute set '${pyStr(setName)}'`,
-          });
+        const declared = setAttributes.get(setName);
+        if (declared !== undefined && known.attribute.has(attrName) && !declared.has(attrName)) {
+          issues.push({ path: src, message: `${field} '${pyStr(written)}' is not in attribute set '${pyStr(setName)}'` });
         }
       }
     }

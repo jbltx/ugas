@@ -29,6 +29,10 @@ same directory:
   activationTags and binding requiredTags
 
 A document's name is its root name, or its root id, another spelling of it (§1.3).
+An attribute set's attributes may be a mapping keyed by each attribute's name (§6.5); a
+YAML document that writes the same key twice in one mapping is refused, anywhere in it. A
+controller's attributeSets entry may write set for name and initial for attributes
+(§4.6), and a tag entry name for tag (§7).
 An attribute reference may be written Set.Attribute (§6.5): the set must be defined and
 must declare the attribute, and a reference holds at most one dot.
 
@@ -65,6 +69,36 @@ import sys
 from pathlib import Path
 
 import yaml
+
+
+class DuplicateKeyError(yaml.YAMLError):
+    """A YAML mapping writes the same key twice. The message names the key and its second line."""
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    """The safe YAML loader, except that a mapping that writes the same key twice is an error,
+    not its last value. The loader every YAML reading of these scripts uses."""
+
+    def construct_mapping(self, node, deep=False):
+        if isinstance(node, yaml.MappingNode):
+            seen = set()
+            for key_node, _ in node.value:
+                if key_node.tag == "tag:yaml.org,2002:merge":
+                    continue
+                key = self.construct_object(key_node, deep=True)
+                try:
+                    repeated = key in seen
+                    seen.add(key)
+                except TypeError:  # an unhashable key: the base constructor reports it
+                    continue
+                if repeated:
+                    raise DuplicateKeyError(f"key {key!r} is written twice (line {key_node.start_mark.line + 1})")
+        return super().construct_mapping(node, deep=deep)
+
+
+def load_yaml_all(text: str) -> list:
+    """Every document of a YAML text, refusing a key written twice in one mapping."""
+    return list(yaml.load_all(text, Loader=UniqueKeyLoader))
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -192,8 +226,11 @@ def schema_type(doc: dict) -> str | None:
     return ref.rsplit("/", 1)[-1].removesuffix(".json") if isinstance(ref, str) else None
 
 
-def load(directory: Path):
-    """Return {type: [(source, doc), ...]} for every document under directory."""
+def load(directory: Path, errors: list[str] | None = None):
+    """Return {type: [(source, doc), ...]} for every document under directory.
+
+    A YAML file that writes a key twice in one mapping is left out and reported in `errors`,
+    as "<file>: key 'K' is written twice (line N)"; without `errors` it raises."""
     entities: dict[str, list[tuple[str, dict]]] = {}
     for path in sorted(directory.rglob("*")):
         if path.suffix.lower() not in {".yaml", ".yml", ".json"}:
@@ -203,10 +240,16 @@ def load(directory: Path):
         if path.name in {"pack.yaml", "index.json"}:
             continue
         text = path.read_text(encoding="utf-8")
-        docs = [json.loads(text)] if path.suffix.lower() == ".json" else yaml.safe_load_all(text)
+        rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        try:
+            docs = [json.loads(text)] if path.suffix.lower() == ".json" else load_yaml_all(text)
+        except DuplicateKeyError as exc:
+            if errors is None:
+                raise DuplicateKeyError(f"{rel}: {exc}") from None
+            errors.append(f"{rel}: {exc}")
+            continue
         for doc in docs:
             if isinstance(doc, dict):
-                rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
                 entities.setdefault(schema_type(doc), []).append((str(rel), doc))
     return entities
 
@@ -229,8 +272,34 @@ def entries(value, key: str) -> list:
     return [{key: e} if isinstance(e, str) else e for e in items(value)]
 
 
+def members(aset: dict) -> list:
+    """An attribute set's attributes: its list, or its mapping as that list, each value
+    named by its key (§6.5)."""
+    value = aset.get("attributes")
+    if isinstance(value, dict):
+        return [{**mapping(v), "name": k} for k, v in value.items()]
+    return items(value)
+
+
+def tag_of(entry):
+    """A tag entry's tag: `tag`, or `name`, another spelling of it (§7)."""
+    return entry.get("tag") if "tag" in mapping(entry) else mapping(entry).get("name")
+
+
+def set_entry(entry: dict) -> tuple:
+    """A controller's attributeSets entry as (set name, [(attribute name, field)]): `set` is
+    another spelling of `name`, and `initial` the short form of `attributes` (§4.6)."""
+    entry = mapping(entry)
+    name = entry.get("name") if "name" in entry else entry.get("set")
+    listed = [(mapping(a).get("name"), "attributeSets.attributes.name") for a in items(entry.get("attributes"))]
+    listed += [(k, "attributeSets.initial") for k in mapping(entry.get("initial"))]
+    return name, listed
+
+
 def check(directory: Path) -> list[str]:
-    return check_entities(load(directory), directory.name)
+    errors: list[str] = []
+    entities = load(directory, errors)
+    return errors + check_entities(entities, directory.name)
 
 
 def check_entities(entities: dict, scope: str) -> list[str]:
@@ -242,7 +311,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     attributes = [
         (src, a)
         for src, aset in entities.get("attribute_set", [])
-        for a in items(aset.get("attributes"))
+        for a in members(aset)
     ]
 
     def names(kind: str) -> set:
@@ -261,7 +330,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         "curve": names("curve"),
     }
     registered = {
-        t.get("tag")
+        tag_of(t)
         for _, reg in entities.get("gameplay_tag", [])
         for t in entries(reg.get("tags"), "tag")
     }
@@ -294,7 +363,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     for label, kind in NAMED_SCHEMAS:
         duplicates(label, [(src, root_name(e)) for src, e in entities.get(kind, [])])
     duplicates("tag", [
-        (src, t.get("tag"))
+        (src, tag_of(t))
         for src, reg in entities.get("gameplay_tag", [])
         for t in entries(reg.get("tags"), "tag")
     ])
@@ -308,7 +377,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
             expect(src, field, name, kind)
 
     set_attributes = {
-        root_name(aset): {a.get("name") for a in items(aset.get("attributes"))}
+        root_name(aset): {a.get("name") for a in members(aset)}
         for _, aset in entities.get("attribute_set", [])
     }
 
@@ -444,17 +513,18 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     for src, gc in entities.get("gameplay_controller", []):
         registered_here = controller_attributes.setdefault(root_name(gc), set())
         for aset in entries(gc.get("attributeSets"), "name"):
-            set_name = aset.get("name")
+            set_name, listed = set_entry(aset)
+            if set_name is None:
+                errors.append(f"{src}: an attributeSets entry writes neither name nor set: it names no attribute set")
+                continue
             registered_here |= set_attributes.get(set_name, set())
             expect(src, "attributeSets.name", set_name, "attribute set")
-            for attr in items(aset.get("attributes")):
-                attr_name = attribute(src, "attributeSets.attributes.name", attr.get("name"))
+            for written, field in listed:
+                attr_name = attribute(src, field, written)
                 # An attribute listed under a set must be declared by that set, not merely exist.
-                members = set_attributes.get(set_name)
-                if members is not None and attr_name in known["attribute"] and attr_name not in members:
-                    errors.append(
-                        f"{src}: attributeSets.attributes.name '{attr.get('name')}' is not in attribute set '{set_name}'"
-                    )
+                declared = set_attributes.get(set_name)
+                if declared is not None and attr_name in known["attribute"] and attr_name not in declared:
+                    errors.append(f"{src}: {field} '{written}' is not in attribute set '{set_name}'")
         grants(src, "abilities", entries(gc.get("abilities"), "abilityClass"))
         for startup in entries(gc.get("startupEffects"), "effectClass"):
             expect(src, "startupEffects.effectClass", startup.get("effectClass"), "effect")
@@ -603,7 +673,7 @@ def main(argv: list[str]) -> int:
     errors = [f"{d}: not a directory" for d in directories if not d.is_dir()]
     for d in directories:
         if d.is_dir():
-            entities = load(d)
+            entities = load(d, errors)
             for n in notes(entities):
                 print(f"note: {n}")
             errors += check_entities(entities, d.name)

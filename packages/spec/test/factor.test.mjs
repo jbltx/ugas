@@ -108,6 +108,13 @@ modifiers:
     magnitude: 0.5
 `;
 
+test('a site is labelled by the effect id when the effect writes no name', () => {
+  const text = `$schema: ${url(OLD)}\nid: GE_Slow\nmodifiers:\n  - attribute: Speed\n    operation: Multiply\n    magnitude: -0.5\n`;
+  const r = convertMultiplyText(text, opts());
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.documents[0].sites.map((s) => [s.effect, s.attribute]), [['GE_Slow', 'Speed']]);
+});
+
 test('block and flow YAML: each form converted, comments and blank lines kept, $schema stamped', () => {
   const r = convertMultiplyText(BLOCK, opts());
   assert.deepEqual(r.errors, []);

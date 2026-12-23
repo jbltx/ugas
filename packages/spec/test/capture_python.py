@@ -7,7 +7,8 @@ Used by parity.test.mjs to hold the JS checkReferences to the Python checker. Co
   test's main() with its `check` wrapped, so new Python fixtures are picked up as is;
 - the shipped examples, and each genre pack's entities.
 
-Each case is {name, scope, files: [{path, text}], errors: [str], notes: [str]}, files in
+Each case is {name, scope, files: [{path, text}], errors: [str], notes: [str], refused: [path]},
+refused naming the files the loader refuses for a key written twice; files in
 the order the Python loader read them and with the path it reported. Run from anywhere:
     python3 packages/spec/test/capture_python.py
 """
@@ -35,8 +36,11 @@ def capture(name: str, directory: Path) -> list[str]:
         rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
         files.append({"path": str(rel), "text": path.read_text(encoding="utf-8")})
     errors = checker.check(directory)
-    notes = checker.notes(checker.load(directory))
-    cases.append({"name": name, "scope": directory.name, "files": files, "errors": errors, "notes": notes})
+    notes = checker.notes(checker.load(directory, []))
+    # A file the loader refuses (a key written twice) is left out of the set: the case says so.
+    refused = [e.partition(": ")[0] for e in errors if " is written twice (line " in e]
+    cases.append({"name": name, "scope": directory.name, "files": files, "errors": errors, "notes": notes,
+                  "refused": refused})
     return errors
 
 

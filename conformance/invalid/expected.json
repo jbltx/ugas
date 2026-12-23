@@ -83,6 +83,18 @@
     "keyword": "additionalProperties",
     "path": "attributes/0"
   },
+  "attribute_set_mapping_key_dot.yaml": {
+    "keyword": "pattern",
+    "path": "attributes"
+  },
+  "attribute_set_mapping_value_name.yaml": {
+    "keyword": "not",
+    "path": "attributes/Health"
+  },
+  "attribute_set_mapping_value_number.yaml": {
+    "keyword": "type",
+    "path": "attributes/Health"
+  },
   "attribute_set_member_bad_category_enum.yaml": {
     "keyword": "enum",
     "path": "attributes/0/category"
@@ -123,9 +135,21 @@
     "keyword": "additionalProperties",
     "path": "attributeSets/0/attributes/0"
   },
+  "controller_initial_beside_attributes.yaml": {
+    "keyword": "not",
+    "path": "attributeSets/0"
+  },
+  "controller_initial_not_number.yaml": {
+    "keyword": "type",
+    "path": "attributeSets/0/initial/Health"
+  },
   "controller_missing_name.yaml": {
     "keyword": "required",
     "path": ""
+  },
+  "controller_set_beside_name.yaml": {
+    "keyword": "not",
+    "path": "attributeSets/0"
   },
   "controller_stacks.yaml": {
     "keyword": "additionalProperties",
@@ -486,6 +510,10 @@
   "scene_spawn_point_missing_position.yaml": {
     "keyword": "required",
     "path": "spawnPoints/0"
+  },
+  "tag_registry_entry_tag_and_name.yaml": {
+    "keyword": "oneOf",
+    "path": "tags/0"
   },
   "tag_registry_missing_tags.yaml": {
     "keyword": "required",

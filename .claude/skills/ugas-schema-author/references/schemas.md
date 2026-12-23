@@ -112,10 +112,22 @@ properties:
     items:
       type: string
     description: Required attribute sets
+  # A list of Attributes, or a mapping keyed by each Attribute's name (§6.5).
   attributes:
-    type: array
+    type: [array, object]
+    description: "A list of Attributes, or a mapping from each Attribute's name to the Attribute without its name (§6.5)"
     items:
       $ref: "#/$defs/Attribute"
+    propertyNames:
+      pattern: "^[^.]*$"
+    additionalProperties:
+      allOf:
+        - $ref: "#/$defs/AttributeEntry"
+      not:
+        type: object
+        required:
+          - name
+      description: "The Attribute its key names. The key is its name, so it does not write name (§6.5)"
   metadata:
     type: object
     additionalProperties: false
@@ -147,6 +159,63 @@ $defs:
         type: string
         pattern: "^[^.]*$"
         description: Unique identifier for this attribute. It holds no dot (§5.7)
+      defaultBaseValue:
+        type: number
+        description: Initial base value
+      default:
+        type: number
+        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+      base:
+        type: number
+        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+      initial:
+        type: number
+        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+      category:
+        type: string
+        enum: [Resource, Statistic, Meta]
+        default: Statistic
+      min:
+        oneOf:
+          - type: number
+          - type: string
+      max:
+        oneOf:
+          - type: number
+          - type: string
+      replicationMode:
+        type: string
+        enum: [None, OwnerOnly, All]
+        default: All
+      metadata:
+        type: object
+        additionalProperties: false
+        properties:
+          displayName:
+            type: string
+          description:
+            type: string
+          uiCategory:
+            type: string
+          icon:
+            type: string
+  # The properties of Attribute but name, which is its key (§6.5). packages/spec/test/package.test.mjs keeps the two lists equal.
+  AttributeEntry:
+    type: object
+    description: "An Attribute written as a mapping value: the properties of Attribute but name, which is its key (§6.5)"
+    # default, base and initial are other spellings of defaultBaseValue (§5.7): one of the four is written.
+    allOf:
+      - oneOf:
+          - required:
+              - defaultBaseValue
+          - required:
+              - default
+          - required:
+              - base
+          - required:
+              - initial
+    additionalProperties: false
+    properties:
       defaultBaseValue:
         type: number
         description: Initial base value
@@ -256,14 +325,26 @@ properties:
       type: [object, string]
       pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
       description: "A string is the short form of {tag: <string>} (§7)"
-      required:
-        - tag
+      # name is another spelling of tag (§7): an object entry writes exactly one of the two.
+      allOf:
+        - if:
+            type: object
+          then:
+            oneOf:
+              - required:
+                  - tag
+              - required:
+                  - name
       additionalProperties: false
       properties:
         tag:
           type: string
           pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
           description: Hierarchical tag in dot notation (e.g., State.Debuff.Stunned)
+        name:
+          type: string
+          pattern: "^[A-Z][a-zA-Z0-9]*(\\.[A-Z][a-zA-Z0-9]*)*$"
+          description: "Another spelling of tag (§7). One of the two is written, not both."
         description:
           type: string
         allowMultiple:
@@ -1674,11 +1755,26 @@ properties:
     items:
       type: [object, string]
       description: "A string is the short form of {name: <string>} (§4.6)"
+      # set is another spelling of name; initial is the short form of attributes (§4.6): not both.
+      allOf:
+        - not:
+            type: object
+            required:
+              - name
+              - set
+        - not:
+            type: object
+            required:
+              - initial
+              - attributes
       additionalProperties: false
       properties:
         name:
           type: string
           description: AttributeSet identifier
+        set:
+          type: string
+          description: "Another spelling of name (§4.6). One of the two is written, not both."
         attributes:
           type: array
           items:
@@ -1690,6 +1786,11 @@ properties:
               baseValue:
                 type: number
                 description: Overrides the attribute's defaultBaseValue
+        initial:
+          type: object
+          description: "Short form of attributes: each key names an Attribute, each value is its baseValue (§4.6). Not written beside attributes."
+          additionalProperties:
+            type: number
     minItems: 1
     description: Registered attribute containers
 

@@ -1061,6 +1061,112 @@ def main() -> int:
             "b.yaml: effect 'GE_Heal' is already defined in",
         ),
         expect(
+            "an attribute declared in a mapping is found by a modifier and a qualified reference (§6.5)",
+            run(vitals="""
+                kind: AttributeSet
+                id: Vitals
+                attributes:
+                  MaxHealth: {default: 100}
+                  Health: {base: 100, max: Vitals.MaxHealth}
+            """, ge="""
+                kind: Effect
+                name: GE_Heal
+                modifiers:
+                  - {attribute: Health, operation: Add, magnitude: 5}
+                  - {attribute: Vitals.MaxHealth, operation: Add, magnitude: 5}
+            """, gc="""
+                kind: Controller
+                name: GC_Hero
+                attributeSets:
+                  - set: Vitals
+                    initial: {Vitals.Health: 80, MaxHealth: 120}
+            """),
+        ),
+        expect(
+            "a YAML mapping that writes a key twice is refused, not read as its last value",
+            run(vitals="""
+                kind: AttributeSet
+                name: Vitals
+                attributes:
+                  Health: {defaultBaseValue: 1}
+                  Health: {defaultBaseValue: 2}
+            """),
+            "vitals.yaml: key 'Health' is written twice (line 6)",
+        ),
+        expect(
+            "an attribute declared in a mapping is a duplicate of one in a list (§6.5)",
+            run(a="""
+                kind: AttributeSet
+                name: A
+                attributes:
+                  Health: {default: 100}
+            """, b="""
+                kind: AttributeSet
+                name: B
+                attributes:
+                  - {name: Health, default: 100}
+            """),
+            "b.yaml: attribute 'Health' is already defined in",
+        ),
+        expect(
+            "an initial key the set does not declare is reported like the list form (§4.6)",
+            run(vitals="""
+                kind: AttributeSet
+                name: Vitals
+                attributes:
+                  Health: {default: 100}
+            """, combat="""
+                kind: AttributeSet
+                name: Combat
+                attributes:
+                  Armor: {default: 0}
+            """, gc="""
+                kind: Controller
+                name: GC_Hero
+                attributeSets:
+                  - {name: Vitals, initial: {Armor: 5, Stamina: 3, Combat.Health: 1}}
+                  - {set: Combat, attributes: [{name: Health, baseValue: 1}]}
+            """),
+            "attributeSets.initial 'Armor' is not in attribute set 'Vitals'",
+            "attributeSets.initial 'Stamina' names no attribute",
+            "attributeSets.initial 'Combat.Health': attribute 'Health' is not declared in set 'Combat'",
+            "attributeSets.attributes.name 'Health' is not in attribute set 'Combat'",
+        ),
+        expect(
+            "an attributeSets entry with neither name nor set is named, not printed as None (§4.6)",
+            run(gc="""
+                kind: Controller
+                name: GC_Hero
+                attributeSets:
+                  - attributes: [{name: Health, baseValue: 1}]
+            """),
+            "gc.yaml: an attributeSets entry writes neither name nor set",
+        ),
+        expect(
+            "a tag entry written with name declares its tag (§7)",
+            run(tags="""
+                kind: TagRegistry
+                tags:
+                  - name: State.Boss.Engaged
+                  - tag: State.Dead
+            """, gc="""
+                kind: Controller
+                name: GC_Boss
+                attributeSets: []
+                ownedTags: [State.Boss.Engaged, State.Dead]
+            """),
+        ),
+        expect(
+            "a tag written with name and again with tag is a duplicate (§7)",
+            run(tags="""
+                kind: TagRegistry
+                tags:
+                  - name: State.Dead
+                  - tag: State.Dead
+            """),
+            "tag 'State.Dead' is already defined in",
+        ),
+        expect(
             "ROOT_PROPERTIES lists the root properties of every schema",
             root_property_drift(),
         ),
