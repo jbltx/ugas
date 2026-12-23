@@ -6,10 +6,10 @@ script it runs has to ship inside it. Each script has one source and the copies 
 generated, never edited:
 
 - `scripts/check_example_references.py`, the reference checker, is copied as
-  `scripts/check_references.py` into `gameplay-creator-assistant` and
-  `ugas-schema-author`;
+  `scripts/check_references.py` into `gameplay-creator-assistant`,
+  `ugas-schema-author` and `ugas-author-minimal`;
 - `gameplay-creator-assistant/scripts/validate_dir.py`, the directory validator,
-  is copied into `ugas-schema-author`.
+  is copied into `ugas-schema-author` and `ugas-author-minimal`.
 
 A copy is its source plus a header that says so.
 
@@ -31,9 +31,11 @@ COPIES: dict[Path, tuple[Path, ...]] = {
     Path("scripts/check_example_references.py"): (
         SKILLS / "gameplay-creator-assistant/scripts/check_references.py",
         SKILLS / "ugas-schema-author/scripts/check_references.py",
+        SKILLS / "ugas-author-minimal/scripts/check_references.py",
     ),
     SKILLS / "gameplay-creator-assistant/scripts/validate_dir.py": (
         SKILLS / "ugas-schema-author/scripts/validate_dir.py",
+        SKILLS / "ugas-author-minimal/scripts/validate_dir.py",
     ),
 }
 

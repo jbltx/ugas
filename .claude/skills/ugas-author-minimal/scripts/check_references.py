@@ -1,0 +1,694 @@
+#!/usr/bin/env python3
+# GENERATED COPY of scripts/check_example_references.py in the UGAS repository. Do not edit.
+# Regenerate: python3 scripts/sync_skill_scripts.py
+# Verify:     python3 scripts/sync_skill_scripts.py --check
+"""Check that the gameplay examples resolve as a set.
+
+Loads every gameplay entity under a directory (default: schemas/examples) and
+asserts each schema-supported cross-entity reference names an entity in that
+same directory:
+
+- attribute: min / max names -> attribute (§5.4)
+- attribute set: dependencies -> attribute set (§6)
+- effect: modifiers[].attribute, and backingAttribute in any magnitude
+  (modifier, duration, area.radius) -> attribute (§9), curve in any magnitude
+  -> curve (§9.4.2); grantedAbilities[] abilityClass -> ability, inputId ->
+  input action; expirationEffects[] -> effect (§9.2)
+- ability: cost / cooldown, task params.effectClass and effects[] effect -> effect (§8.5), task
+  params.inputId (WaitInputRelease, WaitInputPressed) -> input action (§10.3)
+- controller: attributeSets[] name -> attribute set, attributes[].name ->
+  attribute, abilities[].abilityClass -> ability, startupEffects[].effectClass
+  -> effect, inputId -> input action (§4)
+- scene: extends -> scene, startupEffects[].effectClass -> effect, attributeOverrides keys
+  -> attribute (§18)
+- input: action set actions and mapping bindings[].action -> input action,
+  mapping actionSet -> input action set, each mapping bindings[].action -> a member
+  of that set's actions, bindings[].modifiers -> input modifier (§11)
+- every tag any of them uses -> the tag registry (§7): the ability's tag lists, task
+  params *Tag / *Tags, effect grantedTags, applicationRequiredTags, removeEffectsWithTags,
+  gameplayCues, area.requireTags / excludeTags and SetByCaller dataTag,
+  controller ownedTags, scene startupTags,
+  regions[].grantedTags and filter.requireTags / excludeTags, spawnPoints[].tags, input actionTags,
+  activationTags and binding requiredTags
+
+A document's name is its root name, or its root id, another spelling of it (§1.3).
+An attribute set's attributes may be a mapping keyed by each attribute's name (§6.5); a
+YAML document that writes the same key twice in one mapping is refused, anywhere in it. A
+controller's attributeSets entry may write set for name and initial for attributes
+(§4.6), and a tag entry name for tag (§7).
+An attribute reference may be written Set.Attribute (§6.5): the set must be defined and
+must declare the attribute, and a reference holds at most one dot.
+
+Also checked: entity names are unique per kind; a controller lists an attribute
+under the set that declares it; an ability's cost is Instant and its cooldown is
+durational and grants a Cooldown.* tag, and neither lists removeEffectsWithTags
+(§8.3); a curve's points are in strictly
+ascending in (§9.4.2); no two input mappings share an actionSet and platform, an
+absent platform counting as its own value (§11.5); a composite binding of an
+Axis2D action sets no forward or backward (§11.5); a Digital or Axis1D binding
+names no vector device input in inputs (§11.5); no two curvePoints of an input
+modifier share an in (§11.6); a document's kind, else its $schema, names one of the
+entity schemas; and every directory argument exists.
+
+The checker assumes schema-valid input: run it after schema validation. A document
+that is not schema-valid is read as far as it goes, and a reference in a key the
+checker does not know (an old PascalCase name, say) goes unchecked. A typed document
+that has none of its type's root properties is reported as a note, which does not fail
+the run.
+
+Not checked, because UGAS defines no named entity for them: calculatorClass,
+and task params that name engine assets (montageToPlay, projectileClass).
+
+Schema validation cannot catch these: each file is valid on its own. Consumers
+vendor the examples as one set, so a dangling name is a broken example.
+
+Run from the repo root: check_example_references.py [DIR ...]
+(schema-valid input assumed: validate the documents first)
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import yaml
+
+
+class DuplicateKeyError(yaml.YAMLError):
+    """A YAML mapping writes the same key twice. The message names the key and its second line."""
+
+
+class UniqueKeyLoader(yaml.SafeLoader):
+    """The safe YAML loader, except that a mapping that writes the same key twice is an error,
+    not its last value. The loader every YAML reading of these scripts uses."""
+
+    def construct_mapping(self, node, deep=False):
+        if isinstance(node, yaml.MappingNode):
+            seen = set()
+            for key_node, _ in node.value:
+                if key_node.tag == "tag:yaml.org,2002:merge":
+                    continue
+                key = self.construct_object(key_node, deep=True)
+                try:
+                    repeated = key in seen
+                    seen.add(key)
+                except TypeError:  # an unhashable key: the base constructor reports it
+                    continue
+                if repeated:
+                    raise DuplicateKeyError(f"key {key!r} is written twice (line {key_node.start_mark.line + 1})")
+        return super().construct_mapping(node, deep=deep)
+
+
+def load_yaml_all(text: str) -> list:
+    """Every document of a YAML text, refusing a key written twice in one mapping."""
+    return list(yaml.load_all(text, Loader=UniqueKeyLoader))
+
+ROOT = Path(__file__).resolve().parent.parent
+
+ABILITY_TAG_FIELDS = (
+    "abilityTags",
+    "blockAbilitiesWithTags",
+    "cancelAbilitiesWithTags",
+    "activationRequiredTags",
+    "activationBlockedTags",
+    "activationOwnedTags",
+)
+EFFECT_TAG_FIELDS = (
+    "grantedTags",
+    "effectTags",
+    "applicationRequiredTags",
+    "applicationBlockedTags",
+    "removeEffectsWithTags",
+    "gameplayCues",
+)
+# The device inputs that report a vector, marked (2D) in §11.4; check_device_inputs.py
+# keeps this list equal to that table.
+VECTOR_INPUTS = ("Mouse.Axis", "Gamepad.LeftStick", "Gamepad.RightStick")
+
+# Every $schema basename the checker knows how to read: the 11 entity schemas and the
+# 2 save documents (§14), which a runtime writes and which no rule here reads yet.
+KNOWN_SCHEMAS = (
+    "attribute_set",
+    "gameplay_effect",
+    "gameplay_ability",
+    "gameplay_tag",
+    "gameplay_controller",
+    "scene",
+    "input_action",
+    "input_action_set",
+    "input_mapping",
+    "input_modifier",
+    "curve",
+    "gc_snapshot",
+    "world_save",
+)
+# Entity kinds whose Name must be unique within a set, in report order.
+NAMED_SCHEMAS = (
+    ("attribute set", "attribute_set"),
+    ("effect", "gameplay_effect"),
+    ("ability", "gameplay_ability"),
+    ("controller", "gameplay_controller"),
+    ("scene", "scene"),
+    ("input action", "input_action"),
+    ("input action set", "input_action_set"),
+    ("input modifier", "input_modifier"),
+    ("curve", "curve"),
+)
+
+
+# The kind of each document type: a document is typed by its kind, else by its $schema.
+KINDS = {
+    "AttributeSet": "attribute_set",
+    "GameplayEffect": "gameplay_effect",
+    "GameplayAbility": "gameplay_ability",
+    "TagRegistry": "gameplay_tag",
+    "GameplayController": "gameplay_controller",
+    "Scene": "scene",
+    "InputAction": "input_action",
+    "InputActionSet": "input_action_set",
+    "InputMapping": "input_mapping",
+    "InputModifier": "input_modifier",
+    "Curve": "curve",
+    "GCSnapshot": "gc_snapshot",
+    "WorldSave": "world_save",
+    # Short kind values (§1.3).
+    "Effect": "gameplay_effect",
+    "Ability": "gameplay_ability",
+    "Controller": "gameplay_controller",
+}
+
+# The root properties of each type ($schema and kind aside), from schemas/. A typed
+# document with none of them is likely not in this format (an old PascalCase document, say).
+ROOT_PROPERTIES = {
+    "attribute_set": ("name", "id", "description", "dependencies", "attributes", "metadata"),
+    "gameplay_effect": (
+        "name", "id", "description", "durationPolicy", "duration", "period", "executionPolicy", "maxInstances",
+        "overflowPolicy", "priority", "modifiers", "executions", "grantedTags", "effectTags",
+        "applicationRequiredTags", "applicationBlockedTags", "removeEffectsWithTags",
+        "expirationEffects", "grantedAbilities", "gameplayCues", "area", "metadata",
+    ),
+    "gameplay_ability": (
+        "name", "id", "description", "abilityTags", "blockAbilitiesWithTags", "cancelAbilitiesWithTags",
+        "activationRequiredTags", "activationBlockedTags", "activationOwnedTags", "cost",
+        "cooldown", "instancing", "maxRange", "asyncValidation", "tasks", "effects", "metadata",
+    ),
+    "gameplay_tag": ("name", "id", "description", "tags"),
+    "gameplay_controller": (
+        "name", "id", "description", "ownerActor", "avatarActor", "attributeSets", "abilities", "startupEffects",
+        "ownedTags", "team", "replicationMode", "metadata",
+    ),
+    "scene": ("name", "id", "extends", "placements", "regions", "spawnPoints", "metadata"),
+    "input_action": (
+        "name", "id", "valueType", "triggerBehavior", "tapThreshold", "doubleTapWindow",
+        "consumeInput", "tags", "metadata",
+    ),
+    "input_action_set": (
+        "name", "id", "actions", "priority", "activationTags", "exclusive", "inputBuffer", "metadata",
+    ),
+    "input_mapping": ("actionSet", "platform", "bindings", "metadata"),
+    "input_modifier": ("name", "id", "type", "params", "userConfigurable", "metadata"),
+    "curve": ("name", "id", "points", "metadata"),
+    "gc_snapshot": (
+        "version", "ownerActorId", "captureTimestamp", "attributeSets", "activeEffects",
+        "lastEffectHandle", "lastGrantHandle", "grantedAbilities", "regions", "stream",
+    ),
+    "world_save": (
+        "version", "contentVersion", "captureTimestamp", "scene", "time", "instances", "extensions",
+    ),
+}
+
+
+def schema_type(doc: dict) -> str | None:
+    """The document's type: its kind decides, else the basename its $schema names.
+
+    An unknown kind is kept as "kind:<value>", so the check reports it."""
+    if "kind" in doc:
+        kind = doc["kind"]
+        return KINDS.get(kind, f"kind:{kind}") if isinstance(kind, str) else f"kind:{kind}"
+    ref = doc.get("$schema")
+    return ref.rsplit("/", 1)[-1].removesuffix(".json") if isinstance(ref, str) else None
+
+
+def load(directory: Path, errors: list[str] | None = None):
+    """Return {type: [(source, doc), ...]} for every document under directory.
+
+    A YAML file that writes a key twice in one mapping is left out and reported in `errors`,
+    as "<file>: key 'K' is written twice (line N)"; without `errors` it raises."""
+    entities: dict[str, list[tuple[str, dict]]] = {}
+    for path in sorted(directory.rglob("*")):
+        if path.suffix.lower() not in {".yaml", ".yml", ".json"}:
+            continue
+        # Same skips as validate_schema_examples.py: pack metadata and the
+        # generated manifest are not schema-bearing entities.
+        if path.name in {"pack.yaml", "index.json"}:
+            continue
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        try:
+            docs = [json.loads(text)] if path.suffix.lower() == ".json" else load_yaml_all(text)
+        except DuplicateKeyError as exc:
+            if errors is None:
+                raise DuplicateKeyError(f"{rel}: {exc}") from None
+            errors.append(f"{rel}: {exc}")
+            continue
+        for doc in docs:
+            if isinstance(doc, dict):
+                entities.setdefault(schema_type(doc), []).append((str(rel), doc))
+    return entities
+
+
+def root_name(doc: dict):
+    """A document's name: its root `name`, or `id`, another spelling of it (§1.3)."""
+    return doc["name"] if "name" in doc else doc.get("id")
+
+
+def items(value) -> list:
+    return value if isinstance(value, list) else []
+
+
+def mapping(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def entries(value, key: str) -> list:
+    """A list whose entries may be a string, the short form of {key: <string>} (§4.6, §7)."""
+    return [{key: e} if isinstance(e, str) else e for e in items(value)]
+
+
+def members(aset: dict) -> list:
+    """An attribute set's attributes: its list, or its mapping as that list, each value
+    named by its key (§6.5)."""
+    value = aset.get("attributes")
+    if isinstance(value, dict):
+        return [{**mapping(v), "name": k} for k, v in value.items()]
+    return items(value)
+
+
+def tag_of(entry):
+    """A tag entry's tag: `tag`, or `name`, another spelling of it (§7)."""
+    return entry.get("tag") if "tag" in mapping(entry) else mapping(entry).get("name")
+
+
+def set_entry(entry: dict) -> tuple:
+    """A controller's attributeSets entry as (set name, [(attribute name, field)]): `set` is
+    another spelling of `name`, and `initial` the short form of `attributes` (§4.6)."""
+    entry = mapping(entry)
+    name = entry.get("name") if "name" in entry else entry.get("set")
+    listed = [(mapping(a).get("name"), "attributeSets.attributes.name") for a in items(entry.get("attributes"))]
+    listed += [(k, "attributeSets.initial") for k in mapping(entry.get("initial"))]
+    return name, listed
+
+
+def check(directory: Path) -> list[str]:
+    errors: list[str] = []
+    entities = load(directory, errors)
+    return errors + check_entities(entities, directory.name)
+
+
+def check_entities(entities: dict, scope: str) -> list[str]:
+    """Check a set that is already loaded: {schema type: [(source, document), ...]}.
+
+    `scope` names the set in the messages, as a directory name does for `check`.
+    """
+    # An Attribute exists only as a member of an Attribute Set (§6.2).
+    attributes = [
+        (src, a)
+        for src, aset in entities.get("attribute_set", [])
+        for a in members(aset)
+    ]
+
+    def names(kind: str) -> set:
+        return {root_name(e) for _, e in entities.get(kind, [])}
+
+    known = {
+        "attribute": {a.get("name") for _, a in attributes},
+        "attribute set": names("attribute_set"),
+        "effect": names("gameplay_effect"),
+        "ability": names("gameplay_ability"),
+        "controller": names("gameplay_controller"),
+        "scene": names("scene"),
+        "input action": names("input_action"),
+        "input action set": names("input_action_set"),
+        "input modifier": names("input_modifier"),
+        "curve": names("curve"),
+    }
+    registered = {
+        tag_of(t)
+        for _, reg in entities.get("gameplay_tag", [])
+        for t in entries(reg.get("tags"), "tag")
+    }
+
+    errors: list[str] = []
+    tag_uses: list[tuple[str, str, str]] = []
+
+    # A document whose kind or $schema names none of the entity schemas would otherwise be
+    # skipped silently, and every reference in it would go unchecked.
+    for kind in entities:
+        if kind not in KNOWN_SCHEMAS:
+            for src, _ in entities[kind]:
+                if isinstance(kind, str) and kind.startswith("kind:"):
+                    errors.append(f"{src}: kind '{kind[5:]}' is not a UGAS document kind")
+                else:
+                    errors.append(f"{src}: $schema '{kind}' is not a UGAS entity schema")
+
+    # Names are how entities refer to each other, so a duplicate makes a reference ambiguous.
+    def duplicates(label: str, sources: list[tuple[str, object]]) -> None:
+        seen: dict[object, str] = {}
+        for src, name in sources:
+            if name is None:
+                continue
+            if name in seen:
+                errors.append(f"{src}: {label} '{name}' is already defined in {seen[name]}")
+            else:
+                seen[name] = src
+
+    duplicates("attribute", [(src, a.get("name")) for src, a in attributes])
+    for label, kind in NAMED_SCHEMAS:
+        duplicates(label, [(src, root_name(e)) for src, e in entities.get(kind, [])])
+    duplicates("tag", [
+        (src, tag_of(t))
+        for src, reg in entities.get("gameplay_tag", [])
+        for t in entries(reg.get("tags"), "tag")
+    ])
+
+    def expect(src: str, field: str, name, kind: str) -> None:
+        if name not in known[kind]:
+            errors.append(f"{src}: {field} '{name}' names no {kind} in {scope}/")
+
+    def expect_all(src: str, field: str, values, kind: str) -> None:
+        for name in items(values):
+            expect(src, field, name, kind)
+
+    set_attributes = {
+        root_name(aset): {a.get("name") for a in members(aset)}
+        for _, aset in entities.get("attribute_set", [])
+    }
+
+    def attribute(src: str, field: str, name):
+        """Check an attribute reference, bare or Set.Attribute (§6.5); return the bare name."""
+        if not isinstance(name, str) or "." not in name:
+            expect(src, field, name, "attribute")
+            return name
+        if name.count(".") > 1:
+            errors.append(f"{src}: {field} '{name}' has more than one dot: write Attribute or Set.Attribute")
+            return name
+        set_name, bare = name.split(".")
+        if set_name not in set_attributes:
+            errors.append(f"{src}: {field} '{name}' names set '{set_name}', which is not defined in {scope}/")
+        elif bare not in set_attributes[set_name]:
+            owners = sorted(s for s, members in set_attributes.items() if bare in members and isinstance(s, str))
+            where = f" (it is declared in '{owners[0]}')" if owners else ""
+            errors.append(f"{src}: {field} '{name}': attribute '{bare}' is not declared in set '{set_name}'{where}")
+        else:
+            expect(src, field, bare, "attribute")
+        return bare
+
+    def tags(src: str, field: str, values) -> None:
+        for tag in items(values):
+            tag_uses.append((src, field, tag))
+
+    def magnitude(src: str, field: str, mag) -> None:
+        mag = mapping(mag)
+        if mag.get("backingAttribute") is not None:
+            attribute(src, f"{field}.backingAttribute", mag["backingAttribute"])
+        if mag.get("curve") is not None:
+            expect(src, f"{field}.curve", mag["curve"], "curve")
+        if mag.get("dataTag") is not None:
+            tags(src, f"{field}.dataTag", [mag["dataTag"]])
+
+    def grants(src: str, field: str, values) -> None:
+        for grant in items(values):
+            expect(src, f"{field}.abilityClass", grant.get("abilityClass"), "ability")
+            if grant.get("inputId") is not None:
+                expect(src, f"{field}.inputId", grant["inputId"], "input action")
+
+    for src, attr in attributes:
+        for bound in ("min", "max"):
+            value = attr.get(bound)
+            if isinstance(value, str):
+                attribute(src, f"{attr.get('name')}.{bound}", value)
+
+    for src, aset in entities.get("attribute_set", []):
+        expect_all(src, "dependencies", aset.get("dependencies"), "attribute set")
+
+    # §9.4.2: a curve is read by the In of its points, so they are in strictly ascending In.
+    for src, curve in entities.get("curve", []):
+        xs = [mapping(point).get("in") for point in items(curve.get("points"))]
+        xs = [x for x in xs if isinstance(x, (int, float)) and not isinstance(x, bool)]
+        if any(b <= a for a, b in zip(xs, xs[1:])):
+            errors.append(f"{src}: curve '{root_name(curve)}' has points that are not in strictly ascending in (§9.4.2)")
+
+    # §11.6: a Custom response curve is read by the In of its points, so no two share one.
+    for src, mod in entities.get("input_modifier", []):
+        xs = [mapping(point).get("in") for point in items(mapping(mod.get("params")).get("curvePoints"))]
+        xs = [x for x in xs if isinstance(x, (int, float)) and not isinstance(x, bool)]
+        if len(set(xs)) < len(xs):
+            errors.append(f"{src}: input modifier '{root_name(mod)}' has curvePoints with a repeated in (§11.6)")
+
+    for src, effect in entities.get("gameplay_effect", []):
+        magnitude(src, "duration", effect.get("duration"))
+        for mod in items(effect.get("modifiers")):
+            attribute(src, "modifiers.attribute", mod.get("attribute"))
+            magnitude(src, "modifiers.magnitude", mod.get("magnitude"))
+        grants(src, "grantedAbilities", effect.get("grantedAbilities"))
+        expect_all(src, "expirationEffects", effect.get("expirationEffects"), "effect")
+        for field in EFFECT_TAG_FIELDS:
+            tags(src, field, effect.get(field))
+        area = mapping(effect.get("area"))
+        magnitude(src, "area.radius", area.get("radius"))
+        tags(src, "area.requireTags", area.get("requireTags"))
+        tags(src, "area.excludeTags", area.get("excludeTags"))
+
+    effects_by_name = {root_name(e): e for _, e in entities.get("gameplay_effect", [])}
+
+    def policy(effect: dict):
+        """The effect's durationPolicy; absent, HasDuration with a duration, else Instant (§9.2).
+        A duration group {policy, seconds} holds the policy, or only the duration."""
+        if "durationPolicy" in effect:
+            return effect["durationPolicy"]
+        group = effect.get("duration")
+        if isinstance(group, dict) and "type" not in group and "policy" in group:
+            return group["policy"]
+        return "HasDuration" if "duration" in effect else "Instant"
+
+    def task_refs(src: str, task_list) -> None:
+        for task in items(task_list):
+            for key, value in mapping(mapping(task).get("params")).items():
+                if key == "effectClass":
+                    expect(src, "tasks.params.effectClass", value, "effect")
+                elif key == "inputId":
+                    expect(src, "tasks.params.inputId", value, "input action")
+                elif key == "tasks":
+                    task_refs(src, value)  # WaitAny children (§10.8)
+                elif (key == "tag" or key.endswith("Tag")) and isinstance(value, str):
+                    tags(src, f"tasks.params.{key}", [value])
+                elif key == "tags" or key.endswith("Tags"):
+                    tags(src, f"tasks.params.{key}", value)
+
+    for src, ability in entities.get("gameplay_ability", []):
+        for field in ("cost", "cooldown"):
+            if ability.get(field) is not None:
+                expect(src, field, ability[field], "effect")
+        # §8.3: a Cost effect is Instant; a Cooldown effect is durational and grants a
+        # Cooldown.* tag, because that tag is the cooldown check.
+        cost = effects_by_name.get(ability.get("cost")) if ability.get("cost") is not None else None
+        if cost is not None and policy(cost) != "Instant":
+            errors.append(f"{src}: cost '{ability['cost']}' must be an Instant effect (§8.3)")
+        cooldown = effects_by_name.get(ability.get("cooldown")) if ability.get("cooldown") is not None else None
+        if cooldown is not None:
+            if policy(cooldown) == "Instant":
+                errors.append(f"{src}: cooldown '{ability['cooldown']}' must be a durational effect (§8.3)")
+            if not any(isinstance(t, str) and t.startswith("Cooldown.") for t in items(cooldown.get("grantedTags"))):
+                errors.append(f"{src}: cooldown '{ability['cooldown']}' grants no Cooldown.* tag (§8.3)")
+        # §8.3: a Commit cannot stage the removals an application makes (§9.1).
+        for field, effect in (("cost", cost), ("cooldown", cooldown)):
+            if effect is not None and effect.get("removeEffectsWithTags"):
+                errors.append(f"{src}: {field} '{ability[field]}' lists removeEffectsWithTags (§8.3)")
+        for field in ABILITY_TAG_FIELDS:
+            tags(src, field, ability.get(field))
+        task_refs(src, ability.get("tasks"))
+        # The effects list is the short form of ApplyEffectTo* tasks (§8, §10.8).
+        for entry in entries(ability.get("effects"), "effect"):
+            expect(src, "effects.effect", mapping(entry).get("effect"), "effect")
+
+    # What each controller registers: every attribute of every set it names.
+    controller_attributes: dict = {}
+    for src, gc in entities.get("gameplay_controller", []):
+        registered_here = controller_attributes.setdefault(root_name(gc), set())
+        for aset in entries(gc.get("attributeSets"), "name"):
+            set_name, listed = set_entry(aset)
+            if set_name is None:
+                errors.append(f"{src}: an attributeSets entry writes neither name nor set: it names no attribute set")
+                continue
+            registered_here |= set_attributes.get(set_name, set())
+            expect(src, "attributeSets.name", set_name, "attribute set")
+            for written, field in listed:
+                attr_name = attribute(src, field, written)
+                # An attribute listed under a set must be declared by that set, not merely exist.
+                declared = set_attributes.get(set_name)
+                if declared is not None and attr_name in known["attribute"] and attr_name not in declared:
+                    errors.append(f"{src}: {field} '{written}' is not in attribute set '{set_name}'")
+        grants(src, "abilities", entries(gc.get("abilities"), "abilityClass"))
+        for startup in entries(gc.get("startupEffects"), "effectClass"):
+            expect(src, "startupEffects.effectClass", startup.get("effectClass"), "effect")
+        tags(src, "ownedTags", gc.get("ownedTags"))
+
+    for src, scene in entities.get("scene", []):
+        expect_all(src, "extends", scene.get("extends"), "scene")
+        for placement in items(scene.get("placements")):
+            expect(src, "placements.controller", placement.get("controller"), "controller")
+            tags(src, "placements.startupTags", placement.get("startupTags"))
+            for startup in entries(placement.get("startupEffects"), "effectClass"):
+                expect(src, "placements.startupEffects.effectClass", startup.get("effectClass"), "effect")
+            controller = placement.get("controller")
+            for written in mapping(placement.get("attributeOverrides")):
+                name = attribute(src, "placements.attributeOverrides", written)
+                # An override sets a Base Value the instance has (§18.2); it cannot add one.
+                held = controller_attributes.get(controller)
+                if held is not None and name in known["attribute"] and name not in held:
+                    errors.append(
+                        f"{src}: placements.attributeOverrides '{name}' is not registered by "
+                        f"controller '{controller}' (§18.2)"
+                    )
+        for region in items(scene.get("regions")):
+            expect_all(src, "regions.appliedEffects", region.get("appliedEffects"), "effect")
+            tags(src, "regions.grantedTags", region.get("grantedTags"))
+            region_filter = mapping(region.get("filter"))
+            tags(src, "regions.filter.requireTags", region_filter.get("requireTags"))
+            tags(src, "regions.filter.excludeTags", region_filter.get("excludeTags"))
+        for spawn in items(scene.get("spawnPoints")):
+            tags(src, "spawnPoints.tags", spawn.get("tags"))
+
+    for src, action in entities.get("input_action", []):
+        tags(src, "tags.actionTags", mapping(action.get("tags")).get("actionTags"))
+
+    for src, aset in entities.get("input_action_set", []):
+        expect_all(src, "actions", aset.get("actions"), "input action")
+        activation = mapping(aset.get("activationTags"))
+        tags(src, "activationTags.requiredTags", activation.get("requiredTags"))
+        tags(src, "activationTags.blockedTags", activation.get("blockedTags"))
+
+    set_actions = {
+        root_name(aset): set(items(aset.get("actions")))
+        for _, aset in entities.get("input_action_set", [])
+    }
+    action_types = {root_name(a): a.get("valueType") for _, a in entities.get("input_action", [])}
+    for src, imap in entities.get("input_mapping", []):
+        set_name = imap.get("actionSet")
+        expect(src, "actionSet", set_name, "input action set")
+        for binding in items(imap.get("bindings")):
+            action = binding.get("action")
+            expect(src, "bindings.action", action, "input action")
+            # A mapping binds within its Action Set (§11.5), so the action must be a member.
+            if set_name in set_actions and action not in set_actions[set_name]:
+                errors.append(f"{src}: bindings.action '{action}' is not in action set '{set_name}'")
+            expect_all(src, "bindings.modifiers", binding.get("modifiers"), "input modifier")
+            tags(src, "bindings.tags.requiredTags", mapping(binding.get("tags")).get("requiredTags"))
+            # §11.5: Forward and Backward compose Z, which an Axis2D action does not have.
+            if action_types.get(action) == "Axis2D":
+                for slot in ("forward", "backward"):
+                    if slot in mapping(binding.get("compositeInputs")):
+                        errors.append(f"{src}: bindings.compositeInputs.{slot} is set for Axis2D action '{action}' (§11.5)")
+            # §11.5: a Digital or Axis1D binding takes one-component inputs; it does not read a vector's length.
+            if action_types.get(action) in ("Digital", "Axis1D"):
+                for entry in items(binding.get("inputs")):
+                    name = mapping(entry).get("input")
+                    if name in VECTOR_INPUTS:
+                        errors.append(f"{src}: bindings.inputs names vector input '{name}' for {action_types.get(action)} action '{action}' (§11.5)")
+
+    # §11.5: at most one mapping per pair of actionSet and Platform, an absent Platform
+    # counting as its own value; a runtime refuses every mapping of a repeated pair.
+    pairs: dict[tuple[str, str | None], list[str]] = {}
+    for src, imap in entities.get("input_mapping", []):
+        set_name, platform = imap.get("actionSet"), imap.get("platform")
+        if isinstance(set_name, str) and (platform is None or isinstance(platform, str)):
+            pairs.setdefault((set_name, platform), []).append(src)
+    for (set_name, platform), sources in pairs.items():
+        if len(sources) > 1:
+            where = f"platform '{platform}'" if platform is not None else "no platform"
+            for src in sources:
+                errors.append(f"{src}: input mapping for action set '{set_name}' and {where} is repeated (§11.5)")
+
+    if tag_uses and not registered:
+        errors.append(f"{scope}/: tags are used but there is no tag registry (a gameplay_tag document) to declare them")
+    elif registered:
+        for src, field, tag in tag_uses:
+            # A parent of a registered tag is implicitly registered (§7 hierarchy).
+            if tag not in registered and not any(r.startswith(f"{tag}.") for r in registered):
+                errors.append(f"{src}: {field} tag '{tag}' is not in the tag registry")
+    return errors
+
+
+def notes(entities: dict) -> list[str]:
+    """Notes, not errors: each typed document that has none of its type's root properties.
+
+    The checker assumes schema-valid input; such a document (an old PascalCase one, say)
+    would otherwise pass with none of its references checked."""
+    found: list[str] = []
+    for kind, docs in entities.items():
+        props = ROOT_PROPERTIES.get(kind)
+        if props is None:
+            continue
+        for src, doc in docs:
+            if not any(p in doc for p in props):
+                found.append(
+                    f"{src}: none of the root properties of {kind} (is it schema-valid?); its references are not checked"
+                )
+    for src, doc in entities.get("gameplay_effect", []):
+        for modifier in items(doc.get("modifiers")):
+            note = multiply_note(mapping(modifier))
+            if note:
+                found.append(f"{src}: {root_name(doc)}: Multiply on {mapping(modifier).get('attribute')} {note}")
+    return found
+
+
+def static_magnitude(magnitude) -> float | None:
+    """A number, or a ScalableFloat's value when it has no curve; else None."""
+    if isinstance(magnitude, (int, float)) and not isinstance(magnitude, bool):
+        return magnitude
+    m = mapping(magnitude)
+    value = m.get("value")
+    if m.get("type") == "ScalableFloat" and "curve" not in m and isinstance(value, (int, float)) and not isinstance(value, bool):
+        return value
+    return None
+
+
+def multiply_note(modifier: dict) -> str | None:
+    """A Multiply magnitude is a factor (§5.3). Three static values are most likely data written
+    for the earlier reading (the change, not the factor). The number is not printed: Python and JavaScript print
+    it differently. `op` is another spelling of `operation`, and `multiply` is `Multiply` (§9.4)."""
+    operation = modifier["operation"] if "operation" in modifier else modifier.get("op")
+    if operation not in ("Multiply", "multiply"):
+        return None
+    f = static_magnitude(modifier.get("magnitude"))
+    if f is None:
+        return None
+    if f < 0:
+        return "has a negative factor: the value changes sign. A cut is written below 1 (0.75 for -25%)"
+    if f == 0:
+        return "has factor 0: the value is 0 while the effect applies. No change is 1"
+    if f == 1:
+        return "has factor 1: it changes nothing. +100% is 2"
+    return None
+
+
+def main(argv: list[str]) -> int:
+    directories = [Path(a).resolve() for a in argv] or [ROOT / "schemas" / "examples"]
+    errors = [f"{d}: not a directory" for d in directories if not d.is_dir()]
+    for d in directories:
+        if d.is_dir():
+            entities = load(d, errors)
+            for n in notes(entities):
+                print(f"note: {n}")
+            errors += check_entities(entities, d.name)
+    if errors:
+        print(f"✗ {len(errors)} unresolved example reference(s):", file=sys.stderr)
+        for e in errors:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
+    print(f"✓ example references resolve ({', '.join(d.name for d in directories)})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
