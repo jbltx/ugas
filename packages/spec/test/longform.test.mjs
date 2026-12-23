@@ -108,6 +108,17 @@ test('longForm writes the step-three long forms', () => {
   assert.equal(longForm({ kind: 'Controller', name: 'GC', attributeSets: ['S'] }).kind, 'GameplayController');
 });
 
+test('longForm keeps an ability target at the root and writes no affiliation into its tasks', () => {
+  const ga = longForm({ kind: 'Ability', name: 'GA_Mend', target: 'Allied', effects: [{ effect: 'GE_Mend', target: 'Target' }] });
+  assert.deepEqual(ga, {
+    kind: 'GameplayAbility',
+    name: 'GA_Mend',
+    target: 'Allied',
+    tasks: [{ type: 'ApplyEffectToTarget', params: { effectClass: 'GE_Mend' } }],
+  });
+  assert.equal(validate(ga), true);
+});
+
 test('longForm leaves effects it cannot read as written, and infers no policy beside a lone period', () => {
   for (const effects of [
     [{ effect: 'GE_A', target: 'Enemy' }],

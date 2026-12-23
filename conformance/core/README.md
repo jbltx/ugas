@@ -609,7 +609,7 @@ An inline world activates abilities when it writes them in **`world.abilities`**
 field names of the ability entity (`schemas/gameplay_ability.json`): `name`, the six tag lists
 (`abilityTags`, `blockAbilitiesWithTags`, `cancelAbilitiesWithTags`,
 `activationRequiredTags`, `activationBlockedTags`, `activationOwnedTags`), `cost`,
-`cooldown`, `instancing`, `maxRange` and `tasks`, each task a `type` and its `params`
+`cooldown`, `instancing`, `maxRange`, `target` and `tasks`, each task a `type` and its `params`
 (a `WaitAny` holds its children in `params.tasks`). `$schema`, `asyncValidation` and
 `metadata` are not written. The abilities are shared by every controller, as the effects
 are. With them, every ability that `world.grants`, an effect's `grantedAbilities`, a

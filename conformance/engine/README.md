@@ -156,6 +156,12 @@ scenario is wrong, and the specification decides which.
 | `E124` | An effect an expiry applies is applied with the expired instance's instigator, and with none once that instigator is destroyed: its `Source` read then reads the target | §4.3, §9.2, §9.4.2, §9.9 |
 | `E125` | An ability's `effects` list is its `ApplyEffectToTarget` and `ApplyEffectToOwner` tasks, in listed order | §9.5, §9.5.1, §10.7, §10.8 |
 | `E126` | An `AttributeBased` `Multiply` with `postMultiplyAdditive: 1` gives the factor, and follows its backing attribute: Speed 100, then 70 | §5.3, §9.4.1, §9.4.2 |
+| `E127` | An ability with `target: Allied` whose `effects` entry has `target: Target` heals its caster when the caster is named | §8.3, §8.7, §10.8, §17.2 |
+| `E128` | An ability with `target: Hostile` and no supplied target hits the nearest hostile, past a nearer ally | §8.7, §10.8, §17.2 |
+| `E129` | A task that writes its own `affiliation` uses it, not the ability's `target` | §8.7, §10.8, §17.2 |
+| `E130` | A named target outside the ability's `target` fails the Target check: no cost, no cooldown | §8.3, §8.4, §17.2 |
+| `E131` | `target: SelfOnly` refuses another named target and accepts the owner | §8.3, §8.7, §10.8, §17.2 |
+| `E132` | Without `target`, a target task uses `ExcludeSelf` and a named target is not checked | §8.3, §10.8, §17.2 |
 
 `E05`, `E06` and `E28` only tell a runtime apart when the clock is advanced in large
 steps as well as small ones. Run them, like the core corpus, at several step sizes.

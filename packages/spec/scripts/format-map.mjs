@@ -62,7 +62,7 @@ export const KINDS = {
  * root id (another spelling of name), an attribute's default, base and initial, a controller
  * attribute set entry's set (another spelling of name) and initial, a tag entry's name (another
  * spelling of tag), a modifier's op (another spelling of operation), a saved effect record's
- * customMagnitudes.
+ * customMagnitudes, an ability's target.
  */
 const ADDED = {
   'gameplay_tag#': ['name', 'description', 'id'],
@@ -71,7 +71,7 @@ const ADDED = {
   'gameplay_controller#/properties/AttributeSets/items': ['set', 'initial'],
   'gameplay_tag#/properties/Tags/items': ['name'],
   'gameplay_effect#': ['description', 'id'],
-  'gameplay_ability#': ['description', 'id'],
+  'gameplay_ability#': ['description', 'id', 'target'],
   'gameplay_controller#': ['description', 'id'],
   'curve#': ['id'],
   'scene#': ['id'],

@@ -1,0 +1,189 @@
+{
+  "id": "E127-an-allied-ability-heals-its-caster",
+  "series": "E",
+  "title": "An ability with target Allied, activated with its owner as the target, applies its effects entry with target Target to the owner",
+  "spec": [
+    "8.3",
+    "8.7",
+    "10.8",
+    "17.2"
+  ],
+  "comment": "Scene Yard: hero (0,0,0) and ally (1,0,0) are Hero (team heroes, Health 50, Mana 100, startup effect Kit, which grants the one ability); goblin (3,0,0) is Monster (team monsters, Health 100). Cost is Instant Mana -10, Rest is HasDuration 5 granting Cooldown.Rest, Heal is Instant Health +20, Hit Instant Health -10, Ward Infinite granting State.Warded. Mend declares target Allied, costs Cost and writes effects [{effect: Heal, target: Target}]: one ApplyEffectToTarget with only effectClass, whose affiliation falls back to the ability's target, Allied (10.8). At 1 hero activates Mend with hero as its target. Allied includes the owner (17.2), so the Target check passes (8.3 check 9) and the task selects hero (10.8 rule 1): hero's Health 70, Mana 90. ally and goblin are untouched. With ExcludeSelf, as before, the task would select nobody.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Hero",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 50
+          },
+          {
+            "name": "Mana",
+            "baseValue": 100
+          }
+        ],
+        "startup_effects": [
+          "Kit"
+        ],
+        "team": "heroes"
+      },
+      {
+        "name": "Monster",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 100
+          }
+        ],
+        "team": "monsters"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
+          {
+            "abilityClass": "Mend"
+          }
+        ]
+      },
+      {
+        "name": "Cost",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Rest",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedTags": [
+          "Cooldown.Rest"
+        ]
+      },
+      {
+        "name": "Heal",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 20
+          }
+        ]
+      },
+      {
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Ward",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
+          "State.Warded"
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Mend",
+        "target": "Allied",
+        "cost": "Cost",
+        "effects": [
+          {
+            "effect": "Heal",
+            "target": "Target"
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "name": "Yard",
+      "placements": [
+        {
+          "controller": "Hero",
+          "instanceId": "hero",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Hero",
+          "instanceId": "ally",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Monster",
+          "instanceId": "goblin",
+          "position": [
+            3,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "mend",
+      "at": 1,
+      "activate": "Mend",
+      "controller": "hero",
+      "target": "hero"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "mend",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "after": "mend",
+      "current": {
+        "Health": 70,
+        "Mana": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "mend",
+      "current": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "after": "mend",
+      "current": {
+        "Health": 100
+      }
+    }
+  ]
+}

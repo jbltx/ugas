@@ -519,14 +519,17 @@ instigator and the ability as `SourceAbility` (§9.9).
 
 An ability's `effects` list (§8.7) is a list of these tasks: each entry is `ApplyEffectToOwner`
 (`target: Self`, the default) or `ApplyEffectToTarget` (`target: Target`) with only its
-`effectClass`, so the defaults above hold for it.
+`effectClass`, so the defaults above hold for it, and an `ApplyEffectToTarget` entry takes the
+ability's `target` as its affiliation (§8.7).
 
 ===== Target selection
 
 `ApplyEffectToTarget` and `ApplyEffectToActorsInRadius` filter candidates with their
 `requireTags`, `excludeTags` and `affiliation` params, the §17.2 `SpatialFilter` fields
-`RequireTags`, `ExcludeTags` and `Affiliation`. `affiliation` is relative to the owning GC and
-defaults to `ExcludeSelf`. An ability that must only hit enemies says `affiliation: Hostile`; it does not test for an absolute tag such as `Team.Hostile`, which would be
+`RequireTags`, `ExcludeTags` and `Affiliation`. `affiliation` is relative to the owning GC.
+Affiliation is the task's `affiliation`, falling back to the ability's `target` (§8.7); when neither
+is set it is `ExcludeSelf`. An effect's own `area.affiliation` (§17.3) does not fall back to the
+ability's `target`. An ability that must only hit enemies says `affiliation: Hostile`; it does not test for an absolute tag such as `Team.Hostile`, which would be
 wrong the moment the ability is granted to the other team. Who is hostile to the owner follows from
 the `team` of each GC (§17.2).
 

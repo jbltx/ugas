@@ -178,10 +178,8 @@ When the user asks you to create a gameplay entity:
    `tags` entries may be a plain name (`- GE_Regen` is `- effectClass: GE_Regen`). Also valid,
    though the long forms stay the default: an ability's `effects` list in place of `tasks`
    that only apply effects (`- GE_X` is `ApplyEffectToOwner`, `{effect: GE_X, target: Target}`
-   is `ApplyEffectToTarget`, whose `affiliation` defaults to `ExcludeSelf`, so it never reaches the
-   owner; the short entry keeps that default and cannot set another, so a heal on "an ally or
-   myself" is `{type: ApplyEffectToTarget, params: {effectClass: GE_X, affiliation: Allied}}`, as
-   `Allied` includes the owner); an effect without `durationPolicy` (`HasDuration` with a
+   is `ApplyEffectToTarget`; for a heal on "an ally or myself" write `target: Allied` on the
+   ability, and the short entry then reaches allies and the caster); an effect without `durationPolicy` (`HasDuration` with a
    `duration`, else `Instant`); a number `period`; `kind` `Effect`, `Ability`, `Controller`;
    a root `description` for `metadata.description`; a registry's `name` and `description`.
    A duration counts tick-time units: a turn-based game writes `duration: 3`, `period: 1`. A tool that reads the YAML

@@ -1,0 +1,185 @@
+{
+  "id": "E128-a-hostile-ability-skips-a-nearer-ally",
+  "series": "E",
+  "title": "An ability with target Hostile and no supplied target hits the nearest hostile, past a nearer ally",
+  "spec": [
+    "8.7",
+    "10.8",
+    "17.2"
+  ],
+  "comment": "Scene Yard: hero (0,0,0) and ally (1,0,0) are Hero (team heroes, Health 50, Mana 100, startup effect Kit, which grants the one ability); goblin (3,0,0) is Monster (team monsters, Health 100). Cost is Instant Mana -10, Rest is HasDuration 5 granting Cooldown.Rest, Heal is Instant Health +20, Hit Instant Health -10, Ward Infinite granting State.Warded. Smite declares target Hostile and writes effects [{effect: Hit, target: Target}]. At 1 hero activates it with no target: no Target check is made (8.3 check 9), and the task takes the first result of Nearest with the ability's affiliation, Hostile (10.8 rule 2). ally, at 1, is nearer but Allied; goblin, at 3, is Hostile: goblin's Health 90, ally's stays 50.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Hero",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 50
+          },
+          {
+            "name": "Mana",
+            "baseValue": 100
+          }
+        ],
+        "startup_effects": [
+          "Kit"
+        ],
+        "team": "heroes"
+      },
+      {
+        "name": "Monster",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 100
+          }
+        ],
+        "team": "monsters"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
+          {
+            "abilityClass": "Smite"
+          }
+        ]
+      },
+      {
+        "name": "Cost",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Rest",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedTags": [
+          "Cooldown.Rest"
+        ]
+      },
+      {
+        "name": "Heal",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 20
+          }
+        ]
+      },
+      {
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Ward",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
+          "State.Warded"
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Smite",
+        "target": "Hostile",
+        "effects": [
+          {
+            "effect": "Hit",
+            "target": "Target"
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "name": "Yard",
+      "placements": [
+        {
+          "controller": "Hero",
+          "instanceId": "hero",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Hero",
+          "instanceId": "ally",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Monster",
+          "instanceId": "goblin",
+          "position": [
+            3,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "smite",
+      "at": 1,
+      "activate": "Smite",
+      "controller": "hero"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "smite",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "after": "smite",
+      "current": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "smite",
+      "current": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "after": "smite",
+      "current": {
+        "Health": 50
+      }
+    }
+  ]
+}

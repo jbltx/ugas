@@ -161,6 +161,7 @@ Before an Ability can activate, the following checks MUST pass, in this order:
 6. _Cooldown Verification_: The ability must not be on cooldown.
 7. _Cost Verification_: The cost must be affordable.
 8. _Range_: When the ability declares `maxRange` and the activation names a target, the target must be within range (§17.3).
+9. _Target_: When the ability declares `target` and the activation names a target, that target must match the affiliation relative to the owner (§17.2).
 
 Tag tests in checks 3–6 use the hierarchical `MatchesTag` semantics of §7.3. "Matches" in check 5
 (and in `cancelAbilitiesWithTags`, §8.4) is between an ability's own `abilityTags` and the listed
@@ -170,6 +171,13 @@ tags: an ability tagged `Ability.Type.Spell.Fire` is matched by a listed `Abilit
 or cancels its own attempts, even when its own `abilityTags` match: whether a grant may run several
 attempts at once is decided by `instancing` alone (check 2). Two grants of the same ability on one
 GC are two grants, and do block or cancel each other.
+
+The Target check (check 9) is made like the Range check. When the activation names no target there
+is no check. With `SelfOnly`, a named target other than the owner fails. A named target that no
+longer exists (§10.8 rule 1) matches no affiliation, so the check fails; with a `maxRange` the Range
+check has already failed first. The check reads affiliation only, never tags: the tag filters of a
+task act when the task selects its target (§10.8). A failure of check 9 is a Target failure, distinct
+from a Range failure. Everything after the checks is unchanged.
 
 An activation names one grant, by its handle (`TryActivateAbility`, §4.5), or an ability, by its
 name (`TryActivateAbilityByName`). An activation by name attempts the GC's grants of that ability
@@ -254,6 +262,7 @@ function CanActivateAbility(spec: AbilitySpec, target?: GameplayController): boo
   if (ability.CostEffect && !CanAffordCost(spec)) return false;
 
   if (target && ability.maxRange > 0 && !WithinRange(GC, target, ability.maxRange)) return false;
+  if (target && ability.target && !MatchesAffiliation(GC, target, ability.target)) return false; // §17.2
   return true;
 }
 
@@ -471,6 +480,7 @@ Ability:
   cooldown: string                # Durational effect name granting a Cooldown.* tag
   instancing: enum                # Single (default) | Multiple
   maxRange: number                # Targeting range (§17.3); absent or 0 = no range gate
+  target: enum                    # Any | Allied | Hostile | Neutral | SelfOnly | ExcludeSelf (§17.2); a task's default affiliation (§10.8)
 
   asyncValidation:                # Optional: async server validation (§8.8)
     required: boolean             # If true, route through PendingConfirmation
@@ -498,6 +508,22 @@ ability) or `Target`. The list is the short form of a `tasks` list with one task
 listed order: `ApplyEffectToOwner` for `Self` and `ApplyEffectToTarget` for `Target`, each with
 `params: {effectClass: <effect>}` and nothing else (§10.8). `effects: [GE_ManaSurge, {effect:
 GE_FireballDamage, target: Target}]` stands for that `tasks` list (§1.3). A document does not write both `effects` and `tasks`.
+
+An entry's `target` says which party gets the effect; the ability's root `target` says who that
+party may be. A `Target` entry is an `ApplyEffectToTarget` with only `effectClass`, so it takes the
+ability's `target` as its affiliation (§10.8):
+
+[source,yaml]
+----
+name: GA_Mend
+target: Allied
+maxRange: 10
+cost: GE_MendCost
+effects:
+  - { effect: GE_Mend, target: Target }
+----
+
+`Allied` includes the owner, so this heal can land on its caster.
 
 '''
 

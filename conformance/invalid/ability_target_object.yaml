@@ -1,0 +1,8 @@
+# label: invalid — an ability's target is a string, not an object (§8.7)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+name: GA_Mend
+target:
+  affiliation: Allied
+effects:
+  - effect: GE_Mend
+    target: Target

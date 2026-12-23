@@ -572,7 +572,7 @@ as `RecheckMutableRequirements` does before Commit (§8.4). The attempt being re
 from the conflicting-activation check: an attempt that State holds as pending under the same
 `(Base, Sub)` is that attempt, not a conflict. The first prediction runs the same checks. An
 activation refused by any of them (grant, conflicting activation, required or blocking tag, a
-block by an active ability, cooldown, cost, range) is ineligible.
+block by an active ability, cooldown, cost, range, target) is ineligible.
 An ineligible activation and its dependent descendants MUST NOT spend resources or grant
 tags/cooldowns; remove their speculation while retaining the original authoritative request.
 Other eligible branches may still replay.

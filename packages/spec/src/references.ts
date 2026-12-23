@@ -110,7 +110,7 @@ const ROOT_PROPERTIES: Record<string, readonly string[]> = {
   gameplay_ability: [
     'name', 'description', 'abilityTags', 'blockAbilitiesWithTags', 'cancelAbilitiesWithTags',
     'activationRequiredTags', 'activationBlockedTags', 'activationOwnedTags', 'cost',
-    'cooldown', 'instancing', 'maxRange', 'asyncValidation', 'tasks', 'effects', 'metadata',
+    'cooldown', 'instancing', 'maxRange', 'target', 'asyncValidation', 'tasks', 'effects', 'metadata',
   ],
   gameplay_tag: ['name', 'description', 'tags'],
   gameplay_controller: [

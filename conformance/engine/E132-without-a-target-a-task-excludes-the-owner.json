@@ -1,0 +1,196 @@
+{
+  "id": "E132-without-a-target-a-task-excludes-the-owner",
+  "series": "E",
+  "title": "An ability without target behaves as before: its target task uses ExcludeSelf and a named target is not checked",
+  "spec": [
+    "8.3",
+    "10.8",
+    "17.2"
+  ],
+  "comment": "Scene Yard: hero (0,0,0) and ally (1,0,0) are Hero (team heroes, Health 50, Mana 100, startup effect Kit, which grants the one ability); goblin (3,0,0) is Monster (team monsters, Health 100). Cost is Instant Mana -10, Rest is HasDuration 5 granting Cooldown.Rest, Heal is Instant Health +20, Hit Instant Health -10, Ward Infinite granting State.Warded. Poke declares no target and writes effects [{effect: Hit, target: Target}]: the task's affiliation is ExcludeSelf (10.8). At 1 hero activates it with no target: the nearest other controller is ally, at 1: ally's Health 40. At 2 hero names itself: there is no Target check (8.3 check 9 needs a target on the ability), so it commits, and the task does not select hero, which ExcludeSelf leaves out (10.8 rule 1): hero's Health stays 50.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Hero",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 50
+          },
+          {
+            "name": "Mana",
+            "baseValue": 100
+          }
+        ],
+        "startup_effects": [
+          "Kit"
+        ],
+        "team": "heroes"
+      },
+      {
+        "name": "Monster",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 100
+          }
+        ],
+        "team": "monsters"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
+          {
+            "abilityClass": "Poke"
+          }
+        ]
+      },
+      {
+        "name": "Cost",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Rest",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedTags": [
+          "Cooldown.Rest"
+        ]
+      },
+      {
+        "name": "Heal",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 20
+          }
+        ]
+      },
+      {
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Ward",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
+          "State.Warded"
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Poke",
+        "effects": [
+          {
+            "effect": "Hit",
+            "target": "Target"
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "name": "Yard",
+      "placements": [
+        {
+          "controller": "Hero",
+          "instanceId": "hero",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Hero",
+          "instanceId": "ally",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Monster",
+          "instanceId": "goblin",
+          "position": [
+            3,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "nearest",
+      "at": 1,
+      "activate": "Poke",
+      "controller": "hero"
+    },
+    {
+      "id": "on-self",
+      "at": 2,
+      "activate": "Poke",
+      "controller": "hero",
+      "target": "hero"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "nearest",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "nearest",
+      "current": {
+        "Health": 40
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "after": "nearest",
+      "current": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "activation",
+      "id": "on-self",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "after": "on-self",
+      "current": {
+        "Health": 50
+      }
+    }
+  ]
+}

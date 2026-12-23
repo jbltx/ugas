@@ -1,0 +1,7 @@
+# label: invalid — an ability's target is one of the six §17.2 affiliations (§8.7)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+name: GA_Mend
+target: Hero
+effects:
+  - effect: GE_Mend
+    target: Target

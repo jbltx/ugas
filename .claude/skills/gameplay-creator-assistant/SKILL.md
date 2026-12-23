@@ -241,9 +241,9 @@ Use this as the completeness checklist:
      still runs when the ability is cancelled.
    - Target enemies with `Affiliation: Hostile`, not with an absolute team tag. A side is the
      `team` of a controller configuration or of a scene placement (§17.2): same team `Allied`,
-     different teams `Hostile`, no team `Neutral`. A target task defaults to `ExcludeSelf`, so a heal
-     or buff that may land on the caster needs the task form with `affiliation: Allied`, which
-     includes the owner; the short `effects` entry cannot set it.
+     different teams `Hostile`, no team `Neutral`. A heal or buff on an ally or the caster
+     writes `target: Allied` on the ability: its short `effects` entry then reaches allies and the
+     caster.
    - Presentation tasks (`PlayMontage`, `SpawnProjectile`, `WaitTargetData`, …) are engine
      seams and never change Attributes or Tags; any other task `type` is an extension task the
      engine must implement, or it refuses to grant the ability. Use one only when the core
@@ -304,7 +304,7 @@ must do:
 | Input-modifier calculators | `calculatorClass` on the modifier |
 | Presentation and extension tasks | `Tasks[].Type` |
 | Gameplay events | `params.eventTag` of a `WaitGameplayEvent` |
-| Spatial queries and affiliation | `area`, `maxRange`, `affiliation`, regions |
+| Spatial queries and affiliation | `area`, `maxRange`, an ability's `target`, `affiliation`, regions |
 | Physics-owned state (grounded, in water) | none — name the effect the engine applies and removes |
 
 If the game uses none, say so. Never leave a mechanic resting on an unlisted seam.

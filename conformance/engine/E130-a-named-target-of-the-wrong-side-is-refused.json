@@ -1,0 +1,214 @@
+{
+  "id": "E130-a-named-target-of-the-wrong-side-is-refused",
+  "series": "E",
+  "title": "An activation that names a target outside the ability's target fails the Target check and pays nothing",
+  "spec": [
+    "8.3",
+    "8.4",
+    "17.2"
+  ],
+  "comment": "Scene Yard: hero (0,0,0) and ally (1,0,0) are Hero (team heroes, Health 50, Mana 100, startup effect Kit, which grants the one ability); goblin (3,0,0) is Monster (team monsters, Health 100). Cost is Instant Mana -10, Rest is HasDuration 5 granting Cooldown.Rest, Heal is Instant Health +20, Hit Instant Health -10, Ward Infinite granting State.Warded. Smite declares target Hostile, cost Cost and cooldown Rest, and writes effects [{effect: Hit, target: Target}]. At 1 hero activates it naming ally, Allied and not Hostile: the Target check fails (8.3 check 9), so nothing commits: Mana stays 100, no Cooldown.Rest, ally's Health stays 50. At 2 hero names goblin: it commits, Mana 90, Cooldown.Rest 1, goblin's Health 90.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Hero",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 50
+          },
+          {
+            "name": "Mana",
+            "baseValue": 100
+          }
+        ],
+        "startup_effects": [
+          "Kit"
+        ],
+        "team": "heroes"
+      },
+      {
+        "name": "Monster",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 100
+          }
+        ],
+        "team": "monsters"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
+          {
+            "abilityClass": "Smite"
+          }
+        ]
+      },
+      {
+        "name": "Cost",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Rest",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedTags": [
+          "Cooldown.Rest"
+        ]
+      },
+      {
+        "name": "Heal",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 20
+          }
+        ]
+      },
+      {
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Ward",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
+          "State.Warded"
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Smite",
+        "target": "Hostile",
+        "cost": "Cost",
+        "cooldown": "Rest",
+        "effects": [
+          {
+            "effect": "Hit",
+            "target": "Target"
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "name": "Yard",
+      "placements": [
+        {
+          "controller": "Hero",
+          "instanceId": "hero",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Hero",
+          "instanceId": "ally",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Monster",
+          "instanceId": "goblin",
+          "position": [
+            3,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "on-ally",
+      "at": 1,
+      "activate": "Smite",
+      "controller": "hero",
+      "target": "ally"
+    },
+    {
+      "id": "on-goblin",
+      "at": 2,
+      "activate": "Smite",
+      "controller": "hero",
+      "target": "goblin"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "on-ally",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "after": "on-ally",
+      "current": {
+        "Mana": 100
+      },
+      "tags": {
+        "Cooldown.Rest": 0
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "on-ally",
+      "current": {
+        "Health": 50
+      }
+    },
+    {
+      "check": "activation",
+      "id": "on-goblin",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "after": "on-goblin",
+      "current": {
+        "Mana": 90
+      },
+      "tags": {
+        "Cooldown.Rest": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "goblin",
+      "after": "on-goblin",
+      "current": {
+        "Health": 90
+      }
+    }
+  ]
+}
