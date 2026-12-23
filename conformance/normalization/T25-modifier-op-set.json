@@ -1,0 +1,24 @@
+{
+  "id": "T25-modifier-op-set",
+  "title": "An op of set is no operation: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "op"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GE_Heal",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "op": "set",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": 20
+        }
+      }
+    ]
+  }
+}

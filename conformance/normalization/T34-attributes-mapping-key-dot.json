@@ -1,0 +1,19 @@
+{
+  "id": "T34-attributes-mapping-key-dot",
+  "title": "An attributes mapping key holding a dot is no attribute name: the attribute set stays refused",
+  "type": "attribute_set",
+  "tier": "tolerated",
+  "forms": [
+    "attributes-mapping",
+    "start-value-spelling"
+  ],
+  "refused": true,
+  "input": {
+    "name": "Vitals",
+    "attributes": {
+      "Vitals.Health": {
+        "default": 100
+      }
+    }
+  }
+}

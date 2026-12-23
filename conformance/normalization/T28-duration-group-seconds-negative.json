@@ -1,0 +1,16 @@
+{
+  "id": "T28-duration-group-seconds-negative",
+  "title": "A duration group with negative seconds is no duration: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "duration-group"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GE_Haste",
+    "duration": {
+      "seconds": -5
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "T41-attribute-base-beside-initial",
+  "title": "Two start-value spellings on one attribute are not rewritten: the attribute set stays refused",
+  "type": "attribute_set",
+  "tier": "tolerated",
+  "forms": [
+    "start-value-spelling"
+  ],
+  "refused": true,
+  "input": {
+    "name": "CoreStats",
+    "attributes": [
+      {
+        "name": "Health",
+        "base": 100,
+        "initial": 100
+      }
+    ]
+  }
+}

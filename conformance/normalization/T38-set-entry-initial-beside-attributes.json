@@ -1,0 +1,28 @@
+{
+  "id": "T38-set-entry-initial-beside-attributes",
+  "title": "An initial beside attributes in an attributeSets entry is not rewritten: the controller stays refused",
+  "type": "gameplay_controller",
+  "tier": "tolerated",
+  "forms": [
+    "set-entry-set",
+    "set-entry-initial"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "set": "Vitals",
+        "initial": {
+          "Health": 100
+        },
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 100
+          }
+        ]
+      }
+    ]
+  }
+}

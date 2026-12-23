@@ -1,0 +1,17 @@
+{
+  "id": "T29-duration-group-type-key",
+  "title": "A duration group writes policy, not type: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "duration-group"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GE_Haste",
+    "duration": {
+      "type": "Duration",
+      "seconds": 4
+    }
+  }
+}
