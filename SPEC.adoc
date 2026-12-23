@@ -104,8 +104,8 @@ include::spec/part-7-scene-composition.adoc[]
 | Pre-multiply additive modifier magnitude (`Add`)
 | stem:[b]
 | Post-multiply additive modifier magnitude (`AddPost`)
-| stem:[m]
-| Signed bonus magnitude of a `Multiply` modifier (`+0.25` = +25%)
+| stem:[f]
+| Magnitude of a `Multiply` modifier, a factor (`1.25` = +25%)
 | stem:[t]
 | Time variable
 | stem:[\Delta_t]

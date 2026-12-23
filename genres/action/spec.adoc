@@ -130,15 +130,15 @@ landing in the same step as the release — or a jump that never left the ground
 ability waiting forever and the hero unable to jump again. A tag wait completes immediately when
 its condition already holds, so every path ends.
 
-`GE_JumpCut` places its gravity multiplier in the `JumpControl` channel, whose factor is one plus
-the sum of its magnitudes: latexmath:[1 + 1.5 = 2.5], i.e. `GravityScale` is
+`GE_JumpCut` places its gravity multiplier in the `JumpControl` channel with a factor of
+latexmath:[2.5], i.e. `GravityScale` is
 latexmath:[1.0 \times 2.5 = 2.5] while the cut is active and `1.0` again once it is removed.
 
 === Power-ups change attributes and grant tags
 
 Power-ups are durational Effects that grant a `State.PowerUp.*` tag and modify attributes.
-Percentage changes use named channels (additive within, multiplicative across), so `value: 1.0` in
-the `SizeBonuses` channel reads as +100%.
+Percentage changes use named channels (additive within, multiplicative across), so `value: 2.0` in
+the `SizeBonuses` channel is +100%.
 
 The Super Mushroom is two effects applied together by the pickup: `GE_SuperMushroom` (`Infinite`)
 is the form — the tag and the doubled `Scale` — and `GE_SuperMushroom_Heal` (`Instant`) is the
@@ -149,7 +149,7 @@ extra hit point, written to the Base Value of `Health`. The hit point is not a m
 .Worked example (`entities/gameplay_controller.yaml`)
 A hero who starts in the Super form (`GE_SuperMushroom` as a startup effect, `Health` Base Value 2):
 
-* `Scale`: base latexmath:[1.0 \times (1 + 1.0) = 2.0] (the `SizeBonuses` channel)
+* `Scale`: base latexmath:[1.0 \times 2.0 = 2.0] (the `SizeBonuses` channel)
 * `Health`: base `2`, no modifier, so `2` — one `GE_ContactDamage` leaves `1`, a second leaves `0`
 
 These are the Current Values the example hero starts with; the configuration lists only Base Values.

@@ -145,9 +145,9 @@ while the block input is down: apply, `WaitInputRelease`, remove. `GE_Blocking` 
 channels* — additive *within* a channel, multiplicative *across* channels (§5.3) — so `GE_Blocking`
 puts a single `Multiply` in a `Block` channel:
 
-* On `IncomingDamage`: a `Multiply` of latexmath:[-0.6] → factor latexmath:[1 - 0.6 = 0.40]. The
+* On `IncomingDamage`: a `Multiply` of `0.4` (the hit is cut by 60%). The
   hit-resolution calc writes the raw hit to the Base Value and reads the reduced Current Value.
-* On `MoveSpeed`: a `Multiply` of latexmath:[-0.5] → factor latexmath:[1 - 0.5 = 0.50]. Committing
+* On `MoveSpeed`: a `Multiply` of `0.5`. Committing
   to guard costs mobility.
 
 Both modifiers are temporary: they vanish when `GA_Block` removes the effect. Because the reduction

@@ -44,7 +44,7 @@ effects:
     modifiers:
       - attribute: Armor
         operation: Multiply
-        value: 0.5               # signed bonus: +50%
+        value: 1.5               # a factor: +50%
         channel: Buffs           # optional; omit for an isolated singleton channel
 
   - name: BigHit
@@ -100,8 +100,8 @@ unsupported rather than as typos.
 ## Operations
 
 - **Add** — flat, applied before the multiply step.
-- **Multiply** — a signed bonus, aggregated per `channel` as `(1 + Σ magnitudes)`: `0.5`
-  is +50%, `-0.5` is −50%. Modifiers sharing a channel add their magnitudes; distinct
+- **Multiply** — a factor, aggregated per `channel` as `1 + Σ (value − 1)`: `1.5` is
+  +50%, `0.5` is −50%. Modifiers sharing a channel add what each changes; distinct
   channels multiply; a modifier with no channel is its own singleton.
 - **AddPost** — flat, applied after the multiply step.
 - **Override** — replaces the computed value. When several are active the one from the
@@ -116,9 +116,9 @@ What an operation does depends on the kind of effect:
   Current-Value modifiers. They go away when the instance ends; the Base Value never
   changes. A −10 `Add` on such an effect is a debuff that returns, not damage.
 - An **`Instant`** effect writes each modifier to the Base Value, in authored order:
-  `Add` and `AddPost` add, `Override` sets, `Multiply` scales by `(1 + value)` (so `0` is
-  the identity and `-0.5` halves). Channel grouping does not apply to a Base Value
-  write: two `+0.5` Multiply modifiers in one Instant effect give ×2.25, not the ×2.0
+  `Add` and `AddPost` add, `Override` sets, `Multiply` multiplies by `value` (so `1` is
+  the identity and `0.5` halves). Channel grouping does not apply to a Base Value
+  write: two `1.5` Multiply modifiers in one Instant effect give ×2.25, not the ×2.0
   the same two give as duration modifiers sharing a channel.
 - A **periodic** effect (`period` set) writes its `Add`, `AddPost` and `Override`
   modifiers to the Base Value on each execution, and those writes stay when it ends.

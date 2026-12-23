@@ -423,16 +423,18 @@ The order is fixed by rule 4 above — application order — so the outcome is r
 | Step 5 (very rare)
 | Absolute delta
 | `Multiply`
-| Channel-aggregated bonus
+| Channel-aggregated factor
 | Step 4
-| Signed bonus: `+0.25` = +25%, `−0.25` = −25%. Modifiers in the same `channel` add their bonuses; channel effective factors multiply across channels. See §5.3 Channel Aggregation.
+| Factor: `1.25` = +25%, `0.75` = −25%, `1` = no change. Modifiers in the same `channel` add their bonuses (magnitude − 1); channel effective factors multiply across channels. See §5.3 Channel Aggregation.
 | `Override`
 | Replace value
 | Step 6
 | Absolute replacement value
 |===
 
-> _Note:_ There is no `Divide` operation. A 50% reduction is expressed as `Multiply` with magnitude `−0.5` (i.e., a −50% penalty). This eliminates the divide-by-zero edge case.
+> _Note:_ There is no `Divide` operation. A 50% reduction is expressed as `Multiply` with magnitude `0.5`. This eliminates the divide-by-zero edge case.
+
+The magnitude of a `Multiply` modifier is the factor whatever its type (§9.4.2): a static `value`, what a curve gives, the result of an `AttributeBased` formula or of a `CustomCalculation`, the value a caller sets. An `AttributeBased` magnitude that gives +1% for each point of `Strength` is `coefficient: 0.01` with `postMultiplyAdditive: 1`.
 
 [source,typescript]
 ----
@@ -443,7 +445,7 @@ struct Modifier {
   /**
    * Modification operation.
    * - Add:      Pre-multiply flat additive (pipeline step 2)
-   * - Multiply: Signed bonus, channel-aggregated as (1 + Σm) (pipeline step 4)
+   * - Multiply: Factor, channel-aggregated as 1 + Σ(f − 1) (pipeline step 4)
    * - AddPost:  Post-multiply flat additive (pipeline step 5; very rare)
    * - Override: Replace the computed value entirely (pipeline step 6)
    */
@@ -456,19 +458,19 @@ struct Modifier {
    * Optional aggregation channel name for `Multiply` modifiers.
    *
    * Semantics (see §5.3 Channel Aggregation for the full formula):
-   * - Modifiers with the SAME channel add their bonuses together before
+   * - Modifiers with the SAME channel add their bonuses (magnitude − 1) together before
    *   the channel's effective factor (1 + sum) is computed.
    * - Modifiers in DIFFERENT channels produce independent factors that
    *   multiply against each other.
-   * - A modifier with no channel is in its own implicit singleton channel,
-   *   contributing independently.
+   * - A modifier with no channel is in its own implicit singleton channel:
+   *   its factor is its magnitude.
    *
    * Example — two gear bonuses and one legendary power:
-   *   GE_FireDmg:    Multiply +0.20 channel:"DamageBonuses"
-   *   GE_EliteDmg:   Multiply +0.15 channel:"DamageBonuses"
-   *   GE_Legendary:  Multiply +0.50 channel:"LegendaryPowers"
-   *   → effective factor = (1 + 0.20 + 0.15) × (1 + 0.50) = 1.35 × 1.50 = 2.025
-   *   vs. naive stacking: 1.20 × 1.15 × 1.50 = 2.07  (higher, causes power creep)
+   *   GE_FireDmg:    Multiply 1.20 channel:"DamageBonuses"
+   *   GE_EliteDmg:   Multiply 1.15 channel:"DamageBonuses"
+   *   GE_Legendary:  Multiply 1.50 channel:"LegendaryPowers"
+   *   → effective factor = (1 + 0.20 + 0.15) × 1.50 = 1.35 × 1.50 = 2.025
+   *   vs. each in a channel of its own: 1.20 × 1.15 × 1.50 = 2.07  (higher, causes power creep)
    *
    * Ignored on `Add`, `AddPost`, and `Override` modifiers.
    */
@@ -740,7 +742,7 @@ _When a calculation runs and how its results are written (Normative)_
 
 . *Execute before any write.* In one execution (an `Instant` application or one periodic execution), every magnitude of the effect's `modifiers` is evaluated, every `OnExecution` capture is read and every `Execute` is called before anything of that execution is written (§9.4.2). The calculations run in declaration order, which is also their draw order (rule 3 of "Randomness in Execution Calculations" below). A calculation therefore sees the values from before the execution, also for an Attribute the effect's own `modifiers` write. A Modifier's magnitude does not see what a calculation returns.
 . *Order of the writes.* Then the execution makes its one Base Value write (§5.2). Its operations are applied in this order, with no clamp between two of them: first the effect's `modifiers` in authored order, then the results of each calculation, calculations in declaration order, the results of one calculation in the order `Execute` returned them.
-. *How a result is written.* A result is written to the Base Value as an Instant Modifier is (§5.2), whatever the effect's duration policy: `Add` and `AddPost` add, `Override` sets, and `Multiply` scales the Base Value by stem:[(1 + m)]. A result is made by one execution and is never held as a Current-Value modifier. The rule of §9.3 rule 5 that keeps a periodic effect's `Multiply` off its executions is about the effect's `modifiers`, not about results. A result whose `Attribute` the target GC does not register is skipped, as a Modifier is (§9.1).
+. *How a result is written.* A result is written to the Base Value as an Instant Modifier is (§5.2), whatever the effect's duration policy: `Add` and `AddPost` add, `Override` sets, and `Multiply` multiplies the Base Value by the result's `Magnitude`. A result is made by one execution and is never held as a Current-Value modifier. The rule of §9.3 rule 5 that keeps a periodic effect's `Multiply` off its executions is about the effect's `modifiers`, not about results. A result whose `Attribute` the target GC does not register is skipped, as a Modifier is (§9.1).
 . *Same rule for every effect.* An effect with `executions` and no `modifiers` follows these rules, and so does one with both. An execution with no calculation is unchanged.
 
 For example, an `Instant` effect has a Modifier `Override Health 50` and a calculation that reads the target's `Health` and returns `Add Health -Health/10`. With `Health` at 100 before the execution, the calculation reads 100 and returns `Add Health -10`. The operations give 50, then 40.
