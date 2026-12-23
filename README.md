@@ -16,7 +16,7 @@ So the same files can be checked without an engine, then run in one.
 - [conformance/](conformance/): [core](conformance/core/README.md) (one controller over time), [engine](conformance/engine/README.md) (several controllers, abilities, scenes), [behavior](conformance/behavior/README.md) (prediction, deterministic RNG, async activation), and [valid](conformance/valid/) and [invalid](conformance/invalid/) schema fixtures.
 - [genres/](genres/README.md): genre packs with extra specs and ready-to-use templates.
 - [.claude/skills/](.claude/skills/): authoring skills for agents, `ugas-schema-author`, `gameplay-creator-assistant` and `ugas-harness`.
-- [`@ugas/spec`](https://www.npmjs.com/package/@ugas/spec): the spec, schemas and corpora as an npm package.
+- [`@ugas/spec`](https://www.npmjs.com/package/@ugas/spec): the spec, schemas, corpora, genre packs and skills as an npm package, with TypeScript types and a cross-entity reference checker.
 - [ugas-js](https://github.com/jbltx/ugas-js): a headless TypeScript runtime ([`@ugas/runtime`](https://www.npmjs.com/package/@ugas/runtime)) with a three.js viewer, sample games and deterministic playtests.
 - [ugas-unity](https://github.com/jbltx/ugas-unity): a Unity implementation driven by data authored as ScriptableObjects.
 - [ugas-benchmark](https://github.com/jbltx/ugas-benchmark): a benchmark of coding agents that build gameplay with UGAS, graded on behaviour.
@@ -27,7 +27,7 @@ Both runtimes run the conformance corpora of this repo.
 
 - **Four pillars**: attributes (numeric state), tags (semantic state), abilities (behaviour) and effects (mutations).
 - **Base and current values**: permanent changes go to the base value, temporary modifiers to the current value.
-- **Execution policies**: `RunInParallel` (default), `RunInSequence` and `RunInMerge` decide how effects on the same target interact.
+- **Execution policies**: `RunInParallel` (default), `RunInSequence` and `RunInMerge` decide how several instances of the same effect interact.
 - **Networking**: client-side prediction and server reconciliation are part of the spec.
 
 ## Documentation
