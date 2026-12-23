@@ -386,7 +386,7 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: -0.25  # -25%: ManaCostMultiplier 1.0 -> 0.75, Fireball costs 37.5
+      value: 0.75  # -25%: ManaCostMultiplier 1.0 -> 0.75, Fireball costs 37.5
 ----
 
 A cost authored as a constant `ScalableFloat` is not affected by such a buff: an Effect only ever

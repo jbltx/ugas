@@ -83,7 +83,7 @@ then pays into `Currency` every tick.
 
 `CurrencyPerSecond` is the showcase of the core `channel` mechanism. Recall the pipeline (§5.3): flat
 `Add` modifiers sum first, then each `Multiply` channel contributes an effective factor of
-latexmath:[1 + \sum m_k], and *those channel factors multiply across each other*. The idle economy
+latexmath:[1 + \sum (f_k - 1)], and *those channel factors multiply across each other*. The idle economy
 maps cleanly onto this:
 
 [cols="1,3,2",options="header"]
@@ -106,7 +106,7 @@ A save with one factory, after a single prestige:
 
 [stem]
 ++++
-\text{CurrencyPerSecond} = \underbrace{\left(0 + 50\right)}_{\text{base + generators (flat Add)}} \times \underbrace{\left(1 + 2.0\right)}_{\text{Prestige channel}} = 50 \times 3.0 = 150
+\text{CurrencyPerSecond} = \underbrace{\left(0 + 50\right)}_{\text{base + generators (flat Add)}} \times \underbrace{3.0}_{\text{Prestige channel}} = 150
 ++++
 
 The base of `0` matters: because generators use flat `Add`, the channels multiply a *non-zero*
@@ -117,7 +117,7 @@ double-income booster on top (see <<genre-passive-income>>).
 === Multiple modifiers within one channel
 
 The "additive within a channel" half of the rule is what lets prestige *tiers* compound smoothly:
-two `GE_PrestigeBoost` instances of latexmath:[+2.0] in the `Prestige` channel yield
+two `GE_PrestigeBoost` instances of latexmath:[3.0] in the `Prestige` channel yield
 latexmath:[1 + 2.0 + 2.0 = 5.0\times], not latexmath:[3.0 \times 3.0 = 9.0\times] — additive within the
 channel, so prestige power scales predictably rather than exploding. `PrestigeMultiplier` mirrors the
 channel factor for display.

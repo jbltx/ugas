@@ -162,9 +162,8 @@ so an aim cancelled by a reload also drops `GE_ADS`.
 `Spread` is the showcase of the core `channel` mechanism. Modifiers are *additive within* a channel
 and *multiplicative across* channels, so aiming and attachments compose cleanly:
 
-* `GE_ADS` puts a `Multiply` of `-0.75` in the `Aim` channel: latexmath:[1 - 0.75 = 0.25].
-* `GE_AttachmentBarrel` puts a `Multiply` of `-0.5` in the `Attachments` channel:
-  latexmath:[1 - 0.5 = 0.50].
+* `GE_ADS` puts a `Multiply` of `0.25` in the `Aim` channel (-75%).
+* `GE_AttachmentBarrel` puts a `Multiply` of `0.5` in the `Attachments` channel.
 
 .Worked example
 The shipped soldier (`entities/gameplay_controller.yaml`) starts with the rifle and the barrel

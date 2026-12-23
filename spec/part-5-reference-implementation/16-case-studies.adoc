@@ -120,7 +120,7 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 1.0  # +100% (doubles size)
+      value: 2.0  # doubles size
 gameplayCues:
   - "GameplayCue.PowerUp.Super"
 ---
@@ -190,7 +190,7 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: -0.6  # -60% grip (retains 40% of normal grip)
+      value: 0.4  # 40% of normal grip (-60%)
   - attribute: "MaxSpeed"
     operation: Add
     magnitude:
@@ -289,7 +289,7 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 0.20        # +20% fire damage
+      value: 1.20        # +20% fire damage
     channel: "DamageBonuses"
 ----
 
@@ -303,7 +303,7 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 0.50        # +50% legendary multiplier
+      value: 1.50        # +50% legendary multiplier
     channel: "LegendaryPowers"
 ----
 
@@ -320,6 +320,7 @@ modifiers:
       backingAttribute: "Strength"
       source: Source
       coefficient: 0.01  # +1% per Strength point
+      postMultiplyAdditive: 1.0  # the result is the factor: 1 + 1% per point
     channel: "MainStat"
 ----
 
@@ -333,7 +334,7 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 0.15        # +15% damage
+      value: 1.15        # +15% damage
     channel: "DamageBonuses"
 ----
 
@@ -343,7 +344,7 @@ With all four effects active (Strength 50, fire sword, ruby, legendary set):
 - `LegendaryPowers` channel factor: `1 + 0.50` = _×1.50_
 - Final `WeaponDamage` multiplier: `1.50 × 1.35 × 1.50` = _×3.04_
 
-vs. naive unchanelled stacking: `1.50 × 1.20 × 1.15 × 1.50` = _×3.11_ — a modest difference at low item counts that compounds severely at higher counts.
+vs. the same four with no channel: `1.50 × 1.20 × 1.15 × 1.50` = _×3.11_ — a modest difference at low item counts that compounds severely at higher counts.
 
 _Conditional modifiers_ that depend on the *target's* state at hit-time — the Vulnerability bonus, or a passive such as "Elite Hunter: +15% damage vs. elites" — cannot be authored as a modifier on the attacker's `WeaponDamage`: `applicationRequiredTags` is tested once, against the GC the effect is applied to, when it is applied (§9.1), so it cannot make an attacker-side bonus follow whichever enemy is being hit. They belong in an `ExecutionCalculation`, but only for the conditional logic — the stacking math is already handled by the pipeline:
 

@@ -88,7 +88,7 @@ modifiers:
     operation: Multiply
     magnitude:
       type: ScalableFloat
-      value: 0.25  # +25% damage
+      value: 1.25  # +25% damage
 grantedTags:
   - "Status.Buff.Strength"
 gameplayCues:

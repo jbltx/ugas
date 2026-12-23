@@ -51,26 +51,26 @@ yourself.
 The UGAS modifier pipeline computes CurrentValue as:
 
 ```
-CurrentValue = clamp( (BaseValue + Σ Add) × Π_channels (1 + Σ magnitudes) + Σ AddPost )
+CurrentValue = clamp( (BaseValue + Σ Add) × Π_channels (1 + Σ (factor − 1)) + Σ AddPost )
 ```
 
 There is no separate "additive percentage" operation — the only operations are `Add`,
-`Multiply`, `AddPost`, and `Override`. `Multiply` takes a **signed bonus**, not a raw
-factor: `+0.25` means +25% and `-0.25` means −25%. A 50% reduction is `Multiply` with
-magnitude `-0.5` (a magnitude of `0.5` would be a +50% bonus).
+`Multiply`, `AddPost`, and `Override`. `Multiply` takes a **factor**: `1.25` means
++25%, `0.75` means −25%, `1` changes nothing. A 50% reduction is `Multiply` with magnitude
+`0.5`; +50% is `1.5` (a magnitude of `0.5` halves).
 
 Full 7-step pipeline (spec §5.3 Order of Operations):
 1. Sum all flat `Add` magnitudes: `flat = ΣAdd`
 2. Apply to Base Value: `value = Base + flat`
-3. Group `Multiply` modifiers by `channel`; per channel `factor = 1 + Σ magnitudes`
+3. Group `Multiply` modifiers by `channel`; per channel `factor = 1 + Σ (magnitude − 1)`
 4. Multiply all channel factors together: `value *= Π factor`
 5. `AddPost` modifiers (flat, post-multiply — rare): `value += ΣAddPost`
 6. `Override` — replaces the result entirely (highest Priority wins)
 7. Clamp to the attribute's declared bounds
 
-Modifiers sharing a `channel` **add** their magnitudes into one factor; different channels
-multiply. A `Multiply` with no `channel` is its own implicit singleton (contributing
-`1 + magnitude`), *not* a member of a shared global channel.
+Modifiers sharing a `channel` **add** what each changes (`magnitude − 1`) into one factor:
+two `1.2` give ×1.4; different channels multiply. A `Multiply` with no `channel` is its own
+implicit singleton (contributing its magnitude), *not* a member of a shared global channel.
 
 There are three duration policies (spec §9.2):
 - **Instant** — Permanently changes the Base Value. Never "active", so it cannot grant tags:
@@ -170,7 +170,8 @@ When the user asks you to create a gameplay entity:
    (`{type: ApplyEffectToTarget, params: {effectClass: GE_X}}`), not `onHit` or `steps`,
    and its tag lists (`activationBlockedTags`, ...) sit at its top level. An attribute has
    `defaultBaseValue`, `min` and `max`. A modifier's `attribute` is the bare attribute name
-   (`Health`). A controller lists `abilities`, an effect lists `gameplayCues`. A controller
+   (`Health`). `Multiply` is a factor: `1.5` is +50%, `0.5` halves, `1` does nothing. A
+   controller lists `abilities`, an effect lists `gameplayCues`. A controller
    configuration requires `name` and at least one `attributeSets` entry. Short forms: a
    controller's `attributeSets`, `abilities` and `startupEffects` entries and a registry's
    `tags` entries may be a plain name (`- GE_Regen` is `- effectClass: GE_Regen`). Also valid,
@@ -253,9 +254,9 @@ immediately, then move to the next category:
 
 1. **Modifier operations alignment** — Compare the operations in the spec (§5.3, §9.4.1)
    with the schema `enum` values. There are exactly four: `Add`, `Multiply`, `AddPost`,
-   `Override`. A reduction is `Multiply` with a *negative signed* magnitude (`-0.5` for
-   −50%) — NOT a reciprocal factor like `0.5`, which under the `1 + magnitude` convention
-   is a +50% bonus. Flag any text or example that treats a magnitude as a raw factor.
+   `Override`. A reduction is `Multiply` with a factor below 1 (`0.5` for −50%). Flag any
+   text or example that writes a `Multiply` magnitude as the change instead of the factor
+   (`-0.5` for −50%, `0.25` for +25%).
 
 2. **YAML / JSON twins** — Every `schemas/<type>.yaml` has a `schemas/<type>.json` twin.
    Run `python3 scripts/compare_schema_definitions.py` and report what it reports; do not
