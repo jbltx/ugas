@@ -1,0 +1,4 @@
+# label: invalid — an effect writes name or id, not both (§1.3)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Heal
+id: GE_Heal

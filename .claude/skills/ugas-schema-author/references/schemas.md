@@ -70,7 +70,6 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/attribute_set.json`.
 
 type: object
 required:
-  - name
   - attributes
 # A root description is the short form of metadata.description (§1.3): not both.
 allOf:
@@ -83,6 +82,12 @@ allOf:
           not:
             required:
               - description
+  # id is another spelling of name (§1.3): exactly one of the two is written.
+  - oneOf:
+      - required:
+          - name
+      - required:
+          - id
 additionalProperties: false
 properties:
   $schema:
@@ -95,6 +100,10 @@ properties:
     type: string
     pattern: "^[^.]*$"
     description: Unique set identifier. It holds no dot, so Set.Attribute names an attribute of the set (§6.5)
+  id:
+    type: string
+    pattern: "^[^.]*$"
+    description: "Another spelling of name (§1.3). One of the two is written, not both."
   description:
     type: string
     description: "Short form of metadata.description (§1.3); not written beside it"
@@ -121,7 +130,17 @@ $defs:
     type: object
     required:
       - name
-      - defaultBaseValue
+    # default, base and initial are other spellings of defaultBaseValue (§5.7): one of the four is written.
+    allOf:
+      - oneOf:
+          - required:
+              - defaultBaseValue
+          - required:
+              - default
+          - required:
+              - base
+          - required:
+              - initial
     additionalProperties: false
     properties:
       name:
@@ -131,6 +150,15 @@ $defs:
       defaultBaseValue:
         type: number
         description: Initial base value
+      default:
+        type: number
+        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+      base:
+        type: number
+        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
+      initial:
+        type: number
+        description: "Another spelling of defaultBaseValue (§5.7). At most one of the four is written."
       category:
         type: string
         enum: [Resource, Statistic, Meta]
@@ -199,6 +227,12 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_tag.json`. 
 type: object
 required:
   - tags
+# id is another spelling of name (§1.3): not both.
+allOf:
+  - not:
+      required:
+        - name
+        - id
 additionalProperties: false
 properties:
   $schema:
@@ -210,6 +244,9 @@ properties:
   name:
     type: string
     description: "Optional name of the registry, for tools and people (§7.6). Nothing refers to it, it need not be unique, and it changes no tag."
+  id:
+    type: string
+    description: "Another spelling of name (§1.3). Not written beside it."
   description:
     type: string
     description: "Optional description of the registry, for tools and people (§7.6). It changes no tag."
@@ -381,8 +418,6 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_effect.json
 # Based on UGAS Specification %%UGAS_VERSION%% - Appendix B
 
 type: object
-required:
-  - name
 allOf:
   - if:
       required:
@@ -505,6 +540,12 @@ allOf:
           not:
             required:
               - description
+  # id is another spelling of name (§1.3): exactly one of the two is written.
+  - oneOf:
+      - required:
+          - name
+      - required:
+          - id
 additionalProperties: false
 properties:
   $schema:
@@ -518,6 +559,9 @@ properties:
   name:
     type: string
     description: Unique effect identifier
+  id:
+    type: string
+    description: "Another spelling of name (§1.3). One of the two is written, not both."
   description:
     type: string
     description: "Short form of metadata.description (§1.3); not written beside it"
@@ -968,8 +1012,14 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/curve.json`. Spec: �
 
 type: object
 required:
-  - name
   - points
+# id is another spelling of name (§1.3): exactly one of the two is written.
+allOf:
+  - oneOf:
+      - required:
+          - name
+      - required:
+          - id
 additionalProperties: false
 properties:
   $schema:
@@ -982,6 +1032,10 @@ properties:
     type: string
     minLength: 1
     description: Unique identifier for this curve. A ScalableFloat magnitude names it in curve (§9.4.2)
+  id:
+    type: string
+    minLength: 1
+    description: "Another spelling of name (§1.3). One of the two is written, not both."
   points:
     type: array
     minItems: 1
@@ -1047,8 +1101,6 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.jso
 # Based on UGAS Specification %%UGAS_VERSION%% - Appendix B
 
 type: object
-required:
-  - name
 additionalProperties: false
 not:
   required:
@@ -1065,6 +1117,12 @@ allOf:
           not:
             required:
               - description
+  # id is another spelling of name (§1.3): exactly one of the two is written.
+  - oneOf:
+      - required:
+          - name
+      - required:
+          - id
 properties:
   $schema:
     type: string
@@ -1077,6 +1135,9 @@ properties:
   name:
     type: string
     description: Unique identifier for this ability
+  id:
+    type: string
+    description: "Another spelling of name (§1.3). One of the two is written, not both."
   description:
     type: string
     description: "Short form of metadata.description (§1.3); not written beside it"
@@ -1547,7 +1608,6 @@ type: object
 # a gc_snapshot or world_save document (§14).
 
 required:
-  - name
   - attributeSets
 # A root description is the short form of metadata.description (§1.3): not both.
 allOf:
@@ -1560,6 +1620,12 @@ allOf:
           not:
             required:
               - description
+  # id is another spelling of name (§1.3): exactly one of the two is written.
+  - oneOf:
+      - required:
+          - name
+      - required:
+          - id
 additionalProperties: false
 properties:
   $schema:
@@ -1573,6 +1639,9 @@ properties:
   name:
     type: string
     description: "Unique identifier of this controller configuration; scene placements reference it (§18.2)"
+  id:
+    type: string
+    description: "Another spelling of name (§1.3). One of the two is written, not both."
   description:
     type: string
     description: "Short form of metadata.description (§1.3); not written beside it"
@@ -1767,8 +1836,14 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action.json`. 
 
 type: object
 required:
-  - name
   - valueType
+# id is another spelling of name (§1.3): exactly one of the two is written.
+allOf:
+  - oneOf:
+      - required:
+          - name
+      - required:
+          - id
 additionalProperties: false
 properties:
   $schema:
@@ -1780,6 +1855,9 @@ properties:
   name:
     type: string
     description: Unique identifier for this action, referenced by inputId on granted abilities
+  id:
+    type: string
+    description: "Another spelling of name (§1.3). One of the two is written, not both."
   valueType:
     type: string
     enum:
@@ -1878,7 +1956,6 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_modifier.json`
 
 type: object
 required:
-  - name
   - type
 allOf:
   - if:
@@ -1894,6 +1971,12 @@ allOf:
         params:
           required:
             - calculatorClass
+  # id is another spelling of name (§1.3): exactly one of the two is written.
+  - oneOf:
+      - required:
+          - name
+      - required:
+          - id
 additionalProperties: false
 properties:
   $schema:
@@ -1905,6 +1988,9 @@ properties:
   name:
     type: string
     description: Unique identifier for this modifier
+  id:
+    type: string
+    description: "Another spelling of name (§1.3). One of the two is written, not both."
   type:
     type: string
     enum:
@@ -2511,8 +2597,14 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_action_set.jso
 
 type: object
 required:
-  - name
   - actions
+# id is another spelling of name (§1.3): exactly one of the two is written.
+allOf:
+  - oneOf:
+      - required:
+          - name
+      - required:
+          - id
 additionalProperties: false
 properties:
   $schema:
@@ -2524,6 +2616,9 @@ properties:
   name:
     type: string
     description: Unique identifier for this action set
+  id:
+    type: string
+    description: "Another spelling of name (§1.3). One of the two is written, not both."
   actions:
     type: array
     items:
@@ -2636,8 +2731,14 @@ Schema id: `https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/scene.json`. Spec: �
 
 type: object
 required:
-  - name
   - placements
+# id is another spelling of name (§1.3): exactly one of the two is written.
+allOf:
+  - oneOf:
+      - required:
+          - name
+      - required:
+          - id
 additionalProperties: false
 properties:
   $schema:
@@ -2649,6 +2750,9 @@ properties:
   name:
     type: string
     description: Unique scene identifier
+  id:
+    type: string
+    description: "Another spelling of name (§1.3). One of the two is written, not both."
   extends:
     type: array
     description: Names of parent scenes this scene composes on top of, additively

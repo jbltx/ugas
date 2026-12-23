@@ -1026,6 +1026,41 @@ def main() -> int:
             "gb.yaml: cost 'GE_SlowCost' must be an Instant effect",
         ),
         expect(
+            "a reference to a document named by id resolves (§1.3)",
+            run(vitals="""
+                kind: AttributeSet
+                id: Vitals
+                attributes:
+                  - {name: Health, default: 100}
+            """, ge="""
+                kind: Effect
+                id: GE_Heal
+                modifiers:
+                  - {attribute: Vitals.Health, operation: Add, magnitude: 5}
+            """, ga="""
+                kind: Ability
+                id: GA_Heal
+                effects: [GE_Heal]
+            """, gc="""
+                kind: Controller
+                id: GC_Hero
+                attributeSets: [Vitals]
+                abilities: [GA_Heal]
+                startupEffects: [GE_Heal]
+            """),
+        ),
+        expect(
+            "an id equal to another document's name is a duplicate (§1.3)",
+            run(a="""
+                kind: Effect
+                name: GE_Heal
+            """, b="""
+                kind: Effect
+                id: GE_Heal
+            """),
+            "b.yaml: effect 'GE_Heal' is already defined in",
+        ),
+        expect(
             "ROOT_PROPERTIES lists the root properties of every schema",
             root_property_drift(),
         ),

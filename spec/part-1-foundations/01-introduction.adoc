@@ -94,6 +94,8 @@ Each document names its type with the root property `kind`, whose value is fixed
 
 An Attribute Set, a Gameplay Effect, a Gameplay Ability and a Gameplay Controller MAY write `description` at their root: it is the short form of `metadata.description`, and a document does not write both. It is the same document as that long form, so a runtime MUST read them alike. A tag registry MAY write a `name` and a `description` (§7.6). Other types take no root `description`.
 
+A document whose root has a `name` MAY write `id` in its place: `id` is another spelling of the root `name`, with the same rules, and a document does not write both. It is the same document, so a runtime MUST read them alike. Only the root takes `id`; an Attribute, a tag entry and the other entries inside a document keep `name`.
+
 ==== 1.4 Normative References
 
 - RFC 2119: Key words for use in RFCs to Indicate Requirement Levels

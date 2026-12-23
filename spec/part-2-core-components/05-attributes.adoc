@@ -343,7 +343,7 @@ not a document of its own.
 ----
 Attribute:
   name: string              # Required: Unique identifier; holds no dot
-  defaultBaseValue: float   # Required: Initial base value
+  defaultBaseValue: float   # Required: Initial base value (or default, base, initial)
   category: enum            # Optional: Resource | Statistic | Meta
   min: float | string       # Optional: Static value or attribute reference
   max: float | string       # Optional: Static value or attribute reference (§6.5)
@@ -353,6 +353,9 @@ Attribute:
     description: string     # Tooltip description
     uiCategory: string      # UI grouping
 ----
+
+`default`, `base` and `initial` are other spellings of `defaultBaseValue`. An Attribute writes exactly
+one of the four, and a runtime MUST read them alike.
 
 '''
 

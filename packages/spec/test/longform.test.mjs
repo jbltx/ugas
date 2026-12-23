@@ -194,3 +194,39 @@ test('longForm leaves an invalid group, both period spellings and a description 
   const dots = longForm({ kind: 'Effect', name: 'GE', modifiers: [{ attribute: 'A.B.C', operation: 'Add', magnitude: 1 }] });
   assert.equal(dots.modifiers[0].attribute, 'A.B.C');
 });
+
+test('longForm writes a root id as name and an attribute value spelling as defaultBaseValue', () => {
+  const ge = longForm({ kind: 'Effect', id: 'GE_Heal', modifiers: [] });
+  assert.deepEqual(Object.keys(ge), ['kind', 'name', 'durationPolicy', 'modifiers']);
+  assert.equal(ge.name, 'GE_Heal');
+  for (const kind of ['Ability', 'Controller', 'TagRegistry', 'Curve', 'Scene', 'InputAction', 'InputActionSet', 'InputModifier']) {
+    const doc = longForm({ kind, id: 'X' });
+    assert.equal(doc.name, 'X', kind);
+    assert.equal('id' in doc, false, kind);
+  }
+  const set = longForm({ kind: 'AttributeSet', id: 'Vitals', attributes: [{ name: 'A', default: 1 }, { name: 'B', base: 2 }, { name: 'C', initial: 3 }, { name: 'D', defaultBaseValue: 4 }] });
+  assert.equal(set.name, 'Vitals');
+  assert.deepEqual(set.attributes.map((a) => a.defaultBaseValue), [1, 2, 3, 4]);
+  assert.ok(set.attributes.every((a) => Object.keys(a).join() === 'name,defaultBaseValue'));
+  assert.equal(validate(set), true);
+  for (const [name, type] of [['effect_id.yaml', 'gameplay_effect'], ['attribute_set_value_spellings.yaml', 'attribute_set'], ['controller_id.yaml', 'gameplay_controller']]) {
+    const once = longForm(load(name), type);
+    assert.equal(validate(once), true, name);
+    assert.deepEqual(longForm(once, type), once, `${name}: expanding twice changes nothing`);
+  }
+  // A nested entry keeps its own keys: a controller's attribute baseValue, an attribute's id.
+  const gc = longForm({ kind: 'Controller', id: 'GC', attributeSets: [{ name: 'S', attributes: [{ name: 'A', baseValue: 1 }] }] });
+  assert.deepEqual(gc.attributeSets[0].attributes[0], { name: 'A', baseValue: 1 });
+});
+
+test('longForm leaves two spellings of a name or a base value as written', () => {
+  const both = longForm({ kind: 'Effect', name: 'A', id: 'B' });
+  assert.equal(both.name, 'A');
+  assert.equal(both.id, 'B');
+  assert.equal(validate(both), false);
+  const set = longForm({ kind: 'AttributeSet', name: 'S', attributes: [{ name: 'A', base: 1, initial: 2 }, { name: 'B', defaultBaseValue: 1, default: 1 }] });
+  assert.deepEqual(set.attributes, [{ name: 'A', base: 1, initial: 2 }, { name: 'B', defaultBaseValue: 1, default: 1 }]);
+  assert.equal(validate(set), false);
+  const nested = longForm({ kind: 'AttributeSet', name: 'S', attributes: [{ id: 'A', defaultBaseValue: 1 }] });
+  assert.deepEqual(nested.attributes[0], { id: 'A', defaultBaseValue: 1 });
+});

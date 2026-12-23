@@ -190,6 +190,19 @@ function effectForms(d: Dict): Dict {
   return out;
 }
 
+/** The one key of `spellings` that `d` writes, renamed `to` in its place; left as written when it writes two or more. */
+function renamed(d: Dict, spellings: readonly string[], to: string): Dict {
+  const written = [to, ...spellings].filter((k) => k in d);
+  if (written.length !== 1 || written[0] === to) return d;
+  return replaceKey(d, written[0]!, { [to]: d[written[0]!] });
+}
+
+/** The types whose root `id` is another spelling of `name` (§1.3): those whose schema declares one. */
+const hasRootId = (type: EntityType): boolean => Object.hasOwn(((schemas[type] as Schema).properties ?? {}) as Schema, 'id');
+
+/** An attribute's other spellings of `defaultBaseValue` (§5.7). */
+const BASE_VALUE_SPELLINGS = ['default', 'base', 'initial'] as const;
+
 /** Qualified attribute names (§6.5) of the other types, written by the attribute's name alone. */
 function bareNames(d: Dict, type: EntityType): Dict {
   if (type === 'attribute_set' && Array.isArray(d.attributes)) {
@@ -239,6 +252,10 @@ function finish(doc: unknown, type: EntityType, written: unknown): unknown {
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return doc;
   let d = doc as Record<string, unknown>;
   if (typeof d.kind === 'string' && Object.hasOwn(SHORT_KINDS, d.kind)) d.kind = SHORT_KINDS[d.kind];
+  if (hasRootId(type)) d = renamed(d, ['id'], 'name');
+  if (type === 'attribute_set' && Array.isArray(d.attributes)) {
+    d = { ...d, attributes: d.attributes.map((a) => (isDict(a) ? renamed(a, BASE_VALUE_SPELLINGS, 'defaultBaseValue') : a)) };
+  }
   if (DESCRIBED.includes(type)) d = moveDescription(d);
   d = bareNames(d, type);
   if (type === 'gameplay_effect') {
@@ -291,7 +308,9 @@ function finish(doc: unknown, type: EntityType, written: unknown): unknown {
  * a short `kind` value becomes the long one; a `duration` group `{policy, seconds}` becomes
  * `durationPolicy` and `duration`, and a period's `seconds` its `period`; a root `description`
  * moves under `metadata`; an attribute reference `Set.Attribute` becomes `Attribute` (the
- * reference check, not this function, checks the set). `type` defaults to the document's own type (its
+ * reference check, not this function, checks the set); a root `id` becomes `name`, and an
+ * attribute's `default`, `base` or `initial` its `defaultBaseValue`. A document that writes two
+ * spellings of one key is left as written there. `type` defaults to the document's own type (its
  * `kind`, else its `$schema`). Returns a new value; the input is not changed.
  */
 export function longForm<T = unknown>(document: T, type?: EntityType): T {

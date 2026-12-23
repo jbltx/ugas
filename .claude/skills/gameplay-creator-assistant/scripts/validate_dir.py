@@ -238,28 +238,26 @@ ABILITY_TAG_LISTS = (
 )
 ALIASES: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
     "gameplay_effect": {
-        "": {"id": ("name",), "cues": ("gameplayCues",)},
+        "": {"cues": ("gameplayCues",)},
         "modifiers/*": {"op": ("operation",)},
     },
     "gameplay_ability": {
         "": {
-            "id": ("name",),
             "onHit": ("tasks",), "steps": ("tasks",),
             "blockedByTags": ("activationBlockedTags",),
             "tags": ABILITY_TAG_LISTS, "Tags": ABILITY_TAG_LISTS,
         },
     },
     "attribute_set": {
-        "": {"id": ("name",)},
         "attributes/*": {
             "id": ("name",),
-            "default": ("defaultBaseValue",), "base": ("defaultBaseValue",),
-            "initial": ("defaultBaseValue",),
+            "initialValue": ("defaultBaseValue",), "baseValue": ("defaultBaseValue",),
+            "defaultValue": ("defaultBaseValue",),
             "clamping": ("min", "max"), "Clamping": ("min", "max"),
         },
     },
     "gameplay_controller": {
-        "": {"id": ("name",), "grantedAbilities": ("abilities",), "GrantedAbilities": ("abilities",)},
+        "": {"grantedAbilities": ("abilities",), "GrantedAbilities": ("abilities",)},
     },
 }
 # Said after an alias target, when the target alone does not show the form.
@@ -287,9 +285,15 @@ def place(path: list) -> str:
     return "/".join("*" if isinstance(part, int) else str(part) for part in path)
 
 
+# Keys written twice under two spellings (§1.3, §5.7): one of each group is written.
+SPELLINGS = (("name", "id"), ("defaultBaseValue", "default", "base", "initial"))
+
+
 def key_hint(key: object, allowed: list[str], aliases: dict[str, tuple[str, ...]]) -> str | None:
     if isinstance(key, str) and key in aliases:
         targets = aliases[key]
+        if targets == ("defaultBaseValue",):
+            return f"write defaultBaseValue (or default) for {key!r}"
         listed = " and ".join(targets) if len(targets) < 3 else ", ".join(targets[:-1]) + " and " + targets[-1]
         return f"did you mean {listed} for {key!r}" + ALIAS_NOTES.get(targets[0], "")
     wanted = {canon(a): a for a in allowed}
@@ -316,6 +320,12 @@ def hint(error, kind: str | None) -> str | None:
     if (kind == "gameplay_effect" and path[-1:] == ["period"] and error.validator == "oneOf"
             and isinstance(error.instance, dict) and {"period", "seconds"} <= set(error.instance)):
         return "write period or seconds, not both"
+    if error.validator == "oneOf" and isinstance(error.instance, dict):
+        for group in SPELLINGS:
+            written = [k for k in group if k in error.instance]
+            if len(written) > 1:
+                return (f"write {' or '.join(written)}, not both" if len(written) == 2
+                        else f"write one of {', '.join(written)}")
     if error.validator == "additionalProperties" and isinstance(error.instance, dict):
         allowed = list(error.schema.get("properties", {}))
         aliases = ALIASES.get(kind or "", {}).get(place(path), {})

@@ -63,9 +63,21 @@
     "keyword": "additionalProperties",
     "path": "attributes/0"
   },
+  "attribute_set_attribute_id.yaml": {
+    "keyword": "additionalProperties",
+    "path": "attributes/0"
+  },
   "attribute_set_attribute_name_dot.yaml": {
     "keyword": "pattern",
     "path": "attributes/0/name"
+  },
+  "attribute_set_base_beside_initial.yaml": {
+    "keyword": "oneOf",
+    "path": "attributes/0"
+  },
+  "attribute_set_default_beside_default_base_value.yaml": {
+    "keyword": "oneOf",
+    "path": "attributes/0"
   },
   "attribute_set_derived_from.yaml": {
     "keyword": "additionalProperties",
@@ -222,6 +234,10 @@
   "effect_modifier_unknown_property.yaml": {
     "keyword": "additionalProperties",
     "path": "modifiers/0"
+  },
+  "effect_name_and_id.yaml": {
+    "keyword": "oneOf",
+    "path": ""
   },
   "effect_negative_duration.yaml": {
     "keyword": "exclusiveMinimum",

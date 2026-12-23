@@ -310,7 +310,7 @@ class ValidatorTests(Workspace):
         self.edit(effect, "name: GE_Poison", "Name: GE_Poison\ncues: [A.B]")
         self.edit(effect, "operation: Add", "op: Add")
         attributes = directory / "attribute_set.yaml"
-        self.edit(attributes, "    defaultBaseValue: 100.0\n", "    default: 100.0\n    Clamping: {Min: 0, Max: 100}\n")
+        self.edit(attributes, "    defaultBaseValue: 100.0\n", "    initialValue: 100.0\n    Clamping: {Min: 0, Max: 100}\n")
         status, report = self.validate(SKILLS[1], directory, "--bundle", str(self.bundle))
         self.assertEqual(status, 1, report)
         self.assertEqual(set(report), {"directory", "bundle", "version", "documents", "references",
@@ -319,7 +319,7 @@ class ValidatorTests(Workspace):
         for expected in ("did you mean name for 'Name'",
                          "did you mean gameplayCues for 'cues'",
                          "did you mean operation for 'op'",
-                         "did you mean defaultBaseValue for 'default'",
+                         "write defaultBaseValue (or default) for 'initialValue'",
                          "did you mean min and max for 'Clamping' directly on the attribute; there is no clamping block"):
             self.assertIn(expected, messages)
 
