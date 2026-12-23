@@ -1,0 +1,32 @@
+{
+  "id": "L07-curve",
+  "title": "A long curve is left as it is",
+  "type": "curve",
+  "tier": "format",
+  "input": {
+    "name": "DamageCurve",
+    "points": [
+      {
+        "in": 1,
+        "out": 25
+      },
+      {
+        "in": 10,
+        "out": 90
+      }
+    ]
+  },
+  "expected": {
+    "name": "DamageCurve",
+    "points": [
+      {
+        "in": 1,
+        "out": 25
+      },
+      {
+        "in": 10,
+        "out": 90
+      }
+    ]
+  }
+}

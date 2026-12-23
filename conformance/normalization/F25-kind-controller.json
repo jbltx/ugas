@@ -1,0 +1,24 @@
+{
+  "id": "F25-kind-controller",
+  "title": "kind Controller is GameplayController",
+  "type": "gameplay_controller",
+  "tier": "format",
+  "input": {
+    "kind": "Controller",
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals"
+      }
+    ]
+  },
+  "expected": {
+    "kind": "GameplayController",
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals"
+      }
+    ]
+  }
+}

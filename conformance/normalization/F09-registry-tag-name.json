@@ -1,0 +1,18 @@
+{
+  "id": "F09-registry-tag-name",
+  "title": "A plain name in a registry's tags is {tag}",
+  "type": "gameplay_tag",
+  "tier": "format",
+  "input": {
+    "tags": [
+      "State.Stunned"
+    ]
+  },
+  "expected": {
+    "tags": [
+      {
+        "tag": "State.Stunned"
+      }
+    ]
+  }
+}

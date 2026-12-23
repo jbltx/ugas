@@ -1,0 +1,24 @@
+{
+  "id": "T08-attribute-initial",
+  "title": "An attribute initial is its defaultBaseValue",
+  "type": "attribute_set",
+  "tier": "tolerated",
+  "input": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "Stamina",
+        "initial": 30
+      }
+    ]
+  },
+  "expected": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "Stamina",
+        "defaultBaseValue": 30
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "F11-ability-effects-name",
+  "title": "An effects entry that is a name is an ApplyEffectToOwner task",
+  "type": "gameplay_ability",
+  "tier": "format",
+  "input": {
+    "name": "GA_Heal",
+    "effects": [
+      "GE_Heal"
+    ]
+  },
+  "expected": {
+    "name": "GA_Heal",
+    "tasks": [
+      {
+        "type": "ApplyEffectToOwner",
+        "params": {
+          "effectClass": "GE_Heal"
+        }
+      }
+    ]
+  }
+}

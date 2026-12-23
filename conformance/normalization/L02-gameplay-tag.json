@@ -1,0 +1,24 @@
+{
+  "id": "L02-gameplay-tag",
+  "title": "A long tag registry is left as it is",
+  "type": "gameplay_tag",
+  "tier": "format",
+  "input": {
+    "name": "CoreTags",
+    "tags": [
+      {
+        "tag": "State.Stunned",
+        "description": "Cannot act"
+      }
+    ]
+  },
+  "expected": {
+    "name": "CoreTags",
+    "tags": [
+      {
+        "tag": "State.Stunned",
+        "description": "Cannot act"
+      }
+    ]
+  }
+}

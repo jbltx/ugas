@@ -1,0 +1,45 @@
+{
+  "id": "C02-effect-format-forms",
+  "title": "An effect with kind Effect, a number duration and period, an inferred policy and a qualified attribute",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "input": {
+    "kind": "Effect",
+    "name": "GE_Poison",
+    "description": "Poison",
+    "duration": 6,
+    "period": 2,
+    "modifiers": [
+      {
+        "attribute": "Vitals.Health",
+        "operation": "Add",
+        "magnitude": -3
+      }
+    ]
+  },
+  "expected": {
+    "kind": "GameplayEffect",
+    "name": "GE_Poison",
+    "durationPolicy": "HasDuration",
+    "duration": {
+      "type": "ScalableFloat",
+      "value": 6
+    },
+    "period": {
+      "period": 2
+    },
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -3
+        }
+      }
+    ],
+    "metadata": {
+      "description": "Poison"
+    }
+  }
+}

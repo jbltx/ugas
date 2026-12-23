@@ -1,0 +1,56 @@
+{
+  "id": "L05-gameplay-controller",
+  "title": "A long controller is left as it is",
+  "type": "gameplay_controller",
+  "tier": "format",
+  "input": {
+    "kind": "GameplayController",
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 120
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "abilityClass": "GA_Jump"
+      }
+    ],
+    "startupEffects": [
+      {
+        "effectClass": "GE_Regen"
+      }
+    ]
+  },
+  "expected": {
+    "kind": "GameplayController",
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 120
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "abilityClass": "GA_Jump"
+      }
+    ],
+    "startupEffects": [
+      {
+        "effectClass": "GE_Regen"
+      }
+    ]
+  }
+}

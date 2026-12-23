@@ -1,0 +1,22 @@
+{
+  "id": "T21-period-seconds",
+  "title": "period {seconds} is {period}",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "input": {
+    "name": "GE_Regen",
+    "durationPolicy": "Infinite",
+    "period": {
+      "seconds": 1,
+      "executeOnApplication": true
+    }
+  },
+  "expected": {
+    "name": "GE_Regen",
+    "durationPolicy": "Infinite",
+    "period": {
+      "period": 1,
+      "executeOnApplication": true
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "T07-attribute-base",
+  "title": "An attribute base is its defaultBaseValue",
+  "type": "attribute_set",
+  "tier": "tolerated",
+  "input": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "Mana",
+        "base": 50
+      }
+    ]
+  },
+  "expected": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "Mana",
+        "defaultBaseValue": 50
+      }
+    ]
+  }
+}

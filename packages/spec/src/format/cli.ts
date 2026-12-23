@@ -31,6 +31,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSyn
 import path from 'node:path';
 import { parseAllDocuments } from 'yaml';
 import { VERSION } from '../generated/meta.js';
+import { formatIssue, formNotes } from '../references.js';
 import { FORMAT_TYPES, type FormatType } from './convert.js';
 import { bareVersion, convertMultiplyText, isMultiply, multiplyFactorSince, type MultiplyDocumentReport, plusOne, refuseFrom } from './factor.js';
 import { convertSchemaText } from './schema.js';
@@ -496,6 +497,13 @@ function main(argv: string[]): number {
         failed++;
         console.log(`error ${file}: ${e}`);
       }
+      // The converted documents, read for the notes on tolerated spellings (they never change the exit code).
+      let convertedDocs: unknown[] = [];
+      try {
+        convertedDocs = parseAllDocuments(r.text, { version: '1.1' }).map((doc) => doc.toJS());
+      } catch {
+        convertedDocs = [];
+      }
       for (const d of r.documents) {
         const where = r.documents.length > 1 ? `${file} [document ${d.index}]` : file;
         if (!d.type) {
@@ -504,6 +512,7 @@ function main(argv: string[]): number {
           continue;
         }
         if (d.note) console.log(`note ${where}: ${d.note}`);
+        for (const n of formNotes([{ path: where, entity: convertedDocs[d.index] }])) console.log(`note ${formatIssue(n)}`);
         for (const u of d.unplaced) {
           unplaced++;
           console.log(`unplaced ${where}: ${u}`);

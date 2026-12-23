@@ -1,0 +1,38 @@
+{
+  "id": "C03-attribute-set-tolerated",
+  "title": "An attribute set with an id, a mapping, value spellings and a qualified bound",
+  "type": "attribute_set",
+  "tier": "tolerated",
+  "input": {
+    "id": "Vitals",
+    "description": "Life",
+    "attributes": {
+      "MaxHealth": {
+        "default": 100
+      },
+      "Health": {
+        "base": 100,
+        "min": 0,
+        "max": "Vitals.MaxHealth"
+      }
+    }
+  },
+  "expected": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "MaxHealth",
+        "defaultBaseValue": 100
+      },
+      {
+        "name": "Health",
+        "defaultBaseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
+      }
+    ],
+    "metadata": {
+      "description": "Life"
+    }
+  }
+}

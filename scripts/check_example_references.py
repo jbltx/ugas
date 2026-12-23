@@ -639,6 +639,75 @@ def notes(entities: dict) -> list[str]:
     return found
 
 
+# Tolerated spellings: forms the format accepts only because authors guess them. Each one
+# gets a note that names the format's spelling; the forms the format teaches get none.
+# packages/spec/src/references.ts (formNotes) writes the same notes in the same words.
+ROOT_ID_TYPES = frozenset({
+    "attribute_set", "curve", "gameplay_ability", "gameplay_controller", "gameplay_effect",
+    "gameplay_tag", "input_action", "input_action_set", "input_modifier", "scene",
+})
+BASE_VALUE_SPELLINGS = ("default", "base", "initial")
+LOWER_OPERATIONS = {"add": "Add", "addPost": "AddPost", "multiply": "Multiply", "override": "Override"}
+
+
+def form_notes(entities: dict) -> list[str]:
+    """One note per tolerated spelling in the set: "<src>: <type> <name>: '<written>' [at <where>]
+    is a tolerated spelling; the format's key is '<key>'" (or value, keys, form). Notes, never errors."""
+    found: list[str] = []
+
+    def note(src, kind, doc, written, where, what, spelling):
+        at = f" at {where}" if where else ""
+        name = root_name(doc)
+        title = kind if name is None else f"{kind} {name}"
+        verb = "are" if what == "keys" else "is"
+        found.append(f"{src}: {title}: '{written}'{at} is a tolerated spelling; the format's {what} {verb} {spelling}")
+
+    for kind, docs in entities.items():
+        for src, doc in docs:
+            if kind in ROOT_ID_TYPES and "id" in doc and "name" not in doc:
+                note(src, kind, doc, "id", "", "key", "'name'")
+            if kind == "attribute_set":
+                attributes = doc.get("attributes")
+                if isinstance(attributes, dict):
+                    note(src, kind, doc, "attributes", "", "form", "a list of attributes, each with its 'name'")
+                    listed = [(f"attributes.{k}", v) for k, v in attributes.items()]
+                else:
+                    listed = [(f"attributes[{i}]", a) for i, a in enumerate(items(attributes))]
+                for where, attribute in listed:
+                    for key in BASE_VALUE_SPELLINGS:
+                        if isinstance(attribute, dict) and key in attribute and "defaultBaseValue" not in attribute:
+                            note(src, kind, doc, key, where, "key", "'defaultBaseValue'")
+            if kind == "gameplay_controller":
+                for i, entry in enumerate(items(doc.get("attributeSets"))):
+                    if not isinstance(entry, dict):
+                        continue
+                    if "set" in entry and "name" not in entry:
+                        note(src, kind, doc, "set", f"attributeSets[{i}]", "key", "'name'")
+                    if isinstance(entry.get("initial"), dict) and "attributes" not in entry:
+                        note(src, kind, doc, "initial", f"attributeSets[{i}]", "key", "'attributes'")
+            if kind == "gameplay_tag":
+                for i, entry in enumerate(items(doc.get("tags"))):
+                    if isinstance(entry, dict) and "name" in entry and "tag" not in entry:
+                        note(src, kind, doc, "name", f"tags[{i}]", "key", "'tag'")
+            if kind == "gameplay_effect":
+                duration = doc.get("duration")
+                if isinstance(duration, dict) and "type" not in duration:
+                    note(src, kind, doc, "duration", "", "keys", "'durationPolicy' and 'duration'")
+                period = doc.get("period")
+                if isinstance(period, dict) and "seconds" in period and "period" not in period:
+                    note(src, kind, doc, "seconds", "period", "key", "'period'")
+                for i, modifier in enumerate(items(doc.get("modifiers"))):
+                    if not isinstance(modifier, dict):
+                        continue
+                    key = "operation" if "operation" in modifier else "op"
+                    if key == "op" and "op" in modifier:
+                        note(src, kind, doc, "op", f"modifiers[{i}]", "key", "'operation'")
+                    value = modifier.get(key)
+                    if isinstance(value, str) and value in LOWER_OPERATIONS:
+                        note(src, kind, doc, value, f"modifiers[{i}].{key}", "value", f"'{LOWER_OPERATIONS[value]}'")
+    return found
+
+
 def static_magnitude(magnitude) -> float | None:
     """A number, or a ScalableFloat's value when it has no curve; else None."""
     if isinstance(magnitude, (int, float)) and not isinstance(magnitude, bool):
@@ -675,7 +744,7 @@ def main(argv: list[str]) -> int:
     for d in directories:
         if d.is_dir():
             entities = load(d, errors)
-            for n in notes(entities):
+            for n in notes(entities) + form_notes(entities):
                 print(f"note: {n}")
             errors += check_entities(entities, d.name)
     if errors:

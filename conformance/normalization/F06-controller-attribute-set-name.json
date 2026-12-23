@@ -1,0 +1,20 @@
+{
+  "id": "F06-controller-attribute-set-name",
+  "title": "A plain name in attributeSets is {name}",
+  "type": "gameplay_controller",
+  "tier": "format",
+  "input": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      "Vitals"
+    ]
+  },
+  "expected": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals"
+      }
+    ]
+  }
+}

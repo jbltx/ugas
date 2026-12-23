@@ -1,0 +1,22 @@
+{
+  "id": "T17-tag-entry-name",
+  "title": "A tag entry name is its tag",
+  "type": "gameplay_tag",
+  "tier": "tolerated",
+  "input": {
+    "tags": [
+      {
+        "name": "State.Stunned",
+        "description": "Cannot act"
+      }
+    ]
+  },
+  "expected": {
+    "tags": [
+      {
+        "tag": "State.Stunned",
+        "description": "Cannot act"
+      }
+    ]
+  }
+}

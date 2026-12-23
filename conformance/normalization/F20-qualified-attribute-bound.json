@@ -1,0 +1,34 @@
+{
+  "id": "F20-qualified-attribute-bound",
+  "title": "An attribute bound written Set.Attribute is the attribute",
+  "type": "attribute_set",
+  "tier": "format",
+  "input": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "MaxHealth",
+        "defaultBaseValue": 100
+      },
+      {
+        "name": "Health",
+        "defaultBaseValue": 100,
+        "max": "Vitals.MaxHealth"
+      }
+    ]
+  },
+  "expected": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "MaxHealth",
+        "defaultBaseValue": 100
+      },
+      {
+        "name": "Health",
+        "defaultBaseValue": 100,
+        "max": "MaxHealth"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "F08-controller-startup-effect-name",
+  "title": "A plain name in startupEffects is {effectClass}",
+  "type": "gameplay_controller",
+  "tier": "format",
+  "input": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals"
+      }
+    ],
+    "startupEffects": [
+      "GE_Regen"
+    ]
+  },
+  "expected": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals"
+      }
+    ],
+    "startupEffects": [
+      {
+        "effectClass": "GE_Regen"
+      }
+    ]
+  }
+}

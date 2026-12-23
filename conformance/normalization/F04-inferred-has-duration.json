@@ -1,0 +1,21 @@
+{
+  "id": "F04-inferred-has-duration",
+  "title": "durationPolicy left out with a duration is HasDuration",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "input": {
+    "name": "GE_Slow",
+    "duration": {
+      "type": "ScalableFloat",
+      "value": 3
+    }
+  },
+  "expected": {
+    "name": "GE_Slow",
+    "durationPolicy": "HasDuration",
+    "duration": {
+      "type": "ScalableFloat",
+      "value": 3
+    }
+  }
+}

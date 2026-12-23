@@ -1184,6 +1184,30 @@ def main() -> int:
             "tag 'State.Dead' is already defined in",
         ),
         expect(
+            # Tolerated spellings resolve; each gets a form note (held to formNotes by parity.test.mjs).
+            "a set written in tolerated spellings resolves",
+            run(reg="""
+                kind: TagRegistry
+                id: CoreTags
+                tags:
+                  - State.Alive
+                  - {name: State.Burning}
+            """, vitals="""
+                kind: AttributeSet
+                id: Vitals
+                attributes: [{name: Health, initial: 100}]
+            """, ge="""
+                kind: GameplayEffect
+                id: GE_Burn
+                duration: {policy: HasDuration, seconds: 6}
+                period: {seconds: 1}
+                grantedTags: [State.Burning]
+                modifiers:
+                  - {attribute: Health, op: add, magnitude: -4}
+                  - {attribute: Health, operation: override, magnitude: 1}
+            """),
+        ),
+        expect(
             "ROOT_PROPERTIES lists the root properties of every schema",
             root_property_drift(),
         ),

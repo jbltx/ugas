@@ -1,0 +1,24 @@
+{
+  "id": "T06-attribute-default",
+  "title": "An attribute default is its defaultBaseValue",
+  "type": "attribute_set",
+  "tier": "tolerated",
+  "input": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "Health",
+        "default": 100
+      }
+    ]
+  },
+  "expected": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "Health",
+        "defaultBaseValue": 100
+      }
+    ]
+  }
+}

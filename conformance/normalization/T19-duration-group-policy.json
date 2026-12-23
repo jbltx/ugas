@@ -1,0 +1,16 @@
+{
+  "id": "T19-duration-group-policy",
+  "title": "duration {policy} is durationPolicy",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "input": {
+    "name": "GE_Aura",
+    "duration": {
+      "policy": "Infinite"
+    }
+  },
+  "expected": {
+    "name": "GE_Aura",
+    "durationPolicy": "Infinite"
+  }
+}

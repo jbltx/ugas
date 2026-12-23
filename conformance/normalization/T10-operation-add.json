@@ -1,0 +1,34 @@
+{
+  "id": "T10-operation-add",
+  "title": "The operation add is Add",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "input": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -10
+        }
+      }
+    ]
+  },
+  "expected": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -10
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "F14-effect-root-description",
+  "title": "A root description is metadata.description",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "input": {
+    "name": "GE_Hit",
+    "description": "A plain hit",
+    "durationPolicy": "Instant"
+  },
+  "expected": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "metadata": {
+      "description": "A plain hit"
+    }
+  }
+}

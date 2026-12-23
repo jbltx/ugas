@@ -125,6 +125,10 @@ jobs:
           python scripts/run_core_conformance.py --advance
           python scripts/test_core_conformance.py
 
+      - name: Run the normalization corpus
+        run: |
+          python scripts/run_normalization_conformance.py
+
       - name: Grade the authoring eval reference solutions
         # No model runs here. Every task's hand-written solution must pass its own
         # checks, and every recorded wrong answer must fail them.

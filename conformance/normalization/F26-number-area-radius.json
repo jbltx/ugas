@@ -1,0 +1,25 @@
+{
+  "id": "F26-number-area-radius",
+  "title": "A number for an area radius is a static ScalableFloat",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "input": {
+    "name": "GE_Blast",
+    "durationPolicy": "Instant",
+    "area": {
+      "shape": "Sphere",
+      "radius": 4
+    }
+  },
+  "expected": {
+    "name": "GE_Blast",
+    "durationPolicy": "Instant",
+    "area": {
+      "shape": "Sphere",
+      "radius": {
+        "type": "ScalableFloat",
+        "value": 4
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "F03-number-period",
+  "title": "A number for period is {period: n}",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "input": {
+    "name": "GE_Regen",
+    "durationPolicy": "Infinite",
+    "period": 2
+  },
+  "expected": {
+    "name": "GE_Regen",
+    "durationPolicy": "Infinite",
+    "period": {
+      "period": 2
+    }
+  }
+}

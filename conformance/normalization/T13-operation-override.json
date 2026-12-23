@@ -1,0 +1,34 @@
+{
+  "id": "T13-operation-override",
+  "title": "The operation override is Override",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "input": {
+    "name": "GE_Root",
+    "durationPolicy": "Infinite",
+    "modifiers": [
+      {
+        "attribute": "MoveSpeed",
+        "operation": "override",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": 0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "name": "GE_Root",
+    "durationPolicy": "Infinite",
+    "modifiers": [
+      {
+        "attribute": "MoveSpeed",
+        "operation": "Override",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": 0
+        }
+      }
+    ]
+  }
+}

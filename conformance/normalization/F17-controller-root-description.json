@@ -1,0 +1,26 @@
+{
+  "id": "F17-controller-root-description",
+  "title": "A root description of a controller is metadata.description",
+  "type": "gameplay_controller",
+  "tier": "format",
+  "input": {
+    "name": "GC_Hero",
+    "description": "The player",
+    "attributeSets": [
+      {
+        "name": "Vitals"
+      }
+    ]
+  },
+  "expected": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals"
+      }
+    ],
+    "metadata": {
+      "description": "The player"
+    }
+  }
+}

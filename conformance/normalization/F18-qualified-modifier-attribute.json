@@ -1,0 +1,34 @@
+{
+  "id": "F18-qualified-modifier-attribute",
+  "title": "A modifier attribute written Set.Attribute is the attribute",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "input": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Vitals.Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -10
+        }
+      }
+    ]
+  },
+  "expected": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -10
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "T05-registry-root-id",
+  "title": "A root id is the name of a tag registry",
+  "type": "gameplay_tag",
+  "tier": "tolerated",
+  "input": {
+    "id": "CoreTags",
+    "tags": [
+      {
+        "tag": "State.Stunned"
+      }
+    ]
+  },
+  "expected": {
+    "name": "CoreTags",
+    "tags": [
+      {
+        "tag": "State.Stunned"
+      }
+    ]
+  }
+}

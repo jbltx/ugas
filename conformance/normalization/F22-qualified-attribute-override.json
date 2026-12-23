@@ -1,0 +1,28 @@
+{
+  "id": "F22-qualified-attribute-override",
+  "title": "A placement attributeOverrides key written Set.Attribute is the attribute",
+  "type": "scene",
+  "tier": "format",
+  "input": {
+    "name": "Meadow",
+    "placements": [
+      {
+        "controller": "GC_Slime",
+        "attributeOverrides": {
+          "Vitals.Health": 40
+        }
+      }
+    ]
+  },
+  "expected": {
+    "name": "Meadow",
+    "placements": [
+      {
+        "controller": "GC_Slime",
+        "attributeOverrides": {
+          "Health": 40
+        }
+      }
+    ]
+  }
+}

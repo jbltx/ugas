@@ -1,0 +1,14 @@
+{
+  "id": "F24-kind-ability",
+  "title": "kind Ability is GameplayAbility",
+  "type": "gameplay_ability",
+  "tier": "format",
+  "input": {
+    "kind": "Ability",
+    "name": "GA_Jump"
+  },
+  "expected": {
+    "kind": "GameplayAbility",
+    "name": "GA_Jump"
+  }
+}

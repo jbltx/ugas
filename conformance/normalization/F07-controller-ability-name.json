@@ -1,0 +1,30 @@
+{
+  "id": "F07-controller-ability-name",
+  "title": "A plain name in abilities is {abilityClass}",
+  "type": "gameplay_controller",
+  "tier": "format",
+  "input": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals"
+      }
+    ],
+    "abilities": [
+      "GA_Jump"
+    ]
+  },
+  "expected": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals"
+      }
+    ],
+    "abilities": [
+      {
+        "abilityClass": "GA_Jump"
+      }
+    ]
+  }
+}

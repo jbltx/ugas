@@ -1,0 +1,30 @@
+{
+  "id": "L04-gameplay-ability",
+  "title": "A long ability is left as it is",
+  "type": "gameplay_ability",
+  "tier": "format",
+  "input": {
+    "kind": "GameplayAbility",
+    "name": "GA_Strike",
+    "tasks": [
+      {
+        "type": "ApplyEffectToTarget",
+        "params": {
+          "effectClass": "GE_Damage"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "kind": "GameplayAbility",
+    "name": "GA_Strike",
+    "tasks": [
+      {
+        "type": "ApplyEffectToTarget",
+        "params": {
+          "effectClass": "GE_Damage"
+        }
+      }
+    ]
+  }
+}

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parseAllDocuments } from 'yaml';
-import { checkReferences, formatIssue, referenceNotes } from '../build/dist/references.js';
+import { checkReferences, formatIssue, formNotes, referenceNotes } from '../build/dist/references.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const captured = JSON.parse(
@@ -25,6 +25,10 @@ const parse = (file) =>
 
 test('the capture saw every Python fixture', () => {
   assert.ok(captured.fixtures >= 8, `only ${captured.fixtures} fixtures captured`);
+});
+
+test('some Python fixture has notes on tolerated spellings', () => {
+  assert.ok(captured.cases.some((c) => c.formNotes.length > 0), 'no fixture has a tolerated spelling');
 });
 
 // Parity alone would pass if both checkers agreed on a broken set: the shipped examples
@@ -48,5 +52,6 @@ for (const c of captured.cases) {
     const js = checkReferences(entities, { scope: c.scope }).map(formatIssue);
     assert.deepEqual(js, c.errors.filter((e) => !c.refused.includes(e.split(': ')[0])));
     assert.deepEqual(referenceNotes(entities).map(formatIssue), c.notes);
+    assert.deepEqual(formNotes(entities).map(formatIssue), c.formNotes);
   });
 }

@@ -1,0 +1,28 @@
+{
+  "id": "F16-attribute-set-root-description",
+  "title": "A root description of an attribute set is metadata.description",
+  "type": "attribute_set",
+  "tier": "format",
+  "input": {
+    "name": "Vitals",
+    "description": "Life and mana",
+    "attributes": [
+      {
+        "name": "Health",
+        "defaultBaseValue": 100
+      }
+    ]
+  },
+  "expected": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "Health",
+        "defaultBaseValue": 100
+      }
+    ],
+    "metadata": {
+      "description": "Life and mana"
+    }
+  }
+}

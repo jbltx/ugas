@@ -675,6 +675,85 @@ export function referenceNotes(entities: Iterable<EntitySource>): ReferenceIssue
   return notes;
 }
 
+/** The types whose root `id` is a tolerated spelling of `name` (§1.3). */
+const ROOT_ID_TYPES = new Set([
+  'attribute_set', 'curve', 'gameplay_ability', 'gameplay_controller', 'gameplay_effect',
+  'gameplay_tag', 'input_action', 'input_action_set', 'input_modifier', 'scene',
+]);
+const BASE_VALUE_SPELLINGS = ['default', 'base', 'initial'];
+const LOWER_OPERATIONS: Record<string, string> = { add: 'Add', addPost: 'AddPost', multiply: 'Multiply', override: 'Override' };
+
+/**
+ * Notes, not issues: one per tolerated spelling in `entities`, a spelling the format accepts
+ * only because authors guess it (a root `id`, `op`, `multiply`, `attributes` as a mapping, a
+ * `duration` group, ...). Each names what was written, where, and the format's spelling:
+ * `gameplay_effect GE_Burn: 'op' at modifiers[0] is a tolerated spelling; the format's key is 'operation'`.
+ * The forms the format teaches (a number magnitude, a plain name, ...) get none. Same words,
+ * same order as `form_notes` in scripts/check_example_references.py.
+ */
+export function formNotes(entities: Iterable<EntitySource>): ReferenceIssue[] {
+  const byType = new Map<string | null, [string, Dict][]>();
+  for (const { path, entity } of entities) {
+    if (!isDict(entity)) continue;
+    const type = schemaType(entity);
+    if (!byType.has(type)) byType.set(type, []);
+    byType.get(type)!.push([path, entity]);
+  }
+  const notes: ReferenceIssue[] = [];
+  for (const [kind, docs] of byType) {
+    for (const [src, doc] of docs) {
+      const note = (written: string, where: string, what: string, spelling: string) => {
+        const name = rootName(doc);
+        const title = name === null ? `${kind}` : `${kind} ${pyStr(name)}`;
+        notes.push({
+          path: src,
+          message: `${title}: '${written}'${where ? ` at ${where}` : ''} is a tolerated spelling; the format's ${what} ${what === 'keys' ? 'are' : 'is'} ${spelling}`,
+        });
+      };
+      if (kind !== null && ROOT_ID_TYPES.has(kind) && 'id' in doc && !('name' in doc)) note('id', '', 'key', "'name'");
+      if (kind === 'attribute_set') {
+        const attributes = doc.attributes;
+        let listed: [string, unknown][];
+        if (isDict(attributes)) {
+          note('attributes', '', 'form', "a list of attributes, each with its 'name'");
+          listed = Object.entries(attributes).map(([k, v]) => [`attributes.${k}`, v]);
+        } else {
+          listed = items(attributes).map((a, i) => [`attributes[${i}]`, a]);
+        }
+        for (const [where, attribute] of listed) {
+          for (const key of BASE_VALUE_SPELLINGS) {
+            if (isDict(attribute) && key in attribute && !('defaultBaseValue' in attribute)) note(key, where, 'key', "'defaultBaseValue'");
+          }
+        }
+      }
+      if (kind === 'gameplay_controller') {
+        items(doc.attributeSets).forEach((entry, i) => {
+          if (!isDict(entry)) return;
+          if ('set' in entry && !('name' in entry)) note('set', `attributeSets[${i}]`, 'key', "'name'");
+          if (isDict(entry.initial) && !('attributes' in entry)) note('initial', `attributeSets[${i}]`, 'key', "'attributes'");
+        });
+      }
+      if (kind === 'gameplay_tag') {
+        items(doc.tags).forEach((entry, i) => {
+          if (isDict(entry) && 'name' in entry && !('tag' in entry)) note('name', `tags[${i}]`, 'key', "'tag'");
+        });
+      }
+      if (kind === 'gameplay_effect') {
+        if (isDict(doc.duration) && !('type' in doc.duration)) note('duration', '', 'keys', "'durationPolicy' and 'duration'");
+        if (isDict(doc.period) && 'seconds' in doc.period && !('period' in doc.period)) note('seconds', 'period', 'key', "'period'");
+        items(doc.modifiers).forEach((modifier, i) => {
+          if (!isDict(modifier)) return;
+          const key = 'operation' in modifier ? 'operation' : 'op';
+          if (key === 'op' && 'op' in modifier) note('op', `modifiers[${i}]`, 'key', "'operation'");
+          const value = modifier[key];
+          if (typeof value === 'string' && Object.hasOwn(LOWER_OPERATIONS, value)) note(value, `modifiers[${i}].${key}`, 'value', `'${LOWER_OPERATIONS[value]}'`);
+        });
+      }
+    }
+  }
+  return notes;
+}
+
 /** A number, or a ScalableFloat's value when it has no curve; else null. */
 function staticMagnitude(magnitude: unknown): number | null {
   if (typeof magnitude === 'number') return magnitude;

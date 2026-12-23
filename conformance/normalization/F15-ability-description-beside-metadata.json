@@ -1,0 +1,20 @@
+{
+  "id": "F15-ability-description-beside-metadata",
+  "title": "A root description joins the metadata written",
+  "type": "gameplay_ability",
+  "tier": "format",
+  "input": {
+    "name": "GA_Jump",
+    "description": "Jumps",
+    "metadata": {
+      "displayName": "Jump"
+    }
+  },
+  "expected": {
+    "name": "GA_Jump",
+    "metadata": {
+      "displayName": "Jump",
+      "description": "Jumps"
+    }
+  }
+}

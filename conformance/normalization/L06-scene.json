@@ -1,0 +1,38 @@
+{
+  "id": "L06-scene",
+  "title": "A long scene is left as it is",
+  "type": "scene",
+  "tier": "format",
+  "input": {
+    "name": "Meadow",
+    "placements": [
+      {
+        "controller": "GC_Slime",
+        "startupEffects": [
+          {
+            "effectClass": "GE_Regen"
+          }
+        ],
+        "attributeOverrides": {
+          "Health": 40
+        }
+      }
+    ]
+  },
+  "expected": {
+    "name": "Meadow",
+    "placements": [
+      {
+        "controller": "GC_Slime",
+        "startupEffects": [
+          {
+            "effectClass": "GE_Regen"
+          }
+        ],
+        "attributeOverrides": {
+          "Health": 40
+        }
+      }
+    ]
+  }
+}

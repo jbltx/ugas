@@ -1,0 +1,12 @@
+{
+  "id": "T03-ability-root-id",
+  "title": "A root id is the name of an ability",
+  "type": "gameplay_ability",
+  "tier": "tolerated",
+  "input": {
+    "id": "GA_Jump"
+  },
+  "expected": {
+    "name": "GA_Jump"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "F19-qualified-backing-attribute",
+  "title": "A backingAttribute written Set.Attribute is the attribute",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "input": {
+    "name": "GE_Bribe",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Cash",
+        "operation": "Add",
+        "magnitude": {
+          "type": "AttributeBased",
+          "backingAttribute": "Fugitive.Greed",
+          "coefficient": -2
+        }
+      }
+    ]
+  },
+  "expected": {
+    "name": "GE_Bribe",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Cash",
+        "operation": "Add",
+        "magnitude": {
+          "type": "AttributeBased",
+          "backingAttribute": "Greed",
+          "coefficient": -2
+        }
+      }
+    ]
+  }
+}

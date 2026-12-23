@@ -1,0 +1,16 @@
+{
+  "id": "F23-kind-effect",
+  "title": "kind Effect is GameplayEffect",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "input": {
+    "kind": "Effect",
+    "name": "GE_Hit",
+    "durationPolicy": "Instant"
+  },
+  "expected": {
+    "kind": "GameplayEffect",
+    "name": "GE_Hit",
+    "durationPolicy": "Instant"
+  }
+}

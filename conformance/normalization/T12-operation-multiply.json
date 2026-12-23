@@ -1,0 +1,34 @@
+{
+  "id": "T12-operation-multiply",
+  "title": "The operation multiply is Multiply",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "input": {
+    "name": "GE_Haste",
+    "durationPolicy": "Infinite",
+    "modifiers": [
+      {
+        "attribute": "MoveSpeed",
+        "operation": "multiply",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": 1.25
+        }
+      }
+    ]
+  },
+  "expected": {
+    "name": "GE_Haste",
+    "durationPolicy": "Infinite",
+    "modifiers": [
+      {
+        "attribute": "MoveSpeed",
+        "operation": "Multiply",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": 1.25
+        }
+      }
+    ]
+  }
+}

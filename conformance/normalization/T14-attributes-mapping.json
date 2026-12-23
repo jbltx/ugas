@@ -1,0 +1,30 @@
+{
+  "id": "T14-attributes-mapping",
+  "title": "attributes written as a mapping is the list, each named by its key",
+  "type": "attribute_set",
+  "tier": "tolerated",
+  "input": {
+    "name": "Vitals",
+    "attributes": {
+      "Health": {
+        "defaultBaseValue": 100
+      },
+      "Mana": {
+        "defaultBaseValue": 50
+      }
+    }
+  },
+  "expected": {
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "Health",
+        "defaultBaseValue": 100
+      },
+      {
+        "name": "Mana",
+        "defaultBaseValue": 50
+      }
+    ]
+  }
+}
