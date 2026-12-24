@@ -52,6 +52,17 @@ STEPS = Path("packages") / "spec" / "src" / "format" / "steps.json"
 STEP_CHANGESETS = {"multiplyFactor": "multiply-factor"}
 
 
+def outside_spec(path: Path, root: Path) -> bool:
+    """True for a file under packages/ that is not packages/spec.
+
+    The other packages in this repository (packages/js, packages/unity,
+    packages/benchmark) keep their own versions and tooling: the spec's checks and
+    its version sync never read or rewrite them.
+    """
+    parts = path.relative_to(root).parts
+    return len(parts) > 1 and parts[0] == "packages" and parts[1] != "spec"
+
+
 def data_files(root: Path) -> list[Path]:
     """Every authored text file that is published with placeholders resolved."""
     return sorted(
@@ -78,7 +89,11 @@ def doc_attributes(version: str) -> tuple[tuple[str, str], ...]:
 def lockfiles(root: Path) -> list[tuple[Path, Path]]:
     """(package-lock.json, the package.json it locks) pairs that exist."""
     pairs = [(root / "package-lock.json", root / "package.json")]
-    pairs += [(p.parent / "package-lock.json", p) for p in sorted((root / "packages").glob("*/package.json"))]
+    pairs += [
+        (p.parent / "package-lock.json", p)
+        for p in sorted((root / "packages").glob("*/package.json"))
+        if not outside_spec(p, root)
+    ]
     return [(lock, pkg) for lock, pkg in pairs if lock.is_file()]
 
 
