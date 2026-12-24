@@ -15,7 +15,7 @@ tags: [State.Buff.Haste, State.Debuff.Poisoned, State.Debuff.Stunned, State.Immu
 `executionPolicy` says what a new application does while one is already running on the target:
 
 - `RunInParallel` (default): each application is its own instance; all count.
-- `RunInMerge`: one instance; a new application refreshes it.
+- `RunInMerge`: one instance; a new application extends its end to now + duration if that is later.
 - `RunInSequence`: the new instance waits until the running one ends.
 
 `maxInstances: <n>` caps the instances on one target. `overflowPolicy` says what an
@@ -101,7 +101,8 @@ modifiers:
 ```
 
 `source: Source` reads the caster, `Target` the target. The result is
-`(value + preMultiplyAdditive) * coefficient + postMultiplyAdditive`.
+`(value + preMultiplyAdditive) * coefficient + postMultiplyAdditive`. It is read when the magnitude
+is evaluated: at each tick, or live while a lasting modifier holds; `snapshot: true` reads it once, at application.
 
 ## Scaling with level
 

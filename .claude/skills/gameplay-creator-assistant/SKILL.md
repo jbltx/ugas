@@ -76,7 +76,8 @@ A game is complete when it has:
 2. **Tags**: one registry with every tag used, lifecycle tags (`State.Alive`, `State.Dead`) included.
 3. **Effects**: costs, cooldowns, damage, buffs and state grants.
 4. **Abilities**: the player's verbs, each with its cost, cooldown and effects or tasks.
-5. **Controllers**: the player, and enemies or NPCs when the brief needs targets.
+5. **Controllers**: the player, and enemies or NPCs when the brief needs targets; every controller
+   that fights has a `team`.
 6. **Engine seams** in the README: what the game's code must supply (death at `Health` 0, a
    calculator, a gameplay event), with the identifier the data uses.
 
@@ -134,8 +135,8 @@ grantedTags: [Cooldown.Fireball]
 # mage.yaml - an ability and a controller
 $schema: https://ugas.jbltx.com/<version>/schemas/gameplay_ability.json
 name: GA_Fireball
-target: Hostile           # an activation aimed at anyone else is refused
-maxRange: 20              # an activation aimed farther than 20 is refused
+target: Hostile           # a named target on another side is refused
+maxRange: 20              # a named target farther than 20 is refused
 cost: GE_FireballCost
 cooldown: GE_FireballCooldown
 effects:
@@ -144,6 +145,7 @@ effects:
 ---
 $schema: https://ugas.jbltx.com/<version>/schemas/gameplay_controller.json
 name: GC_Mage
+team: Player
 attributeSets: [Vitals]
 abilities: [GA_Fireball]
 ```
@@ -157,24 +159,27 @@ by name too.
 
 - `operation` is `Add`, `Multiply`, `AddPost` or `Override`. `Multiply` is a factor: `1.5` is +50%, `0.5` halves.
 - An instant effect changes the base value for good and cannot grant tags. A lasting state needs a `duration` or `Infinite`.
-- Damage or healing over time needs `period`. Without it, a lasting effect's modifier is undone when it ends.
-- Ticks: `duration / period`, rounded down, the first one after one `period`.
+- Damage or healing over time needs `period`. Without it, a lasting effect's modifier is undone when it ends; a `Multiply` is never ticked.
+- Ticks: `duration / period`, rounded down, at t = period … duration (expiry included); `executeOnApplication: true` adds one at t = 0.
 - Set and attribute names hold no dot. A modifier's `attribute` is `Health` or `Vitals.Health`.
 - Tags are PascalCase segments joined by dots; each segment starts with a capital letter: `Combo.Hit2`, not `Combo.2`.
 - Every name used must exist in the set of files: tags in the registry, effects, abilities, sets, attributes.
-- `grantedTags` are given to the target. `effectTags` only label the effect.
-- A cost is an instant effect with a negative `Add`. Give the resource `min: 0` so the ability is refused when it cannot pay.
+- `grantedTags` go to whoever the effect is applied to. `effectTags` only label the effect.
+- A cost is an instant effect with a negative `Add`; the ability is refused when it would take the base value below `min` (0 if none).
 - A cost or cooldown effect never lists `removeEffectsWithTags` or `area`.
-- A cooldown is an effect with a `duration` granting `Cooldown.<Name>`. The ability needs nothing else.
+- A cooldown is an effect with a `duration` granting `Cooldown.<Name>`. The ability needs nothing else; a shared tag means a shared cooldown.
 - `effects` and `tasks` are never both on one ability.
 - `target` at the ability root says who it is aimed at: `Any`, `Allied`, `Hostile`, `Neutral`, `SelfOnly` or `ExcludeSelf`.
-  An activation aimed at the wrong side is refused. Without `target`, a `Target` entry never reaches the owner.
+  An activation naming a target on the wrong side is refused; with none named, the nearest match in range is hit.
+  Without `target`, a `Target` entry never reaches the owner.
   For "an ally or myself", write `target: Allied` and the entry `{ effect: GE_Heal, target: Target }`.
+- Sides come from each controller's `team`: same team Allied, different teams Hostile, no team Neutral to every other character.
 - To refuse an activation on a far target, write `maxRange` at the ability root. A task's own `maxRange` only filters whom that task hits.
-- An attribute read by a magnitude must already hold its value when read. A periodic `Override` has not written anything before its first tick.
+- A magnitude reads an attribute when it is evaluated; a periodic effect writes nothing before its first tick unless `executeOnApplication`.
+- A data file cannot react to an attribute reaching a value (death at 0, a kill reward): name it as an engine seam.
 - Quote a string that contains `: `, or is `yes`, `no`, `on`, `off`: `description: "Cost: 30 Mana"`.
 - Schemas are closed: never invent a field. Never invent a `calculatorClass`.
-- Write `inputId` only when the set has an input action of that name.
+- Write `inputId` only when the files define an `input_action` of that name.
 <!-- core:end -->
 
 ## Validate before you finish

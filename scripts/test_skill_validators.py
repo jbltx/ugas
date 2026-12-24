@@ -651,7 +651,7 @@ class SyncTests(Workspace):
 class SkillTextTest(unittest.TestCase):
     """Both authoring skills carry the same core and stay short."""
 
-    LIMITS = {"ugas-schema-author": 150, "gameplay-creator-assistant": 220}
+    LIMITS = {"ugas-schema-author": 160, "gameplay-creator-assistant": 220}
 
     @staticmethod
     def core(skill: str) -> str:
@@ -659,7 +659,17 @@ class SkillTextTest(unittest.TestCase):
         start, end = "<!-- core:start -->", "<!-- core:end -->"
         if text.count(start) != 1 or text.count(end) != 1:
             raise AssertionError(f"{skill}/SKILL.md needs one {start} and one {end}")
+        if text.index(end) < text.index(start):
+            raise AssertionError(f"{skill}/SKILL.md has {end} before {start}")
         return text[text.index(start):text.index(end)]
+
+    def test_each_core_block_is_marked_in_order(self):
+        for skill in self.LIMITS:
+            text = (ROOT / ".claude" / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+            start, end = text.find("<!-- core:start -->"), text.find("<!-- core:end -->")
+            self.assertNotEqual(start, -1, f"{skill}/SKILL.md has no core start marker")
+            self.assertNotEqual(end, -1, f"{skill}/SKILL.md has no core end marker")
+            self.assertLess(start, end, f"{skill}/SKILL.md has its core markers swapped")
 
     def test_the_core_blocks_are_identical(self):
         self.assertEqual(self.core("ugas-schema-author"), self.core("gameplay-creator-assistant"))

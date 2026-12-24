@@ -91,6 +91,8 @@ tasks:
 
 - `activationRequiredTags` / `activationBlockedTags`: the owner must have all / none to start.
 - `activationOwnedTags`: held by the owner while the ability runs.
+- Ending an ability removes only its `activationOwnedTags`; effects it applied keep their duration
+  unless a task removes them.
 - `abilityTags`: label the ability; `cancelAbilitiesWithTags` and `blockAbilitiesWithTags`
   on another ability name them.
 - An effect may itself declare `area: { shape: Sphere, radius: 5, affiliation: Hostile }`:

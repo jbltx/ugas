@@ -6,7 +6,7 @@ no authored data: the game records them.
 ## Teams
 
 A controller's `team` puts every character made from it on that team. Same team: `Allied`.
-Different teams: `Hostile`. No team: `Neutral` to everyone. A placement may name another team.
+Different teams: `Hostile`. No team: `Neutral` to every other character. A placement may name another team.
 
 ## Scene
 

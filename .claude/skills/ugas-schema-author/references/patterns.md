@@ -87,7 +87,8 @@ an instant effect.
 
 - A `Shield` attribute in a defensive attribute set.
 - Damage that hits the shield first needs an execution calculation (`executions` with an
-  `ExecCalc_*` class): the game supplies it. Name it as an engine seam.
+  `ExecCalc_*` class) the game supplies; write one only when the user names its class, and list
+  it as an engine seam.
 - Removing the shield effect when `Shield` reaches 0 is an attribute-threshold engine seam.
 
 ## Engine seams
