@@ -1,5 +1,17 @@
 # ugas
 
+## 1.0.0-draft.37
+
+### Patch Changes
+
+- da94c9d: [Added] A Gameplay Ability may declare a root `target`, one of the six §17.2 affiliations (`Any`, `Allied`, `Hostile`, `Neutral`, `SelfOnly`, `ExcludeSelf`). The `affiliation` of an `ApplyEffectToTarget` or `ApplyEffectToActorsInRadius` task is its own param when written, else the ability's `target`, else `ExcludeSelf`, so a short `effects` entry with `target: Target` can now reach allies and the caster; an effect's `area.affiliation` does not inherit it. A new activation check, Target (§8.3 check 9, after Range), refuses an activation whose named target does not match the ability's `target`, with nothing paid; it is a failure of its own, distinct from Range.
+- 4b39cad: [Added] `conformance/normalization/` pairs documents as authors write them with the long form they stand for, so a normalizer in any language can test itself; `scripts/run_normalization_conformance.py` and the package tests run it. The validators now print a note for each tolerated spelling (a root `id`, `op`, a lower-case operation, a `duration` group, ...) naming the format's spelling: `formNotes` in the package, `ugas-migrate`, and `NOTE` lines from `validate_dir.py`. Notes never fail a set.
+- f9fdb36: [Changed] The tolerated spellings leave the schemas and the spec: a root `id` for `name`, an attribute's `default`, `base` and `initial` for `defaultBaseValue`, a modifier's `op` for `operation`, an operation value with a lower-case first letter (`add`), `attributes` written as a mapping, a controller entry's `set` and `initial`, a tag entry's `name` for `tag`, `duration: {policy, seconds}` and `period: {seconds}`. The format has one vocabulary: §1.3 lists each short form it keeps once, with its long form, and says that a runtime reads that table. The tools still read the tolerated spellings and print a note naming the format's key: `longForm` rewrites them, the new `formatSpelling(document, type?, path?)` rewrites only them and returns `{ document, notes }`, and `validate_dir.py` rewrites them before schema validation, so a set that uses them stays valid; its new `--strict` makes each note on a tolerated spelling a failure, and no other note. In `conformance/invalid/expected.json`, `"tolerated": true` marks each fixture that is invalid only because of tolerated spellings, and normalization cases with `"refused": true` hold a tolerated spelling written beside the format's key, which no tool rewrites. In the generated types, the root `name` of every type is required again, an `Attribute`'s `defaultBaseValue` is required, `attributes` is `Attribute[]` (`AttributeEntry` is gone), a modifier's `operation` is required and takes the four PascalCase values, and `id`, `op`, `set`, `initial` and the duration group are gone.
+
+  **Breaking for authored data:** a document written with one of these spellings is now refused by the schemas. The tools of this package still accept it, with a note. To fix a document, write the format's key the note names; the output of `longForm` is always in the format.
+
+- 48b987d: [Fixed] The authoring skills now say that a target task excludes the owner by default.
+
 ## 1.0.0-draft.36
 
 ### Patch Changes
