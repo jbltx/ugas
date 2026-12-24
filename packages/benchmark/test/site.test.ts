@@ -2299,7 +2299,7 @@ describe('what a page may load', () => {
       expect(html, f).not.toMatch(/\sstyle="|<style|\son[a-z]+="|javascript:|@import|url\(/);
       // Nothing is loaded from another origin: the only absolute links are the project's two, on the index.
       const urls = [...html.matchAll(/(?:href|src)="([^"]*)"/g)].map((m) => m[1]).filter((u) => /^[a-z][a-z0-9+.-]*:|^\/\//i.test(u));
-      expect(urls, f).toEqual(f === 'index.html' ? ['data:,', 'https://github.com/jbltx/ugas-benchmark', 'https://ugas.jbltx.com'] : ['data:,']);
+      expect(urls, f).toEqual(f === 'index.html' ? ['data:,', 'https://github.com/jbltx/ugas/tree/main/packages/benchmark', 'https://ugas.jbltx.com'] : ['data:,']);
     }
     const css = readFileSync(join(out, 'style.css'), 'utf8');
     expect(css).not.toMatch(/url\(|@import|https?:|expression\(/);
@@ -2325,7 +2325,7 @@ describe('a site with no result yet', () => {
     expect(index).not.toContain('Preview');
     expect(index).not.toContain('<table');
     // Every link of the page leads somewhere: no link to a section the empty page does not have.
-    expect([...index.matchAll(/href="([^"]*)"/g)].map((m) => m[1])).toEqual(['data:,', 'style.css', '#main', 'index.html', 'https://github.com/jbltx/ugas-benchmark', 'https://ugas.jbltx.com']);
+    expect([...index.matchAll(/href="([^"]*)"/g)].map((m) => m[1])).toEqual(['data:,', 'style.css', '#main', 'index.html', 'https://github.com/jbltx/ugas/tree/main/packages/benchmark', 'https://ugas.jbltx.com']);
     expect(JSON.parse(readFileSync(join(out, 'data.json'), 'utf8'))).toMatchObject({ preview: false, leaderboard: [], runs: [], tasks: [] });
     const again = emptyBuild(res);
     for (const f of files(out)) expect(readFileSync(join(again.out, f)).equals(readFileSync(join(out, f))), f).toBe(true);

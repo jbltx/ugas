@@ -1,20 +1,32 @@
-name: ci
+name: benchmark-ci
 on:
   push:
     branches: [main]
+    paths:
+      - 'packages/benchmark/**'
+      - '.github/workflows/benchmark-ci.yml'
   pull_request:
+    paths:
+      - 'packages/benchmark/**'
+      - '.github/workflows/benchmark-ci.yml'
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: packages/benchmark
 jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: packages/benchmark/package.json
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24.4
           cache: pnpm
+          cache-dependency-path: packages/benchmark/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
@@ -24,10 +36,13 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: packages/benchmark/package.json
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24.4
           cache: pnpm
+          cache-dependency-path: packages/benchmark/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: python3 --version
       # Builds from nothing, then verifies without changing anything, then rebuilds through its marker.
@@ -46,10 +61,13 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: packages/benchmark/package.json
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24.4
           cache: pnpm
+          cache-dependency-path: packages/benchmark/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: sw_vers && python3 --version
       - run: pnpm vitest run test/runner/sandbox.test.ts test/runner/proxy.test.ts test/runner/network.test.ts

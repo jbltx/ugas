@@ -154,7 +154,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 /** The policy every page carries: nothing but this site's own style sheet, script and images may load, and nothing inline runs. */
 export const CONTENT_POLICY = "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'";
 /** The project's public pages, linked from the index only; every other page holds no absolute URL. */
-const REPOSITORY_URL = 'https://github.com/jbltx/ugas-benchmark';
+const REPOSITORY_URL = 'https://github.com/jbltx/ugas/tree/main/packages/benchmark';
 const SPEC_URL = 'https://ugas.jbltx.com';
 
 export function page(ctx: PageContext, title: string, body: string): string {
