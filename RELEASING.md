@@ -15,6 +15,9 @@ workflows:
   under `latest`. It authenticates with npm trusted publishing (OIDC), so there is no npm
   token secret, and npm attaches a provenance statement.
 
+Both run only for a spec version tag, one with no `@` and no `/`: a release of another package in
+this repository (such as `@ugas/runtime@0.17.0` or `unity/v0.3.0`) starts neither.
+
 A version is live on npm as soon as the release is published; there is no approval step. A bad
 version can be deprecated (`npm deprecate @ugas/spec@<version> "<reason>"`) but not reliably
 removed, so publishing the release is the gate. The trusted publisher does not allow
