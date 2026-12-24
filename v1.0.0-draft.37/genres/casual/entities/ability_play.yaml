@@ -1,0 +1,25 @@
+# Play: start an energy-gated active round (a hypercasual minigame, a level attempt, a dungeon run).
+# Costs Energy via GE_PlayCost (effect_play_cost.yaml; an instant Energy-Add of a negative amount). When
+# Energy is 0 the ability cannot pay its cost and simply cannot activate - that IS the energy/lives
+# gate, exactly mirroring how the shooter's GA_Fire is gated by its Ammo cost. GE_EnergyRegen slowly
+# refills Energy over time, rationing active play across a session. Also blocked while
+# Session.State.OutOfEnergy (GE_OutOfEnergy, applied by the title at Energy 0 - an engine seam) so the
+# UI can present a refill prompt.
+# The round itself is title logic. As shipped the ability only pays the round's reward as data - one
+# GE_TapReward (+1 Currency) - and ends; replace that task with your round's own payload.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Play
+abilityTags:
+  - Ability.Type.Play
+activationBlockedTags:
+  - Session.State.OutOfEnergy
+cost: GE_PlayCost
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_TapReward
+metadata:
+  displayName: Play
+  description: Spend energy to play an active round
+  icon: ui/icons/play.png

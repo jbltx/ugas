@@ -1,0 +1,6 @@
+# label: valid — Ability is the short kind value of GameplayAbility (§1.3)
+kind: Ability
+name: GA_Strike
+effects:
+  - effect: GE_Hit
+    target: Target

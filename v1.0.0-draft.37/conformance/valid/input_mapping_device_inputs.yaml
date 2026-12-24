@@ -1,0 +1,43 @@
+# label: valid — catalogued Keyboard, Mouse and Gamepad inputs, a Touch control and a Custom device (§11.4)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/input_mapping.json
+actionSet: OnFoot
+bindings:
+  - action: Slot1
+    inputs:
+      - device: Keyboard
+        input: Key.1
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.UpArrow
+      down:
+        device: Keyboard
+        input: Key.DownArrow
+      left:
+        device: Keyboard
+        input: Key.LeftArrow
+      right:
+        device: Keyboard
+        input: Key.RightArrow
+  - action: Look
+    inputs:
+      - device: Mouse
+        input: Mouse.Axis
+  - action: Aim
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightStick
+  - action: Pause
+    inputs:
+      - device: Gamepad
+        input: Gamepad.Start
+  - action: UseHint
+    inputs:
+      - device: Touch
+        input: Touch.Button.Hint
+  - action: Throttle
+    inputs:
+      - device: Custom
+        customDeviceName: FlightStick
+        input: Throttle

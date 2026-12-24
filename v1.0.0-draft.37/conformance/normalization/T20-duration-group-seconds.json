@@ -1,0 +1,24 @@
+{
+  "id": "T20-duration-group-seconds",
+  "title": "duration {seconds} is a duration, and the policy inferred HasDuration",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "duration-group",
+    "inferred-duration-policy"
+  ],
+  "input": {
+    "name": "GE_Slow",
+    "duration": {
+      "seconds": 3
+    }
+  },
+  "expected": {
+    "name": "GE_Slow",
+    "durationPolicy": "HasDuration",
+    "duration": {
+      "type": "ScalableFloat",
+      "value": 3
+    }
+  }
+}

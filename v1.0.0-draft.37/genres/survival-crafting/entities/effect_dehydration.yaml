@@ -1,0 +1,23 @@
+# Dehydration: the threshold penalty for thirst, mirroring GE_Starvation. ENGINE SEAM (core spec
+# 15.5, attribute threshold): the runtime applies this effect when Thirst reaches 0 and removes it
+# when Thirst is above 0 again (after GA_Drink). INFINITE + PERIOD: every 1.0, and once on
+# application, it writes -3 to the Health Base Value - faster than starvation. Grants
+# Survival.State.Dehydrated. When both are active they are two independent periodic effects, so
+# Health loses 2 + 3 = 5 per 1.0.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Dehydration
+durationPolicy: Infinite
+period:
+  period: 1.0
+  executeOnApplication: true
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -3.0
+grantedTags:
+  - Survival.State.Dehydrated
+gameplayCues:
+  - GameplayCue.Survival.Dehydrated

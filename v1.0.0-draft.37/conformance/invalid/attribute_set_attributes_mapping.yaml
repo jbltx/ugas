@@ -1,0 +1,6 @@
+# label: invalid — attributes is a list, not a mapping keyed by name (§6.5)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: Vitals
+attributes:
+  Health:
+    defaultBaseValue: 100

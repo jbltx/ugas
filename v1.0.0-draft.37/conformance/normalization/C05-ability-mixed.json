@@ -1,0 +1,45 @@
+{
+  "id": "C05-ability-mixed",
+  "title": "An ability with kind Ability, an id, a description and a mixed effects list",
+  "type": "gameplay_ability",
+  "tier": "tolerated",
+  "forms": [
+    "short-kind",
+    "id",
+    "root-description",
+    "effects-list"
+  ],
+  "input": {
+    "kind": "Ability",
+    "id": "GA_Strike",
+    "description": "Hit and guard",
+    "effects": [
+      "GE_Guard",
+      {
+        "effect": "GE_Damage",
+        "target": "Target"
+      }
+    ]
+  },
+  "expected": {
+    "kind": "GameplayAbility",
+    "name": "GA_Strike",
+    "tasks": [
+      {
+        "type": "ApplyEffectToOwner",
+        "params": {
+          "effectClass": "GE_Guard"
+        }
+      },
+      {
+        "type": "ApplyEffectToTarget",
+        "params": {
+          "effectClass": "GE_Damage"
+        }
+      }
+    ],
+    "metadata": {
+      "description": "Hit and guard"
+    }
+  }
+}

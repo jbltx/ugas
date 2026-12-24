@@ -1,0 +1,61 @@
+# Board configuration (core spec §4.6): what a match-3 board GC is created from at the start of a
+# level. It registers PuzzleBoardSet at its default Base Values (target 1000, 25 moves, base match
+# value 100), grants the three board abilities, and lists one startup effect: GE_PhasePlaying, the
+# source of Puzzle.Phase.Playing. There are no ownedTags - no tag is held for the board's whole
+# lifetime; the phase and resolution tags all come from effects that are applied and removed.
+#
+# Worked play-through from this configuration (also in spec.adoc):
+#   t=0.0  swap 1: Moves 25 -> 24. Match A: 100 x 1 x (1+0) = 100   Score 100. Combo instance #1.
+#   t=1.0  swap 2: Moves 24 -> 23. Match B: 100 x 2 x (1+0) = 200   Score 300. Combo instance #2.
+#   t=1.2  cascade: GE_CascadeChain (ChainLength 1).
+#          Match C: 100 x 3 x (1+1) = 600                           Score 900. Combo instance #3.
+#   t=1.5  board settles: GE_CascadeChain removed, ChainLength 0; ComboMultiplier reads 4.
+#   t=2.5 / 3.5 / 3.7  combo instances expire: ComboMultiplier 3 / 2 / 1.
+# Score 900 < TargetScore 1000 with 23 moves left: the board stays in Puzzle.Phase.Playing.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_PuzzleBoard
+ownerActor:
+  actorId: PuzzleBoard_Level07_01
+  actorType: PuzzleBoard
+attributeSets:
+  - name: PuzzleBoardSet
+    attributes:
+      - name: Score
+        baseValue: 0.0
+      - name: TargetScore
+        baseValue: 1000.0
+      - name: BaseMatchValue
+        baseValue: 100.0
+      - name: MaxMoves
+        baseValue: 25.0
+      - name: MovesRemaining
+        baseValue: 25.0
+      - name: MaxTime
+        baseValue: 90.0
+      - name: TimeRemaining
+        baseValue: 90.0
+      - name: ComboMultiplier
+        baseValue: 1.0
+      - name: ChainLength
+        baseValue: 0.0
+      - name: TilesCleared
+        baseValue: 0.0
+      - name: LastMatchScore
+        baseValue: 0.0
+abilities:
+  - abilityClass: GA_SwapTiles
+    level: 1
+    inputId: SelectTile
+  - abilityClass: GA_ActivatePowerup
+    level: 1
+    inputId: ActivatePowerup
+  - abilityClass: GA_UseHint
+    level: 1
+    inputId: UseHint
+startupEffects:
+  - effectClass: GE_PhasePlaying
+replicationMode: Full
+metadata:
+  displayName: Puzzle Board (level start)
+  description: Match-3 board configuration - PuzzleBoardSet defaults, the three board abilities, and the Playing phase as a startup effect
+  debugCategory: puzzle-pack-example

@@ -1,0 +1,115 @@
+{
+  "id": "M07-duration-from-a-curve",
+  "series": "M",
+  "title": "A Duration may read a curve: the instance lasts Curve(level)",
+  "spec": [
+    "9.4.2",
+    "9.2"
+  ],
+  "comment": "SlowTime is (1, 2), (3, 6). Applied at level 2 the effect lasts 4, applied at level 3 it lasts 6. The modifier itself is a static -50%.",
+  "world": {
+    "attributes": [
+      {
+        "name": "MoveSpeed",
+        "baseValue": 300
+      }
+    ],
+    "effects": [
+      {
+        "name": "Slow",
+        "durationPolicy": "HasDuration",
+        "duration": {
+          "type": "ScalableFloat",
+          "curve": "SlowTime"
+        },
+        "modifiers": [
+          {
+            "attribute": "MoveSpeed",
+            "operation": "Multiply",
+            "magnitude": 0.5
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "SlowTime",
+        "points": [
+          {
+            "in": 1,
+            "out": 2
+          },
+          {
+            "in": 3,
+            "out": 6
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Slow",
+      "level": 2
+    },
+    {
+      "at": 10,
+      "apply": "Slow",
+      "level": 3
+    }
+  ],
+  "duration": 17,
+  "expect": [
+    {
+      "check": "state",
+      "at": 3.5,
+      "current": {
+        "MoveSpeed": 150
+      }
+    },
+    {
+      "check": "state",
+      "at": 4,
+      "current": {
+        "MoveSpeed": 300
+      }
+    },
+    {
+      "check": "state",
+      "at": 15.5,
+      "current": {
+        "MoveSpeed": 150
+      }
+    },
+    {
+      "check": "state",
+      "at": 16,
+      "current": {
+        "MoveSpeed": 300
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Slow",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 0
+        },
+        {
+          "event": "expired",
+          "at": 4
+        },
+        {
+          "event": "applied",
+          "at": 10
+        },
+        {
+          "event": "expired",
+          "at": 16
+        }
+      ]
+    }
+  ]
+}

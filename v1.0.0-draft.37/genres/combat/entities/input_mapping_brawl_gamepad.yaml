@@ -1,0 +1,44 @@
+# Console gamepad mapping for the Brawl action set - the canonical fighting-game controller layout.
+# Light and heavy attacks sit on the bottom and right face buttons; the special is on the right
+# shoulder for a clean two-button-plus-meter input; block holds on the left trigger (with a press
+# threshold so a half-pull does not drop guard). The left stick passes through a radial dead zone
+# and radial scaling so diagonal walk/crouch inputs read consistently.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/input_mapping.json
+actionSet: Brawl
+platform: Console
+bindings:
+  - action: LightAttack
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceBottom
+
+  - action: HeavyAttack
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceRight
+
+  - action: Special
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightShoulder
+
+  - action: Block
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftTrigger
+    modifiers:
+      - TriggerThreshold
+
+  - action: Move
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStick.X
+      - device: Gamepad
+        input: Gamepad.LeftStick.Y
+    modifiers:
+      - StickDeadzone
+      - RadialScaling
+metadata:
+  displayName: Brawl - Gamepad
+  description: Console gamepad bindings for the fighting action set (two attacks, special, hold-block, stick movement)

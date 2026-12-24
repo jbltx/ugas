@@ -1,0 +1,11 @@
+# Cost for GA_Pass: a light Stamina spend per pass.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_PassCost
+durationPolicy: Instant
+modifiers:
+  - attribute: Stamina
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: -2.0

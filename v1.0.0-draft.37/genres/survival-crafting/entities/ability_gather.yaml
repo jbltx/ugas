@@ -1,0 +1,33 @@
+# Gather: harvest a resource node into the inventory. After Commit: apply GE_Gathering (grants
+# Survival.State.Gathering), wait the 2.5 harvest window, remove GE_Gathering, apply the
+# GE_GatherResource payload (+5 Materials, +5 CarryWeight). Blocked while already gathering or
+# crafting. If the gather is cancelled the cleanup task still removes GE_Gathering and nothing is
+# harvested. ENGINE SEAM (core spec 15.5): "is the survivor facing a Resource.Node in reach" is not
+# expressed here - the title only requests activation when its interaction trace hits a node.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Gather
+abilityTags:
+  - Ability.Type.Gather
+activationRequiredTags:
+  - State.Alive
+activationBlockedTags:
+  - Survival.State.Gathering
+  - Survival.State.Crafting
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Gathering
+  - type: WaitDelay
+    params:
+      duration: 2.5
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_Gathering
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_GatherResource
+metadata:
+  displayName: Gather
+  description: Harvest the targeted resource node, adding materials to your inventory
+  icon: ui/icons/gather.png

@@ -1,0 +1,148 @@
+# Survival / Crafting genre tag taxonomy. ADDITIVE: introduces genre-specific tags only.
+# The core lifecycle tag it uses (State.Alive) is declared at the end so the pack resolves as a
+# standalone entity set.
+# Every survival state below is GRANTED BY AN EFFECT; each description names the effect and what
+# applies it (an ability, a region, or an engine seam listed in the pack spec).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+tags:
+  # --- Survival states (granted by the threshold and exposure effects; gate abilities and cues) ---
+  - tag: Survival.State.Starving
+    description: Hunger is at 0; granted by GE_Starvation, which the starvation seam applies and which drains Health
+    allowMultiple: false
+  - tag: Survival.State.Dehydrated
+    description: Thirst is at 0; granted by GE_Dehydration, which the dehydration seam applies and which drains Health
+    allowMultiple: false
+  - tag: Survival.State.Exhausted
+    description: Stamina hit 0; granted by GE_Exhaustion, which the exhaustion seam applies at 0 and removes at 25. Ends and blocks GA_Sprint
+    allowMultiple: false
+  - tag: Survival.State.Cold
+    description: Exposed to cold; granted by GE_Exposure_Cold while a cold region applies it
+    allowMultiple: false
+  - tag: Survival.State.Hypothermic
+    description: Body temperature is below 36 C; granted by GE_Hypothermia, which the temperature seam applies and which drains Health
+    allowMultiple: false
+  - tag: Survival.State.Hot
+    description: Exposed to heat; granted by GE_Exposure_Heat while a hot region applies it
+    allowMultiple: false
+  - tag: Survival.State.Overencumbered
+    description: CarryWeight exceeds MaxCarryWeight; granted by GE_Overencumbered, which the encumbrance seam applies. Slows movement and blocks GA_Sprint
+    allowMultiple: false
+
+  # --- Activity states (granted by effects their ability applies and removes) ---
+  - tag: Survival.State.Gathering
+    description: A harvest is in progress; granted by GE_Gathering, applied and removed by GA_Gather
+    allowMultiple: false
+  - tag: Survival.State.Crafting
+    description: A craft is in progress; granted by GE_Crafting, applied and removed by GA_Craft
+    allowMultiple: false
+  - tag: Survival.State.Sprinting
+    description: Sprinting; granted by GE_Sprinting, applied and removed by GA_Sprint
+    allowMultiple: false
+
+  # --- Item classification. Food / Water / Material classify WORLD items (pickups, containers) for
+  #     the title's pickup logic; the survivor's own stock is counted in the Food, Water and Materials
+  #     attributes. Only Item.Type.Tool is ever held by the survivor (granted by GE_CraftedTool) ---
+  - tag: Item.Type.Food
+    description: An edible world item; collecting one applies GE_PickupFood (pickup seam)
+    allowMultiple: true
+  - tag: Item.Type.Water
+    description: A drinkable world item; collecting one applies GE_PickupWater (pickup seam)
+    allowMultiple: true
+  - tag: Item.Type.Material
+    description: A raw crafting material item in the world
+    allowMultiple: true
+    devComment: Extension point for typed crafting materials (e.g. Item.Type.Material.Wood, Item.Type.Material.Stone); gate craft recipes on sub-tags when the pack is extended
+  - tag: Item.Type.Tool
+    description: Has the crafted carrying tool; granted by GE_CraftedTool (+25 MaxCarryWeight). Blocks GA_Craft
+    allowMultiple: true
+
+  # --- Ability classification ---
+  - tag: Ability.Type.Gather
+    description: Harvests resources from a node into the inventory
+    allowMultiple: false
+  - tag: Ability.Type.Craft
+    description: Spends materials to produce a tool, structure, or consumable
+    allowMultiple: false
+  - tag: Ability.Type.Consume
+    description: Consumes a carried item to restore a need
+    allowMultiple: false
+  - tag: Ability.Type.Build
+    description: Places a structure, spending materials
+    allowMultiple: false
+  - tag: Ability.Type.Movement
+    description: Locomotion ability (sprint, climb)
+    allowMultiple: false
+
+  # --- Resource nodes (tags of gatherable world actors, read by the title's interaction trace
+  #     before it requests GA_Gather; never held by the survivor) ---
+  - tag: Resource.Node.Tree
+    description: A harvestable tree; yields wood
+    allowMultiple: false
+  - tag: Resource.Node.Rock
+    description: A harvestable rock/ore deposit; yields stone or ore
+    allowMultiple: false
+  - tag: Resource.Node.Bush
+    description: A forageable bush; yields edible berries
+    allowMultiple: false
+  - tag: Resource.Node.Water
+    description: A water source; a fill point for water containers
+    allowMultiple: false
+
+  # --- Biomes (granted by a Region's grantedTags, core spec 17.4, alongside the exposure effect the
+  #     same region lists in appliedEffects; descriptive only, no ability tests them) ---
+  - tag: Biome.Temperate
+    description: Mild biome region; applies no exposure effect
+    allowMultiple: false
+  - tag: Biome.Snow
+    description: Frozen biome region; its appliedEffects list GE_Exposure_Cold
+    allowMultiple: false
+  - tag: Biome.Desert
+    description: Arid biome region; its appliedEffects list GE_Exposure_Heat
+    allowMultiple: false
+
+  # --- Core lifecycle tag (declared here so the pack resolves as a standalone entity set) ---
+  - tag: State.Alive
+    description: Entity is alive and active; held through the controller's ownedTags for the GC's lifetime
+    allowMultiple: false
+
+  # --- Gameplay cues (cosmetic feedback triggered by Effects) ---
+  - tag: GameplayCue.Survival.Eat
+    description: Plays the eating animation and sound
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Drink
+    description: Plays the drinking animation and sound
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Harvest
+    description: Plays the resource-yield popup on a successful gather
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Gathering
+    description: Loops the chopping/mining animation while gathering
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Crafting
+    description: Loops the crafting animation and progress bar
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Equip
+    description: Plays the tool equip animation
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Starving
+    description: Shows the starvation screen vignette and stomach growl
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Dehydrated
+    description: Shows the dehydration blur and dry-mouth sound
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Exhausted
+    description: Plays the out-of-breath animation and sound
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Shivering
+    description: Plays the shivering animation and frost vignette
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Hypothermia
+    description: Shows the severe-cold frost overlay and slowed heartbeat
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Overheating
+    description: Shows the heat-haze vignette and sweating
+    allowMultiple: false
+  - tag: GameplayCue.Survival.Overencumbered
+    description: Shows the overweight indicator and heavy-walk animation
+    allowMultiple: false

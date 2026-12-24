@@ -1,0 +1,10 @@
+# Cooldown for GA_Pass.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_PassCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 0.5
+grantedTags:
+  - Cooldown.Ability.Pass

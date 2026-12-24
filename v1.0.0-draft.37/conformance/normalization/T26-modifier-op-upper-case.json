@@ -1,0 +1,24 @@
+{
+  "id": "T26-modifier-op-upper-case",
+  "title": "An op of ADD is no operation: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "op"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GE_Heal",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "op": "ADD",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": 20
+        }
+      }
+    ]
+  }
+}

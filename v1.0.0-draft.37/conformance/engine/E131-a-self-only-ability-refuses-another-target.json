@@ -1,0 +1,208 @@
+{
+  "id": "E131-a-self-only-ability-refuses-another-target",
+  "series": "E",
+  "title": "An ability with target SelfOnly is refused when it names another controller, and activates when it names its owner",
+  "spec": [
+    "8.3",
+    "8.7",
+    "10.8",
+    "17.2"
+  ],
+  "comment": "Scene Yard: hero (0,0,0) and ally (1,0,0) are Hero (team heroes, Health 50, Mana 100, startup effect Kit, which grants the one ability); goblin (3,0,0) is Monster (team monsters, Health 100). Cost is Instant Mana -10, Rest is HasDuration 5 granting Cooldown.Rest, Heal is Instant Health +20, Hit Instant Health -10, Ward Infinite granting State.Warded. Shield declares target SelfOnly and writes effects [{effect: Ward, target: Target}]. At 1 hero names ally: SelfOnly matches only the owner, so the Target check fails (8.3 check 9) and nothing is applied. At 2 hero names itself: the check passes and the task, with affiliation SelfOnly, selects hero (10.8 rule 1): State.Warded 1 on hero, 0 on ally.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Hero",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 50
+          },
+          {
+            "name": "Mana",
+            "baseValue": 100
+          }
+        ],
+        "startup_effects": [
+          "Kit"
+        ],
+        "team": "heroes"
+      },
+      {
+        "name": "Monster",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 100
+          }
+        ],
+        "team": "monsters"
+      }
+    ],
+    "effects": [
+      {
+        "name": "Kit",
+        "durationPolicy": "Infinite",
+        "grantedAbilities": [
+          {
+            "abilityClass": "Shield"
+          }
+        ]
+      },
+      {
+        "name": "Cost",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Rest",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedTags": [
+          "Cooldown.Rest"
+        ]
+      },
+      {
+        "name": "Heal",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 20
+          }
+        ]
+      },
+      {
+        "name": "Hit",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -10
+          }
+        ]
+      },
+      {
+        "name": "Ward",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
+          "State.Warded"
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Shield",
+        "target": "SelfOnly",
+        "effects": [
+          {
+            "effect": "Ward",
+            "target": "Target"
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "name": "Yard",
+      "placements": [
+        {
+          "controller": "Hero",
+          "instanceId": "hero",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Hero",
+          "instanceId": "ally",
+          "position": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Monster",
+          "instanceId": "goblin",
+          "position": [
+            3,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "id": "on-ally",
+      "at": 1,
+      "activate": "Shield",
+      "controller": "hero",
+      "target": "ally"
+    },
+    {
+      "id": "on-self",
+      "at": 2,
+      "activate": "Shield",
+      "controller": "hero",
+      "target": "hero"
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "activation",
+      "id": "on-ally",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "on-ally",
+      "current": {
+        "Health": 50
+      },
+      "tags": {
+        "State.Warded": 0
+      }
+    },
+    {
+      "check": "activation",
+      "id": "on-self",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "hero",
+      "after": "on-self",
+      "current": {
+        "Health": 50
+      },
+      "tags": {
+        "State.Warded": 1
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "on-self",
+      "current": {
+        "Health": 50
+      },
+      "tags": {
+        "State.Warded": 0
+      }
+    }
+  ]
+}

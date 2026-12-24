@@ -1,0 +1,16 @@
+{
+  "id": "T27-duration-group-seconds-zero",
+  "title": "A duration group with seconds 0 is no duration: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "duration-group"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GE_Haste",
+    "duration": {
+      "seconds": 0
+    }
+  }
+}

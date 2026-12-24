@@ -1,0 +1,81 @@
+{
+  "id": "M02-linear-between-two-points",
+  "series": "M",
+  "title": "Between two points a curve is the straight line through them",
+  "spec": [
+    "9.4.2"
+  ],
+  "comment": "Level 3 lies between (1, 25) and (5, 60): 25 + 35 x 2/4 = 42.5. Level 7 lies between (5, 60) and (10, 90): 60 + 30 x 2/5 = 72. A runtime that takes the nearest point, or the point below, gives 25 or 60 for the first.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Score",
+        "baseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "name": "Gain",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Score",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "DamageByLevel"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "DamageByLevel",
+        "points": [
+          {
+            "in": 1,
+            "out": 25
+          },
+          {
+            "in": 5,
+            "out": 60
+          },
+          {
+            "in": 10,
+            "out": 90
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Gain",
+      "level": 3
+    },
+    {
+      "at": 2,
+      "apply": "Gain",
+      "level": 7
+    }
+  ],
+  "duration": 3,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Score": 42.5
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Score": 114.5
+      }
+    }
+  ]
+}

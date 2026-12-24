@@ -1,0 +1,24 @@
+# Nitro boost: a short burst of extra power applied by GA_NitroBoost.
+# HasDuration so it self-expires; grants Vehicle.State.Boosting for cues and ability gating.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_NitroBoost
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 3.0
+modifiers:
+  - attribute: EngineTorque
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 120.0
+  - attribute: MaxSpeed
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 40.0
+grantedTags:
+  - Vehicle.State.Boosting
+gameplayCues:
+  - GameplayCue.Vehicle.NitroFlame

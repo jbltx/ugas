@@ -1,0 +1,45 @@
+{
+  "id": "L01-attribute-set",
+  "title": "A long attribute set is left as it is",
+  "type": "attribute_set",
+  "tier": "format",
+  "forms": [],
+  "input": {
+    "kind": "AttributeSet",
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "MaxHealth",
+        "defaultBaseValue": 100
+      },
+      {
+        "name": "Health",
+        "defaultBaseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
+      }
+    ],
+    "metadata": {
+      "description": "Life"
+    }
+  },
+  "expected": {
+    "kind": "AttributeSet",
+    "name": "Vitals",
+    "attributes": [
+      {
+        "name": "MaxHealth",
+        "defaultBaseValue": 100
+      },
+      {
+        "name": "Health",
+        "defaultBaseValue": 100,
+        "min": 0,
+        "max": "MaxHealth"
+      }
+    ],
+    "metadata": {
+      "description": "Life"
+    }
+  }
+}

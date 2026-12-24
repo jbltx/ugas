@@ -1,0 +1,124 @@
+# Fighter combat attribute set: survivability, the stagger (poise) and guard (block stamina)
+# meters, the super-meter resource, and the frame-data "feel" stats. Extends the core spec's
+# attribute model (no core attribute is redefined here). Base values describe a default
+# all-rounder fighter so the set is playable as shipped: 200 HP, a 100-point poise bar, an
+# empty 100-point super gauge, and 80 points of guard stamina.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: FighterCombatSet
+attributes:
+  # --- Survivability (depleted by GE_MeleeDamage; reaching 0 Health is a KO) ---
+  - name: MaxHealth
+    defaultBaseValue: 200.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Health
+      uiCategory: Survivability
+  - name: Health
+    defaultBaseValue: 200.0
+    category: Resource
+    min: 0
+    max: MaxHealth
+    replicationMode: All
+    metadata:
+      displayName: Health
+      description: Hit points; reaching 0 is a KO (threshold seam). ExecCalc_MeleeResolution writes the per-hit loss
+      uiCategory: Survivability
+
+  # --- Poise / stagger meter (the signature stagger system) ---
+  - name: MaxPoise
+    defaultBaseValue: 100.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Poise
+      uiCategory: Stagger
+  - name: Poise
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0
+    max: MaxPoise
+    replicationMode: All
+    metadata:
+      displayName: Poise
+      description: Stagger meter drained by poise damage; at 0 the Poise threshold seam applies GE_Stagger
+      uiCategory: Stagger
+
+  # --- Super meter (built by landing/taking hits, spent by GA_Special) ---
+  - name: MaxSuper
+    defaultBaseValue: 100.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Super
+      uiCategory: Super
+  - name: Super
+    defaultBaseValue: 0.0
+    category: Resource
+    min: 0
+    max: MaxSuper
+    replicationMode: All
+    metadata:
+      displayName: Super Meter
+      description: Gauge built by dealing and taking damage (ExecCalc_MeleeResolution); spent by GE_SuperCost
+      uiCategory: Super
+
+  # --- Offense & defense (read by the melee-resolution calc) ---
+  - name: AttackPower
+    defaultBaseValue: 20.0
+    category: Statistic
+    metadata:
+      displayName: Attack Power
+      description: Base offensive stat; scaled by each attack's move multiplier before mitigation
+      uiCategory: Offense
+  - name: Defense
+    defaultBaseValue: 10.0
+    category: Statistic
+    metadata:
+      displayName: Defense
+      description: Flat pre-mitigation damage reduction subtracted by ExecCalc_MeleeResolution
+      uiCategory: Defense
+
+  # --- Guard / block stamina (depletes while blocking; empties into a guard break) ---
+  - name: MaxGuardHealth
+    defaultBaseValue: 80.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Guard Health
+      uiCategory: Defense
+  - name: GuardHealth
+    defaultBaseValue: 80.0
+    category: Resource
+    min: 0
+    max: MaxGuardHealth
+    replicationMode: All
+    metadata:
+      displayName: Guard Health
+      description: Block stamina; chipped by guard damage while blocking. At 0 the guard breaks (threshold seam)
+      uiCategory: Defense
+
+  # --- Movement ---
+  - name: MoveSpeed
+    defaultBaseValue: 500.0
+    category: Statistic
+    metadata:
+      displayName: Movement Speed
+      description: Ground movement speed; slowed while blocking (GE_Blocking, Block channel)
+      uiCategory: Movement
+
+  # --- Runtime state (written by the melee-resolution calc each time a hit lands) ---
+  - name: IncomingDamage
+    defaultBaseValue: 0.0
+    category: Meta
+    metadata:
+      displayName: Incoming Damage
+      description: Per-hit raw damage written by ExecCalc_MeleeResolution; its Current Value carries the Block channel reduction
+      uiCategory: Telemetry
+  - name: EffectiveDamage
+    defaultBaseValue: 0.0
+    category: Meta
+    metadata:
+      displayName: Effective Damage
+      description: Output of ExecCalc_MeleeResolution after Defense and the Block channel; for telemetry/UI
+      uiCategory: Telemetry
+metadata:
+  displayName: Fighter Combat Set
+  description: Survivability, poise/stagger and guard meters, the super gauge, and frame-data stats for a melee fighter

@@ -1,0 +1,22 @@
+{
+  "id": "T39-set-entry-initial-not-number",
+  "title": "An initial value that is not a number: the controller stays refused",
+  "type": "gameplay_controller",
+  "tier": "tolerated",
+  "forms": [
+    "set-entry-set",
+    "set-entry-initial"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "set": "Vitals",
+        "initial": {
+          "Health": "full"
+        }
+      }
+    ]
+  }
+}

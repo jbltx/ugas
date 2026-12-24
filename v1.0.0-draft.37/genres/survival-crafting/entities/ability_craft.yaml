@@ -1,0 +1,36 @@
+# Craft: spend materials to produce a carrying tool. An ability cannot activate if it cannot pay its
+# Cost (core spec 8.3), so GE_CraftCost (Materials -20, CarryWeight -20) is what gates crafting on
+# having 20 Materials - no resource-check tag is needed. After Commit: apply GE_Crafting (grants
+# Survival.State.Crafting), wait the 3.0 craft window, remove GE_Crafting, apply GE_CraftedTool
+# (+25 MaxCarryWeight, grants Item.Type.Tool). Blocked while gathering, while already crafting, and
+# while the survivor already has the tool. If the craft is cancelled the cleanup task still removes
+# GE_Crafting, the tool is not produced and the materials stay spent (core spec 8.6).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Craft
+abilityTags:
+  - Ability.Type.Craft
+activationRequiredTags:
+  - State.Alive
+activationBlockedTags:
+  - Survival.State.Gathering
+  - Survival.State.Crafting
+  - Item.Type.Tool
+cost: GE_CraftCost
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_Crafting
+  - type: WaitDelay
+    params:
+      duration: 3.0
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_Crafting
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_CraftedTool
+metadata:
+  displayName: Craft
+  description: Spend 20 materials to craft a satchel that raises carry capacity
+  icon: ui/icons/craft.png

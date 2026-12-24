@@ -1,0 +1,33 @@
+# label: valid — one region of each §17.4 shape, with a spatial filter
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/scene.json
+name: Arena
+placements: []
+regions:
+  - name: LavaPit
+    shape: Sphere
+    origin: [0, 0, 10]
+    radius: 4
+    filter:
+      excludeTags:
+        - State.Immune.Fire
+    grantedTags:
+      - Zone.Hazard.Fire
+  - name: Gate
+    shape: Box
+    origin: [0, 0, -12]
+    halfExtents: [3, 2, 0.5]
+    orientation: [0, 0, 0, 1]
+    grantedTags:
+      - Zone.Gate
+  - name: Corridor
+    shape: Capsule
+    # p0 and p1 are offsets from Origin (§17.4): the segment runs from (-10, 0, -20) to (10, 0, -20).
+    origin: [0, 0, -20]
+    p0: [-10, 0, 0]
+    p1: [10, 0, 0]
+    radius: 1.5
+    filter:
+      requireTags:
+        - Unit.Infantry
+    grantedTags:
+      - Zone.Corridor

@@ -1,0 +1,47 @@
+# RPG PC keyboard+mouse bindings for on-foot gameplay.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/input_mapping.json
+actionSet: OnFoot
+platform: PC
+bindings:
+  - action: BasicAttack
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton
+
+  - action: Ability1
+    inputs:
+      - device: Keyboard
+        input: Key.1
+
+  - action: Ability2
+    inputs:
+      - device: Keyboard
+        input: Key.2
+
+  - action: Move
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W
+      down:
+        device: Keyboard
+        input: Key.S
+      left:
+        device: Keyboard
+        input: Key.A
+      right:
+        device: Keyboard
+        input: Key.D
+
+  - action: Look
+    inputs:
+      - device: Mouse
+        input: Mouse.Axis.X
+      - device: Mouse
+        input: Mouse.Axis.Y
+    modifiers:
+      - MouseSensitivity
+metadata:
+  displayName: On Foot (Keyboard + Mouse)
+  description: Default PC bindings for RPG exploration and combat

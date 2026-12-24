@@ -1,0 +1,43 @@
+# Gamepad bindings for the RacingOnTrack action set (Console platform).
+# Maps standard gamepad controls to driving actions with appropriate modifiers.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/input_mapping.json
+actionSet: RacingOnTrack
+platform: Console
+bindings:
+  - action: Throttle
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightTrigger
+    modifiers:
+      - TriggerDeadzone
+  - action: Brake
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftTrigger
+    modifiers:
+      - TriggerDeadzone
+  - action: Steer
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftStick.X
+    modifiers:
+      - StickDeadzone
+      - SteeringSensitivity
+  - action: Boost
+    inputs:
+      - device: Gamepad
+        input: Gamepad.FaceBottom
+  - action: Drift
+    inputs:
+      - device: Gamepad
+        input: Gamepad.LeftShoulder
+  - action: Look
+    inputs:
+      - device: Gamepad
+        input: Gamepad.RightStick
+    modifiers:
+      - StickDeadzone
+metadata:
+  displayName: Racing Gamepad
+  description: Default gamepad mapping for on-track racing controls

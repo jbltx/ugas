@@ -1,0 +1,68 @@
+{
+  "id": "C04-controller-mixed",
+  "title": "A controller with kind Controller, plain names, set and initial",
+  "type": "gameplay_controller",
+  "tier": "tolerated",
+  "forms": [
+    "short-kind",
+    "plain-name-entry",
+    "set-entry-set",
+    "set-entry-initial",
+    "qualified-attribute"
+  ],
+  "input": {
+    "kind": "Controller",
+    "name": "GC_Hero",
+    "attributeSets": [
+      "Movement",
+      {
+        "set": "Vitals",
+        "initial": {
+          "Vitals.Health": 120
+        }
+      }
+    ],
+    "abilities": [
+      "GA_Jump",
+      {
+        "abilityClass": "GA_Dash",
+        "level": 2
+      }
+    ],
+    "startupEffects": [
+      "GE_Regen"
+    ]
+  },
+  "expected": {
+    "kind": "GameplayController",
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Movement"
+      },
+      {
+        "name": "Vitals",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 120
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "abilityClass": "GA_Jump"
+      },
+      {
+        "abilityClass": "GA_Dash",
+        "level": 2
+      }
+    ],
+    "startupEffects": [
+      {
+        "effectClass": "GE_Regen"
+      }
+    ]
+  }
+}

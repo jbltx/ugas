@@ -1,0 +1,10 @@
+# Cooldown for GA_Tackle: a mistimed lunge leaves the defender exposed.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_TackleCooldown
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 1.5
+grantedTags:
+  - Cooldown.Ability.Tackle

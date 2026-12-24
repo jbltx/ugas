@@ -1,0 +1,218 @@
+{
+  "id": "E98-the-copies-of-a-world-save-are-checked-once-the-world-is-restored",
+  "series": "E",
+  "title": "A currentValue copy that depends on an instance listed later in the save is checked against the whole restored world: the load is accepted",
+  "spec": [
+    "9.4.2",
+    "14.3.2",
+    "14.4",
+    "14.4.1",
+    "14.6"
+  ],
+  "comment": "ally is created first, bard second. The document at 1 lists ally with Anthem by bard (live, Attack + 2 x the instigator's Charisma, 9 left) and the copy Attack 90, then bard with Fanfare (+10 Charisma, 1 left) and the copy Charisma 20. ally's copy is right only once bard's Fanfare is restored: 50 + 2 x 20 = 90. The copies are compared with the restored world (step 6), not snapshot by snapshot in the order of Instances: the load is accepted. After it ally's Attack is 90; Fanfare expires at 2 and the live Anthem follows: 70; Anthem expires at 10: 50. A runtime that validates ally before bard exists computes 70 and refuses as value-mismatch. One that resolves no instigator reads Anthem's sourceLastValues, Charisma 20, loads the document, and keeps Attack 90 at 2.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Ally",
+        "attributes": [
+          {
+            "name": "Attack",
+            "baseValue": 50
+          }
+        ]
+      },
+      {
+        "name": "Bard",
+        "attributes": [
+          {
+            "name": "Charisma",
+            "baseValue": 10
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "name": "Fanfare",
+        "durationPolicy": "HasDuration",
+        "duration": 2,
+        "modifiers": [
+          {
+            "attribute": "Charisma",
+            "operation": "Add",
+            "magnitude": 10
+          }
+        ]
+      },
+      {
+        "name": "Anthem",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "modifiers": [
+          {
+            "attribute": "Attack",
+            "operation": "Add",
+            "magnitude": {
+              "type": "AttributeBased",
+              "backingAttribute": "Charisma",
+              "coefficient": 2
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "name": "Stage",
+      "placements": [
+        {
+          "controller": "Ally",
+          "instanceId": "ally"
+        },
+        {
+          "controller": "Bard",
+          "instanceId": "bard"
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "id": "good",
+      "load": {
+        "version": 1,
+        "scene": "Stage",
+        "time": 1,
+        "instances": [
+          {
+            "instanceId": "ally",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "ally",
+              "attributeSets": [
+                {
+                  "name": "attributes",
+                  "attributes": [
+                    {
+                      "name": "Attack",
+                      "baseValue": 50,
+                      "currentValue": 90
+                    }
+                  ]
+                }
+              ],
+              "activeEffects": [
+                {
+                  "handle": "1",
+                  "effectClass": "Anthem",
+                  "durationPolicy": "HasDuration",
+                  "level": 1,
+                  "instigatorGC": "bard",
+                  "remainingDuration": 9,
+                  "sourceLastValues": {
+                    "Charisma": 20
+                  },
+                  "activationOrder": 2
+                }
+              ],
+              "grantedAbilities": []
+            }
+          },
+          {
+            "instanceId": "bard",
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "bard",
+              "attributeSets": [
+                {
+                  "name": "attributes",
+                  "attributes": [
+                    {
+                      "name": "Charisma",
+                      "baseValue": 10,
+                      "currentValue": 20
+                    }
+                  ]
+                }
+              ],
+              "activeEffects": [
+                {
+                  "handle": "1",
+                  "effectClass": "Fanfare",
+                  "durationPolicy": "HasDuration",
+                  "level": 1,
+                  "instigatorGC": "bard",
+                  "remainingDuration": 1,
+                  "activationOrder": 1
+                }
+              ],
+              "grantedAbilities": []
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "duration": 11,
+  "expect": [
+    {
+      "check": "load",
+      "id": "good",
+      "outcome": "loaded"
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "after": "good",
+      "current": {
+        "Attack": 90
+      },
+      "base": {
+        "Attack": 50
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bard",
+      "after": "good",
+      "current": {
+        "Charisma": 20
+      },
+      "base": {
+        "Charisma": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 2,
+      "current": {
+        "Attack": 70
+      }
+    },
+    {
+      "check": "state",
+      "controller": "bard",
+      "at": 2,
+      "current": {
+        "Charisma": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 9.5,
+      "current": {
+        "Attack": 70
+      }
+    },
+    {
+      "check": "state",
+      "controller": "ally",
+      "at": 10,
+      "current": {
+        "Attack": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "T33-period-period-and-seconds",
+  "title": "A period group writing period and seconds is not rewritten: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "period-seconds"
+  ],
+  "refused": true,
+  "input": {
+    "name": "GE_Poison",
+    "durationPolicy": "Infinite",
+    "period": {
+      "period": 1,
+      "seconds": 1
+    }
+  }
+}

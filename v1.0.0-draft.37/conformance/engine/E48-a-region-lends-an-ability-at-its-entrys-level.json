@@ -1,0 +1,241 @@
+{
+  "id": "E48-a-region-lends-an-ability-at-its-entrys-level",
+  "series": "E",
+  "title": "A region's effect grants an ability at its entry's Level while the controller is inside; leaving cancels it and takes the grant",
+  "spec": [
+    "9.8",
+    "9.9",
+    "17.4"
+  ],
+  "comment": "The smith starts at the origin, outside Forge (a sphere of radius 2 around (10, 0, 0)), so the evaluation at load applies nothing. At 1 it moves inside and enters: Forge applies Heat at level 1 (17.4), and Heat's instance grants Temper at its entry's Level 2, not at the effect's level 1 (9.8 rule 3, 17.4). At 2 Temper commits: its cost reads Tier(2) = 20 at the level of the grant (9.9): Mana 80 (level 1 would give 90); State.Tempering, and a wait due at 7. At 3 the smith leaves: the region removes exactly its instance (17.4 rule 1), which cancels Temper and removes the grant before Zone.Heat leaves (9.8 rule 4). At 4 it holds no grant of Temper: rejected.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Smith",
+        "attributes": [
+          {
+            "name": "Mana",
+            "baseValue": 100
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "Tier",
+        "points": [
+          {
+            "in": 1,
+            "out": 10
+          },
+          {
+            "in": 2,
+            "out": 20
+          },
+          {
+            "in": 3,
+            "out": 30
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "name": "Heat",
+        "durationPolicy": "Infinite",
+        "grantedTags": [
+          "Zone.Heat"
+        ],
+        "grantedAbilities": [
+          {
+            "abilityClass": "Temper",
+            "level": 2
+          }
+        ]
+      },
+      {
+        "name": "TemperCost",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Mana",
+            "operation": "Add",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "value": -1,
+              "curve": "Tier"
+            }
+          }
+        ]
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Temper",
+        "cost": "TemperCost",
+        "activationOwnedTags": [
+          "State.Tempering"
+        ],
+        "tasks": [
+          {
+            "type": "WaitDelay",
+            "params": {
+              "duration": 5
+            }
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "name": "Workshop",
+      "placements": [
+        {
+          "controller": "Smith",
+          "instanceId": "smith",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "regions": [
+        {
+          "name": "Forge",
+          "shape": "Sphere",
+          "origin": [
+            10,
+            0,
+            0
+          ],
+          "radius": 2,
+          "appliedEffects": [
+            "Heat"
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "move": "smith",
+      "to": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 1,
+      "evaluate": "regions"
+    },
+    {
+      "id": "temper",
+      "at": 2,
+      "activate": "Temper",
+      "controller": "smith"
+    },
+    {
+      "at": 3,
+      "move": "smith",
+      "to": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "at": 3,
+      "evaluate": "regions"
+    },
+    {
+      "id": "late",
+      "at": 4,
+      "activate": "Temper",
+      "controller": "smith"
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "state",
+      "controller": "smith",
+      "at": 0,
+      "tags": {
+        "Zone.Heat": 0
+      }
+    },
+    {
+      "check": "activation",
+      "id": "temper",
+      "outcome": "activated"
+    },
+    {
+      "check": "state",
+      "controller": "smith",
+      "after": "temper",
+      "current": {
+        "Mana": 80
+      },
+      "tags": {
+        "Zone.Heat": 1,
+        "State.Tempering": 1
+      }
+    },
+    {
+      "check": "active",
+      "controller": "smith",
+      "at": 2.5,
+      "ability": "Temper",
+      "active": true
+    },
+    {
+      "check": "active",
+      "controller": "smith",
+      "at": 3,
+      "ability": "Temper",
+      "active": false
+    },
+    {
+      "check": "state",
+      "controller": "smith",
+      "at": 3,
+      "current": {
+        "Mana": 80
+      },
+      "tags": {
+        "Zone.Heat": 0,
+        "State.Tempering": 0
+      }
+    },
+    {
+      "check": "activation",
+      "id": "late",
+      "outcome": "rejected"
+    },
+    {
+      "check": "state",
+      "controller": "smith",
+      "at": 5,
+      "current": {
+        "Mana": 80
+      }
+    },
+    {
+      "check": "events",
+      "controller": "smith",
+      "effect": "Heat",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "removed",
+          "at": 3
+        }
+      ]
+    }
+  ]
+}

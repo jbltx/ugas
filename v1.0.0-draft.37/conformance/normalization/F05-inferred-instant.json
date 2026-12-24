@@ -1,0 +1,36 @@
+{
+  "id": "F05-inferred-instant",
+  "title": "durationPolicy left out without a duration is Instant",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "forms": [
+    "inferred-duration-policy"
+  ],
+  "input": {
+    "name": "GE_Hit",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -10
+        }
+      }
+    ]
+  },
+  "expected": {
+    "name": "GE_Hit",
+    "durationPolicy": "Instant",
+    "modifiers": [
+      {
+        "attribute": "Health",
+        "operation": "Add",
+        "magnitude": {
+          "type": "ScalableFloat",
+          "value": -10
+        }
+      }
+    ]
+  }
+}

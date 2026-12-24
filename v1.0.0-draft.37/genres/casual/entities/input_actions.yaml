@@ -1,0 +1,81 @@
+# Casual (idle / incremental) input actions. Each document defines a single action an ability
+# listens for. Actions are grouped into the Idle action set (see input_action_set_idle.yaml) and
+# bound to hardware in Input Mappings (see input_mapping_idle_touch.yaml). Casual play is touch-first:
+# almost everything is a tap. Tap uses OnTap so a quick press-release reads as a discrete click;
+# the rest are OnPressed buttons.
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/input_action.json
+name: Tap
+valueType: Digital
+triggerBehavior: OnTap
+tapThreshold: 0.2
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Tap
+metadata:
+  displayName: Tap
+  description: Tap the screen to earn currency
+  icon: ui/icons/tap.png
+  category: Core
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/input_action.json
+name: BuyGenerator
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Buy
+metadata:
+  displayName: Buy Generator
+  description: Purchase the next income generator
+  icon: ui/icons/buy_generator.png
+  category: Economy
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/input_action.json
+name: Prestige
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Prestige
+metadata:
+  displayName: Prestige
+  description: Perform a prestige reset for a permanent multiplier
+  icon: ui/icons/prestige.png
+  category: Meta
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/input_action.json
+name: Play
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Play
+metadata:
+  displayName: Play
+  description: Spend energy to start an active round
+  icon: ui/icons/play.png
+  category: Core
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/input_action.json
+name: Boost
+valueType: Digital
+triggerBehavior: OnPressed
+consumeInput: true
+tags:
+  actionTags:
+    - Ability.Type.Boost
+metadata:
+  displayName: Boost
+  description: Activate a timed income booster
+  icon: ui/icons/boost.png
+  category: Economy

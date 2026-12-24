@@ -1,0 +1,19 @@
+# MainStat scaling: each point of Strength adds +1% WeaponDamage in the "MainStat" channel.
+# Mirrors the ARPG damage-bucket design in the core spec (§16.3).
+# A startup effect on the character itself, so the backing attribute is read from the Target (the
+# GC that carries the effect). Infinite and not periodic: the magnitude is live (§9.4.2), so
+# WeaponDamage follows Strength as it changes. Strength 50 -> 1 + 0.01 x 50 = 1.5, the channel factor.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_MainStat_Strength
+durationPolicy: Infinite
+modifiers:
+  - attribute: WeaponDamage
+    operation: Multiply
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Strength
+      source: Target
+      coefficient: 0.01
+      postMultiplyAdditive: 1.0
+    channel: MainStat

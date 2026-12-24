@@ -1,0 +1,16 @@
+{
+  "id": "T35-attributes-mapping-value-number",
+  "title": "An attributes mapping value that is a number is no attribute: the attribute set stays refused",
+  "type": "attribute_set",
+  "tier": "tolerated",
+  "forms": [
+    "attributes-mapping"
+  ],
+  "refused": true,
+  "input": {
+    "name": "Vitals",
+    "attributes": {
+      "Health": 100
+    }
+  }
+}

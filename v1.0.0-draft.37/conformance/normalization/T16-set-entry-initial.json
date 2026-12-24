@@ -1,0 +1,39 @@
+{
+  "id": "T16-set-entry-initial",
+  "title": "An attributeSets entry initial is its attributes",
+  "type": "gameplay_controller",
+  "tier": "tolerated",
+  "forms": [
+    "set-entry-initial"
+  ],
+  "input": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals",
+        "initial": {
+          "MaxHealth": 120,
+          "Health": 120
+        }
+      }
+    ]
+  },
+  "expected": {
+    "name": "GC_Hero",
+    "attributeSets": [
+      {
+        "name": "Vitals",
+        "attributes": [
+          {
+            "name": "MaxHealth",
+            "baseValue": 120
+          },
+          {
+            "name": "Health",
+            "baseValue": 120
+          }
+        ]
+      }
+    ]
+  }
+}

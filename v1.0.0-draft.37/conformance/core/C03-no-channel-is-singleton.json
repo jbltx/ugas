@@ -1,0 +1,61 @@
+{
+  "id": "C03-no-channel-is-singleton",
+  "series": "C",
+  "title": "A Multiply without a Channel is its own channel",
+  "spec": [
+    "5.3"
+  ],
+  "comment": "Two unchannelled x1.2 modifiers each multiply: 100 x 1.2 x 1.2 = 144. They do not share a default channel (that would be 140).",
+  "world": {
+    "attributes": [
+      {
+        "name": "Damage",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "BonusA",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 1.2
+          }
+        ]
+      },
+      {
+        "name": "BonusB",
+        "durationPolicy": "Infinite",
+        "modifiers": [
+          {
+            "attribute": "Damage",
+            "operation": "Multiply",
+            "magnitude": 1.2
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "BonusA"
+    },
+    {
+      "at": 0,
+      "apply": "BonusB"
+    }
+  ],
+  "duration": 1,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "Damage": 144
+      }
+    }
+  ]
+}

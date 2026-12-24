@@ -1,0 +1,30 @@
+# Prestige boost: the permanent reward for performing a prestige reset. Infinite. It multiplies
+# income in the dedicated "Prestige" channel: a Multiply of 3.0 is a channel factor of
+# 3.0 (spec section 5.3 Channel Aggregation). Because Prestige is its own channel, it
+# multiplies ACROSS the generators' flat income and across the Booster channel rather than diluting
+# into them - this is what produces idle's exponential big-number growth. The same factor is mirrored
+# onto PrestigeMultiplier for display. Grants Meta.State.Prestiged.
+#
+# NOTE: the reset itself (zeroing Currency / generators / Stage) is engine logic that follows
+# GA_Prestige; this effect only applies the resulting permanent multiplier.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_PrestigeBoost
+durationPolicy: Infinite
+modifiers:
+  - attribute: CurrencyPerSecond
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 3.0
+    channel: Prestige
+  - attribute: PrestigeMultiplier
+    operation: Multiply
+    magnitude:
+      type: ScalableFloat
+      value: 3.0
+    channel: Prestige
+grantedTags:
+  - Meta.State.Prestiged
+gameplayCues:
+  - GameplayCue.Idle.Prestige

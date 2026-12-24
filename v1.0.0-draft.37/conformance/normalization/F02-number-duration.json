@@ -1,0 +1,22 @@
+{
+  "id": "F02-number-duration",
+  "title": "A number for duration is a static ScalableFloat",
+  "type": "gameplay_effect",
+  "tier": "format",
+  "forms": [
+    "number-duration"
+  ],
+  "input": {
+    "name": "GE_Haste",
+    "durationPolicy": "HasDuration",
+    "duration": 5
+  },
+  "expected": {
+    "name": "GE_Haste",
+    "durationPolicy": "HasDuration",
+    "duration": {
+      "type": "ScalableFloat",
+      "value": 5
+    }
+  }
+}

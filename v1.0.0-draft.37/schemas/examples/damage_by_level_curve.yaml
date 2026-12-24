@@ -1,0 +1,14 @@
+# Example: Curve
+# The damage of SimpleDamageEffect at each level (§9.4.2). The effect multiplies it by -1, so the
+# curve reads as damage: 25 at level 1, 60 at level 5, 42.5 at level 3 (halfway between the two
+# points around it) and 90 from level 10 up.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/curve.json
+name: DamageByLevel
+points:
+  - { in: 1, out: 25 }
+  - { in: 5, out: 60 }
+  - { in: 10, out: 90 }
+metadata:
+  displayName: Damage by level
+  description: Damage dealt by a spell at each ability level

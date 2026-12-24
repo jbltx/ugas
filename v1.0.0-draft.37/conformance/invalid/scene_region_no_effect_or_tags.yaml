@@ -1,0 +1,9 @@
+# label: invalid — a region must declare appliedEffects, grantedTags, or both (§17.4)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/scene.json
+name: Arena
+placements: []
+regions:
+  - name: Empty
+    shape: Sphere
+    origin: [0, 0, 0]
+    radius: 1

@@ -1,0 +1,18 @@
+# Energy regeneration: refills the energy gate over time. Infinite + Period(5.0) fires like a
+# repeated Instant effect every 5 seconds (spec section 9.3), adding +5 to the Energy base value;
+# the Energy attribute's own [0, MaxEnergy] clamp caps it. This is the regenerating side of the
+# energy gate - GA_Play spends Energy, this slowly gives it back, so active play is rationed over
+# a session in the classic casual energy/lives loop.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EnergyRegen
+durationPolicy: Infinite
+period:
+  period: 5.0
+  executeOnApplication: false
+modifiers:
+  - attribute: Energy
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0

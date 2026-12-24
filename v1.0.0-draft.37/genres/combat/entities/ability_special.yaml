@@ -1,0 +1,64 @@
+# Special: the meter-spending super move.
+# Cost: GE_SuperCost is Instant, -100 Super. The cost check (§8.3) needs Super - 100 >= 0, so the
+# special is available only on a full gauge (MaxSuper 100) - no extra "has meter" tag is needed.
+# Timeline from Commit (t = 0): super-freeze startup 0 - 0.5 (Combat.Move.Startup), hit at 0.5,
+# recovery 0.5 - 0.9 (Combat.Move.Recovery). GE_SpecialCooldown (8.0) is applied at Commit, so it
+# cannot be chained even with meter to spare.
+# Super cancel: cancelAbilitiesWithTags lists the two normals, and the special is blocked by
+# Combat.Move.Startup but not Combat.Move.Recovery, so it can be committed out of a normal's
+# recovery and cancels that normal.
+# Self-lock: blockAbilitiesWithTags matches the abilityTags of the owner's OWN Light / Heavy / Block,
+# so none of them can activate while the special is active (§8.3 check 5). It does not touch the
+# opponent.
+# The hit applies GE_MeleeDamage to the nearest Hostile GC within maxRange 2.5.
+# Cannot start while in hitstun, blockstun, staggered, blocking, or during any wind-up.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Special
+abilityTags:
+  - Ability.Type.Special
+cancelAbilitiesWithTags:
+  - Ability.Type.Light
+  - Ability.Type.Heavy
+blockAbilitiesWithTags:
+  - Ability.Type.Light
+  - Ability.Type.Heavy
+  - Ability.Type.Block
+activationRequiredTags:
+  - State.Combat
+activationBlockedTags:
+  - Combat.State.Hitstun
+  - Combat.State.Blockstun
+  - Combat.State.Staggered
+  - Combat.State.Blocking
+  - Combat.Move.Startup
+cost: GE_SuperCost
+cooldown: GE_SpecialCooldown
+tasks:
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_MoveStartup
+  - type: WaitDelay
+    params:
+      duration: 0.5
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_MoveStartup
+  - type: ApplyEffectToTarget
+    params:
+      effectClass: GE_MeleeDamage
+      maxRange: 2.5
+      affiliation: Hostile
+  - type: ApplyEffectToOwner
+    params:
+      effectClass: GE_MoveRecovery
+  - type: WaitDelay
+    params:
+      duration: 0.4
+  - type: RemoveEffectFromOwner
+    params:
+      effectClass: GE_MoveRecovery
+metadata:
+  displayName: Special
+  description: Spend a full super bar for a high-damage super move; committed/uncancellable during the super-freeze
+  icon: ui/icons/special.png

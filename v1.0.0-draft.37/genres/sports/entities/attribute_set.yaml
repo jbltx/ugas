@@ -1,0 +1,122 @@
+# Athlete performance attribute set: physical stats, on-ball skill ratings, the stamina
+# resource that drives the fatigue coupling, and the team momentum meter.
+# Extends the core spec's attribute model (no core attribute is redefined here).
+# Base values describe a competent all-round outfield athlete so the set is playable as shipped.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: AthletePerformanceSet
+attributes:
+  # --- Stamina resource (drains with sprint/actions; backs the fatigue coupling) ---
+  - name: MaxStamina
+    defaultBaseValue: 100.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Stamina
+      uiCategory: Condition
+  - name: Stamina
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0
+    max: MaxStamina
+    replicationMode: All
+    metadata:
+      displayName: Stamina
+      description: Effort reserve; drained by GE_SprintDrain (8 per 1.0) and ability costs, recovered by the always-on GE_StaminaRecover (3 per 1.0). Backs the GE_Fatigue coupling (core spec 9.4.2); below 20 the fatigue seam applies GE_Fatigued
+      uiCategory: Condition
+
+  # --- Physical attributes (the fatigue coupling scales Speed down as Stamina falls) ---
+  - name: Speed
+    defaultBaseValue: 100.0
+    category: Statistic
+    metadata:
+      displayName: Speed
+      description: Top movement speed; scaled by GE_Fatigue (Fatigue channel) as Stamina depletes, halved by GE_Tackled (Challenge channel), -15 from GE_Injury
+      uiCategory: Physical
+  - name: Acceleration
+    defaultBaseValue: 80.0
+    category: Statistic
+    metadata:
+      displayName: Acceleration
+      description: How quickly the athlete reaches top Speed
+      uiCategory: Physical
+  - name: Strength
+    defaultBaseValue: 70.0
+    category: Statistic
+    metadata:
+      displayName: Strength
+      description: Physical power for shielding, tackling, and aerial duels
+      uiCategory: Physical
+
+  # --- Skill ratings (on-ball technical stats; ShotAccuracy also fatigue-coupled) ---
+  - name: PassAccuracy
+    defaultBaseValue: 70.0
+    category: Statistic
+    metadata:
+      displayName: Pass Accuracy
+      description: Likelihood a pass reaches its intended target; boosted by GE_MomentumBoost in the Momentum channel
+      uiCategory: Skill
+  - name: ShotPower
+    defaultBaseValue: 80.0
+    category: Statistic
+    metadata:
+      displayName: Shot Power
+      description: Raw power behind a shot; boosted by GE_MomentumBoost in the Momentum channel and read by ExecCalc_ShotResolution
+      uiCategory: Skill
+  - name: ShotAccuracy
+    defaultBaseValue: 75.0
+    category: Statistic
+    metadata:
+      displayName: Shot Accuracy
+      description: Placement precision of a shot; reduced by GE_Fatigue in the Fatigue channel as Stamina depletes
+      uiCategory: Skill
+  - name: Tackling
+    defaultBaseValue: 65.0
+    category: Statistic
+    metadata:
+      displayName: Tackling
+      description: Ability to win the ball in a challenge; sets the length of the GE_Tackled stagger (0.2 + Tackling x 0.01)
+      uiCategory: Skill
+  - name: Composure
+    defaultBaseValue: 70.0
+    category: Statistic
+    metadata:
+      displayName: Composure
+      description: Steadiness under pressure; resists the defender-pressure penalty in ExecCalc_ShotResolution
+      uiCategory: Skill
+
+  # --- Team momentum meter (a multiplicative offensive buff while high) ---
+  - name: MaxMomentum
+    defaultBaseValue: 100.0
+    category: Statistic
+    metadata:
+      displayName: Maximum Momentum
+      uiCategory: Team
+  - name: Momentum
+    defaultBaseValue: 0.0
+    category: Resource
+    min: 0
+    max: MaxMomentum
+    replicationMode: All
+    metadata:
+      displayName: Team Momentum
+      description: Swing meter; +10 per GE_MomentumGain (applied by the title on positive play), spent 100 at a time by GA_MomentumSurge into GE_MomentumBoost
+      uiCategory: Team
+
+  # --- Outputs of the ExecCalc_ShotResolution seam, written on the keeper facing the shot ---
+  - name: EffectiveShotPower
+    defaultBaseValue: 0.0
+    category: Meta
+    metadata:
+      displayName: Effective Shot Power
+      description: Output of ExecCalc_ShotResolution after stamina, accuracy, and defender pressure; for telemetry/UI
+      uiCategory: Telemetry
+  - name: GoalProbability
+    defaultBaseValue: 0.0
+    category: Meta
+    metadata:
+      displayName: Goal Probability
+      description: Resolved chance the current shot scores; written by ExecCalc_ShotResolution for analytics/UI
+      uiCategory: Telemetry
+metadata:
+  displayName: Athlete Performance Set
+  description: Physical attributes, on-ball skill ratings, the stamina resource, the team momentum meter, and runtime telemetry for a sports athlete

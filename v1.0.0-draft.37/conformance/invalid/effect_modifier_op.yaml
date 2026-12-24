@@ -1,0 +1,5 @@
+# label: invalid — op is not the format's key; a modifier writes operation (§9.4)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Heal
+modifiers:
+  - {attribute: Health, op: Add, magnitude: 20}

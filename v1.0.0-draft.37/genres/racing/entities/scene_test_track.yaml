@@ -1,0 +1,37 @@
+# Test track (core spec §18): one vehicle and two surface regions. Surfaces are region-applied
+# effects (§17.4): a region applies each of its appliedEffects when a GC's anchor enters and removes
+# those instances when it leaves, so Surface.* tags and the Surface-channel grip penalty always
+# follow the car's position. Nothing about the surface is stored on the vehicle configuration.
+#
+# The car starts on the asphalt (inside Tarmac only). Driving to x = 40 puts it inside MudPatch as
+# well: GE_Biome_Mud is applied (grip x0.40, MaxSpeed -30, Surface.Mud). Driving on past x = 50
+# leaves the patch: GE_Biome_Mud is removed and the car is back to its asphalt numbers.
+# The placement starts the vehicle in the Racing phase so the scene is drivable on its own; a race
+# with a countdown has the race director apply the phase effects instead.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/scene.json
+name: TestTrack
+placements:
+  - controller: GC_PlayerVehicle
+    instanceId: player-car
+    position: [0, 0, 0]
+    startupEffects:
+      - effectClass: GE_RacePhase_Racing
+regions:
+  - name: Tarmac
+    shape: Box
+    origin: [0, 0, 0]
+    halfExtents: [100, 5, 10]
+    filter:
+      requireTags:
+        - Vehicle
+    appliedEffects:
+      - GE_Biome_Asphalt
+  - name: MudPatch
+    shape: Sphere
+    origin: [40, 0, 0]
+    radius: 10
+    filter:
+      requireTags:
+        - Vehicle
+    appliedEffects:
+      - GE_Biome_Mud

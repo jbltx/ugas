@@ -1,0 +1,120 @@
+{
+  "id": "F05-listed-order-and-a-failure-stops-no-other",
+  "series": "F",
+  "title": "Expiration effects are applied in listed order, each tested on its own, and one that fails stops no other",
+  "spec": [
+    "9.1",
+    "9.2"
+  ],
+  "comment": "A lasts 1 and lists B, C, D. B needs State.Never and is rejected. C lasts 5 and grants State.C. D needs State.C, which C granted just before it: D is applied, X = 10. Applied in another order, or stopped at B, X stays 0.",
+  "world": {
+    "attributes": [
+      {
+        "name": "X",
+        "baseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "name": "A",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "expirationEffects": [
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      {
+        "name": "B",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "X",
+            "operation": "Add",
+            "magnitude": 1
+          }
+        ],
+        "applicationRequiredTags": [
+          "State.Never"
+        ]
+      },
+      {
+        "name": "C",
+        "durationPolicy": "HasDuration",
+        "duration": 5,
+        "grantedTags": [
+          "State.C"
+        ]
+      },
+      {
+        "name": "D",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "X",
+            "operation": "Add",
+            "magnitude": 10
+          }
+        ],
+        "applicationRequiredTags": [
+          "State.C"
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "id": "a",
+      "at": 0,
+      "apply": "A"
+    }
+  ],
+  "duration": 7,
+  "expect": [
+    {
+      "check": "events",
+      "effect": "B",
+      "sequence": [
+        {
+          "event": "rejected",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "C",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        },
+        {
+          "event": "expired",
+          "at": 6
+        }
+      ]
+    },
+    {
+      "check": "events",
+      "effect": "D",
+      "sequence": [
+        {
+          "event": "applied",
+          "at": 1
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "current": {
+        "X": 10
+      },
+      "tags": {
+        "State.C": 1
+      }
+    }
+  ]
+}

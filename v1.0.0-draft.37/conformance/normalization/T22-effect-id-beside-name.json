@@ -1,0 +1,15 @@
+{
+  "id": "T22-effect-id-beside-name",
+  "title": "A root id beside name is not rewritten: the effect stays refused",
+  "type": "gameplay_effect",
+  "tier": "tolerated",
+  "forms": [
+    "id"
+  ],
+  "refused": true,
+  "input": {
+    "id": "GE_Hit",
+    "name": "GE_Hit",
+    "durationPolicy": "Instant"
+  }
+}

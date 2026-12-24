@@ -1,0 +1,122 @@
+{
+  "id": "G08-puzzle-combo-and-cascade",
+  "series": "G",
+  "title": "Puzzle: the combo and chain factors behind Score 100, 300, 900",
+  "spec": [
+    "9.6",
+    "9.2",
+    "5.3"
+  ],
+  "comment": "genres/puzzle, GC_PuzzleBoard as shipped. The timeline is the worked play-through of the controller file: every scored match applies GE_ComboBuild (HasDuration 2.5, RunInParallel, +1 ComboMultiplier) right after its GE_MatchClear, and the board resolver applies GE_CascadeChain (Infinite, +1 ChainLength) before a cascade's match. GE_MatchClear itself is not applied here: it scores through ExecCalc_MatchScore, an engine seam, as BaseMatchValue x ComboMultiplier x (1 + ChainLength). The scenario pins the three inputs the calculator reads at each match: 100 x 1 x 1 = 100, 100 x 2 x 1 = 200, 100 x 3 x 2 = 600 - Score 100, 300, 900. Then the chain is removed when the board settles and the combo instances expire one by one.",
+  "pack": {
+    "name": "puzzle",
+    "controller": "GC_PuzzleBoard",
+    "attributes": [
+      "ComboMultiplier",
+      "ChainLength",
+      "BaseMatchValue"
+    ]
+  },
+  "timeline": [
+    {
+      "id": "combo-a",
+      "at": 0,
+      "apply": "GE_ComboBuild",
+      "comment": "GA_SwapTiles task 4, after match A is scored."
+    },
+    {
+      "id": "combo-b",
+      "at": 1.0,
+      "apply": "GE_ComboBuild",
+      "comment": "GA_SwapTiles task 4, after match B is scored."
+    },
+    {
+      "id": "cascade",
+      "at": 1.2,
+      "apply": "GE_CascadeChain",
+      "remove_at": 1.5,
+      "comment": "Board resolver (engine seam): a gravity cascade. Removed by GA_SwapTiles task 6 when the board settles."
+    },
+    {
+      "id": "combo-c",
+      "at": 1.2,
+      "apply": "GE_ComboBuild",
+      "comment": "Board resolver, after cascade match C is scored."
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "before": "combo-a",
+      "current": {
+        "BaseMatchValue": 100,
+        "ComboMultiplier": 1,
+        "ChainLength": 0
+      },
+      "tags": {
+        "Puzzle.Phase.Playing": 1
+      },
+      "comment": "Match A scores 100 x 1 x (1 + 0) = 100. Score 100."
+    },
+    {
+      "check": "state",
+      "before": "combo-b",
+      "current": {
+        "BaseMatchValue": 100,
+        "ComboMultiplier": 2,
+        "ChainLength": 0
+      },
+      "comment": "Match B scores 100 x 2 x (1 + 0) = 200. Score 300."
+    },
+    {
+      "check": "state",
+      "before": "combo-c",
+      "current": {
+        "BaseMatchValue": 100,
+        "ComboMultiplier": 3,
+        "ChainLength": 1
+      },
+      "tags": {
+        "Puzzle.State.Cascading": 1
+      },
+      "comment": "Match C scores 100 x 3 x (1 + 1) = 600. Score 900."
+    },
+    {
+      "check": "state",
+      "at": 1.5,
+      "current": {
+        "ComboMultiplier": 4,
+        "ChainLength": 0
+      },
+      "base": {
+        "ComboMultiplier": 1,
+        "ChainLength": 0
+      },
+      "tags": {
+        "Puzzle.State.Cascading": 0
+      }
+    },
+    {
+      "check": "state",
+      "at": 2.5,
+      "current": {
+        "ComboMultiplier": 3
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.5,
+      "current": {
+        "ComboMultiplier": 2
+      }
+    },
+    {
+      "check": "state",
+      "at": 3.7,
+      "current": {
+        "ComboMultiplier": 1
+      }
+    }
+  ]
+}

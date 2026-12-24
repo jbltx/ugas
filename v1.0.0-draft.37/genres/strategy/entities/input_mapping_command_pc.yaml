@@ -1,0 +1,56 @@
+# PC keyboard + mouse mapping for the Command action set - the canonical RTS scheme.
+# Select is left-click; the contextual Move/Attack-Move order is right-click; Build/Train/Cast are
+# hotkeys (B / T / Q); CameraPan uses a WASD composite with an EdgePanScaling modifier so screen-edge
+# and keyboard scrolling share one tuned response. The order and camera bindings are non-rebindable
+# anchors of the scheme; the hotkeys remain rebindable.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/input_mapping.json
+actionSet: Command
+platform: PC
+bindings:
+  - action: Select
+    inputs:
+      - device: Mouse
+        input: Mouse.LeftButton
+    isRebindable: false
+
+  - action: AttackMove
+    inputs:
+      - device: Mouse
+        input: Mouse.RightButton
+    isRebindable: false
+
+  - action: Build
+    inputs:
+      - device: Keyboard
+        input: Key.B
+
+  - action: Train
+    inputs:
+      - device: Keyboard
+        input: Key.T
+
+  - action: CastAbility
+    inputs:
+      - device: Keyboard
+        input: Key.Q
+
+  - action: CameraPan
+    compositeInputs:
+      up:
+        device: Keyboard
+        input: Key.W
+      down:
+        device: Keyboard
+        input: Key.S
+      left:
+        device: Keyboard
+        input: Key.A
+      right:
+        device: Keyboard
+        input: Key.D
+    modifiers:
+      - EdgePanScaling
+metadata:
+  displayName: Command - PC
+  description: Keyboard and mouse bindings for the RTS command action set
