@@ -1,0 +1,17 @@
+{
+  "id": "fuel-uncapped",
+  "reason": "Fuel has no maximum, so refuelling a nearly full cab goes past 100.",
+  "change": "Fuel Clamping without Max (reference 100)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-refuel",
+        "checks": [
+          10,
+          12
+        ]
+      }
+    ]
+  }
+}

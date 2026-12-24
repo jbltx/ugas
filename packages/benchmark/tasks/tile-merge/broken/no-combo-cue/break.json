@@ -1,0 +1,28 @@
+{
+  "id": "no-combo-cue",
+  "reason": "The combo shows no cue.",
+  "change": "GE_Combo without GameplayCues",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-merge-opens-combo",
+        "checks": [
+          4
+        ]
+      },
+      {
+        "scenario": "G06-combo-lapses",
+        "checks": [
+          5
+        ]
+      },
+      {
+        "scenario": "G08-spawn-ends-combo",
+        "checks": [
+          5
+        ]
+      }
+    ]
+  }
+}

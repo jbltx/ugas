@@ -1,0 +1,28 @@
+{
+  "id": "weakened-four-stacks",
+  "reason": "The boss holds four Weakened stacks.",
+  "change": "GE_Weakened MaxInstances 4",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B03-weakened-stacks-cap-and-refresh",
+        "checks": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "scenario": "B24-late-fight",
+        "checks": [
+          1,
+          2,
+          9,
+          10,
+          13
+        ]
+      }
+    ]
+  }
+}

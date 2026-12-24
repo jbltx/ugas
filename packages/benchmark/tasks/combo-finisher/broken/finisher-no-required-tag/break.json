@@ -1,0 +1,31 @@
+{
+  "id": "finisher-no-required-tag",
+  "reason": "GA_Finisher does not need the combo window, so it lands without one and its cooldown then blocks the opener.",
+  "change": "GA_Finisher Tags.ActivationRequiredTags removed (reference [State.ComboWindow])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-finisher-needs-the-window",
+        "checks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "scenario": "G03-window-runs-out",
+        "checks": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "repair-boss-encounter-unruly-wrath",
+  "title": "Repair a boss fight where the beast's fury, the taunts and the duelist's build-up misbehave",
+  "difficulty": "hard",
+  "repair": {
+    "of": "boss-encounter",
+    "broken": [
+      "enrage-flat-20",
+      "weakened-four-stacks",
+      "roar-any-time",
+      "fury-uncapped"
+    ]
+  }
+}

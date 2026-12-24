@@ -1,0 +1,18 @@
+{
+  "id": "affiliation-any",
+  "reason": "Both abilities hit any target, so an ally and the fighter itself lose Health.",
+  "change": "GA_Opener and GA_Finisher task Affiliation: Any (reference Hostile)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-only-enemies-are-hit",
+        "checks": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

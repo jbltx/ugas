@@ -1,0 +1,21 @@
+{
+  "id": "frost-clears-every-ailment",
+  "reason": "GE_FrostBoltHit removes the parent tag State, so a frost bolt also removes the shock.",
+  "change": "GE_FrostBoltHit RemoveEffectsWithTags: State (reference State.Burning)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-shock-amplifies-every-damage",
+        "checks": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8
+        ]
+      }
+    ]
+  }
+}

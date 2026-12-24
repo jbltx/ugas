@@ -1,0 +1,17 @@
+{
+  "id": "start-not-blocked-burnt",
+  "reason": "A burnt pot can be cooked again.",
+  "change": "GA_StartCooking ActivationBlockedTags: State.Burnt removed",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-burns",
+        "checks": [
+          4,
+          6
+        ]
+      }
+    ]
+  }
+}

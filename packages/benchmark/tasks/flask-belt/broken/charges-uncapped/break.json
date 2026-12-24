@@ -1,0 +1,31 @@
+{
+  "id": "charges-uncapped",
+  "reason": "A kill adds charges past the maxima.",
+  "change": "HeroAttributes charge attributes without Clamping Max",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F03-mana-flasks-stack-and-replace",
+        "checks": [
+          0,
+          2,
+          4,
+          7,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "scenario": "F04-kills-refill-to-caps",
+        "checks": [
+          3,
+          5,
+          6
+        ]
+      }
+    ]
+  }
+}

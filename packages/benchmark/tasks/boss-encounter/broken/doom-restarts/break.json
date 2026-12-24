@@ -1,0 +1,17 @@
+{
+  "id": "doom-restarts",
+  "reason": "Doom on a doomed target starts its 5 seconds again.",
+  "change": "GE_Doom RunInMerge, no ApplicationBlockedTags",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B06-doom-blasts-when-it-runs-out",
+        "checks": [
+          5,
+          6
+        ]
+      }
+    ]
+  }
+}

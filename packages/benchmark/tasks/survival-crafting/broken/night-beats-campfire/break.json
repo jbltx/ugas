@@ -1,0 +1,19 @@
+{
+  "id": "night-beats-campfire",
+  "reason": "A campfire lit before nightfall stops healing when night falls, because both overrides have the same priority and the later one wins.",
+  "change": "GE_Campfire without Priority (reference 1)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G07-night-fire",
+        "checks": [
+          3,
+          4,
+          5,
+          7
+        ]
+      }
+    ]
+  }
+}

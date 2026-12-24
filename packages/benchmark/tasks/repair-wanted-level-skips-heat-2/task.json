@@ -1,0 +1,9 @@
+{
+  "id": "repair-wanted-level-skips-heat-2",
+  "title": "Repair a fugitive heat system where heat 3 running out clears all heat instead of stepping down to heat 2",
+  "difficulty": "medium",
+  "repair": {
+    "of": "wanted-level",
+    "broken": "heat-3-expires-to-nothing"
+  }
+}

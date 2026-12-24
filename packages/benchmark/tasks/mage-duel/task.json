@@ -1,0 +1,104 @@
+{
+  "id": "mage-duel",
+  "title": "A whole duelist: resources, two abilities, debuffs, a barrier and a finisher",
+  "difficulty": "hard",
+  "pack": "duel",
+  "spec": [
+    "5.3",
+    "7.3",
+    "8.3",
+    "9.2",
+    "9.6",
+    "9.7"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "MageAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Fireball",
+      "fields": {
+        "cost": "GE_FireballCost",
+        "cooldown": "GE_FireballCooldown"
+      }
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Mend",
+      "fields": {
+        "cost": "GE_MendCost",
+        "cooldown": "GE_MendCooldown"
+      }
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_ManaRegen"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_FireballCost"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_FireballCooldown"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_FireballHit"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_MendCost"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_MendCooldown"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Mend"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Burn"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Chill"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Freeze"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Staff"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Focus"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Inspiration"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Barrier"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Shatter",
+      "contains": {
+        "applicationRequiredTags": "State.Debuff"
+      }
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Mage"
+    }
+  ],
+  "source": "evals/authoring/tasks/mage-duel"
+}

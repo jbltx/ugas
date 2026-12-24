@@ -1,0 +1,18 @@
+{
+  "id": "tool-stacks",
+  "reason": "Crafting again while holding a tool gives a second State.HoldingTool.",
+  "change": "GE_Tool without ExecutionPolicy RunInMerge (default RunInParallel)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-tool",
+        "checks": [
+          12,
+          17,
+          27
+        ]
+      }
+    ]
+  }
+}

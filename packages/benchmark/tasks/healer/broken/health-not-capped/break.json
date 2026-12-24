@@ -1,0 +1,30 @@
+{
+  "id": "health-not-capped",
+  "reason": "Health has no upper bound, so a heal can raise it above MaxHealth.",
+  "change": "UnitAttributes Health Clamping.Max removed (reference MaxHealth)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-never-above-maximum",
+        "checks": [
+          0,
+          1
+        ]
+      },
+      {
+        "scenario": "G08-keep-two-allies-alive",
+        "checks": [
+          0,
+          2
+        ]
+      },
+      {
+        "scenario": "G09-values-stay-in-bounds",
+        "checks": [
+          0
+        ]
+      }
+    ]
+  }
+}

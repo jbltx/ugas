@@ -1,0 +1,46 @@
+{
+  "id": "hit-stops-every-flask",
+  "reason": "A hit ends the mana and remedy flasks too.",
+  "change": "GE_HitDamage removes State.Flask instead of State.Flask.Life",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F06-hit-interrupts-life-flask",
+        "checks": [
+          4,
+          7,
+          9,
+          10,
+          12
+        ]
+      },
+      {
+        "scenario": "F08-remedy-cures-and-wards",
+        "checks": [
+          4,
+          5,
+          6,
+          8,
+          9
+        ]
+      },
+      {
+        "scenario": "F10-remedy-redrink-restarts",
+        "checks": [
+          7,
+          8,
+          9,
+          11
+        ]
+      },
+      {
+        "scenario": "F14-hit-under-remedy-stops-life-flask",
+        "checks": [
+          2,
+          4
+        ]
+      }
+    ]
+  }
+}

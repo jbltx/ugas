@@ -1,0 +1,25 @@
+{
+  "id": "clear-frees-no-space",
+  "reason": "Clear removes the tier 1 tiles before counting them, so it frees no Space.",
+  "change": "GA_Clear applies GE_ClearTiles before GE_ClearFreeSpace",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G11-clear-and-cooldown",
+        "checks": [
+          3,
+          5,
+          7
+        ]
+      },
+      {
+        "scenario": "G13-clear-keeps-other-tiers",
+        "checks": [
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

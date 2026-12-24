@@ -1,0 +1,16 @@
+{
+  "id": "ward-stacks",
+  "reason": "A recast adds 60 points to what is left instead of resetting to 60.",
+  "change": "GE_Ward and GE_WardPoints Operation: Add (reference Override)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-recast-refreshes",
+        "checks": [
+          1
+        ]
+      }
+    ]
+  }
+}

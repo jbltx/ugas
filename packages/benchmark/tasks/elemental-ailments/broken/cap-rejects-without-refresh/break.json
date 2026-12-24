@@ -1,0 +1,20 @@
+{
+  "id": "cap-rejects-without-refresh",
+  "reason": "GE_Burning keeps the default overflow, so a fire bolt on a target with 3 stacks is rejected and the stacks end on their old timers.",
+  "change": "GE_Burning without OverflowPolicy (reference RefreshDuration)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G08-burning-cap-refreshes",
+        "checks": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ]
+  }
+}

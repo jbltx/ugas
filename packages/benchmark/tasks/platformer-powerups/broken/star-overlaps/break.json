@@ -1,0 +1,16 @@
+{
+  "id": "star-overlaps",
+  "reason": "A star on an invincible hero adds a second effect beside the first, so State.Invincible is held twice.",
+  "change": "GE_Star ExecutionPolicy removed (reference RunInMerge)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G07-star-restarts",
+        "checks": [
+          0
+        ]
+      }
+    ]
+  }
+}

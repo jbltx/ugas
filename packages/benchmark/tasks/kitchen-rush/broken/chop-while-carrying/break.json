@@ -1,0 +1,18 @@
+{
+  "id": "chop-while-carrying",
+  "reason": "A cook carrying something can still chop.",
+  "change": "GA_Chop ActivationBlockedTags: State.Carrying removed",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-carrying",
+        "checks": [
+          4,
+          5,
+          10
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "sprint-at-night",
+  "reason": "Sprinting is not refused at night.",
+  "change": "GA_Sprint ActivationBlockedTags without State.Night",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-sprint",
+        "checks": [
+          25,
+          27,
+          28
+        ]
+      }
+    ]
+  }
+}

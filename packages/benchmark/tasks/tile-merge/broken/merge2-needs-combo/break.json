@@ -1,0 +1,20 @@
+{
+  "id": "merge2-needs-combo",
+  "reason": "Merging tier 2 tiles only works while the combo is open.",
+  "change": "GA_Merge2 requires State.Board.Combo",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G13-clear-keeps-other-tiers",
+        "checks": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

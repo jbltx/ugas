@@ -1,0 +1,18 @@
+{
+  "id": "star-not-restarted",
+  "reason": "A star on an invincible hero is refused, so the invincibility ends 6 seconds after the first star.",
+  "change": "GE_Star ApplicationBlockedTags: [State.Invincible] (reference none)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G07-star-restarts",
+        "checks": [
+          1,
+          2,
+          4
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "invented-task-type",
+  "reason": "GA_Mend uses a task type that is not in the spec. It passes schema and references as an extension task, and only the runtime refuses it.",
+  "change": "GA_Mend task Type: ApplyEffectToSelf (reference ApplyEffectToOwner)",
+  "expect": {
+    "stage": "behaviour",
+    "status": "unsupported",
+    "code": "not-implemented"
+  }
+}

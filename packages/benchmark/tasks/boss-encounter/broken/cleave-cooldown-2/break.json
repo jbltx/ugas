@@ -1,0 +1,16 @@
+{
+  "id": "cleave-cooldown-2",
+  "reason": "The boss can cleave again after 2 seconds instead of 3.",
+  "change": "GE_CleaveCooldown lasts 2.0",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B01-cleave-wounds-and-waits",
+        "checks": [
+          5
+        ]
+      }
+    ]
+  }
+}

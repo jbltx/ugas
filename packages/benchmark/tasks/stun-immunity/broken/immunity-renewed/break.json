@@ -1,0 +1,30 @@
+{
+  "id": "immunity-renewed",
+  "reason": "GE_StunImmunity is not blocked by itself, so a stun on an immune fighter adds a second immunity that lasts longer.",
+  "change": "GE_StunImmunity ApplicationBlockedTags removed (reference State.StunImmune)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-immune-fighter-is-not-stunned-again",
+        "checks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "scenario": "G04-immunity-ends",
+        "checks": [
+          0,
+          3,
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

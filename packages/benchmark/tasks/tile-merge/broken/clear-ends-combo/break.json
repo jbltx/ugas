@@ -1,0 +1,16 @@
+{
+  "id": "clear-ends-combo",
+  "reason": "Clear also ends the combo.",
+  "change": "GE_ClearTiles removes effects with State.Board.Combo",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G11-clear-and-cooldown",
+        "checks": [
+          3
+        ]
+      }
+    ]
+  }
+}

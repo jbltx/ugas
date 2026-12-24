@@ -1,0 +1,19 @@
+{
+  "id": "cleanse-ends-doom",
+  "reason": "Cleanse ends every debuff, Doom included.",
+  "change": "GE_Cleanse removes State.Debuff",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B07-cleanse-spares-doom",
+        "checks": [
+          2,
+          3,
+          9,
+          10
+        ]
+      }
+    ]
+  }
+}

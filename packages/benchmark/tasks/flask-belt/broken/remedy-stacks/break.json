@@ -1,0 +1,18 @@
+{
+  "id": "remedy-stacks",
+  "reason": "A second remedy flask runs beside the first, so its tag is held twice and the hero is exhausted when the first runs out.",
+  "change": "GE_RemedyFlask RunInParallel",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F10-remedy-redrink-restarts",
+        "checks": [
+          2,
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "cooldown-two-seconds",
+  "reason": "The Blast cooldown lasts 2 seconds, so the blast at 3.5 lands and the one at 6.5 is refused on cooldown and for lack of Energy.",
+  "change": "GE_BlastCooldown Duration.Value: 2.0 (reference 5.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-cooldown",
+        "checks": [
+          1,
+          2,
+          3,
+          4,
+          6
+        ]
+      }
+    ]
+  }
+}

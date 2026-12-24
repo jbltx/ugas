@@ -1,0 +1,18 @@
+{
+  "id": "bleed-ends-life-flask",
+  "reason": "The bleed, not the hit, ends the life flask, so a hit during the remedy flask leaves it healing.",
+  "change": "RemoveEffectsWithTags State.Flask.Life moved from GE_HitDamage to GE_Bleed",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F14-hit-under-remedy-stops-life-flask",
+        "checks": [
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

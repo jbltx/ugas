@@ -1,0 +1,29 @@
+{
+  "id": "burn-on-landing",
+  "reason": "GE_Burn also deals damage when it lands, so it hits seven times instead of six.",
+  "change": "GE_Burn Period.ExecuteOnApplication: true (reference false)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G07-burn",
+        "checks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "scenario": "G08-keep-two-allies-alive",
+        "checks": [
+          1,
+          3
+        ]
+      }
+    ]
+  }
+}

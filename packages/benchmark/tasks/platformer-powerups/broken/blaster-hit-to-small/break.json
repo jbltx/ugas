@@ -1,0 +1,26 @@
+{
+  "id": "blaster-hit-to-small",
+  "reason": "A hit on a blaster hero makes it small, not big.",
+  "change": "GA_HazardHit without the task that applies GE_Big after the form effects are removed",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-blaster-steps-down",
+        "checks": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G04-blaster-from-big",
+        "checks": [
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

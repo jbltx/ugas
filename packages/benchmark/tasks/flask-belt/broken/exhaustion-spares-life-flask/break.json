@@ -1,0 +1,19 @@
+{
+  "id": "exhaustion-spares-life-flask",
+  "reason": "An exhausted hero can still drink the life flask.",
+  "change": "GA_LifeFlask not blocked by State.Exhausted",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F09-exhaustion-blocks-flasks",
+        "checks": [
+          5,
+          8,
+          10,
+          12
+        ]
+      }
+    ]
+  }
+}

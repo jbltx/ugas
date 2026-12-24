@@ -1,0 +1,30 @@
+{
+  "id": "chop-keeps-recovering",
+  "reason": "Chopping does not pause Stamina recovery.",
+  "change": "GA_Chop without the GE_Winded task",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-chop",
+        "checks": [
+          3,
+          4,
+          5,
+          6,
+          12,
+          13
+        ]
+      },
+      {
+        "scenario": "G08-night-shift",
+        "checks": [
+          5,
+          12,
+          14,
+          15
+        ]
+      }
+    ]
+  }
+}

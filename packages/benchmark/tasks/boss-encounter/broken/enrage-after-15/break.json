@@ -1,0 +1,22 @@
+{
+  "id": "enrage-after-15",
+  "reason": "The boss enrages 15 seconds after Awaken instead of 20.",
+  "change": "GE_EnrageTimer lasts 15.0",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B14-awaken-enrages-after-20-seconds",
+        "checks": [
+          4
+        ]
+      },
+      {
+        "scenario": "B15-enrage-counts-after-weakened",
+        "checks": [
+          0
+        ]
+      }
+    ]
+  }
+}

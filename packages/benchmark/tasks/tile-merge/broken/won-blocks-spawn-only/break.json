@@ -1,0 +1,25 @@
+{
+  "id": "won-blocks-spawn-only",
+  "reason": "After the win, the merges can still be used.",
+  "change": "GA_Merge1, GA_Merge2 and GA_Merge3 without ActivationBlockedTags",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G09-win-in-combo",
+        "checks": [
+          4,
+          7
+        ]
+      },
+      {
+        "scenario": "G10-win-scores-20",
+        "checks": [
+          4,
+          5,
+          7
+        ]
+      }
+    ]
+  }
+}

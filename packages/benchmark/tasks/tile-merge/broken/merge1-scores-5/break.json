@@ -1,0 +1,89 @@
+{
+  "id": "merge1-scores-5",
+  "reason": "Merging tier 1 tiles scores 5 instead of 4.",
+  "change": "GE_Merge1Result adds 5 Score",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-full-board",
+        "checks": [
+          4,
+          6
+        ]
+      },
+      {
+        "scenario": "G03-merge-opens-combo",
+        "checks": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "G05-combo-chain",
+        "checks": [
+          3,
+          4,
+          5,
+          8
+        ]
+      },
+      {
+        "scenario": "G06-combo-lapses",
+        "checks": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G07-combo-restarts",
+        "checks": [
+          2,
+          5
+        ]
+      },
+      {
+        "scenario": "G08-spawn-ends-combo",
+        "checks": [
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G09-win-in-combo",
+        "checks": [
+          2,
+          3,
+          7
+        ]
+      },
+      {
+        "scenario": "G10-win-scores-20",
+        "checks": [
+          1,
+          2,
+          7
+        ]
+      },
+      {
+        "scenario": "G11-clear-and-cooldown",
+        "checks": [
+          1,
+          3,
+          5,
+          7
+        ]
+      },
+      {
+        "scenario": "G13-clear-keeps-other-tiers",
+        "checks": [
+          0,
+          2,
+          3,
+          5
+        ]
+      }
+    ]
+  }
+}

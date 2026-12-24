@@ -1,0 +1,18 @@
+{
+  "id": "third-mana-flask-wasted",
+  "reason": "A third mana flask spends its charge and does nothing instead of replacing the oldest.",
+  "change": "GE_ManaFlask OverflowPolicy Reject",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F03-mana-flasks-stack-and-replace",
+        "checks": [
+          8,
+          11,
+          12
+        ]
+      }
+    ]
+  }
+}

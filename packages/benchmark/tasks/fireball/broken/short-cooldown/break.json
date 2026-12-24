@@ -1,0 +1,16 @@
+{
+  "id": "short-cooldown",
+  "reason": "The Fireball cooldown lasts 3 seconds, so its tag is gone before 4.9.",
+  "change": "GE_FireballCooldown Duration.Value: 3.0 (reference 4.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-cost-and-cooldown",
+        "checks": [
+          2
+        ]
+      }
+    ]
+  }
+}

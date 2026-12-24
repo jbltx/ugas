@@ -1,0 +1,42 @@
+{
+  "id": "platformer-powerups",
+  "title": "A side-scrolling platformer hero with growth, blaster and star power-ups",
+  "difficulty": "hard",
+  "pack": "hero",
+  "spec": [
+    "8.3",
+    "9.1",
+    "9.6",
+    "10.8"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "HeroAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_PickupGrowth"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_PickupBlaster"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_PickupStar"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_HazardHit"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Shot"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Hero"
+    }
+  ]
+}

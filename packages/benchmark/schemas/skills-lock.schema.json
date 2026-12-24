@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ugas-benchmark/skills-lock.schema.json",
+  "title": "ugas-benchmark skills lock",
+  "description": "The skills an agent run gets: where they come from and the sha256 the runner computes for each skill (hashSkill in src/runner/skills.ts).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "source", "skills"],
+  "properties": {
+    "format": { "const": "ugas-benchmark/skills-lock@1" },
+    "source": { "$ref": "#/definitions/source" },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Sorted by name, each name once.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "sha256"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "tag", "commit", "path"],
+      "properties": {
+        "repository": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", "description": "GitHub owner/name." },
+        "tag": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "Full commit id the tag points to." },
+        "path": { "type": "string", "pattern": "^[^/].*[^/]$|^[^/]$", "description": "Directory of the skills inside the repository, relative, no leading or trailing slash." }
+      }
+    }
+  }
+}

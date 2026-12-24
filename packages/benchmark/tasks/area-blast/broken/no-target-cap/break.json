@@ -1,0 +1,16 @@
+{
+  "id": "no-target-cap",
+  "reason": "GA_Blast has no target cap, so a fourth enemy in range is hit too.",
+  "change": "GA_Blast task MaxTargets removed (reference 3)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-three-targets-at-most",
+        "checks": [
+          4
+        ]
+      }
+    ]
+  }
+}

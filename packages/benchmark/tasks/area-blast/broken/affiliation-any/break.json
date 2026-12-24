@@ -1,0 +1,35 @@
+{
+  "id": "affiliation-any",
+  "reason": "GA_Blast hits every hero in range, so the caster, its allies and a hero with no team lose Health, and the caster takes one of the three places.",
+  "change": "GA_Blast task Affiliation: Any (reference Hostile)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-blast-hits-an-enemy",
+        "checks": [
+          2
+        ]
+      },
+      {
+        "scenario": "G02-allies-are-spared",
+        "checks": [
+          2,
+          3
+        ]
+      },
+      {
+        "scenario": "G06-three-targets-at-most",
+        "checks": [
+          3
+        ]
+      },
+      {
+        "scenario": "G07-no-team-is-no-enemy",
+        "checks": [
+          1
+        ]
+      }
+    ]
+  }
+}

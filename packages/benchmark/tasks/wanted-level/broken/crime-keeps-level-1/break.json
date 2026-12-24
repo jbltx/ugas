@@ -1,0 +1,72 @@
+{
+  "id": "crime-keeps-level-1",
+  "reason": "A crime at heat 1 adds heat 2 but leaves heat 1 in place, so both tags are held.",
+  "change": "GE_Heat2FromCrime without RemoveEffectsWithTags",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-step-down-chain",
+        "checks": [
+          4,
+          5,
+          6,
+          8,
+          10,
+          11,
+          12,
+          13,
+          14,
+          16
+        ]
+      },
+      {
+        "scenario": "G03-crime-during-cool-down",
+        "checks": [
+          3
+        ]
+      },
+      {
+        "scenario": "G04-capped-at-three",
+        "checks": [
+          4,
+          6,
+          8,
+          9,
+          10,
+          11,
+          13
+        ]
+      },
+      {
+        "scenario": "G07-bribe-steps-down",
+        "checks": [
+          1,
+          3,
+          5,
+          6,
+          7,
+          10,
+          11
+        ]
+      },
+      {
+        "scenario": "G08-bribe-needs-cash",
+        "checks": [
+          0,
+          1
+        ]
+      },
+      {
+        "scenario": "G09-bribe-then-expiry",
+        "checks": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "enrage-flat-20",
+  "reason": "Enrage adds a flat 20 Might, which is half of 40 but ignores the Weakened stacks.",
+  "change": "GE_Enrage Add 20",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B15-enrage-counts-after-weakened",
+        "checks": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "scenario": "B16-roar-shakes-off-weakened-and-sunder",
+        "checks": [
+          3,
+          8
+        ]
+      },
+      {
+        "scenario": "B21-enrage-stretch",
+        "checks": [
+          0,
+          2,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "scenario": "B24-late-fight",
+        "checks": [
+          0,
+          1,
+          2,
+          9,
+          10,
+          13,
+          17
+        ]
+      }
+    ]
+  }
+}

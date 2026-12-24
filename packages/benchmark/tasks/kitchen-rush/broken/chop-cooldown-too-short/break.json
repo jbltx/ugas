@@ -1,0 +1,19 @@
+{
+  "id": "chop-cooldown-too-short",
+  "reason": "The chop cooldown is 0.4 seconds, so a chop 0.45 seconds after the last one works.",
+  "change": "GE_ChopCooldown Duration: 0.4 (reference 0.5)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-chop",
+        "checks": [
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    ]
+  }
+}

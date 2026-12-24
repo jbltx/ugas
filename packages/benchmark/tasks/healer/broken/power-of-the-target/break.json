@@ -1,0 +1,17 @@
+{
+  "id": "power-of-the-target",
+  "reason": "GE_Heal reads Power from the target instead of the healer, so a target with more Power is healed for more.",
+  "change": "GE_Heal Magnitude.Source: Target (reference Source)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-heal-follows-power",
+        "checks": [
+          1,
+          3
+        ]
+      }
+    ]
+  }
+}

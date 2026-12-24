@@ -1,0 +1,17 @@
+{
+  "id": "bribed-heat-stops",
+  "reason": "Heat 2 reached by a bribe ends in no heat instead of stepping down to heat 1.",
+  "change": "GE_Heat2FromBribe without ExpirationEffects",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G09-bribe-then-expiry",
+        "checks": [
+          8,
+          9
+        ]
+      }
+    ]
+  }
+}

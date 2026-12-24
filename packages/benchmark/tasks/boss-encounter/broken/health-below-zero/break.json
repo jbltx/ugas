@@ -1,0 +1,19 @@
+{
+  "id": "health-below-zero",
+  "reason": "Health can drop below 0.",
+  "change": "Health without Min",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B22-health-and-mana-hit-zero",
+        "checks": [
+          1,
+          3,
+          6,
+          9
+        ]
+      }
+    ]
+  }
+}

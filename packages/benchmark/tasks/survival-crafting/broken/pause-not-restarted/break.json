@@ -1,0 +1,34 @@
+{
+  "id": "pause-not-restarted",
+  "reason": "A chop or mine during the 3 second pause does not start it again, so Stamina recovers 3 seconds after the first one.",
+  "change": "GE_Winded ExecutionPolicy: RunInParallel with MaxInstances: 1 (reference RunInMerge)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-chop",
+        "checks": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "scenario": "G05-tool",
+        "checks": [
+          14,
+          15,
+          17,
+          18
+        ]
+      },
+      {
+        "scenario": "G08-night-shift",
+        "checks": [
+          14,
+          15
+        ]
+      }
+    ]
+  }
+}

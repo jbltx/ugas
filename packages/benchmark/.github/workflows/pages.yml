@@ -1,0 +1,66 @@
+name: pages
+on:
+  push:
+    # No paths filter: the builder reads tasks, schemas and shared code too. An unchanged site makes no commit.
+    branches: [main]
+  workflow_dispatch:
+# Never on pull_request: the repo is public and a fork must not be able to deploy.
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: source
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: source/package.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24.4
+          cache: pnpm
+          cache-dependency-path: source/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: source
+      # The real publishing gate: never --preview. A record that is invalid or refused fails the job and nothing is
+      # deployed. --allow-empty only covers a root with no record at all: the builder then writes a site that says
+      # no result is published yet. It is one build either way, so a failed build never falls back to an empty site.
+      - name: Build the results page
+        working-directory: source
+        run: pnpm bench:site --results published --out "$RUNNER_TEMP/site" --allow-empty
+      # Like the ugas docs workflow: check out the pages branch, replace its files, commit with the bot identity.
+      # A failed step above stops the job before this one.
+      - name: Deploy to gh-pages
+        env:
+          SITE: ${{ runner.temp }}/site
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init -q pages
+          cd pages
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin gh-pages; then
+            git checkout -q -B gh-pages FETCH_HEAD
+          else
+            git checkout -q --orphan gh-pages
+          fi
+          git rm -rq --ignore-unmatch .
+          cp -R "$SITE"/. .
+          rm -f .ugas-benchmark-site
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to deploy"
+            exit 0
+          fi
+          git commit -q -m "deploy: results page from ${GITHUB_SHA}"
+          git push origin gh-pages

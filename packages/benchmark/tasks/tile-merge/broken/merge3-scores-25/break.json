@@ -1,0 +1,24 @@
+{
+  "id": "merge3-scores-25",
+  "reason": "Merging tier 3 tiles scores 25 instead of 20.",
+  "change": "GE_Merge3Result adds 25 Score",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G09-win-in-combo",
+        "checks": [
+          3,
+          7
+        ]
+      },
+      {
+        "scenario": "G10-win-scores-20",
+        "checks": [
+          2,
+          7
+        ]
+      }
+    ]
+  }
+}

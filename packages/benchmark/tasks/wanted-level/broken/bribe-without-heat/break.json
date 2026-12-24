@@ -1,0 +1,25 @@
+{
+  "id": "bribe-without-heat",
+  "reason": "A bribe with no heat is accepted and charges 15.",
+  "change": "GA_Bribe without ActivationRequiredTags",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G07-bribe-steps-down",
+        "checks": [
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "scenario": "G08-bribe-needs-cash",
+        "checks": [
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

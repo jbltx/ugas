@@ -1,0 +1,26 @@
+{
+  "id": "cap-replaces-oldest",
+  "reason": "GE_Burning replaces its oldest stack at the cap, so the fourth bolt adds a fresh stack and the other two end on their old timers.",
+  "change": "GE_Burning OverflowPolicy: ReplaceOldest (reference RefreshDuration)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-burning-caps-at-three",
+        "checks": [
+          2
+        ]
+      },
+      {
+        "scenario": "G08-burning-cap-refreshes",
+        "checks": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ]
+  }
+}

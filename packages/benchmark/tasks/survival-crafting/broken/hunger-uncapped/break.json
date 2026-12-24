@@ -1,0 +1,16 @@
+{
+  "id": "hunger-uncapped",
+  "reason": "Hunger can go above 100.",
+  "change": "SurvivorAttributes Hunger Clamping Max: 1000 (reference 100)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-campfire",
+        "checks": [
+          19
+        ]
+      }
+    ]
+  }
+}

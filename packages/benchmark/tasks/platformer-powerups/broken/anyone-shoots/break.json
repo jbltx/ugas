@@ -1,0 +1,25 @@
+{
+  "id": "anyone-shoots",
+  "reason": "GA_Shot has no tag requirement, so a small or big hero can shoot.",
+  "change": "GA_Shot without ActivationRequiredTags (reference [Form.Blaster])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-starting-hero",
+        "checks": [
+          1
+        ]
+      },
+      {
+        "scenario": "G08-shot",
+        "checks": [
+          0,
+          1,
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}
