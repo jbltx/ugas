@@ -1,0 +1,27 @@
+packages:
+  - packages/*
+
+catalog:
+  three: 0.187.0
+  '@types/three': 0.187.0
+  '@react-three/fiber': 9.8.2
+  '@react-three/rapier': 2.2.0
+  react: 19.3.1
+  react-dom: 19.3.1
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
+  '@types/node': 24.4.0
+  '@ugas/spec': 1.0.0-draft.37
+  typescript: 7.0.2
+  vite: 8.4.4
+  '@vitejs/plugin-react': 6.3.1
+  vitest: 5.1.2
+  yaml: 2.9.1
+  ajv: 8.20.0
+  '@changesets/cli': 3.2.0
+
+minimumReleaseAgeExclude:
+  - '@ugas/spec@1.0.0-draft.37'
+
+overrides:
+  three: 0.187.0

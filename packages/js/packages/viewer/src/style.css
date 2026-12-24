@@ -1,0 +1,38 @@
+html, body, #root { margin: 0; height: 100%; background: #1d2026; color: #e8e8e8; font: 13px/1.4 ui-monospace, Menlo, monospace; }
+canvas { display: block; }
+.hud { position: fixed; top: 8px; left: 8px; max-height: calc(100% - 16px); overflow: auto; background: rgba(0,0,0,.6); padding: 8px 10px; border-radius: 4px; pointer-events: none; }
+.hud h1 { font-size: 14px; margin: 0 0 4px; }
+.hud .inst { margin-top: 6px; }
+.hud .controlled { color: #ffd75e; }
+.hud .muted { color: #9aa; }
+.issues { padding: 16px; }
+.issues li { margin-bottom: 4px; }
+.hint { position: fixed; bottom: 8px; left: 8px; color: #9aa; }
+.hud .base { color: #6f7f7f; font-size: 0.9em; }
+.hud .attr { margin-right: 8px; }
+.hud .active { color: #7fd7ff; }
+.replay { padding: 8px 12px; height: 100%; box-sizing: border-box; overflow: auto; }
+.replay h1 { font-size: 14px; margin: 4px 0; }
+.replay h2 { font-size: 13px; margin: 8px 0 4px; }
+.replay .muted { color: #9aa; }
+.replay .error { color: #ff7a7a; }
+.replay .note { color: #ffd75e; }
+.replay .pass { color: #7fd77f; }
+.replay .fail { color: #ff7a7a; }
+.replay .bar, .replay .controls { margin: 6px 0; display: flex; gap: 6px; align-items: center; }
+.replay .controls input[type=range] { flex: 1; }
+.replay .bar .version { margin-left: auto; }
+.replay button { white-space: nowrap; font: inherit; background: #2c313a; color: #e8e8e8; border: 1px solid #444; border-radius: 3px; cursor: pointer; }
+.replay table { border-collapse: collapse; }
+.replay th, .replay td { text-align: left; padding: 1px 8px 1px 0; vertical-align: top; }
+.replay th { color: #9aa; font-weight: normal; }
+.replay .cols { display: flex; gap: 16px; align-items: flex-start; }
+.replay .events { flex: none; white-space: nowrap; max-height: 50vh; overflow: auto; background: rgba(0,0,0,.25); padding: 4px 6px; border-radius: 4px; }
+.replay .events tr { cursor: pointer; }
+.replay .events tr.current { background: #3a4a63; }
+.replay .controller { background: rgba(0,0,0,.25); padding: 4px 8px; border-radius: 4px; margin-bottom: 8px; }
+.replay .attr { margin-right: 8px; }
+.replay .changed { color: #ffd75e; }
+.replay .prev { color: #6f7f7f; font-size: 0.9em; }
+.replay .checks code { white-space: pre-wrap; word-break: break-all; }
+.hud .cues { margin-top: 8px; }

@@ -1,0 +1,31 @@
+{
+  "name": "ugas-js",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "build:replay": "pnpm --filter @ugas/viewer build:replay",
+    "check:replay": "pnpm --filter @ugas/viewer check:replay",
+    "build:package": "pnpm --filter @ugas/runtime build && pnpm build:replay && pnpm check:replay && node scripts/copy-replay.mjs",
+    "check:package": "node scripts/check-package.mjs",
+    "dev": "pnpm --filter @ugas/viewer dev",
+    "play": "node packages/runtime/src/node/cli.ts play",
+    "validate": "node packages/runtime/src/node/cli.ts validate",
+    "conformance": "node packages/runtime/conformance/run.ts",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "pnpm build:package && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

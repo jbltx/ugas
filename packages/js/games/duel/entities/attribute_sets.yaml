@@ -1,0 +1,30 @@
+# Vitals for both controllers; Mana and MoveSpeed for the player only.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: VitalsSet
+attributes:
+  - name: MaxHealth
+    defaultBaseValue: 100.0
+    category: Statistic
+  - name: Health
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0.0
+    max: MaxHealth
+metadata:
+  displayName: Vitals
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: DuelistSet
+attributes:
+  - name: Mana
+    defaultBaseValue: 100.0
+    category: Resource
+    min: 0.0
+    max: 100.0
+  - name: MoveSpeed
+    defaultBaseValue: 3.0
+    category: Statistic
+    min: 0.0
+metadata:
+  displayName: Duelist
