@@ -70,7 +70,7 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance
         [Test]
         public void Tasks_AreVendored()
         {
-            Assert.That(TaskIds(), Is.Not.Empty, $"no tasks under {TasksDir}; run ci/conformance~/sync.sh");
+            Assert.That(TaskIds(), Is.Not.Empty, $"no tasks under {TasksDir}; {CorpusPaths.MissingReason}");
         }
 
         /// <summary>A run may hold a subset of the tasks, but not none: a wrong path would otherwise skip every task.</summary>
