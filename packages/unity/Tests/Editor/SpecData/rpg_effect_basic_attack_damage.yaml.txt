@@ -1,0 +1,16 @@
+# Instant damage dealt by a weapon strike: subtracts the source's fully-aggregated
+# WeaponDamage (after all damage-bucket channels resolve) from the target's Health.
+
+$schema: https://raw.githubusercontent.com/jbltx/ugas/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_BasicAttackDamage
+durationPolicy: Instant
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: WeaponDamage
+      source: Source
+      coefficient: -1.0
+gameplayCues:
+  - GameplayCue.Character.Damage

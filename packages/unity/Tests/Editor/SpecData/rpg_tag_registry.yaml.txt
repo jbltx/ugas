@@ -1,0 +1,71 @@
+# RPG genre tag taxonomy. ADDITIVE: this registry introduces genre-specific tags only.
+# It does not redefine core State.* / Ability.* tags — those are referenced, not declared here.
+
+$schema: https://raw.githubusercontent.com/jbltx/ugas/%%UGAS_VERSION%%/schemas/gameplay_tag.json
+tags:
+  # --- Damage types (used by abilities, immunities, and conditional effects) ---
+  - tag: DamageType.Physical
+    description: Physical (weapon) damage
+    allowMultiple: false
+  - tag: DamageType.Fire
+    description: Fire elemental damage
+    allowMultiple: false
+  - tag: DamageType.Cold
+    description: Cold elemental damage
+    allowMultiple: false
+  - tag: DamageType.Lightning
+    description: Lightning elemental damage
+    allowMultiple: false
+  - tag: DamageType.Poison
+    description: Poison damage, typically applied over time
+    allowMultiple: false
+
+  # --- Ability classification ---
+  - tag: Ability.Type.Melee
+    description: Close-range physical ability
+    allowMultiple: false
+  - tag: Ability.Type.Ranged
+    description: Projectile or distance physical ability
+    allowMultiple: false
+  - tag: Ability.Type.Spell
+    description: Magic ability that consumes mana
+    allowMultiple: false
+
+  # --- Combat status (drive conditional damage buckets and immunities) ---
+  - tag: Status.Vulnerable
+    description: Target takes increased damage while present
+    allowMultiple: false
+  - tag: Status.FightingElite
+    description: Source is engaged with an elite enemy
+    allowMultiple: false
+  - tag: Immunity.Physical
+    description: Target ignores incoming physical damage
+    allowMultiple: false
+  - tag: Immunity.Fire
+    description: Target ignores incoming fire damage
+    allowMultiple: false
+
+  # --- Items (granted by equip effects) ---
+  - tag: Item.Equipped.Weapon
+    description: A weapon is equipped in the main hand
+    allowMultiple: false
+  - tag: Item.Equipped.Armor
+    description: A body armor piece is equipped
+    allowMultiple: false
+  - tag: Item.Type.Sword
+    description: Item is a sword
+    allowMultiple: false
+  - tag: Item.Rarity.Legendary
+    description: Item is of legendary rarity
+    allowMultiple: false
+
+  # --- Character classes ---
+  - tag: Class.Barbarian
+    description: Strength-based melee class
+    allowMultiple: false
+  - tag: Class.Sorcerer
+    description: Intelligence-based caster class
+    allowMultiple: false
+  - tag: Class.Rogue
+    description: Dexterity-based skirmisher class
+    allowMultiple: false
