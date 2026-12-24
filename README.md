@@ -32,6 +32,9 @@ Both runtimes run the conformance corpora of this repo.
 - `evals/`: authoring tasks with reference solutions.
 - `.claude/skills/`: the authoring skills.
 - `packages/spec`: the `@ugas/spec` npm package, built from the folders above.
+- `packages/js`: the TypeScript runtime `@ugas/runtime` and the viewer.
+- `packages/unity`: the Unity runtime, a UPM package.
+- `packages/benchmark`: the benchmark harness.
 - `scripts/`: checks, builds and version tooling.
 - `docs/`: notes for consumers of the published files.
 - `docs-site/`: the landing page of the docs site.
