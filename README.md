@@ -23,6 +23,19 @@ So the same files can be checked without an engine, then run in one.
 
 Both runtimes run the conformance corpora of this repo.
 
+## Repository layout
+
+- `SPEC.adoc` and `spec/`: the specification text, one folder per part.
+- `schemas/`: the JSON and YAML schemas, with examples.
+- `conformance/`: the conformance corpora.
+- `genres/`: the genre packs.
+- `evals/`: authoring tasks with reference solutions.
+- `.claude/skills/`: the authoring skills.
+- `packages/spec`: the `@ugas/spec` npm package, built from the folders above.
+- `scripts/`: checks, builds and version tooling.
+- `docs/`: notes for consumers of the published files.
+- `docs-site/`: the landing page of the docs site.
+
 ## Key Features
 
 - **Four pillars**: attributes (numeric state), tags (semantic state), abilities (behaviour) and effects (mutations).
