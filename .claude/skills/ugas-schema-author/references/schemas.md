@@ -1039,6 +1039,16 @@ properties:
     type: number
     minimum: 0
     description: "Maximum targeting range in engine units (§17.3). Absent or 0 means self-targeted / no range gate; a target-requiring activation MUST be within range (§17.2 Distance), validated server-side per §13.7."
+  target:
+    type: string
+    enum:
+      - Any
+      - Allied
+      - Hostile
+      - Neutral
+      - SelfOnly
+      - ExcludeSelf
+    description: "Who the ability may hit, relative to the owning GC (§17.2). A task's own affiliation wins; absent = each task's affiliation, else ExcludeSelf (§10.8). When the activation names a target, it must match (§8.3 Target check)."
   asyncValidation:
     type: object
     description: Optional asynchronous server-side validation for activation (§8.8). When present and required is true, an activation that passes the synchronous checks enters PendingConfirmation before Commit instead of committing synchronously.
@@ -1290,8 +1300,7 @@ $defs:
                     - Neutral
                     - SelfOnly
                     - ExcludeSelf
-                  default: ExcludeSelf
-                  description: Relative to the owning GC (§17.2)
+                  description: Relative to the owning GC (§17.2); falls back to the ability target, then ExcludeSelf (§10.8)
                 requireTags:
                   type: array
                   items:
@@ -1333,8 +1342,7 @@ $defs:
                     - Neutral
                     - SelfOnly
                     - ExcludeSelf
-                  default: ExcludeSelf
-                  description: Relative to the owning GC (§17.2)
+                  description: Relative to the owning GC (§17.2); falls back to the ability target, then ExcludeSelf (§10.8)
                 requireTags:
                   type: array
                   items:

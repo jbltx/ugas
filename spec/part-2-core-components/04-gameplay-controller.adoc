@@ -327,7 +327,7 @@ GrantAbility(
  * Attempts to activate an ability.
  * @param handle - Handle to the ability spec
  * @param target - Optional target data the activation carries: the target of the
- *                 range check (§8.3) and the supplied target of its tasks (§10.8)
+ *                 range and target checks (§8.3) and the supplied target of its tasks (§10.8)
  * @returns True if activation succeeded
  */
 TryActivateAbility(handle: AbilitySpecHandle, target?: GameplayController): boolean;

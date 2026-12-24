@@ -1,0 +1,9 @@
+# label: valid — an ability declares its target, a §17.2 affiliation: the default affiliation of its target tasks and a check on a named target (§8.3, §8.7, §10.8)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/gameplay_ability.json
+name: GA_Mend
+target: Allied
+maxRange: 10
+cost: GE_MendCost
+effects:
+  - effect: GE_Mend
+    target: Target

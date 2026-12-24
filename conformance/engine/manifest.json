@@ -125,6 +125,13 @@
     "E123-a-cost-that-removes-effects-refuses-the-grant",
     "E124-an-expiry-applies-with-the-instigator-it-carries-or-with-none",
     "E125-an-effects-list-is-its-tasks",
-    "E126-an-attribute-based-multiply-is-a-live-factor"
+    "E126-an-attribute-based-multiply-is-a-live-factor",
+    "E127-an-allied-ability-heals-its-caster",
+    "E128-a-hostile-ability-skips-a-nearer-ally",
+    "E129-a-task-affiliation-wins-over-the-ability-target",
+    "E130-a-named-target-of-the-wrong-side-is-refused",
+    "E131-a-self-only-ability-refuses-another-target",
+    "E132-without-a-target-a-task-excludes-the-owner",
+    "E133-a-named-target-that-no-longer-exists-matches-no-affiliation"
   ]
 }

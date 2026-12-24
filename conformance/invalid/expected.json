@@ -43,6 +43,14 @@
     "keyword": "enum",
     "path": "effects/0/target"
   },
+  "ability_target_object.yaml": {
+    "keyword": "type",
+    "path": "target"
+  },
+  "ability_target_unknown_value.yaml": {
+    "keyword": "enum",
+    "path": "target"
+  },
   "ability_wait_any_child_invalid.yaml": {
     "keyword": "minimum",
     "path": "tasks/0/params/tasks/0/params/duration"

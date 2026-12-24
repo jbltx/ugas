@@ -445,6 +445,7 @@
         "cooldown": {"$ref": "#/definitions/name"},
         "instancing": {"enum": ["Single", "Multiple"]},
         "maxRange": {"type": "number", "minimum": 0},
+        "target": {"enum": ["Any", "Allied", "Hostile", "Neutral", "SelfOnly", "ExcludeSelf"]},
         "tasks": {"type": "array", "items": {"$ref": "#/definitions/task"}},
         "effects": {
           "type": "array",

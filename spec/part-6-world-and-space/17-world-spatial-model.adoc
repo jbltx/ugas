@@ -198,6 +198,9 @@ only while the target's anchor is within `maxRange` of the instigator's anchor
 * Range is measured between anchors (§17.1); an instigator or target without an anchor is, by
   definition, out of range for a range-gated ability.
 
+An ability MAY also declare a `target`, a §17.2 affiliation: a named target must match it (§8.3
+Target check), and it is the affiliation of its targeting tasks that write none (§10.8).
+
 ===== Area application
 
 By default an application of an effect is made to one GC and applies the effect to that GC

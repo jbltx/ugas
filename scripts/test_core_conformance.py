@@ -2379,7 +2379,7 @@ check("a scene scenario that saves, restores, loads or advances already is skipp
 check("the round-trip pass over the engine corpus: counts",
       (len(ENGINE_RT["runs"]), sum(len(i) for _, _, i, _ in ENGINE_RT["runs"]),
        ENGINE_RT["skipped"], ENGINE_RT["skipped_instants"])
-      == (28, 80, {R.SKIP_WORLD: 19, R.SKIP_NO_INSTANT: 41, R.SKIP_PERSISTENCE: 37,
+      == (28, 80, {R.SKIP_WORLD: 19, R.SKIP_NO_INSTANT: 48, R.SKIP_PERSISTENCE: 37,
                    R.SKIP_ROTATION: 1},
           {R.SKIP_ABILITY: 50}),
       f"got {len(ENGINE_RT['runs'])} {ENGINE_RT['skipped']!r} {ENGINE_RT['skipped_instants']!r}")
@@ -2721,10 +2721,10 @@ check("the destruction scenarios are E53 to E58, each with a `destroy` entry",
       and all("a `destroy` entry" in R.engine_parts(by_id[i]) for i in DESTROY_IDS.values()),
       f"got {sorted(DESTROY_IDS)}")
 check("they are the only scenarios that destroy, with E80, which destroys before a world restore, "
-      "and E124, whose expiry outlives its instigator",
+      "E124, whose expiry outlives its instigator, and E133, a named target that no longer exists",
       [s["id"] for s in engine if "a `destroy` entry" in R.engine_parts(s)]
       == sorted(DESTROY_IDS.values()) + [next(s["id"] for s in engine if s["id"].startswith(p))
-                                         for p in ("E80-", "E124-")])
+                                         for p in ("E80-", "E124-", "E133-")])
 ENGINE_MANIFEST = json.loads((ENGINE / "manifest.json").read_text(encoding="utf-8"))["scenarios"]
 ENGINE_README = (ENGINE / "README.md").read_text(encoding="utf-8")
 CORE_README = (CORPUS / "README.md").read_text(encoding="utf-8")

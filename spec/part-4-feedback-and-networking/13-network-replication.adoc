@@ -346,7 +346,7 @@ function Server_OnActivationRequest(connection: Connection, request: ActivationR
   if (!WithinRequestLimits(connection)) { ReportBackpressure(request); return; }   // 7. rate
   const spec = instigatorGC.FindGrantedAbility(request.Handle);           // 2. ability ownership
   if (!spec) { RejectOnce(request); return; }
-  if (!CanActivateAbility(spec)) { RejectOnce(request); return; }         // 7. cooldown, cost; tags
+  if (!CanActivateAbility(spec, request.Target)) { RejectOnce(request); return; } // 7. cooldown, cost; tags
   ExecuteAbility(spec, request);   // tasks run on the server; applications go through the function below
 }
 
@@ -572,7 +572,7 @@ as `RecheckMutableRequirements` does before Commit (§8.4). The attempt being re
 from the conflicting-activation check: an attempt that State holds as pending under the same
 `(Base, Sub)` is that attempt, not a conflict. The first prediction runs the same checks. An
 activation refused by any of them (grant, conflicting activation, required or blocking tag, a
-block by an active ability, cooldown, cost, range) is ineligible.
+block by an active ability, cooldown, cost, range, target) is ineligible.
 An ineligible activation and its dependent descendants MUST NOT spend resources or grant
 tags/cooldowns; remove their speculation while retaining the original authoritative request.
 Other eligible branches may still replay.
