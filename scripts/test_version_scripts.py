@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_version_consistency import STEP_CHANGESETS, STEPS, check_steps  # noqa: E402
+from check_version_consistency import STEP_CHANGESETS, STEPS, check_steps, lockfiles  # noqa: E402
 from sync_version import sync  # noqa: E402
 
 FAILED = 0
@@ -71,6 +71,17 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory() as d:
         expect("no steps.json: no error", errors_of(Path(d)) == [])
+
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / "package.json").write_text(json.dumps({"name": "ugas", "version": "1.0.0-draft.34"}), encoding="utf-8")
+        for name in ("spec", "js", "unity", "benchmark"):
+            pkg = root / "packages" / name
+            pkg.mkdir(parents=True)
+            (pkg / "package.json").write_text(json.dumps({"name": name, "version": "0.1.0"}), encoding="utf-8")
+            (pkg / "package-lock.json").write_text(json.dumps({"name": name, "version": "0.1.0"}), encoding="utf-8")
+        locked = [lock.parent.name for lock, _ in lockfiles(root)]
+        expect("only packages/spec's lockfile is synced among packages/", locked == ["spec"])
 
     real = json.loads((Path(__file__).resolve().parent.parent / STEPS).read_text(encoding="utf-8"))
     expect("steps.json names multiplyFactor", "multiplyFactor" in real and "since" in real["multiplyFactor"])

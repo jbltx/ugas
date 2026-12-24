@@ -17,6 +17,10 @@ concurrency:
 
 jobs:
   publish-npm:
+    # Other packages in this repository publish releases too (tags such as
+    # `@ugas/runtime@0.17.0` or `unity/v0.3.0`). Only a spec version tag, with no `@`
+    # and no `/`, runs this.
+    if: ${{ !contains(github.event.release.tag_name, '@') && !contains(github.event.release.tag_name, '/') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

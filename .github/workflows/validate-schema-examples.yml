@@ -3,9 +3,19 @@ name: Validate schema examples
 # Runs on every push and on pull requests. `pull_request` is what covers a PR from
 # a fork, where `push` never fires in this repository, and it tests the merge
 # result rather than the branch head.
+# A change only inside packages/js, packages/unity or packages/benchmark does not run it:
+# those packages have their own CI.
 on:
   push:
+    paths-ignore:
+      - "packages/js/**"
+      - "packages/unity/**"
+      - "packages/benchmark/**"
   pull_request:
+    paths-ignore:
+      - "packages/js/**"
+      - "packages/unity/**"
+      - "packages/benchmark/**"
 
 permissions:
   contents: read
