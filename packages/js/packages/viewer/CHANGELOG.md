@@ -1,5 +1,13 @@
 # @ugas/viewer
 
+## 0.16.1
+
+### Patch Changes
+
+- ab01b49: [Changed] The source moved to jbltx/ugas under packages/js. The package's repository, homepage and bugs links now point there, and new GitHub releases (with ugas-replay.html) are made on jbltx/ugas.
+- Updated dependencies [ab01b49]
+  - @ugas/runtime@0.16.1
+
 ## 0.16.0
 
 ### Minor Changes
