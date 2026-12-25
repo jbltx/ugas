@@ -183,7 +183,7 @@ export function heist({ modal, read, save, notify, download }) {
     )
     timer = setTimeout(() => {
       result = outcome(attempt)
-      $('#status').innerHTML = control('inspect-' + seed, result + ' ↗', 'link')
+      $('#status').innerHTML = control('inspect-' + seed, result + ' →', 'link')
       $('.board-tools small').textContent = hint(attempt)
       attempt.trace.forEach((step, i) => {
         const sensor = document.querySelector('.sensor.target' + i)

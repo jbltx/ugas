@@ -86,7 +86,7 @@ export function benchmarks({ actions, download, modal }) {
         )
         .join('')}</div>`
     } else {
-      content = `<div class="lesson"><h2>No published runs loaded</h2><p>Each recorded run needs a model, configuration, task set, runner and versioned gameplay data. This sample has a single fictional batch. It cannot establish a performance trend.</p><a class="link" href="${benchmarkGuide}#results-site">How runs are published ↗</a></div>`
+      content = `<div class="lesson"><h2>No published runs loaded</h2><p>Each recorded run needs a model, configuration, task set, runner and versioned gameplay data. This sample has a single fictional batch. It cannot establish a performance trend.</p><a class="link" href="${benchmarkGuide}#results-site">How runs are published →</a></div>`
     }
     $('#scores').innerHTML = content
   }

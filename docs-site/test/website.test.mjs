@@ -152,3 +152,17 @@ test('PR previews open the game at the root and link to the bundled specificatio
     assert.ok(html.includes('href="/spec/">Full spec'), route)
   }
 })
+
+test('the new landing page keeps a direct path to the game and agent task', () => {
+  const home = pages[''].html()
+  assert.ok(home.includes('href="./#pulse"'))
+  assert.ok(home.includes('id="pulse"'))
+  assert.ok(existsSync('static/circuit.webp'))
+  const guide = pages.agents.html()
+  assert.equal(guide.match(/<h1\b/g).length, 1)
+  assert.doesNotMatch(guide, /<aside|Agent manual/i)
+  assert.ok(guide.includes('data-action="prompt"'))
+  assert.ok(guide.includes('data-action="download"'))
+  for (const id of ['validation', 'playtesting', 'grading', 'writing-rules', 'agent-skills'])
+    assert.ok(guide.includes('id="' + id + '"'))
+})

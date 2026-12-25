@@ -19,27 +19,20 @@ import {
 const docs = 'https://ugas.jbltx.com/'
 const spec = '%%SPEC_BASE%%'
 const ref = docs + version + '/'
-const navigation = {
-  playground: 'Playground',
-  manuals: 'Manuals',
-  agents: 'For agents',
-  benchmarks: 'Benchmarks',
-  libraries: 'Libraries',
-}
 export const icon = (name) =>
   readFileSync(new URL(`../node_modules/lucide-static/icons/${name}.svg`, import.meta.url), 'utf8').replace(
     '<svg',
     '<svg aria-hidden="true"',
   )
-const link = (href, text, style = 'link') => `<a class="${style}" href="${href}">${text}</a>`
+const externalArrow = icon('arrow-up-right')
+const link = (href, text, style = 'link') =>
+  `<a class="${style}" href="${href}">${text.replace('↗', externalArrow)}</a>`
 const dot = '<span class="red">.</span>'
 const button = (action, label, style = 'link') =>
   `<button class="${style}" data-action="${action}">${label}</button>`
 const logo = '<a href="./" class="logo" aria-label="UGAS home">UGAS</a>'
-const versionLink = link(spec, 'Full spec ' + icon('arrow-up-right'), 'btn paper')
 const yaml = button('yaml', '{ } &nbsp; View YAML')
 const download = button('download', icon('download') + ' Download test case')
-const brief = button('brief', icon('copy') + ' Copy brief', 'btn')
 const adjust = `<div class="stepper"><button data-step="-1" aria-label="Shorter duration">−</button><output data-seconds>4 s</output><button data-step="1" aria-label="Longer duration">+</button></div>`
 const artwork = `<div class="worlds">
   <img src="assets/worlds.webp" alt="A racing car, an industrial conveyor and a pinball table" width="1254" height="1254" fetchpriority="high">
@@ -47,20 +40,22 @@ const artwork = `<div class="worlds">
 </div>`
 
 export function masthead(active) {
-  const nav = Object.entries(navigation)
-    .map(
-      ([key, title]) =>
-        `<a href="${key}/" ${active === key || (key === 'playground' && active === 'heist') ? 'aria-current="page"' : ''}>${title}</a>`,
-    )
-    .join('')
+  const item = (key, title) =>
+    `<a href="${key}/" ${active === key || (key === 'playground' && active === 'heist') ? 'aria-current="page"' : ''}>${title}</a>`
+  const nav = `${item('playground', 'Playground')}
+    <details class="doc-menu">
+      <summary>Docs ${icon('chevron-down')}</summary>
+      <div>${item('manuals', 'Manuals')}${item('agents', 'Agent guide')}${link(spec, 'Full spec ' + icon('arrow-up-right'), 'plain')}</div>
+    </details>
+    ${item('libraries', 'Libraries')}${item('benchmarks', 'Benchmarks')}`
   return `<header id="top"><a href="${active === 'home' ? './' : active === 'heist' ? 'playground/heist/' : active + '/'}#main" class="skip">Skip to content</a>
-    ${logo}<nav id="nav" aria-label="Main">${nav}<a href="${github}" class="mobile">GitHub ↗</a></nav>
+    ${logo}<nav id="nav" aria-label="Main">${nav}<a href="${github}" class="mobile">GitHub ${icon('arrow-up-right')}</a></nav>
     <div class="actions">
       <button class="icon" data-action="search" aria-label="Search" title="Search (/)">${icon('search')}</button>
       <button class="icon" popovertarget="themes" aria-label="Appearance" title="Appearance">${icon('sun')}${icon('moon')}</button>
       <div popover id="themes">${['dark', 'light', 'system'].map((t, i) => `<button data-theme-choice="${t}">${icon(['moon', 'sun', 'monitor'][i])}${t}</button>`).join('')}</div>
       <a aria-label="GitHub" class="icon gh" href="${github}"><svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.54 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02-.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 8 0Z"/></svg></a>
-      ${versionLink}<button class="icon mobile" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">${icon('menu')}</button>
+      <button class="icon mobile" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">${icon('menu')}</button>
     </div></header>`
 }
 export function footer(archive) {
@@ -77,10 +72,15 @@ function home() {
     <div class="hero-copy">
       <div class="kicker">Universal Gameplay Ability System</div>
       <h1>Gameplay<br> as data${dot}</h1>
-      <p>One YAML rule powers these three games. Change it once, run it across engines, or let an AI agent test it.</p>
-      <div class="row">${link('manuals/', 'Get started ' + icon('arrow-right'), 'btn')}${link('agents/', 'Agent guide')}</div>
+      <p>UGAS is an open standard for game rules. Write a rule once, run it across engines, and let AI agents test it.</p>
+      <div class="row">${link('./#pulse', 'Try a rule ' + icon('arrow-right'), 'btn')}${link(spec, 'Read the spec ' + icon('arrow-up-right'), 'plain')}</div>
     </div>
-    <section id="pulse" aria-label="One targeting rule in three games">
+    <img class="circuit" src="assets/circuit.webp" width="1254" height="1254" alt="A red sports car on a racetrack that folds into a chessboard" fetchpriority="high">
+  </section>
+  <section class="experiment wrap">
+    <section id="pulse" tabindex="-1" aria-label="One targeting rule in three games">
+      <h2>One rule, three games${dot}</h2>
+      <p>Fire a pulse. Switch to Red only and see which targets are spared.</p>
       <div class="arena-header">
         <div class="tabs" role="group" aria-label="Switch games">
           ${games.map((g, i) => `<button data-world="${i}" aria-pressed="${i === 0}">${icon(['chess-knight', 'package', 'rocket'][i])}${g.name}<span aria-hidden="true"></span></button>`).join('')}
@@ -113,9 +113,8 @@ function home() {
     </section>
   </section>
   <section class="wrap story transfer" id="why">
-    <div class="kicker">Inside the experiment</div>
-    <h2 class="display">One rule, three games${dot}</h2>
-    <p class="lead">UGAS is an open standard for describing gameplay in data. Here it decides which objects the pulse marks. Each game decides what a mark does.</p>
+    <h2 class="display">What did the rule change?</h2>
+    <p class="lead">UGAS decides which objects the pulse marks. Each game decides what a mark does. Change the radius or target filter above to see the YAML and predictions update.</p>
     <div class="transfer-body">
       <div class="file-panel">
         <div class="between"><span class="kicker">Pulse.yaml</span><button class="plain" data-pulse="copy">${icon('copy')} Copy YAML</button></div>
@@ -182,10 +181,6 @@ const lessons = [
     'Keep the original entities, initial state and timed inputs together. Replay the same steps on a fresh controller. Compare the first speed observation that differs, even when the final values match.',
   ],
 ]
-const pane = (title, sidebar, main) =>
-  `<div class="docs wrap"><aside><div class="kicker">${title}</div>${sidebar}</aside><article>${main}</article></div>`
-const chapter = (text) =>
-  `<div class="between"><div class="kicker">${text}</div>${button('markdown', icon('copy') + ' Copy Markdown', 'plain')}</div>`
 const specId = {
   4: 'gameplay_controller_gc',
   5: 'attributes',
@@ -194,18 +189,7 @@ const specId = {
   9: 'gameplay_effects',
 }
 function manuals() {
-  const sections = lessons
-    .map(([id, name]) => link('manuals/#' + id, name, ''))
-    .toSpliced(3, 0, link('manuals/#effects', 'Effects', ''))
-    .toSpliced(
-      5,
-      0,
-      '<hr><div class="kicker">Practice</div>' + link(ref + 'genres/index.html', 'Genre packs ↗', ''),
-    )
-  return pane(
-    'Manuals',
-    link('manuals/#main', 'Start here', '') + sections.join(''),
-    `${chapter('Manuals &nbsp; / &nbsp; Effects')}
+  return `<article class="guide wrap">
     <h1 id="effects">Make a rule expire${dot}</h1><p class="intro">Double the speed for <span data-seconds>4 s</span>. What happens when the effect ends?</p>
     <div class="tabs">${objects.map((o, i) => link('manuals/?object=' + i, o.label, 'object-tab')).join('')}</div>
     <div class="lab">
@@ -215,45 +199,39 @@ function manuals() {
     <h2>What changed?</h2><p id="observed">The multiplier expires after 4 seconds. The belt returns to 5 m/s.</p>
     <div class="row">${link(ref + '#_9_gameplay_effects', 'Read section 9')}${button('brief', 'Copy agent brief')}${download}</div>
     <section class="lesson"><h2>Start with the data</h2><p>Open the YAML and find <code>duration</code>. It controls the lifetime of the effect. The host reads the current speed each step and uses it for wheel motion, belt travel or ball velocity.</p>${link('libraries/', 'Try in a runtime')}</section>
-    ${lessons.map(([id, name, num, description]) => `<section class="lesson" id="${id}"><h2>${name}</h2><p>${description}</p>${num === '9' ? link(playDocs + id.replace('playtests', 'playtest') + '.md', 'Open guide ↗') : link(ref + '#_' + num + '_' + specId[num], 'Read section ' + num + ' ↗')}</section>`).join('')}`,
-  )
+    ${lessons.map(([id, name, num, description]) => `<section class="lesson" id="${id}"><h2>${name}</h2><p>${description}</p>${num === '9' ? link(playDocs + id.replace('playtests', 'playtest') + '.md', 'Open guide ↗') : link(ref + '#_' + num + '_' + specId[num], 'Read section ' + num + ' ↗')}</section>`).join('')}
+    <div class="row lesson">${button('markdown', 'Copy Markdown')}${link(ref + 'genres/index.html', 'Genre packs ↗')}${link('agents/', 'Agent guide →')}</div>
+    </article>`
 }
 function agents() {
-  return pane(
-    'Agent manual',
-    ['Quickstart', 'Writing rules', 'Validation', 'Playtesting', 'Grading', 'Agent skills']
-      .map((s) => link('agents/#' + s.toLowerCase().replace(' ', '-'), s, ''))
-      .join('') +
-      `<hr><div class="kicker">Resources</div>${[
-        [docs + 'llms.txt', 'llms.txt'],
-        [docs + 'llms-full.txt', 'llms-full.txt'],
-        [ref + 'schemas/', 'Schemas'],
-        ['agents/quickstart.md', 'Markdown'],
-      ]
-        .map(([url, s]) => link(url, icon('file-text') + s, ''))
-        .join('')}`,
-    `${chapter('For agents &nbsp; / &nbsp; Quickstart')}<h1 id="quickstart">Give your agent a rule${dot}</h1>
-    <p class="intro">Describe the change and define a test.</p>
-    <div class="agent-lab"><div><div class="kicker">Brief</div><p>Double belt speed from 5 to 10 m/s. Restore the original speed on expiry.</p>${adjust}${brief}</div>
-    <div><div class="between kicker">Expected speed <span>m/s</span></div>
-    <svg viewBox="0 0 360 160" class="chart" role="img" aria-label="Speed rises from five to ten, then returns to five at expiry">
-      <defs><pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".6" fill="currentColor"/></pattern><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#f21" stop-opacity=".4"/><stop offset="1" stop-color="#f21" stop-opacity="0"/></linearGradient></defs>
-      <path fill="url(#dots)" d="M25 4H360V130H25Z"/><g fill="currentColor"><text x="0" y="36">10</text><text x="6" y="108">5</text><text x="84" y="151">0 s</text><text data-seconds x="245" y="151">4 s</text></g>
-      <path d="M25 103H95V31H255V103H356" stroke="#f21" stroke-width="2.5" fill="url(#fill)"/><path d="M95 31V130M255 31V130" stroke="currentColor" stroke-dasharray="3 3"/><circle cx="95" cy="31" r="4" fill="currentColor"/><circle cx="255" cy="31" r="4" fill="currentColor"/>
-    </svg></div></div>
-    <h2>What to verify</h2><div class="readings"><div>Before activation<b>5 m/s</b></div><div>After <span data-before>3.9</span> s<b>10 m/s</b></div><div>After <span data-after>4.1</span> s<b>5 m/s</b></div></div>
-    <div class="row">${download}${yaml}${link('manuals/?object=1', 'Back to example')}</div>
-    <section class="lesson" id="writing-rules"><h2>Writing rules</h2><p>Pin the spec to ${version} for this task. Define Speed in Motion, attach Motion to Conveyor and write a timed Multiply modifier. Keep all entity names stable across files.</p>${link(consumerGuide, 'Consumption guide')}</section>
-    <section class="lesson" id="validation"><h2>Validation</h2><p>Unzip the test case. In that directory, install Node 24 or newer and run the commands below to check schemas and references.</p><pre>${installRuntime}
-npx ugas-play validate .</pre></section>
-    <section class="lesson" id="playtesting"><h2>Playtesting</h2><p>Run <code>node check.mjs</code>. The scenario activates the effect at simulation time 1 s. Check just before expiry, exactly at expiry and immediately after it. Speed should already be 5 m/s at expiry.</p>${link(playDocs + 'playtest.md', 'Playtest manual ↗')}</section>
-    <section class="lesson" id="grading"><h2>Grading</h2><p>Return the entity files, scenario, versions and JSON grade. Report the first mismatched value with its timestamp. Keep invalid input separate from a failed gameplay expectation.</p><div class="row">${link(playDocs + 'grading.md', 'Grading ↗')}${link(playDocs + 'replay.md', 'Replay ↗')}${link('benchmarks/', 'Model benchmarks')}</div></section>
-    <section class="lesson" id="agent-skills"><h2>Agent skills</h2>
-    <p>Choose a skill for the job and give your agent its instructions. For the conveyor example, start with <code>ugas-schema-author</code>.</p>
-    ${skills.map(({ label, name, url }) => `<p>${link(url, label + ' ↗')} &nbsp; <code>${name}</code></p>`).join('')}</section>`,
-  )
+  return `<article class="guide wrap">
+    <h1 id="quickstart">Agent guide${dot}</h1>
+    <p class="intro">Give your coding agent a gameplay rule and a test that tells you if it works.</p>
+    <pre id="prompt">Use UGAS to double a conveyor’s speed from 5 to 10 m/s for <span data-duration>4 seconds</span>. Check its speed before, during and at expiry. Show the expected and observed speeds.</pre>
+    <div class="row">${button('prompt', 'Copy prompt', 'btn')}${button('download', 'Download test case ' + icon('arrow-down'), 'plain')}</div>
+    <h2>Expected result</h2>
+    <p>The belt starts at 5 m/s, runs at 10 m/s for <span data-duration>4 seconds</span>, then returns to 5 m/s. The base speed stays the same.</p>
+    <details class="guide-topic" id="validation"><summary>Run the test locally</summary>
+      <p>Unzip the test case. With Node 24 or newer, run these commands in the extracted folder.</p>
+      <pre>${installRuntime}
+npx ugas-play validate .
+node check.mjs</pre>
+      <p id="playtesting">The effect starts at simulation time 1 s. The test checks the speed just before expiry, at expiry and immediately after it.</p>
+      <p id="grading">If a check fails, compare the first mismatched value and its timestamp. Return the entity files, scenario, versions and JSON grade.</p>
+      <div class="row">${link(playDocs + 'playtest.md', 'Playtesting ↗')}${link(playDocs + 'grading.md', 'Grading ↗')}${link(playDocs + 'replay.md', 'Replay ↗')}</div>
+    </details>
+    <details class="guide-topic" id="writing-rules"><summary>Adjust the example</summary>
+      <p>Change the duration to update the prompt and the downloaded test case.</p>
+      <div class="row">${adjust}${yaml}${button('brief', 'Copy brief with files')}</div>
+      <p>Use ${version} for this example. Define Speed in Motion, attach Motion to Conveyor and write a timed Multiply modifier. Keep entity names stable across files.</p>
+      <div class="row">${link('manuals/?object=1', 'Try the conveyor')}${link(consumerGuide, 'Consumption guide ↗')}</div>
+    </details>
+    <details class="guide-topic" id="agent-skills"><summary>Agent skills and references</summary>
+      ${skills.map(({ label, name, url }) => `<p>${link(url, label + ' ↗')} with <code>${name}</code></p>`).join('')}
+      <div class="row">${link('agents/quickstart.md', 'Quickstart.md')}${link(docs + 'llms.txt', 'llms.txt')}${link(docs + 'llms-full.txt', 'llms-full.txt')}${link(ref + 'schemas/', 'Schemas')}${link('benchmarks/', 'Benchmarks')}</div>
+    </details>
+  </article>`
 }
-
 function libraries() {
   const configs = [
     [
@@ -322,10 +300,9 @@ function benchmarks() {
     <p>This example uses the same 18 authoring and 12 repair tasks for every model. Pass rate divides passes by graded attempts. Token use, cost and wall time are illustrative medians per attempt. No unsupported tasks or runner errors are simulated.</p><div class="row">${link(benchmarkGuide + '#grading', 'Grading protocol ↗')}${link(benchmark + '/tasks', 'Task catalog ↗')}${link(benchmarkGuide + '#protocol', 'Run protocol ↗')}</div></section>
   </div>`
 }
-const playground =
-  () => `<section class="play-index wrap"><div class="kicker">Playground</div><h1>Pick an experiment${dot}</h1>
+const playground = () => `<section class="play-index wrap"><h1>Pick an experiment${dot}</h1>
   <div class="choices"><a href="playground/heist/"><div class="kicker">Strategy / 100 trials</div><h2>The Impossible Heist</h2><p>Change the rules of a getaway and compare futures.</p><span class="btn">Steal the vault →</span></a>
-  <a href="manuals/?object=2"><div class="kicker">Arcade / Shared effects</div><h2>Double or nothing</h2><p>Apply one boost to three very different machines.</p><span class="btn">Play with speed →</span></a></div></section>`
+  <a href="manuals/?object=2"><div class="kicker">Arcade / Shared effects</div><h2>Double or nothing</h2><p>Apply one boost to three very different machines.</p><span class="btn">Play with speed →</span></a></div><p class="pulse-link">${link('./#pulse', 'Try the targeting rule in three games →')}</p></section>`
 const heist = () => `<div class="local"><a href="playground/" class="kicker">← &nbsp; The Impossible Heist</a>
   <nav class="tabs" aria-label="Heist views">${['board', 'futures', 'trials'].map((s) => `<a href="playground/heist/#${s}">${s}</a>`).join('')}</nav>
   <button class="plain" data-game="help">How to play ${icon('circle-help')}</button></div>

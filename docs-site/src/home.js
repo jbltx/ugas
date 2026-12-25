@@ -145,7 +145,7 @@ function mount() {
     $('#game-summary').innerHTML = games
       .map(
         (g, i) => `<button data-jump="${i}">
-      <strong>${g.name} ↗</strong><span>${shots[i].red}/5 red · ${shots[i].white} white</span>
+      <strong>${g.name} →</strong><span>${shots[i].red}/5 red · ${shots[i].white} white</span>
       <small>${g.reaction}</small></button>`,
       )
       .join('')

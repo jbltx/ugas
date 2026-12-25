@@ -19,7 +19,7 @@
   border-bottom: 1px solid var(--line);
 }
 #pulse .tabs {
-  font-size: clamp(15px, 1.2vw, 24px);
+  font-size: 1rem;
   gap: clamp(20px, 3vw, 56px);
   overflow: visible;
 }
@@ -51,7 +51,7 @@
   touch-action: none;
   user-select: none;
   cursor: crosshair;
-  height: clamp(305px, min(38vw, 100svh - var(--head) - 15em), 810px);
+  height: clamp(305px, min(38vw, 100svh - 22em), 810px);
   max-height: 68vw;
   isolation: isolate;
   outline-offset: -2px;

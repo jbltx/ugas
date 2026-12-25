@@ -23,7 +23,6 @@ const layout = template.replace(/<template id="archive">[\s\S]+?<\/template>/, '
 cpSync('static', assets, { recursive: true })
 for (const [pkg, name, weight] of [
   ['@fontsource', 'anton', 400],
-  ['@fontsource', 'orbitron', 900],
   ['@fontsource-variable', 'inter', 'wght'],
 ]) {
   const folder = 'node_modules/' + pkg + '/' + name

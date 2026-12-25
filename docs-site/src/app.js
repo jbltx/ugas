@@ -76,13 +76,22 @@ function download(file, data, type = 'application/json') {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }
 const menu = $('#menu')
+const docsMenu = $('.doc-menu')
 function expand(open) {
+  if (open || menu.getAttribute('aria-expanded') === 'true') docsMenu.open = open
   $('#nav').classList.toggle('open', open)
   menu.setAttribute('aria-expanded', String(open))
 }
+matchMedia('(max-width: 900px)').addEventListener('change', () => {
+  expand(false)
+  docsMenu.open = false
+})
 menu.onclick = () => expand(menu.getAttribute('aria-expanded') !== 'true')
 document.addEventListener('click', (e) => {
-  if (!menu.contains(e.target)) expand(false)
+  if (menu.contains(e.target)) return
+  if (docsMenu.contains(e.target) && !e.target.closest('a')) return
+  docsMenu.open = false
+  expand(false)
 })
 function theme(choice) {
   root.dataset.theme = choice
@@ -152,7 +161,7 @@ function search() {
     )
     $('#matches').innerHTML =
       matches
-        .map(([type, label, path]) => `<a href="${path}" data-close><small>${type}</small> ${label} ↗</a>`)
+        .map(([type, label, path]) => `<a href="${path}" data-close><small>${type}</small> ${label}</a>`)
         .join('') || '<p>No matching pages. Try “speed” or “agents”.</p>'
   }
   field.onkeydown = (e) => {
@@ -162,7 +171,15 @@ function search() {
   field.focus()
 }
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') expand(false)
+  if (e.key === 'Escape') {
+    if (menu.getAttribute('aria-expanded') === 'true') {
+      expand(false)
+      menu.focus()
+    } else if (docsMenu.open) {
+      docsMenu.open = false
+      docsMenu.querySelector('summary').focus()
+    }
+  }
   if (!dialog.open && (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key === 'k'))) {
     e.preventDefault()
     search()
@@ -184,8 +201,7 @@ const scene = page === 'manuals' ? object : 1
 function sync() {
   save('duration', seconds)
   all('[data-seconds]').forEach((el) => (el.textContent = seconds + ' s'))
-  all('[data-before]').forEach((el) => (el.textContent = seconds - 0.1))
-  all('[data-after]').forEach((el) => (el.textContent = seconds + 0.1))
+  all('[data-duration]').forEach((el) => (el.textContent = seconds === 1 ? '1 second' : seconds + ' seconds'))
   all('[data-step]').forEach(
     (el) => (el.disabled = seconds + +el.dataset.step > 10 || seconds + +el.dataset.step < 1),
   )
@@ -267,6 +283,7 @@ const actions = {
   yaml: showData,
   'copy-data': () => copy(example(seconds)['entities/boost.yaml']),
   command: (el) => copy(el.querySelector('code').textContent),
+  prompt: () => copy($('#prompt').textContent, 'Prompt copied'),
   brief: () => copy(assignment(), 'Brief and test files copied'),
   markdown: () =>
     copy(
@@ -299,13 +316,12 @@ document.addEventListener('click', (e) => {
   if (el) actions[el.dataset.action]?.(el)
 })
 function section() {
-  if (location.hash === '#versions' && $('#versions')) $('#versions').open = true
-  all('aside a').forEach((a) =>
-    a.classList.toggle(
-      'selected',
-      a.hash === (location.hash || (page === 'agents' ? '#quickstart' : '#effects')),
-    ),
-  )
+  const target = document.getElementById(location.hash.slice(1))
+  const group = target?.closest('details')
+  if (group && !group.open) {
+    group.open = true
+    target.scrollIntoView()
+  }
 }
 section()
 window.addEventListener('hashchange', section)

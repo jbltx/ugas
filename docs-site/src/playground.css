@@ -60,7 +60,7 @@
   min-height: var(--height);
   overflow: hidden;
   isolation: isolate;
-  font-size: clamp(15px, 1.25vw, 24px);
+  font-size: 1rem;
 }
 .city {
   position: absolute;
@@ -179,7 +179,7 @@
 .board h1,
 .futures h1,
 .trials h1 {
-  font-size: clamp(62px, 7vw, 144px);
+  font-size: clamp(36px, 4vw, 60px);
 }
 .mission p,
 .futures > p {
@@ -485,7 +485,7 @@
     right: 2vw;
   }
   .mission h1 {
-    font-size: 9vw;
+    font-size: 4.6vw;
   }
   .board-tools,
   .attempt {
@@ -499,15 +499,9 @@
   }
 }
 @media (max-width: 700px) {
-  .choices {
-    grid-template-columns: 1fr;
-  }
   .choices a {
     padding: 1.5em;
     min-height: 345px;
-  }
-  .choices h2 {
-    font-size: 2.4em;
   }
   .local {
     height: auto;
@@ -549,7 +543,7 @@
     height: clamp(295px, 70vw, 400px);
   }
   #game .mission h1 {
-    font-size: 13vw;
+    font-size: clamp(32px, 8vw, 42px);
   }
   .mission p {
     font-size: 0.9em;

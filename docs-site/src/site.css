@@ -11,21 +11,15 @@
   src: url(anton.woff2);
   font-display: swap;
 }
-@font-face {
-  font-family: Orbitron;
-  src: url(orbitron.woff2);
-  font-weight: 900;
-  font-display: swap;
-}
 :root {
-  --paper: #08090b;
-  --panel: #141518;
+  --paper: #0c0b0b;
+  --panel: #191817;
   --ink: #faf9f6;
-  --muted: #bcbdc4;
-  --line: #545559;
-  --accent: #ff372a;
-  --red: #e91d11;
-  --head: clamp(58px, 5.1vw, 86px);
+  --muted: #bcb9b6;
+  --line: #44413f;
+  --accent: #ff5729;
+  --red: #ff5120;
+  --head: 4.125rem;
   --gutter: 5vw;
   --ink-faint: var(--muted);
   color-scheme: dark;
@@ -57,7 +51,7 @@ body {
   overflow-x: clip;
   margin: 0;
   font:
-    500 clamp(15px, 1.22vw, 21px)/1.48 Inter,
+    420 1rem/1.55 Inter,
     Arial,
     sans-serif;
   background: var(--paper);
@@ -117,23 +111,18 @@ input {
 h1,
 .display {
   font:
-    400 clamp(60px, 7.35vw, 128px)/1.04 Anton,
-    Impact,
+    780 clamp(2rem, 3.25vw, 2.5rem)/1.12 Inter,
     sans-serif;
-  letter-spacing: -0.034em;
-  transform: scaleX(0.82);
-  transform-origin: left;
-  width: 121.95%;
-  padding-bottom: 0.04em;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 h2 {
-  font-size: clamp(27px, 2.65vw, 48px);
-  letter-spacing: -0.045em;
-  line-height: 1.16;
+  font-size: 1.5rem;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
 }
 h3 {
-  font-size: 1.28em;
+  font-size: 1.125rem;
   letter-spacing: -0.025em;
 }
 hr {
@@ -147,7 +136,7 @@ hr {
 }
 .kicker {
   font:
-    600 clamp(12px, 1.08vw, 18px)/1.42 'Courier New',
+    650 0.75rem/1.45 Inter,
     monospace;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -214,7 +203,7 @@ svg {
 .link:hover,
 .plain:hover,
 .icon:hover,
-aside a:hover,
+header summary:hover,
 nav a:hover,
 .logo:hover {
   color: var(--accent);
@@ -222,14 +211,15 @@ nav a:hover,
 .btn {
   background: var(--red);
   font-weight: 750;
-  color: white;
-  font-size: 1.07em;
+  color: #100d0b;
+  font-size: 0.9375rem;
+  border-radius: 3px;
   min-height: 2.8em;
   padding: 0.58em 1.35em;
   letter-spacing: -0.018em;
 }
 .btn:hover {
-  background: #bd190e;
+  background: #ff7142;
 }
 .paper {
   background: var(--ink);
@@ -237,7 +227,7 @@ nav a:hover,
 }
 .paper:hover {
   background: var(--red);
-  color: white;
+  color: #100d0b;
 }
 header,
 .local,
@@ -257,45 +247,98 @@ header {
 }
 .logo {
   font:
-    900 clamp(23px, 2.44vw, 48px)/1 Orbitron,
+    950 1.65rem/1 Inter,
     sans-serif;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.055em;
   display: inline-block;
-  transform: skew(-18deg) scaleX(1.1);
+  width: max-content;
+  transform: skew(-15deg) scaleX(1.22);
   transform-origin: left;
 }
-header nav {
-  height: 100%;
-  display: flex;
-  gap: clamp(17px, 3vw, 60px);
-  font-size: clamp(14px, 1.23vw, 24px);
-  font-weight: 620;
-  margin-left: 3%;
+.logo::after {
+  content: '/';
+  margin-left: 0.13em;
+  color: var(--accent);
 }
-header nav a,
+header nav {
+  margin-left: auto;
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  gap: clamp(18px, 2.3vw, 40px);
+  font-size: 0.9375rem;
+  font-weight: 520;
+}
+.doc-menu {
+  position: relative;
+}
+.doc-menu summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  list-style: none;
+  font-weight: inherit;
+}
+.doc-menu summary::-webkit-details-marker {
+  display: none;
+}
+.doc-menu svg {
+  width: 16px;
+}
+.doc-menu[open] summary svg {
+  transform: rotate(180deg);
+}
+.doc-menu div {
+  position: absolute;
+  top: 100%;
+  left: -1.25rem;
+  padding: 0.5rem;
+  min-width: 12rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 25px #0003;
+}
+.doc-menu div a {
+  justify-content: space-between;
+  padding: 0.65rem 0.9rem;
+}
+.doc-menu div a:hover {
+  background: var(--paper);
+}
+.doc-menu a[aria-current] {
+  color: var(--accent);
+}
+@media (min-width: 901px) {
+  .doc-menu:has([aria-current]) summary,
+  .doc-menu[open] summary {
+    box-shadow: inset 0 -2px var(--accent);
+  }
+  .actions {
+    margin-left: 1rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--line);
+    height: 1.25rem;
+  }
+}
+header nav a:not(.mobile),
 .tabs > * {
   display: flex;
   align-items: center;
   position: relative;
 }
-header nav a[aria-current]::after,
+header nav > a[aria-current]::after,
 .tabs :is([aria-current], [aria-pressed='true'], .selected)::after {
   content: '';
   position: absolute;
   bottom: -1px;
   left: -4%;
   right: -4%;
-  height: 4px;
+  height: 2px;
   background: var(--red);
 }
 .actions {
   gap: 0.3vw;
-}
-header .btn {
-  font-size: 0.93em;
-  min-height: 2.2em;
-  padding: 0.42em 0.8em;
-  margin-left: 0.9em;
 }
 .mobile,
 .skip:not(:focus) {
@@ -315,7 +358,7 @@ header .btn {
   border: 1px solid var(--line);
   padding: 7px;
   margin: 0;
-  inset: var(--head) 9vw auto auto;
+  inset: var(--head) 4vw auto auto;
   box-shadow: 0 14px 32px #0004;
 }
 #themes button {
@@ -349,7 +392,7 @@ header .btn {
   }
 }
 .wrap {
-  width: min(90%, 1580px);
+  width: min(90%, 1160px);
   margin: 0 auto;
   padding-block: clamp(38px, 4.4vw, 100px);
 }
@@ -437,46 +480,80 @@ mark {
   background: var(--red);
   color: #fff;
 }
-body[data-page='home'] {
-  --hero-height: max(645px, 100svh - var(--head));
-}
 .hero {
+  position: relative;
   display: grid;
-  grid-template-columns: 35% 65%;
+  grid-template-columns: 46% 54%;
   align-items: center;
-  min-height: var(--hero-height);
-  padding: 0 3.5% 0 var(--gutter);
+  padding: 0 max(5vw, (100vw - 1330px)/2);
+  min-height: min(880px, 100svh - var(--head));
   border-bottom: 1px solid var(--line);
-  background: radial-gradient(ellipse at 12% 5%, #ffffff08, transparent 36%), var(--paper);
   overflow: hidden;
 }
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: 4rem 0;
+}
+.hero .kicker {
+  letter-spacing: 0.17em;
+  color: var(--muted);
+  font-weight: 750;
+}
 .hero h1 {
-  font-size: min(13.42vw, 20.8svh);
-  line-height: 1;
-  letter-spacing: -0.042em;
-  transform: scaleX(0.703);
-  width: 142%;
-  margin: 0.14em 0 0.17em;
+  font-size: clamp(3rem, 6.9vw, 6.35rem);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  font-weight: 820;
+  margin: 0.42em 0 0.3em;
 }
 .hero p,
 .intro,
 .lead {
-  font-size: clamp(18px, 1.65vw, 32px);
-  font-weight: 480;
-  letter-spacing: -0.02em;
-  line-height: 1.38;
+  font-size: 1.0625rem;
+  letter-spacing: -0.013em;
+  line-height: 1.55;
+}
+.catalog h1 {
+  margin-bottom: 0.35em;
 }
 .hero p {
-  max-width: 15em;
-  margin-bottom: 1.6em;
+  font-size: clamp(1.0625rem, 1.38vw, 1.25rem);
+  max-width: 21.25em;
+  text-wrap: pretty;
+  margin-bottom: 1.8em;
+}
+.hero-copy .plain {
+  font-size: 0.9375rem;
+  font-weight: 550;
 }
 .hero-copy .btn {
-  font-size: clamp(18px, 1.62vw, 32px);
-  min-height: 2.55em;
-  padding-inline: 1.06em;
+  padding: 0.85em 1.3em;
 }
-.hero-copy .link {
-  font-size: 1.13em;
+.circuit {
+  width: 111%;
+  height: auto;
+  max-height: min(880px, 100svh - var(--head));
+  min-height: 445px;
+  object-fit: contain;
+  justify-self: end;
+}
+.experiment {
+  padding-block: 2rem 0;
+}
+#pulse {
+  margin: auto;
+  max-width: 860px;
+}
+#pulse h2 {
+  font-size: 1.875rem;
+}
+#pulse > p {
+  color: var(--muted);
+  margin: 0.4em 0 1.2em;
+}
+.pulse-link {
+  margin-top: 1.5rem;
 }
 .worlds {
   position: absolute;
@@ -574,27 +651,6 @@ output {
   max-width: 38em;
   margin-bottom: 2em;
 }
-.readings {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 1.2em 0 1.6em;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 1.6em;
-}
-.readings > * {
-  padding-inline: 7%;
-  border-left: 1px solid var(--line);
-}
-.readings > :first-child {
-  padding-left: 0;
-  border: none;
-}
-.readings b {
-  display: block;
-  font-size: 2em;
-  font-weight: 600;
-  letter-spacing: -0.045em;
-}
 .heist-tease {
   background:
     linear-gradient(90deg, #000 5%, #0009, transparent),
@@ -608,62 +664,80 @@ output {
   max-width: 29em;
   margin: 1em 0 2em;
 }
-.docs {
-  display: grid;
-  grid-template-columns: 19% 1fr;
-  gap: 4%;
-  padding-top: 3vw;
+.guide {
+  max-width: 44rem;
+  padding-block: clamp(2.5rem, 5vw, 5rem) 5rem;
+  line-height: 1.65;
 }
-.docs aside {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  border-right: 1px solid var(--line);
-  padding-right: 2vw;
-  position: sticky;
-  top: 24px;
-  align-self: start;
-  font-size: 1.1em;
+.guide h1 {
+  margin-bottom: 0.4em;
 }
-aside .kicker {
-  margin-bottom: 0.9em;
+.guide .intro {
+  color: var(--muted);
+  margin-bottom: 1.75rem;
 }
-aside a {
-  display: flex;
-  gap: 0.5em;
-  align-items: center;
-  padding: 0.28em 0.64em;
-  position: relative;
+.guide h2 {
+  margin: 1.75em 0 0.45em;
 }
-aside a.selected {
-  font-weight: 750;
+.guide .row {
+  gap: 1.25rem;
+  font-size: 0.9375rem;
+  flex-wrap: wrap;
 }
-aside a.selected:before {
-  content: '';
-  background: var(--red);
-  position: absolute;
-  left: 0;
-  width: 4px;
-  height: 60%;
+.guide p + .row,
+.guide p + .link {
+  margin-top: 1rem;
 }
-aside a svg {
-  width: 1em;
+.guide code {
+  overflow-wrap: anywhere;
 }
-article {
-  min-width: 0;
+.guide pre {
+  padding: 1.25rem 1.4rem;
+  line-height: 1.7;
+  font-size: 0.9375rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--line) 66%, transparent);
+  margin: 1rem 0 1.25rem;
 }
-article h1 {
-  margin: 0.22em 0 0.09em;
+.guide-topic {
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 2rem;
 }
-article .plain {
-  font-size: 0.87em;
+.guide-topic:first-of-type {
+  margin-top: 2.5rem;
 }
-article h2 {
-  margin: 0.68em 0 0.15em;
+.guide-topic:last-of-type {
+  border-bottom: 1px solid var(--line);
 }
-article p + .row,
-article p + .link {
-  margin-top: 1.1em;
+.guide-topic summary {
+  padding: 1.15rem 0;
+  font-weight: 610;
+}
+.guide-topic summary:hover {
+  color: var(--accent);
+}
+.guide-topic p {
+  margin: 0 0 1rem;
+}
+.guide-topic .row {
+  margin-bottom: 1.3rem;
+}
+.guide-topic summary::marker {
+  color: var(--muted);
+  font-size: 0.8em;
+}
+.guide-topic[open] {
+  padding-bottom: 0.5rem;
+}
+.guide .stepper {
+  gap: 0.7em;
+}
+.guide .stepper button {
+  width: 2em;
+  height: 2em;
+}
+.guide .stepper output {
+  font-size: 1rem;
 }
 .tabs {
   font-size: 1.1em;
@@ -681,18 +755,17 @@ article p + .link {
 .tabs > *:hover {
   color: var(--accent);
 }
-.lab,
-.agent-lab {
+.lab {
   display: grid;
   grid-template-columns: max-content 1fr;
   border: 1px solid var(--line);
 }
 .lab {
-  min-height: clamp(224px, 21vw, 390px);
+  min-height: 230px;
   margin: 0.7em 0 0;
 }
 .lab-tools {
-  padding: 2.6vw;
+  padding: 1.5em;
   display: grid;
   align-content: center;
   gap: 1.4em;
@@ -740,39 +813,6 @@ article p + .link {
   line-height: 1.64;
   margin-block: 0.65em;
 }
-.agent-lab {
-  margin-top: 1.6em;
-  grid-template-columns: 38% 62%;
-  padding: 1.35em 0;
-}
-.agent-lab > div {
-  padding: 0 1.8em;
-  display: grid;
-  align-content: center;
-  justify-items: start;
-  gap: 0.85em;
-}
-.agent-lab > div + div {
-  border-left: 1px solid var(--line);
-}
-.agent-lab .between,
-.chart {
-  width: 100%;
-}
-.agent-lab p {
-  font-size: 1.1em;
-  line-height: 1.3;
-}
-.agent-lab .stepper {
-  font-size: 0.84em;
-}
-.chart {
-  min-width: 0;
-  max-height: 285px;
-}
-.chart text {
-  font-size: 14px;
-}
 .implementations,
 .ideas,
 .summary,
@@ -800,14 +840,10 @@ article p + .link {
 }
 .implementations h2,
 .choices h2 {
-  font: 400 3.55vw/1.17 Anton;
-  letter-spacing: -0.019em;
-}
-.implementations h2 {
-  font-size: clamp(26px, 3vw, 56px);
+  font-size: 1.5rem;
 }
 .brand-mark {
-  font-size: 3.3vw;
+  font-size: 2rem;
   font-weight: 730;
   border: 2px solid;
   line-height: 1.8;
@@ -885,7 +921,6 @@ article p + .link {
   border-bottom: 1px solid var(--line);
 }
 .summary h1 {
-  font-size: 6.6vw;
   margin: 0.2em 0 0.12em;
 }
 .sample {
@@ -893,7 +928,7 @@ article p + .link {
   color: var(--accent);
   border: 1px solid;
   padding: 0.12em 0.55em;
-  font-size: 1.05em;
+  font-size: 0.75rem;
 }
 .summary .row {
   margin-top: 1.4em;
@@ -1033,22 +1068,6 @@ th button {
   .actions .icon {
     width: 30px;
   }
-  .hero {
-    --hero-height: max(585px, 85svh);
-    grid-template-columns: 37% 63%;
-  }
-  .hero h1 {
-    font-size: 13.3vw;
-  }
-  .hero-copy .row {
-    gap: 1em;
-  }
-  .hero-copy .btn {
-    font-size: 16px;
-  }
-  .agent-lab > div {
-    padding-inline: 1.15em;
-  }
   .implementations p {
     font-size: 0.9em;
   }
@@ -1077,65 +1096,54 @@ th button {
     margin: 0;
     height: auto;
     background: var(--paper);
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
+    max-height: calc(100svh - var(--head));
+    overflow: auto;
     gap: 0;
-    font-size: 1.14em;
     padding: 0.6em 4vw;
     border-block: 1px solid var(--line);
     box-shadow: 0 12px 18px #0003;
   }
   header nav a {
-    padding: 0.9em;
+    padding: 0.75em 0.9em;
   }
-  header nav a[aria-current]:after {
+  header nav > a[aria-current]:after {
     inset: 0.65em auto 0.65em 0;
     width: 4px;
     height: auto;
   }
-  header .btn {
-    margin: 0 0.7em;
+  .doc-menu {
+    display: contents;
+  }
+  .doc-menu > summary {
+    display: none;
+  }
+  .doc-menu div {
+    display: contents;
+  }
+  .doc-menu div a {
+    padding: 0.75em 0.9em;
+    justify-content: start;
+  }
+  header nav a.mobile {
+    align-items: center;
+    gap: 6px;
+  }
+  header nav a.mobile svg {
+    width: 16px;
+  }
+  header nav.open {
+    font-size: 0.9375rem;
   }
   .hero {
-    grid-template-columns: 40% 60%;
-    --hero-height: 540px;
-  }
-  .hero h1 {
-    font-size: 13.8vw;
-  }
-  .hero-copy .link {
-    font-size: 14px;
-  }
-  .hero-copy .btn svg {
-    display: none;
-  }
-  .hero p {
-    font-size: 17px;
+    min-height: 530px;
   }
   .hero .kicker {
-    font-size: 10px;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
   }
-  .docs {
-    grid-template-columns: 1fr;
-    gap: 1.2em;
-  }
-  .docs aside {
-    position: static;
-    border: none;
-    flex-direction: row;
-    overflow: auto;
-    white-space: nowrap;
-    gap: 0.65em;
-    padding: 0 0 0.66em;
-    font-size: 0.92em;
-  }
-  .docs aside .kicker,
-  .docs aside hr {
-    display: none;
-  }
-  .docs aside a.selected:before {
-    width: 100%;
-    height: 3px;
-    bottom: 0;
+  .hero-copy .row {
+    gap: 1rem;
   }
   .summary,
   .implementations {
@@ -1149,9 +1157,6 @@ th button {
   }
   .brand-mark {
     font-size: 36px;
-  }
-  .summary h1 {
-    font-size: 10vw;
   }
   .tabs {
     gap: 1.45em;
@@ -1168,48 +1173,51 @@ th button {
   .actions .icon {
     width: 31px;
   }
-  header .btn {
-    margin: 0 0.3em;
-    font-size: 13px;
-    padding: 0.56em;
-  }
-  header .btn svg {
-    display: none;
-  }
   .logo {
-    font-size: 21px;
+    font-size: 1.375rem;
   }
   .hero {
     grid-template-columns: 1fr;
-    gap: 3vw;
-    padding: 8vw 5vw 1.15em;
+    min-height: 0;
   }
-  .hero .kicker {
-    font-size: clamp(10px, 2.65vw, 14px);
-  }
-  .hero h1 {
-    font-size: 16.9vw;
-    margin: 0.17em 0 0.15em;
-    white-space: nowrap;
-    transform: scaleX(0.74);
-    width: 135%;
-  }
-  .hero br {
-    display: none;
-  }
-  .hero br + span {
-    margin-left: 0.07em;
-  }
-  .hero p {
-    max-width: 28em;
-    margin-bottom: 1.2em;
-    font-size: clamp(16px, 3.8vw, 21px);
-  }
-  .hero-copy .btn svg {
-    display: block;
+  .hero-copy {
+    padding: 2.75rem 0 0;
   }
   .hero-copy .row {
-    gap: 1.6em;
+    gap: 1.2rem;
+  }
+  .hero p {
+    font-size: 1rem;
+    max-width: 26rem;
+    margin-bottom: 1.4em;
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 13.5vw, 4rem);
+  }
+  .circuit {
+    justify-self: center;
+    width: 100%;
+    max-width: 425px;
+    min-height: 0;
+    max-height: none;
+    margin: 0.25rem 0;
+  }
+  .hero-copy .btn {
+    padding: 0.8em 1em;
+  }
+  .guide .row {
+    gap: 1rem;
+  }
+  .guide .row,
+  .guide .btn {
+    font-size: 0.875rem;
+  }
+  .guide pre {
+    font-size: 0.875rem;
+    padding: 1rem;
+  }
+  .guide h2 {
+    font-size: 1.375rem;
   }
   .pause {
     bottom: 0;
@@ -1218,20 +1226,12 @@ th button {
     width: 2em;
     height: 2em;
   }
-  h1,
-  .display {
-    font-size: clamp(51px, 11.3vw, 78px);
-  }
   .story,
-  .catalog,
-  .docs {
+  .catalog {
     padding-block: 2.5em;
   }
   .story .lead {
     font-size: 1.08em;
-  }
-  .readings b {
-    font-size: 1.38em;
   }
   .story .row {
     gap: 1em;
@@ -1256,26 +1256,10 @@ th button {
     grid-template-columns: 1.2fr 0.85fr 1fr;
     font-size: 12px;
   }
-  .docs {
-    padding-top: 1.4em;
-  }
-  .docs .kicker {
-    font-size: 11px;
-  }
-  article > .between {
-    gap: 8px;
-  }
-  article .plain {
-    font-size: 0.8em;
-  }
-  .intro {
-    font-size: 1.15em;
-  }
   .tabs {
     font-size: 1em;
   }
-  .lab,
-  .agent-lab {
+  .lab {
     grid-template-columns: 1fr;
   }
   .lab-tools {
@@ -1308,18 +1292,6 @@ th button {
     font-size: 1em;
     top: 8%;
   }
-  .agent-lab > div + div {
-    border: none;
-    border-top: 1px solid var(--line);
-    padding-top: 1.5em;
-    margin-top: 1.5em;
-  }
-  .docs .readings {
-    font-size: 13px;
-  }
-  .implementations h2 {
-    font-size: 7vw;
-  }
   .implementations > div {
     padding: 0;
   }
@@ -1341,11 +1313,9 @@ th button {
     padding: 0.4em 0.6em;
     white-space: nowrap;
   }
-  .ideas {
+  .ideas,
+  .choices {
     grid-template-columns: 1fr;
-  }
-  .summary h1 {
-    font-size: 12.4vw;
   }
   .summary {
     gap: 2.2em;
