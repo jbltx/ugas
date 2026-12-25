@@ -1,0 +1,42 @@
+{
+  "id": "merge2-scores-8",
+  "reason": "Merging tier 2 tiles scores 8 instead of 9.",
+  "change": "GE_Merge2Result adds 8 Score",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-combo-chain",
+        "checks": [
+          5,
+          8
+        ]
+      },
+      {
+        "scenario": "G09-win-in-combo",
+        "checks": [
+          2,
+          3,
+          7
+        ]
+      },
+      {
+        "scenario": "G10-win-scores-20",
+        "checks": [
+          1,
+          2,
+          7
+        ]
+      },
+      {
+        "scenario": "G13-clear-keeps-other-tiers",
+        "checks": [
+          0,
+          2,
+          3,
+          5
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "frost-leaves-burning",
+  "reason": "GE_FrostBoltHit removes nothing, so a frost bolt leaves the burning stacks ticking.",
+  "change": "GE_FrostBoltHit without RemoveEffectsWithTags (reference State.Burning)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-chilled-target-does-not-ignite",
+        "checks": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G09-frost-puts-out-burning",
+        "checks": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

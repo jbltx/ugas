@@ -1,0 +1,17 @@
+{
+  "id": "roar-any-time",
+  "reason": "Roar can be used before the enrage.",
+  "change": "GA_Roar without ActivationRequiredTags",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B16-roar-shakes-off-weakened-and-sunder",
+        "checks": [
+          0,
+          2
+        ]
+      }
+    ]
+  }
+}

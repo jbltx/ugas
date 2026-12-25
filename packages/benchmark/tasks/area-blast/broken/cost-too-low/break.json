@@ -1,0 +1,33 @@
+{
+  "id": "cost-too-low",
+  "reason": "GE_BlastCost takes 20 Energy, so a caster with 30 can blast and every cast leaves 20 more Energy than it should.",
+  "change": "GE_BlastCost Magnitude.Value: -20.0 (reference -40.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-blast-hits-an-enemy",
+        "checks": [
+          2
+        ]
+      },
+      {
+        "scenario": "G04-cooldown",
+        "checks": [
+          2,
+          7
+        ]
+      },
+      {
+        "scenario": "G05-not-enough-energy",
+        "checks": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

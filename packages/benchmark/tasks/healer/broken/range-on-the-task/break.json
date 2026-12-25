@@ -1,0 +1,19 @@
+{
+  "id": "range-on-the-task",
+  "reason": "The range is on the task instead of the ability, so a heal on a target out of range is not refused: it starts the cooldown, so the next heal is refused.",
+  "change": "GA_Heal MaxRange moved from the ability to its ApplyEffectToTarget task",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-range",
+        "checks": [
+          0,
+          1,
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "remedy-no-ward",
+  "reason": "A hit makes the hero bleed while the remedy flask lasts.",
+  "change": "GE_Bleed not blocked by State.Flask.Remedy",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F08-remedy-cures-and-wards",
+        "checks": [
+          4,
+          5,
+          6,
+          8,
+          9
+        ]
+      },
+      {
+        "scenario": "F10-remedy-redrink-restarts",
+        "checks": [
+          7,
+          8,
+          11
+        ]
+      },
+      {
+        "scenario": "F14-hit-under-remedy-stops-life-flask",
+        "checks": [
+          2,
+          4
+        ]
+      }
+    ]
+  }
+}

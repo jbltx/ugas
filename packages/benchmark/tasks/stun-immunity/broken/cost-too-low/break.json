@@ -1,0 +1,39 @@
+{
+  "id": "cost-too-low",
+  "reason": "GE_StunCost takes 10 Energy, so a fighter with 19 can stun and every stun leaves 10 more Energy than it should.",
+  "change": "GE_StunCost Magnitude.Value: -10.0 (reference -20.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-stun-lands",
+        "checks": [
+          1
+        ]
+      },
+      {
+        "scenario": "G02-stunned-cannot-act",
+        "checks": [
+          11
+        ]
+      },
+      {
+        "scenario": "G04-immunity-ends",
+        "checks": [
+          2
+        ]
+      },
+      {
+        "scenario": "G07-stun-cost-and-cooldown",
+        "checks": [
+          0,
+          1,
+          2,
+          4,
+          7,
+          12
+        ]
+      }
+    ]
+  }
+}

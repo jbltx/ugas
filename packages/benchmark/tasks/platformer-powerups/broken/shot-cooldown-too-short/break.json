@@ -1,0 +1,16 @@
+{
+  "id": "shot-cooldown-too-short",
+  "reason": "The shot cooldown lasts 0.4 seconds, so a shot 0.4 seconds after another is allowed.",
+  "change": "GE_ShotCooldown Duration.Value: 0.4 (reference 0.5)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G08-shot",
+        "checks": [
+          2
+        ]
+      }
+    ]
+  }
+}

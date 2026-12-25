@@ -1,0 +1,34 @@
+{
+  "id": "doom-no-cue",
+  "reason": "Doom shows no cue.",
+  "change": "GE_Doom without GameplayCues",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B06-doom-blasts-when-it-runs-out",
+        "checks": [
+          1
+        ]
+      },
+      {
+        "scenario": "B07-cleanse-spares-doom",
+        "checks": [
+          3
+        ]
+      },
+      {
+        "scenario": "B20-opening-stretch",
+        "checks": [
+          6
+        ]
+      },
+      {
+        "scenario": "B24-late-fight",
+        "checks": [
+          8
+        ]
+      }
+    ]
+  }
+}

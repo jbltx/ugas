@@ -1,0 +1,16 @@
+{
+  "id": "health-has-no-floor",
+  "reason": "Health has no Min, so a fourth bolt leaves it at -20 instead of 0.",
+  "change": "FighterAttributes Health Clamping.Min removed (reference 0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-bolt-without-ward",
+        "checks": [
+          4
+        ]
+      }
+    ]
+  }
+}

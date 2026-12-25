@@ -1,0 +1,46 @@
+{
+  "id": "fireball",
+  "title": "An ability with a cost, a cooldown and a damage effect",
+  "difficulty": "medium",
+  "pack": "fireball",
+  "spec": [
+    "8.3",
+    "8.5"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "MageAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Fireball",
+      "fields": {
+        "cost": "GE_FireballCost",
+        "cooldown": "GE_FireballCooldown"
+      }
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_FireballCost"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_FireballCooldown"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_FireballDamage"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Mage",
+      "contains": {
+        "abilities": {
+          "abilityClass": "GA_Fireball"
+        }
+      }
+    }
+  ],
+  "source": "evals/authoring/tasks/fireball"
+}

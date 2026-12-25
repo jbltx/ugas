@@ -1,0 +1,14 @@
+{
+  "id": "stagger-requires-guard",
+  "reason": "GE_Stagger requires State.Guarding instead of being blocked by it, so it lands only on a guarding fighter.",
+  "change": "GE_Stagger ApplicationRequiredTags: [State.Guarding] (reference ApplicationBlockedTags: [State.Guarding])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-guard-blocks-stagger",
+        "checks": [1, 2, 3, 4]
+      }
+    ]
+  }
+}

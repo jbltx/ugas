@@ -1,0 +1,16 @@
+{
+  "id": "dash-flat-50",
+  "reason": "The dash adds a flat 50 MoveSpeed instead of 50%, which is right only for a cook with 100.",
+  "change": "GE_Dash modifier Operation: Add 50 (reference Multiply 1.5)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G07-dash",
+        "checks": [
+          3
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "start-not-blocked-cooked",
+  "reason": "A cooked pot that was taken off can be put back to cook, which starts a fresh cooking.",
+  "change": "GA_StartCooking ActivationBlockedTags: State.Cooked removed",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-take-off",
+        "checks": [
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

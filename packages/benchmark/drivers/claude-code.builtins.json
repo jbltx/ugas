@@ -1,0 +1,14 @@
+{
+  "format": "ugas-driver-builtins/1",
+  "driver": "claude-code",
+  "versions": {
+    "2.1.352": {
+      "skills": ["batch", "claude-api", "code-review", "dataviz", "debug", "deep-research", "doctor", "fewer-permission-prompts", "loop", "plugin-authoring", "run", "run-skill-generator", "simplify", "update-config", "verify", "workflow-authoring"],
+      "plugins": ["cc-plugin-agents-md", "cc-plugin-flag", "cc-plugin-flag-gate", "cc-plugin-plugin-authoring", "cc-plugin-privacy", "cc-plugin-sec-default", "cc-plugin-verbs"]
+    },
+    "2.1.357": {
+      "skills": ["batch", "claude-api", "code-review", "dataviz", "debug", "deep-research", "doctor", "fewer-permission-prompts", "loop", "plugin-authoring", "run", "run-skill-generator", "simplify", "update-config", "verify", "workflow-authoring"],
+      "plugins": ["cc-plugin-agents-md", "cc-plugin-flag", "cc-plugin-flag-gate", "cc-plugin-plugin-authoring", "cc-plugin-privacy", "cc-plugin-sec-default", "cc-plugin-verbs"]
+    }
+  }
+}

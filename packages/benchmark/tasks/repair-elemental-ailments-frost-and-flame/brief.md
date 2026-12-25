@@ -1,0 +1,4 @@
+The data in `ugas/ailments/` drives the spells of a fantasy action game that leave lasting ailments: flame spells light targets up, ice spells put the flames out and slow, and lightning charges a target so it suffers more from everything. A tester wrote the notes below during one session, in the order things happened. Find and fix what causes them in the data.
+
+- A lightning spell on a target that is not yet charged already stings harder than it should. Expected: a lightning spell's own blow lands at the normal rate, and only then does it charge the target, so only what comes after it is stronger.
+- A tester lights a target up, then strikes it with ice. The ice slows it, but the flames keep stinging. A flame spell on the slowed target then lights more flames on it. Expected: an ice spell puts out every flame on its target at once, and a flame spell on a slowed target still deals its blow but lights nothing. Once the slow is over, flame spells light it up as usual.

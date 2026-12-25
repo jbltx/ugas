@@ -1,0 +1,16 @@
+{
+  "id": "radius-too-large",
+  "reason": "GA_Blast reaches 5.9 units, so the enemy 5.1 away is hit too.",
+  "change": "GA_Blast task Radius: 5.9 (reference 5.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-radius",
+        "checks": [
+          2
+        ]
+      }
+    ]
+  }
+}

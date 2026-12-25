@@ -1,0 +1,27 @@
+{
+  "id": "crash-keeps-combo",
+  "reason": "A crash does not end the combo, which keeps its stacks until 4 quiet seconds pass.",
+  "change": "GA_Crash without the RemoveEffectFromOwner GE_ComboWindow task",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G07-crash",
+        "checks": [
+          2,
+          4,
+          6,
+          9
+        ]
+      },
+      {
+        "scenario": "G08-crash-and-quiet",
+        "checks": [
+          0,
+          2,
+          5
+        ]
+      }
+    ]
+  }
+}

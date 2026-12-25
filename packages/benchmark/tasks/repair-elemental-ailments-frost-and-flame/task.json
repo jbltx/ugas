@@ -1,0 +1,13 @@
+{
+  "id": "repair-elemental-ailments-frost-and-flame",
+  "title": "Repair elemental ailments where ice, flames and lightning misbehave together",
+  "difficulty": "hard",
+  "repair": {
+    "of": "elemental-ailments",
+    "broken": [
+      "frost-leaves-burning",
+      "chilled-target-ignites",
+      "shock-before-spark-damage"
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "survival-crafting",
+  "title": "A block-building survivor with no combat: a shared hunger and regeneration clock that night and a campfire change, gathering that costs stamina and pauses its recovery, a tool that wears out and is repaired by crafting",
+  "difficulty": "hard",
+  "pack": "survival",
+  "spec": [
+    "5.3",
+    "8.3",
+    "9.1",
+    "9.3",
+    "9.4",
+    "9.6",
+    "10.8"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "SurvivorAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Eat"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Chop"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Mine"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Sprint"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_CraftTool"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_BuildCampfire"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Nightfall"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Daybreak"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Survivor"
+    }
+  ]
+}

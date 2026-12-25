@@ -1,0 +1,20 @@
+{
+  "id": "venom-three-stacks",
+  "reason": "A target holds three poison stacks instead of two.",
+  "change": "GE_Poison MaxInstances 3",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B05-venom-two-stacks-replace-oldest",
+        "checks": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    ]
+  }
+}

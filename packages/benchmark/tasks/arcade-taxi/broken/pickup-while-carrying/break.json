@@ -1,0 +1,20 @@
+{
+  "id": "pickup-while-carrying",
+  "reason": "GA_PickUp is not blocked while carrying, so a second pickup restarts the ride and the tip.",
+  "change": "GA_PickUp without ActivationBlockedTags (reference [State.Carrying])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-ride",
+        "checks": [
+          3,
+          5,
+          7,
+          9,
+          12
+        ]
+      }
+    ]
+  }
+}

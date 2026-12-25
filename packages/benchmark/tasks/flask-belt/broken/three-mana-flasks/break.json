@@ -1,0 +1,20 @@
+{
+  "id": "three-mana-flasks",
+  "reason": "Three mana flasks run at once.",
+  "change": "GE_ManaFlask MaxInstances 3",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F03-mana-flasks-stack-and-replace",
+        "checks": [
+          7,
+          8,
+          10,
+          11,
+          12
+        ]
+      }
+    ]
+  }
+}

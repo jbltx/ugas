@@ -1,0 +1,24 @@
+{
+  "id": "drop-keeps-combo",
+  "reason": "A drop-off does not end the combo, so its stacks pay again on the next drop-off.",
+  "change": "GA_DropOff without the RemoveEffectFromOwner GE_ComboWindow task",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-combo-pay",
+        "checks": [
+          2,
+          3,
+          6
+        ]
+      },
+      {
+        "scenario": "G07-crash",
+        "checks": [
+          6
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "repair-flask-belt-hit-under-remedy-keeps-healing",
+  "title": "Repair a flask belt where a hit during the remedy flask leaves the life flask healing",
+  "difficulty": "medium",
+  "repair": {
+    "of": "flask-belt",
+    "broken": "bleed-ends-life-flask"
+  }
+}

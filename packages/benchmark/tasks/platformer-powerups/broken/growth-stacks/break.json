@@ -1,0 +1,22 @@
+{
+  "id": "growth-stacks",
+  "reason": "A growth pickup on a big or blaster hero applies GE_Big again, so it holds Form.Big twice.",
+  "change": "GE_Big ApplicationBlockedTags without Form.Big",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-growth-and-hits",
+        "checks": [
+          1
+        ]
+      },
+      {
+        "scenario": "G04-blaster-from-big",
+        "checks": [
+          1
+        ]
+      }
+    ]
+  }
+}

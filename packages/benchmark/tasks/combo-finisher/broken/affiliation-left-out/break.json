@@ -1,0 +1,17 @@
+{
+  "id": "affiliation-left-out",
+  "reason": "Both abilities leave Affiliation out, so it defaults to ExcludeSelf and an ally loses Health.",
+  "change": "GA_Opener and GA_Finisher task Affiliation removed (reference Hostile)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-only-enemies-are-hit",
+        "checks": [
+          1,
+          2
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "big-hit-costs-life",
+  "reason": "A hit on a big or blaster hero costs a life as well as a form.",
+  "change": "GE_LoseLife without ApplicationBlockedTags (reference [Form.Big])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-growth-and-hits",
+        "checks": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "scenario": "G03-blaster-steps-down",
+        "checks": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G04-blaster-from-big",
+        "checks": [
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G06-star",
+        "checks": [
+          5
+        ]
+      },
+      {
+        "scenario": "G07-star-restarts",
+        "checks": [
+          4
+        ]
+      }
+    ]
+  }
+}

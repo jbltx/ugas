@@ -1,0 +1,24 @@
+{
+  "id": "health-not-clamped",
+  "reason": "Health has no bounds, so it reads above MaxHealth and goes below 0.",
+  "change": "CreatureAttributes Health Clamping removed (reference 0 to MaxHealth)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-burning-caps-at-three",
+        "checks": [
+          6
+        ]
+      },
+      {
+        "scenario": "G07-health-stays-in-bounds",
+        "checks": [
+          0,
+          1,
+          2
+        ]
+      }
+    ]
+  }
+}

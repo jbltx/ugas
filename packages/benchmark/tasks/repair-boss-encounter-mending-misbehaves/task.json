@@ -1,0 +1,13 @@
+{
+  "id": "repair-boss-encounter-mending-misbehaves",
+  "title": "Repair a boss fight where the healer's mending goes wrong",
+  "difficulty": "hard",
+  "repair": {
+    "of": "boss-encounter",
+    "broken": [
+      "mend-ignores-wound",
+      "wound-not-restarted",
+      "mend-not-on-self"
+    ]
+  }
+}

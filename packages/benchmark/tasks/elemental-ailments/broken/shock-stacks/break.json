@@ -1,0 +1,20 @@
+{
+  "id": "shock-stacks",
+  "reason": "GE_Shocked runs in parallel, so two shocks double the damage taken and the first still ends on its own timer.",
+  "change": "GE_Shocked ExecutionPolicy: RunInParallel (reference RunInMerge)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-shock-amplifies-every-damage",
+        "checks": [
+          3,
+          4,
+          5,
+          7,
+          8
+        ]
+      }
+    ]
+  }
+}

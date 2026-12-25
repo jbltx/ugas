@@ -1,0 +1,24 @@
+{
+  "id": "goal-tile-counts-as-tier3",
+  "reason": "The goal tile is counted as a tier 3 tile.",
+  "change": "GE_Merge3Result adds 1 to Tier3",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G09-win-in-combo",
+        "checks": [
+          3,
+          7
+        ]
+      },
+      {
+        "scenario": "G10-win-scores-20",
+        "checks": [
+          2,
+          7
+        ]
+      }
+    ]
+  }
+}

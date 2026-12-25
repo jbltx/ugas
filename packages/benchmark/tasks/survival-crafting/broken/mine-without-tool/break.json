@@ -1,0 +1,17 @@
+{
+  "id": "mine-without-tool",
+  "reason": "Mining works without a tool.",
+  "change": "GA_Mine without ActivationRequiredTags (reference [State.HoldingTool])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-chop",
+        "checks": [
+          14,
+          15
+        ]
+      }
+    ]
+  }
+}

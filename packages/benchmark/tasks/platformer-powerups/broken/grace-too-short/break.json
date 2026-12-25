@@ -1,0 +1,16 @@
+{
+  "id": "grace-too-short",
+  "reason": "The grace lasts 1.5 seconds, so a hit 1.9 seconds after another costs a life.",
+  "change": "GE_Grace Duration.Value: 1.5 (reference 2.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-grace-and-lives",
+        "checks": [
+          1
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "crash-keeps-boost",
+  "reason": "A crash does not end the boost: Speed stays up and the boost cue runs to the end.",
+  "change": "GA_Crash without the RemoveEffectFromOwner GE_Boost task",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G07-crash",
+        "checks": [
+          2,
+          11
+        ]
+      }
+    ]
+  }
+}

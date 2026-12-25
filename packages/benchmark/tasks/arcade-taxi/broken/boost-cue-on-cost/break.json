@@ -1,0 +1,29 @@
+{
+  "id": "boost-cue-on-cost",
+  "reason": "The boost cue is put on the instant cost effect, so it bursts once instead of looping while the boost lasts.",
+  "change": "GameplayCue.Cab.Boost on GE_BoostCost instead of GE_Boost",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-boost",
+        "checks": [
+          13,
+          14
+        ]
+      },
+      {
+        "scenario": "G06-refuel",
+        "checks": [
+          16
+        ]
+      },
+      {
+        "scenario": "G07-crash",
+        "checks": [
+          11
+        ]
+      }
+    ]
+  }
+}

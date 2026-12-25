@@ -1,0 +1,45 @@
+{
+  "id": "flask-belt",
+  "title": "An action RPG flask belt: a life flask that heals over time and refuses a second drink, stacking mana flasks that replace the oldest, a remedy flask that cures and wards off bleeding then exhausts the hero, hits that bleed and interrupt healing, and kills that refill capped charges",
+  "difficulty": "hard",
+  "pack": "belt",
+  "spec": [
+    "7.3",
+    "8.3",
+    "9.1",
+    "9.2",
+    "9.3",
+    "9.6",
+    "12.4"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "HeroAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_LifeFlask"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_ManaFlask"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_RemedyFlask"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Hit"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Kill"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Hero"
+    }
+  ]
+}

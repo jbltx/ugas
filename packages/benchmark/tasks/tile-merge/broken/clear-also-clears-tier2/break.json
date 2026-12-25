@@ -1,0 +1,24 @@
+{
+  "id": "clear-also-clears-tier2",
+  "reason": "Clear also removes the tier 2 tiles.",
+  "change": "GE_ClearTiles also overrides Tier2 to 0",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G11-clear-and-cooldown",
+        "checks": [
+          3,
+          7
+        ]
+      },
+      {
+        "scenario": "G13-clear-keeps-other-tiers",
+        "checks": [
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "intimidate-minus-10",
+  "reason": "Each Weakened stack lowers Might by 10 instead of 8.",
+  "change": "GE_Weakened -10",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B03-weakened-stacks-cap-and-refresh",
+        "checks": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "scenario": "B04-weakened-runs-out",
+        "checks": [
+          0,
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "B15-enrage-counts-after-weakened",
+        "checks": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "scenario": "B16-roar-shakes-off-weakened-and-sunder",
+        "checks": [
+          3,
+          8
+        ]
+      },
+      {
+        "scenario": "B20-opening-stretch",
+        "checks": [
+          0,
+          3,
+          5,
+          7,
+          8,
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "scenario": "B21-enrage-stretch",
+        "checks": [
+          0,
+          2,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "scenario": "B24-late-fight",
+        "checks": [
+          0,
+          1,
+          2,
+          9,
+          10,
+          13
+        ]
+      }
+    ]
+  }
+}

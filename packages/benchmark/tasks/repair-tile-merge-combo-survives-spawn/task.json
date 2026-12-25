@@ -1,0 +1,9 @@
+{
+  "id": "repair-tile-merge-combo-survives-spawn",
+  "title": "Repair a tile-merge board where a merge right after a new tile still scores the combo bonus",
+  "difficulty": "medium",
+  "repair": {
+    "of": "tile-merge",
+    "broken": "spawn-keeps-combo"
+  }
+}

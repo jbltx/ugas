@@ -1,0 +1,19 @@
+{
+  "id": "mend-not-on-self",
+  "reason": "The mender cannot mend herself: the heal skips its own caster.",
+  "change": "GA_Mend tasks without Affiliation (ExcludeSelf)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B23-mender-tends-herself",
+        "checks": [
+          3,
+          4,
+          5,
+          7
+        ]
+      }
+    ]
+  }
+}

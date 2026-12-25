@@ -1,0 +1,19 @@
+{
+  "id": "burn-parallel",
+  "reason": "GE_Burn runs in parallel, so a second burn adds an instance instead of extending the first.",
+  "change": "GE_Burn ExecutionPolicy: RunInParallel (reference RunInMerge)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-burn-never-stacks",
+        "checks": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+The data in `ugas/boss/` drives a co-op raid in an action RPG: a shield-bearer, a healer and a duelist fight one great beast that slashes, spits toxin, curses and grows furious. A tester wrote the notes below during one session, in the order things happened. Find and fix what causes them in the data.
+
+- The beast slashes the shield-bearer, and the healer gives him a quick heal right after. It restores as much as on an unhurt hero. Expected: while a slash's wound is on a hero, a quick heal restores only half its usual amount, and the full amount again once the wound is gone.
+- The beast slashes the shield-bearer again a few seconds later, while the first wound is still on him. The wound then goes away on the first slash's schedule. Expected: every slash starts the wound's full time again from that slash, so a hero slashed twice keeps the wound for its full time after the second slash.
+- The healer is slashed and tries to give herself a quick heal. Her magic is spent, but she gains nothing. Expected: the healer can give herself a quick heal like any other hero, at half while a wound is on her.

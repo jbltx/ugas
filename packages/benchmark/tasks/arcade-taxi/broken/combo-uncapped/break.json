@@ -1,0 +1,24 @@
+{
+  "id": "combo-uncapped",
+  "reason": "Combo has no cap, so a fourth near miss makes it 4 and pays 10 more.",
+  "change": "Combo without Clamping (reference Min 0, Max 3)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-combo",
+        "checks": [
+          6,
+          7
+        ]
+      },
+      {
+        "scenario": "G04-combo-pay",
+        "checks": [
+          4,
+          6
+        ]
+      }
+    ]
+  }
+}

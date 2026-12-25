@@ -1,0 +1,31 @@
+{
+  "id": "shock-before-spark-damage",
+  "reason": "GA_Spark shocks before it deals its damage, so the spark that shocks deals 15.",
+  "change": "GA_Spark tasks swapped: GE_Shocked before GE_SparkHit",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-shock-amplifies-every-damage",
+        "checks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8
+        ]
+      },
+      {
+        "scenario": "G06-fire-immunity",
+        "checks": [
+          3,
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

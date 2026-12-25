@@ -1,0 +1,17 @@
+{
+  "id": "burning-snapshots-shock",
+  "reason": "GE_Burning reads the damage taken once, on application, so a stack applied under a shock keeps dealing 6 after the shock ends.",
+  "change": "GE_Burning tick magnitude Snapshot: true (reference live)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-shock-amplifies-every-damage",
+        "checks": [
+          7,
+          8
+        ]
+      }
+    ]
+  }
+}

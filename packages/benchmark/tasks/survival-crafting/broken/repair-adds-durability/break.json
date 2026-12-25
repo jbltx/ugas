@@ -1,0 +1,16 @@
+{
+  "id": "repair-adds-durability",
+  "reason": "Crafting adds 5 Durability instead of setting it to 5, so a repaired tool goes above 5.",
+  "change": "GE_ToolRepair Operation: Add (reference Override)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-tool",
+        "checks": [
+          27
+        ]
+      }
+    ]
+  }
+}

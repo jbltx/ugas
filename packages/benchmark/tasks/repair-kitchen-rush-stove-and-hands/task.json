@@ -1,0 +1,13 @@
+{
+  "id": "repair-kitchen-rush-stove-and-hands",
+  "title": "Repair a kitchen where pans on the stove and chefs' hands misbehave",
+  "difficulty": "hard",
+  "repair": {
+    "of": "kitchen-rush",
+    "broken": [
+      "take-off-no-cancel",
+      "chop-while-carrying",
+      "cooking-on-application"
+    ]
+  }
+}

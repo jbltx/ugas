@@ -1,0 +1,9 @@
+{
+  "id": "repair-boss-encounter-heal-halved-after-cleanse",
+  "title": "Repair a boss fight where a hero cleansed right after a cleave is still mended only by half",
+  "difficulty": "medium",
+  "repair": {
+    "of": "boss-encounter",
+    "broken": "cleanse-keeps-wound"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "wanted-level",
+  "title": "An open-world fugitive with a heat level from 0 to 3: crimes raise it, each level cools down one step at a time, hiding clears it, a bribe priced by the level lowers it, and high heat hurts",
+  "difficulty": "hard",
+  "pack": "wanted",
+  "spec": [
+    "7.3",
+    "8.3",
+    "9.1",
+    "9.2",
+    "9.3",
+    "9.6",
+    "12.4"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "FugitiveAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Crime"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Hide"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Bribe"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Fugitive"
+    }
+  ]
+}

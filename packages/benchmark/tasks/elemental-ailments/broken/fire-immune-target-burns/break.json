@@ -1,0 +1,21 @@
+{
+  "id": "fire-immune-target-burns",
+  "reason": "GE_Burning is not blocked by the fire immunity, so a fire-immune creature still burns.",
+  "change": "GE_Burning ApplicationBlockedTags without Immunity.Fire",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-fire-immunity",
+        "checks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

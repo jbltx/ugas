@@ -1,0 +1,55 @@
+{
+  "id": "stun-immunity",
+  "title": "A stun that stops the target from acting and leaves a longer stun immunity behind",
+  "difficulty": "hard",
+  "pack": "stun",
+  "spec": [
+    "8.3",
+    "8.4",
+    "9.4",
+    "10.8",
+    "17.2"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "FighterAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Strike"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Stun",
+      "fields": {
+        "cost": "GE_StunCost",
+        "cooldown": "GE_StunCooldown"
+      }
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_StrikeHit"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_StunCost"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_StunCooldown"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Stun"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_StunImmunity"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Fighter"
+    }
+  ]
+}

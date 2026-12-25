@@ -1,0 +1,61 @@
+{
+  "id": "power-too-low",
+  "reason": "Power is 20, so every bolt deals 20 instead of 30.",
+  "change": "GC_Fighter Power BaseValue: 20.0 (reference 30.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-bolt-without-ward",
+        "checks": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G02-ward-absorbs",
+        "checks": [
+          2
+        ]
+      },
+      {
+        "scenario": "G03-exact-boundary",
+        "checks": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "scenario": "G04-overflow",
+        "checks": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "scenario": "G05-ward-expires",
+        "checks": [
+          0,
+          2
+        ]
+      },
+      {
+        "scenario": "G06-recast-refreshes",
+        "checks": [
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G07-only-enemies",
+        "checks": [
+          3
+        ]
+      }
+    ]
+  }
+}

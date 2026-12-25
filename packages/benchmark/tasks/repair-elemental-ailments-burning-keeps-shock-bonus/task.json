@@ -1,0 +1,9 @@
+{
+  "id": "repair-elemental-ailments-burning-keeps-shock-bonus",
+  "title": "Repair elemental ailments where a burning stack started under a shock keeps the shock bonus after the shock ends",
+  "difficulty": "hard",
+  "repair": {
+    "of": "elemental-ailments",
+    "broken": "burning-snapshots-shock"
+  }
+}

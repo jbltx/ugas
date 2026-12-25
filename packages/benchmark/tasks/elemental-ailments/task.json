@@ -1,0 +1,40 @@
+{
+  "id": "elemental-ailments",
+  "title": "Elemental hits that leave burning, chilled and shocked ailments, which interact",
+  "difficulty": "hard",
+  "pack": "ailments",
+  "spec": [
+    "5.3",
+    "9.1",
+    "9.3",
+    "9.4",
+    "9.6",
+    "10.8"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "CreatureAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_FireBolt"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_FrostBolt"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Spark"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Mage"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_FireImmune"
+    }
+  ]
+}

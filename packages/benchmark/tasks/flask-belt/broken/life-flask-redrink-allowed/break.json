@@ -1,0 +1,19 @@
+{
+  "id": "life-flask-redrink-allowed",
+  "reason": "Drinking the life flask while it heals is not refused: it spends 2 charges and a second flask heals beside the first.",
+  "change": "GA_LifeFlask no longer blocked by State.Flask.Life",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F02-life-flask-refused-while-healing",
+        "checks": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "mend-ignores-wound",
+  "reason": "Mend heals 30 on a wounded target too.",
+  "change": "GE_MendWounded +30",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B08-mend-halved-on-wounded",
+        "checks": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "B20-opening-stretch",
+        "checks": [
+          3,
+          5,
+          12
+        ]
+      },
+      {
+        "scenario": "B21-enrage-stretch",
+        "checks": [
+          7,
+          8,
+          9,
+          12,
+          14
+        ]
+      },
+      {
+        "scenario": "B22-health-and-mana-hit-zero",
+        "checks": [
+          3,
+          6,
+          9
+        ]
+      },
+      {
+        "scenario": "B23-mender-tends-herself",
+        "checks": [
+          7
+        ]
+      }
+    ]
+  }
+}
