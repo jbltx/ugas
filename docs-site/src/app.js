@@ -97,7 +97,7 @@ all('[data-theme-choice]').forEach(
       $('#themes').hidePopover()
     }),
 )
-const docs = 'https://ugas.jbltx.com/' + root.dataset.version + '/'
+const docs = root.dataset.spec
 const index = [
   ['Experiment', 'One pulse, three games', './#pulse', 'tags chess freight orbit area radius requireTags 3D'],
   ['Playground', 'The Impossible Heist', 'playground/heist/', 'simulation play game forecast vault'],

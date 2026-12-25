@@ -17,7 +17,7 @@ import {
 } from './project.js'
 
 const docs = 'https://ugas.jbltx.com/'
-const spec = docs + '%%LATEST_VERSION%%/'
+const spec = '%%SPEC_BASE%%'
 const ref = docs + version + '/'
 const navigation = {
   playground: 'Playground',

@@ -28,7 +28,7 @@ jobs:
       deployments: write
     environment:
       name: pull-request
-      url: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+      url: ${{ steps.deploy.outputs.deployment-url || steps.deploy.outputs.pages-deployment-alias-url }}
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -157,8 +157,13 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm test
-          npm run build
-          mv dist ../dist/site
+          npm run build -- --preview
+          # Keep the complete, checksummed spec tree together under /spec/.
+          mv ../dist dist/spec
+          test -s dist/spec/index.html
+          grep -q 'data-page="home"' dist/index.html
+          grep -q 'href="/spec/"' dist/index.html
+          printf '/site/ / 302\n' > dist/_redirects
 
       - name: Deploy to Cloudflare Pages (preview)
         id: deploy
@@ -174,13 +179,13 @@ jobs:
           # `npm i wrangler@4` failed with ETARGET. Bump this after checking the
           # release resolves and is provenance-signed.
           wranglerVersion: "4.120.1"
-          command: pages deploy dist --project-name=ugas --branch=${{ steps.ver.outputs.branch }}
+          command: pages deploy docs-site/dist --project-name=ugas --branch=${{ steps.ver.outputs.branch }}
 
       - name: Post preview URL as PR comment
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         if: github.event_name == 'pull_request'
         env:
-          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
+          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url || steps.deploy.outputs.pages-deployment-alias-url }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         with:
           script: |
@@ -190,9 +195,9 @@ jobs:
               return;
             }
             const sha  = (process.env.HEAD_SHA || '').slice(0, 7);
-            const body = `## 📄 Spec preview\n\n` +
+            const body = `## UGAS website preview\n\n` +
               `Deployed from commit \`${sha}\`\n\n` +
-              `**→ ${url}**\n\n[Interactive website](${new URL('/site/', url)})`;
+              `**[Open website](${url})** · [Full specification](${new URL('/spec/', url)})`;
 
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
@@ -204,7 +209,7 @@ jobs:
             const existing = comments.find(c =>
               c.user.type === 'Bot' &&
               c.user.id === 41898282 &&
-              c.body.startsWith('## 📄 Spec preview')
+              (c.body.startsWith('## UGAS website preview') || c.body.startsWith('## 📄 Spec preview'))
             );
 
             if (existing) {

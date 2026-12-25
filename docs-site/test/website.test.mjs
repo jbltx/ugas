@@ -135,3 +135,20 @@ test('release build respects the latest version, deep links and old versions', (
     if (!route) assert.ok(html.includes('Archived spec'))
   }
 })
+
+test('PR previews open the game at the root and link to the bundled specification', (t) => {
+  const path = mkdtempSync(join(tmpdir(), 'ugas-preview-'))
+  t.after(() => rmSync(path, { recursive: true, force: true }))
+  execFileSync(process.execPath, [join(process.cwd(), 'build.mjs'), '--preview'], { cwd: path })
+  const dist = join(path, 'dist')
+  const home = readFileSync(join(dist, 'index.html'), 'utf8')
+  assert.ok(home.includes('data-page="home"'))
+  assert.ok(home.includes('src="assets/home.js"'))
+  assert.ok(existsSync(join(dist, 'assets/home.js')))
+  for (const route of Object.keys(pages)) {
+    const html = readFileSync(join(dist, route, 'index.html'), 'utf8')
+    assert.doesNotMatch(html, /%%\w+%%/)
+    assert.ok(html.includes('data-spec="/spec/"'), route)
+    assert.ok(html.includes('href="/spec/">Full spec'), route)
+  }
+})

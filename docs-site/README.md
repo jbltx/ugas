@@ -12,7 +12,7 @@ python3 -m http.server 8080 --directory dist
 
 Visit http://localhost:8080/. Navigation uses directory indexes and a relative base so the entire build can also live under a preview path. No API keys, remote fonts, telemetry or model calls are required.
 
-- The PR preview keeps the generated specification at its root and serves the website under `/site/`.
+- The PR deployment opens the website at `/`. The preview build (`npm run build -- --preview`) points Full spec and search to `/spec/`, where CI places the complete generated specification.
 - The release workflow runs `scripts/build-landing-page.sh` from the repository root. Its version index, latest release selection and archive rows feed `build.mjs`, which writes only site-owned paths into the docs checkout. Standalone builds link out to the published version index.
 - The site defaults to dark. Theme, duration and heist choices are saved in browser storage. Use the appearance menu for light and system modes. The motion button pauses decorative motion, and the scenes respect reduced motion.
 

@@ -7,7 +7,8 @@ import { playDocs, skills } from './src/project.js'
 import { resolveShot } from './src/pulse.js'
 import { pages, masthead, footer, icon } from './src/pages.js'
 
-const release = process.argv[2]
+const preview = process.argv[2] === '--preview'
+const release = !preview && process.argv[2]
 const out = resolve(release || 'dist')
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const assets = join(out, 'assets')
@@ -16,6 +17,7 @@ const template = readFileSync(release ? join(out, 'index.html') : 'index.html', 
   version,
 )
 const latest = template.match(/data-version="([^"]+)"/)[1]
+const specBase = preview ? '/spec/' : `https://ugas.jbltx.com/${latest}/`
 const archive = template.match(/<template id="archive">([\s\S]+?)<\/template>/)[1]
 const layout = template.replace(/<template id="archive">[\s\S]+?<\/template>/, '')
 cpSync('static', assets, { recursive: true })
@@ -66,6 +68,7 @@ for (const [path, page] of Object.entries(pages)) {
   const location = join(out, path)
   mkdirSync(location, { recursive: true })
   const vars = {
+    SPEC_BASE: specBase,
     BASE: path ? '../'.repeat(path.split('/').length) : './',
     TITLE: page.title,
     DESCRIPTION: page.desc,
@@ -78,7 +81,10 @@ for (const [path, page] of Object.entries(pages)) {
   }
   writeFileSync(
     join(location, 'index.html'),
-    layout.replace(/%%(\w+)%%/g, (_, key) => vars[key]).replaceAll('%%LATEST_VERSION%%', latest),
+    layout
+      .replace(/%%(\w+)%%/g, (_, key) => vars[key])
+      .replaceAll('%%LATEST_VERSION%%', latest)
+      .replaceAll('%%SPEC_BASE%%', specBase),
   )
 }
 writeFileSync(
