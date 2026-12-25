@@ -40,6 +40,7 @@ An attribute set with `Health`, a tag registry and a controller complete the set
 | [packages/js](packages/js/README.md) | A headless TypeScript runtime and a three.js viewer | [`@ugas/runtime`](https://www.npmjs.com/package/@ugas/runtime) on npm; the viewer is not published |
 | [packages/unity](packages/unity/README.md) | A Unity runtime driven by ScriptableObjects | UPM by git URL: `https://github.com/jbltx/ugas.git?path=packages/unity` |
 | [packages/benchmark](packages/benchmark/) | A benchmark of coding agents that build gameplay with UGAS | Not published |
+| [docs-site/](docs-site/README.md) | Interactive website, playgrounds and agent guides | Built alongside the versioned spec at [ugas.jbltx.com](https://ugas.jbltx.com) |
 | [.claude/skills/](.claude/skills/) | Authoring skills: `ugas-schema-author`, `gameplay-creator-assistant` and `ugas-harness` | Shipped in `@ugas/spec` |
 
 Both runtimes run the same conformance corpora.

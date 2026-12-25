@@ -1,12 +1,24 @@
 import { games } from './pulse.js'
 import { readFileSync } from 'node:fs'
-import { objects, version } from './rules.js'
+import { objects, version, installRuntime } from './rules.js'
+import {
+  github,
+  js,
+  viewerGuide,
+  playDocs,
+  unity,
+  unityInstall,
+  unityManual,
+  benchmark,
+  benchmarkGuide,
+  skills,
+  consumerGuide,
+  specPackage,
+} from './project.js'
 
-const github = 'https://github.com/jbltx/ugas'
 const docs = 'https://ugas.jbltx.com/'
 const spec = docs + '%%LATEST_VERSION%%/'
 const ref = docs + version + '/'
-const playDocs = github + '-js/blob/main/docs/'
 const navigation = {
   playground: 'Playground',
   manuals: 'Manuals',
@@ -209,13 +221,12 @@ function manuals() {
 function agents() {
   return pane(
     'Agent manual',
-    ['Quickstart', 'Writing rules', 'Validation', 'Playtesting', 'Grading']
+    ['Quickstart', 'Writing rules', 'Validation', 'Playtesting', 'Grading', 'Agent skills']
       .map((s) => link('agents/#' + s.toLowerCase().replace(' ', '-'), s, ''))
       .join('') +
       `<hr><div class="kicker">Resources</div>${[
         [docs + 'llms.txt', 'llms.txt'],
         [docs + 'llms-full.txt', 'llms-full.txt'],
-        [github + '/tree/main/.claude/skills', 'Skills'],
         [ref + 'schemas/', 'Schemas'],
         ['agents/quickstart.md', 'Markdown'],
       ]
@@ -232,11 +243,14 @@ function agents() {
     </svg></div></div>
     <h2>What to verify</h2><div class="readings"><div>Before activation<b>5 m/s</b></div><div>After <span data-before>3.9</span> s<b>10 m/s</b></div><div>After <span data-after>4.1</span> s<b>5 m/s</b></div></div>
     <div class="row">${download}${yaml}${link('manuals/?object=1', 'Back to example')}</div>
-    <section class="lesson" id="writing-rules"><h2>Writing rules</h2><p>Pin the spec to ${version} for this task. Define Speed in Motion, attach Motion to Conveyor and write a timed Multiply modifier. Keep all entity names stable across files.</p>${link(github + '/blob/main/docs/CONSUMING.md', 'Consumption guide')}</section>
-    <section class="lesson" id="validation"><h2>Validation</h2><p>Unzip the test case. In that directory, install Node 24 or newer and run the commands below to check schemas and references.</p><pre>npm install @ugas/runtime@0.16.0
+    <section class="lesson" id="writing-rules"><h2>Writing rules</h2><p>Pin the spec to ${version} for this task. Define Speed in Motion, attach Motion to Conveyor and write a timed Multiply modifier. Keep all entity names stable across files.</p>${link(consumerGuide, 'Consumption guide')}</section>
+    <section class="lesson" id="validation"><h2>Validation</h2><p>Unzip the test case. In that directory, install Node 24 or newer and run the commands below to check schemas and references.</p><pre>${installRuntime}
 npx ugas-play validate .</pre></section>
     <section class="lesson" id="playtesting"><h2>Playtesting</h2><p>Run <code>node check.mjs</code>. The scenario activates the effect at simulation time 1 s. Check just before expiry, exactly at expiry and immediately after it. Speed should already be 5 m/s at expiry.</p>${link(playDocs + 'playtest.md', 'Playtest manual ↗')}</section>
-    <section class="lesson" id="grading"><h2>Grading</h2><p>Return the entity files, scenario, versions and JSON grade. Report the first mismatched value with its timestamp. Keep invalid input separate from a failed gameplay expectation.</p><div class="row">${link(playDocs + 'grading.md', 'Grading ↗')}${link(playDocs + 'replay.md', 'Replay ↗')}${link('benchmarks/', 'Model benchmarks')}</div></section>`,
+    <section class="lesson" id="grading"><h2>Grading</h2><p>Return the entity files, scenario, versions and JSON grade. Report the first mismatched value with its timestamp. Keep invalid input separate from a failed gameplay expectation.</p><div class="row">${link(playDocs + 'grading.md', 'Grading ↗')}${link(playDocs + 'replay.md', 'Replay ↗')}${link('benchmarks/', 'Model benchmarks')}</div></section>
+    <section class="lesson" id="agent-skills"><h2>Agent skills</h2>
+    <p>Choose a skill for the job and give your agent its instructions. For the conveyor example, start with <code>ugas-schema-author</code>.</p>
+    ${skills.map(({ label, name, url }) => `<p>${link(url, label + ' ↗')} &nbsp; <code>${name}</code></p>`).join('')}</section>`,
   )
 }
 
@@ -247,38 +261,38 @@ function libraries() {
       'JavaScript / TypeScript',
       'Run in Node.js or the browser.',
       'Terminal',
-      'npm install @ugas/runtime@0.16.0',
+      installRuntime,
       'Quickstart',
       'libraries/#js',
-      '-js',
+      js,
     ],
     [
       '◇',
       'Unity',
       'Import YAML packs as ScriptableObjects.',
       'Package Manager',
-      github + '-unity.git',
+      unityInstall,
       'Unity manual',
-      'https://www.jbltx.com/ugas-unity/',
-      '-unity',
+      unityManual,
+      unity,
     ],
   ]
   return `<section class="wrap catalog"><h1>Choose a runtime${dot}</h1><p class="intro">Use the same gameplay data in your engine or headless tests.</p>
   <div class="implementations">${configs
     .map(
-      ([mark, title, desc, label, cmd, action, url, suffix]) => `<div>
+      ([mark, title, desc, label, cmd, action, url, source]) => `<div>
     <div class="row"><strong class="brand-mark">${mark}</strong><div><h2>${title}</h2><p>${desc}</p></div></div>
     <div class="kicker">${label}</div><button class="command" data-action="command"><code>${cmd}</code>${icon('copy')}</button>
-    <div class="row">${link(url, action, 'btn paper')}${link(github + suffix, 'GitHub ↗')}</div></div>`,
+    <div class="row">${link(url, action, 'btn paper')}${link(source, 'GitHub ↗')}</div></div>`,
     )
     .join('')}</div>
     <div class="kicker">How it connects</div><div class="diagram">
       <button data-action="yaml">${icon('file-code')}UGAS data</button><i></i><div><a href="libraries/#js">JS runtime</a><a href="libraries/#unity">Unity runtime</a></div><i></i>
       <a href="manuals/">${icon('activity')}Gameplay state</a>
     </div>
-    <div class="row">${download}${link(docs + 'versions.json', 'Version index ↗')}</div>
-    <section class="lesson" id="js"><h2>JavaScript quickstart</h2><p>With Node 24+, extract the test case, install the runtime above and run <code>node check.mjs</code>. The fixture targets ${version}. In a browser, advance your controller every simulation step and read the current speed.</p><div class="row">${link(github + '-js', 'Runtime and conformance ↗')}${link('https://www.npmjs.com/package/@ugas/runtime', 'npm ↗')}${link('agents/#playtesting', 'Test guide')}</div></section>
-    <section class="lesson" id="unity"><h2>Unity setup</h2><p>Use Unity 6000.3 or newer. Add the Git URL in Package Manager, then choose Assets → UGAS → Import Spec Pack. Select a genre folder. Bind the controller assets to scene objects and use Speed to drive their motion. Check the package revision against your chosen spec before importing.</p><div class="row">${link(github + '-unity/tree/main/ci/conformance~', 'Conformance ↗')}${link('https://www.jbltx.com/ugas-unity/llms.txt', 'Unity agent index ↗')}</div></section>
+    <div class="row">${download}${link(specPackage, '@ugas/spec ↗')}${link(docs + 'versions.json', 'Version index ↗')}</div>
+    <section class="lesson" id="js"><h2>JavaScript quickstart</h2><p>With Node 24+, extract the test case, install the runtime above and run <code>node check.mjs</code>. The fixture targets ${version}. In a browser, advance your controller every simulation step and read the current speed.</p><div class="row">${link(playDocs + 'conformance.md', 'Conformance ↗')}${link(viewerGuide, 'Three.js viewer ↗')}${link('https://www.npmjs.com/package/@ugas/runtime', 'npm ↗')}${link('agents/#playtesting', 'Test guide')}</div></section>
+    <section class="lesson" id="unity"><h2>Unity setup</h2><p>Use Unity 6000.3 or newer. Add the Git URL in Package Manager, then choose Assets → UGAS → Import Spec Pack. Select a genre folder. Bind the controller assets to scene objects and use Speed to drive their motion. Check the package revision against your chosen spec before importing.</p><div class="row">${link(unity + '/ci/conformance~', 'Conformance ↗')}${link(unityManual + 'llms.txt', 'Unity agent index ↗')}</div></section>
     <section class="lesson"><div class="kicker">Integration ideas</div><h2>Beyond these runtimes</h2>
     <p>These are examples for building your own integrations. The two packages above provide the working implementations.</p>
     <div class="ideas">${[
@@ -295,7 +309,6 @@ function libraries() {
   </section>`
 }
 function benchmarks() {
-  const project = github + '-benchmark'
   return `<div class="wrap catalog">
     <section class="summary"><div><span class="sample kicker">Sample data</span><h1>Model benchmarks${dot}</h1>
     <p class="intro">How well do agents build and repair gameplay?</p>
@@ -304,9 +317,9 @@ function benchmarks() {
     <div class="between bench-options"><div class="tabs">${['Leaderboard', 'Task matrix', 'Run history'].map((s, i) => `<button data-view="${i}">${s}</button>`).join('')}</div>
     <select id="filter" aria-label="Filter task group"><option>All tasks</option><option>Authoring</option><option>Repair</option></select></div>
     <div id="scores"></div>
-    <p class="muted">Fictional models and scores for exploring the comparison. No published scores are included. ${link(project + '#current-state', 'Check publication status ↗')}</p>
+    <p class="muted">Fictional models and scores for exploring the comparison. No published scores are included. ${link(benchmark + '/published', 'Published records ↗')}</p>
     <section class="lesson" id="method"><h2>Methodology</h2><p>Authoring tasks start from a brief. Repair tasks start with a broken rule. The benchmark grades the submitted data against expected gameplay. Inspect which checks passed before comparing the totals.</p>
-    <p>This example uses the same 18 authoring and 12 repair tasks for every model. Pass rate divides passes by graded attempts. Token use, cost and wall time are illustrative medians per attempt. No unsupported tasks or runner errors are simulated.</p><div class="row">${link(project + '#grading', 'Grading protocol ↗')}${link(project, 'Task catalog ↗')}</div></section>
+    <p>This example uses the same 18 authoring and 12 repair tasks for every model. Pass rate divides passes by graded attempts. Token use, cost and wall time are illustrative medians per attempt. No unsupported tasks or runner errors are simulated.</p><div class="row">${link(benchmarkGuide + '#grading', 'Grading protocol ↗')}${link(benchmark + '/tasks', 'Task catalog ↗')}${link(benchmarkGuide + '#protocol', 'Run protocol ↗')}</div></section>
   </div>`
 }
 const playground =

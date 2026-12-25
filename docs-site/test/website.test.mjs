@@ -1,13 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, statSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { loadGame, gradeScenario } from '@ugas/runtime'
+import { loadGame, gradeScenario, runtimeInfo } from '@ugas/runtime'
 import { objects, example, createMover, version } from '../src/rules.js'
 import { batch, forecast, initial, baseline, field, firstDifference } from '../src/simulation.js'
 import { pages } from '../src/pages.js'
+import { pulseFiles, defaultRule, center } from '../src/pulse.js'
+import { github, unityInstall, unityManual } from '../src/project.js'
 
 test('all hosts double and return to their original speed at expiry', () => {
   for (const { base } of objects) {
@@ -70,6 +72,44 @@ test('the forecast and trials use different seeds and reproduce any driver', () 
   }
 })
 
+test('commands, briefs and exported games use the installed runtime and its spec', () => {
+  const { version: runtime, spec } = runtimeInfo()
+  const install = 'npm install @ugas/runtime@' + runtime
+  const conveyor = example(4)
+  const pulse = pulseFiles(defaultRule, center)
+  assert.ok(pages.libraries.html().includes(install))
+  assert.ok(pages.agents.html().includes(install))
+  assert.ok(conveyor['README.md'].includes(install))
+  assert.equal(JSON.parse(pulse['package.json']).dependencies['@ugas/runtime'], runtime)
+  assert.equal(JSON.parse(pulse['trials.json']).version, 'v' + spec)
+  for (const [name, file] of Object.entries({ ...conveyor, ...pulse })) {
+    if (name.endsWith('.yaml')) assert.ok(file.includes('/v' + spec + '/schemas/'), name)
+  }
+})
+
+test('source links resolve in the monorepo and the Unity command matches its package', (t) => {
+  // The downloadable website source also builds on its own.
+  if (!existsSync('../SPEC.adoc')) return t.skip('Standalone website checkout')
+  const manifest = JSON.parse(readFileSync('../packages/unity/package.json', 'utf8'))
+  assert.equal(unityInstall, manifest.repository.url + '?path=' + manifest.repository.directory)
+  assert.ok(pages.libraries.html().includes(unityInstall))
+  assert.equal(unityManual, manifest.documentationUrl)
+  const site = Object.values(pages)
+    .map((page) => page.html())
+    .join('\n')
+  const links = new Set(
+    Array.from(site.matchAll(/href="(https:\/\/github\.com\/jbltx\/[^"]+)"/g), (m) => m[1]),
+  )
+  for (const link of links) {
+    if (link === github) continue
+    assert.ok(link.startsWith(github + '/'), link)
+    const [, kind, branch, ...parts] = link.slice(github.length).split('#')[0].split('/')
+    assert.equal(branch, 'main', link)
+    const target = statSync(join('..', ...parts))
+    assert.equal(kind, target.isFile() ? 'blob' : 'tree', link)
+  }
+})
+
 test('release build respects the latest version, deep links and old versions', (t) => {
   const path = mkdtempSync(join(tmpdir(), 'ugas-site-'))
   t.after(() => rmSync(path, { recursive: true, force: true }))
@@ -84,6 +124,9 @@ test('release build respects the latest version, deep links and old versions', (
       .replace('<!-- VERSION_ROWS -->', '<a href="' + version + '/">Archived spec</a>'),
   )
   execFileSync(process.execPath, ['build.mjs', path], { cwd: process.cwd() })
+  const quickstart = readFileSync(join(path, 'agents/quickstart.md'), 'utf8')
+  assert.ok(quickstart.includes(github + '/blob/main/packages/js/docs/playtest.md'))
+  assert.ok(quickstart.includes('https://ugas.jbltx.com/' + version + '/SPEC.md'))
   for (const route of Object.keys(pages)) {
     const html = readFileSync(join(path, route, 'index.html'), 'utf8')
     assert.doesNotMatch(html, /%%\w+%%/)

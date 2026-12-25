@@ -10,7 +10,7 @@ import {
   validPlan,
   ruleset,
 } from './simulation.js'
-import { version } from './rules.js'
+import { version, runtimeVersion } from './rules.js'
 
 const symbols = [
   '<path d="M12 35H81L66 19M88 65H19L34 81" stroke-width="10"/>',
@@ -332,7 +332,7 @@ export function heist({ modal, read, save, notify, download }) {
             {
               ruleset,
               spec: version,
-              runtime: '0.16.0',
+              runtime: runtimeVersion,
               plan,
               effect: field(plan),
               pinned,

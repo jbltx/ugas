@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { version, brief } from './src/rules.js'
+import { playDocs, skills } from './src/project.js'
 import { resolveShot } from './src/pulse.js'
 import { pages, masthead, footer, icon } from './src/pages.js'
 
@@ -93,7 +94,12 @@ current Speed at 0, 4.9, 5.0 and 5.1 s. Expected values are 5, 10, 5 and 5.
 Use the @ugas/runtime CLI to validate and grade. Return the scenario and grade,
 including the first divergent step on failure.
 
-https://ugas.jbltx.com/llms.txt
-https://github.com/jbltx/ugas-js/blob/main/docs/playtest.md
+## Resources
+
+- Specification index — https://ugas.jbltx.com/llms.txt
+${skills.map(({ label, name, url }) => `- ${label} with ${name} — ${url}`).join('\n')}
+- Playtesting — ${playDocs}playtest.md
+- Grading — ${playDocs}grading.md
+- Replay — ${playDocs}replay.md
 `,
 )

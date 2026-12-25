@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate'
-import { brief, createMover, example, version, objects } from './rules.js'
+import { brief, createMover, example, version, runtimeVersion, objects } from './rules.js'
 import { animate } from './worlds.js'
 import { benchmarks } from './benchmarks.js'
 import { heist } from './heist.js'
@@ -117,6 +117,12 @@ const index = [
   ]),
   ['Agent guide', 'Copy a test brief', 'agents/', 'speed duration playtest AI skills llms'],
   ['Agent guide', 'Validation and grading', 'agents/#validation', 'error invalid schema reference tests'],
+  [
+    'Agent guide',
+    'Agent skills',
+    'agents/#agent-skills',
+    'ugas-schema-author gameplay-creator-assistant ugas-harness',
+  ],
   ['Libraries', 'JavaScript / TypeScript', 'libraries/#js', 'node npm runtime Godot Blender Unreal'],
   ['Libraries', 'Unity', 'libraries/#unity', 'C# engine runtime'],
   ['Benchmarks', 'Compare models', 'benchmarks/', 'cost agent task scores matrix repair authoring'],
@@ -250,7 +256,7 @@ function assignment() {
   const task =
     scene === 1
       ? brief(seconds)
-      : `Apply the shared SpeedBoost to ${name} for ${seconds} s. Check Speed before, during and at expiry. Expect ${objects[scene].base}, ${2 * objects[scene].base} and ${objects[scene].base} m/s. Use ${version} and @ugas/runtime 0.16.0. Report inputs and observed values. Adapt the conveyor reference files below.`
+      : `Apply the shared SpeedBoost to ${name} for ${seconds} s. Check Speed before, during and at expiry. Expect ${objects[scene].base}, ${2 * objects[scene].base} and ${objects[scene].base} m/s. Use ${version} and @ugas/runtime ${runtimeVersion}. Report inputs and observed values. Adapt the conveyor reference files below.`
   const files = Object.entries(example(seconds))
     .map(([path, text]) => `## ${path}\n\n${text}`)
     .join('\n\n')

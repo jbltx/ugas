@@ -1,6 +1,7 @@
 import { ControllerGroup, GameplayController } from '@ugas/runtime'
 import { stringify } from 'yaml'
-import { version } from './rules.js'
+import { version, runtimeVersion } from './rules.js'
+import site from '../package.json' with { type: 'json' }
 
 // One unit per square. A host supplies only the positions and Color tags.
 // Each press starts a fresh encounter, so the marks last until the scene resets.
@@ -129,7 +130,11 @@ export function pulseFiles(rule, origin, run = sweep(rule)) {
     }),
     'trials.json': JSON.stringify(inputs, null, 2),
     'package.json': JSON.stringify(
-      { private: true, type: 'module', dependencies: { '@ugas/runtime': '0.16.0', yaml: '2.9.1' } },
+      {
+        private: true,
+        type: 'module',
+        dependencies: { '@ugas/runtime': runtimeVersion, yaml: site.dependencies.yaml },
+      },
       null,
       2,
     ),

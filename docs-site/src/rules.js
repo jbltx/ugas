@@ -1,8 +1,11 @@
-import { GameplayController } from '@ugas/runtime'
+import { GameplayController, runtimeInfo } from '@ugas/runtime'
 import { stringify } from 'yaml'
 
 // The downloadable fixture and the live example run against this same schema.
-export const version = 'v1.0.0-draft.37'
+const runtime = runtimeInfo()
+export const version = 'v' + runtime.spec
+export const runtimeVersion = runtime.version
+export const installRuntime = 'npm install @ugas/runtime@' + runtimeVersion
 const entity = (type, name, fields) => ({
   $schema: `https://ugas.jbltx.com/${version}/schemas/${type}.json`,
   name,
@@ -43,7 +46,7 @@ export function createMover(base, seconds) {
 export function brief(seconds) {
   return `Apply a temporary ×2 speed multiplier to the conveyor for ${seconds} s. Its base Speed must remain 5 m/s.
 Verify 5 m/s before activation, 10 m/s at ${seconds - 0.1} s and 5 m/s again at ${seconds + 0.1} s.
-Use UGAS ${version} and @ugas/runtime 0.16.0. Validate the entity files, run the test and report expected and observed values. Include the input files to reproduce the result.`
+Use UGAS ${version} and @ugas/runtime ${runtimeVersion}. Validate the entity files, run the test and report expected and observed values. Include the input files to reproduce the result.`
 }
 
 export function example(seconds) {
@@ -86,7 +89,7 @@ ${brief(seconds)}
 
 In this directory, using Node 24 or newer, run
 
-    npm install @ugas/runtime@0.16.0
+    ${installRuntime}
     npx ugas-play validate .
     node check.mjs
 
