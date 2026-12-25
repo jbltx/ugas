@@ -1,0 +1,51 @@
+name: js-ci
+
+# CI for the JavaScript runtime and viewer in packages/js.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/js/**"
+      - ".github/workflows/js-ci.yml"
+  pull_request:
+    paths:
+      - "packages/js/**"
+      - ".github/workflows/js-ci.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: packages/js
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: packages/js/package.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24.4
+          cache: pnpm
+          cache-dependency-path: packages/js/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Build and check the standalone replay page
+        run: |
+          pnpm build:replay
+          pnpm check:replay
+      - name: Build the replay page into the runtime package and check the tarball
+        run: |
+          pnpm build:package
+          pnpm check:package
+      - run: pnpm -s conformance
+      - name: Smoke check the built package
+        run: pnpm --filter @ugas/runtime smoke
+      - name: List the package tarball
+        run: pnpm --filter @ugas/runtime pack:dry

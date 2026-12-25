@@ -1,0 +1,14 @@
+<!-- Docs-only reference assembly for the DOTS package types the Dots assembly uses. fetch-refs.sh builds it
+     into .refs/dll so DocFX resolves those types as external references, like UnityEngine. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>Unity.DotsDocStubs</AssemblyName>
+    <Nullable>disable</Nullable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine" HintPath="$(UnityRefsDir)UnityEngine.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+tags:
+  - tag: State.Alive
+    description: Entity is alive and active
+    allowMultiple: false
+  - tag: Spawn.Player
+    description: Spawn point usable by the player
+    allowMultiple: false
+  - tag: Ability.Melee.Strike
+    description: The Strike melee ability
+    allowMultiple: false
+  - tag: Cooldown.Strike
+    description: Strike is on cooldown
+    allowMultiple: false
