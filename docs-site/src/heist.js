@@ -49,6 +49,16 @@ export function heist({ modal, read, save, notify, download }) {
     replay,
     drag
   const persist = () => save(ruleset, JSON.stringify({ plan, pinned, seed }))
+  function hint(run) {
+    if (run.failed === null) return 'Try the same plan with the next driver.'
+    const last = run.trace.at(-1)
+    if (run.failed !== plan.target) return 'Try targeting the ' + last.target.toLowerCase() + '.'
+    if (last.result === 'Watchdog alarm')
+      return 'Try a shorter pulse or a smaller radius to avoid the watchdog.'
+    if (!last.range) return 'The field expired before the truck arrived. Try a longer pulse.'
+    if (last.distance > last.range) return 'The truck passed outside the field. Try increasing the radius.'
+    return 'This sensor saw through the trick. Try a different card.'
+  }
   function change(update) {
     undo.push(plan)
     plan = { ...plan, ...update }
@@ -65,6 +75,7 @@ export function heist({ modal, read, save, notify, download }) {
       `<p>${describe(plan)}</p><h3>${outcome(run)}</h3>
     ${run.trace.map((t) => `<p><b>${t.target} · ${t.result}</b><br>Arrival ${t.arrival} s after trigger · distance ${t.distance} m · active range ${t.range} m</p>`).join('')}
     <p>First difference from ${pinned ? 'pinned plan' : 'baseline'}<br><b>${firstDifference(run, reference)}</b> · ${outcome(reference)}</p>
+    <p>${hint(run)}</p>
     <div class="row">${control('take-' + run.seed, 'Take over', 'btn')}${control('replay-' + run.seed, 'Replay', 'link')}</div>`,
     )
   }
@@ -157,6 +168,11 @@ export function heist({ modal, read, save, notify, download }) {
     const length = [0.39, 0.69, 0.91][attempt.failed ?? 2]
     const time = matchMedia('(prefers-reduced-motion: reduce)').matches ? 10 : 3600 * length
     const truck = $('.truck')
+    document.querySelectorAll('.sensor').forEach((t, i) => {
+      t.classList.remove('alarm', 'clear')
+      t.querySelector('span').textContent = targets[i]
+    })
+    $('.board-tools small').textContent = directions[plan.move]
     $('#status').textContent = driver(seed) + ' · Crossing…'
     replay = truck.animate(
       [
@@ -167,7 +183,13 @@ export function heist({ modal, read, save, notify, download }) {
     )
     timer = setTimeout(() => {
       result = outcome(attempt)
-      $('#status').textContent = result
+      $('#status').innerHTML = control('inspect-' + seed, result + ' ↗', 'link')
+      $('.board-tools small').textContent = hint(attempt)
+      attempt.trace.forEach((step, i) => {
+        const sensor = document.querySelector('.sensor.target' + i)
+        sensor.classList.add(i === attempt.failed ? 'alarm' : 'clear')
+        sensor.querySelector('span').textContent = step.result
+      })
       $('.attempt [data-game=run]').textContent = 'Replay'
       replay = null
     }, time)
@@ -221,8 +243,13 @@ export function heist({ modal, read, save, notify, download }) {
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button')
     if (!b) return
-    if (b.hasAttribute('data-card')) return playCard(+b.dataset.card, plan.target)
-    if (b.hasAttribute('data-target')) return playCard(plan.move, +b.dataset.target)
+    if (b.hasAttribute('data-card') || b.hasAttribute('data-target')) {
+      const card = b.hasAttribute('data-card')
+      const key = card ? 'card' : 'target'
+      playCard(card ? +b.dataset.card : plan.move, card ? plan.target : +b.dataset.target)
+      if (!e.detail) game.querySelector('[data-' + key + '="' + b.dataset[key] + '"]').focus()
+      return
+    }
     if (!b.dataset.game) return
     const [action, value] = b.dataset.game.split('-')
     const focus = b.dataset.game
@@ -283,9 +310,14 @@ export function heist({ modal, read, save, notify, download }) {
         seed = +value
         persist()
         $('#modal').close()
-        location.hash = 'board'
-        if (action === 'replay') window.addEventListener('hashchange', run, { once: true })
-        else notify(driver(seed) + ' ready. Edit the plan and run again.')
+        if (route() === 'board') {
+          render()
+          if (action === 'replay') run()
+        } else {
+          if (action === 'replay') window.addEventListener('hashchange', run, { once: true })
+          go('board')
+        }
+        if (action === 'take') notify(driver(seed) + ' ready. Edit the plan and run again.')
         break
       case 'data':
         modal(

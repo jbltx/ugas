@@ -171,7 +171,7 @@ function sync() {
   all('[data-step]').forEach(
     (el) => (el.disabled = seconds + +el.dataset.step > 10 || seconds + +el.dataset.step < 1),
   )
-  all('a[href*="manuals/?"],a[href="agents/"],a[href="manuals/"]').forEach((el) => {
+  all('a[href*="manuals/?"],a[href*="agents/?"],a[href="agents/"],a[href="manuals/"]').forEach((el) => {
     const url = new URL(el.href)
     url.searchParams.set('seconds', seconds)
     el.href = url
@@ -210,7 +210,8 @@ all('[data-step]').forEach(
       remaining = 0
       const url = new URL(location.href)
       url.searchParams.set('seconds', seconds)
-      history.replaceState(null, '', url)
+      // A downloaded file cannot rewrite its query string in every browser.
+      if (location.protocol !== 'file:') history.replaceState(null, '', url)
       sync()
     }),
 )

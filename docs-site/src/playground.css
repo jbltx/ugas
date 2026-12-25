@@ -141,6 +141,15 @@
   border-color: var(--red);
   background: #ae150b;
 }
+.board .sensor.clear span {
+  color: black;
+  background: white;
+  border-color: white;
+}
+.sensor.alarm span {
+  background: #bf140c;
+  box-shadow: 0 0 24px #ef1408;
+}
 .zone {
   position: absolute;
   translate: -50% -50%;

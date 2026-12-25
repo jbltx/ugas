@@ -27,6 +27,26 @@ for (const [pkg, name, weight] of [
   cpSync(folder + '/LICENSE', join(assets, name + '-license.txt'))
 }
 cpSync('node_modules/lucide-static/LICENSE', join(assets, 'lucide-license.txt'))
+const bundled = [
+  '@ugas/runtime',
+  '@ugas/spec',
+  'yaml',
+  'ajv',
+  'fast-deep-equal',
+  'fast-uri',
+  'json-schema-traverse',
+  'require-from-string',
+  'fflate',
+]
+writeFileSync(
+  join(assets, 'licenses.txt'),
+  bundled
+    .map((name) => {
+      const file = name === 'require-from-string' ? 'license' : 'LICENSE'
+      return name + '\n' + readFileSync(join('node_modules', name, file), 'utf8')
+    })
+    .join('\n\n'),
+)
 await build({
   absWorkingDir: process.cwd(),
   entryPoints: ['src/app.js', 'src/site.css'],
