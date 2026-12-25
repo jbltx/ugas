@@ -108,7 +108,8 @@ all('[data-theme-choice]').forEach(
 )
 const docs = root.dataset.spec
 const index = [
-  ['Experiment', 'One pulse, three games', './#pulse', 'tags chess freight orbit area radius requireTags 3D'],
+  ['Experiment', 'Fix friendly fire', './#pulse', 'tags chess area radius requireTags 3D replay'],
+  ['Playtest', 'Balance history', './#why', 'benchmark stats metrics trends experiments csv shots'],
   ['Playground', 'The Impossible Heist', 'playground/heist/', 'simulation play game forecast vault'],
   ['Playground', 'Compare futures', 'playground/heist/#futures', 'branch escape'],
   ['Playground', 'Run 100 trials', 'playground/heist/#trials', 'seeds replay game'],
@@ -272,7 +273,7 @@ function assignment() {
   const task =
     scene === 1
       ? brief(seconds)
-      : `Apply the shared SpeedBoost to ${name} for ${seconds} s. Check Speed before, during and at expiry. Expect ${objects[scene].base}, ${2 * objects[scene].base} and ${objects[scene].base} m/s. Use ${version} and @ugas/runtime ${runtimeVersion}. Report inputs and observed values. Adapt the conveyor reference files below.`
+      : `Apply SpeedBoost to ${name} for ${seconds} s. Check Speed before, during and at expiry. Expect ${objects[scene].base}, ${2 * objects[scene].base} and ${objects[scene].base} m/s. Use ${version} and @ugas/runtime ${runtimeVersion}. Report inputs and observed values. Adapt the conveyor reference files below.`
   const files = Object.entries(example(seconds))
     .map(([path, text]) => `## ${path}\n\n${text}`)
     .join('\n\n')
@@ -328,4 +329,4 @@ window.addEventListener('hashchange', section)
 if (page === 'benchmarks') benchmarks({ actions, download, modal })
 if (page === 'heist') heist({ modal, read, save, notify, download })
 
-export { copy, modal, download, notify }
+export { copy, modal, download, notify, read, save }

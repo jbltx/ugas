@@ -2,8 +2,7 @@ import * as T from 'three'
 import { studio, base, model } from './models.js'
 import { pieces } from './pulse.js'
 
-const tau = 2 * Math.PI,
-  clamp = (n) => Math.min(1, Math.max(n, 0))
+const clamp = (n) => Math.min(1, Math.max(n, 0))
 const frac = (n) => n - Math.floor(n)
 const noise = (n) => frac(Math.sin(n * 17.467 + 4.97) * 57678)
 function radial() {
@@ -80,11 +79,9 @@ function unit(item) {
   shadow.position.y = 0.021
   const halo = hoop(g, 0xff2210, 0.083)
   halo.position.y = 0.034
-  halo.scale.setScalar(item.kind === 'Freight' ? 0.68 : 0.467)
+  halo.scale.setScalar(0.467)
   const light = pool(g, 0xff1609, 1.65)
   light.position.y = 0.028
-  const trail = beam(g, 0xff5438, 0.41)
-  const travel = beam(g, 0xffebe3, 0.038)
   // The miniature moves separately from its projected contact shadow.
   g.add(body)
   body.children.forEach((mesh) => {
@@ -92,8 +89,6 @@ function unit(item) {
   })
   const [x, , z] = item.anchor
   g.position.set(x, 0, z)
-  const space = item.kind === 'Orbit',
-    cargo = item.kind === 'Freight'
   return {
     group: g,
     body,
@@ -102,53 +97,24 @@ function unit(item) {
         dz = z - origin[1],
         distance = Math.hypot(dx, dz)
       const t = marked && age !== null ? Math.max(0, age - distance * 0.108) : 0
-      const lift = space ? 0.48 + 0.05 * Math.sin(time * 2 + x) : 0
-      body.position.set(0, lift, 0)
-      body.rotation.set(0, space ? -0.29 : 0, 0)
-      body.scale.setScalar(1)
+      body.position.set(0, 0, 0)
+      body.rotation.set(0, 0, 0)
       body.visible = t < 1.42
       halo.visible = marked
       light.visible = marked && t < 0.23
       halo.material.opacity = t > 0.23 ? 0.38 : 0.8 + 0.18 * Math.sin(time * 4 + x)
       light.material.opacity = 0.7
-      shadow.material.opacity = (space ? 0.62 : 1) * clamp(1 - t * 3.5)
-      trail.visible = travel.visible = false
+      shadow.material.opacity = clamp(1 - t * 3.5)
       if (t <= 0 || !body.visible) return
-      if (cargo) {
-        const y = 11 * t * t
-        body.position.y = y
-        body.rotation.y = t * 0.5
-        trail.visible = travel.visible = true
-        trail.position.y = travel.position.y = 5 + y
-        trail.scale.y = travel.scale.y = 10
-        trail.material.opacity = clamp(0.6 - t * 0.88)
-        travel.material.opacity = clamp(1 - t)
-      } else if (space) {
-        const s = t * t * t * 32
-        body.position.add(new T.Vector3(0.31 * s, t * 0.65, -s))
-        body.rotation.x = 0.2 * t
-        body.rotation.z = t * 1.25
-        body.scale.z = 1 + 5 * t * t
-        travel.visible = trail.visible = true
-        for (const part of [travel, trail]) {
-          const end = body.position.clone().add(new T.Vector3(0, -lift, 0))
-          part.position.copy(end).multiplyScalar(0.5)
-          part.position.y += lift
-          part.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), end.clone().normalize())
-          part.scale.set(0.49, end.length, 0.49)
-          part.material.opacity = clamp(1 - t * 1.34) * (part === travel ? 1 : 0.39)
-        }
-      } else {
-        const direction = distance ? Math.atan2(dz, dx) : 1.14
-        const range = t * (6.6 + distance * 0.95)
-        // Ballistic arc with gravity, radial impulse and spin around the tangent.
-        body.position.set(
-          range * Math.cos(direction),
-          t * (7.2 - distance * 0.47) - 8.4 * t * t,
-          range * Math.sin(direction),
-        )
-        body.rotation.set(Math.sin(direction) * t * 7.45, t * 3, -Math.cos(direction) * t * 7.45)
-      }
+      const direction = distance ? Math.atan2(dz, dx) : 1.14
+      const range = t * (6.6 + distance * 0.95)
+      // Ballistic arc with gravity, radial impulse and spin around the tangent.
+      body.position.set(
+        range * Math.cos(direction),
+        t * (7.2 - distance * 0.47) - 8.4 * t * t,
+        range * Math.sin(direction),
+      )
+      body.rotation.set(Math.sin(direction) * t * 7.45, t * 3, -Math.cos(direction) * t * 7.45)
     },
   }
 }
@@ -202,33 +168,16 @@ export function createArena(canvas, context) {
   const burst = dust(emitter)
   const cast = new T.Raycaster()
   const floor = new T.Plane(new T.Vector3(0, 1, 0), 0)
-  const layouts = new Map()
-  let actors = [],
-    platform,
-    world,
-    aspect
-  function setGame(game) {
-    if (world === game) return
-    if (platform) scene.remove(platform)
-    for (const actor of actors) scene.remove(actor.group)
-    world = game
-    platform = base(game.name)
-    if (!layouts.has(game))
-      layouts.set(
-        game,
-        pieces(game).map((p) => ({ id: p.id, ...unit(p) })),
-      )
-    actors = layouts.get(game)
-    scene.add(platform, ...actors.map((a) => a.group))
-  }
+  const actors = pieces.map((p) => ({ id: p.id, ...unit(p) }))
+  scene.add(base(), ...actors.map((a) => a.group))
+  let aspect
   function resize(w, h) {
     renderer.setSize(w, h, false)
     aspect = w / h
   }
-  function draw({ game, origin, rule, hits, age = null, time = 0, yaw = 0 }) {
-    setGame(game)
+  function draw({ origin, rule, hits, age = null, time = 0, yaw = 0 }) {
     const blast = age === null ? 0 : Math.pow(clamp(1 - age * 1.52), 2)
-    const zoom = game.name === 'Orbit' ? 9.95 : game.name === 'Freight' ? 11.94 : 11.3
+    const zoom = 11.3
     const width = Math.max(zoom, aspect * 7.42)
     const half = (width / 2) * (1 + blast * 0.036)
     Object.assign(camera, { left: -half, right: half, top: half / aspect, bottom: -half / aspect })

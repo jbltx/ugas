@@ -1,17 +1,20 @@
 import { zipSync, strToU8 } from 'fflate'
 import { stringify } from 'yaml'
-import { modal, download, copy } from './app.js'
+import { modal, download, copy, read, save } from './app.js'
+import { runtimeVersion, version } from './rules.js'
 import {
   center,
   defaultRule,
   definition,
-  games,
+  benchmark,
+  historyLimit,
+  historyCsv,
+  restoreEdits,
   origins,
   pieces,
   play,
   pulseFiles,
   square,
-  sweep,
 } from './pulse.js'
 import { createArena } from './arena.js'
 
@@ -21,13 +24,60 @@ const board = $('#arena')
 if (board) mount()
 
 function mount() {
+  // Persist inputs only. Scores are always recomputed by the installed runtime.
+  const storeKey = `pulse-board-v1-${runtimeVersion}-${version}`
+  const original = { id: 0, rule: defaultRule, result: benchmark(defaultRule) }
+  let edits = []
+  try {
+    edits = restoreEdits(read(storeKey)).map((edit) => ({ ...edit, result: benchmark(edit.rule) }))
+  } catch {
+    /* Ignore unreadable local data. */
+  }
+  let selected = original,
+    comparison = edits.at(-1)
   let rule = { ...defaultRule },
-    current = 0,
     origin = center
-  let shots,
+  let shot,
     started = null,
     adviceAction,
     seen = false
+  const name = (run) => (run.id === 0 ? 'Original' : 'Edit ' + run.id)
+  const runs = () => [original, ...edits]
+  const meter = (value) =>
+    `<span class="meter-value"><i style="--share:${(100 * value) / origins.length}%"></i>${value}</span>`
+  function renderHistory() {
+    const { friendly, clean, redHits } = selected.result
+    const current = $('[data-pulse=edited]')
+    current.hidden = !comparison
+    if (comparison) current.textContent = name(comparison)
+    current.setAttribute('aria-pressed', selected !== original)
+    $('[data-pulse=original]').setAttribute('aria-pressed', selected === original)
+    $('#impact').textContent =
+      selected === original
+        ? friendly + '/49 hit white'
+        : `${original.result.friendly} → ${friendly} hit white`
+    const total = original.result.redHits
+    const trend =
+      redHits === total
+        ? `Total red hits held steady at ${total}.`
+        : `Total red hits ${redHits > total ? 'rose' : 'fell'} from ${total} to ${redHits}.`
+    $('#explain').textContent =
+      selected === original
+        ? `The original pulse hits white from ${friendly} squares. Try Red only, then widen the radius to change how many shots clear the board.`
+        : `Shots hitting white went from ${original.result.friendly} to ${friendly}. Clean shots went from ${original.result.clean} to ${clean}. ${trend}`
+    $('#run-list').innerHTML = runs()
+      .map(
+        (run) =>
+          `<button class="run-row" data-run="${run.id}" aria-pressed="${selected === run}" aria-label="Replay ${name(run)}, radius ${run.rule.radius}, ${run.rule.redOnly ? 'red only' : 'all targets'}, ${run.result.friendly} hit white, ${run.result.clean} clean">
+        <span>${name(run)}<small>${run.rule.redOnly ? 'Red only' : 'All'} · ${run.rule.radius.toFixed(1)}</small></span>
+        ${meter(run.result.friendly)}${meter(run.result.clean)}
+      </button>`,
+      )
+      .join('')
+    const list = $('#run-list')
+    const active = list.querySelector('[aria-pressed=true]')
+    list.scrollTop = active.offsetTop - list.clientHeight + active.offsetHeight
+  }
   let running = true,
     visible = true,
     needsFrame = true,
@@ -67,37 +117,30 @@ function mount() {
     finished = false
   function frame(now) {
     requestAnimationFrame(frame)
-    if (!visible || !shots) return
+    if (!visible || !shot) return
     const age = started === null ? null : reduce.matches ? 2 : Math.max(0, now - started) / 1580
     const action = age !== null && age < 2
-    if (!action && age !== null && finished && !needsFrame && games[current].name !== 'Orbit') return
+    if (!action && age !== null && finished && !needsFrame) return
     finished = age !== null && !action
     if (!needsFrame && !action && (!running || reduce.matches || now - previous < 40)) return
     if (running && !reduce.matches) ambient += Math.min(0.05, (now - previous) / 1000)
     previous = now
     needsFrame = false
-    arena.draw({ game: games[current], origin, rule, hits: shots[current].ids, age, time: ambient })
+    arena.draw({ origin, rule, hits: shot.ids, age, time: ambient })
   }
   function update(fire = false) {
-    shots = games.map((game) => play(game, rule, origin))
+    shot = play(rule, origin)
     seen = seen || fire
     finished = false
     started = fire ? performance.now() : null
     needsFrame = true
-    const game = games[current],
-      shot = shots[current],
-      passes = shots.filter((s) => s.pass).length
     const key = square(origin)
     $('#cast span').textContent = fire ? 'Replay' : 'Fire pulse'
-    $('#progress').textContent = seen ? `${passes}/3 clear` : '1 rule · 3 games'
+    $('#progress').textContent = 'Aim ' + key
     board.setAttribute(
       'aria-label',
-      `${game.name}, aiming at ${key}. ${shot.red} red and ${shot.white} white in range. Arrow keys to aim, Enter to fire.`,
+      `Aiming at ${key}. ${shot.red} red and ${shot.white} white in range. Arrow keys to aim, Enter to fire.`,
     )
-    all('[data-world]').forEach((el, i) => {
-      el.setAttribute('aria-pressed', i === current)
-      el.querySelector('span').textContent = seen && shots[i].pass ? '✓' : ''
-    })
     all('[data-filter-red]').forEach((el) =>
       el.setAttribute('aria-pressed', (el.dataset.filterRed === 'yes') === rule.redOnly),
     )
@@ -109,49 +152,29 @@ function mount() {
     if (!fire) {
       $('#objective').textContent = seen
         ? `${key} · ${shot.red} red and ${shot.white} white will move.`
-        : `${game.verb} all red ${game.noun}. Spare white.`
+        : 'Knock out every red piece. Spare white.'
       advice.hidden = true
     } else if (shot.white) {
-      $('#objective').textContent =
-        current === 0 && shot.ids.includes('white-1')
-          ? 'Your king went flying too.'
-          : `${shot.white} white ${shot.white === 1 ? 'object' : 'objects'} ${game.past} too.`
+      $('#objective').textContent = shot.ids.includes('white-1')
+        ? 'Your king went flying too.'
+        : `${shot.white} white ${shot.white === 1 ? 'piece' : 'pieces'} hit.`
       advice.textContent = 'Try Red only →'
       adviceAction = () => change({ redOnly: true })
     } else if (shot.missed) {
       $('#objective').textContent =
-        `${shot.missed} red ${shot.missed === 1 ? 'target' : 'targets'} out of reach.`
+        `${shot.missed} red ${shot.missed === 1 ? 'piece' : 'pieces'} out of reach.`
       if (rule.radius < 4) {
         advice.textContent = 'Widen pulse →'
         adviceAction = () => change({ radius: rule.radius + 0.5 })
       } else {
         advice.textContent = 'Aim at center →'
-        adviceAction = () => {
-          origin = center
-          update(true)
-        }
+        adviceAction = () => replay(selected, center)
       }
-    } else if (passes < 3) {
-      const next = shots.findIndex((s) => !s.pass)
-      $('#objective').textContent = `All ${shot.red} reds ${game.past}. White safe.`
-      advice.textContent = `Try ${games[next].name} →`
-      adviceAction = () => switchWorld(next)
     } else {
-      $('#objective').textContent = 'One rule cleared all three games.'
-      advice.textContent = 'See the proof →'
+      $('#objective').textContent = `All five reds cleared. White safe.`
+      advice.textContent = 'Compare shots →'
       adviceAction = trials
     }
-    $('#report-title').textContent = `${fire ? 'Results' : 'Prediction'} at ${key} · ${passes} of 3 clear`
-    $('#game-summary').innerHTML = games
-      .map(
-        (g, i) => `<button data-jump="${i}">
-      <strong>${g.name} →</strong><span>${shots[i].red}/5 red · ${shots[i].white} white</span>
-      <small>${g.reaction}</small></button>`,
-      )
-      .join('')
-    $('#explain').textContent = rule.redOnly
-      ? 'Color.Red is required in every game. White objects stay put, even inside the ring.'
-      : 'The tag list is empty. Everything in range gets marked, including white objects.'
     $('[data-pulse=toggle]').textContent = rule.redOnly ? 'Remove Color.Red' : 'Require Color.Red'
     code($('#live-rule'), false)
   }
@@ -167,25 +190,34 @@ function mount() {
     }
   }
   function change(fields) {
-    Object.assign(rule, fields)
-    update(true)
+    const next = { ...rule, ...fields }
+    if (next.radius === selected.rule.radius && next.redOnly === selected.rule.redOnly) {
+      renderHistory()
+      update(true)
+      return
+    }
+    const run = { id: (edits.at(-1)?.id ?? 0) + 1, time: Date.now(), rule: next, result: benchmark(next) }
+    edits = [...edits, run].slice(-historyLimit)
+    save(storeKey, JSON.stringify(edits.map(({ id, time, rule }) => ({ id, time, rule }))))
+    replay(run, origin, false)
   }
-  function switchWorld(i) {
-    current = i
-    update(true)
-  }
-  function jump(i, point) {
-    if ($('#modal').open) $('#modal').close()
-    current = i
+  function replay(run, point, jump = false) {
+    selected = run
+    if (run !== original) comparison = run
+    rule = { ...run.rule }
     origin = point
-    $('#pulse').scrollIntoView({ block: 'center' })
-    board.focus({ preventScroll: true })
+    if ($('#modal').open) $('#modal').close()
+    if (jump) {
+      $('#pulse').scrollIntoView({ block: 'center' })
+      board.focus({ preventScroll: true })
+    }
+    renderHistory()
     update(true)
   }
   function inspect() {
     modal(
       'Inside the pulse',
-      `<p>UGAS checks distance and tags at ${square(origin)}. It marks ${shots[current].ids.length} of 10 objects. ${games[current].reaction}</p>
+      `<p>UGAS checks distance and tags at ${square(origin)}. It marks ${shot.ids.length} of 10 pieces. The board knocks off each marked piece.</p>
       <pre id="full-rule"></pre>
       <p>The mark lasts until the game resets. Every shot starts from the original layout.</p>
       <div class="row"><button class="btn" data-pulse="toggle">${rule.redOnly ? 'Allow all targets' : 'Require Color.Red'}</button>
@@ -194,40 +226,47 @@ function mount() {
     code($('#full-rule'), true)
   }
   function trials() {
-    const runs = sweep(rule)
-    const passes = runs.flat().filter((r) => r.pass).length
+    const versions = comparison ? [original, comparison] : [original]
+    const point = origins.findIndex((pos) => square(pos) === square(origin))
     modal(
-      `${passes} clean shots out of 147`,
-      `<p>49 aim points per game, tested locally with the UGAS runtime. A clean shot marks all five red objects and no white ones.</p>
-    <div class="trial-maps">${runs
-      .map(
-        (group, i) =>
-          `<div><b>${games[i].name} · ${group.filter((s) => s.pass).length}/49</b><div class="trial-map">${group
+      'Replay a shot',
+      `<p>Choose any square to replay it on the board. Each map uses the same 49 aim points.</p>
+       <div class="trial-maps">${versions
+         .map((run) => {
+           const aim = run.result.shots[point]
+           return `<div><b>${name(run)} · ${run.result.clean}/49 clean</b>
+          <small>${run.rule.redOnly ? 'Red only' : 'All'} · Radius ${run.rule.radius.toFixed(1)}</small>
+          <div class="trial-map">${run.result.shots
             .map((s, j) => {
-              const label = `${games[i].name} ${square(origins[j])} · ${s.red} red, ${s.white} white`
-              return `<button data-aim="${j}" data-layout="${i}" aria-label="${label}" title="${label}" class="${s.pass ? 'clean' : s.white ? 'wild' : ''}">${s.pass ? '✓' : s.white ? '×' : '·'}</button>`
+              const label = `${name(run)} ${square(origins[j])} · ${s.red} red, ${s.white} white`
+              return `<button data-aim="${j}" data-run="${run.id}" aria-label="${label}" title="${label}" aria-current="${j === point}" class="${s.pass ? 'clean' : s.white ? 'wild' : ''}">${s.pass ? '✓' : s.white ? '×' : '·'}</button>`
             })
-            .join('')}</div></div>`,
-      )
-      .join('')}</div>
-    <p>✓ Clean &nbsp; × White hit &nbsp; · Red missed</p>
-    <p>Select a square to replay it. ${!rule.redOnly ? 'Try requiring Color.Red to protect white objects.' : 'Try changing the radius and testing again.'}</p>
-    <div class="row"><button class="btn" data-pulse="pack">Download playtest</button><button class="link" data-pulse="brief">Copy agent brief</button></div>`,
+            .join('')}</div><p>${square(origin)} · ${aim.red} red, ${aim.white} white</p></div>`
+         })
+         .join('')}</div>
+       <p>✓ Clean &nbsp; × White hit &nbsp; · Red missed</p>
+       <div class="row"><button class="btn" data-pulse="pack">Download ${name(selected).toLowerCase()}</button><button class="link" data-pulse="brief">Copy agent brief</button></div>`,
     )
   }
   const actions = {
     fire: () => update(true),
     inspect,
     sweep: trials,
+    original: () => replay(original, origin),
+    edited: () => replay(comparison, origin),
+    csv: () => download('pulse-history.csv', historyCsv(runs()), 'text/csv'),
     reset: () => {
+      selected = original
       rule = { ...defaultRule }
       origin = center
       seen = false
+      renderHistory()
       update()
     },
     toggle: () => {
-      if ($('#modal').open) $('#modal').close()
+      const fromModal = $('#modal').open
       change({ redOnly: !rule.redOnly })
+      if (fromModal) board.focus()
     },
     motion: () => {
       running = !running
@@ -258,14 +297,19 @@ function mount() {
     if (!b) return
     const d = b.dataset
     if (d.pulse) actions[d.pulse]()
-    if (d.world !== undefined) switchWorld(+d.world)
     if (d.filterRed) change({ redOnly: d.filterRed === 'yes' })
-    if (d.jump !== undefined) jump(+d.jump, origin)
-    if (d.aim !== undefined) jump(+d.layout, origins[+d.aim])
+    if (d.run !== undefined)
+      replay(
+        runs().find((run) => run.id === +d.run),
+        origins[d.aim] ?? origin,
+        true,
+      )
   })
   $('#advice').onclick = () => adviceAction?.()
   $('#range').oninput = (e) => {
     rule.radius = +e.target.value
+    if (rule.radius === selected.rule.radius) renderHistory()
+    else $('#impact').textContent = 'Preview'
     update()
   }
   $('#range').onchange = (e) => change({ radius: +e.target.value })
@@ -308,6 +352,7 @@ function mount() {
     origin = origin.map((n, i) => Math.min(3, Math.max(-3, n + direction[i])))
     update()
   }
+  renderHistory()
   update()
   requestAnimationFrame(frame)
 }
@@ -332,14 +377,14 @@ function topDown() {
       ]
       return point.every((v) => v >= 0 && v < 1) ? point.map((n) => Math.floor(n * 7) - 3) : null
     },
-    draw({ game, origin, rule, hits, age }) {
-      const stamp = [game.name, ...origin, rule.radius, rule.redOnly, age !== null && age > 0.2].join()
+    draw({ origin, rule, hits, age }) {
+      const stamp = [...origin, rule.radius, rule.redOnly, age !== null && age > 0.2].join()
       if (last === stamp) return
       last = stamp
-      const marks = { pawn: '♟', king: '♚', bishop: '♝', rook: '♜', queen: '♛', Freight: '▣', Orbit: '▲' }
+      const marks = { pawn: '♟', king: '♚', bishop: '♝', rook: '♜', queen: '♛' }
       map.innerHTML =
         `<div class="map-radius" style="left:${cell(origin[0])}%;top:${cell(origin[1])}%;width:${(rule.radius * 200) / 7}%"></div>` +
-        pieces(game)
+        pieces
           .map(
             ({ id, kind, anchor, color }) =>
               `<span style="left:${cell(anchor[0])}%;top:${cell(anchor[2])}%" class="${color} ${hits.includes(id) ? (age > 0.2 ? 'gone' : 'marked') : ''}">${marks[kind]}</span>`,

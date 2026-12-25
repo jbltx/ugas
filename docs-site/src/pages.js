@@ -1,4 +1,3 @@
-import { games } from './pulse.js'
 import { readFileSync } from 'node:fs'
 import { objects, version, installRuntime } from './rules.js'
 import {
@@ -72,25 +71,27 @@ function home() {
     <div class="hero-copy">
       <div class="kicker">Universal Gameplay Ability System</div>
       <h1>Gameplay<br> as data${dot}</h1>
-      <p>UGAS is an open standard for game rules. Write a rule once, run it across engines, and let AI agents test it.</p>
-      <div class="row">${link('./#pulse', 'Try a rule ' + icon('arrow-right'), 'btn')}${link(spec, 'Read the spec ' + icon('arrow-up-right'), 'plain')}</div>
+      <p>UGAS is an open standard for defining gameplay in data. Replay the same inputs, measure balance changes, and let AI agents test each build.</p>
+      <div class="row">${link('./#pulse', 'Run a playtest ' + icon('arrow-right'), 'btn')}${link(spec, 'Read the spec ' + icon('arrow-up-right'), 'plain')}</div>
     </div>
     <img class="circuit" src="assets/circuit.webp" width="1254" height="1254" alt="A red sports car on a racetrack that folds into a chessboard" fetchpriority="high">
   </section>
   <section class="experiment wrap">
-    <section id="pulse" tabindex="-1" aria-label="One targeting rule in three games">
-      <h2>One rule, three games${dot}</h2>
-      <p>Fire a pulse. Switch to Red only and see which targets are spared.</p>
+    <section id="pulse" tabindex="-1" aria-label="Targeting playtest">
+      <h2>Can you fix friendly fire?</h2>
+      <p>Fire from the center. Then switch to <strong>Red only</strong> to test the fix on all 49 squares.</p>
       <div class="arena-header">
-        <div class="tabs" role="group" aria-label="Switch games">
-          ${games.map((g, i) => `<button data-world="${i}" aria-pressed="${i === 0}">${icon(['chess-knight', 'package', 'rocket'][i])}${g.name}<span aria-hidden="true"></span></button>`).join('')}
+        <div class="tabs" role="group" aria-label="Replay a rule version">
+          <button data-pulse="original" aria-pressed="true">Original</button>
+          <button data-pulse="edited" aria-pressed="false" hidden>Your edit</button>
         </div>
-        <button class="icon" data-pulse="reset" aria-label="Reset experiment" title="Reset experiment">${icon('rotate-ccw')}</button>
+        <span id="impact" aria-live="polite"></span>
+        <button class="icon" data-pulse="reset" aria-label="Return to the original center shot" title="Return to the original center shot">${icon('rotate-ccw')}</button>
       </div>
       <div class="aim-zone">
         <div id="arena" tabindex="0" role="button" aria-label="Aim the pulse with arrow keys and press Enter to fire">
           <canvas aria-hidden="true"></canvas>
-          <noscript>Enable JavaScript to play. The same rule selects red pieces, cargo and ships by tag and distance.</noscript>
+          <noscript>Enable JavaScript to play. Try a change to the targeting rule and replay the same shots.</noscript>
         </div>
         <div class="aim-hint">${icon('crosshair')} Tap to aim &amp; fire</div>
         <button class="icon pulse-motion" data-pulse="motion" aria-label="Pause ambient motion">${icon('pause')}${icon('play')}</button>
@@ -107,15 +108,22 @@ function home() {
       </div>
       <div class="under-controls">
         <button data-pulse="inspect" class="plain">${icon('braces')} View rule</button>
-        <span id="progress" aria-live="polite">1 rule · 3 games</span>
-        <button data-pulse="sweep" class="plain">${icon('grid-3x3')} Test 147 shots</button>
+        <span id="progress" aria-live="polite">Aim D4</span>
+        <button data-pulse="sweep" class="plain">${icon('grid-3x3')} Shot map</button>
       </div>
     </section>
   </section>
   <section class="wrap story transfer" id="why">
-    <h2 class="display">What did the rule change?</h2>
-    <p class="lead">UGAS decides which objects the pulse marks. Each game decides what a mark does. Change the radius or target filter above to see the YAML and predictions update.</p>
+    <h2 class="display">Did the fix change the balance?</h2>
+    <p class="lead">Every edit reruns 49 shots from the same starting position, one per square. Compare how often you hit a white piece and how often you clear all five reds without hitting white.</p>
     <div class="transfer-body">
+      <div class="run-panel">
+        <div class="between"><h3>Playtest history</h3><button class="plain" data-pulse="csv">${icon('download')} CSV</button></div>
+        <p id="explain"></p>
+        <div class="run-row run-heading"><span>Version</span><span>Hit white</span><span>Clean</span></div>
+        <div id="run-list"></div>
+        <p class="muted">Select a version to replay your shot. This browser keeps the last 12 edits.</p>
+      </div>
       <div class="file-panel">
         <div class="between"><span class="kicker">Pulse.yaml</span><button class="plain" data-pulse="copy">${icon('copy')} Copy YAML</button></div>
         <pre id="live-rule">name: Pulse
@@ -127,19 +135,14 @@ area:
   requireTags: []</pre>
         <div class="row"><button class="link" data-pulse="toggle">Require Color.Red</button>${link(ref + '#_17_3_range_and_area_application', 'Read the spec ↗')}</div>
       </div>
-      <div>
-        <div class="kicker" id="report-title">Predicted at D4</div>
-        <div id="game-summary"></div>
-        <p id="explain">Switch to Red only. The same field protects white objects in all three games.</p>
-      </div>
     </div>
     <div class="row">${link('libraries/', 'Choose a runtime', 'btn paper')}${link('manuals/', 'Learn about effects')}</div>
   </section>
   <section class="heist-tease"><div class="wrap"><div class="kicker">Playground / The Impossible Heist</div><h2 class="display">Steal the vault${dot}</h2>
     <p>Jam a camera. Split the future. Test your escape plan against a hundred drivers.</p>
     ${link('playground/heist/', 'Enter the heist ' + icon('arrow-right'), 'btn')}</div></section>
-  <section class="wrap story" id="agents"><div class="kicker">Deterministic playtesting</div><h2 class="display">Can an agent solve it<span class="red">?</span></h2>
-    <p class="lead">Ask an agent to find the smallest pulse that clears all three games from the center. The test pack includes your rule, every layout and 147 expected outcomes. Run it without a graphics engine to catch the first target that changes.</p>
+  <section class="wrap story" id="agents"><div class="kicker">Deterministic playtesting</div><h2 class="display">Can an agent reproduce it<span class="red">?</span></h2>
+    <p class="lead">Give an agent the rule, the starting board and the 49 expected outcomes. It can verify the replay without graphics, then tune the radius and report the first square where the result changes.</p>
     <div class="row"><button class="btn" data-pulse="pack">${icon('download')} Download playtest</button><button class="link" data-pulse="brief">Copy agent brief</button>${link('benchmarks/', 'Model benchmarks')}</div></section>`
 }
 
@@ -255,7 +258,7 @@ function libraries() {
       unity,
     ],
   ]
-  return `<section class="wrap catalog"><h1>Choose a runtime${dot}</h1><p class="intro">Use the same gameplay data in your engine or headless tests.</p>
+  return `<section class="wrap catalog"><h1>Choose a runtime${dot}</h1><p class="intro">Run your game’s rules in the engine or test them headlessly before a build.</p>
   <div class="implementations">${configs
     .map(
       ([mark, title, desc, label, cmd, action, url, source]) => `<div>
@@ -290,7 +293,7 @@ function benchmarks() {
   return `<div class="wrap catalog">
     <section class="summary"><div><span class="sample kicker">Sample data</span><h1>Model benchmarks${dot}</h1>
     <p class="intro">How well do agents build and repair gameplay?</p>
-    <div class="row">${link('benchmarks/#method', 'Methodology')}${button('scores', icon('download') + ' Download JSON')}</div></div>
+    <div class="row">${link('./#why', 'Your playtest history')}${link('benchmarks/#method', 'Methodology')}${button('scores', icon('download') + ' Download JSON')}</div></div>
     <div id="comparison"></div></section>
     <div class="between bench-options"><div class="tabs">${['Leaderboard', 'Task matrix', 'Run history'].map((s, i) => `<button data-view="${i}">${s}</button>`).join('')}</div>
     <select id="filter" aria-label="Filter task group"><option>All tasks</option><option>Authoring</option><option>Repair</option></select></div>
@@ -302,7 +305,7 @@ function benchmarks() {
 }
 const playground = () => `<section class="play-index wrap"><h1>Pick an experiment${dot}</h1>
   <div class="choices"><a href="playground/heist/"><div class="kicker">Strategy / 100 trials</div><h2>The Impossible Heist</h2><p>Change the rules of a getaway and compare futures.</p><span class="btn">Steal the vault →</span></a>
-  <a href="manuals/?object=2"><div class="kicker">Arcade / Shared effects</div><h2>Double or nothing</h2><p>Apply one boost to three very different machines.</p><span class="btn">Play with speed →</span></a></div><p class="pulse-link">${link('./#pulse', 'Try the targeting rule in three games →')}</p></section>`
+  <a href="manuals/?object=2"><div class="kicker">Arcade / Effect timing</div><h2>Double or nothing</h2><p>Test whether a speed boost wears off exactly on time.</p><span class="btn">Play with speed →</span></a></div><p class="pulse-link">${link('./#pulse', 'Benchmark a targeting change on 49 shots →')}</p></section>`
 const heist = () => `<div class="local"><a href="playground/" class="kicker">← &nbsp; The Impossible Heist</a>
   <nav class="tabs" aria-label="Heist views">${['board', 'futures', 'trials'].map((s) => `<a href="playground/heist/#${s}">${s}</a>`).join('')}</nav>
   <button class="plain" data-game="help">How to play ${icon('circle-help')}</button></div>
@@ -312,7 +315,7 @@ export const pages = {
     key: 'home',
     html: home,
     title: 'Gameplay as data',
-    desc: 'Explore UGAS, the Universal Gameplay Ability System. Write one gameplay rule, try three worlds and give an AI agent a repeatable test.',
+    desc: 'Explore UGAS, the Universal Gameplay Ability System. Define game rules in data, replay deterministic playtests and track balance changes over time with AI agents.',
   },
   manuals: {
     key: 'manuals',
@@ -342,7 +345,7 @@ export const pages = {
     key: 'playground',
     html: playground,
     title: 'Playground',
-    desc: 'Pick a UGAS experiment. Compare escape strategies or share a speed boost across genres.',
+    desc: 'Pick a UGAS experiment. Compare escape strategies, test effect timing or replay a targeting change.',
   },
   'playground/heist': {
     key: 'heist',

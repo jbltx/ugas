@@ -24,7 +24,9 @@ Use `npm install --save-exact @ugas/runtime@<version>` in this directory to adop
 
 ## What runs
 
-The homepage opens with an illustrated racetrack and chessboard. **Try a rule** goes to the live Three.js playground at `/#pulse`, which uses the published UGAS runtime. The game layouts in `src/pulse.js` give objects positions and color tags. UGAS resolves the area effect at the chosen origin. The three games in `src/arena.js` and `src/models.js` interpret the marked IDs as ejection, lifting or warp. `src/home.js` connects the scene, range control, targeting rule and trial maps. Devices without WebGL2 get a playable overhead map with identical rules. Drag or tap the board, or focus it and use the arrow keys and Enter.
+**Run a playtest** opens the Three.js board at `/#pulse`. One board and 49 fixed aim points make a repeatable targeting benchmark. UGAS resolves the marked pieces using the positions and tags in `src/pulse.js`. The renderer in `src/arena.js` and `src/models.js` animates those results. Devices without WebGL2 get a playable overhead map. Drag or tap the board, or focus it and use the arrow keys and Enter.
+
+The browser saves the last twelve rule edits and their timestamps locally. It recomputes the scores when you return. A shot counts as friendly fire when it hits at least one white piece. A clean shot hits all five red pieces and no white ones. CSV exports include both counts and the total red hits over all aim points. These are exhaustive test inputs for this board, not player telemetry.
 
 Each trial resets the controllers. The playtest ZIP contains the effect, tag registry, placements, observations, pinned dependencies and a Node runner. It uses the same resolution function as the site. The test checks the marked IDs and outcomes, independently of rendering. The animation runs locally and makes no calls to an agent.
 
@@ -36,6 +38,6 @@ Each trial resets the controllers. The playtest ZIP contains the effect, tag reg
 
 ## Checks before review
 
-Fire at the center, spare white by choosing Red only and try the same rule on the two other layouts. Inspect the 147 trials, replay a square and run the exported check. From Docs, open the Agent guide, copy the prompt, change the duration and run the downloaded case. In Manuals, try a one-second boost and switch objects. On the board, assign a card to a sensor by dragging or selecting each in turn. Compare two moves, pin a plan, change its duration, inspect a failed driver and replay. On the model comparison, switch themes while filtering tasks. Check the navigation and tap targets at narrow widths.
+Fire at D4. Switch to Red only and check that shots hitting white drop from 47 to zero. Widen the radius to 4 and check for 12 clean shots. Replay the original at the same square, inspect the history, export CSV and verify the selected edit with the downloaded runner. From Docs, open the Agent guide, copy the prompt, change the duration and run the downloaded case. In Manuals, try a one-second boost and switch objects. On the board, assign a card to a sensor by dragging or selecting each in turn. Compare two moves, pin a plan, change its duration, inspect a failed driver and replay. On the model comparison, switch themes while filtering tasks. Check the navigation and tap targets at narrow widths.
 
 The original scene illustrations in `static/` were generated for this website. Fonts and icons are packaged locally with licenses.
