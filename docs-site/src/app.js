@@ -1,7 +1,6 @@
 import { zipSync, strToU8 } from 'fflate'
 import { brief, createMover, example, version, runtimeVersion, objects } from './rules.js'
 import { animate } from './worlds.js'
-import { benchmarks } from './benchmarks.js'
 
 const $ = (selector) => document.querySelector(selector)
 const all = (selector) => [...document.querySelectorAll(selector)]
@@ -96,7 +95,7 @@ function theme(choice) {
   root.dataset.theme = choice
   all('[data-theme-choice]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.themeChoice === choice))
 }
-theme(root.dataset.theme || 'dark')
+theme(root.dataset.theme || 'light')
 all('[data-theme-choice]').forEach(
   (b) =>
     (b.onclick = () => {
@@ -107,8 +106,25 @@ all('[data-theme-choice]').forEach(
 )
 const docs = root.dataset.spec
 const index = [
-  ['Experiment', 'Fix friendly fire', './#pulse', 'tags chess area radius requireTags 3D replay'],
-  ['Playtest', 'Balance history', './#why', 'benchmark stats metrics trends experiments csv shots'],
+  ...['Action', 'Racing', 'Puzzle', 'Strategy'].map((name, i) => [
+    'Demo',
+    name,
+    './#' + name.toLowerCase(),
+    ['dash damage health', 'mud tires grip', 'cascade match combo', 'replay build economy'][i],
+  ]),
+  ['Templates', 'Genre packs', './#packs', 'RPG shooter combat sports casual survival'],
+  [
+    'Experiment',
+    'Fix friendly fire',
+    'playground/targeting/',
+    'tags chess area radius requireTags 3D replay',
+  ],
+  [
+    'Playtest',
+    'Balance history',
+    'playground/targeting/#why',
+    'benchmark stats metrics trends experiments csv shots',
+  ],
   ['Playground', 'The Impossible Heist', 'playground/heist/', 'simulation play game forecast vault'],
   ['Playground', 'Compare futures', 'playground/heist/#futures', 'branch escape route'],
   ['Playground', 'Heist casebook', 'playground/heist/#casebook', 'history replay endings'],
@@ -326,6 +342,5 @@ function section() {
 }
 section()
 window.addEventListener('hashchange', section)
-if (page === 'benchmarks') benchmarks({ actions, download, modal })
 
 export { copy, modal, download, notify, read, save }

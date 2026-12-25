@@ -12,7 +12,7 @@
   grid-area: intro;
   scroll-margin-top: 4svh;
 }
-.playtest-intro h2 {
+.playtest-intro h1 {
   font-size: clamp(1.5rem, 2.3vw, 2rem);
 }
 .playtest-intro p {

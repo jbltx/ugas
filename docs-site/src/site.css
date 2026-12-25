@@ -481,34 +481,6 @@ mark {
   background: var(--red);
   color: #fff;
 }
-.hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: 46% 54%;
-  align-items: center;
-  padding: 0 max(5vw, (100vw - 1330px)/2);
-  min-height: min(880px, 100svh - var(--head));
-  border-bottom: 1px solid var(--line);
-  overflow: hidden;
-}
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  padding: 4rem 0;
-}
-.hero .kicker {
-  letter-spacing: 0.17em;
-  color: var(--muted);
-  font-weight: 750;
-}
-.hero h1 {
-  font-size: clamp(3rem, 6.9vw, 6.35rem);
-  line-height: 0.95;
-  letter-spacing: -0.055em;
-  font-weight: 820;
-  margin: 0.42em 0 0.3em;
-}
-.hero p,
 .intro,
 .lead {
   font-size: 1.0625rem;
@@ -517,27 +489,6 @@ mark {
 }
 .catalog h1 {
   margin-bottom: 0.35em;
-}
-.hero p {
-  font-size: clamp(1.0625rem, 1.38vw, 1.25rem);
-  max-width: 21.25em;
-  text-wrap: pretty;
-  margin-bottom: 1.8em;
-}
-.hero-copy .plain {
-  font-size: 0.9375rem;
-  font-weight: 550;
-}
-.hero-copy .btn {
-  padding: 0.85em 1.3em;
-}
-.circuit {
-  width: 111%;
-  height: auto;
-  max-height: min(880px, 100svh - var(--head));
-  min-height: 445px;
-  object-fit: contain;
-  justify-self: end;
 }
 .pulse-link {
   margin-top: 1.5rem;
@@ -802,7 +753,6 @@ output {
 }
 .implementations,
 .ideas,
-.summary,
 .choices {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -902,90 +852,6 @@ output {
   border-left: 10px solid var(--accent);
   border-block: 6px solid transparent;
 }
-.summary {
-  align-items: center;
-  padding-bottom: 2.65vw;
-  border-bottom: 1px solid var(--line);
-}
-.summary h1 {
-  margin: 0.2em 0 0.12em;
-}
-.sample {
-  display: inline-block;
-  color: var(--accent);
-  border: 1px solid;
-  padding: 0.12em 0.55em;
-  font-size: 0.75rem;
-}
-.summary .row {
-  margin-top: 1.4em;
-}
-.key,
-.key span,
-.bars {
-  display: flex;
-  align-items: center;
-  gap: 1em;
-}
-.key span {
-  gap: 0.45em;
-  white-space: nowrap;
-}
-.key span:before {
-  content: '';
-  width: 1em;
-  height: 1em;
-  background: var(--ink);
-}
-.key span:first-child:before,
-.bar:first-child,
-.check.class0 {
-  background: var(--red);
-}
-#comparison > .between {
-  margin-bottom: 1em;
-}
-#comparison h2 {
-  font-size: 2em;
-}
-.bars {
-  font-size: 1.16em;
-  font-weight: 640;
-  display: grid;
-  grid-template-columns: 5.75em 1fr;
-  width: 100%;
-  text-align: right;
-}
-.bars > span {
-  display: grid;
-  gap: 0.32em;
-  padding: 1em 2.8em 1em 0;
-  border-left: 1px solid var(--ink);
-}
-.bars:hover,
-.bars[aria-pressed='true'] {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-.bar {
-  width: var(--width);
-  height: 1.25em;
-  background: var(--ink);
-  position: relative;
-}
-.bar b {
-  position: absolute;
-  left: calc(100% + 0.4em);
-  font-size: 0.95em;
-}
-.bench-options {
-  margin-top: 0.6em;
-  border-bottom: 1px solid var(--line);
-}
-.scroll {
-  overflow: auto;
-  margin: 0.5em 0;
-}
 table {
   border-collapse: collapse;
   text-align: left;
@@ -998,51 +864,6 @@ th,
 td {
   border-bottom: 1px solid var(--line);
   padding: 0.72em 0.8em;
-}
-th button {
-  display: flex;
-  align-items: center;
-  gap: 0.8em;
-}
-.check {
-  display: block;
-  width: 1.2em;
-  height: 1.2em;
-  border: 1px solid;
-  line-height: 1.1em;
-}
-.check.class0 {
-  color: #fff;
-  border-color: var(--red);
-}
-.check.class1 {
-  background: var(--ink);
-  color: var(--paper);
-}
-#scores {
-  margin-bottom: 1em;
-}
-.matrix {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
-  gap: 1px;
-  background: var(--line);
-}
-.matrix button {
-  display: grid;
-  gap: 0.4em;
-  background: var(--panel);
-  padding: 1em;
-}
-.matrix button:hover {
-  background: var(--paper);
-}
-.matrix span {
-  font-size: 0.8em;
-  color: var(--muted);
-}
-#scores p {
-  margin: 1em 0;
 }
 
 @media (max-width: 1050px) {
@@ -1057,15 +878,6 @@ th button {
   }
   .implementations p {
     font-size: 0.9em;
-  }
-  .summary {
-    grid-template-columns: 46% 50%;
-  }
-  #comparison h2 {
-    font-size: 1.4em;
-  }
-  .key {
-    font-size: 0.8em;
   }
 }
 @media (max-width: 900px) {
@@ -1122,17 +934,6 @@ th button {
   header nav.open {
     font-size: 0.9375rem;
   }
-  .hero {
-    min-height: 530px;
-  }
-  .hero .kicker {
-    font-size: 0.65rem;
-    letter-spacing: 0.1em;
-  }
-  .hero-copy .row {
-    gap: 1rem;
-  }
-  .summary,
   .implementations {
     grid-template-columns: 1fr;
   }
@@ -1162,35 +963,6 @@ th button {
   }
   .logo {
     font-size: 1.375rem;
-  }
-  .hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-  .hero-copy {
-    padding: 2.75rem 0 0;
-  }
-  .hero-copy .row {
-    gap: 1.2rem;
-  }
-  .hero p {
-    font-size: 1rem;
-    max-width: 26rem;
-    margin-bottom: 1.4em;
-  }
-  .hero h1 {
-    font-size: clamp(3rem, 13.5vw, 4rem);
-  }
-  .circuit {
-    justify-self: center;
-    width: 100%;
-    max-width: 425px;
-    min-height: 0;
-    max-height: none;
-    margin: 0.25rem 0;
-  }
-  .hero-copy .btn {
-    padding: 0.8em 1em;
   }
   .guide .row {
     gap: 1rem;
@@ -1303,31 +1075,6 @@ th button {
   .ideas,
   .choices {
     grid-template-columns: 1fr;
-  }
-  .summary {
-    gap: 2.2em;
-  }
-  #comparison > .between {
-    gap: 5px;
-  }
-  #comparison h2 {
-    font-size: 1.3em;
-  }
-  .bars {
-    font-size: 0.98em;
-  }
-  .bench-options {
-    align-items: start;
-    flex-direction: column-reverse;
-    padding-top: 0.8em;
-  }
-  .bench-options .tabs {
-    font-size: 0.91em;
-    gap: 1.2em;
-    max-width: 100%;
-  }
-  .bench-options select {
-    width: 100%;
   }
   table {
     font-size: 1em;

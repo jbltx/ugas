@@ -1,5 +1,6 @@
+import { execFileSync } from 'node:child_process'
 import { build } from 'esbuild'
-import { readFileSync, writeFileSync, mkdirSync, cpSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { version, brief } from './src/rules.js'
@@ -30,6 +31,29 @@ for (const [pkg, name, weight] of [
   cpSync(folder + '/LICENSE', join(assets, name + '-license.txt'))
 }
 cpSync('node_modules/lucide-static/LICENSE', join(assets, 'lucide-license.txt'))
+// The repository's publishing gate validates the artifacts and computes
+// the official leaderboard. Never run --preview, even on a docs PR.
+let report
+const results = '../packages/benchmark/published'
+if (existsSync(results)) {
+  const dest = join(out, 'benchmarks/report')
+  mkdirSync(join(out, 'benchmarks'), { recursive: true })
+  execFileSync(
+    process.execPath,
+    [
+      '--import',
+      './benchmark-deps.mjs',
+      '../packages/benchmark/src/site/cli.ts',
+      '--results',
+      results,
+      '--out',
+      dest,
+      '--allow-empty',
+    ],
+    { stdio: 'inherit' },
+  )
+  report = JSON.parse(readFileSync(join(dest, 'data.json'), 'utf8'))
+}
 const bundled = [
   '@ugas/runtime',
   '@ugas/spec',
@@ -53,13 +77,22 @@ writeFileSync(
 )
 await build({
   absWorkingDir: process.cwd(),
-  entryPoints: ['src/app.js', 'src/home.js', 'src/heist.js', 'src/site.css'],
+  entryPoints: [
+    'src/journey.css',
+    'src/app.js',
+    'src/home.js',
+    'src/targeting.js',
+    'src/heist.js',
+    'src/site.css',
+  ],
   define: { __PULSE_RUNNER__: JSON.stringify(resolveShot.toString()) },
   outdir: assets,
   platform: 'browser',
   target: 'es2022',
   format: 'esm',
   bundle: true,
+  splitting: true,
+  chunkNames: 'chunks/[name]-[hash]',
   minify: true,
   external: ['*.woff2', '*.webp'],
 })
@@ -72,9 +105,9 @@ for (const [path, page] of Object.entries(pages)) {
     TITLE: page.title,
     DESCRIPTION: page.desc,
     PAGE: page.key,
-    SCRIPT: ['home', 'heist'].includes(page.key) ? page.key : 'app',
+    SCRIPT: ['home', 'targeting', 'heist'].includes(page.key) ? page.key : 'app',
     HEADER: masthead(page.key),
-    CONTENT: page.html(),
+    CONTENT: page.html(report),
     CLOSE: icon('x'),
     FOOTER: page.key === 'heist' ? '' : footer(path === '' ? archive : ''),
   }

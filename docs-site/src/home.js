@@ -1,377 +1,471 @@
-import { zipSync, strToU8 } from 'fflate'
-import { Document, stringify } from 'yaml'
-import { modal, download, copy, read, save } from './app.js'
-import { runtimeVersion, version } from './rules.js'
-import {
-  center,
-  defaultRule,
-  definition,
-  benchmark,
-  historyLimit,
-  historyCsv,
-  restoreEdits,
-  origins,
-  pieces,
-  play,
-  pulseFiles,
-  square,
-} from './pulse.js'
-import { createArena } from './arena.js'
+import { copy, modal } from './app.js'
+import { stringify } from 'yaml'
+import { boardGame, cascade, dash, dashHit, defense, tires } from './scenarios.js'
 
-const $ = (s) => document.querySelector(s)
-const all = (s) => [...document.querySelectorAll(s)]
-const board = $('#arena')
-if (board) mount()
+const $ = (selector) => document.querySelector(selector)
+const all = (selector) => [...document.querySelectorAll(selector)]
+const text = (selector, value) => {
+  $(selector).textContent = value
+}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const names = ['Phase Dash', 'Red Mesa', 'Gem Grove', 'Iron Pass']
+const ids = ['action', 'racing', 'puzzle', 'strategy']
+let feature = 0
+all('.picker button').forEach(
+  (button, i) =>
+    (button.onclick = () => {
+      feature = (feature + (i ? 1 : 3)) % 4
+      const id = ids[feature]
+      $('#feature').href = './#' + id
+      text('#feature small', id + '  0' + (feature + 1) + ' / 04')
+      text('#feature strong', names[feature])
+      const hero = $('.runner')
+      hero.classList.toggle('preview', feature !== 0)
+      hero.src = 'assets/' + ['main', 'rally', 'board', 'fort'][feature] + '.webp'
+      hero.alt = names[feature]
+    }),
+)
+if (['#pulse', '#why'].includes(location.hash)) location.replace('playground/targeting/' + location.hash)
 
-function mount() {
-  // Persist inputs only. Scores are always recomputed by the installed runtime.
-  const storeKey = `pulse-board-v1-${runtimeVersion}-${version}`
-  const original = { id: 0, rule: defaultRule, result: benchmark(defaultRule) }
-  let edits = []
-  try {
-    edits = restoreEdits(read(storeKey)).map((edit) => ({ ...edit, result: benchmark(edit.rule) }))
-  } catch {
-    /* Ignore unreadable local data. */
+// Create a renderer only after an explicit interaction. A slow import must
+// not restart an animation after reset or a newer input.
+function player(id) {
+  const el = $('#' + id + ' .demo-stage'),
+    canvas = el.querySelector('canvas')
+  let view,
+    request = 0,
+    animation = 0
+  const say = (s) => (el.querySelector('.stage-status').textContent = s)
+  const stop = () => {
+    ++request
+    cancelAnimationFrame(animation)
   }
-  let selected = original,
-    comparison = edits.at(-1)
-  let rule = { ...defaultRule },
-    origin = center
-  let shot,
-    started = null,
-    adviceAction,
-    seen = false,
-    displayedRule
-  const name = (run) => (run.id === 0 ? 'Original' : 'Edit ' + run.id)
-  const runs = () => [original, ...edits]
-  const meter = (value) =>
-    `<span class="meter-value"><i style="--share:${(100 * value) / origins.length}%"></i>${value}</span>`
-  function renderHistory() {
-    const { friendly, clean } = selected.result
-    const current = $('[data-pulse=edited]')
-    current.hidden = !comparison
-    if (comparison) current.textContent = name(comparison)
-    current.setAttribute('aria-pressed', selected !== original)
-    $('[data-pulse=original]').setAttribute('aria-pressed', selected === original)
-    $('#impact').textContent =
-      selected === original
-        ? `${friendly} of 49 shots hit white. Try Red only to spare white.`
-        : `${friendly} of 49 shots hit white. ${clean} ${clean === 1 ? 'shot clears' : 'shots clear'} all five reds safely.`
-    const list = $('#run-list')
-    const hadFocus = list.contains(document.activeElement)
-    list.innerHTML = runs()
-      .map(
-        (run) =>
-          `<button class="run-row" data-run="${run.id}" aria-pressed="${selected === run}" aria-label="Replay ${name(run)}, radius ${run.rule.radius}, ${run.rule.redOnly ? 'red only' : 'all targets'}, ${run.result.friendly} hit white, ${run.result.clean} clean">
-        <span>${name(run)}<small>${run.rule.redOnly ? 'Red' : 'All'} · ${run.rule.radius.toFixed(1)}</small></span>
-        ${meter(run.result.friendly)}${meter(run.result.clean)}
-      </button>`,
-      )
-      .join('')
-    const active = list.querySelector('[aria-pressed=true]')
-    if (active.offsetTop < list.scrollTop) list.scrollTop = active.offsetTop
-    else if (active.offsetTop + active.offsetHeight > list.scrollTop + list.clientHeight)
-      list.scrollTop = active.offsetTop + active.offsetHeight - list.clientHeight
-    if (hadFocus) active.focus({ preventScroll: true })
+  function reset() {
+    stop()
+    canvas.hidden = true
+    el.classList.remove('live')
+    say('')
   }
-  let running = true,
-    visible = true,
-    needsFrame = true,
-    ambient = 0
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  const canvas = board.querySelector('canvas')
-  let arena
-  try {
-    const gl = canvas.getContext('webgl2', { alpha: true, antialias: true })
-    if (gl && gl.getParameter) arena = createArena(canvas, gl)
-  } catch (error) {
-    console.warn('3D unavailable, using the tactical view.', error)
-  }
-  if (!arena) arena = topDown()
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault()
-    arena = topDown()
-    needsFrame = true
-  })
-
-  const resize = () => {
-    const scale = Math.min(devicePixelRatio || 1, 2, 1570 / Math.max(board.clientWidth, 1))
-    arena.resize(
-      Math.max(1, Math.round(board.clientWidth * scale)),
-      Math.max(1, Math.round(board.clientHeight * scale)),
-    )
-    needsFrame = true
-  }
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(board)
-  else window.addEventListener('resize', resize)
-  resize()
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    needsFrame = true
-  }).observe(board)
-  let previous = 0,
-    finished = false
-  function frame(now) {
-    requestAnimationFrame(frame)
-    if (!visible || !shot) return
-    const age = started === null ? null : reduce.matches ? 2 : Math.max(0, now - started) / 1580
-    const action = age !== null && age < 2
-    if (!action && age !== null && finished && !needsFrame) return
-    finished = age !== null && !action
-    if (!needsFrame && !action && (!running || reduce.matches || now - previous < 40)) return
-    if (running && !reduce.matches) ambient += Math.min(0.05, (now - previous) / 1000)
-    previous = now
-    needsFrame = false
-    arena.draw({ origin, rule, hits: shot.ids, age, time: ambient })
-  }
-  function update(fire = false) {
-    shot = play(rule, origin)
-    seen = seen || fire
-    finished = false
-    started = fire ? performance.now() : null
-    needsFrame = true
-    const key = square(origin)
-    $('#cast span').textContent = fire ? 'Replay' : 'Fire pulse'
-    $('#progress').textContent = 'Aim ' + key
-    board.setAttribute(
-      'aria-label',
-      `Aiming at ${key}. ${shot.red} red and ${shot.white} white in range. Arrow keys to aim, Enter to fire.`,
-    )
-    all('[data-filter-red]').forEach((el) =>
-      el.setAttribute('aria-pressed', (el.dataset.filterRed === 'yes') === rule.redOnly),
-    )
-    $('#range').value = rule.radius
-    $('#range').style.setProperty('--fill', ((rule.radius - 1) / 3) * 100 + '%')
-    $('#reach').textContent = rule.radius.toFixed(1)
-    const advice = $('#advice')
-    advice.hidden = false
-    if (!fire) {
-      $('#objective').textContent = seen
-        ? `${key} · ${shot.red} red and ${shot.white} white will move.`
-        : 'Clear all five reds. Spare white.'
-      advice.hidden = true
-    } else if (shot.white) {
-      $('#objective').textContent = shot.ids.includes('white-1')
-        ? 'Your king went flying too.'
-        : `${shot.white} white ${shot.white === 1 ? 'piece' : 'pieces'} hit.`
-      advice.textContent = 'Try Red only →'
-      adviceAction = () => change({ redOnly: true })
-    } else if (shot.missed) {
-      $('#objective').textContent =
-        `${shot.missed} red ${shot.missed === 1 ? 'piece' : 'pieces'} out of reach.`
-      if (rule.radius < 4) {
-        advice.textContent = 'Widen pulse →'
-        adviceAction = () => change({ radius: rule.radius + 0.5 })
-      } else {
-        advice.textContent = 'Aim at center →'
-        adviceAction = () => replay(selected, center)
+  async function show(run) {
+    stop()
+    const token = request
+    if (!view) {
+      say('Loading 3D…')
+      try {
+        const { mount } = await import('./stages.js')
+        if (token !== request) return
+        view = mount(el, id)
+      } catch (error) {
+        console.error(error)
+        reset()
+        say('3D unavailable. Check WebGL 2 or reload.')
+        return
       }
-    } else {
-      $('#objective').textContent = `All reds clear. White safe.`
-      advice.textContent = 'Compare shots →'
-      adviceAction = trials
     }
-    renderRule()
+    say('')
+    canvas.hidden = false
+    el.classList.add('live')
+    let previous = performance.now()
+    function frame(now) {
+      if (request !== token) return
+      const dt = Math.min(0.1, (now - previous) / 1000)
+      previous = now
+      if (run(view, dt)) animation = requestAnimationFrame(frame)
+    }
+    frame(previous)
   }
-  function renderRule() {
-    if (displayedRule?.radius === rule.radius && displayedRule.redOnly === rule.redOnly) return
-    displayedRule = { ...rule }
-    // Keep the rule the same height when changing tags, including on narrow screens.
-    const effect = definition(rule)
-    delete effect.$schema
-    const yaml = new Document(effect)
-    yaml.get('grantedTags').flow = true
-    yaml.getIn(['area', 'requireTags']).flow = true
-    const el = $('#live-rule')
-    el.replaceChildren()
-    for (const line of yaml.toString({ flowCollectionPadding: false }).trimEnd().split('\n')) {
-      const row = document.createElement(/radius:|requireTags:/.test(line) ? 'mark' : 'span')
-      row.textContent = line + '\n'
-      el.append(row)
+  el.querySelector('.enlarge').onclick = async () => {
+    const panel = el.parentElement
+    if (document.fullscreenElement) return document.exitFullscreen()
+    try {
+      await panel.requestFullscreen()
+    } catch {
+      panel.classList.toggle('expanded')
     }
   }
-  function change(fields) {
-    const next = { ...rule, ...fields }
-    if (next.radius === selected.rule.radius && next.redOnly === selected.rule.redOnly) {
-      renderHistory()
-      update(true)
-      return
-    }
-    const run = { id: (edits.at(-1)?.id ?? 0) + 1, time: Date.now(), rule: next, result: benchmark(next) }
-    edits = [...edits, run].slice(-historyLimit)
-    save(storeKey, JSON.stringify(edits.map(({ id, time, rule }) => ({ id, time, rule }))))
-    replay(run, origin)
+  return { el, reset, show, stop, say, pick: (x, y) => view?.pick?.(x, y) }
+}
+function switches(id, change) {
+  const buttons = all('#' + id + ' button')
+  const choose = (i) => {
+    buttons.forEach((b, j) => b.setAttribute('aria-pressed', i === j))
+    change(i)
   }
-  function replay(run, point) {
-    selected = run
-    if (run !== original) comparison = run
-    rule = { ...run.rule }
-    origin = point
-    if ($('#modal').open) {
-      $('#modal').close()
-      board.focus({ preventScroll: true })
-    }
-    renderHistory()
-    update(true)
-  }
-  function trials() {
-    const versions = comparison ? [original, comparison] : [original]
-    const point = origins.findIndex((pos) => square(pos) === square(origin))
-    modal(
-      'Replay a shot',
-      `<p>Choose any square to replay it on the board. Each map uses the same 49 aim points.</p>
-       <div class="trial-maps">${versions
-         .map((run) => {
-           const aim = run.result.shots[point]
-           return `<div><b>${name(run)} · ${run.result.clean}/49 clean</b>
-          <small>${run.rule.redOnly ? 'Red only' : 'All'} · Radius ${run.rule.radius.toFixed(1)}</small>
-          <div class="trial-map">${run.result.shots
-            .map((s, j) => {
-              const label = `${name(run)} ${square(origins[j])} · ${s.red} red, ${s.white} white`
-              return `<button data-aim="${j}" data-run="${run.id}" aria-label="${label}" title="${label}" aria-current="${j === point}" class="${s.pass ? 'clean' : s.white ? 'wild' : ''}">${s.pass ? '✓' : s.white ? '×' : '·'}</button>`
-            })
-            .join('')}</div><p>${square(origin)} · ${aim.red} red, ${aim.white} white</p></div>`
-         })
-         .join('')}</div>
-       <p>✓ Clean &nbsp; × White hit &nbsp; · Red missed</p>
-       <div class="row"><button class="btn" data-pulse="pack">Download ${name(selected).toLowerCase()}</button><button class="link" data-pulse="brief">Copy agent brief</button></div>`,
-    )
-  }
-  const actions = {
-    fire: () => update(true),
-    sweep: trials,
-    original: () => replay(original, origin),
-    edited: () => replay(comparison, origin),
-    csv: () => download('pulse-history.csv', historyCsv(runs()), 'text/csv'),
-    reset: () => {
-      selected = original
-      rule = { ...defaultRule }
-      origin = center
-      seen = false
-      renderHistory()
-      update()
-    },
-    motion: () => {
-      running = !running
-      const el = $('[data-pulse=motion]')
-      el.classList.toggle('stopped', !running)
-      el.setAttribute('aria-label', running ? 'Pause ambient motion' : 'Resume ambient motion')
-    },
-    copy: () => copy(stringify(definition(rule)), 'Pulse YAML copied'),
-    brief: () =>
-      copy(
-        pulseFiles(rule, origin)['README.md'] +
-          '\n\nCurrent entities/pulse.yaml\n\n' +
-          stringify(definition(rule)) +
-          '\nAttach the downloaded playtest folder.',
-        'Brief copied',
-      ),
-    pack: () => {
-      const files = pulseFiles(rule, origin)
-      download(
-        'ugas-pulse.zip',
-        zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)]))),
-        'application/zip',
-      )
-    },
-  }
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('button')
-    if (!b) return
-    const d = b.dataset
-    if (d.pulse) actions[d.pulse]()
-    if (d.filterRed) change({ redOnly: d.filterRed === 'yes' })
-    if (d.run !== undefined)
-      replay(
-        runs().find((run) => run.id === +d.run),
-        origins[d.aim] ?? origin,
-      )
-  })
-  $('#advice').onclick = () => adviceAction?.()
-  $('#range').oninput = (e) => {
-    rule.radius = +e.target.value
-    if (rule.radius === selected.rule.radius) renderHistory()
-    else $('#impact').textContent = 'Release to test this radius on all 49 squares.'
-    update()
-  }
-  $('#range').onchange = (e) => change({ radius: +e.target.value })
-  function aim(e) {
-    const r = board.getBoundingClientRect()
-    const point = arena.pick((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)
-    if (point && (started !== null || point[0] !== origin[0] || point[1] !== origin[1])) {
-      origin = point
-      update()
-    }
-    return !!point
-  }
-  let dragging = false
-  board.onpointerdown = (e) => {
-    if (e.button !== 0 || !e.isPrimary) return
-    board.setPointerCapture(e.pointerId)
-    dragging = aim(e)
-  }
-  board.onpointermove = (e) => {
-    if (dragging && e.isPrimary) aim(e)
-  }
-  board.onpointerup = (e) => {
-    if (dragging && e.isPrimary) {
-      dragging = false
-      update(true)
-    }
-  }
-  board.onpointercancel = () => {
-    dragging = false
-  }
-  board.onkeydown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      update(true)
-      return
-    }
-    const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
-    if (!direction) return
-    e.preventDefault()
-    origin = origin.map((n, i) => Math.min(3, Math.max(-3, n + direction[i])))
-    update()
-  }
-  renderHistory()
-  update()
-  requestAnimationFrame(frame)
+  buttons.forEach((b, i) => (b.onclick = () => choose(i)))
+  return choose
 }
 
-// A playable overhead map for browsers without WebGL2. It consumes the same
-// marked IDs and accepts the same aim points as the perspective view.
-function topDown() {
-  board.querySelector('canvas').hidden = true
-  const map = document.createElement('div')
-  map.className = 'overhead'
-  board.append(map)
-  const cell = (n) => ((n + 3.5) * 100) / 7
-  let last
-  return {
-    resize() {},
-    pick(x, y) {
-      const rect = board.getBoundingClientRect(),
-        box = map.getBoundingClientRect()
-      const point = [
-        (x * rect.width + rect.left - box.left) / box.width,
-        (y * rect.height + rect.top - box.top) / box.height,
-      ]
-      return point.every((v) => v >= 0 && v < 1) ? point.map((n) => Math.floor(n * 7) - 3) : null
-    },
-    draw({ origin, rule, hits, age }) {
-      const stamp = [...origin, rule.radius, rule.redOnly, age !== null && age > 0.2].join()
-      if (last === stamp) return
-      last = stamp
-      const marks = { pawn: '♟', king: '♚', bishop: '♝', rook: '♜', queen: '♛' }
-      map.innerHTML =
-        `<div class="map-radius" style="left:${cell(origin[0])}%;top:${cell(origin[1])}%;width:${(rule.radius * 200) / 7}%"></div>` +
-        pieces
-          .map(
-            ({ id, kind, anchor, color }) =>
-              `<span style="left:${cell(anchor[0])}%;top:${cell(anchor[2])}%" class="${color} ${hits.includes(id) ? (age > 0.2 ? 'gone' : 'marked') : ''}">${marks[kind]}</span>`,
-          )
-          .join('')
-    },
-  }
+const action = player('action')
+const damage = $('#damage')
+function tune() {
+  action.reset()
+  const n = +damage.value
+  text('#amount', n)
+  text('#hit', -n)
+  text('#magnitude', -n)
+  text('#health', dash(n) + ' / 40')
 }
+damage.oninput = tune
+$('#copy-hit').onclick = () => copy(stringify(dashHit(+damage.value)))
+$('#view-rule').onclick = () => {
+  const rule = $('#tuning')
+  rule.hidden = !rule.hidden
+  $('#view-rule').setAttribute('aria-expanded', !rule.hidden)
+  text('#view-rule span', rule.hidden ? 'Show YAML' : 'Hide YAML')
+}
+$('#action .rewind').onclick = () => {
+  damage.value = 40
+  tune()
+}
+$('#attack').onclick = () => {
+  let t = 0
+  const health = dash(+damage.value)
+  action.show(({ draw }, dt) => {
+    t = reduced.matches ? 1.6 : t + dt
+    draw({ t, health })
+    if (t >= 0.92) action.say(health ? health + ' HP remaining' : 'Drone defeated')
+    return t < 1.6
+  })
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $('.expanded')?.classList.remove('expanded')
+  if (e.code !== 'Space' || e.repeat || e.target.closest('button,a,input,summary,dialog')) return
+  const r = action.el.getBoundingClientRect()
+  if (
+    e.target === action.el ||
+    (e.target === document.body && r.top < innerHeight * 0.75 && r.bottom > innerHeight * 0.25)
+  ) {
+    e.preventDefault()
+    $('#attack').click()
+  }
+})
+
+const race = player('racing'),
+  traction = tires(),
+  keys = new Set()
+let moving = false,
+  mud = true,
+  grip,
+  speed = 86,
+  lane = 0,
+  turn = 0,
+  distance = 0,
+  maxSpeed
+function drive() {
+  race.show(({ draw }, dt) => {
+    const steer = Number(keys.has('d')) - Number(keys.has('a'))
+    const slide = keys.has('shift')
+    speed = Math.max(
+      0,
+      Math.min(maxSpeed, speed + dt * (keys.has('s') ? -100 : keys.has('w') ? 50 : speed < 86 ? 20 : -5)),
+    )
+    turn += (steer * (slide ? 0.64 : 0.31) - turn) * Math.min(1, dt * 5 * grip)
+    lane = Math.min(5, Math.max(-5, lane + dt * turn * speed * 0.19))
+    distance += (dt * speed) / 3.6
+    text('.speed b', Math.round(speed))
+    draw({ distance, lane, turn, mud })
+    return moving
+  })
+}
+const terrain = switches('terrain', (i) => {
+  mud = i === 0
+  ;({ grip, maxSpeed } = traction(mud))
+  text('#factor', mud ? '× 0.40' : '× 1.00')
+  text('#grip', grip.toFixed(2))
+  drive()
+})
+;({ grip, maxSpeed } = traction(true))
+function pause() {
+  moving = false
+  keys.clear()
+  race.stop()
+  text('#drive span', 'Drive car')
+}
+$('#drive').onclick = () => {
+  if (moving) return pause()
+  moving = true
+  text('#drive span', 'Pause')
+  race.el.focus({ preventScroll: true })
+  drive()
+}
+$('#racing .rewind').onclick = () => {
+  pause()
+  speed = 86
+  lane = turn = distance = 0
+  terrain(0)
+  race.reset()
+  text('.speed b', 86)
+}
+$('#inspect').onclick = () =>
+  modal(
+    'Tire grip',
+    `<p>UGAS multiplies separate modifier channels. The sport upgrade stays active on both surfaces.</p><pre>Base grip       1.00
+Upgrades      × 1.10
+Surface       × ${mud ? '0.40' : '1.00'}
+Current grip    ${grip.toFixed(2)}
+Max speed       ${maxSpeed} km/h</pre><a class="link" href="${document.documentElement.dataset.spec}genres/racing/index.html">Racing pack →</a>`,
+  )
+const key = (e) =>
+  ({ ArrowLeft: 'a', ArrowRight: 'd', ArrowUp: 'w', ArrowDown: 's' })[e.key] || e.key.toLowerCase()
+document.addEventListener('keydown', (e) => {
+  if (!moving || !e.target.closest('#racing') || !['w', 'a', 's', 'd', 'shift'].includes(key(e))) return
+  e.preventDefault()
+  keys.add(key(e))
+})
+window.addEventListener('keyup', (e) => keys.delete(key(e)))
+window.addEventListener('blur', () => keys.clear())
+for (const b of all('[data-key]')) {
+  b.onpointerdown = (e) => {
+    b.setPointerCapture(e.pointerId)
+    if (!moving) $('#drive').click()
+    keys.add(b.dataset.key)
+  }
+  b.onlostpointercapture = () => keys.delete(b.dataset.key)
+}
+
+const puzzle = player('puzzle'),
+  sample = cascade()
+let game,
+  selected = -1,
+  step = -1,
+  previous,
+  log = [],
+  busy = false,
+  cursor = 0
+function score(events, moves, total) {
+  $('.combo').innerHTML = events
+    .map(
+      ({ label, points, time }, i) =>
+        `<li class="${i === events.length - 1 ? 'active' : ''}"><time>${time}</time>${label}<b>+${points}</b></li>`,
+    )
+    .join('')
+  const last = events.at(-1)
+  text(
+    '#formula',
+    last ? '100 base × ' + last.combo + ' combo × ' + last.factor + ' chain' : 'Choose two adjacent gems.',
+  )
+  text('#total', total)
+  text('#score', total)
+  text('#left', moves)
+  text('#swaps', 25 - moves)
+}
+const demo = sample.map((event, i) => ({
+  ...event,
+  time: ['0.0 s', '1.0 s', '1.2 s'][i],
+  label: ['First swap', 'Second swap', 'Cascade'][i],
+}))
+function clearBoard() {
+  puzzle.reset()
+  game = null
+  selected = -1
+  step = -1
+  busy = false
+  cursor = 0
+  log = []
+  score(demo, 23, demo.at(-1).total)
+  text('#step-combo span', 'Step through the cascade')
+  text('#board span', 'Play board')
+}
+clearBoard()
+$('#puzzle .rewind').onclick = clearBoard
+$('#step-combo').onclick = () => {
+  const next = (step + 1) % demo.length
+  clearBoard()
+  step = next
+  const event = demo[step]
+  score(demo.slice(0, step + 1), step ? 23 : 24, event.total)
+  text('#step-combo span', step === 2 ? 'Replay first swap' : 'Next match')
+  puzzle.show(({ draw }) => {
+    draw(event)
+    puzzle.say(event.label + '  +' + event.points)
+  })
+}
+function drawBoard() {
+  puzzle.show(({ draw }) => {
+    draw({ cells: game.cells, hits: [], selected, cursor })
+    puzzle.say(
+      game.stats.score >= 1000
+        ? 'Level cleared!'
+        : !game.stats.moves
+          ? 'Out of moves'
+          : selected < 0
+            ? 'Pick a gem'
+            : 'Choose a neighbor',
+    )
+  })
+}
+$('#board').onclick = () => {
+  clearBoard()
+  game = boardGame()
+  previous = performance.now()
+  score([], 25, 0)
+  text('#board span', 'New game')
+  puzzle.el.focus({ preventScroll: true })
+  drawBoard()
+}
+function select(i) {
+  if (!game || busy || i < 0 || game.stats.score >= 1000 || game.stats.moves === 0) return
+  cursor = i
+  if (selected === i) {
+    selected = -1
+    drawBoard()
+    return
+  }
+  const now = performance.now()
+  game.stats.advance((now - previous) / 1000)
+  previous = now
+  const events = selected < 0 ? null : game.play(selected, i)
+  if (!events) {
+    selected = i
+    drawBoard()
+    return
+  }
+  selected = -1
+  let tick = 0,
+    index = -1
+  busy = true
+  puzzle.show(({ draw }, dt) => {
+    tick += dt
+    const n = reduced.matches ? events.length : Math.floor(tick / 0.35)
+    if (n === index) return true
+    for (let j = index + 1; j <= Math.min(n, events.length - 1); j++) {
+      log.push({ ...events[j], time: 'Move ' + (25 - game.stats.moves), label: j ? 'Cascade' : 'Swap' })
+    }
+    index = n
+    const event = events[n]
+    score(log.slice(-3), game.stats.moves, event?.total ?? game.stats.score)
+    if (!event) {
+      busy = false
+      previous = performance.now()
+      drawBoard()
+      return false
+    }
+    draw(event)
+    puzzle.say('+' + event.points)
+    return true
+  })
+}
+puzzle.el.querySelector('canvas').onclick = (e) => select(puzzle.pick(e.clientX, e.clientY) ?? -1)
+puzzle.el.onkeydown = (e) => {
+  if (!game || busy || e.target !== puzzle.el) return
+  const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 6, ArrowUp: -6 }[e.key]
+  if (delta) {
+    cursor = Math.min(35, Math.max(0, cursor + delta))
+    drawBoard()
+  } else if (e.key === 'Enter' || e.key === ' ') select(cursor)
+  else return
+  e.preventDefault()
+}
+
+const strategy = player('strategy')
+const slider = $('.timeline input'),
+  toggle = $('#play-time')
+const records = { build: defense('build'), train: defense('train') }
+let record = records.build,
+  time = 25,
+  playing = false,
+  rate = 1
+function timeline() {
+  const { start, ready, frames } = record
+  const t = Math.floor(time)
+  slider.value = t
+  text('#clock', '00:' + String(t).padStart(2, '0') + ' / 00:40')
+  text('#minerals', frames[t].minerals)
+  text('#supply', frames[t].supply)
+  const end = Math.max(ready.Build, ready.Train)
+  text('#eta', t < end ? end - t + ' s' : 'Ready')
+  $('#verdict').classList.toggle('late', end > 32)
+  text(
+    '#verdict',
+    end <= 32
+      ? 'Both defenses are ready ' + (32 - end) + ' s before enemies reach the base.'
+      : 'The turret finishes ' + (end - 32) + ' s after enemies reach the base.',
+  )
+  const windows = [
+    [start.Build, ready.Build],
+    [start.Train, ready.Train],
+    [32, 40],
+  ]
+  all('.track b').forEach((b, i) => {
+    b.style.marginLeft = windows[i][0] * 2.5 + '%'
+    b.style.width = (windows[i][1] - windows[i][0]) * 2.5 + '%'
+  })
+}
+function markPlaying(on) {
+  playing = on
+  toggle.setAttribute('aria-pressed', on)
+}
+function replay() {
+  strategy.show(({ draw }, dt) => {
+    if (playing) time = Math.min(40, time + dt * rate)
+    if (+slider.value !== Math.floor(time)) timeline()
+    draw({ time, ...record })
+    if (time >= 40) markPlaying(false)
+    return playing
+  })
+}
+function verify() {
+  const rerun = defense(record.order)
+  text('#verified', JSON.stringify(record) === JSON.stringify(rerun) ? '✓ Replay matches' : 'Replay differs')
+}
+switches('order', (i) => {
+  markPlaying(false)
+  record = i ? records.train : records.build
+  verify()
+  timeline()
+  replay()
+})
+verify()
+timeline()
+toggle.onclick = () => {
+  if (time >= 40) time = 0
+  markPlaying(!playing)
+  replay()
+}
+$('#strategy .rewind').onclick = () => {
+  time = 0
+  markPlaying(false)
+  replay()
+}
+$('#next-time').onclick = () => {
+  markPlaying(false)
+  time = Math.min(40, Math.floor(time) + 1)
+  replay()
+}
+$('#rate').onclick = () => {
+  rate = rate === 4 ? 1 : rate * 2
+  text('#rate', rate + '×')
+}
+slider.oninput = () => {
+  markPlaying(false)
+  time = +slider.value
+  timeline()
+  replay()
+}
+$('#compare').onclick = () =>
+  modal(
+    'At 32 seconds',
+    Object.values(records)
+      .map(
+        ({ order, ready }) =>
+          `<h3>${order === 'build' ? 'A · Build first' : 'B · Train first'}</h3><p>Unit ready at ${ready.Train} s. Turret ready at ${ready.Build} s. ${ready.Build <= 32 ? 'Both are ready.' : 'The turret is still under construction.'}</p>`,
+      )
+      .join(''),
+  )
+$('#script').onclick = () =>
+  modal(
+    'Replay inputs',
+    `<p>Orders run as soon as the commander can afford them. Income ticks before spending.</p><pre>${JSON.stringify({ initialMinerals: 50, harvesters: 2, orders: record.start, enemyArrival: 32, readyAt: record.ready }, null, 2)}</pre><a href="agents/#playtesting" class="link">Agent playtesting →</a>`,
+  )
+const observer = new IntersectionObserver((entries) => {
+  for (const entry of entries)
+    if (!entry.isIntersecting) {
+      if (entry.target === race.el && moving) pause()
+      if (entry.target === strategy.el && playing) {
+        markPlaying(false)
+        strategy.stop()
+      }
+    }
+})
+observer.observe(race.el)
+observer.observe(strategy.el)

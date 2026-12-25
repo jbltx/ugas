@@ -126,8 +126,10 @@ test('PR previews open the game at the root and link to the bundled specificatio
   }
 })
 
-test('the homepage keeps the rule, results and exports in the playable section', () => {
-  const playtest = pages[''].html().match(/<section id="pulse"[^>]*>([\s\S]*?)<\/section>/)?.[1]
+test('the targeting playground keeps the rule, results and exports in the playable section', () => {
+  const playtest = pages['playground/targeting']
+    .html()
+    .match(/<section id="pulse"[^>]*>([\s\S]*?)<\/section>/)?.[1]
   assert.ok(playtest)
   for (const id of ['arena', 'range', 'live-rule', 'run-list', 'impact']) {
     assert.ok(playtest.includes(`id="${id}"`), id)
@@ -140,9 +142,13 @@ test('the homepage keeps the rule, results and exports in the playable section',
 
 test('the new landing page keeps a direct path to the game and agent task', () => {
   const home = pages[''].html()
-  assert.ok(home.includes('href="./#pulse"'))
-  assert.ok(home.includes('id="pulse"'))
-  assert.ok(existsSync('static/circuit.webp'))
+  assert.ok(home.includes('href="./#action"'))
+  assert.ok(home.includes('href="agents/#playtesting"'))
+  assert.ok(pages.playground.html().includes('href="playground/targeting/"'))
+  for (const chapter of ['action', 'racing', 'puzzle', 'strategy'])
+    assert.ok(home.includes('id="' + chapter + '"'))
+  for (const image of ['main', 'arena', 'board', 'rally', 'fort', 'genres', 'end'])
+    assert.ok(existsSync('static/' + image + '.webp'))
   const guide = pages.agents.html()
   assert.equal(guide.match(/<h1\b/g).length, 1)
   assert.doesNotMatch(guide, /<aside|Agent manual/i)

@@ -1,3 +1,5 @@
+import { journey } from './journey.js'
+import { modelSection } from './benchmarks.js'
 import { readFileSync } from 'node:fs'
 import { objects, version, installRuntime } from './rules.js'
 import {
@@ -8,8 +10,6 @@ import {
   unity,
   unityInstall,
   unityManual,
-  benchmark,
-  benchmarkGuide,
   skills,
   consumerGuide,
   specPackage,
@@ -29,7 +29,8 @@ const link = (href, text, style = 'link') =>
 const dot = '<span class="red">.</span>'
 const button = (action, label, style = 'link') =>
   `<button class="${style}" data-action="${action}">${label}</button>`
-const logo = '<a href="./" class="logo" aria-label="UGAS home">UGAS</a>'
+const logo =
+  '<a href="./" class="logo" aria-label="UGAS home"><img src="assets/mark.svg" alt="" width="41" height="38">UGAS</a>'
 const yaml = button('yaml', '{ } &nbsp; View YAML')
 const download = button('download', icon('download') + ' Download test case')
 const adjust = `<div class="stepper"><button data-step="-1" aria-label="Shorter duration">−</button><output data-seconds>4 s</output><button data-step="1" aria-label="Longer duration">+</button></div>`
@@ -40,14 +41,14 @@ const artwork = `<div class="worlds">
 
 export function masthead(active) {
   const item = (key, title) =>
-    `<a href="${key}/" ${active === key || (key === 'playground' && active === 'heist') ? 'aria-current="page"' : ''}>${title}</a>`
-  const nav = `${item('playground', 'Playground')}
+    `<a href="${key}/" ${active === key || (key === 'playground' && ['targeting', 'heist'].includes(active)) ? 'aria-current="page"' : ''}>${title}</a>`
+  const nav = `<a href="./#journey">Play demos</a>${item('playground', 'Playground')}
     <details class="doc-menu">
       <summary>Docs ${icon('chevron-down')}</summary>
       <div>${item('manuals', 'Manuals')}${item('agents', 'Agent guide')}${link(spec, 'Full spec ' + icon('arrow-up-right'), 'plain')}</div>
     </details>
     ${item('libraries', 'Libraries')}${item('benchmarks', 'Benchmarks')}`
-  return `<header id="top"><a href="${active === 'home' ? './' : active === 'heist' ? 'playground/heist/' : active + '/'}#main" class="skip">Skip to content</a>
+  return `<header id="top"><a href="${active === 'home' ? './' : ['targeting', 'heist'].includes(active) ? 'playground/' + active + '/' : active + '/'}#main" class="skip">Skip to content</a>
     ${logo}<nav id="nav" aria-label="Main">${nav}<a href="${github}" class="mobile">GitHub ${icon('arrow-up-right')}</a></nav>
     <div class="actions">
       <button class="icon" data-action="search" aria-label="Search" title="Search (/)">${icon('search')}</button>
@@ -66,19 +67,9 @@ export function footer(archive) {
   }
    <div class="between">${logo}<div class="row">${link(docs + 'llms.txt', 'llms.txt')}${link(spec + 'SPEC.md', 'Markdown')}${link(spec + 'genres/index.html', 'Genre packs')}${link('./#versions', 'Versions')}${link(github, 'GitHub ↗')}</div></div></footer>`
 }
-function home() {
-  return `<section class="hero">
-    <div class="hero-copy">
-      <div class="kicker">Universal Gameplay Ability System</div>
-      <h1>Gameplay<br> as data${dot}</h1>
-      <p>UGAS is an open standard for defining gameplay in data. Replay the same inputs, measure balance changes, and let AI agents test each build.</p>
-      <div class="row">${link('./#pulse', 'Run a playtest ' + icon('arrow-right'), 'btn')}${link(spec, 'Read the spec ' + icon('arrow-up-right'), 'plain')}</div>
-    </div>
-    <img class="circuit" src="assets/circuit.webp" width="1254" height="1254" alt="A red sports car on a racetrack that folds into a chessboard" fetchpriority="high">
-  </section>
-  <section id="pulse" class="wrap" tabindex="-1" aria-labelledby="playtest-title">
+const targeting = () => `<section id="pulse" class="wrap" tabindex="-1" aria-labelledby="playtest-title">
     <div class="playtest-intro" id="why">
-      <h2 id="playtest-title">Can you fix friendly fire?</h2>
+      <h1 id="playtest-title">Can you fix friendly fire?</h1>
       <p>Edit the targeting rule. UGAS replays all 49 shots from the same board.</p>
     </div>
     <div class="playtest-board">
@@ -133,14 +124,7 @@ function home() {
       <button class="plain" data-pulse="pack">${icon('download')} Download test</button>
     </div>
   </section>
-  <section class="heist-tease"><div class="wrap"><div class="kicker">Playground / The Impossible Heist</div><h2 class="display">Steal the vault${dot}</h2>
-    <p>Drive the vault across three districts. Pick a route, rewind a turn and test your getaway with 100 drivers.</p>
-    ${link('playground/heist/', 'Enter the heist ' + icon('arrow-right'), 'btn')}</div></section>
-  <section class="wrap story" id="agents"><div class="kicker">Deterministic playtesting</div><h2 class="display">Can an agent reproduce it<span class="red">?</span></h2>
-    <p class="lead">Give an agent the rule, the starting board and the 49 expected outcomes. It can verify the replay without graphics, then tune the radius and report the first square where the result changes.</p>
-    <div class="row">${link('agents/', 'Read the agent guide ' + icon('arrow-right'), 'btn')}${link('benchmarks/', 'Model benchmarks')}</div></section>`
-}
-
+`
 const lessons = [
   [
     'attributes',
@@ -284,23 +268,10 @@ function libraries() {
       .join('')}</div>${link(spec, 'Implementation reference ↗')}</section>
   </section>`
 }
-function benchmarks() {
-  return `<div class="wrap catalog">
-    <section class="summary"><div><span class="sample kicker">Sample data</span><h1>Model benchmarks${dot}</h1>
-    <p class="intro">How well do agents build and repair gameplay?</p>
-    <div class="row">${link('./#why', 'Your playtest history')}${link('benchmarks/#method', 'Methodology')}${button('scores', icon('download') + ' Download JSON')}</div></div>
-    <div id="comparison"></div></section>
-    <div class="between bench-options"><div class="tabs">${['Leaderboard', 'Task matrix', 'Run history'].map((s, i) => `<button data-view="${i}">${s}</button>`).join('')}</div>
-    <select id="filter" aria-label="Filter task group"><option>All tasks</option><option>Authoring</option><option>Repair</option></select></div>
-    <div id="scores"></div>
-    <p class="muted">Fictional models and scores for exploring the comparison. No published scores are included. ${link(benchmark + '/published', 'Published records ↗')}</p>
-    <section class="lesson" id="method"><h2>Methodology</h2><p>Authoring tasks start from a brief. Repair tasks start with a broken rule. The benchmark grades the submitted data against expected gameplay. Inspect which checks passed before comparing the totals.</p>
-    <p>This example uses the same 18 authoring and 12 repair tasks for every model. Pass rate divides passes by graded attempts. Token use, cost and wall time are illustrative medians per attempt. No unsupported tasks or runner errors are simulated.</p><div class="row">${link(benchmarkGuide + '#grading', 'Grading protocol ↗')}${link(benchmark + '/tasks', 'Task catalog ↗')}${link(benchmarkGuide + '#protocol', 'Run protocol ↗')}</div></section>
-  </div>`
-}
-const playground = () => `<section class="play-index wrap"><h1>Pick an experiment${dot}</h1>
+const playground =
+  () => `<section class="play-index wrap"><h1>Pick an experiment${dot}</h1><p class="pulse-link">${link('./#journey', 'Play action, racing, puzzle and strategy demos →')}</p>
   <div class="choices"><a href="playground/heist/"><div class="kicker">Strategy / 100 trials</div><h2>The Impossible Heist</h2><p>Drive a stolen vault through a 3D harbor. Branch the route and compare futures.</p><span class="btn">Steal the vault →</span></a>
-  <a href="manuals/?object=2"><div class="kicker">Arcade / Effect timing</div><h2>Double or nothing</h2><p>Test whether a speed boost wears off exactly on time.</p><span class="btn">Play with speed →</span></a></div><p class="pulse-link">${link('./#pulse', 'Benchmark a targeting change on 49 shots →')}</p></section>`
+  <a href="manuals/?object=2"><div class="kicker">Arcade / Effect timing</div><h2>Double or nothing</h2><p>Test whether a speed boost wears off exactly on time.</p><span class="btn">Play with speed →</span></a></div><p class="pulse-link">${link('playground/targeting/', 'Benchmark a targeting change on 49 shots →')}</p></section>`
 const heist = () => `<div class="local">
   <a href="playground/" class="kicker">${icon('arrow-left')} The Impossible Heist</a>
   <nav class="tabs" aria-label="Heist views">${['Getaway', 'Futures', 'Trials', 'Casebook'].map((label, i) => `<a href="playground/heist/#${i ? label.toLowerCase() : 'board'}">${label}</a>`).join('')}</nav>
@@ -316,8 +287,8 @@ const heist = () => `<div class="local">
 export const pages = {
   '': {
     key: 'home',
-    html: home,
-    title: 'Gameplay as data',
+    html: (report) => journey(icon, report),
+    title: 'Universal Gameplay Ability System',
     desc: 'Explore UGAS, the Universal Gameplay Ability System. Define game rules in data, replay deterministic playtests and track balance changes over time with AI agents.',
   },
   manuals: {
@@ -340,15 +311,21 @@ export const pages = {
   },
   benchmarks: {
     key: 'benchmarks',
-    html: benchmarks,
+    html: (report) => modelSection(report),
     title: 'Model benchmarks',
-    desc: 'Explore how to compare coding agents on gameplay authoring and repair with sample scores.',
+    desc: 'Published coding agent results for gameplay authoring and repair.',
   },
   playground: {
     key: 'playground',
     html: playground,
     title: 'Playground',
     desc: 'Pick a UGAS experiment. Compare escape strategies, test effect timing or replay a targeting change.',
+  },
+  'playground/targeting': {
+    key: 'targeting',
+    html: targeting,
+    title: 'Friendly fire',
+    desc: 'Tune a targeting rule and replay all 49 shots.',
   },
   'playground/heist': {
     key: 'heist',
