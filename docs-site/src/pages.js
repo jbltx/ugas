@@ -1,3 +1,4 @@
+import { games } from './pulse.js'
 import { readFileSync } from 'node:fs'
 import { objects, version } from './rules.js'
 
@@ -64,31 +65,73 @@ function home() {
     <div class="hero-copy">
       <div class="kicker">Universal Gameplay Ability System</div>
       <h1>Gameplay<br> as data${dot}</h1>
-      <p>Write a rule once. Run it across genres and engines. Test it with AI agents.</p>
+      <p>One YAML rule powers these three games. Change it once, run it across engines, or let an AI agent test it.</p>
       <div class="row">${link('manuals/', 'Get started ' + icon('arrow-right'), 'btn')}${link('agents/', 'Agent guide')}</div>
     </div>
-    <div class="experiment">
-      <div class="stage">${artwork}
-        ${objects.map((o, i) => `<a href="manuals/?object=${i}" class="object" data-object="${i}" aria-label="Explore ${o.label}"><span>${o.label}</span><b>×2</b></a>`).join('')}
-        <button class="icon pause" data-action="motion" aria-label="Pause motion">${icon('pause')}${icon('play')}</button>
+    <section id="pulse" aria-label="One targeting rule in three games">
+      <div class="arena-header">
+        <div class="tabs" role="group" aria-label="Switch games">
+          ${games.map((g, i) => `<button data-world="${i}" aria-pressed="${i === 0}">${icon(['chess-knight', 'package', 'rocket'][i])}${g.name}<span aria-hidden="true"></span></button>`).join('')}
+        </div>
+        <button class="icon" data-pulse="reset" aria-label="Reset experiment" title="Reset experiment">${icon('rotate-ccw')}</button>
       </div>
-      <div class="control row"><div class="row"><span>Duration</span>${adjust}</div>
-      ${button('boost', 'Boost all three', 'btn boost')}${button('yaml', 'View data')}</div>
-    </div>
+      <div class="aim-zone">
+        <div id="arena" tabindex="0" role="button" aria-label="Aim the pulse with arrow keys and press Enter to fire">
+          <canvas aria-hidden="true"></canvas>
+          <noscript>Enable JavaScript to play. The same rule selects red pieces, cargo and ships by tag and distance.</noscript>
+        </div>
+        <div class="aim-hint">${icon('crosshair')} Tap to aim &amp; fire</div>
+        <button class="icon pulse-motion" data-pulse="motion" aria-label="Pause ambient motion">${icon('pause')}${icon('play')}</button>
+      </div>
+      <div class="arena-status" role="status"><strong id="objective">Knock out every red piece. Spare white.</strong><button id="advice" class="link" hidden></button></div>
+      <div class="rule-controls">
+        <div class="target-filter" role="group" aria-labelledby="filter-name">
+          <span id="filter-name" class="kicker">Targets</span>
+          <div><button data-filter-red="no" aria-pressed="true">All</button><button data-filter-red="yes" aria-pressed="false">Red only</button></div>
+        </div>
+        <label class="radius"><span class="kicker">Radius <output id="reach" for="range">2.5</output></span>
+          <input type="range" aria-label="Pulse radius" id="range" min="1" max="4" step=".5" value="2.5"></label>
+        <button id="cast" class="btn" data-pulse="fire">${icon('crosshair')} <span>Fire pulse</span></button>
+      </div>
+      <div class="under-controls">
+        <button data-pulse="inspect" class="plain">${icon('braces')} View rule</button>
+        <span id="progress" aria-live="polite">1 rule · 3 games</span>
+        <button data-pulse="sweep" class="plain">${icon('grid-3x3')} Test 147 shots</button>
+      </div>
+    </section>
   </section>
-  <section class="wrap story" id="why"><div class="kicker">Inside the experiment</div>
-    <h2 class="display">One rule, three worlds${dot}</h2>
-    <p class="lead">UGAS is an open standard for describing gameplay in data. Give anything a Speed attribute. The same effect can double it for a few seconds in every world.</p>
-    <div class="readings">${objects.map((o, i) => `<a href="manuals/?object=${i}"><span class="kicker">0${i + 1} / ${o.label}</span><b>${o.base} → ${o.base * 2} <small>m/s</small></b>Open lesson ↗</a>`).join('')}</div>
-    <div class="row">${button('boost', 'Boost all three', 'btn boost')}${yaml}${link('libraries/', 'Try a runtime')}</div>
+  <section class="wrap story transfer" id="why">
+    <div class="kicker">Inside the experiment</div>
+    <h2 class="display">One rule, three games${dot}</h2>
+    <p class="lead">UGAS is an open standard for describing gameplay in data. Here it decides which objects the pulse marks. Each game decides what a mark does.</p>
+    <div class="transfer-body">
+      <div class="file-panel">
+        <div class="between"><span class="kicker">Pulse.yaml</span><button class="plain" data-pulse="copy">${icon('copy')} Copy YAML</button></div>
+        <pre id="live-rule">name: Pulse
+durationPolicy: Infinite
+grantedTags: [State.Marked]
+area:
+  shape: Sphere
+  radius: 2.5
+  requireTags: []</pre>
+        <div class="row"><button class="link" data-pulse="toggle">Require Color.Red</button>${link(ref + '#_17_3_range_and_area_application', 'Read the spec ↗')}</div>
+      </div>
+      <div>
+        <div class="kicker" id="report-title">Predicted at D4</div>
+        <div id="game-summary"></div>
+        <p id="explain">Switch to Red only. The same field protects white objects in all three games.</p>
+      </div>
+    </div>
+    <div class="row">${link('libraries/', 'Choose a runtime', 'btn paper')}${link('manuals/', 'Learn about effects')}</div>
   </section>
   <section class="heist-tease"><div class="wrap"><div class="kicker">Playground / The Impossible Heist</div><h2 class="display">Steal the vault${dot}</h2>
     <p>Jam a camera. Split the future. Test your escape plan against a hundred drivers.</p>
     ${link('playground/heist/', 'Enter the heist ' + icon('arrow-right'), 'btn')}</div></section>
-  <section class="wrap story" id="agents"><div class="kicker">Deterministic playtesting</div><h2 class="display">Can an agent prove it<span class="red">?</span></h2>
-    <p class="lead">Give a coding agent a rule, fixed inputs and a test. Compare what changed at each simulation step. With the same data and inputs, conforming runtimes should agree on the gameplay state. Each engine draws its own world.</p>
-    <div class="row">${link('agents/', 'Get the agent brief', 'btn')}${link('benchmarks/', 'Explore model benchmarks')}</div></section>`
+  <section class="wrap story" id="agents"><div class="kicker">Deterministic playtesting</div><h2 class="display">Can an agent solve it<span class="red">?</span></h2>
+    <p class="lead">Ask an agent to find the smallest pulse that clears all three games from the center. The test pack includes your rule, every layout and 147 expected outcomes. Run it without a graphics engine to catch the first target that changes.</p>
+    <div class="row"><button class="btn" data-pulse="pack">${icon('download')} Download playtest</button><button class="link" data-pulse="brief">Copy agent brief</button>${link('benchmarks/', 'Model benchmarks')}</div></section>`
 }
+
 const lessons = [
   [
     'attributes',

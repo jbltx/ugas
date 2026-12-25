@@ -1,0 +1,440 @@
+#pulse {
+  justify-self: center;
+  width: min(92%, max(680px, 108svh));
+  padding: clamp(18px, 3.4svh, 54px) 0;
+  min-width: 0;
+  position: relative;
+  scroll-margin-top: 8px;
+}
+.arena-header,
+.arena-status,
+.under-controls,
+.rule-controls,
+.radius > .kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.arena-header {
+  border-bottom: 1px solid var(--line);
+}
+#pulse .tabs {
+  font-size: clamp(15px, 1.2vw, 24px);
+  gap: clamp(20px, 3vw, 56px);
+  overflow: visible;
+}
+#pulse .tabs button {
+  gap: 0.5em;
+  padding: 0.72em 0 0.84em;
+}
+#pulse svg {
+  width: 1.27em;
+  height: 1.27em;
+}
+#pulse .tabs span {
+  position: absolute;
+  left: 103%;
+  font-size: 0.83em;
+}
+.aim-zone {
+  position: relative;
+  background: radial-gradient(
+    ellipse 64% 67% at 50% 60%,
+    color-mix(in srgb, var(--ink) 7%, transparent),
+    transparent 76%
+  );
+}
+#arena {
+  position: relative;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  height: clamp(305px, min(38vw, 100svh - var(--head) - 15em), 810px);
+  max-height: 68vw;
+  isolation: isolate;
+  outline-offset: -2px;
+}
+#arena canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 12px 14px #0003);
+}
+#arena:active {
+  cursor: grabbing;
+}
+#pulse .aim-hint {
+  position: absolute;
+  left: 0;
+  bottom: 3%;
+  pointer-events: none;
+  font-size: 0.8em;
+  color: var(--muted);
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+}
+#pulse .pulse-motion {
+  position: absolute;
+  top: 1.2%;
+  right: 0;
+  color: var(--muted);
+}
+#pulse .pulse-motion svg {
+  width: 1em;
+}
+.pulse-motion.stopped .lucide-pause,
+.pulse-motion:not(.stopped) .lucide-play {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-motion[data-pulse] {
+    display: none;
+  }
+}
+.arena-status {
+  min-height: 3.3em;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  letter-spacing: -0.025em;
+}
+.arena-status strong {
+  font-size: 1.09em;
+  font-weight: 620;
+}
+#pulse [hidden] {
+  display: none;
+}
+#pulse #advice {
+  font-size: 0.96em;
+  white-space: nowrap;
+}
+.rule-controls {
+  padding: 1.05em 0;
+  gap: 5%;
+  align-items: end;
+}
+.target-filter .kicker,
+.radius .kicker {
+  font-size: 0.79em;
+  letter-spacing: 0.12em;
+}
+.target-filter > div {
+  display: flex;
+  margin-top: 0.46em;
+}
+.target-filter button {
+  padding: 0 0.94em;
+  height: 2.62em;
+  border: 1px solid var(--line);
+}
+.target-filter button[aria-pressed='true'] {
+  color: var(--paper);
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.target-filter button:hover {
+  border-color: var(--ink);
+}
+.target-filter button + button {
+  border-left: 0;
+}
+.radius {
+  flex: 1;
+  min-width: 0;
+}
+.radius input {
+  display: block;
+  margin: 0.46em 0 0;
+  padding: 0;
+  height: 2.62em;
+  border: 0;
+  cursor: ew-resize;
+  appearance: none;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill)) center/100% 4px
+    no-repeat;
+}
+.radius input::-webkit-slider-thumb {
+  appearance: none;
+  border: 2px solid var(--paper);
+  height: 1.22em;
+  width: 1.22em;
+  border-radius: 100%;
+  box-shadow: 0 0 0 1px var(--ink);
+  background: var(--ink);
+}
+.radius input::-moz-range-thumb {
+  width: 1em;
+  height: 1em;
+  background: var(--ink);
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--ink);
+  border-radius: 100%;
+}
+.radius output {
+  font:
+    650 1.13em Inter,
+    sans-serif;
+  text-align: right;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+#cast {
+  width: 26%;
+  white-space: nowrap;
+  padding: 0.6em;
+  font-size: 1.07em;
+  min-height: 2.45em;
+}
+.under-controls {
+  border-top: 1px solid var(--line);
+  font-size: 0.91em;
+  padding-top: 1em;
+}
+#progress {
+  color: var(--muted);
+  font: 650 0.87em monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.transfer-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6vw;
+  margin-bottom: 2em;
+  align-items: start;
+}
+.file-panel {
+  background: var(--panel);
+  padding: 1.6em;
+  border-left: 3px solid var(--red);
+  min-width: 0;
+}
+.file-panel pre {
+  padding: 0;
+  margin: 1.3em 0;
+  line-height: 1.72;
+  font-size: 1.05em;
+}
+#live-rule mark,
+#full-rule mark {
+  color: var(--accent);
+  background: transparent;
+  font-weight: bold;
+}
+#game-summary button {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  grid-template-columns: 1fr auto;
+  gap: 0.32em;
+  border-bottom: 1px solid var(--line);
+  padding: 1.05em 0;
+  align-items: center;
+}
+#game-summary button:hover strong {
+  color: var(--accent);
+}
+#game-summary strong {
+  font-size: 1.33em;
+  letter-spacing: -0.035em;
+}
+#game-summary small {
+  grid-column: 1/-1;
+  font-size: 0.95em;
+}
+#explain {
+  margin-top: 1.2em;
+}
+.trial-maps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.3em;
+  font-size: 0.85em;
+}
+.trial-map {
+  display: grid;
+  margin-top: 1em;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.trial-map button {
+  aspect-ratio: 1;
+  background: var(--panel);
+  line-height: 1;
+  color: var(--muted);
+  font-size: 1.18em;
+}
+.trial-map .wild {
+  color: var(--accent);
+}
+.trial-map .clean,
+.trial-map button:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+.overhead {
+  height: 87%;
+  aspect-ratio: 1;
+  position: relative;
+  border: 1px solid #68686c;
+  background: conic-gradient(#1b1b1d 0 25%, #38383d 25% 50%, #1b1b1d 50% 75%, #38383d 75%) center/28.5714%
+    28.5714%;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.overhead span,
+.map-radius {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 14.28%;
+  aspect-ratio: 1;
+  color: white;
+  font-size: 10cqw;
+  line-height: 1;
+}
+.overhead .red {
+  color: #ff382c;
+}
+.overhead .marked {
+  outline: 2px solid #f32;
+  outline-offset: -2px;
+}
+.overhead .gone {
+  opacity: 0.08;
+}
+.map-radius {
+  border: 2px solid #ff2816;
+  border-radius: 50%;
+  background: #f222221d;
+}
+@media (max-width: 1050px) {
+  #pulse {
+    width: 96%;
+  }
+  #pulse .tabs {
+    gap: 2em;
+  }
+  .rule-controls {
+    gap: 1.2em;
+  }
+  .target-filter button {
+    padding-inline: 0.7em;
+  }
+}
+@media (max-width: 900px) {
+  #pulse .tabs {
+    gap: 1.22em;
+    font-size: 14px;
+  }
+  .arena-status {
+    font-size: 0.9em;
+  }
+  .rule-controls {
+    gap: 0.9em;
+    font-size: 14px;
+  }
+  #cast svg {
+    display: none;
+  }
+  .target-filter button {
+    padding-inline: 0.66em;
+  }
+  .under-controls {
+    font-size: 13px;
+  }
+  .transfer-body {
+    gap: 3vw;
+  }
+}
+@media (max-width: 700px) {
+  #pulse {
+    padding-top: 0;
+    width: 100%;
+  }
+  #pulse .tabs {
+    gap: clamp(14px, 6.6vw, 38px);
+    font-size: clamp(13px, 3.58vw, 19px);
+  }
+  #pulse .tabs button {
+    gap: 0.34em;
+  }
+  #pulse .tabs button svg {
+    width: 1.13em;
+  }
+  #pulse .arena-header .icon {
+    width: 28px;
+    font-size: 0.89em;
+  }
+  #arena {
+    height: 61vw;
+  }
+  #pulse .aim-hint {
+    font-size: 11px;
+    bottom: 0;
+  }
+  .arena-status {
+    min-height: 3.65em;
+    gap: 6px;
+  }
+  .arena-status strong {
+    font-size: 1em;
+  }
+  .rule-controls {
+    flex-wrap: wrap;
+    gap: 0.9em 1.3em;
+    padding: 0.85em 0;
+    font-size: 15px;
+  }
+  #cast {
+    width: 100%;
+    min-height: 2.72em;
+  }
+  #cast svg {
+    display: block;
+  }
+  #progress {
+    letter-spacing: 0;
+    font-size: 11px;
+  }
+  .transfer-body {
+    grid-template-columns: 1fr;
+    gap: 2em;
+  }
+  .file-panel {
+    padding: 1em;
+  }
+  .file-panel pre {
+    font-size: 0.95em;
+  }
+  .trial-maps {
+    grid-template-columns: 1fr;
+    gap: 1em;
+  }
+  .trial-map {
+    max-width: 285px;
+    margin: 0.5em auto auto;
+  }
+  .trial-maps > div {
+    text-align: center;
+  }
+  .overhead {
+    height: 91%;
+  }
+}
+@media (max-width: 380px) {
+  #pulse .tabs {
+    gap: 1.18em;
+  }
+  #pulse .tabs button svg {
+    display: none;
+  }
+  .under-controls {
+    font-size: 12px;
+  }
+}

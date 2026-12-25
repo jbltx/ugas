@@ -50,6 +50,17 @@ function notify(message) {
 async function copy(text, label = 'Copied') {
   try {
     await navigator.clipboard.writeText(text)
+    if (dialog.open) {
+      const active = document.activeElement
+      if (active?.matches('button')) {
+        const original = active.innerHTML
+        active.textContent = 'Copied'
+        setTimeout(() => {
+          if (active.isConnected) active.innerHTML = original
+        }, 1500)
+        return
+      }
+    }
     notify(label)
   } catch {
     modal('Copy text', '<textarea readonly rows="14" aria-label="Copy text"></textarea>')
@@ -88,6 +99,7 @@ all('[data-theme-choice]').forEach(
 )
 const docs = 'https://ugas.jbltx.com/' + root.dataset.version + '/'
 const index = [
+  ['Experiment', 'One pulse, three games', './#pulse', 'tags chess freight orbit area radius requireTags 3D'],
   ['Playground', 'The Impossible Heist', 'playground/heist/', 'simulation play game forecast vault'],
   ['Playground', 'Compare futures', 'playground/heist/#futures', 'branch escape'],
   ['Playground', 'Run 100 trials', 'playground/heist/#trials', 'seeds replay game'],
@@ -157,7 +169,7 @@ const valid = (value, min, max, fallback) =>
 const object = valid(query.get('object') ?? 1, 0, 2, 1)
 let seconds = valid(query.get('seconds') || read('duration'), 1, 10, 4)
 const movers = () => objects.map((o) => createMover(o.base, seconds))
-let actors = movers()
+let actors = page === 'manuals' ? movers() : []
 let remaining = 0
 const demo = $('.worlds')
 const labels = ['car', 'belt', 'ball']
@@ -190,16 +202,7 @@ function refresh() {
   if (lastStatus === status) return
   lastStatus = status
   document.body.classList.toggle('boosted', !!status)
-  all('.boost').forEach(
-    (el) =>
-      (el.textContent = status
-        ? 'Boosted · ' + status
-        : page === 'home'
-          ? 'Boost all three'
-          : 'Boost ' + labels[object]),
-  )
-  all('.object b').forEach((el, i) => (el.textContent = status ? actors[i].speed + ' m/s' : '×2'))
-  all('.readings a').forEach((el, i) => el.classList.toggle('live', actors[i].speed !== objects[i].base))
+  all('.boost').forEach((el) => (el.textContent = status ? 'Boosted · ' + status : 'Boost ' + labels[object]))
   if ($('.meter')) $('.meter').textContent = actors[object].speed + ' m/s'
 }
 all('[data-step]').forEach(
@@ -302,3 +305,5 @@ section()
 window.addEventListener('hashchange', section)
 if (page === 'benchmarks') benchmarks({ actions, download, modal })
 if (page === 'heist') heist({ modal, read, save, notify, download })
+
+export { copy, modal, download, notify }

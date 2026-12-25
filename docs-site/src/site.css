@@ -1,4 +1,5 @@
 @import './playground.css';
+@import './pulse.css';
 @font-face {
   font-family: Inter;
   src: url(inter.woff2);
@@ -449,14 +450,6 @@ body[data-page='home'] {
   background: radial-gradient(ellipse at 12% 5%, #ffffff08, transparent 36%), var(--paper);
   overflow: hidden;
 }
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
-}
-.hero-copy a {
-  pointer-events: auto;
-}
 .hero h1 {
   font-size: min(13.42vw, 20.8svh);
   line-height: 1;
@@ -484,20 +477,6 @@ body[data-page='home'] {
 }
 .hero-copy .link {
   font-size: 1.13em;
-}
-.experiment {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  min-width: 0;
-  align-self: stretch;
-  padding-bottom: 3.5vh;
-}
-.stage {
-  position: relative;
-  width: min(100%, max(560px, 93svh));
-  aspect-ratio: 1.14;
-  isolation: isolate;
 }
 .worlds {
   position: absolute;
@@ -527,26 +506,6 @@ body[data-page='home'] {
     filter: invert(1) hue-rotate(180deg);
   }
 }
-.object {
-  position: absolute;
-  right: 1%;
-  top: var(--y);
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  font-size: clamp(14px, 1.55vw, 25px);
-  font-weight: 600;
-}
-.object[data-object='0'] {
-  --y: 10%;
-}
-.object[data-object='1'] {
-  --y: 37%;
-}
-.object[data-object='2'] {
-  --y: 67%;
-}
-.object b,
 .meter {
   display: block;
   background: var(--paper);
@@ -555,41 +514,6 @@ body[data-page='home'] {
   padding: 0.05em 0.52em;
   font-weight: 600;
 }
-.object:after,
-.object:before {
-  content: '';
-  position: absolute;
-  right: 100%;
-  top: 50%;
-  pointer-events: none;
-}
-.object:after {
-  height: 1px;
-  width: clamp(55px, 6vw, 112px);
-  background: currentColor;
-  rotate: -33deg;
-  transform-origin: right;
-}
-.object:before {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  transform: translate(-5vw, 3.05vw);
-}
-.object span {
-  position: absolute;
-  right: 0;
-  bottom: 110%;
-  font-size: 0.72em;
-  background: var(--paper);
-  opacity: 0;
-}
-.object:is(:hover, :focus) span {
-  opacity: 1;
-}
-.object:hover b,
-.boosted .object b,
 .boosted .meter {
   background: var(--red);
   border-color: var(--red);
@@ -608,15 +532,6 @@ body[data-page='home'] {
 .pause:not(.paused) .lucide-play,
 .pause.paused .lucide-pause {
   display: none;
-}
-.control {
-  position: relative;
-  margin-top: -0.6vw;
-  justify-content: center;
-  font-size: clamp(15px, 1.35vw, 26px);
-}
-.control > .row {
-  gap: 1.15em;
 }
 .boost {
   min-width: 9.45em;
@@ -679,9 +594,6 @@ output {
   font-size: 2em;
   font-weight: 600;
   letter-spacing: -0.045em;
-}
-.readings a:is(:hover, .live) b {
-  color: var(--accent);
 }
 .heist-tease {
   background:
@@ -1134,13 +1046,6 @@ th button {
   .hero-copy .btn {
     font-size: 16px;
   }
-  .control,
-  .control > .row {
-    gap: 0.7em;
-  }
-  .control {
-    font-size: 14px;
-  }
   .agent-lab > div {
     padding-inline: 1.15em;
   }
@@ -1197,22 +1102,14 @@ th button {
   .hero h1 {
     font-size: 13.8vw;
   }
-  .hero-copy .link,
-  .control .link {
+  .hero-copy .link {
     font-size: 14px;
   }
-  .hero-copy .btn svg,
-  .control > .row > span {
+  .hero-copy .btn svg {
     display: none;
   }
   .hero p {
     font-size: 17px;
-  }
-  .control {
-    margin-top: 1em;
-  }
-  .stage {
-    width: 100%;
   }
   .hero .kicker {
     font-size: 10px;
@@ -1314,47 +1211,12 @@ th button {
   .hero-copy .row {
     gap: 1.6em;
   }
-  .experiment {
-    padding: 0;
-  }
-  .stage {
-    width: min(104%, 55vh);
-    min-width: 90%;
-  }
-  .object {
-    right: 0;
-  }
-  .object:before {
-    display: none;
-  }
-  .object:after {
-    width: 9vw;
-  }
   .pause {
     bottom: 0;
-  }
-  .control {
-    width: 100%;
-    gap: 0.9em;
-    font-size: clamp(13px, 3.4vw, 16px);
-    margin-top: 0.85em;
-  }
-  .control .stepper {
-    gap: 0.22em;
-  }
-  .control .btn {
-    padding: 0.64em 0.5em;
-    min-width: 8.3em;
-  }
-  .control .link {
-    font-size: 1em;
   }
   .stepper button {
     width: 2em;
     height: 2em;
-  }
-  .control .stepper button {
-    width: 1.82em;
   }
   h1,
   .display {
@@ -1370,24 +1232,6 @@ th button {
   }
   .readings b {
     font-size: 1.38em;
-  }
-  .story .readings {
-    grid-template-columns: 1fr;
-    gap: 1em;
-  }
-  .story .readings a {
-    border: none;
-    padding: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.84em;
-  }
-  .story .readings .kicker {
-    font-size: 0.87em;
-  }
-  .story .readings small {
-    display: none;
   }
   .story .row {
     gap: 1em;
@@ -1546,15 +1390,6 @@ th button {
   }
 }
 @media (max-width: 390px) {
-  .control {
-    gap: 0.65em;
-  }
-  .control .stepper {
-    font-size: 0.9em;
-  }
-  .control .btn {
-    font-size: 0.95em;
-  }
   .key {
     gap: 0.4em;
   }

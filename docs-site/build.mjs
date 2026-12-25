@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { version, brief } from './src/rules.js'
+import { resolveShot } from './src/pulse.js'
 import { pages, masthead, footer, icon } from './src/pages.js'
 
 const release = process.argv[2]
@@ -37,6 +38,7 @@ const bundled = [
   'json-schema-traverse',
   'require-from-string',
   'fflate',
+  'three',
 ]
 writeFileSync(
   join(assets, 'licenses.txt'),
@@ -49,7 +51,8 @@ writeFileSync(
 )
 await build({
   absWorkingDir: process.cwd(),
-  entryPoints: ['src/app.js', 'src/site.css'],
+  entryPoints: ['src/app.js', 'src/home.js', 'src/site.css'],
+  define: { __PULSE_RUNNER__: JSON.stringify(resolveShot.toString()) },
   outdir: assets,
   platform: 'browser',
   target: 'es2022',
@@ -66,6 +69,7 @@ for (const [path, page] of Object.entries(pages)) {
     TITLE: page.title,
     DESCRIPTION: page.desc,
     PAGE: page.key,
+    SCRIPT: page.key === 'home' ? 'home' : 'app',
     HEADER: masthead(page.key),
     CONTENT: page.html(),
     CLOSE: icon('x'),
