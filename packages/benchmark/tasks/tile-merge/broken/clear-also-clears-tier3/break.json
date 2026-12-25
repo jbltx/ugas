@@ -1,0 +1,17 @@
+{
+  "id": "clear-also-clears-tier3",
+  "reason": "Clear also removes the tier 3 tiles.",
+  "change": "GE_ClearTiles also overrides Tier3 to 0",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G13-clear-keeps-other-tiers",
+        "checks": [
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

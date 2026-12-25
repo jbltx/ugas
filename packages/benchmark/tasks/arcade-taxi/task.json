@@ -1,0 +1,49 @@
+{
+  "id": "arcade-taxi",
+  "title": "An arcade taxi with no combat: timed fares with a falling tip, a near-miss combo, a boost with fuel and refuelling, crashes and cues",
+  "difficulty": "hard",
+  "pack": "taxi",
+  "spec": [
+    "8.3",
+    "8.4",
+    "9.3",
+    "9.4",
+    "9.6",
+    "10.8",
+    "12.4"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "CabAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_PickUp"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_DropOff"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_NearMiss"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Crash"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Boost"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Refuel"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Cab"
+    }
+  ]
+}

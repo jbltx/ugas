@@ -1,0 +1,26 @@
+{
+  "id": "wound-not-restarted",
+  "reason": "A cleave on a wounded target does not start the 6 seconds again.",
+  "change": "GE_Wounded RunInParallel, one instance, Reject",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B02-brace-halves-cleave",
+        "checks": [
+          8,
+          9
+        ]
+      },
+      {
+        "scenario": "B22-health-and-mana-hit-zero",
+        "checks": [
+          1,
+          3,
+          6,
+          9
+        ]
+      }
+    ]
+  }
+}

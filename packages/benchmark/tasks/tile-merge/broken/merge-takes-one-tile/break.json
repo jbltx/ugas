@@ -1,0 +1,78 @@
+{
+  "id": "merge-takes-one-tile",
+  "reason": "Merging tier 1 takes only one tile, so one tile is enough to merge.",
+  "change": "GE_Merge1Cost removes 1 Tier1 instead of 2",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-full-board",
+        "checks": [
+          4,
+          6
+        ]
+      },
+      {
+        "scenario": "G03-merge-opens-combo",
+        "checks": [
+          1
+        ]
+      },
+      {
+        "scenario": "G04-merge-needs-two",
+        "checks": [
+          0,
+          3
+        ]
+      },
+      {
+        "scenario": "G05-combo-chain",
+        "checks": [
+          4,
+          5
+        ]
+      },
+      {
+        "scenario": "G08-spawn-ends-combo",
+        "checks": [
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G09-win-in-combo",
+        "checks": [
+          2,
+          3,
+          7
+        ]
+      },
+      {
+        "scenario": "G10-win-scores-20",
+        "checks": [
+          1,
+          2,
+          7
+        ]
+      },
+      {
+        "scenario": "G11-clear-and-cooldown",
+        "checks": [
+          1,
+          3,
+          5,
+          7
+        ]
+      },
+      {
+        "scenario": "G13-clear-keeps-other-tiers",
+        "checks": [
+          0,
+          2,
+          3,
+          5
+        ]
+      }
+    ]
+  }
+}

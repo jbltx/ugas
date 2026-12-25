@@ -1,0 +1,16 @@
+{
+  "id": "chill-stacks",
+  "reason": "GE_Chilled runs in parallel, so two chills slow the target twice.",
+  "change": "GE_Chilled ExecutionPolicy: RunInParallel (reference RunInMerge)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-chill-slows-and-refreshes",
+        "checks": [
+          2
+        ]
+      }
+    ]
+  }
+}

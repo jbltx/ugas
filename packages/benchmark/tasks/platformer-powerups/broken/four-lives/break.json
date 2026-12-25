@@ -1,0 +1,78 @@
+{
+  "id": "four-lives",
+  "reason": "GC_Hero starts with 4 Lives, so every Lives check is one too high.",
+  "change": "GC_Hero Lives BaseValue: 4.0 (reference 3.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-starting-hero",
+        "checks": [
+          0,
+          2
+        ]
+      },
+      {
+        "scenario": "G02-growth-and-hits",
+        "checks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "scenario": "G03-blaster-steps-down",
+        "checks": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G04-blaster-from-big",
+        "checks": [
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G05-grace-and-lives",
+        "checks": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "scenario": "G06-star",
+        "checks": [
+          0,
+          1,
+          3,
+          5
+        ]
+      },
+      {
+        "scenario": "G07-star-restarts",
+        "checks": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "scenario": "G09-pickups-during-grace",
+        "checks": [
+          0,
+          2
+        ]
+      }
+    ]
+  }
+}

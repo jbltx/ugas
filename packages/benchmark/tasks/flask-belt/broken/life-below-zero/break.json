@@ -1,0 +1,17 @@
+{
+  "id": "life-below-zero",
+  "reason": "Life goes below 0.",
+  "change": "Life without Clamping Min",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F13-life-floor",
+        "checks": [
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

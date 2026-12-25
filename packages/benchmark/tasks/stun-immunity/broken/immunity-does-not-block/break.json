@@ -1,0 +1,28 @@
+{
+  "id": "immunity-does-not-block",
+  "reason": "GE_Stun is not blocked by the immunity, so a stun on an immune fighter stuns it again and stretches the stun.",
+  "change": "GE_Stun ApplicationBlockedTags removed (reference State.StunImmune)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-immune-fighter-is-not-stunned-again",
+        "checks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "scenario": "G04-immunity-ends",
+        "checks": [
+          0,
+          3
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "heat-3-expires-to-nothing",
+  "reason": "When heat 3 runs out the fugitive drops to no heat instead of heat 2.",
+  "change": "GE_Heat3 without ExpirationEffects",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-step-down-chain",
+        "checks": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          16
+        ]
+      },
+      {
+        "scenario": "G04-capped-at-three",
+        "checks": [
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      }
+    ]
+  }
+}

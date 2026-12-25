@@ -1,0 +1,41 @@
+{
+  "id": "combo-bonus-6",
+  "reason": "A merge in the open combo scores 6 more instead of 5.",
+  "change": "GE_ComboBonus adds 6 Score",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-combo-chain",
+        "checks": [
+          4,
+          5,
+          8
+        ]
+      },
+      {
+        "scenario": "G07-combo-restarts",
+        "checks": [
+          2,
+          5
+        ]
+      },
+      {
+        "scenario": "G09-win-in-combo",
+        "checks": [
+          2,
+          3,
+          7
+        ]
+      },
+      {
+        "scenario": "G10-win-scores-20",
+        "checks": [
+          1,
+          2,
+          7
+        ]
+      }
+    ]
+  }
+}

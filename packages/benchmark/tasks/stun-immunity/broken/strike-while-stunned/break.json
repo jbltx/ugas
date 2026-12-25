@@ -1,0 +1,18 @@
+{
+  "id": "strike-while-stunned",
+  "reason": "GA_Strike is not blocked by the stun, so a stunned fighter can still strike.",
+  "change": "GA_Strike ActivationBlockedTags removed (reference State.Stunned)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-stunned-cannot-act",
+        "checks": [
+          2,
+          3,
+          8
+        ]
+      }
+    ]
+  }
+}

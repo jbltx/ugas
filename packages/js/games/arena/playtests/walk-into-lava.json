@@ -1,0 +1,19 @@
+{
+  "steps": [
+    { "observe": "start" },
+    { "set": { "Key.S": 1 } },
+    { "advance": 1.0 },
+    { "observe": "before-lava" },
+    { "advance": 0.6 },
+    { "set": { "Key.S": 0 } },
+    { "observe": "entered" },
+    { "advance": 3.0 },
+    { "observe": "inside" },
+    { "set": { "Key.W": 1 } },
+    { "advance": 2.0 },
+    { "set": { "Key.W": 0 } },
+    { "observe": "walked-out" },
+    { "advance": 3.0 },
+    { "observe": "later" }
+  ]
+}

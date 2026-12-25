@@ -1,0 +1,25 @@
+{
+  "id": "execute-on-application",
+  "reason": "GE_Poison also executes on application, so it deals one extra tick per instance.",
+  "change": "GE_Poison Period.ExecuteOnApplication: true",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-one-poison",
+        "checks": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G02-two-poisons-stack",
+        "checks": [
+          2
+        ]
+      }
+    ]
+  }
+}

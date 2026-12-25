@@ -1,0 +1,72 @@
+{
+  "id": "clock-ticks-at-start",
+  "reason": "The 2 second clock also ticks at the start, so Hunger and Health change at once.",
+  "change": "GE_Metabolism ExecuteOnApplication: true (reference false)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-day-clock",
+        "checks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          8,
+          10
+        ]
+      },
+      {
+        "scenario": "G02-night",
+        "checks": [
+          6,
+          7,
+          8,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      {
+        "scenario": "G06-campfire",
+        "checks": [
+          1,
+          3,
+          5,
+          6,
+          9,
+          12,
+          14,
+          17
+        ]
+      },
+      {
+        "scenario": "G07-night-fire",
+        "checks": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "scenario": "G08-night-shift",
+        "checks": [
+          10,
+          13,
+          14,
+          15,
+          16
+        ]
+      }
+    ]
+  }
+}

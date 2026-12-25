@@ -1,0 +1,104 @@
+; Deny-default Seatbelt profile for one agent run on macOS: the whole `claude` process tree runs inside it.
+; Started by the runner (src/runner/sandbox.ts, sandboxCommand) as
+;   /usr/bin/sandbox-exec -f sandbox/macos.sb -D WORKDIR=... -D WORK_CLAUDE=... -D PRIVATE_DIR=... -D CLAUDE_DIR=... \
+;     -D PYTHON_ENV=... -D PYTHON_BASE=... -D PYTHON_EXTRA_1=... ... -D PYTHON_EXTRA_6=... \
+;     -D HIDE_CHECKOUT=... -D HIDE_RUNS=... -D HIDE_OUT=... -D HIDE_HOME=... -D HIDE_PROTECT_1=... ... -D HIDE_PROTECT_8=... \
+;     -D NETWORK=proxied|open -D PROXY_PORT=... <claude> <args>
+; Order matters: among rules naming the same operation, the last one that matches wins (a rule naming one
+; operation, such as file-read-metadata, outranks a wildcard such as file-read* whatever the order). So the
+; file has three parts: the system allows, then the hidden roots denied by name, then the run's own roots allowed again.
+; Every parameter is an absolute real path (rules match real paths only: /tmp and /var are symlinks).
+; A missing parameter fails closed: sandbox-exec refuses to start. No path of any one machine is written here.
+; The runner hashes this file (LF line endings) into each record and probes it before any real run.
+;
+; Not here on purpose: mach-lookup (no Mach service: no keychain, no Apple Events, no Launch Services),
+; ipc-posix-shm, iokit-open, network-bind, network-inbound, Unix sockets other than DNS in the open mode.
+; Known gaps, see the README: IP networking is open in the open mode, file-read-metadata lets stat() reach any path,
+; and launchd answers through the bootstrap port, which no rule here closes.
+
+(version 1)
+(deny default)
+
+; Start programs. Without it nothing starts. A child inherits this profile: there is no exec without it.
+(allow process-exec*)
+
+; Create child processes: the agent's shell starts tools, Python's subprocess starts scripts.
+(allow process-fork)
+
+; Signal processes inside this sandbox only: Claude Code stops its own Bash children.
+(allow signal (target same-sandbox))
+
+; Read kernel values (CPU count, OS version). Without it `claude --version` and zsh fail.
+(allow sysctl-read)
+
+; stat() on any path, without reading contents or listing directories. Without it the venv Python fails
+; to start (it resolves its own path through its parents). Known gap: a guessed path can be tested for existence.
+(allow file-read-metadata)
+
+; The root directory entry itself. Without it nothing starts.
+(allow file-read* (literal "/"))
+
+; System programs, libraries, frameworks and data: what any process reads to start and run.
+(allow file-read* (subpath "/usr") (subpath "/bin") (subpath "/sbin") (subpath "/System"))
+
+; /etc (real path /private/etc): shell start-up files, hosts, passwd, the system's SSL configuration.
+(allow file-read* (subpath "/private/etc"))
+
+; Time zone data that /etc/localtime links to, so the agent sees the machine's zone.
+(allow file-read* (subpath "/private/var/db/timezone"))
+
+; The device nodes a process reads (null, zero, random) and its own descriptors.
+(allow file-read* (literal "/dev/null") (literal "/dev/zero") (literal "/dev/random") (literal "/dev/urandom") (subpath "/dev/fd"))
+
+; Hidden roots, denied by name after every system allow above, so a hidden root under /usr or /private/etc
+; stays closed: this checkout, the runs directory, the results directory, the user's home and each --protect
+; root (unused slots repeat HIDE_CHECKOUT). Contents, listings and extended attributes are denied; stat() stays
+; open, since the file-read-metadata rule above outranks this wildcard, so the venv Python can still resolve its
+; path through a hidden parent such as the home directory.
+(deny file-read* file-write*
+      (subpath (param "HIDE_CHECKOUT")) (subpath (param "HIDE_RUNS")) (subpath (param "HIDE_OUT")) (subpath (param "HIDE_HOME"))
+      (subpath (param "HIDE_PROTECT_1")) (subpath (param "HIDE_PROTECT_2")) (subpath (param "HIDE_PROTECT_3")) (subpath (param "HIDE_PROTECT_4"))
+      (subpath (param "HIDE_PROTECT_5")) (subpath (param "HIDE_PROTECT_6")) (subpath (param "HIDE_PROTECT_7")) (subpath (param "HIDE_PROTECT_8")))
+
+; The run's own roots, after the denials so they win where they sit inside a hidden root: the work directory
+; inside the runs directory, the agent binary or the Python environment inside the home directory. The runner
+; refuses, before anything starts, any of these that lies inside this checkout, a --protect root or the results
+; directory, or that holds a hidden root; only the work and private directories may lie inside the runs directory.
+
+; The directory of the resolved `claude` binary: the binary and what it reads beside itself to start.
+(allow file-read* (subpath (param "CLAUDE_DIR")))
+
+; The base interpreter of the Python environment (sys.base_prefix): its binary, standard library and extensions.
+(allow file-read* (subpath (param "PYTHON_BASE")))
+
+; What the base interpreter loads from outside itself (shared libraries such as libssl) and its CA file,
+; found by the runner from the interpreter itself. Unused slots repeat PYTHON_BASE.
+(allow file-read* (subpath (param "PYTHON_EXTRA_1")) (subpath (param "PYTHON_EXTRA_2")) (subpath (param "PYTHON_EXTRA_3"))
+                  (subpath (param "PYTHON_EXTRA_4")) (subpath (param "PYTHON_EXTRA_5")) (subpath (param "PYTHON_EXTRA_6")))
+
+; The agent's Python virtual environment, read only: no write rule covers it.
+(allow file-read* (subpath (param "PYTHON_ENV")))
+
+; The work directory: the agent reads its skills and the brief's outputs and writes its YAML there.
+(allow file-read* file-write* (subpath (param "WORKDIR")))
+
+; The work directory's .claude (installed skills, the scripts the runner trusts), read only: after the allow
+; above, so this denial wins there. No create, change, delete, rename or link, so it cannot be changed and put back.
+; The runner installs the skills before the agent starts and hashes them afterwards, both outside the sandbox.
+(deny file-write* (subpath (param "WORK_CLAUDE")))
+
+; The private per-run directory: HOME, TMPDIR, CLAUDE_CONFIG_DIR and CLAUDE_CODE_TMPDIR point inside it.
+(allow file-read* file-write* (subpath (param "PRIVATE_DIR")))
+
+; `> /dev/null` in shell commands.
+(allow file-write* (literal "/dev/null"))
+
+; Network, by the NETWORK parameter. "open": outbound IP to any host and port, and DNS through the resolver's
+; socket. Any other value, "proxied" included, takes the second branch: outbound TCP only to the loopback
+; address and port of this run's allow-list proxy (PROXY_PORT; "localhost" here means 127.0.0.1 and ::1, the
+; only hosts the profile language takes besides "*"), no UDP, no other loopback port, no DNS socket: the proxy
+; resolves names itself. A missing PROXY_PORT makes sandbox-exec refuse to start. Unix domain sockets stay
+; closed in both modes (no Docker, ssh-agent or gpg-agent socket).
+(if (equal? (param "NETWORK") "open")
+    (allow network-outbound (remote ip "*:*") (literal "/private/var/run/mDNSResponder"))
+    (allow network-outbound (remote tcp (string-append "localhost:" (param "PROXY_PORT")))))

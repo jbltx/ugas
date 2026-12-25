@@ -1,0 +1,17 @@
+{
+  "id": "fury-uncapped",
+  "reason": "Fury rises above 100.",
+  "change": "Fury without Max",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B12-fury-builds-and-finisher-spends",
+        "checks": [
+          11,
+          15
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "max-health-too-high",
+  "reason": "MaxHealth is 200, so the maximum is twice what the brief asks and a fighter at 100 Health does not start full.",
+  "change": "GC_Fighter MaxHealth BaseValue: 200.0 (reference 100.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-bolt-without-ward",
+        "checks": [
+          1,
+          5
+        ]
+      }
+    ]
+  }
+}

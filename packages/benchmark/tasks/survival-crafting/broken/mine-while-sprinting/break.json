@@ -1,0 +1,18 @@
+{
+  "id": "mine-while-sprinting",
+  "reason": "Mining is not refused while sprinting.",
+  "change": "GA_Mine without ActivationBlockedTags (reference [State.Sprinting])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-sprint",
+        "checks": [
+          20,
+          22,
+          23
+        ]
+      }
+    ]
+  }
+}

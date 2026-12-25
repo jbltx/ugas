@@ -1,0 +1,56 @@
+{
+  "id": "immunity-applied-first",
+  "reason": "GA_Stun gives the immunity before the stun, so the immunity blocks its own stun and nobody is ever stunned.",
+  "change": "GA_Stun tasks swapped: GE_StunImmunity before GE_Stun",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-stun-lands",
+        "checks": [
+          2
+        ]
+      },
+      {
+        "scenario": "G02-stunned-cannot-act",
+        "checks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "scenario": "G03-immune-fighter-is-not-stunned-again",
+        "checks": [
+          0,
+          1
+        ]
+      },
+      {
+        "scenario": "G04-immunity-ends",
+        "checks": [
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G05-only-enemies-are-stunned",
+        "checks": [
+          3
+        ]
+      },
+      {
+        "scenario": "G07-stun-cost-and-cooldown",
+        "checks": [
+          5,
+          13
+        ]
+      }
+    ]
+  }
+}

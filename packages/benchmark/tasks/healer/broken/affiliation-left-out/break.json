@@ -1,0 +1,18 @@
+{
+  "id": "affiliation-left-out",
+  "reason": "GA_Heal leaves Affiliation out, so it defaults to ExcludeSelf: the healer cannot heal itself, and an enemy or a unit with no team is healed.",
+  "change": "GA_Heal task Affiliation removed (reference Allied)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-only-allies-are-healed",
+        "checks": [
+          0,
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "affiliation-left-out",
+  "reason": "GA_Stun leaves Affiliation out on both tasks, so it defaults to ExcludeSelf and an ally or a fighter with no team is stunned.",
+  "change": "GA_Stun tasks Affiliation removed (reference Hostile)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-only-enemies-are-stunned",
+        "checks": [
+          0,
+          1
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "boost-while-refuelling",
+  "reason": "GA_Boost is not refused while refuelling.",
+  "change": "GA_Boost without ActivationBlockedTags (reference [State.Refuelling])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-refuel",
+        "checks": [
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          16
+        ]
+      }
+    ]
+  }
+}

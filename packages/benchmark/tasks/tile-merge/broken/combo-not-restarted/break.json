@@ -1,0 +1,24 @@
+{
+  "id": "combo-not-restarted",
+  "reason": "A merge in the open combo scores the bonus but does not restart the 3 seconds.",
+  "change": "GE_Combo is RunInParallel with MaxInstances 1 and OverflowPolicy Reject",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-combo-chain",
+        "checks": [
+          6,
+          7
+        ]
+      },
+      {
+        "scenario": "G07-combo-restarts",
+        "checks": [
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

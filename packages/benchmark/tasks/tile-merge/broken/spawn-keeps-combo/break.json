@@ -1,0 +1,49 @@
+{
+  "id": "spawn-keeps-combo",
+  "reason": "A spawn leaves the combo open.",
+  "change": "GE_SpawnTile without RemoveEffectsWithTags",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-full-board",
+        "checks": [
+          6
+        ]
+      },
+      {
+        "scenario": "G08-spawn-ends-combo",
+        "checks": [
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "scenario": "G09-win-in-combo",
+        "checks": [
+          2,
+          3,
+          7
+        ]
+      },
+      {
+        "scenario": "G10-win-scores-20",
+        "checks": [
+          1,
+          2,
+          7
+        ]
+      },
+      {
+        "scenario": "G13-clear-keeps-other-tiers",
+        "checks": [
+          0,
+          2,
+          3,
+          5
+        ]
+      }
+    ]
+  }
+}

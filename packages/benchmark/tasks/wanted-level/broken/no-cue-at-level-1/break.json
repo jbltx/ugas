@@ -1,0 +1,30 @@
+{
+  "id": "no-cue-at-level-1",
+  "reason": "The wanted cue is missing at heat 1.",
+  "change": "level 1 effects without GameplayCues",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-crime-cools-down",
+        "checks": [
+          2,
+          4,
+          7
+        ]
+      },
+      {
+        "scenario": "G02-step-down-chain",
+        "checks": [
+          12
+        ]
+      },
+      {
+        "scenario": "G06-hide-then-crime",
+        "checks": [
+          8
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "ward-lasts-6",
+  "reason": "The ward lasts 6 seconds instead of 5, so its points outlive it by a second.",
+  "change": "GE_Ward Duration.Value: 6.0 (reference 5.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-ward-expires",
+        "checks": [
+          1,
+          2
+        ]
+      },
+      {
+        "scenario": "G06-recast-refreshes",
+        "checks": [
+          5
+        ]
+      }
+    ]
+  }
+}

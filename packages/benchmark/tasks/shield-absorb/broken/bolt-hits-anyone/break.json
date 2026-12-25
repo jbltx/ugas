@@ -1,0 +1,17 @@
+{
+  "id": "bolt-hits-anyone",
+  "reason": "GA_Bolt applies its hit with no affiliation, so a bolt also hurts an ally, a fighter with no team and the caster itself.",
+  "change": "GA_Bolt task Params.Affiliation removed (reference Hostile)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G07-only-enemies",
+        "checks": [
+          0,
+          1
+        ]
+      }
+    ]
+  }
+}

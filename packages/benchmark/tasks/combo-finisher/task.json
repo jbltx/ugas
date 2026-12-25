@@ -1,0 +1,50 @@
+{
+  "id": "combo-finisher",
+  "title": "An opener that opens a timed combo window, and a finisher that needs it, costs Energy and blocks the opener",
+  "difficulty": "hard",
+  "pack": "combo",
+  "spec": [
+    "8.3",
+    "8.4",
+    "10.7",
+    "10.8"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "FighterAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Opener"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Finisher",
+      "fields": {
+        "cost": "GE_FinisherCost",
+        "cooldown": "GE_FinisherCooldown"
+      }
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_OpenerHit"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_FinisherCost"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_FinisherCooldown"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_FinisherHit"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Fighter"
+    }
+  ]
+}

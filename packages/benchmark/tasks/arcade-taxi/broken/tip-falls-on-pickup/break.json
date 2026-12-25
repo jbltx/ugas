@@ -1,0 +1,46 @@
+{
+  "id": "tip-falls-on-pickup",
+  "reason": "The tip falls by 3 at the pickup itself, so it starts at 27 and every fare is 3 short.",
+  "change": "GE_Ride Period.ExecuteOnApplication true (reference false)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-ride",
+        "checks": [
+          2,
+          4,
+          5,
+          7,
+          9,
+          12
+        ]
+      },
+      {
+        "scenario": "G02-timeout",
+        "checks": [
+          1,
+          2,
+          5
+        ]
+      },
+      {
+        "scenario": "G04-combo-pay",
+        "checks": [
+          0,
+          2,
+          6,
+          7
+        ]
+      },
+      {
+        "scenario": "G07-crash",
+        "checks": [
+          2,
+          6,
+          9
+        ]
+      }
+    ]
+  }
+}

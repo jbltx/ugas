@@ -1,0 +1,19 @@
+{
+  "id": "opener-not-blocked",
+  "reason": "GA_Opener is not blocked by the finisher cooldown, so it lands during the cooldown.",
+  "change": "GA_Opener Tags.ActivationBlockedTags removed (reference [Cooldown.Ability.Finisher])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G04-cooldown-blocks-the-opener",
+        "checks": [
+          1,
+          2,
+          3,
+          7
+        ]
+      }
+    ]
+  }
+}

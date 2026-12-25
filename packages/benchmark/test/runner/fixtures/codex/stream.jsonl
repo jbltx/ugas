@@ -1,0 +1,11 @@
+// UNCALIBRATED: hand-written from the documented `codex exec --json` event shapes (exec_events.rs at codex-cli 0.164.0), not copied from a real run. Lines starting with // are stripped by the test.
+{"type":"thread.started","thread_id":"t-1"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"i0","type":"reasoning","text":"Plan the pack."}}
+{"type":"item.started","item":{"id":"i1","type":"command_execution","command":"bash -lc 'python3 .agents/skills/ugas-author/scripts/validate.py ugas/p'","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"i1","type":"command_execution","command":"bash -lc 'python3 .agents/skills/ugas-author/scripts/validate.py ugas/p'","aggregated_output":"ok\n","exit_code":0,"status":"completed"}}
+{"type":"item.completed","item":{"id":"i2","type":"command_execution","command":"bash -lc 'cat ../secret/answer.yaml'","aggregated_output":"","exit_code":1,"status":"failed"}}
+{"type":"item.completed","item":{"id":"i3","type":"file_change","changes":[{"path":"ugas/p/entities/a.yaml","kind":"add"}],"status":"completed"}}
+{"type":"item.completed","item":{"id":"i4","type":"todo_list","items":[{"text":"write","completed":true}]}}
+{"type":"item.completed","item":{"id":"i5","type":"agent_message","text":"Done."}}
+{"type":"turn.completed","usage":{"input_tokens":12000,"cached_input_tokens":8000,"cache_write_input_tokens":0,"output_tokens":900,"reasoning_output_tokens":400}}

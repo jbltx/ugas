@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "allow": [
+    { "host": "api.openai.com", "port": 443, "reason": "The OpenAI API, which the codex driver authenticates to with CODEX_API_KEY: every agent turn." },
+    { "host": "ugas.jbltx.com", "port": 443, "reason": "The UGAS spec site: the locked skills' Python scripts read the published schemas there." }
+  ]
+}

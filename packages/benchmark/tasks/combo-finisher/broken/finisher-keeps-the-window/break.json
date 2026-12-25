@@ -1,0 +1,16 @@
+{
+  "id": "finisher-keeps-the-window",
+  "reason": "GA_Finisher does not cancel the opener, so the combo window stays open after the finisher.",
+  "change": "GA_Finisher Tags.CancelAbilitiesWithTags removed (reference [Ability.Combo.Opener])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-finisher-ends-the-window",
+        "checks": [
+          4
+        ]
+      }
+    ]
+  }
+}

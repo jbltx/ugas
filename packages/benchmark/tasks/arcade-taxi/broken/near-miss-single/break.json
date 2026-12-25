@@ -1,0 +1,35 @@
+{
+  "id": "near-miss-single",
+  "reason": "GA_NearMiss keeps the default Single instancing; it waits for the combo to end, so every near miss during a combo is refused.",
+  "change": "GA_NearMiss without Instancing (reference Multiple)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-combo",
+        "checks": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "scenario": "G04-combo-pay",
+        "checks": [
+          0,
+          2,
+          4,
+          6
+        ]
+      },
+      {
+        "scenario": "G07-crash",
+        "checks": [
+          0
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "steps": [
+    { "observe": "start" },
+    { "set": { "Key.D": 1 } },
+    { "advance": 1.0 },
+    { "set": { "Key.D": 0 } },
+    { "observe": "after-move" }
+  ]
+}

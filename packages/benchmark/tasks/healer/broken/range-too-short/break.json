@@ -1,0 +1,17 @@
+{
+  "id": "range-too-short",
+  "reason": "GA_Heal reaches 7.5 units, so an ally exactly 8 away is refused.",
+  "change": "GA_Heal MaxRange: 7.5 (reference 8.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-range",
+        "checks": [
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

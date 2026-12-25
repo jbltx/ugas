@@ -1,0 +1,41 @@
+{
+  "id": "cleave-ignores-brace",
+  "reason": "A cleave on a braced guardian deals the full Might.",
+  "change": "GE_CleaveHitBraced Coefficient -1.0",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B02-brace-halves-cleave",
+        "checks": [
+          2,
+          3,
+          4,
+          8,
+          10
+        ]
+      },
+      {
+        "scenario": "B15-enrage-counts-after-weakened",
+        "checks": [
+          5
+        ]
+      },
+      {
+        "scenario": "B20-opening-stretch",
+        "checks": [
+          5,
+          12
+        ]
+      },
+      {
+        "scenario": "B21-enrage-stretch",
+        "checks": [
+          2,
+          11,
+          12
+        ]
+      }
+    ]
+  }
+}

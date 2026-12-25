@@ -1,0 +1,21 @@
+{
+  "id": "movespeed-120",
+  "reason": "A cook starts with 120 MoveSpeed instead of 100.",
+  "change": "GC_Cook MoveSpeed BaseValue: 120 (reference 100)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G07-dash",
+        "checks": [
+          0,
+          2,
+          4,
+          5,
+          8,
+          11
+        ]
+      }
+    ]
+  }
+}

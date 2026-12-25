@@ -1,0 +1,21 @@
+{
+  "id": "second-campfire",
+  "reason": "A campfire can be built while one burns.",
+  "change": "GA_BuildCampfire without ActivationBlockedTags (reference [State.CampfireLit])",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-campfire",
+        "checks": [
+          7,
+          8,
+          9,
+          10,
+          12,
+          14
+        ]
+      }
+    ]
+  }
+}

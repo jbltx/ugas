@@ -1,0 +1,30 @@
+{
+  "name": "com.jbltx.ugas",
+  "version": "0.2.0",
+  "displayName": "UGAS - Universal Gameplay Ability System",
+  "description": "Unity reference implementation of the UGAS gameplay specification. Provides the four pillars (Attributes, Gameplay Tags, Gameplay Effects, Gameplay Abilities) plus a Gameplay Controller, authored as ScriptableObjects and run by a MonoBehaviour controller. Spec packs (schemas/genre entities) are imported into assets by an editor ScriptedImporter. Includes an optional DOTS/Burst-accelerated backend. See https://github.com/jbltx/ugas for the specification.",
+  "unity": "6000.3",
+  "unityRelease": "0f1",
+  "author": {
+    "name": "Mickael Bonfill",
+    "url": "https://github.com/jbltx"
+  },
+  "license": "MIT",
+  "documentationUrl": "https://www.jbltx.com/ugas-unity/",
+  "changelogUrl": "https://www.jbltx.com/ugas-unity/manual/changelog.html",
+  "keywords": [
+    "ugas",
+    "gameplay",
+    "ability-system",
+    "gameplay-ability-system",
+    "attributes",
+    "gameplay-tags",
+    "dots",
+    "ecs"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jbltx/ugas.git",
+    "directory": "packages/unity"
+  }
+}

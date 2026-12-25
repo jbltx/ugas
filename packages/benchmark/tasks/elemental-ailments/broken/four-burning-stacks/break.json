@@ -1,0 +1,27 @@
+{
+  "id": "four-burning-stacks",
+  "reason": "GE_Burning allows 4 instances, so a fourth fire bolt adds a stack.",
+  "change": "GE_Burning MaxInstances: 4 (reference 3)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-burning-caps-at-three",
+        "checks": [
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "scenario": "G08-burning-cap-refreshes",
+        "checks": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "radius-four-and-a-half",
+  "reason": "GA_Blast reaches 4.5 units, so the enemy exactly 5 away is spared.",
+  "change": "GA_Blast task Radius: 4.5 (reference 5.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-radius",
+        "checks": [
+          1
+        ]
+      }
+    ]
+  }
+}

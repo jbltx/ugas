@@ -1,0 +1,18 @@
+{
+  "steps": [
+    { "observe": "start" },
+    { "set": { "Mouse.LeftButton": 1 } },
+    { "advance": 0.1 },
+    { "set": { "Mouse.LeftButton": 0 } },
+    { "observe": "casting" },
+    { "advance": 0.5 },
+    { "observe": "hit" },
+    { "set": { "Mouse.LeftButton": 1 } },
+    { "advance": 0.1 },
+    { "set": { "Mouse.LeftButton": 0 } },
+    { "advance": 0.6 },
+    { "observe": "during-cooldown" },
+    { "advance": 5.0 },
+    { "observe": "after-cooldown" }
+  ]
+}

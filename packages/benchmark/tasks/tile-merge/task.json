@@ -1,0 +1,44 @@
+{
+  "id": "tile-merge",
+  "title": "A tile-merge number puzzle board: spawns fill a small board, two tiles of a tier merge into the next tier and score, a timed combo pays a bonus and ends on a spawn, a priced clear has a cooldown, and the goal tile wins",
+  "difficulty": "hard",
+  "pack": "board",
+  "spec": [
+    "8.3",
+    "9.1",
+    "9.2",
+    "9.4",
+    "9.6",
+    "12.4"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "BoardAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Spawn"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Merge1"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Merge2"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Merge3"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Clear"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Board"
+    }
+  ]
+}

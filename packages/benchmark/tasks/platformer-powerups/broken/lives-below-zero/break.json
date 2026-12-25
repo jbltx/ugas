@@ -1,0 +1,16 @@
+{
+  "id": "lives-below-zero",
+  "reason": "Lives has no floor, so a hit on a small hero with 0 Lives takes it to -1.",
+  "change": "HeroAttributes Lives has no Clamping (reference Min: 0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-grace-and-lives",
+        "checks": [
+          4
+        ]
+      }
+    ]
+  }
+}

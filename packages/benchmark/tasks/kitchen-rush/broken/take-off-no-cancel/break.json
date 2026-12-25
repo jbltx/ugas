@@ -1,0 +1,17 @@
+{
+  "id": "take-off-no-cancel",
+  "reason": "GA_TakeOff does not stop the cooking sequence, so a pot taken off still burns.",
+  "change": "GA_TakeOff CancelAbilitiesWithTags removed (reference Ability.Pot.Cook)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-take-off",
+        "checks": [
+          4,
+          7
+        ]
+      }
+    ]
+  }
+}

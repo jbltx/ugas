@@ -1,0 +1,115 @@
+name: js-release
+
+# Release flow for @ugas/runtime (packages/js). On each push to main that touches packages/js:
+# - While changesets are pending, run `pnpm changeset version`, force-push the result to
+#   `changeset-release/js` and open or update the "chore(js): release" PR.
+# - Once that PR is merged (no changesets left) and the runtime version is not on npm yet,
+#   run `pnpm run release` (build:package + changeset publish, npm trusted publishing via OIDC),
+#   then push the `@ugas/runtime@<v>` tag, create the GitHub release and attach ugas-replay.html.
+# changesets/action is not used: the spec's Version workflow owns `changeset-release/main`.
+# See packages/js/RELEASING.md.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/js/**"
+      - ".github/workflows/js-release.yml"
+
+concurrency:
+  group: js-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+defaults:
+  run:
+    working-directory: packages/js
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # App token so the release PR is authored by the App and its CI runs
+      # (events from GITHUB_TOKEN do not start other workflows). Same pattern as version.yml.
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: packages/js/package.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24.4
+          cache: pnpm
+          cache-dependency-path: packages/js/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm -s conformance
+
+      - name: Decide between release PR and publish
+        id: plan
+        run: |
+          pending=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l)
+          version=$(node -p "require('./packages/runtime/package.json').version")
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          if [ "$pending" -gt 0 ]; then
+            echo "action=pr" >> "$GITHUB_OUTPUT"
+          elif [ -z "$(npm view "@ugas/runtime@${version}" version --registry=https://registry.npmjs.org 2>/dev/null)" ]; then
+            echo "action=publish" >> "$GITHUB_OUTPUT"
+          else
+            echo "action=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update the release PR
+        if: steps.plan.outputs.action == 'pr'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C changeset-release/js
+          pnpm run version
+          git add -A .
+          git commit -m "chore(js): version packages"
+          git push --force origin changeset-release/js
+          number=$(gh pr list --head changeset-release/js --base main --state open --json number --jq '.[0].number')
+          if [ -z "$number" ]; then
+            gh pr create --head changeset-release/js --base main --title "chore(js): release" \
+              --body "Versions @ugas/runtime and @ugas/viewer from the pending changesets in packages/js. Merging it publishes @ugas/runtime."
+          else
+            gh pr edit "$number" --title "chore(js): release"
+          fi
+
+      - name: Publish to npm
+        if: steps.plan.outputs.action == 'publish'
+        env:
+          # pnpm publish exchanges the GitHub OIDC token with npm (trusted publishing).
+          NPM_CONFIG_PROVENANCE: "true"
+        run: pnpm run release
+
+      - name: Tag, create the GitHub release and attach the replay page
+        if: steps.plan.outputs.action == 'publish'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          tag="@ugas/runtime@${VERSION}"
+          # changeset publish may already have created the tag locally; create it if not, then push.
+          git rev-parse -q --verify "refs/tags/${tag}" >/dev/null || git tag "${tag}"
+          git push origin "refs/tags/${tag}"
+          # Release notes: the CHANGELOG section for this version.
+          awk -v v="## ${VERSION}" '$0==v{f=1;next} /^## /{f=0} f' packages/runtime/CHANGELOG.md > "${RUNNER_TEMP}/notes.md"
+          gh release create "${tag}" --verify-tag --title "${tag}" --notes-file "${RUNNER_TEMP}/notes.md" \
+            packages/runtime/dist/replay/ugas-replay.html

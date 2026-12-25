@@ -1,0 +1,69 @@
+{
+  "id": "max-health-too-low",
+  "reason": "MaxHealth is 90, so every fighter starts and stays at 90 Health at most.",
+  "change": "GC_Fighter MaxHealth BaseValue: 90.0 (reference 100.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-bolt-without-ward",
+        "checks": [
+          1,
+          2,
+          3,
+          5
+        ]
+      },
+      {
+        "scenario": "G02-ward-absorbs",
+        "checks": [
+          1,
+          2
+        ]
+      },
+      {
+        "scenario": "G03-exact-boundary",
+        "checks": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "scenario": "G04-overflow",
+        "checks": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "scenario": "G05-ward-expires",
+        "checks": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "scenario": "G06-recast-refreshes",
+        "checks": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "scenario": "G07-only-enemies",
+        "checks": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

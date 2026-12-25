@@ -1,0 +1,19 @@
+{
+  "id": "brace-lasts-5",
+  "reason": "The brace lasts 5 seconds instead of 4.",
+  "change": "GE_Brace lasts 5.0",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B02-brace-halves-cleave",
+        "checks": [
+          3,
+          4,
+          8,
+          10
+        ]
+      }
+    ]
+  }
+}

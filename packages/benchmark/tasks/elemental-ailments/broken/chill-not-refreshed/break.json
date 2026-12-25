@@ -1,0 +1,17 @@
+{
+  "id": "chill-not-refreshed",
+  "reason": "GE_Chilled is blocked by its own tag, so a frost bolt on a chilled target does not start the 3 seconds again.",
+  "change": "GE_Chilled ApplicationBlockedTags: State.Chilled (reference none)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-chill-slows-and-refreshes",
+        "checks": [
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

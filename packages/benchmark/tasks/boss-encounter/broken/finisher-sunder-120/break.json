@@ -1,0 +1,32 @@
+{
+  "id": "finisher-sunder-120",
+  "reason": "Finisher deals 120 to a sundered boss instead of 160.",
+  "change": "GE_FinisherHitSundered -120",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B13-sunder-doubles-finisher",
+        "checks": [
+          2,
+          4,
+          6,
+          8
+        ]
+      },
+      {
+        "scenario": "B20-opening-stretch",
+        "checks": [
+          1,
+          11
+        ]
+      },
+      {
+        "scenario": "B24-late-fight",
+        "checks": [
+          6
+        ]
+      }
+    ]
+  }
+}

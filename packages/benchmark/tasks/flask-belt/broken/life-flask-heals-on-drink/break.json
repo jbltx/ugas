@@ -1,0 +1,59 @@
+{
+  "id": "life-flask-heals-on-drink",
+  "reason": "The life flask heals at once when drunk, then every second.",
+  "change": "GE_LifeFlask ExecuteOnApplication true",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F01-life-flask-heals",
+        "checks": [
+          1,
+          3,
+          4,
+          5,
+          7,
+          9
+        ]
+      },
+      {
+        "scenario": "F02-life-flask-refused-while-healing",
+        "checks": [
+          2,
+          3
+        ]
+      },
+      {
+        "scenario": "F06-hit-interrupts-life-flask",
+        "checks": [
+          2,
+          4,
+          7,
+          9,
+          11,
+          12
+        ]
+      },
+      {
+        "scenario": "F09-exhaustion-blocks-flasks",
+        "checks": [
+          12
+        ]
+      },
+      {
+        "scenario": "F11-life-flask-needs-two-charges",
+        "checks": [
+          3,
+          5
+        ]
+      },
+      {
+        "scenario": "F14-hit-under-remedy-stops-life-flask",
+        "checks": [
+          2,
+          4
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "clear-costs-5",
+  "reason": "Clear costs 5 Score instead of 10.",
+  "change": "GE_ClearCost removes 5 Score",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G11-clear-and-cooldown",
+        "checks": [
+          3,
+          5,
+          7
+        ]
+      },
+      {
+        "scenario": "G12-clear-needs-score",
+        "checks": [
+          1,
+          2
+        ]
+      },
+      {
+        "scenario": "G13-clear-keeps-other-tiers",
+        "checks": [
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

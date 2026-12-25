@@ -1,0 +1,24 @@
+{
+  "id": "serve-keeps-progress",
+  "reason": "Serving does not empty the pot: its Progress stays at 100.",
+  "change": "GA_Serve ApplyEffectToOwner GE_EmptyPot task removed",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-take-off",
+        "checks": [
+          7
+        ]
+      },
+      {
+        "scenario": "G04-serve",
+        "checks": [
+          6,
+          7,
+          9
+        ]
+      }
+    ]
+  }
+}

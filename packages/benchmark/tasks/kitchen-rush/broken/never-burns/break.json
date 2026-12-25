@@ -1,0 +1,18 @@
+{
+  "id": "never-burns",
+  "reason": "GA_StartCooking never applies GE_Burnt: when the cooked state runs out the pot has no State.Burnt, so it looks raw and can be cooked again.",
+  "change": "GA_StartCooking last ApplyEffectToOwner GE_Burnt task removed",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-burns",
+        "checks": [
+          1,
+          4,
+          6
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "poison-dot",
+  "title": "A damage-over-time effect that stacks",
+  "difficulty": "easy",
+  "pack": "poison",
+  "spec": [
+    "9.2",
+    "9.3",
+    "9.6"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "HeroAttributes"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Poison"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Hero"
+    }
+  ],
+  "source": "evals/authoring/tasks/poison-dot"
+}

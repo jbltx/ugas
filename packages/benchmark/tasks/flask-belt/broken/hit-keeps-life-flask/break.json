@@ -1,0 +1,39 @@
+{
+  "id": "hit-keeps-life-flask",
+  "reason": "A hit does not stop the life flask.",
+  "change": "GE_HitDamage without RemoveEffectsWithTags",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F06-hit-interrupts-life-flask",
+        "checks": [
+          4,
+          5,
+          6,
+          7,
+          9,
+          11,
+          12
+        ]
+      },
+      {
+        "scenario": "F11-life-flask-needs-two-charges",
+        "checks": [
+          2,
+          3,
+          5,
+          6
+        ]
+      },
+      {
+        "scenario": "F14-hit-under-remedy-stops-life-flask",
+        "checks": [
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  }
+}

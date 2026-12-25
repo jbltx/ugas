@@ -1,0 +1,17 @@
+{
+  "id": "renew-new-rhythm",
+  "reason": "A Renew on a renewed target starts a new rhythm from the new Renew.",
+  "change": "GE_Renew RunInParallel, one instance, ReplaceOldest",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "B10-renew-restarts-and-survives-cleanse",
+        "checks": [
+          6,
+          8
+        ]
+      }
+    ]
+  }
+}

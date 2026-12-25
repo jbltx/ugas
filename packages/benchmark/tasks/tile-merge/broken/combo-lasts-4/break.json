@@ -1,0 +1,44 @@
+{
+  "id": "combo-lasts-4",
+  "reason": "The combo stays open 4 seconds instead of 3.",
+  "change": "GE_Combo lasts 4.0",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G03-merge-opens-combo",
+        "checks": [
+          3,
+          4
+        ]
+      },
+      {
+        "scenario": "G05-combo-chain",
+        "checks": [
+          8
+        ]
+      },
+      {
+        "scenario": "G06-combo-lapses",
+        "checks": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "scenario": "G07-combo-restarts",
+        "checks": [
+          5
+        ]
+      },
+      {
+        "scenario": "G08-spawn-ends-combo",
+        "checks": [
+          5
+        ]
+      }
+    ]
+  }
+}

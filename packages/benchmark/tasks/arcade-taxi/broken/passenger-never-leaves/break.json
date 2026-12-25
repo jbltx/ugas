@@ -1,0 +1,19 @@
+{
+  "id": "passenger-never-leaves",
+  "reason": "The ride never times out: the passenger stays and the tip keeps falling below 0.",
+  "change": "GE_Ride DurationPolicy Infinite (reference HasDuration, 10)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-timeout",
+        "checks": [
+          2,
+          3,
+          5,
+          6
+        ]
+      }
+    ]
+  }
+}

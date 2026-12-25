@@ -1,0 +1,102 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "..",
+          "files": [
+            "Runtime/**/*.cs",
+            "Editor/**/*.cs",
+            "Dots/**/*.cs"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "src": ".refs",
+          "files": [
+            "dll/*.dll"
+          ]
+        }
+      ],
+      "properties": {
+        "AllowUnsafeBlocks": "true",
+        "DefineConstants": "UNITY_EDITOR;UNITY_6000_3_OR_NEWER;UGAS_DOTS;UGAS_BURST;ENABLE_UNITY_COLLECTIONS_CHECKS"
+      },
+      "outputFormat": "mref",
+      "dest": "api",
+      "namespaceLayout": "flattened",
+      "memberLayout": "samePage",
+      "enumSortOrder": "declaringOrder"
+    },
+    {
+      "src": [
+        {
+          "src": "..",
+          "files": [
+            "Runtime/**/*.cs",
+            "Editor/**/*.cs",
+            "Dots/**/*.cs"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "src": ".refs",
+          "files": [
+            "dll/*.dll"
+          ]
+        }
+      ],
+      "properties": {
+        "AllowUnsafeBlocks": "true",
+        "DefineConstants": "UNITY_EDITOR;UNITY_6000_3_OR_NEWER;UGAS_DOTS;UGAS_BURST;ENABLE_UNITY_COLLECTIONS_CHECKS"
+      },
+      "outputFormat": "markdown",
+      "dest": "obj/api-md",
+      "namespaceLayout": "flattened",
+      "memberLayout": "samePage",
+      "enumSortOrder": "declaringOrder"
+    }
+  ],
+  "build": {
+    "content": [
+      {
+        "files": [
+          "index.md",
+          "toc.yml",
+          "manual/**.{md,yml}"
+        ]
+      },
+      {
+        "files": [
+          "api/**.yml"
+        ]
+      }
+    ],
+    "xref": [
+      ".refs/unity-xrefmap.yml"
+    ],
+    "template": [
+      "default",
+      "modern"
+    ],
+    "globalMetadata": {
+      "_appName": "UGAS for Unity",
+      "_appTitle": "UGAS for Unity",
+      "_appFooter": "UGAS for Unity \u00b7 MIT \u00b7 <a href=\"https://github.com/jbltx/ugas/tree/main/packages/unity\">GitHub</a> \u00b7 <a href=\"llms.txt\">llms.txt</a>",
+      "_enableSearch": true,
+      "_disableContribution": false,
+      "_gitContribute": {
+        "repo": "https://github.com/jbltx/ugas",
+        "branch": "main"
+      }
+    },
+    "sitemap": {
+      "baseUrl": "https://jbltx.com/ugas-unity/",
+      "changefreq": "weekly"
+    },
+    "output": "_site"
+  }
+}

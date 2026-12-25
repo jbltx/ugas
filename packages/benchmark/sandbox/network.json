@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "allow": [
+    { "host": "api.anthropic.com", "port": 443, "reason": "The model API: every agent turn, and the WebFetch tool's domain safety check." },
+    { "host": "ugas.jbltx.com", "port": 443, "reason": "The UGAS spec site: the locked skills' Python scripts and WebFetch read the published schemas there." }
+  ]
+}

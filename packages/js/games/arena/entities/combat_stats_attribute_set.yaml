@@ -1,0 +1,16 @@
+# Example: Attribute Set
+# A small set of combat statistics shared by the example controllers.
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: CombatStatsSet
+attributes:
+  - name: AttackPower
+    defaultBaseValue: 10.0
+    category: Statistic
+  - name: Armor
+    defaultBaseValue: 0.0
+    category: Statistic
+    min: 0.0
+metadata:
+  displayName: Combat Stats
+  description: Offensive and defensive statistics

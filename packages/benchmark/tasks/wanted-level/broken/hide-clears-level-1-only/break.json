@@ -1,0 +1,21 @@
+{
+  "id": "hide-clears-level-1-only",
+  "reason": "Hiding clears heat 1 but leaves heat 2 and 3.",
+  "change": "GE_Hide removes State.Heat.Level1 instead of State.Heat",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G05-hide-clears-heat",
+        "checks": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    ]
+  }
+}

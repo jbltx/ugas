@@ -1,0 +1,12 @@
+{
+  "id": "repair-flask-belt-reeling-out-of-step",
+  "title": "Repair a flask belt where the green potion and the reeling after it misbehave",
+  "difficulty": "hard",
+  "repair": {
+    "of": "flask-belt",
+    "broken": [
+      "remedy-stacks",
+      "exhaustion-spares-life-flask"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "arena-brawler",
+  "title": "A whole fighter: resources, two abilities, states and a controller",
+  "difficulty": "hard",
+  "pack": "arena",
+  "spec": [
+    "4.2",
+    "5.3",
+    "8.3",
+    "9.1",
+    "9.2"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "FighterAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Dash",
+      "fields": {
+        "cost": "GE_DashCost",
+        "cooldown": "GE_DashCooldown"
+      }
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Guard",
+      "fields": {
+        "cost": "GE_GuardCost",
+        "cooldown": "GE_GuardCooldown"
+      }
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_StaminaRegen"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_DashCost"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_DashCooldown"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_DashSpeed"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_GuardCost"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_GuardCooldown"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Guard"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Hit"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Stagger"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Fighter"
+    }
+  ],
+  "source": "evals/authoring/tasks/arena-brawler"
+}

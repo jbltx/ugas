@@ -1,0 +1,17 @@
+{
+  "id": "flat-heal",
+  "reason": "GE_Heal always gives 20 Health, which is right only for a healer with 10 Power.",
+  "change": "GE_Heal Magnitude: ScalableFloat 20.0 (reference AttributeBased, 2 x Power of the source)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-heal-follows-power",
+        "checks": [
+          1,
+          3
+        ]
+      }
+    ]
+  }
+}

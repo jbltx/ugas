@@ -1,0 +1,76 @@
+{
+  "id": "kitchen-rush",
+  "title": "A co-op kitchen with no combat: pots that cook and burn, a chopping board, a dash and a score",
+  "difficulty": "hard",
+  "pack": "kitchen",
+  "spec": [
+    "8.2",
+    "8.3",
+    "8.4",
+    "9.3",
+    "9.4",
+    "10.8"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "CookAttributes"
+    },
+    {
+      "kind": "attribute_set",
+      "name": "PotAttributes"
+    },
+    {
+      "kind": "attribute_set",
+      "name": "BoardAttributes"
+    },
+    {
+      "kind": "attribute_set",
+      "name": "PassAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_StartCooking"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_TakeOff"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Serve"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Chop"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_PickUp"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_PutDown"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Dash"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Cook"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Pot"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Board"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Pass"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "cooking-on-application",
+  "reason": "GE_Cooking adds Progress when it starts, so the pot gains 25 at once and is ahead all the way.",
+  "change": "GE_Cooking Period.ExecuteOnApplication: true (reference false)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G01-cooking",
+        "checks": [
+          2,
+          3,
+          4,
+          5,
+          8
+        ]
+      },
+      {
+        "scenario": "G02-burns",
+        "checks": [
+          0,
+          1,
+          6
+        ]
+      },
+      {
+        "scenario": "G03-take-off",
+        "checks": [
+          4
+        ]
+      },
+      {
+        "scenario": "G04-serve",
+        "checks": [
+          9
+        ]
+      }
+    ]
+  }
+}

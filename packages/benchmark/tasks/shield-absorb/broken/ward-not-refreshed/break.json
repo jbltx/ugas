@@ -1,0 +1,19 @@
+{
+  "id": "ward-not-refreshed",
+  "reason": "A second ward cannot start while the first is up, so a recast sets the points but the first ward's end still takes them at 6.",
+  "change": "GE_Ward MaxInstances: 1 (reference unset)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G06-recast-refreshes",
+        "checks": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

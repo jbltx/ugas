@@ -1,0 +1,27 @@
+{
+  "id": "bleed-stacks",
+  "reason": "A second hit adds a second bleed.",
+  "change": "GE_Bleed RunInParallel",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "F07-bleed-holds-once",
+        "checks": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "scenario": "F11-life-flask-needs-two-charges",
+        "checks": [
+          5
+        ]
+      }
+    ]
+  }
+}

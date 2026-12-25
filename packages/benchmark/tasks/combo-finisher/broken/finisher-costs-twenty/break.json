@@ -1,0 +1,26 @@
+{
+  "id": "finisher-costs-twenty",
+  "reason": "GE_FinisherCost takes 20 Energy, so a fighter with 20 can finish and every finisher leaves 10 more Energy than it should.",
+  "change": "GE_FinisherCost Magnitude.Value: -20.0 (reference -30.0)",
+  "expect": {
+    "stage": "behaviour",
+    "failing": [
+      {
+        "scenario": "G02-finisher-ends-the-window",
+        "checks": [
+          4
+        ]
+      },
+      {
+        "scenario": "G05-finisher-needs-thirty-energy",
+        "checks": [
+          0,
+          1,
+          2,
+          4,
+          5
+        ]
+      }
+    ]
+  }
+}

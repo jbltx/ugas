@@ -1,0 +1,43 @@
+{
+  "id": "shield-absorb",
+  "title": "A ward whose shield points absorb damage before health, through an engine calculation",
+  "difficulty": "hard",
+  "pack": "ward",
+  "spec": [
+    "5.4",
+    "9.3",
+    "9.5",
+    "15.5",
+    "17.2"
+  ],
+  "calculations": [
+    "ExecCalc_ShieldAbsorb"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "FighterAttributes"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Bolt"
+    },
+    {
+      "kind": "gameplay_ability",
+      "name": "GA_Ward"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_BoltHit",
+      "contains": {
+        "executions": {
+          "calculatorClass": "ExecCalc_ShieldAbsorb"
+        }
+      }
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Fighter"
+    }
+  ]
+}
