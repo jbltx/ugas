@@ -1,0 +1,21 @@
+# Duel Scene
+# The player at the origin and a training dummy 2 units away on +X, both on the ground (y = 0).
+# The player is the controlled instance (PlayerIndex 0, §11.9). The two are on different teams (§17.2).
+
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/scene.json
+name: Duel
+placements:
+  - controller: Duelist
+    instanceId: player-1
+    playerIndex: 0
+    position: [0, 0, 0]
+    team: Player
+  - controller: TrainingDummy
+    instanceId: dummy-1
+    position: [2, 0, 0]
+    team: Enemy
+spawnPoints:
+  - name: PlayerRespawn
+    position: [0, 0, -4]
+    tags:
+      - Spawn.Player

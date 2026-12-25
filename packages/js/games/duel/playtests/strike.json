@@ -1,0 +1,24 @@
+{
+  "steps": [
+    { "observe": "start" },
+    { "set": { "Key.Space": 1 } },
+    { "set": { "Key.Space": 0 } },
+    { "advance": 0.2 },
+    { "observe": "casting" },
+    { "advance": 0.3 },
+    { "observe": "hit" },
+    { "set": { "Key.Space": 1 } },
+    { "set": { "Key.Space": 0 } },
+    { "advance": 0.1 },
+    { "observe": "on-cooldown" },
+    { "advance": 0.6 },
+    { "set": { "Key.A": 1 } },
+    { "advance": 1.0 },
+    { "set": { "Key.A": 0 } },
+    { "observe": "walked-away" },
+    { "set": { "Key.Space": 1 } },
+    { "set": { "Key.Space": 0 } },
+    { "advance": 0.5 },
+    { "observe": "out-of-range" }
+  ]
+}
