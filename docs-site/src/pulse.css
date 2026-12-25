@@ -1,14 +1,46 @@
 #pulse {
-  justify-self: center;
-  width: min(92%, max(680px, 108svh));
-  padding: clamp(18px, 3.4svh, 54px) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.58fr) minmax(335px, 1fr);
+  grid-template-areas:
+    'intro tools'
+    'board data';
+  gap: clamp(16px, 3svh, 32px) clamp(28px, 4vw, 64px);
+  padding-block: clamp(20px, 4svh, 56px);
+  align-items: start;
+}
+.playtest-intro {
+  grid-area: intro;
+  scroll-margin-top: 4svh;
+}
+.playtest-intro h2 {
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+}
+.playtest-intro p {
+  color: var(--muted);
+  margin-top: 0.35rem;
+}
+.playtest-tools {
+  grid-area: tools;
+  align-self: end;
+  display: flex;
+  gap: 1.5rem;
+  justify-content: end;
+}
+.playtest-board {
+  grid-area: board;
+}
+.playtest-data {
+  grid-area: data;
+  display: grid;
+  gap: clamp(1rem, 2.6svh, 2rem);
   min-width: 0;
-  position: relative;
-  scroll-margin-top: 8px;
+}
+#pulse .plain {
+  font-size: 0.875rem;
+  min-height: 2rem;
 }
 .arena-header,
 .arena-status,
-.under-controls,
 .rule-controls,
 .radius > .kicker {
   display: flex;
@@ -17,6 +49,7 @@
 }
 .arena-header {
   border-bottom: 1px solid var(--line);
+  gap: 1em;
 }
 #pulse .tabs {
   font-size: 1rem;
@@ -31,12 +64,8 @@
   width: 1.27em;
   height: 1.27em;
 }
-#impact {
+.arena-header [data-pulse='sweep'] {
   margin-left: auto;
-  margin-right: 0.8rem;
-  color: var(--muted);
-  font-size: 0.92rem;
-  font-variant-numeric: tabular-nums;
 }
 .aim-zone {
   position: relative;
@@ -53,8 +82,7 @@
   touch-action: none;
   user-select: none;
   cursor: crosshair;
-  height: clamp(305px, min(38vw, 100svh - 22em), 810px);
-  max-height: 68vw;
+  height: clamp(245px, min(35vw, 100svh - 22rem), 450px);
   isolation: isolate;
   outline-offset: -2px;
 }
@@ -104,7 +132,7 @@
   letter-spacing: -0.025em;
 }
 .arena-status strong {
-  font-size: 1.09em;
+  font-size: 1em;
   font-weight: 620;
 }
 #pulse [hidden] {
@@ -115,7 +143,7 @@
   white-space: nowrap;
 }
 .rule-controls {
-  padding: 1.05em 0;
+  padding-top: 1em;
   gap: 5%;
   align-items: end;
 }
@@ -191,67 +219,69 @@
   font-size: 1.07em;
   min-height: 2.45em;
 }
-.under-controls {
-  border-top: 1px solid var(--line);
-  font-size: 0.91em;
-  padding-top: 1em;
-}
 #progress {
-  color: var(--muted);
-  font: 650 0.87em monospace;
+  font: 600 0.8rem monospace;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-.transfer-body {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6vw;
-  margin-bottom: 2em;
-  align-items: start;
+  letter-spacing: 0.06em;
 }
 .file-panel {
   background: var(--panel);
-  padding: 1.6em;
+  padding: 0.8rem 1.25rem 1.1rem;
   border-left: 3px solid var(--red);
   min-width: 0;
 }
-.file-panel pre {
-  padding: 0;
-  margin: 1.3em 0;
-  line-height: 1.72;
-  font-size: 1.05em;
+#pulse .between {
+  gap: 1.1rem;
 }
-#live-rule mark,
-#full-rule mark {
+.file-panel h3 {
+  margin-right: auto;
+  font: 600 0.95rem monospace;
+}
+#live-rule {
+  padding: 0;
+  margin: 0.65rem 0 0;
+  font: 0.92rem/1.48 monospace;
+}
+#live-rule mark {
   color: var(--accent);
   background: transparent;
   font-weight: bold;
 }
-#explain {
-  margin: 1em 0;
-  line-height: 1.55;
+#impact {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 0.9em;
+  min-height: 2.9em;
 }
 .run-panel {
   min-width: 0;
 }
-.run-panel .muted,
-.run-panel .plain {
-  font-size: 0.9rem;
-}
 .run-row {
   display: grid;
   width: 100%;
-  grid-template-columns: minmax(104px, 1.2fr) 1fr 1fr;
+  grid-template-columns: minmax(132px, 1.65fr) 1fr 1fr;
   align-items: center;
-  gap: 1.25rem;
-  font-size: 0.94rem;
-  padding: 0.7rem 0.25rem;
+  gap: 1rem;
+  font-size: 0.9rem;
+  min-height: 2.75rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
 }
 .run-heading {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  min-height: 2rem;
+}
+.run-row > span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.run-row small {
+  font-size: 0.8rem;
+  font-weight: normal;
+  margin-right: 0.3em;
 }
 .run-row small,
 .trial-maps small {
@@ -267,9 +297,10 @@
 }
 #run-list {
   position: relative;
-  max-height: 17rem;
+  max-height: 11rem;
   overflow-y: auto;
-  margin-bottom: 0.85rem;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 #run-list button:focus-visible {
   outline-offset: -3px;
@@ -361,109 +392,146 @@
   border-radius: 50%;
   background: #f222221d;
 }
-@media (max-width: 1050px) {
+
+@media (max-width: 1100px) {
   #pulse {
-    width: 96%;
+    width: 94%;
+    column-gap: 3vw;
   }
   #pulse .tabs {
-    gap: 2em;
+    gap: 1.25rem;
+    font-size: 0.9rem;
   }
   .rule-controls {
-    gap: 1.2em;
-  }
-  .target-filter button {
-    padding-inline: 0.7em;
-  }
-}
-@media (max-width: 900px) {
-  #pulse .tabs {
-    gap: 1.22em;
-    font-size: 14px;
-  }
-  .arena-status {
-    font-size: 0.9em;
-  }
-  .rule-controls {
-    gap: 0.9em;
-    font-size: 14px;
-  }
-  #cast svg {
-    display: none;
+    gap: 1em;
+    font-size: 0.9rem;
   }
   .target-filter button {
     padding-inline: 0.66em;
   }
-  .under-controls {
-    font-size: 13px;
-  }
-  .transfer-body {
-    gap: 3vw;
-  }
-}
-@media (max-width: 700px) {
-  #pulse {
-    padding-top: 0;
-    width: 100%;
-  }
-  #pulse .tabs {
-    gap: clamp(14px, 6.6vw, 38px);
-    font-size: clamp(13px, 3.58vw, 19px);
-  }
-  #pulse .tabs button {
-    gap: 0.34em;
-  }
-  #impact {
-    font-size: 0.8rem;
-    margin-right: 0.4rem;
+  .arena-status {
+    font-size: 0.9rem;
   }
   .run-row {
-    gap: 0.6rem;
-    font-size: 0.875rem;
+    gap: 0.8rem;
   }
-  #pulse .arena-header .icon {
-    width: 28px;
-    font-size: 0.89em;
+}
+@media (max-width: 935px) {
+  #pulse {
+    grid-template-columns: minmax(0, 1fr) minmax(296px, 40%);
+    grid-template-areas:
+      'intro intro'
+      'board data'
+      'tools tools';
+    row-gap: 1rem;
   }
-  #arena {
-    height: 61vw;
+  .playtest-tools {
+    justify-content: center;
   }
-  #pulse .aim-hint {
-    font-size: 11px;
-    bottom: 0;
-  }
-  .arena-status {
-    min-height: 3.65em;
-    gap: 6px;
-  }
-  .arena-status strong {
-    font-size: 1em;
-  }
-  .rule-controls {
-    flex-wrap: wrap;
-    gap: 0.9em 1.3em;
-    padding: 0.85em 0;
-    font-size: 15px;
-  }
-  #cast {
-    width: 100%;
-    min-height: 2.72em;
-  }
-  #cast svg {
-    display: block;
-  }
-  #progress {
-    letter-spacing: 0;
-    font-size: 11px;
-  }
-  .transfer-body {
-    grid-template-columns: 1fr;
-    gap: 2em;
+  .arena-header {
+    gap: 0.5em;
   }
   .file-panel {
-    padding: 1em;
+    padding: 0.5rem 0.85rem 0.85rem;
   }
-  .file-panel pre {
-    font-size: 0.95em;
+  #live-rule {
+    font-size: 0.84rem;
+    margin-top: 0.3em;
+  }
+  #cast svg {
+    display: none;
+  }
+  .run-row {
+    gap: 0.55rem;
+    font-size: 0.85rem;
+    grid-template-columns: minmax(118px, 1.65fr) 1fr 1fr;
+    min-height: 2.35rem;
+  }
+  .run-heading {
+    min-height: 1.75rem;
+    font-size: 0.8rem;
+  }
+  #run-list {
+    max-height: 9.4rem;
+  }
+}
+@media (max-width: 739px) {
+  #pulse {
+    width: min(92%, 500px);
+    padding-block: 1rem 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'board' 'data' 'tools';
+    row-gap: 0.85rem;
+  }
+  .playtest-intro p {
+    margin-top: 0.25em;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .playtest-data {
+    gap: 0.65rem;
+  }
+  #pulse .tabs {
+    font-size: 0.85rem;
+    gap: 1rem;
+  }
+  #pulse .icon {
+    height: 34px;
+    width: 28px;
+    font-size: 0.9em;
+  }
+  #pulse .plain {
+    font-size: 0.82rem;
+    min-height: 1.8rem;
+  }
+  #arena {
+    height: clamp(160px, min(57vw, 25svh), 290px);
+  }
+  #pulse .aim-hint {
+    bottom: 0;
+  }
+  #progress {
+    font-size: 0.7rem;
+  }
+  .arena-status {
+    gap: 4px;
+    min-height: 2.8rem;
+    font-size: 0.85rem;
+    line-height: 1.25;
+  }
+  .rule-controls {
+    gap: 0.85em;
+    padding-top: 0.6rem;
+    font-size: 0.85rem;
+  }
+  .radius input,
+  .target-filter > div {
+    margin-top: 0.2em;
+  }
+  #cast {
+    padding: 0.5em 0;
+    font-size: 1em;
+    min-height: 2.62em;
+  }
+  #live-rule {
+    line-height: 1.3;
+    font-size: 0.8125rem;
+  }
+  .file-panel {
+    padding: 0.3rem 0.75rem 0.6rem;
+  }
+  .run-panel h3 {
+    font-size: 1rem;
+  }
+  #impact {
+    font-size: 0.85rem;
+    margin-top: 0.55rem;
+  }
+  .playtest-tools {
+    gap: 1rem;
+  }
+  #run-list {
+    max-height: 7.05rem;
   }
   .trial-maps {
     gap: 1em;
@@ -479,14 +547,67 @@
     height: 91%;
   }
 }
-@media (max-width: 380px) {
-  #pulse .tabs {
-    gap: 1.18em;
+@media (max-width: 370px) {
+  .rule-controls {
+    font-size: 0.8rem;
+    gap: 0.55rem;
   }
-  #impact {
-    font-size: 0.75rem;
+  .target-filter button {
+    padding-inline: 0.5em;
   }
-  .under-controls {
-    font-size: 12px;
+  #pulse .tabs,
+  #pulse .between,
+  .playtest-tools {
+    gap: 0.7rem;
+  }
+  #pulse .plain {
+    font-size: 0.78rem;
+  }
+}
+/* Fit the original and two edits alongside the controls on shorter phones. */
+@media (max-width: 739px) and (max-height: 835px) {
+  #pulse {
+    row-gap: 0.5rem;
+    padding-top: 0.65rem;
+  }
+  .playtest-data {
+    gap: 0.4rem;
+  }
+  .run-row {
+    min-height: 2rem;
+  }
+  #run-list {
+    max-height: 6rem;
+  }
+}
+@media (max-width: 739px) and (max-height: 795px) {
+  .playtest-intro p {
+    display: none;
+  }
+  .arena-status {
+    min-height: 2.35rem;
+  }
+  .run-panel {
+    position: relative;
+  }
+  .run-panel .between {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+  .run-panel .between h3 {
+    font-size: 0.85rem;
+  }
+  #pulse .run-panel .between {
+    gap: 0.3rem;
+  }
+  .run-panel h3 span,
+  .run-heading span:first-child {
+    display: none;
+  }
+  .run-heading {
+    min-height: 1.85rem;
+  }
+  .run-heading span:nth-child(2) {
+    grid-column: 2;
   }
 }

@@ -19,6 +19,7 @@
   --line: #44413f;
   --accent: #ff5729;
   --red: #ff5120;
+  --button: #d8360a;
   --head: 4.125rem;
   --gutter: 5vw;
   --ink-faint: var(--muted);
@@ -209,9 +210,9 @@ nav a:hover,
   color: var(--accent);
 }
 .btn {
-  background: var(--red);
+  background: var(--button);
   font-weight: 750;
-  color: #100d0b;
+  color: white;
   font-size: 0.9375rem;
   border-radius: 3px;
   min-height: 2.8em;
@@ -219,15 +220,15 @@ nav a:hover,
   letter-spacing: -0.018em;
 }
 .btn:hover {
-  background: #ff7142;
+  background: #b82a05;
 }
 .paper {
   background: var(--ink);
   color: var(--paper);
 }
 .paper:hover {
-  background: var(--red);
-  color: #100d0b;
+  background: var(--button);
+  color: white;
 }
 header,
 .local,
@@ -537,20 +538,6 @@ mark {
   min-height: 445px;
   object-fit: contain;
   justify-self: end;
-}
-.experiment {
-  padding-block: 2rem 0;
-}
-#pulse {
-  margin: auto;
-  max-width: 860px;
-}
-#pulse h2 {
-  font-size: 1.875rem;
-}
-#pulse > p {
-  color: var(--muted);
-  margin: 0.4em 0 1.2em;
 }
 .pulse-link {
   margin-top: 1.5rem;

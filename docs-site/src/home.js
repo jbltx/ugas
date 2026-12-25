@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate'
-import { stringify } from 'yaml'
+import { Document, stringify } from 'yaml'
 import { modal, download, copy, read, save } from './app.js'
 import { runtimeVersion, version } from './rules.js'
 import {
@@ -40,13 +40,14 @@ function mount() {
   let shot,
     started = null,
     adviceAction,
-    seen = false
+    seen = false,
+    displayedRule
   const name = (run) => (run.id === 0 ? 'Original' : 'Edit ' + run.id)
   const runs = () => [original, ...edits]
   const meter = (value) =>
     `<span class="meter-value"><i style="--share:${(100 * value) / origins.length}%"></i>${value}</span>`
   function renderHistory() {
-    const { friendly, clean, redHits } = selected.result
+    const { friendly, clean } = selected.result
     const current = $('[data-pulse=edited]')
     current.hidden = !comparison
     if (comparison) current.textContent = name(comparison)
@@ -54,29 +55,24 @@ function mount() {
     $('[data-pulse=original]').setAttribute('aria-pressed', selected === original)
     $('#impact').textContent =
       selected === original
-        ? friendly + '/49 hit white'
-        : `${original.result.friendly} → ${friendly} hit white`
-    const total = original.result.redHits
-    const trend =
-      redHits === total
-        ? `Total red hits held steady at ${total}.`
-        : `Total red hits ${redHits > total ? 'rose' : 'fell'} from ${total} to ${redHits}.`
-    $('#explain').textContent =
-      selected === original
-        ? `The original pulse hits white from ${friendly} squares. Try Red only, then widen the radius to change how many shots clear the board.`
-        : `Shots hitting white went from ${original.result.friendly} to ${friendly}. Clean shots went from ${original.result.clean} to ${clean}. ${trend}`
-    $('#run-list').innerHTML = runs()
+        ? `${friendly} of 49 shots hit white. Try Red only to spare white.`
+        : `${friendly} of 49 shots hit white. ${clean} ${clean === 1 ? 'shot clears' : 'shots clear'} all five reds safely.`
+    const list = $('#run-list')
+    const hadFocus = list.contains(document.activeElement)
+    list.innerHTML = runs()
       .map(
         (run) =>
           `<button class="run-row" data-run="${run.id}" aria-pressed="${selected === run}" aria-label="Replay ${name(run)}, radius ${run.rule.radius}, ${run.rule.redOnly ? 'red only' : 'all targets'}, ${run.result.friendly} hit white, ${run.result.clean} clean">
-        <span>${name(run)}<small>${run.rule.redOnly ? 'Red only' : 'All'} · ${run.rule.radius.toFixed(1)}</small></span>
+        <span>${name(run)}<small>${run.rule.redOnly ? 'Red' : 'All'} · ${run.rule.radius.toFixed(1)}</small></span>
         ${meter(run.result.friendly)}${meter(run.result.clean)}
       </button>`,
       )
       .join('')
-    const list = $('#run-list')
     const active = list.querySelector('[aria-pressed=true]')
-    list.scrollTop = active.offsetTop - list.clientHeight + active.offsetHeight
+    if (active.offsetTop < list.scrollTop) list.scrollTop = active.offsetTop
+    else if (active.offsetTop + active.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTop = active.offsetTop + active.offsetHeight - list.clientHeight
+    if (hadFocus) active.focus({ preventScroll: true })
   }
   let running = true,
     visible = true,
@@ -152,7 +148,7 @@ function mount() {
     if (!fire) {
       $('#objective').textContent = seen
         ? `${key} · ${shot.red} red and ${shot.white} white will move.`
-        : 'Knock out every red piece. Spare white.'
+        : 'Clear all five reds. Spare white.'
       advice.hidden = true
     } else if (shot.white) {
       $('#objective').textContent = shot.ids.includes('white-1')
@@ -171,20 +167,25 @@ function mount() {
         adviceAction = () => replay(selected, center)
       }
     } else {
-      $('#objective').textContent = `All five reds cleared. White safe.`
+      $('#objective').textContent = `All reds clear. White safe.`
       advice.textContent = 'Compare shots →'
       adviceAction = trials
     }
-    $('[data-pulse=toggle]').textContent = rule.redOnly ? 'Remove Color.Red' : 'Require Color.Red'
-    code($('#live-rule'), false)
+    renderRule()
   }
-  function code(el, full) {
-    const data = definition(rule)
-    if (!full) delete data.$schema
+  function renderRule() {
+    if (displayedRule?.radius === rule.radius && displayedRule.redOnly === rule.redOnly) return
+    displayedRule = { ...rule }
+    // Keep the rule the same height when changing tags, including on narrow screens.
+    const effect = definition(rule)
+    delete effect.$schema
+    const yaml = new Document(effect)
+    yaml.get('grantedTags').flow = true
+    yaml.getIn(['area', 'requireTags']).flow = true
+    const el = $('#live-rule')
     el.replaceChildren()
-    const lines = stringify(data, { collectionStyle: 'block' }).trim().split('\n')
-    for (const line of lines) {
-      const row = document.createElement(/radius:|requireTags:|Color.Red/.test(line) ? 'mark' : 'span')
+    for (const line of yaml.toString({ flowCollectionPadding: false }).trimEnd().split('\n')) {
+      const row = document.createElement(/radius:|requireTags:/.test(line) ? 'mark' : 'span')
       row.textContent = line + '\n'
       el.append(row)
     }
@@ -199,31 +200,19 @@ function mount() {
     const run = { id: (edits.at(-1)?.id ?? 0) + 1, time: Date.now(), rule: next, result: benchmark(next) }
     edits = [...edits, run].slice(-historyLimit)
     save(storeKey, JSON.stringify(edits.map(({ id, time, rule }) => ({ id, time, rule }))))
-    replay(run, origin, false)
+    replay(run, origin)
   }
-  function replay(run, point, jump = false) {
+  function replay(run, point) {
     selected = run
     if (run !== original) comparison = run
     rule = { ...run.rule }
     origin = point
-    if ($('#modal').open) $('#modal').close()
-    if (jump) {
-      $('#pulse').scrollIntoView({ block: 'center' })
+    if ($('#modal').open) {
+      $('#modal').close()
       board.focus({ preventScroll: true })
     }
     renderHistory()
     update(true)
-  }
-  function inspect() {
-    modal(
-      'Inside the pulse',
-      `<p>UGAS checks distance and tags at ${square(origin)}. It marks ${shot.ids.length} of 10 pieces. The board knocks off each marked piece.</p>
-      <pre id="full-rule"></pre>
-      <p>The mark lasts until the game resets. Every shot starts from the original layout.</p>
-      <div class="row"><button class="btn" data-pulse="toggle">${rule.redOnly ? 'Allow all targets' : 'Require Color.Red'}</button>
-      <button class="link" data-pulse="copy">Copy YAML</button><button class="link" data-pulse="pack">Download test</button></div>`,
-    )
-    code($('#full-rule'), true)
   }
   function trials() {
     const versions = comparison ? [original, comparison] : [original]
@@ -250,7 +239,6 @@ function mount() {
   }
   const actions = {
     fire: () => update(true),
-    inspect,
     sweep: trials,
     original: () => replay(original, origin),
     edited: () => replay(comparison, origin),
@@ -262,11 +250,6 @@ function mount() {
       seen = false
       renderHistory()
       update()
-    },
-    toggle: () => {
-      const fromModal = $('#modal').open
-      change({ redOnly: !rule.redOnly })
-      if (fromModal) board.focus()
     },
     motion: () => {
       running = !running
@@ -302,14 +285,13 @@ function mount() {
       replay(
         runs().find((run) => run.id === +d.run),
         origins[d.aim] ?? origin,
-        true,
       )
   })
   $('#advice').onclick = () => adviceAction?.()
   $('#range').oninput = (e) => {
     rule.radius = +e.target.value
     if (rule.radius === selected.rule.radius) renderHistory()
-    else $('#impact').textContent = 'Preview'
+    else $('#impact').textContent = 'Release to test this radius on all 49 squares.'
     update()
   }
   $('#range').onchange = (e) => change({ radius: +e.target.value })

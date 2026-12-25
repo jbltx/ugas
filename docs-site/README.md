@@ -26,6 +26,8 @@ Use `npm install --save-exact @ugas/runtime@<version>` in this directory to adop
 
 **Run a playtest** opens the Three.js board at `/#pulse`. One board and 49 fixed aim points make a repeatable targeting benchmark. UGAS resolves the marked pieces using the positions and tags in `src/pulse.js`. The renderer in `src/arena.js` and `src/models.js` animates those results. Devices without WebGL2 get a playable overhead map. Drag or tap the board, or focus it and use the arrow keys and Enter.
 
+The board, live YAML, replay history and downloads share one playtest area. Change **Targets** or **Radius** to test the new rule. Select a history row to replay that version at your current aim point. The **Schema** link opens the gameplay effect schema for the pinned runtime.
+
 The browser saves the last twelve rule edits and their timestamps locally. It recomputes the scores when you return. A shot counts as friendly fire when it hits at least one white piece. A clean shot hits all five red pieces and no white ones. CSV exports include both counts and the total red hits over all aim points. These are exhaustive test inputs for this board, not player telemetry.
 
 Each trial resets the controllers. The playtest ZIP contains the effect, tag registry, placements, observations, pinned dependencies and a Node runner. It uses the same resolution function as the site. The test checks the marked IDs and outcomes, independently of rendering. The animation runs locally and makes no calls to an agent.

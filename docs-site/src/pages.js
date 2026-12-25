@@ -76,16 +76,18 @@ function home() {
     </div>
     <img class="circuit" src="assets/circuit.webp" width="1254" height="1254" alt="A red sports car on a racetrack that folds into a chessboard" fetchpriority="high">
   </section>
-  <section class="experiment wrap">
-    <section id="pulse" tabindex="-1" aria-label="Targeting playtest">
-      <h2>Can you fix friendly fire?</h2>
-      <p>Fire from the center. Then switch to <strong>Red only</strong> to test the fix on all 49 squares.</p>
+  <section id="pulse" class="wrap" tabindex="-1" aria-labelledby="playtest-title">
+    <div class="playtest-intro" id="why">
+      <h2 id="playtest-title">Can you fix friendly fire?</h2>
+      <p>Edit the targeting rule. UGAS replays all 49 shots from the same board.</p>
+    </div>
+    <div class="playtest-board">
       <div class="arena-header">
         <div class="tabs" role="group" aria-label="Replay a rule version">
           <button data-pulse="original" aria-pressed="true">Original</button>
           <button data-pulse="edited" aria-pressed="false" hidden>Your edit</button>
         </div>
-        <span id="impact" aria-live="polite"></span>
+        <button data-pulse="sweep" class="plain">${icon('grid-3x3')} Shot map</button>
         <button class="icon" data-pulse="reset" aria-label="Return to the original center shot" title="Return to the original center shot">${icon('rotate-ccw')}</button>
       </div>
       <div class="aim-zone">
@@ -93,10 +95,10 @@ function home() {
           <canvas aria-hidden="true"></canvas>
           <noscript>Enable JavaScript to play. Try a change to the targeting rule and replay the same shots.</noscript>
         </div>
-        <div class="aim-hint">${icon('crosshair')} Tap to aim &amp; fire</div>
+        <div class="aim-hint">${icon('crosshair')} <span id="progress" aria-live="polite">Aim D4</span></div>
         <button class="icon pulse-motion" data-pulse="motion" aria-label="Pause ambient motion">${icon('pause')}${icon('play')}</button>
       </div>
-      <div class="arena-status" role="status"><strong id="objective">Knock out every red piece. Spare white.</strong><button id="advice" class="link" hidden></button></div>
+      <div class="arena-status" role="status"><strong id="objective">Clear all five reds. Spare white.</strong><button id="advice" class="link" hidden></button></div>
       <div class="rule-controls">
         <div class="target-filter" role="group" aria-labelledby="filter-name">
           <span id="filter-name" class="kicker">Targets</span>
@@ -106,44 +108,37 @@ function home() {
           <input type="range" aria-label="Pulse radius" id="range" min="1" max="4" step=".5" value="2.5"></label>
         <button id="cast" class="btn" data-pulse="fire">${icon('crosshair')} <span>Fire pulse</span></button>
       </div>
-      <div class="under-controls">
-        <button data-pulse="inspect" class="plain">${icon('braces')} View rule</button>
-        <span id="progress" aria-live="polite">Aim D4</span>
-        <button data-pulse="sweep" class="plain">${icon('grid-3x3')} Shot map</button>
+    </div>
+    <div class="playtest-data">
+      <div class="file-panel">
+        <div class="between">
+          <h3>Pulse.yaml</h3>
+          <a class="plain" href="${ref}schemas/gameplay_effect.json" target="_blank" rel="noopener">Schema ${externalArrow}</a>
+          <button class="plain" data-pulse="copy" aria-label="Copy YAML">${icon('copy')} Copy</button>
+        </div>
+        <pre id="live-rule" aria-label="Live targeting rule"></pre>
       </div>
-    </section>
-  </section>
-  <section class="wrap story transfer" id="why">
-    <h2 class="display">Did the fix change the balance?</h2>
-    <p class="lead">Every edit reruns 49 shots from the same starting position, one per square. Compare how often you hit a white piece and how often you clear all five reds without hitting white.</p>
-    <div class="transfer-body">
-      <div class="run-panel">
-        <div class="between"><h3>Playtest history</h3><button class="plain" data-pulse="csv">${icon('download')} CSV</button></div>
-        <p id="explain"></p>
+      <div class="run-panel" role="group" aria-label="Select a version to replay the same shot">
+        <div class="between">
+          <h3><span>Playtest </span>History</h3>
+          <button class="plain" data-pulse="csv" title="Export the last 12 edits saved in this browser">${icon('download')} CSV</button>
+        </div>
         <div class="run-row run-heading"><span>Version</span><span>Hit white</span><span>Clean</span></div>
         <div id="run-list"></div>
-        <p class="muted">Select a version to replay your shot. This browser keeps the last 12 edits.</p>
-      </div>
-      <div class="file-panel">
-        <div class="between"><span class="kicker">Pulse.yaml</span><button class="plain" data-pulse="copy">${icon('copy')} Copy YAML</button></div>
-        <pre id="live-rule">name: Pulse
-durationPolicy: Infinite
-grantedTags: [State.Marked]
-area:
-  shape: Sphere
-  radius: 2.5
-  requireTags: []</pre>
-        <div class="row"><button class="link" data-pulse="toggle">Require Color.Red</button>${link(ref + '#_17_3_range_and_area_application', 'Read the spec ↗')}</div>
+        <p id="impact" role="status"></p>
       </div>
     </div>
-    <div class="row">${link('libraries/', 'Choose a runtime', 'btn paper')}${link('manuals/', 'Learn about effects')}</div>
+    <div class="playtest-tools">
+      <button class="plain" data-pulse="brief">${icon('copy')} Copy agent brief</button>
+      <button class="plain" data-pulse="pack">${icon('download')} Download test</button>
+    </div>
   </section>
   <section class="heist-tease"><div class="wrap"><div class="kicker">Playground / The Impossible Heist</div><h2 class="display">Steal the vault${dot}</h2>
     <p>Jam a camera. Split the future. Test your escape plan against a hundred drivers.</p>
     ${link('playground/heist/', 'Enter the heist ' + icon('arrow-right'), 'btn')}</div></section>
   <section class="wrap story" id="agents"><div class="kicker">Deterministic playtesting</div><h2 class="display">Can an agent reproduce it<span class="red">?</span></h2>
     <p class="lead">Give an agent the rule, the starting board and the 49 expected outcomes. It can verify the replay without graphics, then tune the radius and report the first square where the result changes.</p>
-    <div class="row"><button class="btn" data-pulse="pack">${icon('download')} Download playtest</button><button class="link" data-pulse="brief">Copy agent brief</button>${link('benchmarks/', 'Model benchmarks')}</div></section>`
+    <div class="row">${link('agents/', 'Read the agent guide ' + icon('arrow-right'), 'btn')}${link('benchmarks/', 'Model benchmarks')}</div></section>`
 }
 
 const lessons = [

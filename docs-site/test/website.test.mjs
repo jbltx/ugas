@@ -153,6 +153,18 @@ test('PR previews open the game at the root and link to the bundled specificatio
   }
 })
 
+test('the homepage keeps the rule, results and exports in the playable section', () => {
+  const playtest = pages[''].html().match(/<section id="pulse"[^>]*>([\s\S]*?)<\/section>/)?.[1]
+  assert.ok(playtest)
+  for (const id of ['arena', 'range', 'live-rule', 'run-list', 'impact']) {
+    assert.ok(playtest.includes(`id="${id}"`), id)
+  }
+  for (const action of ['copy', 'csv', 'pack', 'brief', 'sweep']) {
+    assert.ok(playtest.includes(`data-pulse="${action}"`), action)
+  }
+  assert.ok(playtest.includes(`href="https://ugas.jbltx.com/${version}/schemas/gameplay_effect.json"`))
+})
+
 test('the new landing page keeps a direct path to the game and agent task', () => {
   const home = pages[''].html()
   assert.ok(home.includes('href="./#pulse"'))
