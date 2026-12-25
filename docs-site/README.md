@@ -1,0 +1,30 @@
+# UGAS website
+
+This directory builds a static site. Use Node 24 or newer.
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run build
+python3 -m http.server 8080 --directory dist
+```
+
+Visit http://localhost:8080/. Navigation uses directory indexes and a relative base so the entire build can also live under a preview path. No API keys, remote fonts, telemetry or model calls are required.
+
+- The PR preview keeps the generated specification at its root and serves the website under `/site/`.
+- The release workflow runs `scripts/build-landing-page.sh` from the repository root. Its version index, latest release selection and archive rows feed `build.mjs`, which writes only site-owned paths into the docs checkout. Standalone builds link out to the published version index.
+- The site defaults to dark. Theme, duration and heist choices are saved in browser storage. Use the appearance menu for light and system modes. The motion button pauses decorative motion, and the scenes respect reduced motion.
+
+## What runs
+
+`src/rules.js` constructs the timed gameplay effect for the live demos and the exported agent fixture. The fixture pins the runtime and corresponding spec independently of the current documentation release. Update the dependency, schema URLs, install commands and examples together. The runtime drives current Speed. The host illustrates it with racing lights, conveyor motion and pinball physics.
+
+`src/simulation.js` computes heist coverage from a UGAS Range modifier. The host resolves detection, countermeasures and watchdog risk using integer seeds. The local forecast uses drivers 1001–1100 and Trials uses 1–100. Each approach has a fixed travel time relative to its trigger. The exported JSON includes the ruleset, runtime, plan, comparison and observations. Animation timing has no effect on the results. Bump the ruleset identifier if driver generation or detection rules change.
+
+`src/benchmarks.js` contains only fictional example scores, explicitly labeled on the page and in exports. Do not present these as benchmark records. The benchmark project owns publication and methodology.
+
+## Checks before review
+
+Try a one-second boost, switch objects, copy the agent brief and run the downloaded case. On the board, assign a card to a sensor by dragging or selecting each in turn. Compare two moves, pin a plan, change its duration, inspect a failed driver and replay. On the model comparison, switch themes while filtering tasks. Check the navigation and tap targets at narrow widths.
+
+The original scene illustrations in `static/` were generated for this website. Fonts and icons are packaged locally with licenses.

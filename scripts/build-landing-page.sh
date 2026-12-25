@@ -140,4 +140,9 @@ awk -v rfile="$ROWS_FILE" '
   { print }
 ' "$WORK" > "$OUTPUT"
 
+if [ ! -d "${SOURCE_DIR}/docs-site/node_modules" ]; then
+  npm ci --prefix "${SOURCE_DIR}/docs-site" --ignore-scripts --no-audit --no-fund
+fi
+node "${SOURCE_DIR}/docs-site/build.mjs" "$DOCS_DIR"
+
 echo "Built landing page: ${OUTPUT} (latest: ${LATEST})"

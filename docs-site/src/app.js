@@ -1,0 +1,303 @@
+import { zipSync, strToU8 } from 'fflate'
+import { brief, createMover, example, version, objects } from './rules.js'
+import { animate } from './worlds.js'
+import { benchmarks } from './benchmarks.js'
+import { heist } from './heist.js'
+
+const $ = (selector) => document.querySelector(selector)
+const all = (selector) => [...document.querySelectorAll(selector)]
+const page = document.body.dataset.page
+const root = document.documentElement
+const read = (key) => {
+  try {
+    return localStorage.getItem('ugas.' + key)
+  } catch {
+    return null
+  }
+}
+const save = (key, value) => {
+  try {
+    localStorage.setItem('ugas.' + key, value)
+  } catch {}
+}
+const dialog = $('#modal')
+function modal(title, content) {
+  $('#dialog-title').textContent = title
+  $('#dialog-content').innerHTML = content
+  dialog.showModal()
+  dialog.scrollTop = 0
+}
+dialog.onclick = (e) => {
+  if (e.target.closest('[data-close]') || e.target === dialog) {
+    const r = dialog.getBoundingClientRect()
+    if (
+      e.target !== dialog ||
+      e.clientX < r.left ||
+      e.clientX > r.right ||
+      e.clientY < r.top ||
+      e.clientY > r.bottom
+    )
+      dialog.close()
+  }
+}
+let toastTimeout
+function notify(message) {
+  const toast = $('#toast')
+  toast.textContent = message
+  clearTimeout(toastTimeout)
+  toastTimeout = setTimeout(() => (toast.textContent = ''), 2800)
+}
+async function copy(text, label = 'Copied') {
+  try {
+    await navigator.clipboard.writeText(text)
+    notify(label)
+  } catch {
+    modal('Copy text', '<textarea readonly rows="14" aria-label="Copy text"></textarea>')
+    $('textarea').value = text
+    $('textarea').select()
+  }
+}
+function download(file, data, type = 'application/json') {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([data], { type }))
+  a.download = file
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+}
+const menu = $('#menu')
+function expand(open) {
+  $('#nav').classList.toggle('open', open)
+  menu.setAttribute('aria-expanded', String(open))
+}
+menu.onclick = () => expand(menu.getAttribute('aria-expanded') !== 'true')
+document.addEventListener('click', (e) => {
+  if (!menu.contains(e.target)) expand(false)
+})
+function theme(choice) {
+  root.dataset.theme = choice
+  all('[data-theme-choice]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.themeChoice === choice))
+}
+theme(root.dataset.theme || 'dark')
+all('[data-theme-choice]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      theme(b.dataset.themeChoice)
+      save('theme', root.dataset.theme)
+      $('#themes').hidePopover()
+    }),
+)
+const docs = 'https://ugas.jbltx.com/' + root.dataset.version + '/'
+const index = [
+  ['Playground', 'The Impossible Heist', 'playground/heist/', 'simulation play game forecast vault'],
+  ['Playground', 'Compare futures', 'playground/heist/#futures', 'branch escape'],
+  ['Playground', 'Run 100 trials', 'playground/heist/#trials', 'seeds replay game'],
+  [
+    'Manual',
+    'Gameplay effects',
+    'manuals/#effects',
+    'duration durationPolicy speed magnitude operation boost conveyor pinball racing multiply YAML',
+  ],
+  ...['Attributes', 'Tags', 'Abilities', 'Controllers', 'Playtests', 'Replay'].map((name) => [
+    'Manual',
+    name,
+    'manuals/#' + name.toLowerCase(),
+    'gameplay',
+  ]),
+  ['Agent guide', 'Copy a test brief', 'agents/', 'speed duration playtest AI skills llms'],
+  ['Agent guide', 'Validation and grading', 'agents/#validation', 'error invalid schema reference tests'],
+  ['Libraries', 'JavaScript / TypeScript', 'libraries/#js', 'node npm runtime Godot Blender Unreal'],
+  ['Libraries', 'Unity', 'libraries/#unity', 'C# engine runtime'],
+  ['Benchmarks', 'Compare models', 'benchmarks/', 'cost agent task scores matrix repair authoring'],
+  [
+    'Schema',
+    'gameplay_effect.json',
+    docs + 'schemas/gameplay_effect.json',
+    'duration durationPolicy speed magnitude modifiers',
+  ],
+  ['Specification', '§ 9 Gameplay effects', docs + '#_9_gameplay_effects', 'duration durationPolicy'],
+  ['Specification', 'Full specification', docs, 'UGAS versions'],
+  ['Specification', 'Genre packs', docs + 'genres/index.html', 'rpg racing'],
+]
+function search() {
+  modal(
+    'Search UGAS',
+    '<input type="search" placeholder="Try duration, Unity, replay…" aria-label="Search UGAS"><div id="matches"></div>',
+  )
+  const field = $('input[type=search]')
+  field.oninput = () => {
+    const matches = index.filter((row) =>
+      field.value
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .every((word) => row.join(' ').toLowerCase().includes(word)),
+    )
+    $('#matches').innerHTML =
+      matches
+        .map(([type, label, path]) => `<a href="${path}" data-close><small>${type}</small> ${label} ↗</a>`)
+        .join('') || '<p>No matching pages. Try “speed” or “agents”.</p>'
+  }
+  field.onkeydown = (e) => {
+    if (e.key === 'Enter') $('#matches a')?.click()
+  }
+  field.oninput()
+  field.focus()
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') expand(false)
+  if (!dialog.open && (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key === 'k'))) {
+    e.preventDefault()
+    search()
+  }
+})
+
+const query = new URLSearchParams(location.search)
+const valid = (value, min, max, fallback) =>
+  Number.isInteger(+value) && +value >= min && +value <= max ? +value : fallback
+const object = valid(query.get('object') ?? 1, 0, 2, 1)
+let seconds = valid(query.get('seconds') || read('duration'), 1, 10, 4)
+const movers = () => objects.map((o) => createMover(o.base, seconds))
+let actors = movers()
+let remaining = 0
+const demo = $('.worlds')
+const labels = ['car', 'belt', 'ball']
+const scene = page === 'manuals' ? object : 1
+
+function sync() {
+  save('duration', seconds)
+  all('[data-seconds]').forEach((el) => (el.textContent = seconds + ' s'))
+  all('[data-before]').forEach((el) => (el.textContent = seconds - 0.1))
+  all('[data-after]').forEach((el) => (el.textContent = seconds + 0.1))
+  all('[data-step]').forEach(
+    (el) => (el.disabled = seconds + +el.dataset.step > 10 || seconds + +el.dataset.step < 1),
+  )
+  all('a[href*="manuals/?"],a[href="agents/"],a[href="manuals/"]').forEach((el) => {
+    const url = new URL(el.href)
+    url.searchParams.set('seconds', seconds)
+    el.href = url
+  })
+  if ($('#observed')) {
+    $('#observed').textContent =
+      `The multiplier expires after ${seconds} s. The ${labels[object]} returns to ${objects[object].base} m/s.`
+    $('.closeup').dataset.object = object
+    all('.object-tab')[object].setAttribute('aria-current', 'page')
+  }
+  refresh()
+}
+let lastStatus
+function refresh() {
+  const status = remaining > 0 ? remaining.toFixed(1) + ' s' : null
+  if (lastStatus === status) return
+  lastStatus = status
+  document.body.classList.toggle('boosted', !!status)
+  all('.boost').forEach(
+    (el) =>
+      (el.textContent = status
+        ? 'Boosted · ' + status
+        : page === 'home'
+          ? 'Boost all three'
+          : 'Boost ' + labels[object]),
+  )
+  all('.object b').forEach((el, i) => (el.textContent = status ? actors[i].speed + ' m/s' : '×2'))
+  all('.readings a').forEach((el, i) => el.classList.toggle('live', actors[i].speed !== objects[i].base))
+  if ($('.meter')) $('.meter').textContent = actors[object].speed + ' m/s'
+}
+all('[data-step]').forEach(
+  (el) =>
+    (el.onclick = () => {
+      seconds += +el.dataset.step
+      actors = movers()
+      remaining = 0
+      const url = new URL(location.href)
+      url.searchParams.set('seconds', seconds)
+      history.replaceState(null, '', url)
+      sync()
+    }),
+)
+sync()
+const animation =
+  demo &&
+  animate($('canvas'), (dt) => {
+    if (remaining > 0) {
+      remaining = Math.max(0, remaining - dt)
+      actors.forEach((a) => a.tick(remaining ? dt : dt + 0.000001))
+      refresh()
+    }
+    return actors.map((a, i) => a.speed / objects[i].base)
+  })
+function showData() {
+  modal(
+    'SpeedBoost',
+    `<div class="kicker">Gameplay effect / ${version}</div><pre id="yaml"></pre>
+    <p>The multiplier changes the current Speed for ${seconds} s. Each host decides how to turn that number into motion.</p>
+    <div class="row"><button class="btn" data-action="copy-data">Copy YAML</button>
+    <a class="link" href="manuals/?object=${scene}&seconds=${seconds}">Open lesson</a>
+    <button class="link" data-action="download">Test case ↓</button></div>`,
+  )
+  const code = example(seconds)['entities/boost.yaml']
+  for (const line of code.split('\n')) {
+    const node = document.createElement(line.startsWith('duration:') ? 'mark' : 'span')
+    node.textContent = line + '\n'
+    $('#yaml').append(node)
+  }
+}
+function assignment() {
+  const name = objects[scene].name
+  const task =
+    scene === 1
+      ? brief(seconds)
+      : `Apply the shared SpeedBoost to ${name} for ${seconds} s. Check Speed before, during and at expiry. Expect ${objects[scene].base}, ${2 * objects[scene].base} and ${objects[scene].base} m/s. Use ${version} and @ugas/runtime 0.16.0. Report inputs and observed values. Adapt the conveyor reference files below.`
+  const files = Object.entries(example(seconds))
+    .map(([path, text]) => `## ${path}\n\n${text}`)
+    .join('\n\n')
+  return `${task}\nhttps://ugas.jbltx.com/manuals/?object=${scene}&seconds=${seconds}\n\n${files}`
+}
+const actions = {
+  search,
+  yaml: showData,
+  'copy-data': () => copy(example(seconds)['entities/boost.yaml']),
+  command: (el) => copy(el.querySelector('code').textContent),
+  brief: () => copy(assignment(), 'Brief and test files copied'),
+  markdown: () =>
+    copy(
+      '# ' +
+        $('h1').textContent +
+        '\n\n' +
+        [...document.querySelectorAll('article p, article h2, article pre')]
+          .map((el) => (el.matches('h2') ? '## ' : '') + el.innerText)
+          .join('\n\n') +
+        '\n\n' +
+        assignment(),
+      'Markdown copied',
+    ),
+  download: () =>
+    download(
+      'ugas-conveyor-' + seconds + 's.zip',
+      zipSync(Object.fromEntries(Object.entries(example(seconds)).map(([p, t]) => [p, strToU8(t)]))),
+      'application/zip',
+    ),
+  motion: () => animation.toggle(),
+  boost: () => {
+    actors = movers()
+    actors.forEach((a) => a.activate())
+    remaining = seconds
+    refresh()
+  },
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]')
+  if (el) actions[el.dataset.action]?.(el)
+})
+function section() {
+  if (location.hash === '#versions' && $('#versions')) $('#versions').open = true
+  all('aside a').forEach((a) =>
+    a.classList.toggle(
+      'selected',
+      a.hash === (location.hash || (page === 'agents' ? '#quickstart' : '#effects')),
+    ),
+  )
+}
+section()
+window.addEventListener('hashchange', section)
+if (page === 'benchmarks') benchmarks({ actions, download, modal })
+if (page === 'heist') heist({ modal, read, save, notify, download })

@@ -147,6 +147,19 @@ jobs:
           bash scripts/build-artifacts.sh dist "${{ steps.ver.outputs.version }}" dist/llms.txt
           python3 scripts/check_artifacts.py dist dist/llms.txt
 
+      - name: Set up Node.js for the website
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
+      - name: Test and build the website alongside the spec
+        working-directory: docs-site
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run build
+          mv dist ../dist/site
+
       - name: Deploy to Cloudflare Pages (preview)
         id: deploy
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
@@ -179,7 +192,7 @@ jobs:
             const sha  = (process.env.HEAD_SHA || '').slice(0, 7);
             const body = `## 📄 Spec preview\n\n` +
               `Deployed from commit \`${sha}\`\n\n` +
-              `**→ ${url}**`;
+              `**→ ${url}**\n\n[Interactive website](${new URL('/site/', url)})`;
 
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
