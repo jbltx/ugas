@@ -53,7 +53,7 @@ writeFileSync(
 )
 await build({
   absWorkingDir: process.cwd(),
-  entryPoints: ['src/app.js', 'src/home.js', 'src/site.css'],
+  entryPoints: ['src/app.js', 'src/home.js', 'src/heist.js', 'src/site.css'],
   define: { __PULSE_RUNNER__: JSON.stringify(resolveShot.toString()) },
   outdir: assets,
   platform: 'browser',
@@ -72,7 +72,7 @@ for (const [path, page] of Object.entries(pages)) {
     TITLE: page.title,
     DESCRIPTION: page.desc,
     PAGE: page.key,
-    SCRIPT: page.key === 'home' ? 'home' : 'app',
+    SCRIPT: ['home', 'heist'].includes(page.key) ? page.key : 'app',
     HEADER: masthead(page.key),
     CONTENT: page.html(),
     CLOSE: icon('x'),

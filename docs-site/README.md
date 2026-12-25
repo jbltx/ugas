@@ -34,12 +34,25 @@ Each trial resets the controllers. The playtest ZIP contains the effect, tag reg
 
 `src/rules.js` constructs the timed gameplay effect for the live demos and the exported agent fixture. The runtime drives current Speed. The host illustrates it with racing lights, conveyor motion and pinball physics.
 
-`src/simulation.js` computes heist coverage from a UGAS Range modifier. The host resolves detection, countermeasures and watchdog risk using integer seeds. The local forecast uses drivers 1001–1100 and Trials uses 1–100. Each approach has a fixed travel time relative to its trigger. The exported JSON includes the ruleset, runtime, plan, comparison and observations. Animation timing has no effect on the results. Bump the ruleset identifier if driver generation or detection rules change.
-
 `src/benchmarks.js` contains only fictional example scores, explicitly labeled on the page and in exports. Do not present these as benchmark records. The benchmark project owns publication and methodology.
+
+## The Impossible Heist
+
+Open `/playground/heist/`. Get the vault across three districts before the heat meter reaches four. Choose a road with A or B and a move with 1–3. Space starts the leg. In Manual, press Space again to deploy the field. An in-range cast in the final second earns 20 extra cover. The camera button cycles between the harbor, overhead and follow views. The overhead fallback also works without WebGL2.
+
+- **Getaway** lets you change a field’s duration and radius, inspect its YAML and see the current UGAS world snapshot. Each leg stops at the next decision. Rewind keeps the same driver and all earlier decisions.
+- **Futures** compares both routes and all three moves at a selected fork. Each option runs the full plan against drivers 1001–1100. Average take includes zero for each loss.
+- **Trials** uses drivers 1–100. Pin a plan, edit a leg and inspect a driver to compare the first difference. Scrub through a replay or branch from a leg. JSON downloads include the UGAS scene and effects, runtime and schema versions, ruleset, seed, plan, observations and comparison.
+- **Casebook** records the last 20 player runs and the best escape for each of eight routes. Trials and replays never add to the record. The browser stores the inputs locally under `ugas.harbor-2`. The old single-checkpoint plan has a separate key.
+
+`src/simulation.js` uses the published runtime’s `loadGame` and `createWorld` to run the same scene for play, replay and forecasts. The host supplies the truck pose and seeded checkpoint inputs. UGAS effects control Range, Cover, Focus, Heat and Loot. Trigger times use tenths of a second from the start of each leg. Playback processes events at their recorded times independently of frame rate. Bump the ruleset identifier when changing the scoring rules or driver generation.
+
+`src/harbor.js` renders the truck pose and gameplay cues from the runtime’s `ViewerPort` in Three.js. The heist has its own browser entry point and builds independently of the monorepo’s React viewer.
 
 ## Checks before review
 
-Fire at D4. Switch to Red only and check that shots hitting white drop from 47 to zero. Widen the radius to 4 and check for 12 clean shots. Replay the original at the same square, inspect the history, export CSV and verify the selected edit with the downloaded runner. From Docs, open the Agent guide, copy the prompt, change the duration and run the downloaded case. In Manuals, try a one-second boost and switch objects. On the board, assign a card to a sensor by dragging or selecting each in turn. Compare two moves, pin a plan, change its duration, inspect a failed driver and replay. On the model comparison, switch themes while filtering tasks. Check the navigation and tap targets at narrow widths.
+Fire at D4. Switch to Red only and check that shots hitting white drop from 47 to zero. Widen the radius to 4 and check for 12 clean shots. Replay the original at the same square, inspect the history, export CSV and verify the selected edit with the downloaded runner. From Docs, open the Agent guide, copy the prompt, change the duration and run the downloaded case. In Manuals, try a one-second boost and switch objects. On the model comparison, switch themes while filtering tasks. Check the navigation and tap targets at narrow widths.
+
+In a fresh browser, the initial heist plan forecasts 60 escapes and records 68 in Trials. Driver 001 earns $90,000. Driver 003 gets caught on the third leg. Replay a saved run, branch from the second leg and compare it with a pinned plan. Reload to confirm the Casebook survived.
 
 The original scene illustrations in `static/` were generated for this website. Fonts and icons are packaged locally with licenses.

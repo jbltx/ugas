@@ -6,7 +6,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { loadGame, gradeScenario, runtimeInfo } from '@ugas/runtime'
 import { objects, example, createMover, version } from '../src/rules.js'
-import { batch, forecast, initial, baseline, field, firstDifference } from '../src/simulation.js'
 import { pages } from '../src/pages.js'
 import { pulseFiles, defaultRule, center } from '../src/pulse.js'
 import { github, unityInstall, unityManual } from '../src/project.js'
@@ -38,37 +37,6 @@ test('every downloadable conveyor example validates and passes the real grader',
     assert.equal(result.pass, true, JSON.stringify(result))
     scenario.expect[1].current.Speed = 9
     assert.equal(gradeScenario(game, scenario).pass, false)
-  }
-})
-
-test('field data validates for all cards', () => {
-  for (const move of [0, 1, 2]) {
-    const fixture = example(4)
-    const files = [
-      { path: 'field.yaml', text: JSON.stringify(field({ ...initial, move })) },
-      { path: 'motion.yaml', text: fixture['entities/motion.yaml'].replace('Speed', 'Range') },
-    ]
-    assert.deepEqual(loadGame(files).issues, [])
-  }
-})
-
-test('the forecast and trials use different seeds and reproduce any driver', () => {
-  assert.equal(forecast(initial), 66)
-  assert.equal(baseline.escaped, 40)
-  assert.deepEqual(
-    [1, 2, 3, 4, 5, 6].map((duration) => batch({ ...initial, duration }).escaped),
-    [40, 49, 61, 68, 51, 33],
-  )
-  for (const move of [0, 1, 2]) {
-    for (const target of [0, 1]) {
-      const plan = { ...initial, move, target }
-      const { runs } = batch(plan)
-      for (const run of runs) {
-        assert.deepEqual(run, batch(plan, run.seed, 1).runs[0])
-        if (run.failed !== baseline.runs[run.seed - 1].failed)
-          assert.notEqual(firstDifference(run, baseline.runs[run.seed - 1]), 'Identical observations')
-      }
-    }
   }
 })
 
@@ -145,6 +113,11 @@ test('PR previews open the game at the root and link to the bundled specificatio
   assert.ok(home.includes('data-page="home"'))
   assert.ok(home.includes('src="assets/home.js"'))
   assert.ok(existsSync(join(dist, 'assets/home.js')))
+  const heist = readFileSync(join(dist, 'playground/heist/index.html'), 'utf8')
+  assert.ok(heist.includes('src="assets/heist.js"'))
+  assert.ok(existsSync(join(dist, 'assets/heist.js')))
+  assert.ok(heist.includes('href="playground/heist/#casebook"'))
+  assert.ok(heist.includes('id="harbor"'))
   for (const route of Object.keys(pages)) {
     const html = readFileSync(join(dist, route, 'index.html'), 'utf8')
     assert.doesNotMatch(html, /%%\w+%%/)

@@ -2,7 +2,6 @@ import { zipSync, strToU8 } from 'fflate'
 import { brief, createMover, example, version, runtimeVersion, objects } from './rules.js'
 import { animate } from './worlds.js'
 import { benchmarks } from './benchmarks.js'
-import { heist } from './heist.js'
 
 const $ = (selector) => document.querySelector(selector)
 const all = (selector) => [...document.querySelectorAll(selector)]
@@ -111,7 +110,8 @@ const index = [
   ['Experiment', 'Fix friendly fire', './#pulse', 'tags chess area radius requireTags 3D replay'],
   ['Playtest', 'Balance history', './#why', 'benchmark stats metrics trends experiments csv shots'],
   ['Playground', 'The Impossible Heist', 'playground/heist/', 'simulation play game forecast vault'],
-  ['Playground', 'Compare futures', 'playground/heist/#futures', 'branch escape'],
+  ['Playground', 'Compare futures', 'playground/heist/#futures', 'branch escape route'],
+  ['Playground', 'Heist casebook', 'playground/heist/#casebook', 'history replay endings'],
   ['Playground', 'Run 100 trials', 'playground/heist/#trials', 'seeds replay game'],
   [
     'Manual',
@@ -327,6 +327,5 @@ function section() {
 section()
 window.addEventListener('hashchange', section)
 if (page === 'benchmarks') benchmarks({ actions, download, modal })
-if (page === 'heist') heist({ modal, read, save, notify, download })
 
 export { copy, modal, download, notify, read, save }

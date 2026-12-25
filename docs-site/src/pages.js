@@ -134,7 +134,7 @@ function home() {
     </div>
   </section>
   <section class="heist-tease"><div class="wrap"><div class="kicker">Playground / The Impossible Heist</div><h2 class="display">Steal the vault${dot}</h2>
-    <p>Jam a camera. Split the future. Test your escape plan against a hundred drivers.</p>
+    <p>Drive the vault across three districts. Pick a route, rewind a turn and test your getaway with 100 drivers.</p>
     ${link('playground/heist/', 'Enter the heist ' + icon('arrow-right'), 'btn')}</div></section>
   <section class="wrap story" id="agents"><div class="kicker">Deterministic playtesting</div><h2 class="display">Can an agent reproduce it<span class="red">?</span></h2>
     <p class="lead">Give an agent the rule, the starting board and the 49 expected outcomes. It can verify the replay without graphics, then tune the radius and report the first square where the result changes.</p>
@@ -299,12 +299,20 @@ function benchmarks() {
   </div>`
 }
 const playground = () => `<section class="play-index wrap"><h1>Pick an experiment${dot}</h1>
-  <div class="choices"><a href="playground/heist/"><div class="kicker">Strategy / 100 trials</div><h2>The Impossible Heist</h2><p>Change the rules of a getaway and compare futures.</p><span class="btn">Steal the vault →</span></a>
+  <div class="choices"><a href="playground/heist/"><div class="kicker">Strategy / 100 trials</div><h2>The Impossible Heist</h2><p>Drive a stolen vault through a 3D harbor. Branch the route and compare futures.</p><span class="btn">Steal the vault →</span></a>
   <a href="manuals/?object=2"><div class="kicker">Arcade / Effect timing</div><h2>Double or nothing</h2><p>Test whether a speed boost wears off exactly on time.</p><span class="btn">Play with speed →</span></a></div><p class="pulse-link">${link('./#pulse', 'Benchmark a targeting change on 49 shots →')}</p></section>`
-const heist = () => `<div class="local"><a href="playground/" class="kicker">← &nbsp; The Impossible Heist</a>
-  <nav class="tabs" aria-label="Heist views">${['board', 'futures', 'trials'].map((s) => `<a href="playground/heist/#${s}">${s}</a>`).join('')}</nav>
-  <button class="plain" data-game="help">How to play ${icon('circle-help')}</button></div>
-  <div id="game"><noscript>Enable JavaScript to simulate the heist.</noscript></div>`
+const heist = () => `<div class="local">
+  <a href="playground/" class="kicker">${icon('arrow-left')} The Impossible Heist</a>
+  <nav class="tabs" aria-label="Heist views">${['Getaway', 'Futures', 'Trials', 'Casebook'].map((label, i) => `<a href="playground/heist/#${i ? label.toLowerCase() : 'board'}">${label}</a>`).join('')}</nav>
+  <div class="heist-tools">
+    <button class="plain" aria-label="How to play" data-game="help">${icon('circle-help')}<span>How to play</span></button>
+    <button class="plain" data-game="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen">${icon('maximize')}</button>
+  </div></div>
+  <template id="heist-icons">${['arrow-right', 'chevron-right', 'play', 'pause', 'skip-forward', 'radio-tower', 'shuffle', 'truck', 'file-code', 'git-fork', 'pin', 'download', 'camera', 'trophy', 'volume-2', 'volume-x', 'map', 'timer', 'zap', 'rewind', 'chart-no-axes-column', 'book-open'].map(icon).join('')}</template>
+  <div id="game">
+    <div id="harbor"><canvas aria-hidden="true"></canvas><div class="map-fallback" hidden></div></div>
+    <div id="console"><noscript>Enable JavaScript to play the heist.</noscript></div>
+  </div>`
 export const pages = {
   '': {
     key: 'home',
@@ -346,6 +354,6 @@ export const pages = {
     key: 'heist',
     html: heist,
     title: 'The Impossible Heist',
-    desc: 'Play a heist, change the rules and test your plan in a hundred deterministic trials.',
+    desc: 'Drive a vault across three districts in a Three.js harbor. Rewind decisions, compare futures and test your route with 100 drivers.',
   },
 }
