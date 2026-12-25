@@ -1,0 +1,20 @@
+# Timed health regeneration buff: restores 5 Health every second for 5 seconds.
+# Demonstrates HasDuration + periodic execution.
+
+$schema: https://raw.githubusercontent.com/jbltx/ugas/%%UGAS_VERSION%%/schemas/gameplay_effect.json
+name: GE_Regeneration
+durationPolicy: HasDuration
+duration:
+  type: ScalableFloat
+  value: 5.0
+period:
+  period: 1.0
+  executeOnApplication: false
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: ScalableFloat
+      value: 5.0
+grantedTags:
+  - State.Buff.Regenerating
