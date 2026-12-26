@@ -169,7 +169,7 @@ namespace Jbltx.Ugas.Editor
         /// Fills <paramref name="so"/> from a scene document already read in its long form and accepted by
         /// <see cref="ValidateSceneDocument"/>. Controllers and effects are names: the importer binds the ones defined in
         /// the same file, the others are bound with <see cref="SceneDefinition.BindNames"/>. Each region becomes a
-        /// <see cref="RegionDefinition"/> owned by the scene; <c>extends</c> is recorded, not composed (§18.5).
+        /// <see cref="RegionDefinition"/> owned by the scene; the <c>extends</c> names are recorded and bound, and <c>SceneLoader.Load</c> composes them (§18.5).
         /// </summary>
         public static void PopulateScene(SceneDefinition so, YamlMapping m)
         {

@@ -19,7 +19,7 @@ namespace Jbltx.Ugas.Scene
         private readonly List<UgasController> _spawned = new List<UgasController>();
         private readonly Dictionary<string, UgasController> _instances = new Dictionary<string, UgasController>();
         private readonly List<SpatialRegion> _regions = new List<SpatialRegion>();
-        private readonly Dictionary<string, SceneSpawnPoint> _spawnPoints = new Dictionary<string, SceneSpawnPoint>();
+        private readonly List<SceneSpawnPoint> _spawnPoints = new List<SceneSpawnPoint>();
         private readonly Dictionary<int, UgasController> _players = new Dictionary<int, UgasController>();
         private readonly UgasLocalPlayers _localPlayers;
 
@@ -53,9 +53,17 @@ namespace Jbltx.Ugas.Scene
         public UgasController Instance(string instanceId)
             => instanceId != null && _instances.TryGetValue(instanceId, out var gc) ? gc : null;
 
-        /// <summary>The spawn point named <paramref name="name"/>, or null.</summary>
+        /// <summary>Every named spawn point, in merge order (§18.5): parents first, in listed order, then the scene.
+        /// Names need not be unique (§18.4), so two entries may share one.</summary>
+        public IReadOnlyList<SceneSpawnPoint> SpawnPoints => _spawnPoints;
+
+        /// <summary>The first spawn point named <paramref name="name"/>, in merge order, or null.</summary>
         public SceneSpawnPoint SpawnPoint(string name)
-            => name != null && _spawnPoints.TryGetValue(name, out var sp) ? sp : null;
+        {
+            if (name == null) return null;
+            foreach (var sp in _spawnPoints) if (sp.Name == name) return sp;
+            return null;
+        }
 
         internal void AddInstance(string id, UgasController gc) => AddInstance(id, gc, null, null, false);
 
@@ -84,7 +92,7 @@ namespace Jbltx.Ugas.Scene
 
         internal void AddSpawnPoint(SceneSpawnPoint spawnPoint)
         {
-            if (spawnPoint != null && !string.IsNullOrEmpty(spawnPoint.Name)) _spawnPoints[spawnPoint.Name] = spawnPoint;
+            if (spawnPoint != null && !string.IsNullOrEmpty(spawnPoint.Name)) _spawnPoints.Add(spawnPoint);
         }
 
         /// <summary>
@@ -457,16 +465,6 @@ namespace Jbltx.Ugas.Scene
                 if (regionNames.TryGetValue(name, out var first))
                     error = $"regions {first} and {i} both use Name '{name}'; the regions of a scene have distinct Names (§17.4, §18.5).";
                 else regionNames.Add(name, i);
-            }
-            // §18.4 names a spawn point for selection; a name two composed spawn points share would silently pick one.
-            var spawnNames = new Dictionary<string, int>();
-            for (int i = 0; i < composed.SpawnPoints.Count && error == null; i++)
-            {
-                var sp = composed.SpawnPoints[i];
-                if (sp == null || string.IsNullOrEmpty(sp.Name)) continue;
-                if (spawnNames.TryGetValue(sp.Name, out var first))
-                    error = $"spawn points {first} and {i} both use Name '{sp.Name}' (§18.4, §18.5).";
-                else spawnNames.Add(sp.Name, i);
             }
             if (error == null) return;
             Debug.LogError($"UGAS: scene '{scene.name}' is invalid: {error}");

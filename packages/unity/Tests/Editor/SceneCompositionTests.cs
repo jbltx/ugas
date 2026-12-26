@@ -152,14 +152,18 @@ namespace Jbltx.Ugas.Tests.Editor
         }
 
         [Test]
-        public void ADuplicateSpawnPointNameAcrossComposedScenesIsReported()
+        public void SpawnPointsSharingANameAreAllRegisteredInMergeOrder()
         {
             var parent = Scene("Base");
             var child = New<SceneDefinition>();
+            var own = new SceneSpawnPoint { Name = "Base_spawn" };
+            var ownTwin = new SceneSpawnPoint { Name = "Base_spawn" };
             child.Populate("Child", new List<ScenePlacement>(), new List<SceneRegionPlacement>(),
-                new List<SceneSpawnPoint> { new SceneSpawnPoint { Name = "Base_spawn" } });
+                new List<SceneSpawnPoint> { own, ownTwin });
             child.SetExtends(new List<SceneDefinition> { parent });
-            AssertRefused(child, new UgasSpatialWorld(), "both use Name 'Base_spawn'");
+            var loaded = Load(child);
+            Assert.That(loaded.SpawnPoints, Is.EqualTo(new[] { parent.SpawnPoints[0], own, ownTwin }));
+            Assert.That(loaded.SpawnPoint("Base_spawn"), Is.SameAs(parent.SpawnPoints[0]));
         }
 
         [Test]
