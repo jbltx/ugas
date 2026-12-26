@@ -13,7 +13,7 @@ python3 -m http.server 8080 --directory dist
 Visit http://localhost:8080/. Navigation uses directory indexes and a relative base so the entire build can also live under a preview path. No API keys, remote fonts, telemetry or model calls are required.
 
 - The PR deployment opens the website at `/`. The preview build (`npm run build -- --preview`) points Full spec and search to `/spec/`, where CI places the complete generated specification.
-- The release workflow runs `scripts/build-landing-page.sh` from the repository root. Its version index, latest release selection and archive rows feed `build.mjs`, which writes only site-owned paths into the docs checkout. Standalone builds link out to the published version index.
+- The deploy workflow (`.github/workflows/deploy-site.yml`) downloads each spec release's docs archive and runs `scripts/assemble-site.sh` from the repository root. It extracts the version folders, writes `versions.json` and the archive rows, then runs `build.mjs` on the assembled folder. To assemble locally, pass a folder of `ugas-docs-v<version>.tar.gz` archives, a file of `<version> <date>` lines and an empty output folder. Standalone builds link out to the published version index.
 - Winter Frost is the default theme. Choose Noire or System in the appearance menu. The website and Journey share the same browser preference.
 
 ## Monorepo integration
