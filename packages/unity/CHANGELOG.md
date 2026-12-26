@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The importer reads an effect's `area` (§17.3), a number `radius` included, and refuses a static radius of 0 or less,
   an area with no radius, and a Cone with no `halfAngleDeg`. `UgasSpecImporter` is version 14, so imported assets are
   rebuilt.
+- The importer reads a controller's `abilities` (§4.6) into its granted abilities, with level and input ID. An ability
+  in the same file is bound at import; `GameplayControllerConfig.BindGrantedAbilities` binds the others by name. A bad
+  entry is refused. `UgasSpecImporter` is version 18, so imported assets are rebuilt.
 
 ### Fixed
 

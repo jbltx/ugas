@@ -9,6 +9,10 @@ namespace Jbltx.Ugas.Definitions
     public struct GrantedAbilityConfig
     {
         public GameplayAbilityDefinition Ability;
+
+        [Tooltip("Ability name, used when Ability is not assigned (bound with GameplayControllerConfig.BindGrantedAbilities).")]
+        public string AbilityClass;
+
         [Min(1)] public int Level;
 
         [Tooltip("Input binding identifier; references an Action Name from the input layer.")]
@@ -102,6 +106,25 @@ namespace Jbltx.Ugas.Definitions
         public void SetAttributeSets(List<AttributeSetDefinition> sets) => _attributeSets = sets ?? new List<AttributeSetDefinition>();
         public void SetStartupEffects(List<StartupEffectConfig> effects) => _startupEffects = effects ?? new List<StartupEffectConfig>();
         public void SetGrantedAbilities(List<GrantedAbilityConfig> grants) => _grantedAbilities = grants ?? new List<GrantedAbilityConfig>();
+        /// <summary>
+        /// Binds every grant that names its ability by <see cref="GrantedAbilityConfig.AbilityClass"/> only, through
+        /// <paramref name="lookup"/> (as an effect's GrantedAbilities are bound). Returns the names the lookup could
+        /// not resolve, in order; such a grant stays unbound and the controller does not grant it at start-up.
+        /// </summary>
+        public List<string> BindGrantedAbilities(Func<string, GameplayAbilityDefinition> lookup)
+        {
+            var unresolved = new List<string>();
+            for (int i = 0; i < _grantedAbilities.Count; i++)
+            {
+                var g = _grantedAbilities[i];
+                if (g.Ability != null || string.IsNullOrEmpty(g.AbilityClass)) continue;
+                g.Ability = lookup?.Invoke(g.AbilityClass);
+                if (g.Ability == null) unresolved.Add(g.AbilityClass);
+                _grantedAbilities[i] = g;
+            }
+            return unresolved;
+        }
+
         public void SetStartingAttributeValues(List<StartingAttribute> values) => _startingAttributeValues = values ?? new List<StartingAttribute>();
 
         /// <summary>Populates the asset (used by the editor importer).</summary>

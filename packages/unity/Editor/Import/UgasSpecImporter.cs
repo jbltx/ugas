@@ -23,7 +23,7 @@ namespace Jbltx.Ugas.Editor
     /// detected from its root <c>kind</c>, else its root keys, so one importer handles every UGAS entity type. YAML parsing and
     /// mapping live entirely in this editor assembly — the runtime never parses YAML.</para>
     /// </remarks>
-    [ScriptedImporter(version: 17, ext: "ugasentity")]
+    [ScriptedImporter(version: 18, ext: "ugasentity")]
     public sealed class UgasSpecImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)
@@ -172,6 +172,15 @@ namespace Jbltx.Ugas.Editor
             for (int k = 0; k < curveDocs.Count; k++)
                 if (refusals[k] != null)
                     errors.Add($"UGAS import: document {curveDocs[k].doc} in '{fileName}': {refusals[k]}.");
+            // §4.6: a controller's abilities name abilities; the ones defined in this file are bound here, the others
+            // stay names for GameplayControllerConfig.BindGrantedAbilities.
+            var abilities = new Dictionary<string, GameplayAbilityDefinition>();
+            foreach (var e in entities)
+                if (e is GameplayAbilityDefinition a && !string.IsNullOrEmpty(a.AbilityName) && !abilities.ContainsKey(a.AbilityName))
+                    abilities.Add(a.AbilityName, a);
+            foreach (var e in entities)
+                if (e is GameplayControllerConfig c)
+                    c.BindGrantedAbilities(n => abilities.TryGetValue(n, out var a) ? a : null);
             return entities;
         }
 
