@@ -3347,19 +3347,19 @@ namespace Jbltx.Ugas.Runtime
         public void AddToBaseValue(string attributeName, float delta)
         {
             var attr = FindAttribute(attributeName);
-            if (attr != null) { ClampBase(attr); attr.BaseValue += delta; ClampBase(attr); _baseChanged = true; }
+            if (attr != null) { ClampBase(attr); attr.BaseValue += delta; ClampBase(attr); BaseWritten(); }
         }
 
         public void SetBaseValue(string attributeName, float value)
         {
             var attr = FindAttribute(attributeName);
-            if (attr != null) { attr.BaseValue = value; ClampBase(attr); _baseChanged = true; }
+            if (attr != null) { attr.BaseValue = value; ClampBase(attr); BaseWritten(); }
         }
 
         public void MultiplyBaseValue(string attributeName, float magnitude)
         {
             var attr = FindAttribute(attributeName);
-            if (attr != null) { ClampBase(attr); attr.BaseValue *= magnitude; ClampBase(attr); _baseChanged = true; }
+            if (attr != null) { ClampBase(attr); attr.BaseValue *= magnitude; ClampBase(attr); BaseWritten(); }
         }
 
         // §5.2, §9.5 rule 2: one execution's one Base Value write. Each attribute it writes is re-clamped to its current
@@ -3397,9 +3397,21 @@ namespace Jbltx.Ugas.Runtime
         /// </summary>
         public void RecalculateAttributes() => Recalculate(forceNotify: false);
 
-        // Set by a direct Base Value write (SetBaseValue, AddToBaseValue, MultiplyBaseValue), which leaves the Current
-        // Values to the next recalculation; cleared by every recalculation.
+        // Set by a direct Base Value write (SetBaseValue, AddToBaseValue, MultiplyBaseValue); cleared by every
+        // recalculation. The rule (#387): a write made outside an effect execution and outside any recalculation
+        // recalculates at once, so the host reads the new Current Value straight away. A write made inside one (a
+        // calculator or a callback during an execution, a magnitude calculation during a recalculation) only sets the
+        // flag and waits for the recalculation that execution or tick runs, as before, so nothing recalculates
+        // re-entrantly and a calculator reads the values it always read.
         private bool _baseChanged;
+        internal static int s_executionDepth;
+        private static int s_recalcDepth;
+
+        private void BaseWritten()
+        {
+            _baseChanged = true;
+            if (s_executionDepth == 0 && s_recalcDepth == 0) Recalculate(forceNotify: false);
+        }
 
         // Runs the recalculation a direct Base Value write left for later, so a capture records the Current Values the
         // next tick would show (#385). The same recalculation the tick would run: it fires no event or cue.
@@ -3409,6 +3421,13 @@ namespace Jbltx.Ugas.Runtime
         }
 
         private void Recalculate(bool forceNotify)
+        {
+            s_recalcDepth++;
+            try { RecalculateCore(forceNotify); }
+            finally { s_recalcDepth--; }
+        }
+
+        private void RecalculateCore(bool forceNotify)
         {
             EnsureInitialized();
             // Intern every channel referenced by active effects up front, so the scratch buffer is
