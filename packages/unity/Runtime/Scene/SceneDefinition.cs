@@ -23,6 +23,9 @@ namespace Jbltx.Ugas.Scene
         [Tooltip("The GameplayControllerConfig to instantiate.")]
         public GameplayControllerConfig Controller;
 
+        [Tooltip("Controller configuration name, used when Controller is not assigned (bound with SceneDefinition.BindNames).")]
+        public string ControllerName;
+
         [Tooltip("Stable identity — the persistence key and the handle for lookups.")]
         public string InstanceId;
 
@@ -46,6 +49,9 @@ namespace Jbltx.Ugas.Scene
 
         [Tooltip("Effects applied to the instance on spawn (§9).")]
         public List<GameplayEffectDefinition> StartupEffects = new List<GameplayEffectDefinition>();
+
+        [Tooltip("The effect name of each StartupEffects entry, by index, used when the entry is not assigned (bound with SceneDefinition.BindNames).")]
+        public List<string> StartupEffectNames = new List<string>();
 
         [Tooltip("The Level of each StartupEffects entry, by index (§18.2, §9.9). A missing entry or one below 1 applies at Level 1.")]
         public List<int> StartupEffectLevels = new List<int>();
@@ -91,11 +97,52 @@ namespace Jbltx.Ugas.Scene
         [SerializeField] private List<ScenePlacement> _placements = new List<ScenePlacement>();
         [SerializeField] private List<SceneRegionPlacement> _regions = new List<SceneRegionPlacement>();
         [SerializeField] private List<SceneSpawnPoint> _spawnPoints = new List<SceneSpawnPoint>();
+        [Tooltip("The names of the parent scenes this scene extends (§18.5). Recorded only: SceneLoader does not compose scenes.")]
+        [SerializeField] private List<string> _extends = new List<string>();
 
         public string SceneName => _sceneName;
         public IReadOnlyList<ScenePlacement> Placements => _placements;
         public IReadOnlyList<SceneRegionPlacement> Regions => _regions;
         public IReadOnlyList<SceneSpawnPoint> SpawnPoints => _spawnPoints;
+
+        /// <summary>The names of the parent scenes this scene extends (§18.5), as authored. SceneLoader does not compose them.</summary>
+        public IReadOnlyList<string> Extends => _extends;
+
+        /// <summary>Sets the names of the parent scenes this scene extends (§18.5).</summary>
+        public void SetExtends(List<string> extends) => _extends = extends ?? new List<string>();
+
+        /// <summary>
+        /// Binds every placement controller, placement startup effect and region applied effect that is named but not
+        /// assigned, through <paramref name="controllers"/> and <paramref name="effects"/> (as
+        /// <see cref="GameplayControllerConfig.BindGrantedAbilities"/> binds abilities). Returns the names the lookups
+        /// could not resolve, in order; such an entry stays unbound and the scene does not load until it is bound.
+        /// </summary>
+        public List<string> BindNames(Func<string, GameplayControllerConfig> controllers, Func<string, GameplayEffectDefinition> effects)
+        {
+            var unresolved = new List<string>();
+            foreach (var p in _placements)
+            {
+                if (p == null) continue;
+                if (p.Controller == null && !string.IsNullOrEmpty(p.ControllerName))
+                {
+                    p.Controller = controllers?.Invoke(p.ControllerName);
+                    if (p.Controller == null) unresolved.Add(p.ControllerName);
+                }
+                if (p.StartupEffectNames == null) continue;
+                for (int i = 0; i < p.StartupEffectNames.Count; i++)
+                {
+                    string name = p.StartupEffectNames[i];
+                    if (string.IsNullOrEmpty(name)) continue;
+                    while (p.StartupEffects.Count <= i) p.StartupEffects.Add(null);
+                    if (p.StartupEffects[i] != null) continue;
+                    p.StartupEffects[i] = effects?.Invoke(name);
+                    if (p.StartupEffects[i] == null) unresolved.Add(name);
+                }
+            }
+            foreach (var r in _regions)
+                if (r?.Region != null) unresolved.AddRange(r.Region.BindAppliedEffects(effects));
+            return unresolved;
+        }
 
         /// <summary>Populates the asset (editor importer / authoring / tests).</summary>
         public void Populate(string sceneName, List<ScenePlacement> placements,

@@ -54,6 +54,8 @@ namespace Jbltx.Ugas.Definitions
 
         [SerializeField] private GameplayTagRegistry _tagRegistry;
         [SerializeField] private List<AttributeSetDefinition> _attributeSets = new List<AttributeSetDefinition>();
+        [Tooltip("Attribute set names, in declared order; an entry whose set is not assigned is bound with GameplayControllerConfig.BindAttributeSets.")]
+        [SerializeField] private List<string> _attributeSetNames = new List<string>();
         [SerializeField] private List<GrantedAbilityConfig> _grantedAbilities = new List<GrantedAbilityConfig>();
         [SerializeField] private List<string> _startingTags = new List<string>();
         [SerializeField] private List<StartingAttribute> _startingAttributeValues = new List<StartingAttribute>();
@@ -72,6 +74,8 @@ namespace Jbltx.Ugas.Definitions
 
         public GameplayTagRegistry TagRegistry => _tagRegistry;
         public IReadOnlyList<AttributeSetDefinition> AttributeSets => _attributeSets;
+        /// <summary>The attribute set names the definition lists (§4.6), in order; empty when the sets were assigned directly.</summary>
+        public IReadOnlyList<string> AttributeSetNames => _attributeSetNames;
         public IReadOnlyList<GrantedAbilityConfig> GrantedAbilities => _grantedAbilities;
         public IReadOnlyList<string> StartingTags => _startingTags;
         public IReadOnlyList<StartingAttribute> StartingAttributeValues => _startingAttributeValues;
@@ -106,6 +110,68 @@ namespace Jbltx.Ugas.Definitions
         public void SetAttributeSets(List<AttributeSetDefinition> sets) => _attributeSets = sets ?? new List<AttributeSetDefinition>();
         public void SetStartupEffects(List<StartupEffectConfig> effects) => _startupEffects = effects ?? new List<StartupEffectConfig>();
         public void SetGrantedAbilities(List<GrantedAbilityConfig> grants) => _grantedAbilities = grants ?? new List<GrantedAbilityConfig>();
+
+        /// <summary>
+        /// Sets the attribute sets by name (importer): each name is an entry of <see cref="AttributeSets"/>, unbound
+        /// until <see cref="BindAttributeSets"/> or <see cref="BindNames"/> resolves it.
+        /// </summary>
+        public void SetAttributeSetNames(List<string> names)
+        {
+            _attributeSetNames = names ?? new List<string>();
+            _attributeSets = new List<AttributeSetDefinition>();
+            foreach (var _ in _attributeSetNames) _attributeSets.Add(null);
+        }
+
+        /// <summary>
+        /// Binds every attribute set named in <see cref="AttributeSetNames"/> and not yet assigned, through
+        /// <paramref name="lookup"/>. Returns the names the lookup could not resolve, in order; such a set stays
+        /// unbound and the controller does not register it.
+        /// </summary>
+        public List<string> BindAttributeSets(Func<string, AttributeSetDefinition> lookup)
+        {
+            var unresolved = new List<string>();
+            while (_attributeSets.Count < _attributeSetNames.Count) _attributeSets.Add(null);
+            for (int i = 0; i < _attributeSetNames.Count; i++)
+            {
+                string n = _attributeSetNames[i];
+                if (_attributeSets[i] != null || string.IsNullOrEmpty(n)) continue;
+                _attributeSets[i] = lookup?.Invoke(n);
+                if (_attributeSets[i] == null) unresolved.Add(n);
+            }
+            return unresolved;
+        }
+
+        /// <summary>
+        /// Binds every startup effect that names its effect by <see cref="StartupEffectConfig.EffectClass"/> only,
+        /// through <paramref name="lookup"/>. Returns the names the lookup could not resolve, in order; such an
+        /// effect stays a name, which the runtime still resolves through <c>UgasController.RegisterEffect</c>.
+        /// </summary>
+        public List<string> BindStartupEffects(Func<string, GameplayEffectDefinition> lookup)
+        {
+            var unresolved = new List<string>();
+            for (int i = 0; i < _startupEffects.Count; i++)
+            {
+                var e = _startupEffects[i];
+                if (e.Effect != null || string.IsNullOrEmpty(e.EffectClass)) continue;
+                e.Effect = lookup?.Invoke(e.EffectClass);
+                if (e.Effect == null) unresolved.Add(e.EffectClass);
+                _startupEffects[i] = e;
+            }
+            return unresolved;
+        }
+
+        /// <summary>
+        /// Binds every name the configuration holds: attribute sets, startup effects and granted abilities, in that
+        /// order. Returns the names no lookup could resolve.
+        /// </summary>
+        public List<string> BindNames(Func<string, AttributeSetDefinition> sets,
+            Func<string, GameplayEffectDefinition> effects, Func<string, GameplayAbilityDefinition> abilities)
+        {
+            var unresolved = BindAttributeSets(sets);
+            unresolved.AddRange(BindStartupEffects(effects));
+            unresolved.AddRange(BindGrantedAbilities(abilities));
+            return unresolved;
+        }
         /// <summary>
         /// Binds every grant that names its ability by <see cref="GrantedAbilityConfig.AbilityClass"/> only, through
         /// <paramref name="lookup"/> (as an effect's GrantedAbilities are bound). Returns the names the lookup could

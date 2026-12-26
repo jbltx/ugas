@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The importer reads a controller's `abilities` (§4.6) into its granted abilities, with level and input ID. An ability
   in the same file is bound at import; `GameplayControllerConfig.BindGrantedAbilities` binds the others by name. A bad
   entry is refused. `UgasSpecImporter` is version 18, so imported assets are rebuilt.
+- The importer builds a scene document (§18) into a `SceneDefinition`, with its placements, regions and spawn points.
+  Controllers and effects in the same file are bound at import; `SceneDefinition.BindNames` binds the others by name.
+  What the scene schema refuses is refused. `extends` is recorded but not composed. `UgasSpecImporter` is version 20,
+  so imported assets are rebuilt.
 
 ### Fixed
 
@@ -60,6 +64,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no value (0) are now refused (§17.3).
 - A scene load also skips a placement whose InstanceId a GC of another loaded scene holds, placed or spawned
   (§18.2 rule 9).
+- The importer now binds a controller's attribute sets and startup effects by name, as it binds its abilities.
+  A definition in the same file is bound at import. Others are bound with `GameplayControllerConfig.BindNames`,
+  which returns the names it could not resolve.
 - A world load compares the `CurrentValue` copies of the save with the whole restored world. A save whose values
   were changed is refused as `value-mismatch` and the world is left as it was (§14.4 step 6, §14.6).
 - A snapshot that lists regions has its `CurrentValue` copies compared at a restore, like any other snapshot.

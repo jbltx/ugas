@@ -63,9 +63,9 @@ namespace Jbltx.Ugas.Tests.Editor
         [Test]
         public void SpecKindNotImported_IsReportedByName()
         {
-            var built = UgasSpecImporter.BuildAll("kind: Scene\nname: Arena\nplacements: []\n", "scene.ugasentity", out var errors);
+            var built = UgasSpecImporter.BuildAll("kind: WorldSave\nname: Arena\n", "save.ugasentity", out var errors);
             Assert.That(built, Is.Empty);
-            Assert.That(errors.Single(), Does.Contain("is a Scene"));
+            Assert.That(errors.Single(), Does.Contain("is a WorldSave"));
         }
 
         [Test]

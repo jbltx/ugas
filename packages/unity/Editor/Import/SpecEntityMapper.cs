@@ -16,11 +16,11 @@ namespace Jbltx.Ugas.Editor
     /// YAML; it consumes the <c>.asset</c> definitions this mapper produces at import time.
     /// </summary>
     /// <remarks>Public so editor tooling and tests can convert spec text to SOs without the AssetDatabase.</remarks>
-    public static class SpecEntityMapper
+    public static partial class SpecEntityMapper
     {
         /// <summary>
         /// The spec type names a document's root <c>kind</c> takes (draft.32), mapped to the entity this importer
-        /// builds from it. Kinds the spec defines that the importer does not build (scenes, input actions, snapshots,
+        /// builds from it. Kinds the spec defines that the importer does not build (input actions, snapshots,
         /// ...) map to <see cref="SpecEntityKind.Unknown"/>.
         /// </summary>
         private static readonly Dictionary<string, SpecEntityKind> Kinds = new Dictionary<string, SpecEntityKind>
@@ -32,7 +32,7 @@ namespace Jbltx.Ugas.Editor
             ["GameplayController"] = SpecEntityKind.GameplayController,
             ["Curve"] = SpecEntityKind.Curve,
             ["InputMapping"] = SpecEntityKind.InputMapping,
-            ["Scene"] = SpecEntityKind.Unknown,
+            ["Scene"] = SpecEntityKind.Scene,
             ["InputAction"] = SpecEntityKind.Unknown,
             ["InputActionSet"] = SpecEntityKind.Unknown,
             ["InputModifier"] = SpecEntityKind.Unknown,
@@ -76,6 +76,8 @@ namespace Jbltx.Ugas.Editor
             if (root == null) return SpecEntityKind.Unknown;
             if (root.Has("kind"))
                 return Str(root.Get("kind")) is string kind && Kinds.TryGetValue(kind, out var named) ? named : SpecEntityKind.Unknown;
+            // §18: only a scene has root placements.
+            if (root.Has("placements") || IsSchema(root, "scene.json")) return SpecEntityKind.Scene;
             if (root.Has("actionSet") && root.Get("bindings") is YamlSequence) return SpecEntityKind.InputMapping;
             if (root.Has("durationPolicy")) return SpecEntityKind.GameplayEffect;
             // §4.6: ownerActor is optional, so a controller is also known by its other lists. Effects (which may carry
@@ -146,6 +148,7 @@ namespace Jbltx.Ugas.Editor
                 case SpecEntityKind.AttributeSet: return AttributeSetShortForms(root, name);
                 case SpecEntityKind.GameplayController: return ControllerShortForms(root);
                 case SpecEntityKind.GameplayAbility: return AbilityShortForms(root, name);
+                case SpecEntityKind.Scene: return SceneShortForms(root);
                 case SpecEntityKind.GameplayTagRegistry:
                     // draft.31 (§7.6): a plain name "X" in tags is {tag: X}.
                     PlainNameEntries(root.Get("tags"), "tag");
@@ -1251,6 +1254,9 @@ namespace Jbltx.Ugas.Editor
         public static void PopulateController(GameplayControllerConfig so, YamlMapping m)
         {
             var startingValues = new List<GameplayControllerConfig.StartingAttribute>();
+            // §4.6 attributeSets: by name; bound to definitions with GameplayControllerConfig.BindAttributeSets
+            // (the importer binds the ones defined in the same file).
+            var setNames = new List<string>();
             if (m.Get("attributeSets") is YamlSequence sets)
             {
                 foreach (var item in sets.Items)
@@ -1258,6 +1264,7 @@ namespace Jbltx.Ugas.Editor
                     if (item is YamlMapping sm)
                     {
                         string setName = Str(sm.Get("name"));
+                        if (!string.IsNullOrEmpty(setName)) setNames.Add(setName);
                         if (sm.Get("attributes") is YamlSequence attrs)
                         {
                             foreach (var a in attrs.Items)
@@ -1284,9 +1291,11 @@ namespace Jbltx.Ugas.Editor
 
             so.Populate(StrList(m.Get("ownedTags")), startingValues,
                 ParseControllerReplication(Str(m.Get("replicationMode"))), display);
+            so.SetAttributeSetNames(setNames);
             so.SetTeam(Str(m.Get("team"))); // §4.6 / §17.2: the team every GC created from this configuration is on
 
-            // §4.3 step 6 / §4.6: StartupEffects, by name and Level; the runtime resolves them through RegisterEffect.
+            // §4.3 step 6 / §4.6: StartupEffects, by name and Level; bound with GameplayControllerConfig.BindStartupEffects
+            // (the importer binds the ones defined in the same file), else the runtime resolves them through RegisterEffect.
             // A controller definition is configuration only (draft.20): saved state such as CurrentValue, grant
             // handles or active flags is not read from it.
             var startup = new List<StartupEffectConfig>();
