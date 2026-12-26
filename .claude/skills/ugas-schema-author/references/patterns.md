@@ -70,6 +70,65 @@ applicationRequiredTags: [Form.Blaster]
 removeEffectsWithTags: [Form.Blaster]
 ```
 
+## Levels held one at a time, each with its own timer
+
+One lasting effect per level holds everything of that level: its tag, `duration`, `period`,
+modifier and cue. Never put the periodic loss in a second effect beside it: that effect's tag
+tests run once, at its application, and the level may already be gone. The first tick comes one
+period after the level is reached, a tick due at its end still happens, and removal stops it.
+
+- *Exclusive.* Each level lists `removeEffectsWithTags: [State.Corruption]`. Applying it removes
+  the other levels; it never removes itself.
+- *Step down at the end.* `expirationEffects` names the level below. It runs only when the time
+  runs out, never on a removal, so clearing or moving the level does not trigger it.
+- *Restart.* `maxInstances: 1` with `overflowPolicy: ReplaceOldest`: reapplying a level starts a
+  new full timer and the tag is held once.
+- *Abilities.* Apply-to-self tasks whose `requireTags` say from which level each step starts.
+  Raise lists them from the top level down, lower from the bottom up: in the other order a step
+  would pass on the level the step before it just applied, and one use would move two levels.
+  Clearing all is one instant effect that only removes: no lower level follows.
+
+```yaml
+# corruption.yaml - stage 3 lasts 4 then stage 2 (5) then stage 1 (6); Purity -3/-2/-1 each second
+$schema: https://ugas.jbltx.com/<version>/schemas/gameplay_tag.json
+tags: [State.Corruption.Stage1, State.Corruption.Stage2, State.Corruption.Stage3, GameplayCue.Corruption]
+---
+$schema: https://ugas.jbltx.com/<version>/schemas/gameplay_effect.json
+name: GE_Corruption_Stage3   # Stage2 alike: 5, -2, Stage2 tag, expires into Stage1; Stage1: 6, -1, none
+duration: 4
+period: 1
+maxInstances: 1
+overflowPolicy: ReplaceOldest
+grantedTags: [State.Corruption.Stage3]
+removeEffectsWithTags: [State.Corruption]
+modifiers: [{ attribute: Purity, operation: Add, magnitude: -3 }]
+gameplayCues: [GameplayCue.Corruption]
+expirationEffects: [GE_Corruption_Stage2]
+---
+$schema: https://ugas.jbltx.com/<version>/schemas/gameplay_effect.json
+name: GE_Corruption_Clear
+removeEffectsWithTags: [State.Corruption]
+---
+$schema: https://ugas.jbltx.com/<version>/schemas/gameplay_ability.json
+name: GA_Deepen   # raise one level; at the top, restart it
+tasks:
+  - { type: ApplyEffectToTarget, params: { effectClass: GE_Corruption_Stage3, affiliation: SelfOnly, requireTags: [State.Corruption.Stage3] } }
+  - { type: ApplyEffectToTarget, params: { effectClass: GE_Corruption_Stage3, affiliation: SelfOnly, requireTags: [State.Corruption.Stage2] } }
+  - { type: ApplyEffectToTarget, params: { effectClass: GE_Corruption_Stage2, affiliation: SelfOnly, requireTags: [State.Corruption.Stage1] } }
+  - { type: ApplyEffectToTarget, params: { effectClass: GE_Corruption_Stage1, affiliation: SelfOnly, excludeTags: [State.Corruption] } }
+---
+$schema: https://ugas.jbltx.com/<version>/schemas/gameplay_ability.json
+name: GA_Ease   # lower one level; the lower level gets its full time
+tasks:
+  - { type: ApplyEffectToTarget, params: { effectClass: GE_Corruption_Clear, affiliation: SelfOnly, requireTags: [State.Corruption.Stage1] } }
+  - { type: ApplyEffectToTarget, params: { effectClass: GE_Corruption_Stage1, affiliation: SelfOnly, requireTags: [State.Corruption.Stage2] } }
+  - { type: ApplyEffectToTarget, params: { effectClass: GE_Corruption_Stage2, affiliation: SelfOnly, requireTags: [State.Corruption.Stage3] } }
+---
+$schema: https://ugas.jbltx.com/<version>/schemas/gameplay_ability.json
+name: GA_Purify   # clear all
+effects: [GE_Corruption_Clear]
+```
+
 ## An item that grants an ability
 
 A lasting effect lists `grantedAbilities` (§9.8), entries `{ abilityClass, level, inputId }`.
