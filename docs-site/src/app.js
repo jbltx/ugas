@@ -90,7 +90,7 @@ function sync() {
     for (const el of all('[data-journey]')) {
       const active = chapters[current - 1] && (current > 1 || progress.current.commands.length)
       el.querySelector('span').textContent = active ? 'Continue Journey' : 'Start Journey'
-      const note = $('.journey-note span')
+      const note = $('[data-journey-progress]')
       if (note)
         note.textContent = active
           ? 'Chapter ' + current + ' · ' + chapters[current - 1].title

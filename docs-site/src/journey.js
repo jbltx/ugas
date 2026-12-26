@@ -37,12 +37,14 @@ export function journey(icon, report) {
  <p>An open gameplay spec and runtime library for any genre. Define rules in YAML or JSON, playtest them in 3D and replay every decision.</p>
  <div class="row"><a class="cta" href="./#demos">Play the demos ${icon('arrow-down')}</a><a class="cta outline" href="%%SPEC_BASE%%">${icon('book-open')} Read the spec</a></div>
  <a class="engine" href="libraries/">${icon('box')} Three.js &nbsp; + &nbsp; @ugas/runtime</a></div>
- <div class="journey-note">
- <div><span>16 playable chapters</span><strong>The Ember Sanctum</strong></div>
- <a class="cta" href="journey/" data-journey>${icon('play')}<span>Start Journey</span></a>
- </div></div>
+ </div>
  </section>
- <nav class="milestones band" aria-label="Journey learning path">
+ <section class="band journey-note" aria-labelledby="journey-title">
+ <div class="between">
+ <div><div class="eyeline" data-journey-progress>16 playable chapters</div><h2 id="journey-title">The Ember Sanctum</h2></div>
+ <a class="cta" href="journey/" data-journey>${icon('play')}<span>Start Journey</span></a>
+ </div>
+ <nav class="milestones" aria-label="Journey learning path">
  ${[
    ['user-round', '01–04', 'Create your hero'],
    ['backpack', '05–08', 'Gather equipment'],
@@ -55,6 +57,7 @@ export function journey(icon, report) {
    )
    .join('')}
  </nav>
+ </section>
  <section id="demos" class="band sampler">
  <div class="eyeline">Interactive demos</div><h2>Explore other genres.</h2>
  <div class="examples">

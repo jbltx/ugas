@@ -1012,6 +1012,17 @@ body:has(.player.expanded) {
   color: var(--muted);
   width: fit-content;
 }
+.journey-note {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(30px, 3.3vw, 48px);
+}
+.journey-note .between {
+  gap: 20px;
+  align-items: end;
+}
+.journey-note .cta {
+  flex-shrink: 0;
+}
 .journey-note .cta,
 .onward .cta {
   min-height: 51px;
@@ -1029,40 +1040,27 @@ body:has(.player.expanded) {
 .onward .cta:first-child:hover {
   background: #ff7a51;
 }
-.journey-note {
-  position: absolute;
-  right: 0;
-  bottom: 7%;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.journey-note strong {
-  display: block;
-  font-size: 20px;
-}
-.journey-note div span {
-  font-size: 12px;
-  color: var(--muted);
-}
-.journey-note svg {
+.journey-note .cta svg {
   fill: currentColor;
   width: 16px;
 }
 .milestones {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-bottom: 1px solid var(--line);
-  padding-block: 32px;
+  margin-top: clamp(20px, 2.2vw, 32px);
+  background: var(--panel);
+  border-radius: 13px;
+  padding-block: 22px;
 }
 .milestones a {
   display: flex;
   align-items: center;
-  gap: 17px;
+  gap: clamp(10px, 1vw, 16px);
+  min-height: 48px;
+  padding-inline: clamp(16px, 1.8vw, 28px);
 }
 .milestones a + a {
   border-left: 1px solid var(--line);
-  padding-left: clamp(15px, 2.3vw, 36px);
 }
 .milestones span {
   display: grid;
@@ -1088,10 +1086,12 @@ body:has(.player.expanded) {
 .milestones svg:last-child {
   color: var(--muted);
   width: 14px;
+  margin-left: auto;
 }
 .sampler {
   padding: 68px 0 6px;
 }
+.journey-note .eyeline,
 .sampler .eyeline,
 .onward .eyeline {
   margin-bottom: 12px;
@@ -1143,6 +1143,7 @@ body:has(.player.expanded) {
   flex-wrap: wrap;
   gap: 30px;
 }
+.journey-note h2,
 .sampler h2,
 .onward h2 {
   font-size: clamp(38px, 3.65vw, 58px);
@@ -1152,45 +1153,27 @@ body:has(.player.expanded) {
   .sanctuary .band {
     height: max(53vw, 520px);
   }
-  .journey-note {
-    bottom: 5%;
-  }
   .pitch p {
     width: 41vw;
   }
   .runner {
     top: 0;
   }
-  .milestones a {
-    gap: 10px;
+}
+@media (max-width: 1024px) {
+  .milestones {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 18px;
+    padding-block: 18px;
   }
-  .milestones svg:last-child {
-    display: none;
+  .milestones a:nth-child(odd) {
+    border-left: none;
   }
 }
 @media (max-width: 900px) {
-  .journey-note {
-    gap: 12px;
-  }
-  .journey-note strong {
-    font-size: 17px;
-  }
-  .journey-note .cta,
   .pitch .cta {
     padding: 0 14px;
     font-size: 14px;
-  }
-  .milestones {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 22px 0;
-    padding-block: 24px;
-  }
-  .milestones a:nth-child(odd) {
-    border: none;
-    padding-left: 0;
-  }
-  .milestones svg:last-child {
-    display: block;
   }
 }
 @media (max-width: 760px) {
@@ -1232,36 +1215,6 @@ body:has(.player.expanded) {
     margin-top: 19px;
     font-size: 12px;
   }
-  .journey-note {
-    position: static;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .journey-note .cta {
-    min-height: 46px;
-    padding-inline: 12px;
-    gap: 7px;
-    white-space: nowrap;
-  }
-  .journey-note strong {
-    font-size: 16px;
-  }
-
-  .milestones strong {
-    font-size: 14px;
-  }
-  .milestones small {
-    font-size: 10px;
-  }
-  .milestones svg:first-child {
-    width: 20px;
-  }
-  .milestones svg:last-child {
-    display: none;
-  }
-  .milestones a {
-    gap: 9px;
-  }
   .sampler,
   .onward {
     padding-top: 44px;
@@ -1294,6 +1247,36 @@ body:has(.player.expanded) {
     font-size: 19px;
   }
 }
+@media (max-width: 640px) {
+  .journey-note .between {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .journey-note h2 {
+    font-size: min(8.8vw, 38px);
+  }
+  .journey-note .cta {
+    width: 100%;
+  }
+}
+@media (max-width: 540px) {
+  .milestones {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0 18px;
+  }
+  .milestones a {
+    gap: 14px;
+    padding: 14px 0;
+  }
+  .milestones a + a {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .milestones strong {
+    font-size: 16px;
+  }
+}
 @media (max-width: 375px) {
   .pitch .cta {
     font-size: 12px;
@@ -1301,26 +1284,6 @@ body:has(.player.expanded) {
   .pitch h1 {
     font-size: 11.2vw;
   }
-  .milestones strong {
-    font-size: 12px;
-  }
-  .milestones svg:first-child {
-    width: 16px;
-  }
-  .milestones a + a {
-    padding-left: 9px;
-  }
-  .journey-note strong {
-    font-size: 14px;
-  }
-  .journey-note .cta {
-    font-size: 12px;
-    padding-inline: 9px;
-  }
-  .journey-note div span {
-    font-size: 11px;
-  }
-
   .examples small {
     letter-spacing: 0.01em;
   }

@@ -203,6 +203,19 @@ test('both themes include the original homepage illustration and three demo post
   }
 })
 
+test('the Journey heading, launch button and chapter links share a section below the hero', () => {
+  const [hero, journey, demos] = pages[''].html().match(/<section\b[^>]*>[\s\S]*?<\/section>/g)
+  assert.match(hero, /class="runner"/)
+  assert.doesNotMatch(hero, /data-journey|The Ember Sanctum/)
+  assert.match(journey, /<h2[^>]*>The Ember Sanctum<\/h2>/)
+  assert.match(journey, /href="journey\/" data-journey/)
+  assert.deepEqual(
+    [...journey.matchAll(/href="docs\/#chapter-(\d+)"/g)].map((match) => Number(match[1])),
+    [1, 5, 9, 13],
+  )
+  assert.match(demos, /id="demos"/)
+})
+
 test('the website preserves the original Noire and Winter Frost palettes', () => {
   const css = readFileSync('src/site.css', 'utf8')
   const palette = (selector) => {
