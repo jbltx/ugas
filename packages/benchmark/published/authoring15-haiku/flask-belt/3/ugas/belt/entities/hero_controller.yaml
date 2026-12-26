@@ -1,0 +1,5 @@
+# The hero: its attributes and its five flask-belt abilities.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Hero
+attributeSets: [HeroAttributes]
+abilities: [GA_LifeFlask, GA_ManaFlask, GA_RemedyFlask, GA_Hit, GA_Kill]

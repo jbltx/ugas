@@ -1,0 +1,46 @@
+# Life flask: 2 life charges; 8 Life at 1, 2, 3, 4 s
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_LifeFlaskCost
+modifiers: [{ attribute: LifeCharges, operation: Add, magnitude: -2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_LifeFlask
+duration: 4
+period: 1
+grantedTags: [State.Flask.Life]
+gameplayCues: [GameplayCue.Flask.Life]
+modifiers: [{ attribute: Life, operation: Add, magnitude: 8 }]
+---
+# Mana flask: 1 mana charge; 5 Mana at 1, 2, 3 s. Each drink is its own instance; at most 2, the oldest is replaced
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ManaFlaskCost
+modifiers: [{ attribute: ManaCharges, operation: Add, magnitude: -1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ManaFlask
+duration: 3
+period: 1
+executionPolicy: RunInParallel
+maxInstances: 2
+overflowPolicy: ReplaceOldest
+grantedTags: [State.Flask.Mana]
+modifiers: [{ attribute: Mana, operation: Add, magnitude: 5 }]
+---
+# Remedy flask: 1 remedy charge; 5 s of State.Flask.Remedy, restarted by each drink; clears bleeding at once
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RemedyFlaskCost
+modifiers: [{ attribute: RemedyCharges, operation: Add, magnitude: -1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RemedyFlask
+duration: 5
+executionPolicy: RunInMerge
+grantedTags: [State.Flask.Remedy]
+removeEffectsWithTags: [State.Ailment.Bleeding]
+expirationEffects: [GE_Exhausted]
+---
+# Exhaustion after the remedy runs out
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Exhausted
+duration: 3
+grantedTags: [State.Exhausted]

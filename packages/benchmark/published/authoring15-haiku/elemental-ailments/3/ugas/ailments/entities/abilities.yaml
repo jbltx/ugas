@@ -1,0 +1,24 @@
+# Fire bolt: 10 damage, then a burning stack (no stack on chilled or fire-immune targets).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_FireBolt
+target: Hostile
+effects:
+  - { effect: GE_FireBoltDamage, target: Target }
+  - { effect: GE_Burning, target: Target }
+---
+# Frost bolt: 10 damage, then every burning stack ends, then chill.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_FrostBolt
+target: Hostile
+effects:
+  - { effect: GE_FrostBoltDamage, target: Target }
+  - { effect: GE_RemoveBurning, target: Target }
+  - { effect: GE_Chill, target: Target }
+---
+# Spark: 10 damage, then shock.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Spark
+target: Hostile
+effects:
+  - { effect: GE_SparkDamage, target: Target }
+  - { effect: GE_Shock, target: Target }

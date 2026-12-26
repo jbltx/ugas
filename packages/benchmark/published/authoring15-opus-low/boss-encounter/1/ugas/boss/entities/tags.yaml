@@ -1,0 +1,18 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+tags:
+  - { tag: State.Boss.Engaged, allowMultiple: false }
+  - { tag: State.Boss.Enraged, allowMultiple: false }
+  - { tag: State.Boss.Weakened, allowMultiple: true }
+  - { tag: State.Boss.Sundered, allowMultiple: false }
+  - { tag: State.Debuff.Wounded, allowMultiple: false }
+  - { tag: State.Debuff.Poisoned, allowMultiple: true }
+  - { tag: State.Debuff.Doom, allowMultiple: false }
+  - { tag: State.Braced, allowMultiple: false }
+  - { tag: State.Buff.Renew, allowMultiple: false }
+  - { tag: Cooldown.Boss.Cleave, allowMultiple: false }
+  - { tag: Cooldown.Boss.Roar, allowMultiple: false }
+  - { tag: Cooldown.Guardian.Brace, allowMultiple: false }
+  - { tag: Cooldown.Mender.Cleanse, allowMultiple: false }
+  - { tag: Cooldown.Striker.Finisher, allowMultiple: false }
+  - { tag: GameplayCue.Boss.Enraged, allowMultiple: false }
+  - { tag: GameplayCue.Debuff.Doom, allowMultiple: false }

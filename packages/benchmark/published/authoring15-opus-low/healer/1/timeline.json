@@ -1,0 +1,124 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 16,
+    "tool_calls": 4,
+    "turns": 5,
+    "unreadable_lines": 0,
+    "writes": 0
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 16933,
+  "events": [
+    {
+      "context_tokens": 19857,
+      "kind": "turn",
+      "t_ms": 1124,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 1124,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 23308,
+      "kind": "turn",
+      "t_ms": 2379,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": "maxAttribute|max:|clamp",
+      "duration_ms": 25,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 3234,
+      "tool": "Grep",
+      "turn": 2
+    },
+    {
+      "context_tokens": 24344,
+      "kind": "turn",
+      "t_ms": 4393,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": "AttributeBased|captureSource|attributeSource|coefficient",
+      "duration_ms": 18,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/advanced-effects.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 5552,
+      "tool": "Grep",
+      "turn": 3
+    },
+    {
+      "context_tokens": 24829,
+      "kind": "turn",
+      "t_ms": 11166,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 4
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p ugas/heal/entities && cd ugas/heal/entities && V=https://ugas.jbltx.com/v1.0.0-draft.37/schemas cat > unit_attributes.yaml <<EOF \\$schema: $V/attribute_set.json name: UnitAttributes attributes: - { name: Health, defaultBaseValue: 1 [cut: 1114 more characters]",
+      "duration_ms": 294,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 11166,
+      "tool": "Bash",
+      "turn": 4
+    },
+    {
+      "context_tokens": 25708,
+      "kind": "turn",
+      "t_ms": 16932,
+      "text_chars": 1426,
+      "thinking": false,
+      "turn": 5
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 16933,
+      "turns": 6
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": []
+}

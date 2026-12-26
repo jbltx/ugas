@@ -1,0 +1,334 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 83,
+    "tool_calls": 14,
+    "turns": 8,
+    "unreadable_lines": 0,
+    "writes": 5
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 69311,
+  "events": [
+    {
+      "context_tokens": 21176,
+      "kind": "turn",
+      "t_ms": 1109,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 1518,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "category": "run",
+      "detail": "find . -maxdepth 4 | head -100",
+      "duration_ms": 73,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 1968,
+      "tool": "Bash",
+      "turn": 1
+    },
+    {
+      "context_tokens": 25222,
+      "kind": "turn",
+      "t_ms": 4436,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/advanced-effects.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 4847,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/patterns.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 5258,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 5688,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "context_tokens": 36357,
+      "kind": "turn",
+      "t_ms": 7389,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 8022,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "context_tokens": 40118,
+      "kind": "turn",
+      "t_ms": 9195,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": "^## Gameplay Ability|^## Gameplay Controller|^ (cost|cooldown|effects|target|maxRange|tasks|startupEffects|abilities|attributeSets|team|name|activation\\w*|cancel\\w*|level)\\b:",
+      "duration_ms": 51,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 10477,
+      "tool": "Grep",
+      "turn": 4
+    },
+    {
+      "context_tokens": 40826,
+      "kind": "turn",
+      "t_ms": 12127,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 5
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 12127,
+      "tool": "Read",
+      "turn": 5
+    },
+    {
+      "context_tokens": 43375,
+      "kind": "turn",
+      "t_ms": 49831,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/belt/entities/hero_attributes.yaml",
+      "preview": 0,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 51203,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/belt/entities/tags.yaml",
+      "preview": 1,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 52856,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/belt/entities/effects.yaml",
+      "preview": 2,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 58463,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/belt/entities/abilities.yaml",
+      "preview": 3,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 60694,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/belt/entities/hero_controller.yaml",
+      "preview": 4,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 61858,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "context_tokens": 56882,
+      "kind": "turn",
+      "t_ms": 63190,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 7
+    },
+    {
+      "category": "run",
+      "detail": "python3 .claude/skills/ugas-schema-author/scripts/validate_dir.py ugas/belt/entities",
+      "duration_ms": 261,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 63459,
+      "tool": "Bash",
+      "turn": 7
+    },
+    {
+      "context_tokens": 57181,
+      "kind": "turn",
+      "t_ms": 65182,
+      "text_chars": 2441,
+      "thinking": true,
+      "turn": 8
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 69311,
+      "turns": 16
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": [
+    {
+      "bytes": 571,
+      "cut": false,
+      "lines": 9,
+      "path": "ugas/belt/entities/hero_attributes.yaml",
+      "scrubbed": false,
+      "sha256": "e048cc7ff8651074469c81f36cd1530fd256e71c8509bc33306e76892e235193",
+      "text": "# Hero attributes: life, mana and the three flask charge pools.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: HeroAttributes\nattributes:\n  - { name: Life, defaultBaseValue: 60, min: 0, max: 100, category: Resource }\n  - { name: Mana, defaultBaseValue: 10, min: 0, category: Resource }\n  - { name: LifeCharges, defaultBaseValue: 4, min: 0, max: 6, category: Resource }\n  - { name: ManaCharges, defaultBaseValue: 2, min: 0, max: 3, category: Resource }\n  - { name: RemedyCharges, defaultBaseValue: 1, min: 0, max: 2, category: Resource }\n"
+    },
+    {
+      "bytes": 780,
+      "cut": false,
+      "lines": 22,
+      "path": "ugas/belt/entities/tags.yaml",
+      "scrubbed": false,
+      "sha256": "566cae21f200145e40d7342dd399adfe4930cd0bcc95ecb065568c0c887ccde6",
+      "text": "# Tag registry for the flask belt.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json\nname: FlaskBeltTags\ntags:\n  - tag: State.Flask.Life\n    description: Life flask is healing the hero\n    allowMultiple: false\n  - tag: State.Flask.Mana\n    description: One running mana flask timer (held once per running mana flask)\n    allowMultiple: true\n  - tag: State.Flask.Remedy\n    description: Remedy flask is active; bleeding cannot start\n    allowMultiple: false\n  - tag: State.Ailment.Bleeding\n    description: Hero is bleeding\n    allowMultiple: false\n  - tag: State.Exhausted\n    description: Hero cannot drink any flask\n    allowMultiple: false\n  - tag: GameplayCue.Flask.Life\n    description: Looping cue while the life flask heals\n    allowMultiple: false\n"
+    },
+    {
+      "bytes": 3098,
+      "cut": false,
+      "lines": 76,
+      "path": "ugas/belt/entities/effects.yaml",
+      "scrubbed": false,
+      "sha256": "beaa78b3f394f49617f9a3563c9142dc945447ce74b0c8e42025504c165bf762",
+      "text": "# Flask belt effects.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_LifeFlaskCost\nmodifiers: [{ attribute: LifeCharges, operation: Add, magnitude: -2 }]\n---\n# 8 Life at t = 1, 2, 3, 4 (4 heals). Cue loops while the effect runs.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_LifeFlaskHeal\nduration: 4\nperiod: 1\ngrantedTags: [State.Flask.Life]\ngameplayCues: [GameplayCue.Flask.Life]\nmodifiers: [{ attribute: Life, operation: Add, magnitude: 8 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ManaFlaskCost\nmodifiers: [{ attribute: ManaCharges, operation: Add, magnitude: -1 }]\n---\n# 5 Mana at t = 1, 2, 3 (3 gains). Each instance is its own timer; at most 2 run,\n# and a third replaces the oldest (its ticks stop at once).\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ManaFlaskGain\nduration: 3\nperiod: 1\nexecutionPolicy: RunInParallel\nmaxInstances: 2\noverflowPolicy: ReplaceOldest\ngrantedTags: [State.Flask.Mana]\nmodifiers: [{ attribute: Mana, operation: Add, magnitude: 5 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_RemedyFlaskCost\nmodifiers: [{ attribute: RemedyCharges, operation: Add, magnitude: -1 }]\n---\n# 5 seconds of remedy. A drink while it lasts restarts the 5 seconds (merge extends the end).\n# When it runs out, the hero is exhausted for 3 seconds.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_RemedyFlaskActive\nduration: 5\nexecutionPolicy: RunInMerge\ngrantedTags: [State.Flask.Remedy]\nexpirationEffects: [GE_Exhausted]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_RemedyCleanse\nremoveEffectsWithTags: [State.Ailment.Bleeding]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Exhausted\nduration: 3\ngrantedTags: [State.Exhausted]\n---\n# The hit: 10 Life at once, and the life flask stops healing at once.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Hit_Damage\nremoveEffectsWithTags: [State.Flask.Life]\nmodifiers: [{ attribute: Life, operation: Add, magnitude: -10 }]\n---\n# 2 Life at t = 1, 2, 3, 4 (4 losses). A hit on a bleeding hero merges: the end moves to\n# now + 4 and the rhythm of the first hit is kept. Not applied while remedy lasts.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Bleed\nduration: 4\nperiod: 1\nexecutionPolicy: RunInMerge\napplicationBlockedTags: [State.Flask.Remedy]\ngrantedTags: [State.Ailment.Bleeding]\nmodifiers: [{ attribute: Life, operation: Add, magnitude: -2 }]\n---\n# Kill: one charge for each flask, clamped to each maximum by the attribute bounds.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Kill\nmodifiers:\n  - { attribute: LifeCharges, operation: Add, magnitude: 1 }\n  - { attribute: ManaCharges, operation: Add, magnitude: 1 }\n  - { attribute: RemedyCharges, operation: Add, magnitude: 1 }\n"
+    },
+    {
+      "bytes": 1056,
+      "cut": false,
+      "lines": 31,
+      "path": "ugas/belt/entities/abilities.yaml",
+      "scrubbed": false,
+      "sha256": "285e678f15a1b7db1141313d6c9ce95188977e639cb201f8fd05e3feaf85f9a7",
+      "text": "# Flask belt abilities. Flasks are refused while exhausted; the life flask is also refused while it heals.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_LifeFlask\ntarget: SelfOnly\nactivationBlockedTags: [State.Exhausted, State.Flask.Life]\ncost: GE_LifeFlaskCost\neffects: [GE_LifeFlaskHeal]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_ManaFlask\ntarget: SelfOnly\nactivationBlockedTags: [State.Exhausted]\ncost: GE_ManaFlaskCost\neffects: [GE_ManaFlaskGain]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_RemedyFlask\ntarget: SelfOnly\nactivationBlockedTags: [State.Exhausted]\ncost: GE_RemedyFlaskCost\neffects: [GE_RemedyCleanse, GE_RemedyFlaskActive]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Hit\ntarget: SelfOnly\neffects: [GE_Hit_Damage, GE_Bleed]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Kill\ntarget: SelfOnly\neffects: [GE_Kill]\n"
+    },
+    {
+      "bytes": 262,
+      "cut": false,
+      "lines": 5,
+      "path": "ugas/belt/entities/hero_controller.yaml",
+      "scrubbed": false,
+      "sha256": "874e42f4ad1d2a641274a0dc8e9a63d4ae5d70aeff016d9047d4758351651d7e",
+      "text": "# The hero: its attributes and its five flask-belt abilities.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Hero\nattributeSets: [HeroAttributes]\nabilities: [GA_LifeFlask, GA_ManaFlask, GA_RemedyFlask, GA_Hit, GA_Kill]\n"
+    }
+  ]
+}

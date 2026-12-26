@@ -1,0 +1,21 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Fireball
+target: Hostile
+cost: GE_FireballCost
+cooldown: GE_FireballCooldown
+effects:
+  - { effect: GE_FireballHit, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Mend
+cost: GE_MendCost
+cooldown: GE_MendCooldown
+effects:
+  - GE_Mend
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Mage
+attributeSets: [MageAttributes]
+abilities: [GA_Fireball, GA_Mend]
+ownedTags: [Class.Mage]
+startupEffects: [GE_ManaRegen]

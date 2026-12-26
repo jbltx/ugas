@@ -1,0 +1,9 @@
+# 8 damage per second for 10 seconds. Ticks at t = 1 … 10 (10 ticks, 80 damage).
+# Each application is its own instance with its own timer (RunInParallel is the default).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Poison
+duration: 10
+period: 1
+executionPolicy: RunInParallel
+grantedTags: [State.Debuff.Poisoned]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -8 }]

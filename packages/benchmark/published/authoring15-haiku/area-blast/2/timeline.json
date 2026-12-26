@@ -1,0 +1,370 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 66,
+    "tool_calls": 16,
+    "turns": 9,
+    "unreadable_lines": 0,
+    "writes": 5
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 41020,
+  "events": [
+    {
+      "context_tokens": 20600,
+      "kind": "turn",
+      "t_ms": 1319,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 2014,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 24417,
+      "kind": "turn",
+      "t_ms": 4755,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/tasks-and-targeting.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 5125,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 5494,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "context_tokens": 29839,
+      "kind": "turn",
+      "t_ms": 7130,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": "^## (Attribute Set|Gameplay Ability|Gameplay Effect|Gameplay Controller|Gameplay Tag)|Attribute:| Attribute|maxTargets|radius|Task|targetAffiliation|affiliation",
+      "duration_ms": 18,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 7130,
+      "tool": "Grep",
+      "turn": 3
+    },
+    {
+      "context_tokens": 30914,
+      "kind": "turn",
+      "t_ms": 8170,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 8684,
+      "tool": "Read",
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 9175,
+      "tool": "Read",
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 9665,
+      "tool": "Read",
+      "turn": 4
+    },
+    {
+      "context_tokens": 34343,
+      "kind": "turn",
+      "t_ms": 14942,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 5
+    },
+    {
+      "category": "read",
+      "detail": "maxTargets|nearest|team:| max:| min:|cooldown:|cost:|Clamp|clamp",
+      "duration_ms": 19,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 16125,
+      "tool": "Grep",
+      "turn": 5
+    },
+    {
+      "context_tokens": 41360,
+      "kind": "turn",
+      "t_ms": 18154,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 6
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 19048,
+      "tool": "Read",
+      "turn": 6
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 19945,
+      "tool": "Read",
+      "turn": 6
+    },
+    {
+      "context_tokens": 42911,
+      "kind": "turn",
+      "t_ms": 26906,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/blast/entities/hero_attributes.yaml",
+      "preview": 0,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 28396,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/blast/entities/tags.yaml",
+      "preview": 1,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 29375,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/blast/entities/blast_effects.yaml",
+      "preview": 2,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 31253,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/blast/entities/ga_blast.yaml",
+      "preview": 3,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 32865,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/blast/entities/gc_hero.yaml",
+      "preview": 4,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 33967,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "context_tokens": 46769,
+      "kind": "turn",
+      "t_ms": 35006,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 8
+    },
+    {
+      "category": "run",
+      "detail": "python3 .claude/skills/ugas-schema-author/scripts/validate_dir.py ugas/blast/entities",
+      "duration_ms": 333,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 35782,
+      "tool": "Bash",
+      "turn": 8
+    },
+    {
+      "context_tokens": 47059,
+      "kind": "turn",
+      "t_ms": 38139,
+      "text_chars": 1734,
+      "thinking": true,
+      "turn": 9
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 41020,
+      "turns": 18
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": [
+    {
+      "bytes": 455,
+      "cut": false,
+      "lines": 8,
+      "path": "ugas/blast/entities/hero_attributes.yaml",
+      "scrubbed": false,
+      "sha256": "bc86487ae8d1b0a2ca3b6b75b6cd063e0f42246d74c571aea18bc8f225b7ce67",
+      "text": "# Hero vitals: Health and Energy are clamped to their maxima.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: HeroAttributes\nattributes:\n  - { name: MaxHealth, defaultBaseValue: 100, min: 0 }\n  - { name: MaxEnergy, defaultBaseValue: 100, min: 0 }\n  - { name: Health, defaultBaseValue: 100, category: Resource, min: 0, max: MaxHealth }\n  - { name: Energy, defaultBaseValue: 50, category: Resource, min: 0, max: MaxEnergy }\n"
+    },
+    {
+      "bytes": 107,
+      "cut": false,
+      "lines": 3,
+      "path": "ugas/blast/entities/tags.yaml",
+      "scrubbed": false,
+      "sha256": "05f0985da1335e6d73af8e6d2f20cf787d99e7c50f2fa2e686a2e70281cac510",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json\ntags:\n  - Cooldown.Ability.Blast\n"
+    },
+    {
+      "bytes": 667,
+      "cut": false,
+      "lines": 17,
+      "path": "ugas/blast/entities/blast_effects.yaml",
+      "scrubbed": false,
+      "sha256": "ada0889f08d103e59b2ccdd8b97f512ed32f5ea119f35c4455998c3a865f0ef1",
+      "text": "# Cost: 40 Energy, refused when Energy would drop below 0.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_BlastCost\nmodifiers:\n  - { attribute: Energy, operation: Add, magnitude: -40 }\n---\n# Cooldown: 5 seconds, shared through Cooldown.Ability.Blast.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_BlastCooldown\nduration: 5\ngrantedTags: [Cooldown.Ability.Blast]\n---\n# Hit: 30 Health, applied to each enemy the blast catches.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_BlastHit\nmodifiers:\n  - { attribute: Health, operation: Add, magnitude: -30 }\n"
+    },
+    {
+      "bytes": 457,
+      "cut": false,
+      "lines": 13,
+      "path": "ugas/blast/entities/ga_blast.yaml",
+      "scrubbed": false,
+      "sha256": "ae44a76e61bb5345381ee7782d6956ad27d6246d73e63d6c620f766f9af4aace",
+      "text": "# Blast: no target. Hits up to 3 hostile heroes within 5 units, nearest first.\n# The caster is never hostile to itself, and allies are not hostile, so neither is hit.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Blast\ncost: GE_BlastCost\ncooldown: GE_BlastCooldown\ntasks:\n  - type: ApplyEffectToActorsInRadius\n    params:\n      effectClass: GE_BlastHit\n      radius: 5\n      affiliation: Hostile\n      maxTargets: 3\n"
+    },
+    {
+      "bytes": 195,
+      "cut": false,
+      "lines": 5,
+      "path": "ugas/blast/entities/gc_hero.yaml",
+      "scrubbed": false,
+      "sha256": "078d0197ad582997a25a4c232f74614b83ca8a5539adace2831edd96cc1bbc86",
+      "text": "# Hero controller. Team is left to the arena.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Hero\nattributeSets: [HeroAttributes]\nabilities: [GA_Blast]\n"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Survivor
+attributeSets: [SurvivorAttributes]
+abilities: [GA_Eat, GA_Chop, GA_Mine, GA_Sprint, GA_CraftTool, GA_BuildCampfire, GA_Nightfall, GA_Daybreak]
+startupEffects: [GE_ClockHealth, GE_ClockHunger, GE_ClockStamina]

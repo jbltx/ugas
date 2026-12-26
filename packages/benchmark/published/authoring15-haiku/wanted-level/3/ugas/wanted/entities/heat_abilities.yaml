@@ -1,0 +1,27 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Crime
+# Listed top-down: each step is guarded by a level the earlier steps have already moved past.
+effects:
+  - GE_CrimeReward
+  - GE_CrimeRestart3
+  - GE_CrimeTo3
+  - GE_HeatDamage3Gated
+  - GE_CrimeTo2
+  - GE_HeatDamage2Gated
+  - GE_CrimeTo1
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Hide
+effects:
+  - GE_HeatClear
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Bribe
+# Costs 15 Cash per heat level held (the cost reads Heat). With no heat the cost is 0 and
+# every step is guarded out, so nothing changes.
+cost: GE_BribeCost
+effects:
+  - GE_BribeClear
+  - GE_BribeTo1
+  - GE_BribeTo2
+  - GE_HeatDamage2Gated

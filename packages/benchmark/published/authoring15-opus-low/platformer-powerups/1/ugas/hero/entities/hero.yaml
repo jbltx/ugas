@@ -1,0 +1,34 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickupGrowth
+activationBlockedTags: [Form.Big]
+effects: [GE_FormBig]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickupBlaster
+activationBlockedTags: [Form.Blaster]
+effects: [GE_FormBlaster]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickupStar
+effects: [GE_Star]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_HazardHit
+description: Order matters - each step checks the form left by the steps before it.
+activationBlockedTags: [State.Invincible, State.Grace]
+tasks:
+  - { type: ApplyEffectToOwner, params: { effectClass: GE_HitLoseLife } }
+  - { type: ApplyEffectToOwner, params: { effectClass: GE_HitBigToSmall } }
+  - { type: ApplyEffectToOwner, params: { effectClass: GE_HitBlasterToBig } }
+  - { type: ApplyEffectToOwner, params: { effectClass: GE_Grace } }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Shot
+activationRequiredTags: [Form.Blaster]
+cooldown: GE_ShotCooldown
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Hero
+team: Player
+attributeSets: [HeroAttributes]
+abilities: [GA_PickupGrowth, GA_PickupBlaster, GA_PickupStar, GA_HazardHit, GA_Shot]

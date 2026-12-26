@@ -1,0 +1,54 @@
+# Fire bolt's 10 damage. Blocked by fire immunity: no damage at all.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FireBoltDamage
+applicationBlockedTags: [Immunity.Fire]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -10 }]
+---
+# One burning stack: 4 damage at t = 1..4 after application. Up to 3 stacks, each on its own timer.
+# Shocked targets take 6 per tick (+50%): engine seam, see the final report.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Burning
+duration: 4
+period: 1
+maxInstances: 3
+overflowPolicy: RefreshDuration
+grantedTags: [State.Burning]
+applicationBlockedTags: [State.Chilled, Immunity.Fire]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -4 }]
+---
+# Frost bolt's 10 damage, applied before the stacks are removed.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FrostBoltDamage
+modifiers: [{ attribute: Health, operation: Add, magnitude: -10 }]
+---
+# Ends every burning stack on the target.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RemoveBurning
+removeEffectsWithTags: [State.Burning]
+---
+# Chill: MoveSpeed 30% lower for 3 seconds. Reapplying restarts the 3 seconds (RunInMerge).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Chill
+duration: 3
+executionPolicy: RunInMerge
+grantedTags: [State.Chilled]
+modifiers: [{ attribute: MoveSpeed, operation: Multiply, magnitude: 0.7 }]
+---
+# Spark's 10 damage, applied before the shock.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_SparkDamage
+modifiers: [{ attribute: Health, operation: Add, magnitude: -10 }]
+---
+# Shock: 4 seconds of State.Shocked. Reapplying restarts the 4 seconds (RunInMerge).
+# The +50% damage taken while shocked is an engine seam: no data modifier expresses it.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Shock
+duration: 4
+executionPolicy: RunInMerge
+grantedTags: [State.Shocked]
+---
+# Permanent fire immunity for GC_FireImmune.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FireImmunity
+durationPolicy: Infinite
+grantedTags: [Immunity.Fire]

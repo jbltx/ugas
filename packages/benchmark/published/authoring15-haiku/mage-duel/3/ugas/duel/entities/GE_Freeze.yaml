@@ -1,0 +1,11 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Freeze
+# Priority 1 beats GE_Chill's priority 0 on MoveSpeed, so freeze wins against chill.
+duration: 2
+priority: 1
+applicationBlockedTags:
+  - State.Buff.Barrier
+grantedTags:
+  - State.Debuff.Frozen
+modifiers:
+  - { attribute: MoveSpeed, operation: Override, magnitude: 0 }

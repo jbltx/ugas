@@ -1,0 +1,35 @@
+# Cook effects: chopping, carrying, dashing and their cooldowns.
+
+# Chop: the board gains 1 Chopped (applied to the board, the ability's Target).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Chop
+modifiers: [{ attribute: BoardAttributes.Chopped, operation: Add, magnitude: 1 }]
+---
+# Chop cooldown, per cook (granted to the cook that chopped).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ChopCooldown
+duration: 0.5
+grantedTags: [Cooldown.Ability.Chop]
+---
+# Pick up: the cook carries something until put down.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Carrying
+durationPolicy: Infinite
+grantedTags: [State.Carrying]
+---
+# Put down: removes the carrying state.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_PutDown
+removeEffectsWithTags: [State.Carrying]
+---
+# Dash: MoveSpeed +50% for 2 seconds.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Dash
+duration: 2
+modifiers: [{ attribute: CookAttributes.MoveSpeed, operation: Multiply, magnitude: 1.5 }]
+---
+# Dash cooldown: 5 seconds.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_DashCooldown
+duration: 5
+grantedTags: [Cooldown.Ability.Dash]

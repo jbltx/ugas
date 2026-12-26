@@ -1,0 +1,380 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 91,
+    "tool_calls": 16,
+    "turns": 8,
+    "unreadable_lines": 0,
+    "writes": 7
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 83966,
+  "events": [
+    {
+      "context_tokens": 21029,
+      "kind": "turn",
+      "t_ms": 1283,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 1816,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 24789,
+      "kind": "turn",
+      "t_ms": 25040,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": "^## |^### |removeEffectsWithTags|onExpiry|expir|follow|activationBlockedTags|requiredTags|blockedTags",
+      "duration_ms": 19,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 25855,
+      "tool": "Grep",
+      "turn": 2
+    },
+    {
+      "category": "run",
+      "detail": "ls -la <workdir>/ && ls <workdir>/ugas 2>/dev/null; ls <workdir>/.claude/skills/ugas-schema-author/scripts",
+      "duration_ms": 84,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 26734,
+      "tool": "Bash",
+      "turn": 2
+    },
+    {
+      "context_tokens": 36449,
+      "kind": "turn",
+      "t_ms": 28357,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/advanced-effects.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 29056,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 29752,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/tasks-and-targeting.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 30466,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "context_tokens": 39852,
+      "kind": "turn",
+      "t_ms": 32186,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": "instigat|activat[a-z]*By|who (activates|triggers)|triggers? (it|the)|team:|cook",
+      "duration_ms": 21,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 33329,
+      "tool": "Grep",
+      "turn": 4
+    },
+    {
+      "context_tokens": 41648,
+      "kind": "turn",
+      "t_ms": 59136,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 5
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p <workdir>/ugas/kitchen/entities && echo ok",
+      "duration_ms": 23,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 59829,
+      "tool": "Bash",
+      "turn": 5
+    },
+    {
+      "context_tokens": 47827,
+      "kind": "turn",
+      "t_ms": 62290,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/kitchen/entities/attributes.yaml",
+      "preview": 0,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 62290,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/kitchen/entities/tags.yaml",
+      "preview": 1,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 63430,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/kitchen/entities/pot_effects.yaml",
+      "preview": 2,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 67637,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/kitchen/entities/cook_effects.yaml",
+      "preview": 3,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 70372,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/kitchen/entities/pot_abilities.yaml",
+      "preview": 4,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 72676,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/kitchen/entities/cook_abilities.yaml",
+      "preview": 5,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 74982,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/kitchen/entities/controllers.yaml",
+      "preview": 6,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 76719,
+      "tool": "Write",
+      "turn": 6
+    },
+    {
+      "context_tokens": 53558,
+      "kind": "turn",
+      "t_ms": 78165,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 7
+    },
+    {
+      "category": "run",
+      "detail": "python3 .claude/skills/ugas-schema-author/scripts/validate_dir.py ugas/kitchen/entities 2>&1 | tail -60",
+      "duration_ms": 270,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 78165,
+      "tool": "Bash",
+      "turn": 7
+    },
+    {
+      "context_tokens": 53812,
+      "kind": "turn",
+      "t_ms": 79959,
+      "text_chars": 2435,
+      "thinking": true,
+      "turn": 8
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 83966,
+      "turns": 18
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": [
+    {
+      "bytes": 743,
+      "cut": false,
+      "lines": 20,
+      "path": "ugas/kitchen/entities/attributes.yaml",
+      "scrubbed": false,
+      "sha256": "e44e2464db6b20578fec8ea6fd5b67f32ce82338c85736d5a96c78faf7f370d8",
+      "text": "# Attribute sets for the kitchen. Each cook, pot, board and pass has its own set.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: CookAttributes\nattributes:\n  - { name: MoveSpeed, defaultBaseValue: 100, min: 0 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: PotAttributes\nattributes:\n  - { name: Progress, defaultBaseValue: 0, min: 0, max: 100 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: BoardAttributes\nattributes:\n  - { name: Chopped, defaultBaseValue: 0, min: 0 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: PassAttributes\nattributes:\n  - { name: Score, defaultBaseValue: 0, min: 0 }\n"
+    },
+    {
+      "bytes": 234,
+      "cut": false,
+      "lines": 9,
+      "path": "ugas/kitchen/entities/tags.yaml",
+      "scrubbed": false,
+      "sha256": "b437141827f1f59b233a1ec0adcfb4a7c4af4902a25c4273b03a84901d0619c7",
+      "text": "# Tag registry for the kitchen.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json\ntags:\n  - State.Cooking\n  - State.Cooked\n  - State.Burnt\n  - State.Carrying\n  - Cooldown.Ability.Chop\n  - Cooldown.Ability.Dash\n"
+    },
+    {
+      "bytes": 2212,
+      "cut": false,
+      "lines": 51,
+      "path": "ugas/kitchen/entities/pot_effects.yaml",
+      "scrubbed": false,
+      "sha256": "08a9637cef5e9757ac4a79ddd893328657c32abaf3b0c2342cd510b41cd3d086",
+      "text": "# Pot effects. A cooking pot runs: GE_Cooking (4 s, +25 Progress per second)\n# -> GE_Cooked (5 s on the stove) -> GE_Burnt (permanent). Take off and serve\n# remove the timed GE_Cooked so it never burns.\n\n# Cooking: 4 ticks of +25 at t = 1, 2, 3, 4 bring Progress to 100, then expires into GE_Cooked.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Cooking\nduration: 4\nperiod: 1\ngrantedTags: [State.Cooking]\nmodifiers: [{ attribute: PotAttributes.Progress, operation: Add, magnitude: 25 }]\nexpirationEffects: [GE_Cooked]\n---\n# Cooked on the stove: burns when the 5 s run out, unless removed first (take off, serve).\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Cooked\nduration: 5\ngrantedTags: [State.Cooked]\nexpirationEffects: [GE_Burnt]\n---\n# Burnt: permanent. Reached only by expiry of GE_Cooked, which has already dropped State.Cooked.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Burnt\ndurationPolicy: Infinite\ngrantedTags: [State.Burnt]\n---\n# Take off, step 1: stop the burn timer by removing GE_Cooked.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_StopBurnTimer\nremoveEffectsWithTags: [State.Cooked]\n---\n# Take off, step 2: stays cooked for good, never burns.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_TakenOff\ndurationPolicy: Infinite\ngrantedTags: [State.Cooked]\n---\n# Serve, step 1: remove the cooked state (timed or taken off), so nothing burns.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ServeCleanup\nremoveEffectsWithTags: [State.Cooked]\n---\n# Serve, step 2: the pot is raw again with Progress 0.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ReturnRaw\nmodifiers: [{ attribute: PotAttributes.Progress, operation: Override, magnitude: 0 }]\n---\n# Serve, step 3: the serving pass gains 20 Score. Applied to the pass (the ability's Target).\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ServeScore\nmodifiers: [{ attribute: PassAttributes.Score, operation: Add, magnitude: 20 }]\n"
+    },
+    {
+      "bytes": 1336,
+      "cut": false,
+      "lines": 35,
+      "path": "ugas/kitchen/entities/cook_effects.yaml",
+      "scrubbed": false,
+      "sha256": "d3ea3023962358db43b540ccfdb3ac82e001ad2f983d6d0edaee1c1c51299d63",
+      "text": "# Cook effects: chopping, carrying, dashing and their cooldowns.\n\n# Chop: the board gains 1 Chopped (applied to the board, the ability's Target).\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Chop\nmodifiers: [{ attribute: BoardAttributes.Chopped, operation: Add, magnitude: 1 }]\n---\n# Chop cooldown, per cook (granted to the cook that chopped).\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ChopCooldown\nduration: 0.5\ngrantedTags: [Cooldown.Ability.Chop]\n---\n# Pick up: the cook carries something until put down.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Carrying\ndurationPolicy: Infinite\ngrantedTags: [State.Carrying]\n---\n# Put down: removes the carrying state.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_PutDown\nremoveEffectsWithTags: [State.Carrying]\n---\n# Dash: MoveSpeed +50% for 2 seconds.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Dash\nduration: 2\nmodifiers: [{ attribute: CookAttributes.MoveSpeed, operation: Multiply, magnitude: 1.5 }]\n---\n# Dash cooldown: 5 seconds.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_DashCooldown\nduration: 5\ngrantedTags: [Cooldown.Ability.Dash]\n"
+    },
+    {
+      "bytes": 937,
+      "cut": false,
+      "lines": 29,
+      "path": "ugas/kitchen/entities/pot_abilities.yaml",
+      "scrubbed": false,
+      "sha256": "15565652bb417dc17d713c8a82852db3c1665934786affffe86768ad45727310",
+      "text": "# Pot abilities. A cook at the pot triggers them.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_StartCooking\ntarget: Any\nactivationBlockedTags: [State.Cooking, State.Cooked, State.Burnt]\neffects:\n  - GE_Cooking\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_TakeOff\ntarget: Any\nactivationRequiredTags: [State.Cooked]\nactivationBlockedTags: [State.Burnt]\neffects:\n  - GE_StopBurnTimer\n  - GE_TakenOff\n---\n# Serve: needs a cooked pot on the stove or taken off. The serving pass (the Target,\n# nearest in range) gains 20 Score; the pot goes back to raw with Progress 0.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Serve\ntarget: Any\nmaxRange: 2\nactivationRequiredTags: [State.Cooked]\nactivationBlockedTags: [State.Burnt]\neffects:\n  - GE_ServeCleanup\n  - GE_ReturnRaw\n  - { effect: GE_ServeScore, target: Target }\n"
+    },
+    {
+      "bytes": 1001,
+      "cut": false,
+      "lines": 32,
+      "path": "ugas/kitchen/entities/cook_abilities.yaml",
+      "scrubbed": false,
+      "sha256": "35a7eba9424c604ff5124c3003ef5885b56de3629a6d8d69573ed01005cdc91b",
+      "text": "# Cook abilities.\n# Chop: used on a board (the Target, nearest in range); cannot chop while carrying.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Chop\ntarget: Any\nmaxRange: 2\nactivationBlockedTags: [State.Carrying, Cooldown.Ability.Chop]\ncooldown: GE_ChopCooldown\neffects:\n  - { effect: GE_Chop, target: Target }\n---\n# Pick up: only when not already carrying.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_PickUp\nactivationBlockedTags: [State.Carrying]\neffects:\n  - GE_Carrying\n---\n# Put down: only when carrying.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_PutDown\nactivationRequiredTags: [State.Carrying]\neffects:\n  - GE_PutDown\n---\n# Dash: MoveSpeed +50% for 2 s, then a 5 s cooldown.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Dash\nactivationBlockedTags: [Cooldown.Ability.Dash]\ncooldown: GE_DashCooldown\neffects:\n  - GE_Dash\n"
+    },
+    {
+      "bytes": 695,
+      "cut": false,
+      "lines": 18,
+      "path": "ugas/kitchen/entities/controllers.yaml",
+      "scrubbed": false,
+      "sha256": "e0333004dbc6c0b5ff35ac51370d233f7adf22c7faf6f909e2d053e1061209b7",
+      "text": "# Controllers. No team: positions and teams are placed by the kitchen.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Pot\nattributeSets: [PotAttributes]\nabilities: [GA_StartCooking, GA_TakeOff, GA_Serve]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Cook\nattributeSets: [CookAttributes]\nabilities: [GA_Chop, GA_PickUp, GA_PutDown, GA_Dash]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Board\nattributeSets: [BoardAttributes]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Pass\nattributeSets: [PassAttributes]\n"
+    }
+  ]
+}

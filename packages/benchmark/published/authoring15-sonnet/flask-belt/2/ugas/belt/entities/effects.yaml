@@ -1,0 +1,66 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_LifeFlaskCost
+modifiers: [{ attribute: LifeCharges, operation: Add, magnitude: -2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_LifeFlaskHeal
+duration: 4
+period: 1
+grantedTags: [State.Flask.Life]
+gameplayCues: [GameplayCue.Flask.Life]
+modifiers: [{ attribute: Life, operation: Add, magnitude: 8 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ManaFlaskCost
+modifiers: [{ attribute: ManaCharges, operation: Add, magnitude: -1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ManaFlaskRegen
+duration: 3
+period: 1
+executionPolicy: RunInParallel
+maxInstances: 2
+overflowPolicy: ReplaceOldest
+grantedTags: [State.Flask.Mana]
+modifiers: [{ attribute: Mana, operation: Add, magnitude: 5 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RemedyFlaskCost
+modifiers: [{ attribute: RemedyCharges, operation: Add, magnitude: -1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RemedyCleanse
+removeEffectsWithTags: [State.Ailment.Bleeding]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RemedyBuff
+duration: 5
+executionPolicy: RunInMerge
+grantedTags: [State.Flask.Remedy]
+expirationEffects: [GE_Exhausted]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Exhausted
+duration: 3
+grantedTags: [State.Exhausted]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HitDamage
+removeEffectsWithTags: [State.Flask.Life]
+modifiers: [{ attribute: Life, operation: Add, magnitude: -10 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Bleed
+duration: 4
+period: 1
+executionPolicy: RunInMerge
+grantedTags: [State.Ailment.Bleeding]
+applicationBlockedTags: [State.Flask.Remedy]
+modifiers: [{ attribute: Life, operation: Add, magnitude: -2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_KillReward
+modifiers:
+  - { attribute: LifeCharges, operation: Add, magnitude: 1 }
+  - { attribute: ManaCharges, operation: Add, magnitude: 1 }
+  - { attribute: RemedyCharges, operation: Add, magnitude: 1 }

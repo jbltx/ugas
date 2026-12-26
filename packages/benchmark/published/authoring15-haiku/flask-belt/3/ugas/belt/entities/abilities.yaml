@@ -1,0 +1,31 @@
+# Flask belt abilities. Flasks are refused while exhausted; the life flask is also refused while it heals.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_LifeFlask
+target: SelfOnly
+activationBlockedTags: [State.Exhausted, State.Flask.Life]
+cost: GE_LifeFlaskCost
+effects: [GE_LifeFlaskHeal]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_ManaFlask
+target: SelfOnly
+activationBlockedTags: [State.Exhausted]
+cost: GE_ManaFlaskCost
+effects: [GE_ManaFlaskGain]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_RemedyFlask
+target: SelfOnly
+activationBlockedTags: [State.Exhausted]
+cost: GE_RemedyFlaskCost
+effects: [GE_RemedyCleanse, GE_RemedyFlaskActive]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Hit
+target: SelfOnly
+effects: [GE_Hit_Damage, GE_Bleed]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Kill
+target: SelfOnly
+effects: [GE_Kill]

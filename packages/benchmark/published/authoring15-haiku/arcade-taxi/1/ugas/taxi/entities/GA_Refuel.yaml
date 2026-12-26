@@ -1,0 +1,5 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Refuel
+target: SelfOnly
+activationBlockedTags: [State.Boosting, State.Refuelling]
+effects: [GE_Refuel]

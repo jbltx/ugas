@@ -1,0 +1,102 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 14,
+    "tool_calls": 3,
+    "turns": 4,
+    "unreadable_lines": 0,
+    "writes": 0
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 14057,
+  "events": [
+    {
+      "context_tokens": 19594,
+      "kind": "turn",
+      "t_ms": 1636,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 12,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 1636,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 23042,
+      "kind": "turn",
+      "t_ms": 3925,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "run",
+      "detail": "curl -s https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json | head -c 4000",
+      "duration_ms": 130,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 4319,
+      "tool": "Bash",
+      "turn": 2
+    },
+    {
+      "context_tokens": 24459,
+      "kind": "turn",
+      "t_ms": 5757,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "run",
+      "detail": "d=ugas/fireball/entities; mkdir -p $d; V=https://ugas.jbltx.com/v1.0.0-draft.37/schemas cat > $d/mage_attributes.yaml <<E \\$schema: $V/attribute_set.json name: MageAttributes attributes: - { name: Health, defaultBaseValue: 100, category: Re [cut: 1116 more characters]",
+      "duration_ms": 290,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 9016,
+      "tool": "Bash",
+      "turn": 3
+    },
+    {
+      "context_tokens": 25347,
+      "kind": "turn",
+      "t_ms": 14040,
+      "text_chars": 1501,
+      "thinking": false,
+      "turn": 4
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 14057,
+      "turns": 5
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": []
+}

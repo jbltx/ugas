@@ -1,0 +1,4 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Cab
+attributeSets: [CabAttributes]
+abilities: [GA_PickUp, GA_DropOff, GA_NearMiss, GA_Crash, GA_Boost, GA_Refuel]

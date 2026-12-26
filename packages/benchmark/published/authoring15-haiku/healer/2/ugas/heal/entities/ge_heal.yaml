@@ -1,0 +1,12 @@
+# Instant heal: 2 x the healer's Power, written to the target's Health.
+# Health is clamped to MaxHealth by its max. The healer is the Source, so Power is read from it.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Heal
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: UnitAttributes.Power
+      source: Source
+      coefficient: 2

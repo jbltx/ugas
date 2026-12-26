@@ -1,0 +1,45 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FormBig
+durationPolicy: Infinite
+maxInstances: 1
+grantedTags: [Form.Big]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FormBlaster
+durationPolicy: Infinite
+maxInstances: 1
+grantedTags: [Form.Blaster]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Star
+duration: 6
+maxInstances: 1
+overflowPolicy: RefreshDuration
+grantedTags: [State.Invincible]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Grace
+duration: 2
+maxInstances: 1
+grantedTags: [State.Grace]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HitSmall
+applicationBlockedTags: [Form.Big]
+modifiers: [{ attribute: Lives, operation: Add, magnitude: -1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HitBig
+applicationRequiredTags: [Form.Big]
+applicationBlockedTags: [Form.Blaster]
+removeEffectsWithTags: [Form.Big]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HitBlaster
+applicationRequiredTags: [Form.Blaster]
+removeEffectsWithTags: [Form.Blaster]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ShotCooldown
+duration: 0.5
+grantedTags: [Cooldown.Ability.Shot]

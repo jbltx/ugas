@@ -1,0 +1,18 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Heal
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Power, coefficient: 2, source: Source }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HealCooldown
+duration: 2
+grantedTags: [Cooldown.Ability.Heal]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Burn
+duration: 6
+period: 1
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: -5 }

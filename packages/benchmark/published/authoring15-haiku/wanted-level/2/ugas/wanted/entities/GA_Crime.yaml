@@ -1,0 +1,11 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Crime
+# Order matters: the level-3 and level-2 steps are tested before the level-1 step
+# and the level-0 step, so each crime raises the level exactly once.
+effects:
+  - GE_CrimeTo3FromLevel3
+  - GE_CrimeTo3FromLevel2
+  - GE_CrimeTo2
+  - GE_CrimeTo1
+  - GE_HeatUp
+  - GE_CrimeReward

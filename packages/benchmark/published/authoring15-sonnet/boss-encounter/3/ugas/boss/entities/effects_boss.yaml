@@ -1,0 +1,69 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Engaged
+duration: 20
+grantedTags: [State.Boss.Engaged]
+expirationEffects: [GE_Enraged]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Enraged
+durationPolicy: Infinite
+grantedTags: [State.Boss.Enraged]
+gameplayCues: [GameplayCue.Boss.Enraged]
+modifiers: [{ attribute: Might, operation: Multiply, magnitude: 1.5 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CleaveDamage
+applicationBlockedTags: [State.Braced]
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Might, source: Source, coefficient: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CleaveDamageBraced
+applicationRequiredTags: [State.Braced]
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Might, source: Source, coefficient: -0.5 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Wound
+duration: 6
+executionPolicy: RunInMerge
+grantedTags: [State.Debuff.Wounded]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CleaveCooldown
+duration: 3
+grantedTags: [Cooldown.Boss.Cleave]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Venom
+duration: 6
+period: 1
+maxInstances: 2
+overflowPolicy: ReplaceOldest
+grantedTags: [State.Debuff.Poisoned]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -4 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Doom
+duration: 5
+applicationBlockedTags: [State.Debuff.Doom]
+grantedTags: [State.Debuff.Doom]
+gameplayCues: [GameplayCue.Debuff.Doom]
+expirationEffects: [GE_DoomDamage]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_DoomDamage
+modifiers: [{ attribute: Health, operation: Add, magnitude: -40 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Roar
+removeEffectsWithTags: [State.Boss.Weakened, State.Boss.Sundered]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RoarCooldown
+duration: 10
+grantedTags: [Cooldown.Boss.Roar]

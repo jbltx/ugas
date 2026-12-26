@@ -1,0 +1,132 @@
+# Clock: every 2 s (at 2, 4, 6 ...) Hunger falls by HungerRate; Health rises by RegenRate.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HungerClock
+durationPolicy: Infinite
+period: 2
+modifiers:
+  - attribute: Hunger
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: HungerRate, source: Target, coefficient: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HealthClock
+durationPolicy: Infinite
+period: 2
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: RegenRate, source: Target, coefficient: 1 }
+---
+# Clock: every 1 s (at 1, 2, 3 ...) Stamina rises by StaminaRate.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StaminaClock
+durationPolicy: Infinite
+period: 1
+modifiers:
+  - attribute: Stamina
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: StaminaRate, source: Target, coefficient: 1 }
+---
+# Eat
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EatCost
+modifiers:
+  - { attribute: Food, operation: Add, magnitude: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EatMeal
+modifiers:
+  - { attribute: Hunger, operation: Add, magnitude: 20 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EatWarmth
+applicationRequiredTags: [State.CampfireLit]
+modifiers:
+  - { attribute: Hunger, operation: Add, magnitude: 15 }
+---
+# Chop and mine
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ChopCost
+modifiers:
+  - { attribute: Stamina, operation: Add, magnitude: -10 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_GainWood
+modifiers:
+  - { attribute: Wood, operation: Add, magnitude: 2 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_MineCost
+modifiers:
+  - { attribute: Stamina, operation: Add, magnitude: -15 }
+  - { attribute: Durability, operation: Add, magnitude: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_GainStone
+modifiers:
+  - { attribute: Stone, operation: Add, magnitude: 1 }
+---
+# 3 s without stamina regen after each chop or mine; RunInMerge restarts the 3 s.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StaminaPause
+duration: 3
+executionPolicy: RunInMerge
+modifiers:
+  - { attribute: StaminaRate, operation: Multiply, magnitude: 0 }
+---
+# Sprint
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_SprintCost
+modifiers:
+  - { attribute: Stamina, operation: Add, magnitude: -10 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Sprinting
+duration: 4
+grantedTags: [State.Sprinting]
+modifiers:
+  - { attribute: StaminaRate, operation: Multiply, magnitude: 0 }
+---
+# Craft tool (also repairs)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CraftCost
+modifiers:
+  - { attribute: Wood, operation: Add, magnitude: -3 }
+  - { attribute: Stone, operation: Add, magnitude: -2 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ToolDurability
+modifiers:
+  - { attribute: Durability, operation: Override, magnitude: 5 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HoldingTool
+durationPolicy: Infinite
+executionPolicy: RunInMerge
+grantedTags: [State.HoldingTool]
+---
+# Campfire: 10 s; while lit, RegenRate is 3 whether day or night.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CampfireCost
+modifiers:
+  - { attribute: Wood, operation: Add, magnitude: -4 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Campfire
+duration: 10
+grantedTags: [State.CampfireLit]
+modifiers:
+  - { attribute: RegenRate, operation: Override, magnitude: 3 }
+---
+# Night: no daytime regen, double hunger drain, until daybreak.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Night
+durationPolicy: Infinite
+grantedTags: [State.Night]
+modifiers:
+  - { attribute: RegenRate, operation: Multiply, magnitude: 0 }
+  - { attribute: HungerRate, operation: Add, magnitude: 2 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Daybreak
+removeEffectsWithTags: [State.Night]

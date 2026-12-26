@@ -1,0 +1,16 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Blast
+cost: GE_BlastCost
+cooldown: GE_BlastCooldown
+tasks:
+  - type: ApplyEffectToActorsInRadius
+    params:
+      effectClass: GE_BlastHit
+      radius: 5
+      affiliation: Hostile
+      maxTargets: 3
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Hero
+attributeSets: [HeroAttributes]
+abilities: [GA_Blast]

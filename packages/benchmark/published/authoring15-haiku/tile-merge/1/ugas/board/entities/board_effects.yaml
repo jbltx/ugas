@@ -1,0 +1,91 @@
+# Spawn
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_SpawnCost
+modifiers: [{ attribute: Space, operation: Add, magnitude: -1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_SpawnTier1
+modifiers: [{ attribute: Tier1, operation: Add, magnitude: 1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EndCombo
+removeEffectsWithTags: [State.Board.Combo]
+---
+# Combo: one lasting instance; each merge extends it to now + 3 (restarts the window)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Combo
+duration: 3
+executionPolicy: RunInMerge
+grantedTags: [State.Board.Combo]
+gameplayCues: [GameplayCue.Board.Combo]
+---
+# Bonus for a merge made while the combo is already open; listed before GE_Combo in merge abilities
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ComboBonus
+applicationRequiredTags: [State.Board.Combo]
+modifiers: [{ attribute: Score, operation: Add, magnitude: 5 }]
+---
+# Merge 1: two Tier1 -> one Tier2, frees one Space, scores 4
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge1Cost
+modifiers: [{ attribute: Tier1, operation: Add, magnitude: -2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge1Gain
+modifiers:
+  - { attribute: Tier2, operation: Add, magnitude: 1 }
+  - { attribute: Space, operation: Add, magnitude: 1 }
+  - { attribute: Score, operation: Add, magnitude: 4 }
+---
+# Merge 2: two Tier2 -> one Tier3, frees one Space, scores 9
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge2Cost
+modifiers: [{ attribute: Tier2, operation: Add, magnitude: -2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge2Gain
+modifiers:
+  - { attribute: Tier3, operation: Add, magnitude: 1 }
+  - { attribute: Space, operation: Add, magnitude: 1 }
+  - { attribute: Score, operation: Add, magnitude: 9 }
+---
+# Merge 3: two Tier3 -> goal tile (no tier count), frees one Space, scores 20
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge3Cost
+modifiers: [{ attribute: Tier3, operation: Add, magnitude: -2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge3Gain
+modifiers:
+  - { attribute: Space, operation: Add, magnitude: 1 }
+  - { attribute: Score, operation: Add, magnitude: 20 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Won
+durationPolicy: Infinite
+grantedTags: [State.Board.Won]
+---
+# Clear: costs 10 Score, frees one Space per Tier1 tile, empties Tier1, 5 s cooldown
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ClearCost
+modifiers: [{ attribute: Score, operation: Add, magnitude: -10 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ClearFreeSpace
+modifiers:
+  - attribute: Space
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Tier1
+      source: Source
+      coefficient: 1
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ClearTier1
+modifiers: [{ attribute: Tier1, operation: Override, magnitude: 0 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ClearCooldown
+duration: 5
+grantedTags: [Cooldown.Clear]

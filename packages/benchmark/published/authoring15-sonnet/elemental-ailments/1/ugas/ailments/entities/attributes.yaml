@@ -1,0 +1,8 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: CreatureAttributes
+attributes:
+  - { name: MaxHealth, defaultBaseValue: 100, min: 0 }
+  - { name: Health, defaultBaseValue: 100, min: 0, max: MaxHealth }
+  - { name: MoveSpeed, defaultBaseValue: 100, min: 0 }
+  # Helper: factor on all damage taken (1 normally, 1.5 while shocked)
+  - { name: DamageTakenMultiplier, defaultBaseValue: 1, category: Meta }

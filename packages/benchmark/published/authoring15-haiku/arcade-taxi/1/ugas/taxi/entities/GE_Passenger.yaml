@@ -1,0 +1,7 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Passenger
+duration: 10
+period: 1
+grantedTags: [State.Carrying]
+modifiers:
+  - { attribute: Tip, operation: Add, magnitude: -3 }

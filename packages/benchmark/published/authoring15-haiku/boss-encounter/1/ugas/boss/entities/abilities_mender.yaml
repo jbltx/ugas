@@ -1,0 +1,22 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Mend
+target: Allied
+cost: GE_MendCost
+effects:
+  - { effect: GE_MendHeal, target: Target }
+  - { effect: GE_MendHealWounded, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Cleanse
+target: Allied
+cost: GE_CleanseCost
+cooldown: GE_CleanseCooldown
+effects:
+  - { effect: GE_Cleanse, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Renew
+target: Allied
+cost: GE_RenewCost
+effects:
+  - { effect: GE_Renew, target: Target }

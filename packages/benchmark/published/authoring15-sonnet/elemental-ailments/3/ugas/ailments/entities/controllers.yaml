@@ -1,0 +1,9 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Mage
+attributeSets: [CreatureAttributes, DamageModifiers]
+abilities: [GA_FireBolt, GA_FrostBolt, GA_Spark]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_FireImmune
+attributeSets: [CreatureAttributes, DamageModifiers]
+startupEffects: [GE_FireImmunity]

@@ -1,0 +1,10 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+tags:
+  # Heat level held: exactly one of these at a time, none at level 0
+  - State.Heat.Level1
+  - State.Heat.Level2
+  - State.Heat.Level3
+  # Label on the periodic damage effects, so a level change can stop them
+  - State.Heat.Damage
+  # Cue shown while the fugitive has any heat
+  - GameplayCue.Heat.Wanted

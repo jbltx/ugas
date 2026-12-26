@@ -1,0 +1,17 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Pot
+attributeSets: [PotAttributes]
+abilities: [GA_StartCooking, GA_TakeOff, GA_Serve]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Cook
+attributeSets: [CookAttributes]
+abilities: [GA_Chop, GA_PickUp, GA_PutDown, GA_Dash]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Board
+attributeSets: [BoardAttributes]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Pass
+attributeSets: [PassAttributes]

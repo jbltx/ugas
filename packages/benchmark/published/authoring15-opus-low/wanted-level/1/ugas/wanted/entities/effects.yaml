@@ -1,0 +1,119 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HeatLevel1
+duration: 4
+grantedTags: [State.Heat.Level1, State.Heat.Wanted]
+gameplayCues: [GameplayCue.Heat.Wanted]
+removeEffectsWithTags: [State.Heat]
+modifiers: [{ attribute: HeatLevel, operation: Add, magnitude: 1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HeatLevel2
+duration: 5
+grantedTags: [State.Heat.Level2, State.Heat.Wanted]
+gameplayCues: [GameplayCue.Heat.Wanted]
+removeEffectsWithTags: [State.Heat]
+modifiers: [{ attribute: HeatLevel, operation: Add, magnitude: 2 }]
+expirationEffects: [GE_HeatLevel1]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HeatLevel3
+duration: 6
+grantedTags: [State.Heat.Level3, State.Heat.Wanted]
+gameplayCues: [GameplayCue.Heat.Wanted]
+removeEffectsWithTags: [State.Heat]
+modifiers: [{ attribute: HeatLevel, operation: Add, magnitude: 3 }]
+expirationEffects: [GE_HeatLevel2, GE_HeatDamage2]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HeatDamage2
+duration: 5
+period: 1
+effectTags: [State.Heat.Damage]
+applicationRequiredTags: [State.Heat.Level2]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HeatDamage3
+duration: 6
+period: 1
+effectTags: [State.Heat.Damage]
+applicationRequiredTags: [State.Heat.Level3]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -5 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Crime_Refresh3
+duration: 6
+grantedTags: [State.Heat.Level3, State.Heat.Wanted]
+gameplayCues: [GameplayCue.Heat.Wanted]
+removeEffectsWithTags: [State.Heat]
+modifiers: [{ attribute: HeatLevel, operation: Add, magnitude: 3 }]
+expirationEffects: [GE_HeatLevel2, GE_HeatDamage2]
+applicationRequiredTags: [State.Heat.Level3]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Crime_2To3
+duration: 6
+grantedTags: [State.Heat.Level3, State.Heat.Wanted]
+gameplayCues: [GameplayCue.Heat.Wanted]
+removeEffectsWithTags: [State.Heat]
+modifiers: [{ attribute: HeatLevel, operation: Add, magnitude: 3 }]
+expirationEffects: [GE_HeatLevel2, GE_HeatDamage2]
+applicationRequiredTags: [State.Heat.Level2]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Crime_1To2
+duration: 5
+grantedTags: [State.Heat.Level2, State.Heat.Wanted]
+gameplayCues: [GameplayCue.Heat.Wanted]
+removeEffectsWithTags: [State.Heat]
+modifiers: [{ attribute: HeatLevel, operation: Add, magnitude: 2 }]
+expirationEffects: [GE_HeatLevel1]
+applicationRequiredTags: [State.Heat.Level1]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Crime_0To1
+duration: 4
+grantedTags: [State.Heat.Level1, State.Heat.Wanted]
+gameplayCues: [GameplayCue.Heat.Wanted]
+removeEffectsWithTags: [State.Heat]
+modifiers: [{ attribute: HeatLevel, operation: Add, magnitude: 1 }]
+applicationBlockedTags: [State.Heat.Level1, State.Heat.Level2, State.Heat.Level3]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Bribe_3To2
+duration: 5
+grantedTags: [State.Heat.Level2, State.Heat.Wanted]
+gameplayCues: [GameplayCue.Heat.Wanted]
+removeEffectsWithTags: [State.Heat]
+modifiers: [{ attribute: HeatLevel, operation: Add, magnitude: 2 }]
+expirationEffects: [GE_HeatLevel1]
+applicationRequiredTags: [State.Heat.Level3]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Bribe_2To1
+duration: 4
+grantedTags: [State.Heat.Level1, State.Heat.Wanted]
+gameplayCues: [GameplayCue.Heat.Wanted]
+removeEffectsWithTags: [State.Heat]
+modifiers: [{ attribute: HeatLevel, operation: Add, magnitude: 1 }]
+applicationRequiredTags: [State.Heat.Level2]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Bribe_1To0
+applicationRequiredTags: [State.Heat.Level1]
+removeEffectsWithTags: [State.Heat]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HeatClear
+removeEffectsWithTags: [State.Heat]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CrimeCash
+modifiers: [{ attribute: Cash, operation: Add, magnitude: 10 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BribeCost
+modifiers:
+  - attribute: Cash
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: HeatLevel, source: Source, coefficient: -15 }

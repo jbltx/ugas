@@ -1,0 +1,27 @@
+# Growth: small becomes big. Blocked on big and blaster (both hold Form.Big).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickupGrowth
+effects: [GE_FormBig]
+---
+# Blaster: small or big becomes blaster. Big is added first for small heroes; no-op on blaster.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickupBlaster
+activationBlockedTags: [Form.Blaster]
+effects: [GE_FormBig, GE_FormBlaster]
+---
+# Star: invincible for 6 seconds; restarts when picked up again.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickupStar
+effects: [GE_Invincible]
+---
+# Hazard: blocked during grace and invincibility. Order matters: life loss, big to small, blaster to big, then grace.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_HazardHit
+activationBlockedTags: [State.Grace, State.Invincible]
+effects: [GE_HitSmallLoseLife, GE_HitBigToSmall, GE_HitBlasterToBig, GE_HazardGrace]
+---
+# Shot: blaster only, 0.5 second cooldown, no target.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Shot
+activationRequiredTags: [Form.Blaster]
+cooldown: GE_ShotCooldown

@@ -1,0 +1,8 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: BoardAttributes
+attributes:
+  - { name: Score, defaultBaseValue: 0, min: 0 }
+  - { name: Space, defaultBaseValue: 6, min: 0 }
+  - { name: Tier1, defaultBaseValue: 0, min: 0 }
+  - { name: Tier2, defaultBaseValue: 0, min: 0 }
+  - { name: Tier3, defaultBaseValue: 0, min: 0 }

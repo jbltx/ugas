@@ -1,0 +1,32 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Crime
+target: SelfOnly
+effects:
+  - GE_CrimeCash
+  - GE_Crime_Heat3_Refresh
+  - GE_Crime_Heat3_FromL2
+  - GE_Crime_Damage3
+  - GE_Crime_Heat2_FromL1
+  - GE_Crime_Damage2
+  - GE_Crime_Heat1_From0
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Hide
+target: SelfOnly
+effects: [GE_HideClear]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Bribe
+target: SelfOnly
+activationRequiredTags: [State.Heat]
+cost: GE_BribeCost
+effects:
+  - GE_Bribe_Clear1
+  - GE_Bribe_Heat1_FromL2
+  - GE_Bribe_Heat2_FromL3
+  - GE_Bribe_Damage2
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Fugitive
+attributeSets: [FugitiveAttributes]
+abilities: [GA_Crime, GA_Hide, GA_Bribe]

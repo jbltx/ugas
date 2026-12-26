@@ -1,0 +1,27 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Chop
+modifiers: [{ attribute: Chopped, operation: Add, magnitude: 1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ChopCooldown
+duration: 0.5
+grantedTags: [Cooldown.Ability.Chop]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Carrying
+durationPolicy: Infinite
+grantedTags: [State.Carrying]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_PutDown
+removeEffectsWithTags: [State.Carrying]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Dash
+duration: 2
+modifiers: [{ attribute: MoveSpeed, operation: Multiply, magnitude: 1.5 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_DashCooldown
+duration: 5
+grantedTags: [Cooldown.Ability.Dash]

@@ -1,0 +1,23 @@
+# Cook abilities. Run on the cook.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Chop
+target: Any
+activationBlockedTags: [State.Carrying]
+cooldown: GE_ChopCooldown
+effects:
+  - { effect: GE_Chop, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickUp
+activationBlockedTags: [State.Carrying]
+effects: [GE_Carry]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PutDown
+activationRequiredTags: [State.Carrying]
+effects: [GE_PutDown]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Dash
+cooldown: GE_DashCooldown
+effects: [GE_Dash]

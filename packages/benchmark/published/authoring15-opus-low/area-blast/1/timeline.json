@@ -1,0 +1,212 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 27,
+    "tool_calls": 8,
+    "turns": 9,
+    "unreadable_lines": 0,
+    "writes": 0
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 28054,
+  "events": [
+    {
+      "context_tokens": 19848,
+      "kind": "turn",
+      "t_ms": 1059,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 1059,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 23297,
+      "kind": "turn",
+      "t_ms": 3399,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": "(?i)area|maxTargets|nearest",
+      "duration_ms": 23,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/tasks-and-targeting.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 3399,
+      "tool": "Grep",
+      "turn": 2
+    },
+    {
+      "context_tokens": 24180,
+      "kind": "turn",
+      "t_ms": 5584,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/tasks-and-targeting.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 5584,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "context_tokens": 24888,
+      "kind": "turn",
+      "t_ms": 6956,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": "(?i)maxAttribute|\"max\"|clamp",
+      "duration_ms": 19,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 8658,
+      "tool": "Grep",
+      "turn": 4
+    },
+    {
+      "context_tokens": 25366,
+      "kind": "turn",
+      "t_ms": 11232,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 5
+    },
+    {
+      "category": "read",
+      "detail": "(?i)maxAttribute|maxValue|minAttribute",
+      "duration_ms": 16,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 11232,
+      "tool": "Grep",
+      "turn": 5
+    },
+    {
+      "context_tokens": 25668,
+      "kind": "turn",
+      "t_ms": 13919,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 6
+    },
+    {
+      "category": "read",
+      "detail": "^## Attribute| max| min",
+      "duration_ms": 18,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 13919,
+      "tool": "Grep",
+      "turn": 6
+    },
+    {
+      "context_tokens": 26825,
+      "kind": "turn",
+      "t_ms": 14882,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 7
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 16230,
+      "tool": "Read",
+      "turn": 7
+    },
+    {
+      "context_tokens": 28049,
+      "kind": "turn",
+      "t_ms": 17235,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 8
+    },
+    {
+      "category": "run",
+      "detail": "D=ugas/blast/entities; mkdir -p $D; S=https://ugas.jbltx.com/v1.0.0-draft.37/schemas cat > $D/hero_attributes.yaml <<EOF \\$schema: $S/attribute_set.json name: HeroAttributes attributes: - { name: Health, defaultBaseValue: 100, min: 0, max:  [cut: 1094 more characters]",
+      "duration_ms": 293,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 22190,
+      "tool": "Bash",
+      "turn": 8
+    },
+    {
+      "context_tokens": 29001,
+      "kind": "turn",
+      "t_ms": 28053,
+      "text_chars": 1564,
+      "thinking": false,
+      "turn": 9
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 28054,
+      "turns": 10
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": []
+}

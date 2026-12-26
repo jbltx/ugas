@@ -1,0 +1,262 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 95,
+    "tool_calls": 10,
+    "turns": 6,
+    "unreadable_lines": 0,
+    "writes": 5
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 99157,
+  "events": [
+    {
+      "context_tokens": 21195,
+      "kind": "turn",
+      "t_ms": 1628,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 2348,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 25119,
+      "kind": "turn",
+      "t_ms": 25510,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/advanced-effects.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 25856,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 29,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/tasks-and-targeting.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 26204,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "context_tokens": 35211,
+      "kind": "turn",
+      "t_ms": 27825,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": "^## |ongoing|Tag|Require|Blocked|maxInstances|executeOnApplication|default|min|max",
+      "duration_ms": 18,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 28783,
+      "tool": "Grep",
+      "turn": 3
+    },
+    {
+      "context_tokens": 38817,
+      "kind": "turn",
+      "t_ms": 77475,
+      "text_chars": 206,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 9,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/survival/entities/attributes.yaml",
+      "preview": 0,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 79697,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/survival/entities/tags.yaml",
+      "preview": 1,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 80697,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/survival/entities/effects.yaml",
+      "preview": 2,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 87945,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/survival/entities/abilities.yaml",
+      "preview": 3,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 90821,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/survival/entities/controller.yaml",
+      "preview": 4,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 92107,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "context_tokens": 55847,
+      "kind": "turn",
+      "t_ms": 93855,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 5
+    },
+    {
+      "category": "run",
+      "detail": "python3 .claude/skills/ugas-schema-author/scripts/validate_dir.py ugas/survival/entities",
+      "duration_ms": 365,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 93855,
+      "tool": "Bash",
+      "turn": 5
+    },
+    {
+      "context_tokens": 56258,
+      "kind": "turn",
+      "t_ms": 95785,
+      "text_chars": 1983,
+      "thinking": true,
+      "turn": 6
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 99157,
+      "turns": 12
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": [
+    {
+      "bytes": 750,
+      "cut": false,
+      "lines": 14,
+      "path": "ugas/survival/entities/attributes.yaml",
+      "scrubbed": false,
+      "sha256": "8129939d064310e40acc00dbb5998021a4ba20bc1c7e84d01a42a108c3d0d5a7",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: SurvivorAttributes\nattributes:\n  - { name: Health, defaultBaseValue: 50, min: 0, max: 100 }\n  - { name: Hunger, defaultBaseValue: 60, min: 0, max: 100 }\n  - { name: Stamina, defaultBaseValue: 100, min: 0, max: 100 }\n  - { name: Wood, defaultBaseValue: 0, min: 0 }\n  - { name: Stone, defaultBaseValue: 0, min: 0 }\n  - { name: Food, defaultBaseValue: 2, min: 0 }\n  - { name: Durability, defaultBaseValue: 0, min: 0 }\n  # Hidden rates read by the clock effects. Night and campfire change these, not the clock.\n  - { name: RegenRate, defaultBaseValue: 1, min: 0 }\n  - { name: HungerRate, defaultBaseValue: 2, min: 0 }\n  - { name: StaminaRate, defaultBaseValue: 5, min: 0 }\n"
+    },
+    {
+      "bytes": 160,
+      "cut": false,
+      "lines": 6,
+      "path": "ugas/survival/entities/tags.yaml",
+      "scrubbed": false,
+      "sha256": "ee6c1b662bb05ca3f92168f738a8386405fdca8626d2181c7d963e6c7528acfd",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json\ntags:\n  - State.Sprinting\n  - State.CampfireLit\n  - State.Night\n  - State.HoldingTool\n"
+    },
+    {
+      "bytes": 4582,
+      "cut": false,
+      "lines": 132,
+      "path": "ugas/survival/entities/effects.yaml",
+      "scrubbed": false,
+      "sha256": "59e45e82df0972a78bbd4a59410e0bbd3d3fa7f18514aa47585d0d0986eb600e",
+      "text": "# Clock: every 2 s (at 2, 4, 6 ...) Hunger falls by HungerRate; Health rises by RegenRate.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HungerClock\ndurationPolicy: Infinite\nperiod: 2\nmodifiers:\n  - attribute: Hunger\n    operation: Add\n    magnitude: { type: AttributeBased, backingAttribute: HungerRate, source: Target, coefficient: -1 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HealthClock\ndurationPolicy: Infinite\nperiod: 2\nmodifiers:\n  - attribute: Health\n    operation: Add\n    magnitude: { type: AttributeBased, backingAttribute: RegenRate, source: Target, coefficient: 1 }\n---\n# Clock: every 1 s (at 1, 2, 3 ...) Stamina rises by StaminaRate.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_StaminaClock\ndurationPolicy: Infinite\nperiod: 1\nmodifiers:\n  - attribute: Stamina\n    operation: Add\n    magnitude: { type: AttributeBased, backingAttribute: StaminaRate, source: Target, coefficient: 1 }\n---\n# Eat\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_EatCost\nmodifiers:\n  - { attribute: Food, operation: Add, magnitude: -1 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_EatMeal\nmodifiers:\n  - { attribute: Hunger, operation: Add, magnitude: 20 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_EatWarmth\napplicationRequiredTags: [State.CampfireLit]\nmodifiers:\n  - { attribute: Hunger, operation: Add, magnitude: 15 }\n---\n# Chop and mine\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ChopCost\nmodifiers:\n  - { attribute: Stamina, operation: Add, magnitude: -10 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_GainWood\nmodifiers:\n  - { attribute: Wood, operation: Add, magnitude: 2 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_MineCost\nmodifiers:\n  - { attribute: Stamina, operation: Add, magnitude: -15 }\n  - { attribute: Durability, operation: Add, magnitude: -1 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_GainStone\nmodifiers:\n  - { attribute: Stone, operation: Add, magnitude: 1 }\n---\n# 3 s without stamina regen after each chop or mine; RunInMerge restarts the 3 s.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_StaminaPause\nduration: 3\nexecutionPolicy: RunInMerge\nmodifiers:\n  - { attribute: StaminaRate, operation: Multiply, magnitude: 0 }\n---\n# Sprint\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_SprintCost\nmodifiers:\n  - { attribute: Stamina, operation: Add, magnitude: -10 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Sprinting\nduration: 4\ngrantedTags: [State.Sprinting]\nmodifiers:\n  - { attribute: StaminaRate, operation: Multiply, magnitude: 0 }\n---\n# Craft tool (also repairs)\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_CraftCost\nmodifiers:\n  - { attribute: Wood, operation: Add, magnitude: -3 }\n  - { attribute: Stone, operation: Add, magnitude: -2 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ToolDurability\nmodifiers:\n  - { attribute: Durability, operation: Override, magnitude: 5 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HoldingTool\ndurationPolicy: Infinite\nexecutionPolicy: RunInMerge\ngrantedTags: [State.HoldingTool]\n---\n# Campfire: 10 s; while lit, RegenRate is 3 whether day or night.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_CampfireCost\nmodifiers:\n  - { attribute: Wood, operation: Add, magnitude: -4 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Campfire\nduration: 10\ngrantedTags: [State.CampfireLit]\nmodifiers:\n  - { attribute: RegenRate, operation: Override, magnitude: 3 }\n---\n# Night: no daytime regen, double hunger drain, until daybreak.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Night\ndurationPolicy: Infinite\ngrantedTags: [State.Night]\nmodifiers:\n  - { attribute: RegenRate, operation: Multiply, magnitude: 0 }\n  - { attribute: HungerRate, operation: Add, magnitude: 2 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Daybreak\nremoveEffectsWithTags: [State.Night]\n"
+    },
+    {
+      "bytes": 1480,
+      "cut": false,
+      "lines": 56,
+      "path": "ugas/survival/entities/abilities.yaml",
+      "scrubbed": false,
+      "sha256": "9a710b212a59f7a8aea76c428391f5269a807ff3551e8ca1e202def3355984ce",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Eat\ncost: GE_EatCost\neffects:\n  - GE_EatMeal\n  - GE_EatWarmth\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Chop\nactivationBlockedTags: [State.Sprinting]\ncost: GE_ChopCost\neffects:\n  - GE_GainWood\n  - GE_StaminaPause\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Mine\nactivationRequiredTags: [State.HoldingTool]\nactivationBlockedTags: [State.Sprinting]\ncost: GE_MineCost\neffects:\n  - GE_GainStone\n  - GE_StaminaPause\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Sprint\nactivationBlockedTags: [State.Sprinting, State.Night]\ncost: GE_SprintCost\neffects:\n  - GE_Sprinting\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_CraftTool\ncost: GE_CraftCost\neffects:\n  - GE_ToolDurability\n  - GE_HoldingTool\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_BuildCampfire\nactivationBlockedTags: [State.CampfireLit]\ncost: GE_CampfireCost\neffects:\n  - GE_Campfire\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Nightfall\nactivationBlockedTags: [State.Night]\neffects:\n  - GE_Night\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Daybreak\nactivationRequiredTags: [State.Night]\neffects:\n  - GE_Daybreak\n"
+    },
+    {
+      "bytes": 340,
+      "cut": false,
+      "lines": 16,
+      "path": "ugas/survival/entities/controller.yaml",
+      "scrubbed": false,
+      "sha256": "a691b43f2ce5f8098f4e8107406def1816b3f5dcdb3d62adfb47ec94cccdc23f",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Survivor\nattributeSets: [SurvivorAttributes]\nabilities:\n  - GA_Eat\n  - GA_Chop\n  - GA_Mine\n  - GA_Sprint\n  - GA_CraftTool\n  - GA_BuildCampfire\n  - GA_Nightfall\n  - GA_Daybreak\nstartupEffects:\n  - GE_HungerClock\n  - GE_HealthClock\n  - GE_StaminaClock\n"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Bribe
+# Cost is 15 per level held; refused when Cash would drop below 0.
+cost: GE_BribeCost
+# Order matters: the lowest-level step is tested first, so each bribe drops one level
+# exactly once (a higher step applies a lower level, which the next step must not see).
+effects:
+  - GE_BribeClear
+  - GE_BribeTo1
+  - GE_BribeTo2
+  - GE_HeatDown

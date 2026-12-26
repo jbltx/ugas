@@ -1,0 +1,7 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Shatter
+# State.Debuff matches any tag under it, so every current and future debuff counts.
+applicationRequiredTags:
+  - State.Debuff
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: -25 }

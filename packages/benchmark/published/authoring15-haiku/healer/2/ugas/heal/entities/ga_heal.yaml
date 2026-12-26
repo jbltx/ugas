@@ -1,0 +1,10 @@
+# Heal an allied unit (or itself) within 8 units. No cost; 2 second cooldown via GE_HealCooldown.
+# Target: Allied refuses a target on the wrong side, and maxRange refuses one farther than 8
+# (exactly 8 is allowed). A refused activation commits nothing, so no cooldown starts.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Heal
+target: Allied
+maxRange: 8
+cooldown: GE_HealCooldown
+effects:
+  - { effect: GE_Heal, target: Target }

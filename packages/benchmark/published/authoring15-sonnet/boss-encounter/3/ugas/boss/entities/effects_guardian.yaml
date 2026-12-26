@@ -1,0 +1,23 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Brace
+duration: 4
+grantedTags: [State.Braced]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BraceCooldown
+duration: 8
+grantedTags: [Cooldown.Guardian.Brace]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Weakened
+duration: 10
+maxInstances: 3
+overflowPolicy: RefreshDuration
+grantedTags: [State.Boss.Weakened]
+modifiers: [{ attribute: Might, operation: Add, magnitude: -8 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Sundered
+duration: 6
+executionPolicy: RunInMerge
+grantedTags: [State.Boss.Sundered]

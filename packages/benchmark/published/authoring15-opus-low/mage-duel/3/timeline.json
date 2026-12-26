@@ -1,0 +1,182 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 29,
+    "tool_calls": 7,
+    "turns": 7,
+    "unreadable_lines": 0,
+    "writes": 0
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 35954,
+  "events": [
+    {
+      "context_tokens": 20432,
+      "kind": "turn",
+      "t_ms": 968,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 968,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 23882,
+      "kind": "turn",
+      "t_ms": 2714,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 8,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/advanced-effects.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 2714,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "context_tokens": 26457,
+      "kind": "turn",
+      "t_ms": 4091,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": "max|priority|Override|ongoing|Required|period",
+      "duration_ms": 29,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 5591,
+      "tool": "Grep",
+      "turn": 3
+    },
+    {
+      "context_tokens": 28945,
+      "kind": "turn",
+      "t_ms": 7848,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 7848,
+      "tool": "Read",
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 9295,
+      "tool": "Read",
+      "turn": 4
+    },
+    {
+      "context_tokens": 30323,
+      "kind": "turn",
+      "t_ms": 10827,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 5
+    },
+    {
+      "category": "read",
+      "detail": "^ [a-zA-Z]+:$",
+      "duration_ms": 18,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 12727,
+      "tool": "Grep",
+      "turn": 5
+    },
+    {
+      "context_tokens": 31886,
+      "kind": "turn",
+      "t_ms": 15426,
+      "text_chars": 22,
+      "thinking": true,
+      "turn": 6
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p ugas/duel/entities && cd ugas/duel/entities && S=https://ugas.jbltx.com/v1.0.0-draft.37/schemas cat > attributes.yaml <<EOF \\$schema: $S/attribute_set.json name: MageAttributes attributes: - { name: Health, defaultBaseValue: 100, m [cut: 3525 more characters]",
+      "duration_ms": 337,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 28335,
+      "tool": "Bash",
+      "turn": 6
+    },
+    {
+      "context_tokens": 34263,
+      "kind": "turn",
+      "t_ms": 35952,
+      "text_chars": 1995,
+      "thinking": false,
+      "turn": 7
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 35954,
+      "turns": 9
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": []
+}

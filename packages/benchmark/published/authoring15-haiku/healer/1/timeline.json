@@ -1,0 +1,262 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 44,
+    "tool_calls": 10,
+    "turns": 6,
+    "unreadable_lines": 0,
+    "writes": 5
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 28296,
+  "events": [
+    {
+      "context_tokens": 20609,
+      "kind": "turn",
+      "t_ms": 1645,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 2163,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 24405,
+      "kind": "turn",
+      "t_ms": 7703,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "run",
+      "detail": "S=.claude/skills/ugas-schema-author/references/schemas.md; grep -n \"^## \" $S; grep -n -i \"max\\|magnitude\\|scal\\|formula\" $S | head -80",
+      "duration_ms": 87,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 8397,
+      "tool": "Bash",
+      "turn": 2
+    },
+    {
+      "context_tokens": 28246,
+      "kind": "turn",
+      "t_ms": 9650,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 3
+    },
+    {
+      "category": "run",
+      "detail": "S=.claude/skills/ugas-schema-author/references/schemas.md; sed -n 59,186p $S | grep -v \"^\\s*$\" | head -120; echo ----; sed -n 696,760p $S",
+      "duration_ms": 24,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 9650,
+      "tool": "Bash",
+      "turn": 3
+    },
+    {
+      "context_tokens": 30307,
+      "kind": "turn",
+      "t_ms": 16315,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p <workdir>/ugas/heal/entities && echo ok",
+      "duration_ms": 21,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 16928,
+      "tool": "Bash",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/heal/entities/unit_attributes.yaml",
+      "preview": 0,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 17949,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/heal/entities/tags.yaml",
+      "preview": 1,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 18724,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/heal/entities/effects.yaml",
+      "preview": 2,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 20214,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/heal/entities/ga_heal.yaml",
+      "preview": 3,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 21112,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/heal/entities/gc_unit.yaml",
+      "preview": 4,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 21950,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "context_tokens": 33909,
+      "kind": "turn",
+      "t_ms": 22994,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 5
+    },
+    {
+      "category": "run",
+      "detail": "python3 .claude/skills/ugas-schema-author/scripts/validate_dir.py ugas/heal/entities 2>&1 | tail -40",
+      "duration_ms": 265,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 23746,
+      "tool": "Bash",
+      "turn": 5
+    },
+    {
+      "context_tokens": 34238,
+      "kind": "turn",
+      "t_ms": 25598,
+      "text_chars": 1631,
+      "thinking": true,
+      "turn": 6
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 28296,
+      "turns": 12
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": [
+    {
+      "bytes": 301,
+      "cut": false,
+      "lines": 6,
+      "path": "ugas/heal/entities/unit_attributes.yaml",
+      "scrubbed": false,
+      "sha256": "d44517da7169299ab754f41e36a9a2b37b8bb5e28235ee18177a9a07166a51c0",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: UnitAttributes\nattributes:\n  - { name: MaxHealth, defaultBaseValue: 100, min: 0 }\n  - { name: Health, defaultBaseValue: 100, min: 0, max: MaxHealth, category: Resource }\n  - { name: Power, defaultBaseValue: 10, min: 0 }\n"
+    },
+    {
+      "bytes": 104,
+      "cut": false,
+      "lines": 2,
+      "path": "ugas/heal/entities/tags.yaml",
+      "scrubbed": false,
+      "sha256": "bd0e7930e3464edc0fb17ddd4e7a268d0097b8b78f4ba2d9da85d049c579ab15",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json\ntags: [Cooldown.Ability.Heal]\n"
+    },
+    {
+      "bytes": 577,
+      "cut": false,
+      "lines": 18,
+      "path": "ugas/heal/entities/effects.yaml",
+      "scrubbed": false,
+      "sha256": "e2645b2a0c17f92e7b810fa9bfbe7b50c1c2c25ce00a133c510462a5a56a3083",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Heal\nmodifiers:\n  - attribute: Health\n    operation: Add\n    magnitude: { type: AttributeBased, backingAttribute: Power, coefficient: 2, source: Source }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HealCooldown\nduration: 2\ngrantedTags: [Cooldown.Ability.Heal]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Burn\nduration: 6\nperiod: 1\nmodifiers:\n  - { attribute: Health, operation: Add, magnitude: -5 }\n"
+    },
+    {
+      "bytes": 194,
+      "cut": false,
+      "lines": 7,
+      "path": "ugas/heal/entities/ga_heal.yaml",
+      "scrubbed": false,
+      "sha256": "9f0c1e15be9fa1448a6038fb90dd8c6e4f691323e069bbf84f60a276e795d16e",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Heal\ntarget: Allied\nmaxRange: 8\ncooldown: GE_HealCooldown\neffects:\n  - { effect: GE_Heal, target: Target }\n"
+    },
+    {
+      "bytes": 148,
+      "cut": false,
+      "lines": 4,
+      "path": "ugas/heal/entities/gc_unit.yaml",
+      "scrubbed": false,
+      "sha256": "a47662894424ac06a5d21f7b75904876b4270274e7431fb61eedbdee0deae6ae",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Unit\nattributeSets: [UnitAttributes]\nabilities: [GA_Heal]\n"
+    }
+  ]
+}

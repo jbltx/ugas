@@ -1,0 +1,160 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 23,
+    "tool_calls": 6,
+    "turns": 6,
+    "unreadable_lines": 0,
+    "writes": 0
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 31973,
+  "events": [
+    {
+      "context_tokens": 20424,
+      "kind": "turn",
+      "t_ms": 807,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 807,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 23874,
+      "kind": "turn",
+      "t_ms": 2462,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/advanced-effects.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 2462,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/tasks-and-targeting.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 3705,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "context_tokens": 28970,
+      "kind": "turn",
+      "t_ms": 4636,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": "[Cc]ue|Looping|executionPolicy|period",
+      "duration_ms": 27,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 6187,
+      "tool": "Grep",
+      "turn": 3
+    },
+    {
+      "context_tokens": 30030,
+      "kind": "turn",
+      "t_ms": 8414,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 8414,
+      "tool": "Read",
+      "turn": 4
+    },
+    {
+      "context_tokens": 32925,
+      "kind": "turn",
+      "t_ms": 13288,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 5
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p ugas/belt/entities && cd ugas/belt/entities && S=https://ugas.jbltx.com/v1.0.0-draft.37/schemas cat > attributes.yaml <<EOF \\$schema: $S/attribute_set.json name: HeroAttributes attributes: - { name: Life, defaultBaseValue: 60, min: [cut: 2905 more characters]",
+      "duration_ms": 296,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 24772,
+      "tool": "Bash",
+      "turn": 5
+    },
+    {
+      "context_tokens": 35365,
+      "kind": "turn",
+      "t_ms": 31971,
+      "text_chars": 1932,
+      "thinking": false,
+      "turn": 6
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 31973,
+      "turns": 8
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": []
+}

@@ -1,0 +1,8 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: CabAttributes
+attributes:
+  - { name: Fuel, defaultBaseValue: 100, min: 0, max: 100 }
+  - { name: Fare, defaultBaseValue: 0, min: 0 }
+  - { name: Tip, defaultBaseValue: 0, min: 0 }
+  - { name: Combo, defaultBaseValue: 0, min: 0, max: 3 }
+  - { name: Speed, defaultBaseValue: 100, min: 0 }

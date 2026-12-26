@@ -1,0 +1,314 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 242,
+    "tool_calls": 12,
+    "turns": 9,
+    "unreadable_lines": 0,
+    "writes": 5
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 274616,
+  "events": [
+    {
+      "context_tokens": 21023,
+      "kind": "turn",
+      "t_ms": 1599,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 2052,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 24823,
+      "kind": "turn",
+      "t_ms": 16928,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "run",
+      "detail": "cd <workdir>/.claude/skills/ugas-schema-author/references && grep -n -i -E \"expir|follow|requir|blocked|reappl|refresh|cue|removeEffectsWithTags|conditional|stack\" advanced-effects.md | head -80; echo ---; grep -n \"^## \" schemas.md",
+      "duration_ms": 116,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 17705,
+      "tool": "Bash",
+      "turn": 2
+    },
+    {
+      "context_tokens": 28734,
+      "kind": "turn",
+      "t_ms": 18956,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/advanced-effects.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 18956,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "context_tokens": 31333,
+      "kind": "turn",
+      "t_ms": 20121,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": "(?i)cue|looping|applicationRequiredTags|executionPolicy",
+      "duration_ms": 25,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 20815,
+      "tool": "Grep",
+      "turn": 4
+    },
+    {
+      "context_tokens": 31995,
+      "kind": "turn",
+      "t_ms": 22211,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 5
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 22211,
+      "tool": "Read",
+      "turn": 5
+    },
+    {
+      "context_tokens": 35668,
+      "kind": "turn",
+      "t_ms": 250459,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 6
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p <workdir>/ugas/wanted/entities && ls <workdir>/ugas/wanted/entities",
+      "duration_ms": 30,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 251431,
+      "tool": "Bash",
+      "turn": 6
+    },
+    {
+      "context_tokens": 86595,
+      "kind": "turn",
+      "t_ms": 253804,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/wanted/entities/fugitive_attributes.yaml",
+      "preview": 0,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 253804,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/wanted/entities/fugitive_tags.yaml",
+      "preview": 1,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 254783,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/wanted/entities/fugitive_heat_effects.yaml",
+      "preview": 2,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 263892,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/wanted/entities/fugitive_heat_abilities.yaml",
+      "preview": 3,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 265747,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 14,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/wanted/entities/gc_fugitive.yaml",
+      "preview": 4,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 266685,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "context_tokens": 91668,
+      "kind": "turn",
+      "t_ms": 268198,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 8
+    },
+    {
+      "category": "run",
+      "detail": "cd <workdir> && python3 .claude/skills/ugas-schema-author/scripts/validate_dir.py ugas/wanted/entities",
+      "duration_ms": 369,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 268890,
+      "tool": "Bash",
+      "turn": 8
+    },
+    {
+      "context_tokens": 92296,
+      "kind": "turn",
+      "t_ms": 271413,
+      "text_chars": 2015,
+      "thinking": true,
+      "turn": 9
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 274616,
+      "turns": 14
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": [
+    {
+      "bytes": 356,
+      "cut": false,
+      "lines": 7,
+      "path": "ugas/wanted/entities/fugitive_attributes.yaml",
+      "scrubbed": false,
+      "sha256": "a9a7b7adbbf2c2ad8ab24458573853a9c41e05e4c0e44e4e89574ec85435d369",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: FugitiveAttributes\nattributes:\n  - { name: Health, defaultBaseValue: 100, min: 0 }\n  - { name: Cash, defaultBaseValue: 0, min: 0 }\n  # Mirrors the heat level (0-3) while a heat level effect runs; used as the Bribe price basis.\n  - { name: Heat, defaultBaseValue: 0, min: 0 }\n"
+    },
+    {
+      "bytes": 190,
+      "cut": false,
+      "lines": 7,
+      "path": "ugas/wanted/entities/fugitive_tags.yaml",
+      "scrubbed": false,
+      "sha256": "4b27dc23f702ce5efe29ab7e08452d5a4b0f8743495ac4f1b416824b3d136934",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json\ntags:\n  - State.Heat.Level1\n  - State.Heat.Level2\n  - State.Heat.Level3\n  - GameplayCue.Heat.Wanted\n  - Heat.Damage\n"
+    },
+    {
+      "bytes": 5394,
+      "cut": false,
+      "lines": 131,
+      "path": "ugas/wanted/entities/fugitive_heat_effects.yaml",
+      "scrubbed": false,
+      "sha256": "02c34f8cd65e02cb6a0270ce43a1b16794cf3da92ce3afdc743855b99651d6c6",
+      "text": "# Heat level effects. Each level is one effect that grants its State.Heat tag and\n# mirrors its number into Heat (lasting, no period). Damage is a separate periodic\n# effect labelled Heat.Damage, so the Heat mirror is never ticked.\n# Ability step order is significant: each gated step only checks tags that the\n# steps listed after it can create, never ones it creates itself.\n\n# Level 1 without a gate: the fall target from level 2 (expiry) and Bribe/Crime results.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HeatLevel1\nduration: 4\ngrantedTags: [State.Heat.Level1]\ngameplayCues: [GameplayCue.Heat.Wanted]\nmodifiers: [{ attribute: Heat, operation: Add, magnitude: 1 }]\n---\n# Level 2 reached by falling from level 3 (expiry). Its damage comes from GE_HeatDamage2.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HeatFallTo2\nduration: 5\ngrantedTags: [State.Heat.Level2]\ngameplayCues: [GameplayCue.Heat.Wanted]\nmodifiers: [{ attribute: Heat, operation: Add, magnitude: 2 }]\nexpirationEffects: [GE_HeatLevel1]\n---\n# Crime from level 0 to 1: only when no heat is held.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_CrimeTo1\nduration: 4\ngrantedTags: [State.Heat.Level1]\napplicationBlockedTags: [State.Heat.Level1, State.Heat.Level2, State.Heat.Level3]\ngameplayCues: [GameplayCue.Heat.Wanted]\nmodifiers: [{ attribute: Heat, operation: Add, magnitude: 1 }]\n---\n# Crime from level 1 to 2: replaces the level 1 instance; its full time starts now.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_CrimeTo2\nduration: 5\ngrantedTags: [State.Heat.Level2]\napplicationRequiredTags: [State.Heat.Level1]\nremoveEffectsWithTags: [State.Heat.Level1, Heat.Damage]\ngameplayCues: [GameplayCue.Heat.Wanted]\nmodifiers: [{ attribute: Heat, operation: Add, magnitude: 2 }]\nexpirationEffects: [GE_HeatLevel1]\n---\n# Crime from level 2 to 3: replaces the level 2 instance and its damage.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_CrimeTo3\nduration: 6\ngrantedTags: [State.Heat.Level3]\napplicationRequiredTags: [State.Heat.Level2]\nremoveEffectsWithTags: [State.Heat.Level2, Heat.Damage]\ngameplayCues: [GameplayCue.Heat.Wanted]\nmodifiers: [{ attribute: Heat, operation: Add, magnitude: 3 }]\nexpirationEffects: [GE_HeatFallTo2, GE_HeatDamage2]\n---\n# Crime at level 3: restarts the level 3 time from this crime.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_CrimeRefresh3\nduration: 6\ngrantedTags: [State.Heat.Level3]\napplicationRequiredTags: [State.Heat.Level3]\nremoveEffectsWithTags: [State.Heat.Level3, Heat.Damage]\ngameplayCues: [GameplayCue.Heat.Wanted]\nmodifiers: [{ attribute: Heat, operation: Add, magnitude: 3 }]\nexpirationEffects: [GE_HeatFallTo2, GE_HeatDamage2]\n---\n# 2 Health per second while at level 2: ticks at t = 1 .. 5.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HeatDamage2\nduration: 5\nperiod: 1\napplicationRequiredTags: [State.Heat.Level2]\neffectTags: [Heat.Damage]\nmodifiers: [{ attribute: Health, operation: Add, magnitude: -2 }]\n---\n# 5 Health per second while at level 3: ticks at t = 1 .. 6.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HeatDamage3\nduration: 6\nperiod: 1\napplicationRequiredTags: [State.Heat.Level3]\neffectTags: [Heat.Damage]\nmodifiers: [{ attribute: Health, operation: Add, magnitude: -5 }]\n---\n# Crime payout.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_CrimeReward\nmodifiers: [{ attribute: Cash, operation: Add, magnitude: 10 }]\n---\n# Bribe price: 15 Cash per heat level held (0 with no heat, which changes nothing).\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_BribeCost\nmodifiers:\n  - attribute: Cash\n    operation: Add\n    magnitude:\n      type: AttributeBased\n      backingAttribute: Heat\n      source: Source\n      coefficient: -15\n---\n# Bribe from level 1: no heat left.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_BribeClear\nremoveEffectsWithTags: [State.Heat.Level1]\napplicationRequiredTags: [State.Heat.Level1]\n---\n# Bribe from level 2 to 1: the level 1 time starts at the bribe.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_BribeTo1\nduration: 4\ngrantedTags: [State.Heat.Level1]\napplicationRequiredTags: [State.Heat.Level2]\nremoveEffectsWithTags: [State.Heat.Level2, Heat.Damage]\ngameplayCues: [GameplayCue.Heat.Wanted]\nmodifiers: [{ attribute: Heat, operation: Add, magnitude: 1 }]\n---\n# Bribe from level 3 to 2: the level 2 time starts at the bribe; then it falls to 1.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_BribeTo2\nduration: 5\ngrantedTags: [State.Heat.Level2]\napplicationRequiredTags: [State.Heat.Level3]\nremoveEffectsWithTags: [State.Heat.Level3, Heat.Damage]\ngameplayCues: [GameplayCue.Heat.Wanted]\nmodifiers: [{ attribute: Heat, operation: Add, magnitude: 2 }]\nexpirationEffects: [GE_HeatLevel1]\n---\n# Safehouse hide: all heat gone at once.\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HideClear\nremoveEffectsWithTags: [State.Heat.Level1, State.Heat.Level2, State.Heat.Level3, Heat.Damage]\n"
+    },
+    {
+      "bytes": 758,
+      "cut": false,
+      "lines": 30,
+      "path": "ugas/wanted/entities/fugitive_heat_abilities.yaml",
+      "scrubbed": false,
+      "sha256": "534f012c99b526dbef18faff8a42e7ffa0bade69794c246ad278fee461c1b202",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Crime\ntarget: SelfOnly\n# Order matters: each step only tests tags that later steps can create.\neffects:\n  - GE_CrimeReward\n  - GE_CrimeRefresh3\n  - GE_CrimeTo3\n  - GE_CrimeTo2\n  - GE_CrimeTo1\n  - GE_HeatDamage2\n  - GE_HeatDamage3\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Hide\ntarget: SelfOnly\neffects:\n  - GE_HideClear\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Bribe\ntarget: SelfOnly\ncost: GE_BribeCost\n# Order matters: each step only tests tags that later steps can create.\neffects:\n  - GE_BribeClear\n  - GE_BribeTo1\n  - GE_BribeTo2\n  - GE_HeatDamage2\n  - GE_HeatDamage3\n"
+    },
+    {
+      "bytes": 176,
+      "cut": false,
+      "lines": 4,
+      "path": "ugas/wanted/entities/gc_fugitive.yaml",
+      "scrubbed": false,
+      "sha256": "f0497e962aa79407645c99ea0b3ad8161c626c034932db60ba50174952fb82a4",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Fugitive\nattributeSets: [FugitiveAttributes]\nabilities: [GA_Crime, GA_Hide, GA_Bribe]\n"
+    }
+  ]
+}

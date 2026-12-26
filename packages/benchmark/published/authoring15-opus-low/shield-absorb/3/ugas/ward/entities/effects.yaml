@@ -1,0 +1,20 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BoltHit
+executions:
+  - { calculatorClass: ExecCalc_ShieldAbsorb }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_WardShield
+modifiers: [{ attribute: Shield, operation: Override, magnitude: 60 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_WardTimer
+duration: 5
+maxInstances: 1
+overflowPolicy: RefreshDuration
+grantedTags: [State.Buff.Ward]
+expirationEffects: [GE_WardExpire]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_WardExpire
+modifiers: [{ attribute: Shield, operation: Override, magnitude: 0 }]

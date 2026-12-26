@@ -1,0 +1,9 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Mend
+# Heals at application (t = 0), then at t = 1, 2, 3: 4 heals of 10, then over.
+duration: 3
+period:
+  period: 1
+  executeOnApplication: true
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: 10 }

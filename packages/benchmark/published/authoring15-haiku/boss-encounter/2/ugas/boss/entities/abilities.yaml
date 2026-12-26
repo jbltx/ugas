@@ -1,0 +1,75 @@
+# Boss
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Awaken
+activationBlockedTags: [State.Boss.Engaged, State.Boss.Enraged]
+effects: [GE_Engaged]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Cleave
+cooldown: GE_CleaveCooldown
+effects:
+  - { effect: GE_CleaveDamage, target: Target }
+  - { effect: GE_CleaveDamageBraced, target: Target }
+  - { effect: GE_Wound, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Venom
+effects: [{ effect: GE_Venom, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Doom
+effects: [{ effect: GE_Doom, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Roar
+activationRequiredTags: [State.Boss.Enraged]
+cooldown: GE_RoarCooldown
+effects: [GE_RoarCleanse]
+---
+# Guardian
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Brace
+cooldown: GE_BraceCooldown
+effects: [GE_Brace]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Intimidate
+effects: [{ effect: GE_Weaken, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Sunder
+effects: [{ effect: GE_Sunder, target: Target }]
+---
+# Mender
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Mend
+cost: GE_MendCost
+effects:
+  - { effect: GE_MendHeal, target: Target }
+  - { effect: GE_MendHealWounded, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Cleanse
+cost: GE_CleanseCost
+cooldown: GE_CleanseCooldown
+effects: [{ effect: GE_Cleanse, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Renew
+cost: GE_RenewCost
+effects: [{ effect: GE_Renew, target: Target }]
+---
+# Striker
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Strike
+effects:
+  - GE_StrikeFury
+  - { effect: GE_StrikeDamage, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Finisher
+cost: GE_FinisherCost
+cooldown: GE_FinisherCooldown
+effects:
+  - { effect: GE_FinisherDamage, target: Target }
+  - { effect: GE_FinisherDamageSundered, target: Target }

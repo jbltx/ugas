@@ -1,0 +1,128 @@
+# Clocks (startup effects)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HealthClock
+durationPolicy: Infinite
+period: 2
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: HealthRegen, source: Source }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HungerClock
+durationPolicy: Infinite
+period: 2
+modifiers:
+  - attribute: Hunger
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: HungerDrain, source: Source, coefficient: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StaminaClock
+durationPolicy: Infinite
+period: 1
+modifiers:
+  - attribute: Stamina
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: StaminaRegen, source: Source }
+---
+# Day and night
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Night
+durationPolicy: Infinite
+executionPolicy: RunInMerge
+grantedTags: [State.Night]
+modifiers:
+  - { attribute: HealthRegen, operation: Add, magnitude: -1 }
+  - { attribute: HungerDrain, operation: Add, magnitude: 2 }
+---
+# Campfire: 10 seconds, Health +3 per tick, Eat gives 35 instead of 20
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CampfireBurn
+duration: 10
+grantedTags: [State.CampfireLit]
+modifiers:
+  - { attribute: HealthRegen, operation: Override, magnitude: 3 }
+  - { attribute: EatBonus, operation: Add, magnitude: 15 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CampfireCost
+modifiers:
+  - { attribute: Wood, operation: Add, magnitude: -4 }
+---
+# Eat
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EatCost
+modifiers:
+  - { attribute: Food, operation: Add, magnitude: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EatHunger
+modifiers:
+  - attribute: Hunger
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: EatBonus, source: Source, preMultiplyAdditive: 20 }
+---
+# Chop
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ChopCost
+modifiers:
+  - { attribute: Stamina, operation: Add, magnitude: -10 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ChopWood
+modifiers:
+  - { attribute: Wood, operation: Add, magnitude: 2 }
+---
+# Mine
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_MineCost
+modifiers:
+  - { attribute: Stamina, operation: Add, magnitude: -15 }
+  - { attribute: Durability, operation: Add, magnitude: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_MineStone
+modifiers:
+  - { attribute: Stone, operation: Add, magnitude: 1 }
+---
+# No Stamina regeneration for 3 seconds after a chop or mine; a new one restarts the 3 seconds
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StaminaRecoveryDelay
+duration: 3
+executionPolicy: RunInMerge
+grantedTags: [State.StaminaRecovering]
+modifiers:
+  - { attribute: StaminaRegen, operation: Override, magnitude: 0 }
+---
+# Sprint
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_SprintCost
+modifiers:
+  - { attribute: Stamina, operation: Add, magnitude: -10 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_SprintActive
+duration: 4
+grantedTags: [State.Sprinting]
+modifiers:
+  - { attribute: StaminaRegen, operation: Override, magnitude: 0 }
+---
+# Craft tool
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CraftCost
+modifiers:
+  - { attribute: Wood, operation: Add, magnitude: -3 }
+  - { attribute: Stone, operation: Add, magnitude: -2 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ToolDurability
+modifiers:
+  - { attribute: Durability, operation: Multiply, magnitude: 0 }
+  - { attribute: Durability, operation: Add, magnitude: 5 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HoldingTool
+durationPolicy: Infinite
+executionPolicy: RunInMerge
+grantedTags: [State.HoldingTool]

@@ -1,0 +1,83 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BossVitals
+# Startup: raises the boss from the 100 default to 5000 Health and MaxHealth.
+# MaxHealth first, so the Health clamp to MaxHealth does not cut the gain.
+modifiers:
+  - { attribute: MaxHealth, operation: Add, magnitude: 4900 }
+  - { attribute: Health, operation: Add, magnitude: 4900 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Engaged
+duration: 20
+grantedTags: [State.Boss.Engaged]
+expirationEffects: [GE_Enraged]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Enraged
+durationPolicy: Infinite
+grantedTags: [State.Boss.Enraged]
+gameplayCues: [GameplayCue.Boss.Enraged]
+# Multiply is applied after the Add modifiers (Weakened), so (40 - 8n) x 1.5.
+modifiers:
+  - { attribute: Might, operation: Multiply, magnitude: 1.5 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CleaveDamage
+applicationBlockedTags: [State.Braced]
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Might, source: Source, coefficient: -1, snapshot: true }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CleaveDamageBraced
+applicationRequiredTags: [State.Braced]
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Might, source: Source, coefficient: -0.5, snapshot: true }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Wound
+duration: 6
+executionPolicy: RunInMerge
+grantedTags: [State.Debuff.Wounded]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CleaveCooldown
+duration: 3
+grantedTags: [Cooldown.Boss.Cleave]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Poison
+# One instance per stack, each on its own timer: 4 damage at t = 1..6.
+duration: 6
+period: 1
+maxInstances: 2
+overflowPolicy: ReplaceOldest
+grantedTags: [State.Debuff.Poisoned]
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: -4 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Doom
+duration: 5
+maxInstances: 1
+# overflowPolicy defaults to Reject: a second Doom changes nothing, the first keeps its timer.
+grantedTags: [State.Debuff.Doom]
+gameplayCues: [GameplayCue.Debuff.Doom]
+expirationEffects: [GE_DoomDetonation]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_DoomDetonation
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: -40 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RoarCooldown
+duration: 10
+grantedTags: [Cooldown.Boss.Roar]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RoarCleanse
+removeEffectsWithTags: [State.Boss.Weakened, State.Boss.Sundered]

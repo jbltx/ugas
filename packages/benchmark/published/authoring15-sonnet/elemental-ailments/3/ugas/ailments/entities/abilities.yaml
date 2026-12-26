@@ -1,0 +1,20 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_FireBolt
+target: Hostile
+effects:
+  - { effect: GE_FireDamage, target: Target }
+  - { effect: GE_Burning, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_FrostBolt
+target: Hostile
+effects:
+  - { effect: GE_FrostDamage, target: Target }
+  - { effect: GE_Chilled, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Spark
+target: Hostile
+effects:
+  - { effect: GE_SparkDamage, target: Target }
+  - { effect: GE_Shocked, target: Target }

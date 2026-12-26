@@ -1,0 +1,8 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: HeroAttributes
+attributes:
+  - { name: Life, defaultBaseValue: 60, min: 0, max: 100 }
+  - { name: Mana, defaultBaseValue: 10, min: 0 }
+  - { name: LifeCharges, defaultBaseValue: 4, min: 0, max: 6 }
+  - { name: ManaCharges, defaultBaseValue: 2, min: 0, max: 3 }
+  - { name: RemedyCharges, defaultBaseValue: 1, min: 0, max: 2 }

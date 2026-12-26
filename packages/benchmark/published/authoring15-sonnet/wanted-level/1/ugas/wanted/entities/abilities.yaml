@@ -1,0 +1,13 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Crime
+effects: [GE_CrimeReward, GE_CrimeHeat3Again, GE_CrimeHeat3, GE_CrimeHeat2, GE_CrimeHeat1, GE_Burn3, GE_Burn2]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Hide
+effects: [GE_Hide]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Bribe
+activationRequiredTags: [State.Heat]
+cost: GE_BribeCost
+effects: [GE_BribeHeat0, GE_BribeHeat1, GE_BribeHeat2, GE_Burn2]

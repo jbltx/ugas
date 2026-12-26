@@ -1,0 +1,35 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickUp
+activationBlockedTags: [State.Carrying]
+tasks:
+  - { type: ApplyEffectToOwner, params: { effectClass: GE_PickUpTip } }
+  - { type: ApplyEffectToOwner, params: { effectClass: GE_Ride } }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_DropOff
+activationRequiredTags: [State.Carrying]
+tasks:
+  - { type: ApplyEffectToOwner, params: { effectClass: GE_DropOffFare } }
+  - { type: ApplyEffectToOwner, params: { effectClass: GE_DropOffClear } }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_NearMiss
+tasks:
+  - { type: ApplyEffectToOwner, params: { effectClass: GE_NearMiss } }
+  - { type: ApplyEffectToOwner, params: { effectClass: GE_ComboWindow } }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Crash
+effects: [GE_Crash]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Boost
+activationBlockedTags: [State.Refuelling]
+cost: GE_BoostCost
+cooldown: GE_BoostCooldown
+effects: [GE_Boost]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Refuel
+activationBlockedTags: [State.Boosting, State.Refuelling]
+effects: [GE_Refuel]

@@ -1,0 +1,400 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 124,
+    "tool_calls": 17,
+    "turns": 11,
+    "unreadable_lines": 0,
+    "writes": 5
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 117548,
+  "events": [
+    {
+      "context_tokens": 21195,
+      "kind": "turn",
+      "t_ms": 1710,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 2389,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 25081,
+      "kind": "turn",
+      "t_ms": 25321,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/advanced-effects.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 25620,
+      "tool": "Read",
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": "^##",
+      "duration_ms": 27,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 26132,
+      "tool": "Grep",
+      "turn": 2
+    },
+    {
+      "context_tokens": 33113,
+      "kind": "turn",
+      "t_ms": 27641,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": "(Required|Blocked|required|blocked|Tags`|removeEffects|expiration|reapplied|Refresh|period|Infinite|durationPolicy)",
+      "duration_ms": 16,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 28786,
+      "tool": "Grep",
+      "turn": 3
+    },
+    {
+      "context_tokens": 34932,
+      "kind": "turn",
+      "t_ms": 30092,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 30886,
+      "tool": "Read",
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 31662,
+      "tool": "Read",
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 32417,
+      "tool": "Read",
+      "turn": 4
+    },
+    {
+      "context_tokens": 42215,
+      "kind": "turn",
+      "t_ms": 37508,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 5
+    },
+    {
+      "category": "read",
+      "detail": "(?i)(conditional|per tick|each tick|gate|periodic.*tag|tag.*periodic|aligned|clock)",
+      "duration_ms": 18,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 38508,
+      "tool": "Grep",
+      "turn": 5
+    },
+    {
+      "context_tokens": 44383,
+      "kind": "turn",
+      "t_ms": 40075,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 6
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/patterns.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 40075,
+      "tool": "Read",
+      "turn": 6
+    },
+    {
+      "context_tokens": 46453,
+      "kind": "turn",
+      "t_ms": 83983,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 7
+    },
+    {
+      "category": "read",
+      "detail": "(postMultiplyAdditive|preMultiplyAdditive|snapshot|backingAttribute|coefficient|startupEffects|operation:)",
+      "duration_ms": 20,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 85209,
+      "tool": "Grep",
+      "turn": 7
+    },
+    {
+      "context_tokens": 58149,
+      "kind": "turn",
+      "t_ms": 94367,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 8
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p \"<workdir>/ugas/survival/entities\" && echo ok",
+      "duration_ms": 117,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 94816,
+      "tool": "Bash",
+      "turn": 8
+    },
+    {
+      "context_tokens": 60718,
+      "kind": "turn",
+      "t_ms": 97613,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 9
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/survival/entities/attributes.yaml",
+      "preview": 0,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 97613,
+      "tool": "Write",
+      "turn": 9
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/survival/entities/tags.yaml",
+      "preview": 1,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 98469,
+      "tool": "Write",
+      "turn": 9
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/survival/entities/effects.yaml",
+      "preview": 2,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 106435,
+      "tool": "Write",
+      "turn": 9
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/survival/entities/abilities.yaml",
+      "preview": 3,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 109165,
+      "tool": "Write",
+      "turn": 9
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/survival/entities/controller.yaml",
+      "preview": 4,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 110247,
+      "tool": "Write",
+      "turn": 9
+    },
+    {
+      "context_tokens": 66245,
+      "kind": "turn",
+      "t_ms": 111822,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 10
+    },
+    {
+      "category": "run",
+      "detail": "python3 .claude/skills/ugas-schema-author/scripts/validate_dir.py ugas/survival/entities",
+      "duration_ms": 269,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 112132,
+      "tool": "Bash",
+      "turn": 10
+    },
+    {
+      "context_tokens": 66596,
+      "kind": "turn",
+      "t_ms": 114192,
+      "text_chars": 2062,
+      "thinking": true,
+      "turn": 11
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 117548,
+      "turns": 19
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": [
+    {
+      "bytes": 938,
+      "cut": false,
+      "lines": 14,
+      "path": "ugas/survival/entities/attributes.yaml",
+      "scrubbed": false,
+      "sha256": "d59a3228ddde051f9bbc522ff807e6792f5e8b05d58479be0f2b30ff164986ee",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: SurvivorAttributes\nattributes:\n  - { name: Health, defaultBaseValue: 50, min: 0, max: 100, category: Resource }\n  - { name: Hunger, defaultBaseValue: 60, min: 0, max: 100, category: Resource }\n  - { name: Stamina, defaultBaseValue: 100, min: 0, max: 100, category: Resource }\n  - { name: Wood, defaultBaseValue: 0, min: 0, category: Resource }\n  - { name: Stone, defaultBaseValue: 0, min: 0, category: Resource }\n  - { name: Food, defaultBaseValue: 2, min: 0, category: Resource }\n  - { name: Durability, defaultBaseValue: 0, min: 0, category: Resource }\n  # Meta flags driven by lasting effects; periodic ticks read them when they fire.\n  - { name: Night, defaultBaseValue: 0, min: 0, max: 1, category: Meta }\n  - { name: Warmth, defaultBaseValue: 1, min: 0, max: 3, category: Meta }\n  - { name: Busy, defaultBaseValue: 0, min: 0, max: 1, category: Meta }\n"
+    },
+    {
+      "bytes": 181,
+      "cut": false,
+      "lines": 7,
+      "path": "ugas/survival/entities/tags.yaml",
+      "scrubbed": false,
+      "sha256": "983256add433a69980d8c114321c44e058880651595e4fd88b88b63a3ef81ba2",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json\ntags:\n  - State.Sprinting\n  - State.Night\n  - State.CampfireLit\n  - State.HoldingTool\n  - State.Recovering\n"
+    },
+    {
+      "bytes": 5005,
+      "cut": false,
+      "lines": 125,
+      "path": "ugas/survival/entities/effects.yaml",
+      "scrubbed": false,
+      "sha256": "533a3266e5494794cb69ed79dc3243eed7876806ce8569a660d47fef6c58d92b",
+      "text": "# Costs and yields (instant)\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ChopCost\nmodifiers: [{ attribute: Stamina, operation: Add, magnitude: -10 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ChopYield\nmodifiers: [{ attribute: Wood, operation: Add, magnitude: 2 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_MineCost\nmodifiers:\n  - { attribute: Stamina, operation: Add, magnitude: -15 }\n  - { attribute: Durability, operation: Add, magnitude: -1 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_StoneYield\nmodifiers: [{ attribute: Stone, operation: Add, magnitude: 1 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_SprintCost\nmodifiers: [{ attribute: Stamina, operation: Add, magnitude: -10 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_CraftCost\nmodifiers:\n  - { attribute: Wood, operation: Add, magnitude: -3 }\n  - { attribute: Stone, operation: Add, magnitude: -2 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_CampfireCost\nmodifiers: [{ attribute: Wood, operation: Add, magnitude: -4 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_EatCost\nmodifiers: [{ attribute: Food, operation: Add, magnitude: -1 }]\n---\n# Eating: +35 while a campfire burns, otherwise +20\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_EatBase\napplicationBlockedTags: [State.CampfireLit]\nmodifiers: [{ attribute: Hunger, operation: Add, magnitude: 20 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_EatCampfire\napplicationRequiredTags: [State.CampfireLit]\nmodifiers: [{ attribute: Hunger, operation: Add, magnitude: 35 }]\n---\n# Tool: durability set to 5 (instant), and the tag held once (merged)\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ToolDurability\nmodifiers: [{ attribute: Durability, operation: Override, magnitude: 5 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HoldingTool\ndurationPolicy: Infinite\nexecutionPolicy: RunInMerge\ngrantedTags: [State.HoldingTool]\n---\n# Sprint: 4 seconds of State.Sprinting; Busy stops stamina regen\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Sprinting\nduration: 4\ngrantedTags: [State.Sprinting]\nmodifiers: [{ attribute: Busy, operation: Override, magnitude: 1 }]\n---\n# 3 seconds after each chop or mine; RunInMerge restarts the 3 seconds on each new action\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_ActionRecovery\nduration: 3\nexecutionPolicy: RunInMerge\ngrantedTags: [State.Recovering]\nmodifiers: [{ attribute: Busy, operation: Override, magnitude: 1 }]\n---\n# Campfire: 10 seconds; Warmth is 3 while it burns\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_CampfireLit\nduration: 10\ngrantedTags: [State.CampfireLit]\nmodifiers: [{ attribute: Warmth, operation: Override, magnitude: 3 }]\n---\n# Night: until daybreak. Night flag on; Warmth drops by 1 (base 1 -> 0) unless a campfire overrides it\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Night\ndurationPolicy: Infinite\nexecutionPolicy: RunInMerge\ngrantedTags: [State.Night]\nmodifiers:\n  - { attribute: Night, operation: Add, magnitude: 1 }\n  - { attribute: Warmth, operation: Add, magnitude: -1 }\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Daybreak\nremoveEffectsWithTags: [State.Night]\n---\n# Clock (startup effects, applied at t = 0)\n# Hunger: -2 every 2 s by day, -4 at night (Night flag 0 or 1: -2 - 2 * Night)\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HungerTick\ndurationPolicy: Infinite\nperiod: 2\nmodifiers:\n  - attribute: Hunger\n    operation: Add\n    magnitude: { type: AttributeBased, backingAttribute: Night, source: Target, coefficient: -2, postMultiplyAdditive: -2 }\n---\n# Health: +3 every 2 s while a campfire burns, +1 by day, 0 at night (Warmth is 3, 1 or 0)\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_HealthTick\ndurationPolicy: Infinite\nperiod: 2\nmodifiers:\n  - attribute: Health\n    operation: Add\n    magnitude: { type: AttributeBased, backingAttribute: Warmth, source: Target, coefficient: 1 }\n---\n# Stamina: +5 every 1 s; 0 while Busy (sprinting or within 3 s of a chop or mine)\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_StaminaRegen\ndurationPolicy: Infinite\nperiod: 1\nmodifiers:\n  - attribute: Stamina\n    operation: Add\n    magnitude: { type: AttributeBased, backingAttribute: Busy, source: Target, coefficient: -5, postMultiplyAdditive: 5 }\n"
+    },
+    {
+      "bytes": 1463,
+      "cut": false,
+      "lines": 44,
+      "path": "ugas/survival/entities/abilities.yaml",
+      "scrubbed": false,
+      "sha256": "7f64969b19badaa1e7af4bdeeabed9bf6d4d8d112f327980abf619448c35bdfc",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Eat\ncost: GE_EatCost\neffects: [GE_EatBase, GE_EatCampfire]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Chop\ncost: GE_ChopCost\nactivationBlockedTags: [State.Sprinting]\neffects: [GE_ChopYield, GE_ActionRecovery]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Mine\nactivationRequiredTags: [State.HoldingTool]\nactivationBlockedTags: [State.Sprinting]\ncost: GE_MineCost\neffects: [GE_StoneYield, GE_ActionRecovery]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Sprint\ncost: GE_SprintCost\nactivationBlockedTags: [State.Sprinting, State.Night]\neffects: [GE_Sprinting]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_CraftTool\ncost: GE_CraftCost\neffects: [GE_ToolDurability, GE_HoldingTool]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_BuildCampfire\ncost: GE_CampfireCost\nactivationBlockedTags: [State.CampfireLit]\neffects: [GE_CampfireLit]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Nightfall\nactivationBlockedTags: [State.Night]\neffects: [GE_Night]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Daybreak\nactivationRequiredTags: [State.Night]\neffects: [GE_Daybreak]\n"
+    },
+    {
+      "bytes": 307,
+      "cut": false,
+      "lines": 5,
+      "path": "ugas/survival/entities/controller.yaml",
+      "scrubbed": false,
+      "sha256": "595a3c437513294588c3dcbbf42e96d76dfe621d50bb9ea39ee77d71977adab8",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Survivor\nattributeSets: [SurvivorAttributes]\nabilities: [GA_Eat, GA_Chop, GA_Mine, GA_Sprint, GA_CraftTool, GA_BuildCampfire, GA_Nightfall, GA_Daybreak]\nstartupEffects: [GE_HungerTick, GE_HealthTick, GE_StaminaRegen]\n"
+    }
+  ]
+}

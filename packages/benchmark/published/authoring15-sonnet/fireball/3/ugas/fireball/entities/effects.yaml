@@ -1,0 +1,12 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FireballCost
+modifiers: [{ attribute: Mana, operation: Add, magnitude: -30 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FireballCooldown
+duration: 4
+grantedTags: [Cooldown.Ability.Fireball]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FireballDamage
+modifiers: [{ attribute: Health, operation: Add, magnitude: -40 }]

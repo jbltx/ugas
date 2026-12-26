@@ -1,0 +1,6 @@
+# Engine seam: while the target has State.Shocked, this damage is +50%
+# (15 instead of 10). Data cannot express that tag-conditional multiplier.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FrostBoltDamage
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: -10 }

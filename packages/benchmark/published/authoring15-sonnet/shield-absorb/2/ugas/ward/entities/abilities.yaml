@@ -1,0 +1,9 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Bolt
+target: Hostile
+effects:
+  - { effect: GE_BoltHit, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Ward
+effects: [GE_WardShield, GE_WardTimer]

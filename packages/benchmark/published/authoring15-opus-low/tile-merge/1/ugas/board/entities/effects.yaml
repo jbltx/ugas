@@ -1,0 +1,82 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_SpawnCost
+modifiers: [{ attribute: Space, operation: Add, magnitude: -1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Spawn
+modifiers: [{ attribute: Tier1, operation: Add, magnitude: 1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EndCombo
+removeEffectsWithTags: [State.Board.Combo]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge1Cost
+modifiers: [{ attribute: Tier1, operation: Add, magnitude: -2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge2Cost
+modifiers: [{ attribute: Tier2, operation: Add, magnitude: -2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge3Cost
+modifiers: [{ attribute: Tier3, operation: Add, magnitude: -2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge1
+modifiers:
+  - { attribute: Tier2, operation: Add, magnitude: 1 }
+  - { attribute: Space, operation: Add, magnitude: 1 }
+  - { attribute: Score, operation: Add, magnitude: 4 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge2
+modifiers:
+  - { attribute: Tier3, operation: Add, magnitude: 1 }
+  - { attribute: Space, operation: Add, magnitude: 1 }
+  - { attribute: Score, operation: Add, magnitude: 9 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Merge3
+modifiers:
+  - { attribute: Space, operation: Add, magnitude: 1 }
+  - { attribute: Score, operation: Add, magnitude: 20 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Won
+durationPolicy: Infinite
+maxInstances: 1
+grantedTags: [State.Board.Won]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ComboBonus
+applicationRequiredTags: [State.Board.Combo]
+modifiers: [{ attribute: Score, operation: Add, magnitude: 5 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Combo
+duration: 3
+maxInstances: 1
+overflowPolicy: RefreshDuration
+grantedTags: [State.Board.Combo]
+gameplayCues: [GameplayCue.Board.Combo]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ClearCost
+modifiers: [{ attribute: Score, operation: Add, magnitude: -10 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ClearCooldown
+duration: 5
+grantedTags: [Cooldown.Clear]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ClearFreeSpace
+modifiers:
+  - attribute: Space
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Tier1, source: Target, coefficient: 1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ClearTier1
+modifiers: [{ attribute: Tier1, operation: Override, magnitude: 0 }]

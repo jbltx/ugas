@@ -1,0 +1,29 @@
+# Pot abilities. A cook at the pot triggers them.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_StartCooking
+target: Any
+activationBlockedTags: [State.Cooking, State.Cooked, State.Burnt]
+effects:
+  - GE_Cooking
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_TakeOff
+target: Any
+activationRequiredTags: [State.Cooked]
+activationBlockedTags: [State.Burnt]
+effects:
+  - GE_StopBurnTimer
+  - GE_TakenOff
+---
+# Serve: needs a cooked pot on the stove or taken off. The serving pass (the Target,
+# nearest in range) gains 20 Score; the pot goes back to raw with Progress 0.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Serve
+target: Any
+maxRange: 2
+activationRequiredTags: [State.Cooked]
+activationBlockedTags: [State.Burnt]
+effects:
+  - GE_ServeCleanup
+  - GE_ReturnRaw
+  - { effect: GE_ServeScore, target: Target }

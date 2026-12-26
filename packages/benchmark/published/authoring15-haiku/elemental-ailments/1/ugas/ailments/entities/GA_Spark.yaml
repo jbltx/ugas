@@ -1,0 +1,7 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Spark
+target: Hostile
+effects:
+  - { effect: GE_SparkDamage, target: Target }
+  - { effect: GE_SparkDamageShocked, target: Target }
+  - { effect: GE_Shock, target: Target }

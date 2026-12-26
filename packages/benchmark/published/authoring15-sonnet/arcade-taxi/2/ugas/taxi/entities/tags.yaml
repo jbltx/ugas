@@ -1,0 +1,9 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+tags:
+  - { tag: State.Carrying, description: The cab carries a passenger, allowMultiple: false }
+  - { tag: State.Boosting, description: The cab is boosting, allowMultiple: false }
+  - { tag: State.Refuelling, description: The cab is refuelling, allowMultiple: false }
+  - { tag: Cooldown.Ability.Boost, description: Boost is on cooldown, allowMultiple: false }
+  - { tag: Effect.Combo.Timer, description: Label of the combo expiry timer effect, allowMultiple: false }
+  - { tag: GameplayCue.Cab.Boost, description: Looping boost cue, allowMultiple: false }
+  - { tag: GameplayCue.Cab.Fare, description: Burst cue fired on each drop off, allowMultiple: false }

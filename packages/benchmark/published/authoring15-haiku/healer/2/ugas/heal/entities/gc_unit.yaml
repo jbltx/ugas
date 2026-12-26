@@ -1,0 +1,5 @@
+# A healer unit. Team and position are assigned by the arena, so they are not written here.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Unit
+attributeSets: [UnitAttributes]
+abilities: [GA_Heal]

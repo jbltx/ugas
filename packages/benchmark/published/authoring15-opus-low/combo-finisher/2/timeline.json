@@ -1,0 +1,146 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 21,
+    "tool_calls": 5,
+    "turns": 6,
+    "unreadable_lines": 0,
+    "writes": 0
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 22098,
+  "events": [
+    {
+      "context_tokens": 19934,
+      "kind": "turn",
+      "t_ms": 825,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 825,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 23387,
+      "kind": "turn",
+      "t_ms": 2090,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": "activationRequiredTags|activationBlockedTags|removeEffectsWithTags|maxValue|max:",
+      "duration_ms": 26,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 3098,
+      "tool": "Grep",
+      "turn": 2
+    },
+    {
+      "context_tokens": 24477,
+      "kind": "turn",
+      "t_ms": 5543,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/advanced-effects.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 6014,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "context_tokens": 25029,
+      "kind": "turn",
+      "t_ms": 7100,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 7750,
+      "tool": "Read",
+      "turn": 4
+    },
+    {
+      "context_tokens": 25544,
+      "kind": "turn",
+      "t_ms": 15375,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 5
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p ugas/combo/entities && cd ugas/combo/entities && S=https://ugas.jbltx.com/v1.0.0-draft.37/schemas cat > attributes.yaml <<EOF \\$schema: $S/attribute_set.json name: FighterAttributes attributes: - { name: MaxHealth, defaultBaseValue [cut: 1777 more characters]",
+      "duration_ms": 320,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 15375,
+      "tool": "Bash",
+      "turn": 5
+    },
+    {
+      "context_tokens": 26811,
+      "kind": "turn",
+      "t_ms": 22095,
+      "text_chars": 1797,
+      "thinking": false,
+      "turn": 6
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 22098,
+      "turns": 7
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": []
+}

@@ -1,0 +1,6 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Staff
+# Lasts while the staff is held: applied by whatever gives the staff, removed when it is dropped.
+durationPolicy: Infinite
+modifiers:
+  - { attribute: SpellPower, operation: Add, magnitude: 10 }

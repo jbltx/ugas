@@ -1,0 +1,23 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickupGrowth
+activationBlockedTags: [Form.Big]
+effects: [GE_Big]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickupBlaster
+activationBlockedTags: [Form.Blaster]
+effects: [GE_Big, GE_Blaster]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickupStar
+effects: [GE_Invincible]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_HazardHit
+activationBlockedTags: [State.Invincible, State.Grace]
+effects: [GE_HitLoseLife, GE_HitBigToSmall, GE_HitBlasterToBig, GE_Grace]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Shot
+activationRequiredTags: [Form.Blaster]
+cooldown: GE_ShotCooldown

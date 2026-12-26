@@ -1,0 +1,91 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Awaken
+target: SelfOnly
+# Refused while engaged or enraged. The Engaged effect enrages the boss when its 20 seconds run out.
+activationBlockedTags: [State.Boss.Engaged, State.Boss.Enraged]
+effects: [GE_Engaged]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Cleave
+target: Hostile
+cooldown: GE_CleaveCooldown
+effects:
+  - { effect: GE_CleaveDamage, target: Target }
+  - { effect: GE_CleaveDamageBraced, target: Target }
+  - { effect: GE_Wound, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Venom
+target: Hostile
+effects:
+  - { effect: GE_Poison, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Doom
+target: Hostile
+effects:
+  - { effect: GE_Doom, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Roar
+target: SelfOnly
+activationRequiredTags: [State.Boss.Enraged]
+cooldown: GE_RoarCooldown
+effects: [GE_RoarCleanse]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Brace
+target: SelfOnly
+cooldown: GE_BraceCooldown
+effects: [GE_Braced]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Intimidate
+target: Hostile
+effects:
+  - { effect: GE_Weakened, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Sunder
+target: Hostile
+effects:
+  - { effect: GE_Sundered, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Mend
+target: Allied
+cost: GE_MendCost
+effects:
+  - { effect: GE_MendHeal, target: Target }
+  - { effect: GE_MendHealWounded, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Cleanse
+target: Allied
+cost: GE_CleanseCost
+cooldown: GE_CleanseCooldown
+effects:
+  - { effect: GE_Cleanse, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Renew
+target: Allied
+cost: GE_RenewCost
+effects:
+  - { effect: GE_Renew, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Strike
+target: Hostile
+effects:
+  - { effect: GE_StrikeDamage, target: Target }
+  - GE_StrikeFury
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Finisher
+target: Hostile
+cost: GE_FinisherCost
+cooldown: GE_FinisherCooldown
+effects:
+  - { effect: GE_FinisherDamage, target: Target }
+  - { effect: GE_FinisherDamageSundered, target: Target }

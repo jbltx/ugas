@@ -1,0 +1,9 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+tags:
+  - State.Cooking
+  - State.Cooked
+  - State.Burnt
+  - State.Carrying
+  - Cooldown.Ability.Chop
+  - Cooldown.Ability.Dash
+  - Effect.Timer.Burn

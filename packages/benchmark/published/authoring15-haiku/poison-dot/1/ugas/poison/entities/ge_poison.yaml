@@ -1,0 +1,11 @@
+# 8 damage every 1 second for 10 seconds: ticks at t = 1 … 10 (10 ticks, 80 total).
+# No maxInstances, so each application is its own instance with its own timer (stacking).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Poison
+durationPolicy: HasDuration
+duration: 10
+period: 1
+executionPolicy: RunInParallel
+grantedTags: [State.Debuff.Poisoned]
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: -8 }

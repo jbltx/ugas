@@ -1,0 +1,30 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_LifeFlask
+target: SelfOnly
+cost: GE_LifeFlaskCost
+activationBlockedTags: [State.Flask.Life, State.Exhausted]
+effects: [GE_LifeFlaskHeal]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_ManaFlask
+target: SelfOnly
+cost: GE_ManaFlaskCost
+activationBlockedTags: [State.Exhausted]
+effects: [GE_ManaFlaskRegen]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_RemedyFlask
+target: SelfOnly
+cost: GE_RemedyCost
+activationBlockedTags: [State.Exhausted]
+effects: [GE_RemedyCleanse, GE_RemedyBuff]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Hit
+target: SelfOnly
+effects: [GE_HitDamage, GE_Bleed]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Kill
+target: SelfOnly
+effects: [GE_KillReward]

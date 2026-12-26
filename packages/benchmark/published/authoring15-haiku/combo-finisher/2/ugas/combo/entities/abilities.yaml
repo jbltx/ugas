@@ -1,0 +1,19 @@
+# Opener: free, no cooldown; blocked while the finisher is on cooldown.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Opener
+target: Hostile
+activationBlockedTags: [Cooldown.Ability.Finisher]
+effects:
+  - { effect: GE_OpenerHit, target: Target }
+  - GE_ComboWindow
+---
+# Finisher: needs the combo window open and 30 Energy; 4 second cooldown; closes the window.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Finisher
+target: Hostile
+activationRequiredTags: [State.ComboWindow]
+cost: GE_FinisherCost
+cooldown: GE_FinisherCooldown
+effects:
+  - { effect: GE_FinisherHit, target: Target }
+  - GE_ComboClose

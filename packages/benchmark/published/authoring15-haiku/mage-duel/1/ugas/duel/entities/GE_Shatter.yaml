@@ -1,0 +1,6 @@
+# Lands only on a target with at least one State.Debuff tag (hierarchical match: any child debuff counts).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Shatter
+applicationRequiredTags: [State.Debuff]
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: -25 }

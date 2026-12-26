@@ -1,0 +1,9 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Finisher
+target: Hostile
+activationRequiredTags: [State.ComboWindow]
+cost: GE_FinisherCost
+cooldown: GE_FinisherCooldown
+effects:
+  - { effect: GE_FinisherHit, target: Target }
+  - GE_ComboClose

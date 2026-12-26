@@ -1,0 +1,9 @@
+# Hero attributes: life, mana and the three flask charge pools.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: HeroAttributes
+attributes:
+  - { name: Life, defaultBaseValue: 60, min: 0, max: 100, category: Resource }
+  - { name: Mana, defaultBaseValue: 10, min: 0, category: Resource }
+  - { name: LifeCharges, defaultBaseValue: 4, min: 0, max: 6, category: Resource }
+  - { name: ManaCharges, defaultBaseValue: 2, min: 0, max: 3, category: Resource }
+  - { name: RemedyCharges, defaultBaseValue: 1, min: 0, max: 2, category: Resource }

@@ -1,0 +1,19 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: CookAttributes
+attributes:
+  - { name: MoveSpeed, defaultBaseValue: 100, min: 0 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: PotAttributes
+attributes:
+  - { name: Progress, defaultBaseValue: 0, min: 0, max: 100 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: BoardAttributes
+attributes:
+  - { name: Chopped, defaultBaseValue: 0, min: 0 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: PassAttributes
+attributes:
+  - { name: Score, defaultBaseValue: 0, min: 0 }

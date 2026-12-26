@@ -1,0 +1,46 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_MendCost
+modifiers:
+  - { attribute: Mana, operation: Add, magnitude: -10 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_MendHeal
+applicationBlockedTags: [State.Debuff.Wounded]
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: 30 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_MendHealWounded
+applicationRequiredTags: [State.Debuff.Wounded]
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: 15 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CleanseCost
+modifiers:
+  - { attribute: Mana, operation: Add, magnitude: -15 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CleanseCooldown
+duration: 4
+grantedTags: [Cooldown.Mender.Cleanse]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Cleanse
+removeEffectsWithTags: [State.Debuff.Poisoned, State.Debuff.Wounded]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RenewCost
+modifiers:
+  - { attribute: Mana, operation: Add, magnitude: -20 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Renew
+# 5 heals of 5 at t = 1..5. RunInMerge extends the one instance, so the heal rhythm
+# stays counted from the Renew that started it.
+duration: 5
+period: 1
+executionPolicy: RunInMerge
+grantedTags: [State.Buff.Renew]
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: 5 }

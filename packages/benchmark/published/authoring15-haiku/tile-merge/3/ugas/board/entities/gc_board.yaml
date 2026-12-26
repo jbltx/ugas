@@ -1,0 +1,9 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Board
+attributeSets: [BoardAttributes]
+abilities:
+  - GA_Spawn
+  - GA_Merge1
+  - GA_Merge2
+  - GA_Merge3
+  - GA_Clear

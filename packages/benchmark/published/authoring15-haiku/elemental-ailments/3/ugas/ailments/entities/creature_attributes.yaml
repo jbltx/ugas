@@ -1,0 +1,6 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: CreatureAttributes
+attributes:
+  - { name: Health, defaultBaseValue: 100, min: 0, max: MaxHealth }
+  - { name: MaxHealth, defaultBaseValue: 100, min: 0 }
+  - { name: MoveSpeed, defaultBaseValue: 100, min: 0 }

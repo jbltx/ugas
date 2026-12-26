@@ -1,0 +1,88 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Awaken
+activationBlockedTags: [State.Boss.Engaged, State.Boss.Enraged]
+effects: [GE_Engaged]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Cleave
+target: Hostile
+cooldown: GE_CleaveCooldown
+tasks:
+  - type: ApplyEffectToTarget
+    params: { effectClass: GE_CleaveDamage, excludeTags: [State.Braced] }
+  - type: ApplyEffectToTarget
+    params: { effectClass: GE_CleaveDamageBraced, requireTags: [State.Braced] }
+  - type: ApplyEffectToTarget
+    params: { effectClass: GE_Wounded }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Venom
+target: Hostile
+effects: [{ effect: GE_Poison, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Doom
+target: Hostile
+effects: [{ effect: GE_Doom, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Roar
+activationRequiredTags: [State.Boss.Enraged]
+cooldown: GE_RoarCooldown
+effects: [GE_Roar]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Brace
+cooldown: GE_BraceCooldown
+effects: [GE_Braced]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Intimidate
+target: Hostile
+effects: [{ effect: GE_Weakened, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Sunder
+target: Hostile
+effects: [{ effect: GE_Sundered, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Mend
+target: Allied
+cost: GE_MendCost
+tasks:
+  - type: ApplyEffectToTarget
+    params: { effectClass: GE_MendHeal, excludeTags: [State.Debuff.Wounded] }
+  - type: ApplyEffectToTarget
+    params: { effectClass: GE_MendHealWounded, requireTags: [State.Debuff.Wounded] }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Cleanse
+target: Allied
+cost: GE_CleanseCost
+cooldown: GE_CleanseCooldown
+effects: [{ effect: GE_Cleanse, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Renew
+target: Allied
+cost: GE_RenewCost
+effects: [{ effect: GE_Renew, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Strike
+target: Hostile
+effects:
+  - { effect: GE_StrikeDamage, target: Target }
+  - GE_StrikeFury
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Finisher
+target: Hostile
+cost: GE_FinisherCost
+cooldown: GE_FinisherCooldown
+tasks:
+  - type: ApplyEffectToTarget
+    params: { effectClass: GE_FinisherDamage, excludeTags: [State.Boss.Sundered] }
+  - type: ApplyEffectToTarget
+    params: { effectClass: GE_FinisherDamageSundered, requireTags: [State.Boss.Sundered] }

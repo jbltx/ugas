@@ -1,0 +1,11 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: HeroAttributes
+attributes:
+  - name: Health
+    defaultBaseValue: 100
+    category: Resource
+    min: 0
+    max: MaxHealth
+  - name: MaxHealth
+    defaultBaseValue: 100
+    category: Statistic

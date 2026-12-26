@@ -1,0 +1,46 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Braced
+duration: 4
+grantedTags: [State.Braced]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BraceCooldown
+duration: 8
+grantedTags: [Cooldown.Guardian.Brace]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Weakened
+duration: 10
+maxInstances: 3
+overflowPolicy: RefreshDuration
+grantedTags: [State.Boss.Weakened]
+modifiers: [{ attribute: Might, operation: Add, magnitude: -8 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Sundered
+duration: 6
+executionPolicy: RunInMerge
+grantedTags: [State.Boss.Sundered]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Brace
+target: SelfOnly
+cooldown: GE_BraceCooldown
+effects: [GE_Braced]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Intimidate
+target: Hostile
+effects:
+  - { effect: GE_Weakened, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Sunder
+target: Hostile
+effects:
+  - { effect: GE_Sundered, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Guardian
+attributeSets: [HealthAttributes]
+abilities: [GA_Brace, GA_Intimidate, GA_Sunder]

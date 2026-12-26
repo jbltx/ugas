@@ -1,0 +1,18 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+tags:
+  - State.Boss.Engaged
+  - State.Boss.Enraged
+  - State.Boss.Weakened
+  - State.Boss.Sundered
+  - State.Debuff.Wounded
+  - State.Debuff.Poisoned
+  - State.Debuff.Doom
+  - State.Braced
+  - State.Buff.Renew
+  - Cooldown.Boss.Cleave
+  - Cooldown.Boss.Roar
+  - Cooldown.Guardian.Brace
+  - Cooldown.Mender.Cleanse
+  - Cooldown.Striker.Finisher
+  - GameplayCue.Boss.Enraged
+  - GameplayCue.Debuff.Doom

@@ -1,0 +1,15 @@
+# One burning stack. Up to 3 stacks run on their own timers. A fire bolt on a
+# target already at 3 stacks uses RefreshDuration: every stack restarts to
+# 4 seconds from that bolt (and no stack is added).
+# Engine seam: while the target has State.Shocked, each tick deals 6 instead of 4
+# (+50% from every source). Data cannot express that tag-conditional multiplier.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Burning
+duration: 4
+period: 1
+maxInstances: 3
+overflowPolicy: RefreshDuration
+grantedTags: [State.Burning]
+applicationBlockedTags: [Immunity.Fire, State.Chilled]
+modifiers:
+  - { attribute: Health, operation: Add, magnitude: -4 }

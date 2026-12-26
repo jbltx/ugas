@@ -1,0 +1,26 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_OpenerHit
+modifiers: [{ attribute: Health, operation: Add, magnitude: -10 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ComboWindow
+duration: 2
+executionPolicy: RunInMerge
+grantedTags: [State.ComboWindow]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FinisherCost
+modifiers: [{ attribute: Energy, operation: Add, magnitude: -30 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FinisherCooldown
+duration: 4
+grantedTags: [Cooldown.Ability.Finisher]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FinisherHit
+modifiers: [{ attribute: Health, operation: Add, magnitude: -40 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ComboClose
+removeEffectsWithTags: [State.ComboWindow]

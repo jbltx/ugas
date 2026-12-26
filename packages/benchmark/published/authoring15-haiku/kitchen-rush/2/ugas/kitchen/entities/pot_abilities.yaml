@@ -1,0 +1,21 @@
+# Pot abilities. A cook at the pot triggers them; they run on the pot.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_StartCooking
+activationBlockedTags: [State.Cooking, State.Cooked, State.Burnt]
+effects: [GE_Cooking]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_TakeOff
+activationRequiredTags: [State.Cooked]
+activationBlockedTags: [State.Burnt]
+effects: [GE_TakeOff]
+---
+# Serve: the pot is the owner; the serving pass is the activation target.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Serve
+target: Any
+activationRequiredTags: [State.Cooked]
+activationBlockedTags: [State.Burnt]
+effects:
+  - GE_ServeReset
+  - { effect: GE_Score, target: Target }

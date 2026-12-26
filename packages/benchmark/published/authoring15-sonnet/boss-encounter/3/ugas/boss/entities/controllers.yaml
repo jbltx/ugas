@@ -1,0 +1,24 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Boss
+attributeSets:
+  - name: HealthAttributes
+    attributes:
+      - { name: MaxHealth, baseValue: 5000 }
+      - { name: Health, baseValue: 5000 }
+  - BossAttributes
+abilities: [GA_Awaken, GA_Cleave, GA_Venom, GA_Doom, GA_Roar]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Guardian
+attributeSets: [HealthAttributes]
+abilities: [GA_Brace, GA_Intimidate, GA_Sunder]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Mender
+attributeSets: [HealthAttributes, MenderAttributes]
+abilities: [GA_Mend, GA_Cleanse, GA_Renew]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Striker
+attributeSets: [HealthAttributes, StrikerAttributes]
+abilities: [GA_Strike, GA_Finisher]

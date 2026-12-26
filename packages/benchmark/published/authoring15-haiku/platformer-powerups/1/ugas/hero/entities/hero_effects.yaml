@@ -1,0 +1,51 @@
+# Form effects: a blaster holds GE_Big and GE_Blaster; a big hero holds GE_Big only.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Big
+durationPolicy: Infinite
+executionPolicy: RunInMerge
+grantedTags: [Form.Big]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Blaster
+durationPolicy: Infinite
+executionPolicy: RunInMerge
+grantedTags: [Form.Blaster]
+---
+# Star: restarts 6 s on each pickup (RunInMerge extends the end to now + 6).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Invincible
+duration: 6
+executionPolicy: RunInMerge
+grantedTags: [State.Invincible]
+---
+# Grace after a hit: 2 s.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Grace
+duration: 2
+executionPolicy: RunInMerge
+grantedTags: [State.Grace]
+---
+# Shot cooldown: 0.5 s.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ShotCooldown
+duration: 0.5
+executionPolicy: RunInMerge
+grantedTags: [Cooldown.Ability.Shot]
+---
+# Hit steps. GA_HazardHit lists them in the order: lose life, big to small, blaster to big.
+# Each is tested when applied, so an earlier step that removes a form cannot let a later one match.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HitLoseLife
+modifiers: [{ attribute: Lives, operation: Add, magnitude: -1 }]
+applicationBlockedTags: [Form.Big]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HitBigToSmall
+applicationRequiredTags: [Form.Big]
+applicationBlockedTags: [Form.Blaster]
+removeEffectsWithTags: [Form.Big]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HitBlasterToBig
+applicationRequiredTags: [Form.Blaster]
+removeEffectsWithTags: [Form.Blaster]

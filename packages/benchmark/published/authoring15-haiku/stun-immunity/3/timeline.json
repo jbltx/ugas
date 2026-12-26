@@ -1,0 +1,299 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 52,
+    "tool_calls": 12,
+    "turns": 6,
+    "unreadable_lines": 0,
+    "writes": 6
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 34339,
+  "events": [
+    {
+      "context_tokens": 20812,
+      "kind": "turn",
+      "t_ms": 1036,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 1432,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 24509,
+      "kind": "turn",
+      "t_ms": 12886,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": "^## |[Bb]locked|[Rr]equired|[Mm]ax|[Ss]tartup|[Tt]eam|[Ii]mmun|applicationRequirement|activation",
+      "duration_ms": 25,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 13682,
+      "tool": "Grep",
+      "turn": 2
+    },
+    {
+      "context_tokens": 31145,
+      "kind": "turn",
+      "t_ms": 15029,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 15521,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 15991,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 16,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 16420,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "context_tokens": 33036,
+      "kind": "turn",
+      "t_ms": 20668,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/stun/entities/attributes.yaml",
+      "preview": 0,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 21827,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/stun/entities/tags.yaml",
+      "preview": 1,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 22724,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 8,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/stun/entities/effects.yaml",
+      "preview": 2,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 24543,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/stun/entities/GA_Strike.yaml",
+      "preview": 3,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 25542,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/stun/entities/GA_Stun.yaml",
+      "preview": 4,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 26644,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/stun/entities/GC_Fighter.yaml",
+      "preview": 5,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 27522,
+      "tool": "Write",
+      "turn": 4
+    },
+    {
+      "context_tokens": 36697,
+      "kind": "turn",
+      "t_ms": 28977,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 5
+    },
+    {
+      "category": "run",
+      "detail": "python3 .claude/skills/ugas-schema-author/scripts/validate_dir.py ugas/stun/entities",
+      "duration_ms": 325,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 28977,
+      "tool": "Bash",
+      "turn": 5
+    },
+    {
+      "context_tokens": 36941,
+      "kind": "turn",
+      "t_ms": 31119,
+      "text_chars": 2018,
+      "thinking": true,
+      "turn": 6
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 34339,
+      "turns": 14
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": [
+    {
+      "bytes": 422,
+      "cut": false,
+      "lines": 7,
+      "path": "ugas/stun/entities/attributes.yaml",
+      "scrubbed": false,
+      "sha256": "a9a9b36a676bf55a7eb896551dc42bda8651e615ddc60442328311832a4ebe16",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: FighterAttributes\nattributes:\n  - { name: Health, defaultBaseValue: 100, category: Resource, min: 0, max: MaxHealth }\n  - { name: MaxHealth, defaultBaseValue: 100, category: Statistic }\n  - { name: Energy, defaultBaseValue: 50, category: Resource, min: 0, max: MaxEnergy }\n  - { name: MaxEnergy, defaultBaseValue: 100, category: Statistic }\n"
+    },
+    {
+      "bytes": 137,
+      "cut": false,
+      "lines": 2,
+      "path": "ugas/stun/entities/tags.yaml",
+      "scrubbed": false,
+      "sha256": "a6f682898c2916b4c12d711bc6d60b80a946fe870214a75a821fc65ab50b82f8",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json\ntags: [State.Stunned, State.StunImmune, Cooldown.Ability.Stun]\n"
+    },
+    {
+      "bytes": 850,
+      "cut": false,
+      "lines": 24,
+      "path": "ugas/stun/entities/effects.yaml",
+      "scrubbed": false,
+      "sha256": "29554ce02a51009fa7cf581dbfca56a2919abc30c81faa9dd4d6f75123b0340d",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_StrikeHit\nmodifiers: [{ attribute: Health, operation: Add, magnitude: -10 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_StunCost\nmodifiers: [{ attribute: Energy, operation: Add, magnitude: -20 }]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_StunCooldown\nduration: 3\ngrantedTags: [Cooldown.Ability.Stun]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Stun\nduration: 2\ngrantedTags: [State.Stunned]\napplicationBlockedTags: [State.StunImmune]\n---\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_StunImmunity\nduration: 4\ngrantedTags: [State.StunImmune]\napplicationBlockedTags: [State.StunImmune]\n"
+    },
+    {
+      "bytes": 203,
+      "cut": false,
+      "lines": 6,
+      "path": "ugas/stun/entities/GA_Strike.yaml",
+      "scrubbed": false,
+      "sha256": "782698ab451a9ee9cd90fb8f95a06aaf93a2387bdcd85d39ee825525556b5e9f",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Strike\ntarget: Hostile\nactivationBlockedTags: [State.Stunned]\neffects:\n  - { effect: GE_StrikeHit, target: Target }\n"
+    },
+    {
+      "bytes": 288,
+      "cut": false,
+      "lines": 9,
+      "path": "ugas/stun/entities/GA_Stun.yaml",
+      "scrubbed": false,
+      "sha256": "e7acf1307c90aedfd6e8bf4ece272ba13be23901db823c4c66b26574bd50a264",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json\nname: GA_Stun\ntarget: Hostile\nactivationBlockedTags: [State.Stunned]\ncost: GE_StunCost\ncooldown: GE_StunCooldown\neffects:\n  - { effect: GE_Stun, target: Target }\n  - { effect: GE_StunImmunity, target: Target }\n"
+    },
+    {
+      "bytes": 165,
+      "cut": false,
+      "lines": 4,
+      "path": "ugas/stun/entities/GC_Fighter.yaml",
+      "scrubbed": false,
+      "sha256": "fd1ca6aa0341809e5f612ad2d337d868772ba16c9b7c199a3f5eff516dae3788",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Fighter\nattributeSets: [FighterAttributes]\nabilities: [GA_Strike, GA_Stun]\n"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 17,
+    "tool_calls": 3,
+    "turns": 4,
+    "unreadable_lines": 0,
+    "writes": 0
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 20987,
+  "events": [
+    {
+      "context_tokens": 20060,
+      "kind": "turn",
+      "t_ms": 935,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 935,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 23511,
+      "kind": "turn",
+      "t_ms": 2480,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": "(?i)blocked|immun|ongoing|required",
+      "duration_ms": 25,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 3581,
+      "tool": "Grep",
+      "turn": 2
+    },
+    {
+      "context_tokens": 24463,
+      "kind": "turn",
+      "t_ms": 6965,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p ugas/stun/entities && cd ugas/stun/entities && S=https://ugas.jbltx.com/v1.0.0-draft.37/schemas cat > tags.yaml <<EOF \\$schema: $S/gameplay_tag.json tags: [Cooldown.Ability.Stun, State.Stunned, State.StunImmune] EOF cat > fighter_a [cut: 1683 more characters]",
+      "duration_ms": 414,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 13689,
+      "tool": "Bash",
+      "turn": 3
+    },
+    {
+      "context_tokens": 25854,
+      "kind": "turn",
+      "t_ms": 20986,
+      "text_chars": 1893,
+      "thinking": false,
+      "turn": 4
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 20987,
+      "turns": 5
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": []
+}

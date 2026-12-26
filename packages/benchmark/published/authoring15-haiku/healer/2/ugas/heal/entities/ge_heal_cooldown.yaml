@@ -1,0 +1,5 @@
+# 2 second cooldown for the heal. Granting the tag is what puts the ability on cooldown.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HealCooldown
+duration: 2
+grantedTags: [Cooldown.Ability.Heal]

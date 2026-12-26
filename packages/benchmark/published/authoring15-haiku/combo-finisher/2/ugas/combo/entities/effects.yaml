@@ -1,0 +1,32 @@
+# Opener hit: 10 Health off the target, at once.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_OpenerHit
+modifiers: [{ attribute: Health, operation: Add, magnitude: -10 }]
+---
+# Combo window on the fighter: 2 seconds. Re-opening merges (refreshes) rather than stacking.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ComboWindow
+duration: 2
+executionPolicy: RunInMerge
+grantedTags: [State.ComboWindow]
+---
+# Finisher cost: 30 Energy. Refused below 0 (min), so exactly 30 is allowed.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FinisherCost
+modifiers: [{ attribute: Energy, operation: Add, magnitude: -30 }]
+---
+# Finisher cooldown: 4 seconds, granting Cooldown.Ability.Finisher.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FinisherCooldown
+duration: 4
+grantedTags: [Cooldown.Ability.Finisher]
+---
+# Finisher hit: 40 Health off the target, at once.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FinisherHit
+modifiers: [{ attribute: Health, operation: Add, magnitude: -40 }]
+---
+# Closes the combo window on the fighter: removes every effect granting State.ComboWindow.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ComboClose
+removeEffectsWithTags: [State.ComboWindow]

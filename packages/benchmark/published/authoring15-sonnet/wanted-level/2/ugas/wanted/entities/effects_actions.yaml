@@ -1,0 +1,23 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CrimeCash
+modifiers: [{ attribute: Cash, operation: Add, magnitude: 10 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Hide
+removeEffectsWithTags: [State.Heat, Status.HeatMarker]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BribeClear
+applicationRequiredTags: [State.Heat.Level1]
+removeEffectsWithTags: [State.Heat, Status.HeatMarker]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BribeCost
+modifiers:
+  - attribute: Cash
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: HeatLevel
+      source: Source
+      coefficient: -15

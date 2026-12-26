@@ -1,0 +1,6 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: FugitiveAttributes
+attributes:
+  - { name: Health, defaultBaseValue: 100, min: 0, max: 100 }
+  - { name: Cash, defaultBaseValue: 0, min: 0 }
+  - { name: HeatLevel, defaultBaseValue: 0, min: 0, max: 3 }

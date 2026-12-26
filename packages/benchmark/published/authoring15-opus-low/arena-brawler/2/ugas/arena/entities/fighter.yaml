@@ -1,0 +1,18 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Dash
+cost: GE_DashCost
+cooldown: GE_DashCooldown
+effects: [GE_DashSpeed]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Guard
+cost: GE_GuardCost
+cooldown: GE_GuardCooldown
+effects: [GE_Guard]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Fighter
+attributeSets: [FighterAttributes]
+abilities: [GA_Dash, GA_Guard]
+ownedTags: [State.Alive]
+startupEffects: [GE_StaminaRegen]

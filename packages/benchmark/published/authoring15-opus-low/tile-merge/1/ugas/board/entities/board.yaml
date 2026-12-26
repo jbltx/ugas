@@ -1,0 +1,35 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Spawn
+cost: GE_SpawnCost
+effects: [GE_EndCombo, GE_Spawn]
+activationBlockedTags: [State.Board.Won]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Merge1
+cost: GE_Merge1Cost
+effects: [GE_ComboBonus, GE_Merge1, GE_Combo]
+activationBlockedTags: [State.Board.Won]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Merge2
+cost: GE_Merge2Cost
+effects: [GE_ComboBonus, GE_Merge2, GE_Combo]
+activationBlockedTags: [State.Board.Won]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Merge3
+cost: GE_Merge3Cost
+effects: [GE_ComboBonus, GE_Merge3, GE_Combo, GE_Won]
+activationBlockedTags: [State.Board.Won]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Clear
+cost: GE_ClearCost
+cooldown: GE_ClearCooldown
+effects: [GE_ClearFreeSpace, GE_ClearTier1]
+activationBlockedTags: [State.Board.Won]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Board
+attributeSets: [BoardAttributes]
+abilities: [GA_Spawn, GA_Merge1, GA_Merge2, GA_Merge3, GA_Clear]

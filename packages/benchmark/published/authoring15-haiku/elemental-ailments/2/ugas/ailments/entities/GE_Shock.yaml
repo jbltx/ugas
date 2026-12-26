@@ -1,0 +1,8 @@
+# Shock: 4 seconds. RunInMerge: a new shock restarts the 4 seconds, no stacking.
+# Engine seam: while State.Shocked is present, the target takes 50% more damage from
+# every source (bolts, spark and burning ticks). Data cannot express that multiplier.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Shock
+duration: 4
+executionPolicy: RunInMerge
+grantedTags: [State.Shocked]

@@ -1,0 +1,23 @@
+# Cook abilities: the cook is the owner.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Chop
+target: Any
+activationBlockedTags: [State.Carrying]
+effects:
+  - { effect: GE_Chop, target: Target }
+cooldown: GE_ChopCooldown
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickUp
+activationBlockedTags: [State.Carrying]
+effects: [GE_Carry]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PutDown
+activationRequiredTags: [State.Carrying]
+effects: [GE_PutDown]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Dash
+effects: [GE_Dash]
+cooldown: GE_DashCooldown

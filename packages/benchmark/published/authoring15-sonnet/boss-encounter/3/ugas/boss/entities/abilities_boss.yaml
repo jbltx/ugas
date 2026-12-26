@@ -1,0 +1,33 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Awaken
+target: SelfOnly
+activationBlockedTags: [State.Boss.Engaged, State.Boss.Enraged]
+effects: [GE_Engaged]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Cleave
+target: Hostile
+cooldown: GE_CleaveCooldown
+effects:
+  - { effect: GE_CleaveDamage, target: Target }
+  - { effect: GE_CleaveDamageBraced, target: Target }
+  - { effect: GE_Wound, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Venom
+target: Hostile
+effects:
+  - { effect: GE_Venom, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Doom
+target: Hostile
+effects:
+  - { effect: GE_Doom, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Roar
+target: SelfOnly
+activationRequiredTags: [State.Boss.Enraged]
+cooldown: GE_RoarCooldown
+effects: [GE_Roar]

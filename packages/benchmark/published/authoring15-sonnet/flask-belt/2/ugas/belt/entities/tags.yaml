@@ -1,0 +1,8 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+tags:
+  - { tag: State.Flask.Life, allowMultiple: false }
+  - { tag: State.Flask.Mana, allowMultiple: true }
+  - { tag: State.Flask.Remedy, allowMultiple: false }
+  - { tag: State.Exhausted, allowMultiple: false }
+  - { tag: State.Ailment.Bleeding, allowMultiple: false }
+  - { tag: GameplayCue.Flask.Life, allowMultiple: false }

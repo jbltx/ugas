@@ -1,0 +1,22 @@
+# Tag registry for the flask belt.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+name: FlaskBeltTags
+tags:
+  - tag: State.Flask.Life
+    description: Life flask is healing the hero
+    allowMultiple: false
+  - tag: State.Flask.Mana
+    description: One running mana flask timer (held once per running mana flask)
+    allowMultiple: true
+  - tag: State.Flask.Remedy
+    description: Remedy flask is active; bleeding cannot start
+    allowMultiple: false
+  - tag: State.Ailment.Bleeding
+    description: Hero is bleeding
+    allowMultiple: false
+  - tag: State.Exhausted
+    description: Hero cannot drink any flask
+    allowMultiple: false
+  - tag: GameplayCue.Flask.Life
+    description: Looping cue while the life flask heals
+    allowMultiple: false

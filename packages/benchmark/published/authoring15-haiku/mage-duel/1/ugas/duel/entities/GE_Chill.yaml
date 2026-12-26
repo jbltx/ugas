@@ -1,0 +1,9 @@
+# Override priority 0; GE_Freeze has priority 1, so freeze wins whichever landed first.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Chill
+duration: 5
+priority: 0
+grantedTags: [State.Debuff.Chilled]
+applicationBlockedTags: [State.Buff.Barrier]
+modifiers:
+  - { attribute: MoveSpeed, operation: Override, magnitude: 100 }

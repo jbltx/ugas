@@ -1,0 +1,6 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Guard
+duration: 3
+grantedTags: [State.Guarding]
+modifiers:
+  - { attribute: MoveSpeed, operation: Multiply, magnitude: 0.5 }

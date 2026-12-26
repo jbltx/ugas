@@ -1,0 +1,17 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Brace
+target: SelfOnly
+cooldown: GE_BraceCooldown
+effects: [GE_Brace]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Intimidate
+target: Hostile
+effects:
+  - { effect: GE_Weakened, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Sunder
+target: Hostile
+effects:
+  - { effect: GE_Sundered, target: Target }

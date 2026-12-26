@@ -1,0 +1,125 @@
+# Costs and yields (instant)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ChopCost
+modifiers: [{ attribute: Stamina, operation: Add, magnitude: -10 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ChopYield
+modifiers: [{ attribute: Wood, operation: Add, magnitude: 2 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_MineCost
+modifiers:
+  - { attribute: Stamina, operation: Add, magnitude: -15 }
+  - { attribute: Durability, operation: Add, magnitude: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StoneYield
+modifiers: [{ attribute: Stone, operation: Add, magnitude: 1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_SprintCost
+modifiers: [{ attribute: Stamina, operation: Add, magnitude: -10 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CraftCost
+modifiers:
+  - { attribute: Wood, operation: Add, magnitude: -3 }
+  - { attribute: Stone, operation: Add, magnitude: -2 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CampfireCost
+modifiers: [{ attribute: Wood, operation: Add, magnitude: -4 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EatCost
+modifiers: [{ attribute: Food, operation: Add, magnitude: -1 }]
+---
+# Eating: +35 while a campfire burns, otherwise +20
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EatBase
+applicationBlockedTags: [State.CampfireLit]
+modifiers: [{ attribute: Hunger, operation: Add, magnitude: 20 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_EatCampfire
+applicationRequiredTags: [State.CampfireLit]
+modifiers: [{ attribute: Hunger, operation: Add, magnitude: 35 }]
+---
+# Tool: durability set to 5 (instant), and the tag held once (merged)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ToolDurability
+modifiers: [{ attribute: Durability, operation: Override, magnitude: 5 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HoldingTool
+durationPolicy: Infinite
+executionPolicy: RunInMerge
+grantedTags: [State.HoldingTool]
+---
+# Sprint: 4 seconds of State.Sprinting; Busy stops stamina regen
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Sprinting
+duration: 4
+grantedTags: [State.Sprinting]
+modifiers: [{ attribute: Busy, operation: Override, magnitude: 1 }]
+---
+# 3 seconds after each chop or mine; RunInMerge restarts the 3 seconds on each new action
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ActionRecovery
+duration: 3
+executionPolicy: RunInMerge
+grantedTags: [State.Recovering]
+modifiers: [{ attribute: Busy, operation: Override, magnitude: 1 }]
+---
+# Campfire: 10 seconds; Warmth is 3 while it burns
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CampfireLit
+duration: 10
+grantedTags: [State.CampfireLit]
+modifiers: [{ attribute: Warmth, operation: Override, magnitude: 3 }]
+---
+# Night: until daybreak. Night flag on; Warmth drops by 1 (base 1 -> 0) unless a campfire overrides it
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Night
+durationPolicy: Infinite
+executionPolicy: RunInMerge
+grantedTags: [State.Night]
+modifiers:
+  - { attribute: Night, operation: Add, magnitude: 1 }
+  - { attribute: Warmth, operation: Add, magnitude: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Daybreak
+removeEffectsWithTags: [State.Night]
+---
+# Clock (startup effects, applied at t = 0)
+# Hunger: -2 every 2 s by day, -4 at night (Night flag 0 or 1: -2 - 2 * Night)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HungerTick
+durationPolicy: Infinite
+period: 2
+modifiers:
+  - attribute: Hunger
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Night, source: Target, coefficient: -2, postMultiplyAdditive: -2 }
+---
+# Health: +3 every 2 s while a campfire burns, +1 by day, 0 at night (Warmth is 3, 1 or 0)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HealthTick
+durationPolicy: Infinite
+period: 2
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Warmth, source: Target, coefficient: 1 }
+---
+# Stamina: +5 every 1 s; 0 while Busy (sprinting or within 3 s of a chop or mine)
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StaminaRegen
+durationPolicy: Infinite
+period: 1
+modifiers:
+  - attribute: Stamina
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Busy, source: Target, coefficient: -5, postMultiplyAdditive: 5 }

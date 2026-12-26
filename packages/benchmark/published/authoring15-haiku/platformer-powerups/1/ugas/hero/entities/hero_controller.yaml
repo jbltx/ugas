@@ -1,0 +1,5 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Hero
+team: Player
+attributeSets: [HeroAttributes]
+abilities: [GA_PickupGrowth, GA_PickupBlaster, GA_PickupStar, GA_HazardHit, GA_Shot]

@@ -1,0 +1,24 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StrikeHit
+modifiers: [{ attribute: Health, operation: Add, magnitude: -10 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StunCost
+modifiers: [{ attribute: Energy, operation: Add, magnitude: -20 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StunCooldown
+duration: 3
+grantedTags: [Cooldown.Ability.Stun]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Stun
+duration: 2
+grantedTags: [State.Stunned]
+applicationBlockedTags: [State.StunImmune]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StunImmunity
+duration: 4
+grantedTags: [State.StunImmune]
+applicationBlockedTags: [State.StunImmune]

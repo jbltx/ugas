@@ -1,0 +1,7 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: FugitiveAttributes
+attributes:
+  - { name: Health, defaultBaseValue: 100, min: 0 }
+  - { name: Cash, defaultBaseValue: 0, min: 0 }
+  # Mirrors the heat level (0-3) while a heat level effect runs; used as the Bribe price basis.
+  - { name: Heat, defaultBaseValue: 0, min: 0 }

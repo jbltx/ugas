@@ -1,0 +1,7 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Boost
+target: SelfOnly
+activationBlockedTags: [State.Refuelling]
+cost: GE_BoostCost
+cooldown: GE_BoostCooldown
+effects: [GE_Boost]

@@ -1,0 +1,32 @@
+# Cook abilities.
+# Chop: used on a board (the Target, nearest in range); cannot chop while carrying.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Chop
+target: Any
+maxRange: 2
+activationBlockedTags: [State.Carrying, Cooldown.Ability.Chop]
+cooldown: GE_ChopCooldown
+effects:
+  - { effect: GE_Chop, target: Target }
+---
+# Pick up: only when not already carrying.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickUp
+activationBlockedTags: [State.Carrying]
+effects:
+  - GE_Carrying
+---
+# Put down: only when carrying.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PutDown
+activationRequiredTags: [State.Carrying]
+effects:
+  - GE_PutDown
+---
+# Dash: MoveSpeed +50% for 2 s, then a 5 s cooldown.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Dash
+activationBlockedTags: [Cooldown.Ability.Dash]
+cooldown: GE_DashCooldown
+effects:
+  - GE_Dash

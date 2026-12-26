@@ -1,0 +1,48 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FireBoltDamage
+applicationBlockedTags: [Immunity.Fire]
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: DamageTakenMultiplier, source: Target, coefficient: -10 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BoltDamage
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: DamageTakenMultiplier, source: Target, coefficient: -10 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BurningStack
+duration: 4
+period: 1
+executionPolicy: RunInParallel
+maxInstances: 3
+overflowPolicy: RefreshDuration
+grantedTags: [State.Burning]
+applicationBlockedTags: [State.Chilled, Immunity.Fire]
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: DamageTakenMultiplier, source: Target, coefficient: -4 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Extinguish
+removeEffectsWithTags: [State.Burning]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Chill
+duration: 3
+executionPolicy: RunInMerge
+grantedTags: [State.Chilled]
+modifiers:
+  - { attribute: MoveSpeed, operation: Multiply, magnitude: 0.7 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Shock
+duration: 4
+executionPolicy: RunInMerge
+grantedTags: [State.Shocked]
+modifiers:
+  - { attribute: DamageTakenMultiplier, operation: Multiply, magnitude: 1.5 }

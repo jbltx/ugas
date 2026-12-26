@@ -1,0 +1,9 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Merge3
+activationBlockedTags: [State.Board.Won]
+cost: GE_Merge3Cost
+effects:
+  - GE_Merge3Result
+  - GE_ComboBonus
+  - GE_Combo
+  - GE_Won

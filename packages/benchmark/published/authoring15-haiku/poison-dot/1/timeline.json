@@ -1,0 +1,333 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 53,
+    "tool_calls": 14,
+    "turns": 9,
+    "unreadable_lines": 0,
+    "writes": 4
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 26882,
+  "events": [
+    {
+      "context_tokens": 20334,
+      "kind": "turn",
+      "t_ms": 1090,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 1909,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 24288,
+      "kind": "turn",
+      "t_ms": 4522,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": "^## |stack|Stack|maxAttribute|max|period|durationPolicy",
+      "duration_ms": 18,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 5197,
+      "tool": "Grep",
+      "turn": 2
+    },
+    {
+      "context_tokens": 26386,
+      "kind": "turn",
+      "t_ms": 6354,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 6354,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 6865,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 7334,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "context_tokens": 31351,
+      "kind": "turn",
+      "t_ms": 9661,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": "max: [\"A-Za-z]|min: [\"A-Za-z]|MaxHealth|clamp",
+      "duration_ms": 23,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 10602,
+      "tool": "Grep",
+      "turn": 4
+    },
+    {
+      "context_tokens": 36553,
+      "kind": "turn",
+      "t_ms": 11914,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 5
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 12647,
+      "tool": "Read",
+      "turn": 5
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 13380,
+      "tool": "Read",
+      "turn": 5
+    },
+    {
+      "context_tokens": 38371,
+      "kind": "turn",
+      "t_ms": 16900,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 6
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p ugas/poison/entities && pwd",
+      "duration_ms": 80,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 17145,
+      "tool": "Bash",
+      "turn": 6
+    },
+    {
+      "context_tokens": 39230,
+      "kind": "turn",
+      "t_ms": 18862,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 7,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/poison/entities/hero_attributes.yaml",
+      "preview": 0,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 18862,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/poison/entities/tags.yaml",
+      "preview": 1,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 19757,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/poison/entities/ge_poison.yaml",
+      "preview": 2,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 21287,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "category": "write",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": "ugas/poison/entities/gc_hero.yaml",
+      "preview": 3,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 22184,
+      "tool": "Write",
+      "turn": 7
+    },
+    {
+      "context_tokens": 40882,
+      "kind": "turn",
+      "t_ms": 23109,
+      "text_chars": 54,
+      "thinking": false,
+      "turn": 8
+    },
+    {
+      "category": "run",
+      "detail": "python3 .claude/skills/ugas-schema-author/scripts/validate_dir.py ugas/poison/entities",
+      "duration_ms": 260,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 23308,
+      "tool": "Bash",
+      "turn": 8
+    },
+    {
+      "context_tokens": 41143,
+      "kind": "turn",
+      "t_ms": 24993,
+      "text_chars": 1167,
+      "thinking": true,
+      "turn": 9
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 26882,
+      "turns": 16
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": [
+    {
+      "bytes": 274,
+      "cut": false,
+      "lines": 11,
+      "path": "ugas/poison/entities/hero_attributes.yaml",
+      "scrubbed": false,
+      "sha256": "6e43030465289848938bcc6391410097ef1ed38e0b4c92d139b30478273c5fe4",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: HeroAttributes\nattributes:\n  - name: Health\n    defaultBaseValue: 100\n    category: Resource\n    min: 0\n    max: MaxHealth\n  - name: MaxHealth\n    defaultBaseValue: 100\n    category: Statistic\n"
+    },
+    {
+      "bytes": 104,
+      "cut": false,
+      "lines": 2,
+      "path": "ugas/poison/entities/tags.yaml",
+      "scrubbed": false,
+      "sha256": "ef329fdb2226c2024332a00f4fd93d388f7e8e33b44d64c002d1931146b24ae0",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json\ntags: [State.Debuff.Poisoned]\n"
+    },
+    {
+      "bytes": 456,
+      "cut": false,
+      "lines": 11,
+      "path": "ugas/poison/entities/ge_poison.yaml",
+      "scrubbed": false,
+      "sha256": "b2171cfd85e0f3fcc6a6b4fb997eab08de53951f666462c22429826e6b68e8af",
+      "text": "# 8 damage every 1 second for 10 seconds: ticks at t = 1 … 10 (10 ticks, 80 total).\n# No maxInstances, so each application is its own instance with its own timer (stacking).\n$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json\nname: GE_Poison\ndurationPolicy: HasDuration\nduration: 10\nperiod: 1\nexecutionPolicy: RunInParallel\ngrantedTags: [State.Debuff.Poisoned]\nmodifiers:\n  - { attribute: Health, operation: Add, magnitude: -8 }\n"
+    },
+    {
+      "bytes": 127,
+      "cut": false,
+      "lines": 3,
+      "path": "ugas/poison/entities/gc_hero.yaml",
+      "scrubbed": false,
+      "sha256": "0284011c2a45f781d4b2e5fda17c3ecfcf921c7ed1b7a80cffc008603654af00",
+      "text": "$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json\nname: GC_Hero\nattributeSets: [HeroAttributes]\n"
+    }
+  ]
+}

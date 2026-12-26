@@ -1,0 +1,76 @@
+# Flask belt effects.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_LifeFlaskCost
+modifiers: [{ attribute: LifeCharges, operation: Add, magnitude: -2 }]
+---
+# 8 Life at t = 1, 2, 3, 4 (4 heals). Cue loops while the effect runs.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_LifeFlaskHeal
+duration: 4
+period: 1
+grantedTags: [State.Flask.Life]
+gameplayCues: [GameplayCue.Flask.Life]
+modifiers: [{ attribute: Life, operation: Add, magnitude: 8 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ManaFlaskCost
+modifiers: [{ attribute: ManaCharges, operation: Add, magnitude: -1 }]
+---
+# 5 Mana at t = 1, 2, 3 (3 gains). Each instance is its own timer; at most 2 run,
+# and a third replaces the oldest (its ticks stop at once).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ManaFlaskGain
+duration: 3
+period: 1
+executionPolicy: RunInParallel
+maxInstances: 2
+overflowPolicy: ReplaceOldest
+grantedTags: [State.Flask.Mana]
+modifiers: [{ attribute: Mana, operation: Add, magnitude: 5 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RemedyFlaskCost
+modifiers: [{ attribute: RemedyCharges, operation: Add, magnitude: -1 }]
+---
+# 5 seconds of remedy. A drink while it lasts restarts the 5 seconds (merge extends the end).
+# When it runs out, the hero is exhausted for 3 seconds.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RemedyFlaskActive
+duration: 5
+executionPolicy: RunInMerge
+grantedTags: [State.Flask.Remedy]
+expirationEffects: [GE_Exhausted]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RemedyCleanse
+removeEffectsWithTags: [State.Ailment.Bleeding]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Exhausted
+duration: 3
+grantedTags: [State.Exhausted]
+---
+# The hit: 10 Life at once, and the life flask stops healing at once.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Hit_Damage
+removeEffectsWithTags: [State.Flask.Life]
+modifiers: [{ attribute: Life, operation: Add, magnitude: -10 }]
+---
+# 2 Life at t = 1, 2, 3, 4 (4 losses). A hit on a bleeding hero merges: the end moves to
+# now + 4 and the rhythm of the first hit is kept. Not applied while remedy lasts.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Bleed
+duration: 4
+period: 1
+executionPolicy: RunInMerge
+applicationBlockedTags: [State.Flask.Remedy]
+grantedTags: [State.Ailment.Bleeding]
+modifiers: [{ attribute: Life, operation: Add, magnitude: -2 }]
+---
+# Kill: one charge for each flask, clamped to each maximum by the attribute bounds.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Kill
+modifiers:
+  - { attribute: LifeCharges, operation: Add, magnitude: 1 }
+  - { attribute: ManaCharges, operation: Add, magnitude: 1 }
+  - { attribute: RemedyCharges, operation: Add, magnitude: 1 }

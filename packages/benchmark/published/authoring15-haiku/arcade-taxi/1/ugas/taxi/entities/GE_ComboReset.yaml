@@ -1,0 +1,6 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ComboReset
+modifiers:
+  - attribute: Combo
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Combo, source: Source, coefficient: -1 }

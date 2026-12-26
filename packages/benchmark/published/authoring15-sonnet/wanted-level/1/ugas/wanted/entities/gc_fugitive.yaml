@@ -1,0 +1,4 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Fugitive
+attributeSets: [FugitiveAttributes]
+abilities: [GA_Crime, GA_Hide, GA_Bribe]

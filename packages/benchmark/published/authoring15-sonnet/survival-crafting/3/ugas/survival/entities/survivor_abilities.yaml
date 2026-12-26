@@ -1,0 +1,44 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Eat
+cost: GE_EatCost
+effects: [GE_EatMeal, GE_EatMealByFire]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Chop
+cost: GE_ChopCost
+activationBlockedTags: [State.Sprinting]
+effects: [GE_ChopWood, GE_StaminaRecovery]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Mine
+cost: GE_MineCost
+activationRequiredTags: [State.HoldingTool]
+activationBlockedTags: [State.Sprinting]
+effects: [GE_MineStone, GE_StaminaRecovery]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Sprint
+cost: GE_SprintCost
+activationBlockedTags: [State.Sprinting, State.Night]
+effects: [GE_Sprint]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_CraftTool
+cost: GE_CraftToolCost
+effects: [GE_HoldTool, GE_SetToolDurability]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_BuildCampfire
+cost: GE_CampfireCost
+activationBlockedTags: [State.CampfireLit]
+effects: [GE_Campfire]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Nightfall
+activationBlockedTags: [State.Night]
+effects: [GE_Night]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Daybreak
+activationRequiredTags: [State.Night]
+effects: [GE_Daybreak]

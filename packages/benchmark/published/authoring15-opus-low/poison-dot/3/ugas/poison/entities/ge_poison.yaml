@@ -1,0 +1,7 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Poison           # 8 damage at t = 1..10, independent instances
+duration: 10
+period: 1
+executionPolicy: RunInParallel
+grantedTags: [State.Debuff.Poisoned]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -8 }]

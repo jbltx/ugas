@@ -1,0 +1,26 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HungerClock
+durationPolicy: Infinite
+period: 2
+modifiers:
+  - attribute: Hunger
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: HungerDrain, source: Target, coefficient: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HealthClock
+durationPolicy: Infinite
+period: 2
+modifiers:
+  - attribute: Health
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: HealthRegen, source: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StaminaClock
+durationPolicy: Infinite
+period: 1
+modifiers:
+  - attribute: Stamina
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: StaminaRegen, source: Target }

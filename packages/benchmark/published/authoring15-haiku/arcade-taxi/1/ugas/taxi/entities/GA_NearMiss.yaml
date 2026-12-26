@@ -1,0 +1,4 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_NearMiss
+target: SelfOnly
+effects: [GE_NearMissCombo, GE_ComboWindow]

@@ -1,0 +1,53 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FormBig
+description: Big form, until removed.
+durationPolicy: Infinite
+grantedTags: [Form.Big]
+removeEffectsWithTags: [Form]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FormBlaster
+description: Blaster form, until removed. Replaces any other form effect.
+durationPolicy: Infinite
+grantedTags: [Form.Big, Form.Blaster]
+removeEffectsWithTags: [Form]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HitLoseLife
+description: A small hero loses 1 Life.
+applicationBlockedTags: [Form.Big]
+modifiers: [{ attribute: Lives, operation: Add, magnitude: -1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HitBigToSmall
+description: A big (not blaster) hero becomes small.
+applicationRequiredTags: [Form.Big]
+applicationBlockedTags: [Form.Blaster]
+removeEffectsWithTags: [Form]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HitBlasterToBig
+description: A blaster hero becomes big.
+applicationRequiredTags: [Form.Blaster]
+durationPolicy: Infinite
+grantedTags: [Form.Big]
+removeEffectsWithTags: [Form]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Grace
+duration: 2
+grantedTags: [State.Grace]
+maxInstances: 1
+overflowPolicy: RefreshDuration
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Star
+duration: 6
+grantedTags: [State.Invincible]
+maxInstances: 1
+overflowPolicy: RefreshDuration
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ShotCooldown
+duration: 0.5
+grantedTags: [Cooldown.Ability.Shot]

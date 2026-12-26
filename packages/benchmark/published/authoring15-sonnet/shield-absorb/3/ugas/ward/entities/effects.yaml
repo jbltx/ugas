@@ -1,0 +1,34 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BoltHit
+executions:
+  - calculatorClass: ExecCalc_ShieldAbsorb
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_WardSet        # Shield := 60 (adds 60 - current Shield)
+modifiers:
+  - attribute: Shield
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Shield
+      source: Target
+      coefficient: -1
+      postMultiplyAdditive: 60
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_WardClear      # Shield := 0
+modifiers:
+  - attribute: Shield
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Shield
+      source: Target
+      coefficient: -1
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_WardTimer      # 5 s window; a recast restarts it; expiry clears the shield
+duration: 5
+executionPolicy: RunInMerge
+grantedTags: [State.Warded]
+expirationEffects: [GE_WardClear]

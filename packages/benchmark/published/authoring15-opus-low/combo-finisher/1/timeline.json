@@ -1,0 +1,168 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 0,
+    "lines": 27,
+    "tool_calls": 6,
+    "turns": 7,
+    "unreadable_lines": 0,
+    "writes": 0
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 27836,
+  "events": [
+    {
+      "context_tokens": 19934,
+      "kind": "turn",
+      "t_ms": 935,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 935,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 23385,
+      "kind": "turn",
+      "t_ms": 2157,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "read",
+      "detail": "activation\\w*Tags|removeEffectsWithTags|cancel",
+      "duration_ms": 27,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 3902,
+      "tool": "Grep",
+      "turn": 2
+    },
+    {
+      "context_tokens": 25141,
+      "kind": "turn",
+      "t_ms": 5202,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 6,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/advanced-effects.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 6404,
+      "tool": "Read",
+      "turn": 3
+    },
+    {
+      "context_tokens": 25655,
+      "kind": "turn",
+      "t_ms": 9409,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "read",
+      "detail": "max\\w*:",
+      "duration_ms": 21,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 11064,
+      "tool": "Grep",
+      "turn": 4
+    },
+    {
+      "context_tokens": 26270,
+      "kind": "turn",
+      "t_ms": 13129,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 5
+    },
+    {
+      "category": "read",
+      "detail": null,
+      "duration_ms": 5,
+      "kind": "tool",
+      "outside": false,
+      "path": ".claude/skills/ugas-schema-author/references/schemas.md",
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 13129,
+      "tool": "Read",
+      "turn": 5
+    },
+    {
+      "context_tokens": 26866,
+      "kind": "turn",
+      "t_ms": 13818,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 6
+    },
+    {
+      "category": "run",
+      "detail": "D=ugas/combo/entities; mkdir -p $D; S=https://ugas.jbltx.com/v1.0.0-draft.37/schemas cat > $D/attributes.yaml <<EOF \\$schema: $S/attribute_set.json name: FighterAttributes attributes: - { name: Health, defaultBaseValue: 100, min: 0, max: Ma [cut: 1727 more characters]",
+      "duration_ms": 353,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 20670,
+      "tool": "Bash",
+      "turn": 6
+    },
+    {
+      "context_tokens": 28075,
+      "kind": "turn",
+      "t_ms": 27835,
+      "text_chars": 1937,
+      "thinking": false,
+      "turn": 7
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 27836,
+      "turns": 8
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": []
+}

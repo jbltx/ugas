@@ -1,0 +1,8 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: FighterAttributes
+attributes:
+  - { name: MaxHealth, defaultBaseValue: 100, min: 0 }
+  - { name: Health, defaultBaseValue: 100, min: 0, max: MaxHealth }
+  - { name: MaxStamina, defaultBaseValue: 100, min: 0 }
+  - { name: Stamina, defaultBaseValue: 100, min: 0, max: MaxStamina }
+  - { name: MoveSpeed, defaultBaseValue: 400, min: 0 }

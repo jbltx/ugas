@@ -1,0 +1,11 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Fireball
+cost: GE_FireballCost
+cooldown: GE_FireballCooldown
+effects:
+  - { effect: GE_FireballDamage, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Mage
+attributeSets: [MageAttributes]
+abilities: [GA_Fireball]

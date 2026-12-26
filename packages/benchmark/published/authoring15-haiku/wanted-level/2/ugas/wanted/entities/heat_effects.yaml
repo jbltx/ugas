@@ -1,0 +1,120 @@
+# Heat levels. Each level is one lasting effect that grants its level tag and the
+# wanted cue, and (for levels 2 and 3) ticks Health. Level expiry steps down one level.
+# Level-changing variants (crime, bribe) are separate effects because each one
+# carries its own tag conditions and removes the previous level.
+
+# Level 1: 4 seconds, no damage. Expiry: heat drops to 0.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Heat1
+duration: 4
+grantedTags: [State.Heat.Level1, GameplayCue.Heat.Wanted]
+expirationEffects: [GE_HeatDown]
+---
+# Level 2: 5 seconds, 2 Health per second (t = 1..5). Expiry: heat drops to level 1.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Heat2
+duration: 5
+period: 1
+grantedTags: [State.Heat.Level2, GameplayCue.Heat.Wanted]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -2 }]
+expirationEffects: [GE_HeatDown, GE_Heat1]
+---
+# Heat counter down by one (used when a level expires or a bribe is paid).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HeatDown
+modifiers: [{ attribute: Heat, operation: Add, magnitude: -1 }]
+---
+# Heat counter up by one (crime). Clamped at 3 by the attribute's max.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_HeatUp
+modifiers: [{ attribute: Heat, operation: Add, magnitude: 1 }]
+---
+# Crime reward.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CrimeReward
+modifiers: [{ attribute: Cash, operation: Add, magnitude: 10 }]
+---
+# Crime at level 0 -> level 1. Only applies when no level tag is held.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CrimeTo1
+duration: 4
+applicationBlockedTags: [State.Heat.Level1, State.Heat.Level2, State.Heat.Level3]
+grantedTags: [State.Heat.Level1, GameplayCue.Heat.Wanted]
+expirationEffects: [GE_HeatDown]
+---
+# Crime at level 1 -> level 2. Removes the level 1 effect (removal does not trigger expiry).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CrimeTo2
+duration: 5
+period: 1
+applicationRequiredTags: [State.Heat.Level1]
+removeEffectsWithTags: [State.Heat]
+grantedTags: [State.Heat.Level2, GameplayCue.Heat.Wanted]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -2 }]
+expirationEffects: [GE_HeatDown, GE_Heat1]
+---
+# Crime at level 2 -> level 3. Removes the level 2 effect.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CrimeTo3FromLevel2
+duration: 6
+period: 1
+applicationRequiredTags: [State.Heat.Level2]
+removeEffectsWithTags: [State.Heat]
+grantedTags: [State.Heat.Level3, GameplayCue.Heat.Wanted]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -5 }]
+expirationEffects: [GE_HeatDown, GE_Heat2]
+---
+# Crime at level 3: restart level 3 (new 6 seconds, new tick schedule).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CrimeTo3FromLevel3
+duration: 6
+period: 1
+applicationRequiredTags: [State.Heat.Level3]
+removeEffectsWithTags: [State.Heat]
+grantedTags: [State.Heat.Level3, GameplayCue.Heat.Wanted]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -5 }]
+expirationEffects: [GE_HeatDown, GE_Heat2]
+---
+# Hide: all heat gone at once, no follow-up level.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Hide
+removeEffectsWithTags: [State.Heat]
+modifiers: [{ attribute: Heat, operation: Add, magnitude: -3 }]
+---
+# Bribe cost: 15 Cash per level held (Heat counter 0..3). Refused when Cash would go below 0.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BribeCost
+modifiers:
+  - attribute: Cash
+    operation: Add
+    magnitude:
+      type: AttributeBased
+      backingAttribute: Heat
+      source: Source
+      coefficient: -15
+---
+# Bribe from level 1: heat gone.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BribeClear
+applicationRequiredTags: [State.Heat.Level1]
+removeEffectsWithTags: [State.Heat]
+---
+# Bribe from level 2 -> level 1 (full 4 seconds from the bribe).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BribeTo1
+duration: 4
+applicationRequiredTags: [State.Heat.Level2]
+removeEffectsWithTags: [State.Heat]
+grantedTags: [State.Heat.Level1, GameplayCue.Heat.Wanted]
+expirationEffects: [GE_HeatDown]
+---
+# Bribe from level 3 -> level 2 (full 5 seconds from the bribe).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BribeTo2
+duration: 5
+period: 1
+applicationRequiredTags: [State.Heat.Level3]
+removeEffectsWithTags: [State.Heat]
+grantedTags: [State.Heat.Level2, GameplayCue.Heat.Wanted]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -2 }]
+expirationEffects: [GE_HeatDown, GE_Heat1]

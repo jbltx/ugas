@@ -1,0 +1,7 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Refuel
+duration: 3
+period: 1
+grantedTags: [State.Refuelling]
+modifiers:
+  - { attribute: Fuel, operation: Add, magnitude: 10 }

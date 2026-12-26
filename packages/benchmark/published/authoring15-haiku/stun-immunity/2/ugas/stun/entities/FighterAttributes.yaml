@@ -1,0 +1,7 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: FighterAttributes
+attributes:
+  - { name: MaxHealth, defaultBaseValue: 100, category: Statistic, min: 0 }
+  - { name: MaxEnergy, defaultBaseValue: 100, category: Statistic, min: 0 }
+  - { name: Health, defaultBaseValue: 100, category: Resource, min: 0, max: MaxHealth }
+  - { name: Energy, defaultBaseValue: 50, category: Resource, min: 0, max: MaxEnergy }

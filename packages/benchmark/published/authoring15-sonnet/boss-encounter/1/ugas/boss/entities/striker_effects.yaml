@@ -1,0 +1,31 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StrikeDamage
+modifiers: [{ attribute: Health, operation: Add, magnitude: -20 }]
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_StrikeFury
+modifiers: [{ attribute: Fury, operation: Add, magnitude: 20 }]
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FinisherCost
+modifiers: [{ attribute: Fury, operation: Add, magnitude: -60 }]
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FinisherCooldown
+duration: 5
+grantedTags: [Cooldown.Striker.Finisher]
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FinisherDamage
+applicationBlockedTags: [State.Boss.Sundered]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -80 }]
+
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_FinisherDamageSundered
+applicationRequiredTags: [State.Boss.Sundered]
+modifiers: [{ attribute: Health, operation: Add, magnitude: -160 }]

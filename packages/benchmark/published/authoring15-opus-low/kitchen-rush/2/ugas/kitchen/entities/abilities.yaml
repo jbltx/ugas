@@ -1,0 +1,41 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_StartCooking
+activationBlockedTags: [State.Cooking, State.Cooked, State.Burnt]
+effects: [GE_Cooking]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_TakeOff
+activationRequiredTags: [State.Cooked]
+activationBlockedTags: [State.Burnt]
+effects: [GE_TakeOff]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Serve
+target: ExcludeSelf
+activationRequiredTags: [State.Cooked]
+activationBlockedTags: [State.Burnt]
+effects:
+  - { effect: GE_AddScore, target: Target }
+  - GE_ResetPot
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Chop
+target: ExcludeSelf
+activationBlockedTags: [State.Carrying]
+cooldown: GE_ChopCooldown
+effects: [{ effect: GE_AddChopped, target: Target }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickUp
+activationBlockedTags: [State.Carrying]
+effects: [GE_Carrying]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PutDown
+activationRequiredTags: [State.Carrying]
+effects: [GE_PutDown]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Dash
+cooldown: GE_DashCooldown
+effects: [GE_Dash]

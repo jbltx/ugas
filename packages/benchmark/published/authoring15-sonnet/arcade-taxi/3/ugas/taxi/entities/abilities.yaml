@@ -1,0 +1,29 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_PickUp
+activationBlockedTags: [State.Carrying]
+effects: [GE_Carrying, GE_PickUpTip]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_DropOff
+activationRequiredTags: [State.Carrying]
+effects: [GE_FareGain, GE_DropOffReset]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_NearMiss
+effects: [GE_NearMissCombo, GE_ComboTimer]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Crash
+effects: [GE_CrashReset]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Boost
+cost: GE_BoostCost
+cooldown: GE_BoostCooldown
+activationBlockedTags: [State.Refuelling]
+effects: [GE_Boost]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Refuel
+activationBlockedTags: [State.Boosting, State.Refuelling]
+effects: [GE_Refuelling]

@@ -1,0 +1,30 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Crime
+target: SelfOnly
+# Order matters: each step only tests tags that later steps can create.
+effects:
+  - GE_CrimeReward
+  - GE_CrimeRefresh3
+  - GE_CrimeTo3
+  - GE_CrimeTo2
+  - GE_CrimeTo1
+  - GE_HeatDamage2
+  - GE_HeatDamage3
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Hide
+target: SelfOnly
+effects:
+  - GE_HideClear
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Bribe
+target: SelfOnly
+cost: GE_BribeCost
+# Order matters: each step only tests tags that later steps can create.
+effects:
+  - GE_BribeClear
+  - GE_BribeTo1
+  - GE_BribeTo2
+  - GE_HeatDamage2
+  - GE_HeatDamage3

@@ -1,0 +1,7 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+name: WantedTags
+tags:
+  - { tag: State.Heat.Level1, description: Heat level 1, allowMultiple: false }
+  - { tag: State.Heat.Level2, description: Heat level 2, allowMultiple: false }
+  - { tag: State.Heat.Level3, description: Heat level 3, allowMultiple: false }
+  - { tag: GameplayCue.Heat.Wanted, description: Looping cue shown while the fugitive has any heat, allowMultiple: false }

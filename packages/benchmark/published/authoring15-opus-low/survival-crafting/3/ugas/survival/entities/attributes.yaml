@@ -1,0 +1,15 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: SurvivorAttributes
+attributes:
+  - { name: Health, defaultBaseValue: 50, min: 0, max: 100 }
+  - { name: Hunger, defaultBaseValue: 60, min: 0, max: 100 }
+  - { name: Stamina, defaultBaseValue: 100, min: 0, max: 100 }
+  - { name: Wood, defaultBaseValue: 0, min: 0 }
+  - { name: Stone, defaultBaseValue: 0, min: 0 }
+  - { name: Food, defaultBaseValue: 2, min: 0 }
+  - { name: Durability, defaultBaseValue: 0, min: 0 }
+  # helper rates read by the clocks and Eat
+  - { name: HungerDecay, defaultBaseValue: 2 }
+  - { name: HealthRegen, defaultBaseValue: 1 }
+  - { name: StaminaRegen, defaultBaseValue: 5 }
+  - { name: EatAmount, defaultBaseValue: 20 }

@@ -1,0 +1,67 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_MendCost
+modifiers: [{ attribute: Mana, operation: Add, magnitude: -10 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Mend
+applicationBlockedTags: [State.Debuff.Wounded]
+modifiers: [{ attribute: Health, operation: Add, magnitude: 30 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_MendWounded
+applicationRequiredTags: [State.Debuff.Wounded]
+modifiers: [{ attribute: Health, operation: Add, magnitude: 15 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CleanseCost
+modifiers: [{ attribute: Mana, operation: Add, magnitude: -15 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CleanseCooldown
+duration: 4
+grantedTags: [Cooldown.Mender.Cleanse]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Cleanse
+removeEffectsWithTags: [State.Debuff.Poisoned, State.Debuff.Wounded]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_RenewCost
+modifiers: [{ attribute: Mana, operation: Add, magnitude: -20 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Renew
+duration: 5
+period: 1
+maxInstances: 1
+overflowPolicy: RefreshDuration
+grantedTags: [State.Buff.Renew]
+modifiers: [{ attribute: Health, operation: Add, magnitude: 5 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Mend
+target: Allied
+cost: GE_MendCost
+effects:
+  - { effect: GE_Mend, target: Target }
+  - { effect: GE_MendWounded, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Cleanse
+target: Allied
+cost: GE_CleanseCost
+cooldown: GE_CleanseCooldown
+effects:
+  - { effect: GE_Cleanse, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Renew
+target: Allied
+cost: GE_RenewCost
+effects:
+  - { effect: GE_Renew, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_controller.json
+name: GC_Mender
+attributeSets: [HealthAttributes, MenderAttributes]
+abilities: [GA_Mend, GA_Cleanse, GA_Renew]

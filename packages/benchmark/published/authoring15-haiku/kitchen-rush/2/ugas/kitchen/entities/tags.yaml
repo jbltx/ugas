@@ -1,0 +1,11 @@
+# Tag registry for the kitchen game.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+name: KitchenTags
+tags:
+  - State.Cooking
+  - State.Cooked
+  - State.Burnt
+  - State.Carrying
+  - Effect.BurnTimer
+  - Cooldown.Ability.Chop
+  - Cooldown.Ability.Dash

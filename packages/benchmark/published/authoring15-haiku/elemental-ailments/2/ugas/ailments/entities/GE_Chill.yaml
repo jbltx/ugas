@@ -1,0 +1,8 @@
+# Chill: MoveSpeed 30% lower for 3 seconds. RunInMerge: a new chill restarts the 3 seconds, no stacking.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Chill
+duration: 3
+executionPolicy: RunInMerge
+grantedTags: [State.Chilled]
+modifiers:
+  - { attribute: MoveSpeed, operation: Multiply, magnitude: 0.7 }

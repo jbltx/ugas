@@ -1,0 +1,72 @@
+# Pot cooking chain: GE_Cooking (4 s, +25 Progress per second, ticks at 1..4)
+# -> expires into GE_Cooked (5 s, timed burn) -> expires into GE_Burnt (permanent).
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Cooking
+duration: 4
+period: 1
+grantedTags: [State.Cooking]
+modifiers: [{ attribute: PotAttributes.Progress, operation: Add, magnitude: 25 }]
+expirationEffects: [GE_Cooked]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Cooked
+duration: 5
+grantedTags: [State.Cooked]
+effectTags: [Effect.Cooked.Timer]
+expirationEffects: [GE_Burnt]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Burnt
+durationPolicy: Infinite
+grantedTags: [State.Burnt]
+---
+# Take off: drops the burn timer (removal does not fire expiry) and keeps the pot cooked.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_TakeOff
+removeEffectsWithTags: [Effect.Cooked.Timer]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CookedOffStove
+durationPolicy: Infinite
+grantedTags: [State.Cooked, State.OffStove]
+---
+# Serve: clears any cooked state (on stove or off), resets Progress to 0.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ServeReset
+removeEffectsWithTags: [State.Cooked]
+modifiers: [{ attribute: PotAttributes.Progress, operation: Override, magnitude: 0 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ScorePoints
+modifiers: [{ attribute: PassAttributes.Score, operation: Add, magnitude: 20 }]
+---
+# Cook carrying: granted while carried, removed by put down.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Carry
+durationPolicy: Infinite
+grantedTags: [State.Carrying]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_PutDown
+removeEffectsWithTags: [State.Carrying]
+---
+# Chop: +1 Chopped on the board; 0.5 s cooldown per cook.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Chop
+modifiers: [{ attribute: BoardAttributes.Chopped, operation: Add, magnitude: 1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ChopCooldown
+duration: 0.5
+grantedTags: [Cooldown.Ability.Chop]
+---
+# Dash: MoveSpeed x1.5 for 2 s; 5 s cooldown.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Dash
+duration: 2
+modifiers: [{ attribute: CookAttributes.MoveSpeed, operation: Multiply, magnitude: 1.5 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_DashCooldown
+duration: 5
+grantedTags: [Cooldown.Ability.Dash]

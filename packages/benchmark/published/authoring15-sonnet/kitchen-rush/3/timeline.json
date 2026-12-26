@@ -1,0 +1,146 @@
+{
+  "clock": "transcript",
+  "counts": {
+    "denials": 0,
+    "errors": 1,
+    "lines": 32,
+    "tool_calls": 5,
+    "turns": 6,
+    "unreadable_lines": 0,
+    "writes": 0
+  },
+  "cut": {
+    "events": 0,
+    "previews": 0,
+    "redacted": 0
+  },
+  "duration_ms": 50090,
+  "events": [
+    {
+      "context_tokens": 20207,
+      "kind": "turn",
+      "t_ms": 1506,
+      "text_chars": 0,
+      "thinking": false,
+      "turn": 1
+    },
+    {
+      "category": "learn",
+      "detail": "ugas-schema-author",
+      "duration_ms": 4,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 1506,
+      "tool": "Skill",
+      "turn": 1
+    },
+    {
+      "context_tokens": 23661,
+      "kind": "turn",
+      "t_ms": 3314,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 2
+    },
+    {
+      "category": "run",
+      "detail": "cd .claude/skills/ugas-schema-author/references; wc -l *; grep -n \"^## \" schemas.md; cat advanced-effects.md; cat tasks-and-targeting.md",
+      "duration_ms": 81,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 3814,
+      "tool": "Bash",
+      "turn": 2
+    },
+    {
+      "context_tokens": 28377,
+      "kind": "turn",
+      "t_ms": 16603,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 3
+    },
+    {
+      "category": "run",
+      "detail": "mkdir -p ugas/kitchen/entities && cd ugas/kitchen/entities S=https://ugas.jbltx.com/v1.0.0-draft.37/schemas cat > attributes.yaml <<EOF \\$schema: $S/attribute_set.json name: CookAttributes attributes: - { name: MoveSpeed, defaultBaseValue:  [cut: 4003 more characters]",
+      "duration_ms": 59,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "error",
+      "t_ms": 26983,
+      "tool": "Bash",
+      "turn": 3
+    },
+    {
+      "context_tokens": 32731,
+      "kind": "turn",
+      "t_ms": 28949,
+      "text_chars": 0,
+      "thinking": true,
+      "turn": 4
+    },
+    {
+      "category": "run",
+      "detail": "cd <workdir> && pwd && mkdir -p ugas/kitchen/entities && ls -la ugas/kitchen; ls references 2>&1 | head -2; ls .claude/skills/ugas-schema-author/references | head -3",
+      "duration_ms": 42,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 29877,
+      "tool": "Bash",
+      "turn": 4
+    },
+    {
+      "context_tokens": 33413,
+      "kind": "turn",
+      "t_ms": 31365,
+      "text_chars": 65,
+      "thinking": false,
+      "turn": 5
+    },
+    {
+      "category": "run",
+      "detail": "cd <workdir>/ugas/kitchen/entities S=https://ugas.jbltx.com/v1.0.0-draft.37/schemas cat > attributes.yaml <<EOF \\$schema: $S/attribute_set.json name: CookAttributes attributes: - { name: MoveSpeed, defaultBaseValue: 100, min: 0 } --- \\$sche [cut: 3979 more characters]",
+      "duration_ms": 294,
+      "kind": "tool",
+      "outside": false,
+      "path": null,
+      "preview": null,
+      "preview_cut": false,
+      "status": "ok",
+      "t_ms": 41981,
+      "tool": "Bash",
+      "turn": 5
+    },
+    {
+      "context_tokens": 35915,
+      "kind": "turn",
+      "t_ms": 50088,
+      "text_chars": 2513,
+      "thinking": false,
+      "turn": 6
+    },
+    {
+      "kind": "end",
+      "outcome": "success",
+      "t_ms": 50090,
+      "turns": 7
+    }
+  ],
+  "format": "ugas-benchmark/timeline@1",
+  "previews": []
+}

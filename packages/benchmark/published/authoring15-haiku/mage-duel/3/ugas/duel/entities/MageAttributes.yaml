@@ -1,0 +1,9 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: MageAttributes
+attributes:
+  - { name: Health, defaultBaseValue: 100, min: 0, max: MaxHealth }
+  - { name: MaxHealth, defaultBaseValue: 100, min: 0 }
+  - { name: Mana, defaultBaseValue: 50, min: 0, max: MaxMana }
+  - { name: MaxMana, defaultBaseValue: 100, min: 0 }
+  - { name: SpellPower, defaultBaseValue: 20, min: 0 }
+  - { name: MoveSpeed, defaultBaseValue: 300, min: 0 }

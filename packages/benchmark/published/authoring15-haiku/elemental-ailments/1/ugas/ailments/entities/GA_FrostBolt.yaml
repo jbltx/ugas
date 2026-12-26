@@ -1,0 +1,8 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_FrostBolt
+target: Hostile
+effects:
+  - { effect: GE_FrostBoltDamage, target: Target }
+  - { effect: GE_FrostBoltDamageShocked, target: Target }
+  - { effect: GE_Extinguish, target: Target }
+  - { effect: GE_Chill, target: Target }

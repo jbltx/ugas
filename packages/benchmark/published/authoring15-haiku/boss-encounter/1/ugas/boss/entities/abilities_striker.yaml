@@ -1,0 +1,15 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Strike
+target: Any
+effects:
+  - GE_StrikeFury
+  - { effect: GE_StrikeDamage, target: Target }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Finisher
+target: Any
+cost: GE_FinisherCost
+cooldown: GE_FinisherCooldown
+effects:
+  - { effect: GE_FinisherDamage, target: Target }
+  - { effect: GE_FinisherDamageSundered, target: Target }

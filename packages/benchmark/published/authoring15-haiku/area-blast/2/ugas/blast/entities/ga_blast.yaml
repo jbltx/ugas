@@ -1,0 +1,13 @@
+# Blast: no target. Hits up to 3 hostile heroes within 5 units, nearest first.
+# The caster is never hostile to itself, and allies are not hostile, so neither is hit.
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_ability.json
+name: GA_Blast
+cost: GE_BlastCost
+cooldown: GE_BlastCooldown
+tasks:
+  - type: ApplyEffectToActorsInRadius
+    params:
+      effectClass: GE_BlastHit
+      radius: 5
+      affiliation: Hostile
+      maxTargets: 3

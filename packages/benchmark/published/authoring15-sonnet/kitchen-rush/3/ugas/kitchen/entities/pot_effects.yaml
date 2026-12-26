@@ -1,0 +1,37 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Cooking
+duration: 4
+period: 1
+grantedTags: [State.Cooking]
+modifiers: [{ attribute: Progress, operation: Add, magnitude: 25 }]
+expirationEffects: [GE_Cooked, GE_BurnTimer]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Cooked
+durationPolicy: Infinite
+grantedTags: [State.Cooked]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BurnTimer
+duration: 5
+effectTags: [Effect.BurnTimer]
+expirationEffects: [GE_Burnt]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Burnt
+durationPolicy: Infinite
+grantedTags: [State.Burnt]
+removeEffectsWithTags: [State.Cooked]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_TakeOff
+removeEffectsWithTags: [Effect.BurnTimer]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ServeReset
+removeEffectsWithTags: [State.Cooked, Effect.BurnTimer]
+modifiers: [{ attribute: Progress, operation: Add, magnitude: -100 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ServeScore
+modifiers: [{ attribute: Score, operation: Add, magnitude: 20 }]

@@ -1,0 +1,14 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
+name: SurvivorAttributes
+attributes:
+  - { name: Health, defaultBaseValue: 50, min: 0, max: 100, category: Resource }
+  - { name: Hunger, defaultBaseValue: 60, min: 0, max: 100, category: Resource }
+  - { name: Stamina, defaultBaseValue: 100, min: 0, max: 100, category: Resource }
+  - { name: Wood, defaultBaseValue: 0, min: 0, category: Resource }
+  - { name: Stone, defaultBaseValue: 0, min: 0, category: Resource }
+  - { name: Food, defaultBaseValue: 2, min: 0, category: Resource }
+  - { name: Durability, defaultBaseValue: 0, min: 0, category: Resource }
+  # Meta flags driven by lasting effects; periodic ticks read them when they fire.
+  - { name: Night, defaultBaseValue: 0, min: 0, max: 1, category: Meta }
+  - { name: Warmth, defaultBaseValue: 1, min: 0, max: 3, category: Meta }
+  - { name: Busy, defaultBaseValue: 0, min: 0, max: 1, category: Meta }

@@ -1,0 +1,82 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_PickUpTip
+modifiers: [{ attribute: Tip, operation: Add, magnitude: 30 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Passenger          # leaves after 10s; Tip falls 3 at t=1..10
+duration: 10
+period: 1
+grantedTags: [State.Carrying]
+modifiers: [{ attribute: Tip, operation: Add, magnitude: -3 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_DropOffFare        # reads Tip and Combo before they are reset
+gameplayCues: [GameplayCue.Cab.Fare]
+modifiers:
+  - { attribute: Fare, operation: Add, magnitude: 20 }
+  - attribute: Fare
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Tip, source: Target, coefficient: 1 }
+  - attribute: Fare
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Combo, source: Target, coefficient: 10 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_DropOffReset
+removeEffectsWithTags: [State.Carrying, Effect.ComboTimer]
+modifiers:
+  - attribute: Tip
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Tip, source: Target, coefficient: -1 }
+  - attribute: Combo
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Combo, source: Target, coefficient: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_NearMissCombo
+modifiers: [{ attribute: Combo, operation: Add, magnitude: 1 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ComboTimer         # reapplied by each near miss: end moves to now + 4
+duration: 4
+executionPolicy: RunInMerge
+effectTags: [Effect.ComboTimer]
+expirationEffects: [GE_ComboReset]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_ComboReset
+modifiers:
+  - attribute: Combo
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Combo, source: Target, coefficient: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_CrashEffect        # ends boost and combo only
+removeEffectsWithTags: [State.Boosting, Effect.ComboTimer]
+modifiers:
+  - attribute: Combo
+    operation: Add
+    magnitude: { type: AttributeBased, backingAttribute: Combo, source: Target, coefficient: -1 }
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BoostCost
+modifiers: [{ attribute: Fuel, operation: Add, magnitude: -20 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_BoostCooldown
+duration: 3
+grantedTags: [Cooldown.Ability.Boost]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Boosting
+duration: 2
+grantedTags: [State.Boosting]
+gameplayCues: [GameplayCue.Cab.Boost]
+modifiers: [{ attribute: Speed, operation: Multiply, magnitude: 1.5 }]
+---
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Refuelling
+duration: 3
+period: 1
+grantedTags: [State.Refuelling]
+modifiers: [{ attribute: Fuel, operation: Add, magnitude: 10 }]

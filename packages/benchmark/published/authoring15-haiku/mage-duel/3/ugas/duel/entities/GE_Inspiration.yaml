@@ -1,0 +1,6 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
+name: GE_Inspiration
+# AddPost runs after every multiply, so no percentage scales this +5.
+duration: 6
+modifiers:
+  - { attribute: SpellPower, operation: AddPost, magnitude: 5 }

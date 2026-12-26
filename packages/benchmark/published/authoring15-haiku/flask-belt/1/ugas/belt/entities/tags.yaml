@@ -1,0 +1,20 @@
+$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_tag.json
+tags:
+  - tag: State.Flask.Life
+    description: The life flask is healing the hero
+    allowMultiple: false
+  - tag: State.Flask.Mana
+    description: One running mana flask (held once per running mana flask)
+    allowMultiple: true
+  - tag: State.Flask.Remedy
+    description: The remedy flask is active
+    allowMultiple: false
+  - tag: State.Exhausted
+    description: The hero cannot drink any flask
+    allowMultiple: false
+  - tag: State.Ailment.Bleeding
+    description: The hero is bleeding
+    allowMultiple: false
+  - tag: GameplayCue.Flask.Life
+    description: Looping cue while the life flask heals
+    allowMultiple: false
