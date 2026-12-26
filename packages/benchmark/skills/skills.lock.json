@@ -2,14 +2,14 @@
   "format": "ugas-benchmark/skills-lock@1",
   "source": {
     "repository": "jbltx/ugas",
-    "tag": "1.0.0-draft.37",
-    "commit": "212053eb92ff833cc7af1f7c986fda4d15cabccd",
+    "tag": "1.0.0-draft.38",
+    "commit": "54eec92cf59f64c52928575b41e27fc142de7d02",
     "path": ".claude/skills"
   },
   "skills": [
     {
       "name": "gameplay-creator-assistant",
-      "sha256": "a2a44540c026d8ad0741032a93b36608270d6bd471a59af7f0d79050e2157b5b"
+      "sha256": "0a848ecc26520685a4d6b34b8c142c5643232a179408fa3c1c75db2d0005cab5"
     },
     {
       "name": "ugas-harness",
@@ -17,7 +17,7 @@
     },
     {
       "name": "ugas-schema-author",
-      "sha256": "850110f2a23806b53cd26ba2e17dc9eae6c1299e99f99c8ffe16de3d493529c3"
+      "sha256": "c2ec91cd52a145829ddbd13fa6a2602047bd17cecd7406261ae19bd2035d8576"
     }
   ]
 }
