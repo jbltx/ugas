@@ -10,6 +10,7 @@ namespace Jbltx.Ugas.Editor
         GameplayTagRegistry,
         GameplayController,
         InputMapping,
-        Curve
+        Curve,
+        Scene
     }
 }
