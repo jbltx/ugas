@@ -1130,12 +1130,10 @@ body:has(.player.expanded) {
   font-weight: 710;
   border-radius: 8px;
 }
-.journey-note .cta,
 .onward .cta:first-child {
   background: #ff5120;
   color: #1c0d08;
 }
-.journey-note .cta:hover,
 .onward .cta:first-child:hover {
   background: #ff7a51;
 }

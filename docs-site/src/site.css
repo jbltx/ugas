@@ -711,13 +711,8 @@ html {
   text-shadow: 0 2px 14px #0005;
 }
 .doc-banner .btn {
-  background: var(--red);
-  color: #200c05;
   align-self: end;
   box-shadow: 0 4px 22px #0004;
-}
-.doc-banner .btn:hover {
-  background: #ff7a51;
 }
 .guide .hint {
   font-size: 14px;
