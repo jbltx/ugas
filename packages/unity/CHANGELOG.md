@@ -33,6 +33,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `UgasSpecImporter.Build` reads a document's short forms first, like `BuildAll`, so an `effects` list gives tasks and
+  a number magnitude is kept.
+- An ability `target` must be one of the six names exactly. A combined value such as `"Allied, Any"` is refused.
+- A document with `target` and `name` is detected as an ability.
+- The Import Spec Pack menu reads input files in their long form, so an `input_modifiers.yaml` that writes `id` for
+  `name` is copied.
+- `UgasSpecImporter` is version 17, so imported assets are rebuilt.
 - An area application made from an Add cue callback keeps the order of each instance's effect events and of each tag's
   changes: a nested removal's Removed and tag-removed events no longer come before that instance's Applied and
   tag-added events (§17.3 rule 6).

@@ -23,7 +23,7 @@ namespace Jbltx.Ugas.Editor
     /// detected from its root <c>kind</c>, else its root keys, so one importer handles every UGAS entity type. YAML parsing and
     /// mapping live entirely in this editor assembly — the runtime never parses YAML.</para>
     /// </remarks>
-    [ScriptedImporter(version: 16, ext: "ugasentity")]
+    [ScriptedImporter(version: 17, ext: "ugasentity")]
     public sealed class UgasSpecImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)
@@ -141,7 +141,7 @@ namespace Jbltx.Ugas.Editor
                     continue;
                 }
                 SpecEntityMapper.ResetNumberErrors();
-                var built = documents[i] is YamlMapping root ? Build(root, pack) : null;
+                var built = documents[i] is YamlMapping root ? BuildNormalized(root, pack) : null;
                 var numberErrors = SpecEntityMapper.TakeNumberErrors();
                 if (built == null)
                 {
@@ -175,8 +175,20 @@ namespace Jbltx.Ugas.Editor
             return entities;
         }
 
-        /// <summary>Builds the definition for one entity document, or null if its kind is unknown.</summary>
-        public static Object Build(YamlMapping root, InputPackContext pack = null) => SpecEntityMapper.Detect(root) switch
+        /// <summary>
+        /// Builds the definition for one entity document, or null if its kind is unknown or the document is refused.
+        /// The document is first read in its long form (<see cref="SpecEntityMapper.ReadShortForms"/>), in place, as
+        /// <see cref="BuildAll"/> does.
+        /// </summary>
+        public static Object Build(YamlMapping root, InputPackContext pack = null)
+        {
+            if (root == null || SpecEntityMapper.ValidateKind(root) != null) return null;
+            if (SpecEntityMapper.ReadShortForms(root) != null) return null;
+            return BuildNormalized(root, pack);
+        }
+
+        // Builds a document already read in its long form.
+        private static Object BuildNormalized(YamlMapping root, InputPackContext pack) => SpecEntityMapper.Detect(root) switch
         {
             SpecEntityKind.AttributeSet => BuildAttributeSet(root),
             SpecEntityKind.GameplayEffect => BuildEffect(root),
