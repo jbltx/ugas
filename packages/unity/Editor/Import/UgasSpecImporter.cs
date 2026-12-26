@@ -23,8 +23,10 @@ namespace Jbltx.Ugas.Editor
     /// <para>The file's entity kind (attribute set / effect / ability / tag registry / controller / input mapping / curve / scene) is
     /// detected from its root <c>kind</c>, else its root keys, so one importer handles every UGAS entity type. YAML parsing and
     /// mapping live entirely in this editor assembly — the runtime never parses YAML.</para>
+    /// <para>A name the file does not define itself is bound to the definition of another <c>.ugasentity</c> file of
+    /// the same folder (<see cref="PackBinding"/>), so a pack of one entity per file imports bound.</para>
     /// </remarks>
-    [ScriptedImporter(version: 22, ext: "ugasentity")]
+    [ScriptedImporter(version: 23, ext: "ugasentity")]
     public sealed class UgasSpecImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)
@@ -48,6 +50,9 @@ namespace Jbltx.Ugas.Editor
                 CreatePlaceholder(ctx);
                 return;
             }
+
+            // Names this file does not define are bound to the other files of its folder (packs of one entity per file).
+            PackBinding.Bind(ctx, entities);
 
             var ids = ImportIdentifiers(entities);
             for (int i = 0; i < entities.Count; i++) ctx.AddObjectToAsset(ids[i], entities[i]);
