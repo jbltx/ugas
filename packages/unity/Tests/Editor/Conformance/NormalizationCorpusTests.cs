@@ -24,7 +24,6 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance
         /// </summary>
         internal static readonly Dictionary<string, string> UnsupportedTypes = new Dictionary<string, string>
         {
-            ["scene"] = "the importer does not build scenes, so it does not rewrite their forms",
         };
 
         /// <summary>The importer's kind for each case <c>type</c> (the schema name).</summary>
@@ -36,6 +35,7 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance
             ["gameplay_ability"] = SpecEntityKind.GameplayAbility,
             ["gameplay_controller"] = SpecEntityKind.GameplayController,
             ["curve"] = SpecEntityKind.Curve,
+            ["scene"] = SpecEntityKind.Scene,
         };
 
         private static string Dir => Path.Combine(CorpusPaths.SpecRoot, "conformance", "normalization");

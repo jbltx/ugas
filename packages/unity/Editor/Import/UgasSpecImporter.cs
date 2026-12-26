@@ -3,6 +3,7 @@ using System.IO;
 using Jbltx.Ugas.Definitions;
 using Jbltx.Ugas.Editor.Yaml;
 using Jbltx.Ugas.Input;
+using Jbltx.Ugas.Scene;
 using UnityEditor.AssetImporters;
 using UnityEngine;
 
@@ -19,11 +20,11 @@ namespace Jbltx.Ugas.Editor
     /// the <c>Assets ▸ UGAS ▸ Import Spec Pack…</c> menu which does the copy for a whole folder.</para>
     /// <para>A file may hold several entities as <c>---</c>-separated YAML documents (as some genre
     /// pack files do); each becomes a sub-asset of the imported file, and the first is its main object.</para>
-    /// <para>The file's entity kind (attribute set / effect / ability / tag registry / controller / input mapping / curve) is
+    /// <para>The file's entity kind (attribute set / effect / ability / tag registry / controller / input mapping / curve / scene) is
     /// detected from its root <c>kind</c>, else its root keys, so one importer handles every UGAS entity type. YAML parsing and
     /// mapping live entirely in this editor assembly — the runtime never parses YAML.</para>
     /// </remarks>
-    [ScriptedImporter(version: 19, ext: "ugasentity")]
+    [ScriptedImporter(version: 20, ext: "ugasentity")]
     public sealed class UgasSpecImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)
@@ -50,6 +51,11 @@ namespace Jbltx.Ugas.Editor
 
             var ids = ImportIdentifiers(entities);
             for (int i = 0; i < entities.Count; i++) ctx.AddObjectToAsset(ids[i], entities[i]);
+            // A scene's regions are definitions it owns (§18.3): sub-assets beside it, so its references persist.
+            for (int i = 0; i < entities.Count; i++)
+                if (entities[i] is SceneDefinition scene)
+                    foreach (var (id, region) in RegionIdentifiers(ids[i], scene))
+                        ctx.AddObjectToAsset(id, region);
             ctx.SetMainObject(entities[0]);
         }
 
@@ -89,6 +95,25 @@ namespace Jbltx.Ugas.Editor
                 ids.Add(id);
             }
             return ids;
+        }
+
+        /// <summary>
+        /// The import identifier of each region a <paramref name="scene"/> owns, under the scene's own
+        /// <paramref name="sceneId"/>: <c>sceneId/region/Name</c>, suffixed when a name repeats.
+        /// </summary>
+        public static List<(string id, RegionDefinition region)> RegionIdentifiers(string sceneId, SceneDefinition scene)
+        {
+            var result = new List<(string, RegionDefinition)>();
+            var used = new HashSet<string>();
+            foreach (var r in scene.Regions)
+            {
+                if (r?.Region == null) continue;
+                string baseId = $"{sceneId}/region/{r.Region.name}";
+                string id = baseId;
+                for (int n = 2; !used.Add(id); n++) id = $"{baseId}#{n}";
+                result.Add((id, r.Region));
+            }
+            return result;
         }
 
         /// <summary>
@@ -140,6 +165,13 @@ namespace Jbltx.Ugas.Editor
                     errors.Add($"UGAS import: document {i + 1} in '{fileName}': {refused}");
                     continue;
                 }
+                if (documents[i] is YamlMapping sceneDoc &&
+                    SpecEntityMapper.Detect(sceneDoc) == SpecEntityKind.Scene &&
+                    SpecEntityMapper.ValidateSceneDocument(sceneDoc) is string badScene)
+                {
+                    errors.Add($"UGAS import: document {i + 1} in '{fileName}': {badScene}");
+                    continue;
+                }
                 SpecEntityMapper.ResetNumberErrors();
                 var built = documents[i] is YamlMapping root ? BuildNormalized(root, pack) : null;
                 var numberErrors = SpecEntityMapper.TakeNumberErrors();
@@ -153,7 +185,7 @@ namespace Jbltx.Ugas.Editor
                 if (numberErrors.Count > 0)
                 {
                     foreach (var e in numberErrors) errors.Add($"UGAS import: document {i + 1} in '{fileName}': {e}.");
-                    Object.DestroyImmediate(built);
+                    DestroyBuilt(built);
                     continue;
                 }
                 if (built is GameplayEffectDefinition effect && SpecEntityMapper.ValidateEffect(effect) is string invalid)
@@ -181,6 +213,20 @@ namespace Jbltx.Ugas.Editor
             foreach (var e in entities)
                 if (e is GameplayControllerConfig c)
                     c.BindGrantedAbilities(n => abilities.TryGetValue(n, out var a) ? a : null);
+            // §18.2, §17.4: a scene names controllers and effects; the ones defined in this file are bound here, the
+            // others stay names for SceneDefinition.BindNames.
+            var controllers = new Dictionary<string, GameplayControllerConfig>();
+            var effects = new Dictionary<string, GameplayEffectDefinition>();
+            foreach (var e in entities)
+            {
+                if (e is GameplayControllerConfig c && !controllers.ContainsKey(c.name)) controllers.Add(c.name, c);
+                if (e is GameplayEffectDefinition ef && !string.IsNullOrEmpty(ef.EffectName) && !effects.ContainsKey(ef.EffectName))
+                    effects.Add(ef.EffectName, ef);
+            }
+            foreach (var e in entities)
+                if (e is SceneDefinition scene)
+                    scene.BindNames(n => controllers.TryGetValue(n, out var c) ? c : null,
+                        n => effects.TryGetValue(n, out var ef) ? ef : null);
             return entities;
         }
 
@@ -206,6 +252,7 @@ namespace Jbltx.Ugas.Editor
             SpecEntityKind.GameplayController => BuildController(root),
             SpecEntityKind.InputMapping => BuildInputMapping(root, pack),
             SpecEntityKind.Curve => BuildCurve(root),
+            SpecEntityKind.Scene => BuildScene(root),
             _ => null
         };
 
@@ -263,6 +310,25 @@ namespace Jbltx.Ugas.Editor
             SpecEntityMapper.PopulateCurve(so, root);
             so.name = NameOrDefault(so.CurveName, "Curve");
             return so;
+        }
+
+        private static Object BuildScene(YamlMapping root)
+        {
+            // Build refuses what BuildAll refuses, so a caller of Build never gets a scene the schema refuses.
+            if (SpecEntityMapper.ValidateSceneDocument(root) != null) return null;
+            var so = ScriptableObject.CreateInstance<SceneDefinition>();
+            SpecEntityMapper.PopulateScene(so, root);
+            so.name = NameOrDefault(so.SceneName, "Scene");
+            return so;
+        }
+
+        /// <summary>Destroys a built definition and, for a scene, the regions it owns.</summary>
+        public static void DestroyBuilt(Object built)
+        {
+            if (built is SceneDefinition scene)
+                foreach (var r in scene.Regions)
+                    if (r?.Region != null) Object.DestroyImmediate(r.Region);
+            Object.DestroyImmediate(built);
         }
 
         private static void CreatePlaceholder(AssetImportContext ctx)

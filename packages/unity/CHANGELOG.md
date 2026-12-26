@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The importer reads a controller's `abilities` (§4.6) into its granted abilities, with level and input ID. An ability
   in the same file is bound at import; `GameplayControllerConfig.BindGrantedAbilities` binds the others by name. A bad
   entry is refused. `UgasSpecImporter` is version 18, so imported assets are rebuilt.
+- The importer builds a scene document (§18) into a `SceneDefinition`, with its placements, regions and spawn points.
+  Controllers and effects in the same file are bound at import; `SceneDefinition.BindNames` binds the others by name.
+  What the scene schema refuses is refused. `extends` is recorded but not composed. `UgasSpecImporter` is version 20,
+  so imported assets are rebuilt.
 
 ### Fixed
 

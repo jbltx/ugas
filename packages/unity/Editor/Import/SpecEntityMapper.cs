@@ -16,11 +16,11 @@ namespace Jbltx.Ugas.Editor
     /// YAML; it consumes the <c>.asset</c> definitions this mapper produces at import time.
     /// </summary>
     /// <remarks>Public so editor tooling and tests can convert spec text to SOs without the AssetDatabase.</remarks>
-    public static class SpecEntityMapper
+    public static partial class SpecEntityMapper
     {
         /// <summary>
         /// The spec type names a document's root <c>kind</c> takes (draft.32), mapped to the entity this importer
-        /// builds from it. Kinds the spec defines that the importer does not build (scenes, input actions, snapshots,
+        /// builds from it. Kinds the spec defines that the importer does not build (input actions, snapshots,
         /// ...) map to <see cref="SpecEntityKind.Unknown"/>.
         /// </summary>
         private static readonly Dictionary<string, SpecEntityKind> Kinds = new Dictionary<string, SpecEntityKind>
@@ -32,7 +32,7 @@ namespace Jbltx.Ugas.Editor
             ["GameplayController"] = SpecEntityKind.GameplayController,
             ["Curve"] = SpecEntityKind.Curve,
             ["InputMapping"] = SpecEntityKind.InputMapping,
-            ["Scene"] = SpecEntityKind.Unknown,
+            ["Scene"] = SpecEntityKind.Scene,
             ["InputAction"] = SpecEntityKind.Unknown,
             ["InputActionSet"] = SpecEntityKind.Unknown,
             ["InputModifier"] = SpecEntityKind.Unknown,
@@ -76,6 +76,8 @@ namespace Jbltx.Ugas.Editor
             if (root == null) return SpecEntityKind.Unknown;
             if (root.Has("kind"))
                 return Str(root.Get("kind")) is string kind && Kinds.TryGetValue(kind, out var named) ? named : SpecEntityKind.Unknown;
+            // §18: only a scene has root placements.
+            if (root.Has("placements") || IsSchema(root, "scene.json")) return SpecEntityKind.Scene;
             if (root.Has("actionSet") && root.Get("bindings") is YamlSequence) return SpecEntityKind.InputMapping;
             if (root.Has("durationPolicy")) return SpecEntityKind.GameplayEffect;
             // §4.6: ownerActor is optional, so a controller is also known by its other lists. Effects (which may carry
@@ -146,6 +148,7 @@ namespace Jbltx.Ugas.Editor
                 case SpecEntityKind.AttributeSet: return AttributeSetShortForms(root, name);
                 case SpecEntityKind.GameplayController: return ControllerShortForms(root);
                 case SpecEntityKind.GameplayAbility: return AbilityShortForms(root, name);
+                case SpecEntityKind.Scene: return SceneShortForms(root);
                 case SpecEntityKind.GameplayTagRegistry:
                     // draft.31 (§7.6): a plain name "X" in tags is {tag: X}.
                     PlainNameEntries(root.Get("tags"), "tag");

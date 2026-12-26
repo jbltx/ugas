@@ -47,6 +47,9 @@ namespace Jbltx.Ugas.Definitions
         [Tooltip("Effects applied to a GC when its anchor enters the region, in listed order; removed on exit (§17.4).")]
         [SerializeField] private List<GameplayEffectDefinition> _appliedEffects = new List<GameplayEffectDefinition>();
 
+        [Tooltip("The effect name of each AppliedEffects entry, by index, used when the entry is not assigned (bound with BindAppliedEffects).")]
+        [SerializeField] private List<string> _appliedEffectNames = new List<string>();
+
         [Tooltip("Tags held by a GC while its anchor is inside the region: one generated Infinite effect (§9.7).")]
         [SerializeField] private List<string> _grantedTags = new List<string>();
 
@@ -64,6 +67,9 @@ namespace Jbltx.Ugas.Definitions
             get
             {
                 if (_grantedTags != null && _grantedTags.Count > 0) return true;
+                // A named effect still unbound counts: the scene load reports it as an unavailable effect.
+                if (_appliedEffectNames != null)
+                    for (int i = 0; i < _appliedEffectNames.Count; i++) if (!string.IsNullOrEmpty(_appliedEffectNames[i])) return true;
                 if (_appliedEffects != null)
                     for (int i = 0; i < _appliedEffects.Count; i++) if (_appliedEffects[i] != null) return true;
                 return false;
@@ -107,6 +113,36 @@ namespace Jbltx.Ugas.Definitions
         /// <summary>Sets the effects applied on entry, in order (§17.4).</summary>
         public void SetAppliedEffects(List<GameplayEffectDefinition> appliedEffects)
             => _appliedEffects = appliedEffects ?? new List<GameplayEffectDefinition>();
+
+        /// <summary>The effect name of each <see cref="AppliedEffects"/> entry, by index, as authored (§17.4).</summary>
+        public IReadOnlyList<string> AppliedEffectNames => _appliedEffectNames;
+
+        /// <summary>Sets the applied effects by name (§17.4); each entry stays unassigned until <see cref="BindAppliedEffects"/>.</summary>
+        public void SetAppliedEffectNames(List<string> names)
+        {
+            _appliedEffectNames = names ?? new List<string>();
+            _appliedEffects = new List<GameplayEffectDefinition>();
+            for (int i = 0; i < _appliedEffectNames.Count; i++) _appliedEffects.Add(null);
+        }
+
+        /// <summary>
+        /// Binds every applied effect that is named but not assigned through <paramref name="lookup"/>. Returns the
+        /// names it could not resolve, in order; such an entry stays unassigned.
+        /// </summary>
+        public List<string> BindAppliedEffects(System.Func<string, GameplayEffectDefinition> lookup)
+        {
+            var unresolved = new List<string>();
+            for (int i = 0; i < _appliedEffectNames.Count; i++)
+            {
+                string name = _appliedEffectNames[i];
+                if (string.IsNullOrEmpty(name)) continue;
+                while (_appliedEffects.Count <= i) _appliedEffects.Add(null);
+                if (_appliedEffects[i] != null) continue;
+                _appliedEffects[i] = lookup?.Invoke(name);
+                if (_appliedEffects[i] == null) unresolved.Add(name);
+            }
+            return unresolved;
+        }
 
         /// <summary>Sets the Box shape fields (§17.4).</summary>
         public void SetBox(Vector3 halfExtents, Quaternion orientation)
