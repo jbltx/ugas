@@ -2,19 +2,21 @@
 // once into a fresh sibling directory of --out, which is moved into place by rename. A refusal removes
 // that directory and leaves --out as it was. Only a bounded summary of each run stays in memory.
 import { createHash, randomBytes } from 'node:crypto';
-import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, rmdirSync, rmSync, writeFileSync, type Stats } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, renameSync, rmdirSync, rmSync, writeFileSync, type Stats } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { MAX_DEPTH, readDirBounded, type EntryKind, type TreeEntry } from '../grader/tree.ts';
 import { compareStrings } from '../grader/util.ts';
 import { canonical } from '../outputs.ts';
 import { contains } from '../paths.ts';
-import { stableStringify, validateResult, type ResultRecord } from '../result.ts';
+import { compactStringify, stableStringify, validateResult, type ResultRecord, type ScenarioResult } from '../result.ts';
 import { ARCHIVE_DIR, isRunNumber, layoutNameProblem, RECORD_FILE, SUMMARY_FILE } from '../runner/layout.ts';
 import { REPO_ROOT } from '../runner/workdir.ts';
 import { MAX_TIMELINE_BYTES, TIMELINE_FILE, timelineProblem, type Timeline } from '../timeline.ts';
 import { behaviourChecks, configKey, flagsOf, gateReasons, groupBy, outcomeOf, siteData, summarise, type RunEntry, type RunSummary } from './model.ts';
 import { briefExcerpt, emptyPage, exampleOf, indexPage, MAX_MATRIX_CELLS, MAX_PAGE_CHECKS, MAX_PAGE_SCENARIOS, MAX_STAGE_FAILURES, runPage, SCRIPT, STYLE, taskPage, type AgentFile, type IndexExample, type PageCaps, type ReplayRef, type TimelineView } from './render.ts';
+import { ArchiveError, ARCHIVE_SUFFIX, extractArchive } from './archive.ts';
 import { parseViewerPath, REPLAY_PAGE, replayable, replayLink } from './viewer.ts';
 
 export const MARKER = '.ugas-benchmark-site';
@@ -100,7 +102,7 @@ const REAL_IO: SiteIo = { lstat: (p) => lstatSync(p), readDir: readDirBounded, o
 let io: SiteIo = REAL_IO;
 
 /** Test seams: the removal of the old site after publication, and the file system calls the builder reads with. */
-export interface PublishSeams { removeBackup?: (path: string) => void; io?: Partial<SiteIo> }
+export interface PublishSeams { removeBackup?: (path: string) => void; io?: Partial<SiteIo>; /** Parent of the temporary folder published archives are extracted into (default: the OS temp folder). */ tempParent?: string }
 
 /** Error codes that prove a path is absent: ENOENT, and ENOTDIR (a component of the path is not a directory). */
 const ABSENT_CODES: ReadonlySet<string> = new Set(['ENOENT', 'ENOTDIR']);
@@ -321,9 +323,11 @@ export class SkipReport {
  *   not named as a run number, a batch without tasks, a task without runs, a run without a record (an
  *   interrupted run). Nothing the runner wrote is left out without being counted.
  */
-function findRuns(root: string, lim: SiteLimits, skipped: SkipReport): Array<{ rel: string; recordKind: string }> {
-  const runs: Array<{ rel: string; recordKind: string }> = [];
+function findRuns(roots: string[], lim: SiteLimits, skipped: SkipReport): Array<{ root: string; rel: string; recordKind: string }> {
+  const runs: Array<{ root: string; rel: string; recordKind: string }> = [];
   let seen = 0;
+  const batches = new Set<string>();
+  for (const root of roots) {
   /** The names in `rel` (relative to root, '' for the root), dot names left out; within the collection limit. */
   const list = (rel: string): string[] => {
     let read;
@@ -345,6 +349,12 @@ function findRuns(root: string, lim: SiteLimits, skipped: SkipReport): Array<{ r
   const gone = 'went away while the results were read';
   for (const batch of list('')) {
     const bk = kind(batch);
+    // A published archive at the results root is read by the caller, extracted into a root of its own.
+    if (bk === 'file' && batch.endsWith(ARCHIVE_SUFFIX)) continue;
+    if (bk === 'dir') {
+      if (batches.has(batch)) throw new SiteError(`--results: batch ${batch} is given twice (as a folder and an archive, or two archives); nothing written`);
+      batches.add(batch);
+    }
     if (bk !== 'dir') { skipped.add({ rel: batch, why: bk === 'absent' ? gone : 'not a batch directory' }); continue; }
     let tasks = 0;
     for (const task of list(batch)) {
@@ -364,11 +374,12 @@ function findRuns(root: string, lim: SiteLimits, skipped: SkipReport): Array<{ r
         if (!names.includes(RECORD_FILE)) { skipped.add({ rel: runRel, why: `no ${RECORD_FILE} (an interrupted run)` }); continue; }
         if (runs.length >= lim.records) throw new SiteError(`--results: more than ${lim.records} records (limit MAX_RECORDS, reached at ${runRel}/${RECORD_FILE}); nothing written`);
         const ck = kind(`${runRel}/${RECORD_FILE}`);
-        runs.push({ rel: runRel, recordKind: ck === 'absent' ? 'missing' : ck });
+        runs.push({ root, rel: runRel, recordKind: ck === 'absent' ? 'missing' : ck });
       }
       if (found === 0) skipped.add({ rel: taskRel, why: 'a task directory without runs' });
     }
     if (tasks === 0) skipped.add({ rel: batch, why: 'a batch directory without tasks' });
+  }
   }
   return runs.sort((a, b) => compareStrings(a.rel, b.rel));
 }
@@ -455,17 +466,17 @@ export function listArchive(root: string, rel: string, lim: SiteLimits): { entri
  * `files` as its record is read, so that only a RunSummary of each stays in memory. Without `preview`,
  * a record the publishing gate refuses is named and not rendered. Throws a SiteError naming each bad run.
  */
-export function loadRuns(root: string, opts: { preview: boolean; viewer: string | null; files: SiteFiles; limits?: Partial<SiteLimits>; skipped?: SkipReport; allowEmpty?: boolean; example?: ExamplePick; calibration?: { count: number } }): Loaded[] {
+export function loadRuns(root: string | string[], opts: { preview: boolean; viewer: string | null; files: SiteFiles; limits?: Partial<SiteLimits>; skipped?: SkipReport; allowEmpty?: boolean; example?: ExamplePick; calibration?: { count: number } }): Loaded[] {
   const lim: SiteLimits = { ...LIMITS, ...opts.limits };
   const bad: string[] = [];
   const refused: string[] = [];
   const out: Loaded[] = [];
   const skipped = opts.skipped ?? new SkipReport(lim.skippedShown);
-  const runs = findRuns(root, lim, skipped);
+  const runs = findRuns(typeof root === 'string' ? [root] : root, lim, skipped);
   const runSlugs = slugs(runs.map((x) => x.rel));
-  for (const { rel, recordKind } of runs) {
+  for (const { root: runRoot, rel, recordKind } of runs) {
     const recordRel = `${rel}/${RECORD_FILE}`;
-    const path = join(root, recordRel);
+    const path = join(runRoot, recordRel);
     if (recordKind !== 'file') { bad.push(`${recordRel}: not a regular file (a symlink is never followed)`); continue; }
     let read;
     try { read = readBounded(path, lim.recordBytes); } catch (err) {
@@ -493,15 +504,15 @@ export function loadRuns(root: string, opts: { preview: boolean; viewer: string 
       const name = String(s.scenario);
       if (!replayable(s)) { refs.push({ scenario: name, href: null }); return; }
       const jsonPath = replayPath(runSlug, i, name);
-      const size = Buffer.byteLength(stableStringify(s));
+      const size = Buffer.byteLength(replayJson(s));
       if (size > lim.replayBytes && tooBig === null) tooBig = `${recordRel}: scenario ${i} replay JSON is ${size} bytes, more than ${lim.replayBytes} (limit MAX_REPLAY_BYTES)`;
       replays += 1;
       refs.push({ scenario: name, href: replayLink(opts.viewer, jsonPath, 1) });
     });
     if (tooBig !== null) { bad.push(tooBig); continue; }
-    const archive = listArchive(root, rel, lim);
-    const files = agentFiles(root, rel, archive.entries, archive.notes, archive.left, lim);
-    const timeline: TimelineView = { ...readTimeline(root, rel, lim), finals: files.finals };
+    const archive = listArchive(runRoot, rel, lim);
+    const files = agentFiles(runRoot, rel, archive.entries, archive.notes, archive.left, lim);
+    const timeline: TimelineView = { ...readTimeline(runRoot, rel, lim), finals: files.finals };
     const run = summarise(rel, runSlug, r);
     const full: RunEntry = { rel, slug: runSlug, record: r, checks: behaviourChecks(r), outcome: outcomeOf(r), config: configKey(r), flags: flagsOf(r) };
     const caps: PageCaps = { scenarios: lim.pageScenarios, checks: lim.pageChecks, failures: lim.pageFailures };
@@ -652,7 +663,7 @@ export function renderSite(loaded: Loaded[], opts: { preview: boolean; tasksDir:
   files.set(MARKER, MARKER_TEXT, 'the marker');
   files.set('style.css', STYLE, 'the style sheet');
   files.set('site.js', SCRIPT, 'the script');
-  files.set('data.json', stableStringify(data), 'the site data');
+  files.set('data.json', compactStringify(data), 'the site data');
   const byTask = groupBy(runs, (r) => r.task);
   // The example's brief is shown only when it is the one that run was given: its digest in the record is this file's.
   const ex = opts.example ?? null;
@@ -673,6 +684,43 @@ export function renderSite(loaded: Loaded[], opts: { preview: boolean; tasksDir:
   }
 }
 
+/**
+ * Top-level fields of a scenario result that the run page draws at build time and neither replay page reads
+ * (both read the grade fields, `refusedGrants` and `trace`): left out of the replay JSON.
+ */
+export const REPLAY_OMITTED = ['states', 'events', 'observations'] as const;
+
+/** A scenario's replay JSON: compact, without the fields only the run page uses. */
+export function replayJson(s: ScenarioResult): string {
+  const kept = Object.fromEntries(Object.entries(s).filter(([k]) => !(REPLAY_OMITTED as readonly string[]).includes(k)));
+  return compactStringify(kept);
+}
+
+/**
+ * The roots to read runs from: `results` itself, and for each `<batch>.tar.gz` file at its top one folder
+ * under `temp` holding that archive extracted (see archive.ts: every entry checked). Throws SiteError.
+ */
+function archiveRoots(results: string, temp: string): string[] {
+  const roots = [results];
+  let read;
+  try { read = io.readDir(results, MAX_COLLECTION_ENTRIES); } catch (e) { throw new SiteError(`--results ${results} cannot be read (${fsFailure(e).code}); nothing written`); }
+  read.names.filter((n) => n.endsWith(ARCHIVE_SUFFIX) && !n.startsWith('.')).sort(compareStrings).forEach((n, i) => {
+    const path = join(results, n);
+    if (inspect(path).kind !== 'file') return;
+    const batch = n.slice(0, -ARCHIVE_SUFFIX.length);
+    const problem = layoutNameProblem(batch);
+    if (problem !== null) throw new SiteError(`--results: archive ${n}: the batch name ${problem}; nothing written`);
+    const dest = join(temp, String(i));
+    mkdirSync(dest);
+    try { extractArchive(readFileSync(path), batch, dest, n); } catch (e) {
+      if (e instanceof ArchiveError) throw new SiteError(`--results: ${e.message}; nothing written`);
+      throw new SiteError(`--results: archive ${n} cannot be extracted (${e instanceof Error ? e.message : String(e)}); nothing written`);
+    }
+    roots.push(dest);
+  });
+  return roots;
+}
+
 /** Each record's replay JSON, one record at a time: read again, required to be the bytes that were checked, and each replayable scenario written. */
 function writeReplays(files: SiteFiles, records: RecordRef[], lim: SiteLimits): void {
   for (const rec of records) {
@@ -686,7 +734,7 @@ function writeReplays(files: SiteFiles, records: RecordRef[], lim: SiteLimits): 
     if (read.size > lim.recordBytes || sha256(read.bytes) !== rec.sha256) throw new SiteError(`${rec.rel}: changed while the site was built; nothing written`);
     const scenarios = (JSON.parse(STRICT.decode(read.bytes)) as ResultRecord).grade.scenarios;
     let n = 0;
-    scenarios.forEach((s, i) => { if (replayable(s)) { files.write(replayPath(rec.slug, i, String(s.scenario)), stableStringify(s)); n += 1; } });
+    scenarios.forEach((s, i) => { if (replayable(s)) { files.write(replayPath(rec.slug, i, String(s.scenario)), replayJson(s)); n += 1; } });
     if (n !== rec.replays) throw new Error(`internal error: ${rec.rel} gave ${n} replays, ${rec.replays} expected`);
   }
 }
@@ -873,15 +921,20 @@ function build(opts: BuildOptions): string[] {
   let runs = 0;
   const skipped = new SkipReport(lim.skippedShown);
   const calibration = { count: 0 };
-  const staged = stage(out, (files) => {
+  const temp = mkdtempSync(join(opts.seams?.tempParent ?? tmpdir(), 'ugas-bench-archives-'));
+  let staged: Staged;
+  try {
+  const roots = archiveRoots(results, temp);
+  staged = stage(out, (files) => {
     const example: ExamplePick = { best: null };
-    const loaded = loadRuns(results, { preview: opts.preview, viewer, files, limits: opts.limits, skipped, allowEmpty: opts.allowEmpty, example, calibration });
+    const loaded = loadRuns(roots, { preview: opts.preview, viewer, files, limits: opts.limits, skipped, allowEmpty: opts.allowEmpty, example, calibration });
     // The runtime's replay page is copied only when a run page links to it: not with --viewer, not when no scenario is replayable.
     const replayPage = viewer === null && loaded.some((l) => l.record.replays > 0) ? runtimeReplayPage() : null;
     renderSite(loaded, { preview: opts.preview, tasksDir, files, matrixCells: lim.matrixCells, example: example.best, replayPage });
     writeReplays(files, loaded.map((l) => l.record), lim);
     runs = loaded.length;
   });
+  } finally { rmSync(temp, { recursive: true, force: true }); }
   const warnings = publish(out, state, staged, opts.seams);
   const shown = skipped.shown.map((x) => `skipped ${x.rel.slice(0, MAX_SKIPPED_REL)}: ${x.why}`);
   if (skipped.total > skipped.shown.length) shown.push(`skipped ${skipped.total - skipped.shown.length} more entries (limit MAX_SKIPPED_SHOWN)`);
