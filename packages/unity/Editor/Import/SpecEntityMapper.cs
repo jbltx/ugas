@@ -89,7 +89,7 @@ namespace Jbltx.Ugas.Editor
             if (root.Has("name") && root.Has("points")) return SpecEntityKind.Curve;
             if (root.Has("tags") && root.Get("tags") is YamlSequence) return SpecEntityKind.GameplayTagRegistry;
             if (root.Has("name") && (root.Has("cost") || root.Has("cooldown") || root.Has("tasks") ||
-                                     root.Has("effects") || AbilityTagLists.Any(root.Has)) ||
+                                     root.Has("effects") || root.Has("target") || AbilityTagLists.Any(root.Has)) ||
                 IsSchema(root, "gameplay_ability.json"))
                 return SpecEntityKind.GameplayAbility;
             if (root.Has("name") && EffectKeys.Any(root.Has) || IsSchema(root, "gameplay_effect.json"))
@@ -1302,9 +1302,9 @@ namespace Jbltx.Ugas.Editor
             var n = m.Get("target");
             if (YamlParser.IsAbsent(n)) return null;
             string name = n is YamlScalar ? Str(n) : null;
-            if (!string.IsNullOrEmpty(name) && char.IsLetter(name[0])
-                && System.Enum.TryParse(name, false, out Jbltx.Ugas.Spatial.Affiliation a))
-                return a;
+            // Exact names only: Enum.TryParse also takes "Allied, Any" (a combined value) and numbers.
+            if (name != null && Array.IndexOf(Enum.GetNames(typeof(Jbltx.Ugas.Spatial.Affiliation)), name) >= 0)
+                return (Jbltx.Ugas.Spatial.Affiliation)Enum.Parse(typeof(Jbltx.Ugas.Spatial.Affiliation), name);
             NumberError("target", n, "one of Any, Allied, Hostile, Neutral, SelfOnly, ExcludeSelf");
             return null;
         }
