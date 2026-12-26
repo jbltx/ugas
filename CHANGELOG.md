@@ -1,5 +1,12 @@
 # ugas
 
+## 1.0.0-draft.38
+
+### Patch Changes
+
+- 5858ede: [Added] Explore UGAS through four playable Three.js demos, from a single dash to a strategy replay. Test targeting changes across 49 shots, compare heist plans across 100 drivers and export playtests for agents. The website also includes manuals, runtime guides and a model leaderboard that appears when benchmark results are published.
+- 2e4737f: [Changed] The two authoring skills are rebuilt on a short shared core: one worked example, the rules that bite, and how to validate. Audit, simulation, spreadsheet work, common patterns and the long whole-game material are now references the agent reads only when the task needs them.
+
 ## 1.0.0-draft.37
 
 ### Patch Changes
