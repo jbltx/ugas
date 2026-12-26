@@ -49,6 +49,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The offline advance counts dense periodic effects of unequal periods in batches. Periods near the spacing of the
+  clock's floats, with an expiry in the gap, ran one instant at a time: millions of instants. The work now follows the
+  number of expiries, not of executions. Counts, event order and timers are those of live play, as before: a
+  differential test compares the advance with an instant-by-instant run and with live play.
+  ([#360](https://github.com/jbltx/ugas/issues/360))
 - `UgasSpecImporter.Build` reads a document's short forms first, like `BuildAll`, so an `effects` list gives tasks and
   a number magnitude is kept.
 - An ability `target` must be one of the six names exactly. A combined value such as `"Allied, Any"` is refused.
