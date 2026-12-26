@@ -9,7 +9,7 @@ import { GUESSED_ROOT_KIND, type ContaminationState, type SandboxRecord, type Un
  * The path the kernel would reach: each existing symlink is followed before the next segment,
  * so `link/../x` goes to the link target's parent, not back to where the link sits.
  */
-function physical(path: string): string {
+export function physical(path: string): string {
   let cur: string = sep;
   for (const seg of path.split(/[\\/]+/)) {
     if (seg === '' || seg === '.') continue;
