@@ -34,6 +34,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The importer reads a controller's `abilities` (§4.6) into its granted abilities, with level and input ID. An ability
   in the same file is bound at import; `GameplayControllerConfig.BindGrantedAbilities` binds the others by name. A bad
   entry is refused. `UgasSpecImporter` is version 18, so imported assets are rebuilt.
+- The importer binds names across the files of a folder, so a pack imported with **Import Spec Pack…** needs no bind
+  code. A controller's attribute sets, startup effects and abilities, a scene's controllers, effects and parent scenes,
+  an effect's granted abilities and an ability's Cost and Cooldown are bound to the definition of another
+  `.ugasentity` file of the same folder. An ability's Cost and Cooldown, which no import bound before, are also bound
+  in its own file. The binding follows a file that is changed, added, removed or moved. A name two files define is
+  not bound and is reported as an import error. A name no file defines stays a name for the Bind methods.
+  `UgasSpecImporter` is version 23, so imported assets are rebuilt.
+  ([#379](https://github.com/jbltx/ugas/issues/379))
 - The importer builds a scene document (§18) into a `SceneDefinition`, with its placements, regions and spawn points.
   Controllers and effects in the same file are bound at import; `SceneDefinition.BindNames` binds the others by name.
   What the scene schema refuses is refused. `extends` is recorded and bound; the loader composes it (§18.5). `UgasSpecImporter` is version 20,
@@ -80,11 +88,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A restore compares no `CurrentValue` copy when a record lacks a Snapshot capture and takes it at the load.
 - A capture right after `SetBaseValue`, `AddToBaseValue` or `MultiplyBaseValue` records the recalculated Current Value. It
   recorded the old one before, and the load refused that save as `value-mismatch`.
+- The test project moved to `ci/UnityProject~`, so Unity no longer imports it as part of the package. This
+  stops the "infinite import loop" error and the duplicate asset GUIDs in the test project.
 
 ### Changed (breaking)
 
-- The test project moved to `ci/UnityProject~`, so Unity no longer imports it as part of the package. This
-  stops the "infinite import loop" error and the duplicate asset GUIDs in the test project.
 - Pinned to UGAS spec 1.0.0-draft.36. A `CustomCalculation` magnitude is evaluated once, when the effect is applied (when
   it is queued, for a `RunInSequence` instance; again on a `RunInMerge` merge), and the instance keeps the value: its
   periodic executions and recalculations no longer run the calculator, and it is never live (#109). A snapshot record
