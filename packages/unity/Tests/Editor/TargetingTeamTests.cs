@@ -479,6 +479,27 @@ namespace Jbltx.Ugas.Tests.Editor
             Assert.That(hero.TryActivateAbilityByName("GA_Hit"), Is.True, "no named target: no Target check");
         }
 
+        private sealed class ThrowingTeamModel : ITeamModel
+        {
+            public TeamRelation Relation(UgasController self, UgasController other)
+                => throw new System.InvalidOperationException("the team model failed");
+        }
+
+        // #354: a team model that throws during the Target check leaves the grant Granted, not stuck in Activating.
+        [Test]
+        public void TargetCheck_ThrowingTeamModel_LeavesTheGrantGranted()
+        {
+            var hero = Gc("Hero", 0, "heroes");
+            var foe = Gc("Foe", 1, "rivals");
+            var ability = GrantWithTarget(hero, Affiliation.Hostile);
+            var model = hero.TeamModel;
+            hero.TeamModel = new ThrowingTeamModel();
+            Assert.Throws<System.InvalidOperationException>(() => hero.TryActivateAbilityByName("GA_Hit", foe));
+            Assert.That(ability.State, Is.EqualTo(AbilityState.Granted));
+            hero.TeamModel = model;
+            Assert.That(hero.TryActivateAbilityByName("GA_Hit", foe), Is.True, "the grant activates again");
+        }
+
         [Test]
         public void TargetCheck_SelfOnly_RefusesAnotherTarget_AcceptsTheOwner()
         {

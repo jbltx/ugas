@@ -39,6 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A scene unload destroys a placement's GameObject even when a callback of its §4.3 cleanup throws.
 - The instances a scene unload keeps (§18.3) are held by the next scene loaded into the same world, so a world capture
   writes them and a world load ends them (§14.6).
+- An ability stays Granted when a team model throws during its Target check, instead of staying Activating.
+- A CustomCalculation evaluated when its Attribute is registered reads a destroyed instigator through its kept values.
+- A calculator that throws while an attribute set is registered leaves the controller as it was: the set is not
+  installed and no magnitude is kept.
 
 ### Changed (breaking)
 

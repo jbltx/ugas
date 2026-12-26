@@ -1286,20 +1286,26 @@ namespace Jbltx.Ugas.Runtime
         // when the Attribute becomes registered, and the instance keeps that value from then on (§14.3.2).
         internal void CaptureMissingCustomMagnitudes()
         {
-            for (int i = 0; i < _active.Count; i++) CaptureMissingCustom(_active[i]);
-            for (int i = 0; i < _pending.Count; i++) CaptureMissingCustom(_pending[i]);
+            // Every newly eligible calculator runs before any value is kept: one that throws leaves nothing written.
+            var staged = new List<(ActiveGameplayEffect Instance, int Index, float Value)>();
+            for (int i = 0; i < _active.Count; i++) StageMissingCustom(_active[i], staged);
+            for (int i = 0; i < _pending.Count; i++) StageMissingCustom(_pending[i], staged);
+            foreach (var (instance, index, value) in staged) instance.KeepCustom(index, instance.Definition.Modifiers.Count, value);
         }
 
-        private void CaptureMissingCustom(ActiveGameplayEffect a)
+        private void StageMissingCustom(ActiveGameplayEffect a, List<(ActiveGameplayEffect, int, float)> staged)
         {
             var target = _runtime as UgasController;
             var mods = a.Definition.Modifiers;
+            // §9.4.2, §4.3 step 2: an instigator destroyed since the application is read through the values it had then.
+            IUgasRuntime source = a.KeptSourceValues != null && a.Source is UgasController gone && !gone.Exists
+                ? new KeptSourceValues(a.KeptSourceValues) : a.Source;
             for (int i = 0; i < mods.Count; i++)
             {
                 var mag = mods[i].Magnitude;
                 if (mag.Type != MagnitudeType.CustomCalculation || a.TryGetCustom(i, out _)) continue;
                 if (target != null && target.FindAttribute(mods[i].Attribute) == null) continue;
-                a.KeepCustom(i, mods.Count, _runtime.ResolveMagnitude(mag, a.Level, a.Source, a.SetByCaller));
+                staged.Add((a, i, _runtime.ResolveMagnitude(mag, a.Level, source, a.SetByCaller)));
             }
         }
 
