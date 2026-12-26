@@ -148,7 +148,7 @@ Inside the UGAS repository, run `python3 scripts/validate_schema_examples.py` an
 - `references/advanced-effects.md`: read only when an effect is reapplied, capped, scaled, conditional or blocked by tags, cleanses, ticks at once, reads another attribute, or follows another at expiry.
 - `references/tasks-and-targeting.md`: read only when an ability waits, channels, hits an area or several targets, is gated by or blocks with tags, or is bound to input.
 - `references/world.md`: read only when you place characters in a scene, set teams, or define zones.
-- `references/patterns.md`: read only when you need a starting point for a common mechanic (shield, aura, conditional step, level loss) or a tag root, or when something reacts to an attribute reaching a value (death, kill reward).
+- `references/patterns.md`: read only when you need a starting point for a common mechanic (shield, aura, conditional step, level loss, levels held one at a time with their own timers) or a tag root, or when something reacts to an attribute reaching a value (death, kill reward).
 - `references/analysis-and-audit.md`: read only when asked to review existing gameplay data or to audit the spec and schemas.
 - `references/simulation.md`: read only when asked to project attributes over time, compare builds or find a time-to-kill.
 - `references/spreadsheets.md`: read only when importing from or exporting to a spreadsheet or CSV.
