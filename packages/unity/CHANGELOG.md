@@ -75,6 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cancelled. It kept the live values before (§14.2, §14.6 rule 1).
 - A world load that is refused ends the instances it created silently before it destroys them.
 - A restore compares no `CurrentValue` copy when a record lacks a Snapshot capture and takes it at the load.
+- A capture right after `SetBaseValue`, `AddToBaseValue` or `MultiplyBaseValue` records the recalculated Current Value. It
+  recorded the old one before, and the load refused that save as `value-mismatch`.
 
 ### Changed (breaking)
 

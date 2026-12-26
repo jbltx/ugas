@@ -126,6 +126,9 @@ namespace Jbltx.Ugas.Scene
 
             var idOf = new Dictionary<UgasController, string>();
             foreach (var e in alive) idOf[e.Gc] = e.Id;
+            // Every Current Value a direct Base Value write left for later is brought up to date before any controller
+            // is read, so a live reader of another controller sees the same values (#385).
+            foreach (var e in alive) e.Gc.RecalculateIfBaseChanged();
             var save = new WorldSave
             {
                 Scene = SceneNameOfDefinition(Definition),
