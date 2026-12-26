@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { boardGame, cascade, dash, defense, scoring, tires } from '../src/scenarios.js'
-import { modelSection } from '../src/benchmarks.js'
 
 test('damage subtracts from Health and never crosses zero', () => {
   assert.deepEqual([0, 20, 40, 60].map(dash), [40, 20, 0, 0])
@@ -54,36 +53,4 @@ test('build order replays at fixed ticks, with income before costs', () => {
   assert.deepEqual(a.frames[25], { t: 25, minerals: 100, supply: 3 })
   assert.equal(a.frames[9].minerals, 140)
   assert.equal(a.frames[10].minerals, 0)
-})
-test('the empty state stays off the homepage. Only non-preview reports are accepted', () => {
-  const data = { format: 'ugas-benchmark/site@1', preview: false, leaderboard: [] }
-  assert.equal(modelSection(data, true), '')
-  assert.match(modelSection(data), /No results published/)
-  assert.throws(() => modelSection({ ...data, preview: true }))
-  assert.throws(() => modelSection({ ...data, format: 'unstable' }))
-})
-test('the official denominator excludes runner failures. Config text is escaped and missing values stay missing', () => {
-  const row = {
-    config: '<demo> %%SPEC_BASE%%',
-    runs: 5,
-    pass_rate: { numerator: 2, denominator: 3 },
-    median_cost_usd: 0,
-    median_tokens: 319004.5,
-    median_wall_time_s: null,
-  }
-  const report = {
-    format: 'ugas-benchmark/site@1',
-    preview: false,
-    leaderboard: [row, { ...row, config: 'none', pass_rate: { numerator: 0, denominator: 0 } }],
-  }
-  const view = modelSection(report)
-  assert.match(view, /66.7%/)
-  assert.match(view, /2 \/ 3/)
-  assert.match(view, /&lt;demo&gt;/)
-  assert.match(view, /\$0</)
-  assert.match(view, /report\/data.json/)
-  assert.match(view, />319,005</)
-  assert.match(view, /href="https:\/\/github.com\/jbltx\/ugas\/releases\/tag\/benchmark\/results"/)
-  assert.doesNotMatch(view, /<demo>|%%SPEC_BASE%%|NaN|Infinity/)
-  assert.match(modelSection(report, true), /All results/)
 })

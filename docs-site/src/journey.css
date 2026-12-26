@@ -670,24 +670,34 @@ kbd {
   background: var(--panel);
   color: var(--ink);
 }
-.bench-scroll {
+.bench-compact {
   overflow: auto;
 }
-.bench-scroll table {
+.bench-compact table {
   width: 100%;
   border-collapse: collapse;
 }
-.bench-scroll :is(th, td) {
+.bench-compact :is(th, td) {
   text-align: right;
   padding: 16px;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
-.bench-scroll th:first-child {
+.bench-compact th:first-child {
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
   min-width: 16rem;
+}
+.bench-compact :is(.cfg-rest, .sub) {
+  display: block;
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--muted);
+}
+.bench-compact td {
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
 }
 .scores .fine {
   font-size: 14px;
@@ -1053,11 +1063,11 @@ body:has(.player.expanded) {
   }
 }
 @media (max-width: 760px) {
-  .bench-scroll th:first-child {
+  .bench-compact th:first-child {
     min-width: 8rem;
     max-width: 38vw;
   }
-  .bench-scroll :is(th, td) {
+  .bench-compact :is(th, td) {
     padding-inline: 9px;
   }
 }

@@ -90,9 +90,19 @@ Journey and the demos measure frame intervals while animating. The initial rende
 
 ## Published benchmarks
 
-The [benchmark project](../packages/benchmark/published/) owns the records and publication rules. Each site build in the repository runs its site CLI on `packages/benchmark/published` with `--allow-empty`. Even a docs preview uses the publication gate. A refusal fails the build. The Node resolution hook in `benchmark-deps.mjs` lets the CLI use the site's installed dependencies.
+The [benchmark project](../packages/benchmark/) owns the results: the records, the publication rules, the numbers, how each number is written and the words around them. The website depends on it, never the reverse. `build.mjs` imports its library, `packages/benchmark/src/site/index.ts`, straight from the monorepo folder. The Node resolution hook in `benchmark-deps.mjs` lets that code use the website's installed dependencies, so no second install is needed.
 
-With no records, `/benchmarks/` links to the methodology and shows an empty state. The homepage skips the table. On the first site build with published results, the homepage shows up to four configurations in report order. The benchmarks page lists them all and links to the generated report and JSON at `/benchmarks/report/`. A standalone copy without the benchmark workspace renders the empty state.
+- Each build calls `buildReport` on `packages/benchmark/published`, empty allowed and never as a preview. Even a docs preview goes through the publication gate. A refusal fails the build.
+- The library renders the report under `/benchmarks/report/`. `src/report.js` gives it the website as a layout: the same header, footer, font and theme menu as every other page. A report page has no `<base>`, because the links in its content are relative to the page. The site's own links get the path back to the root instead.
+- `src/report.css` sets the colours the report reads. Neutral colours and the accent are the site's theme variables. The status and chart colours have one value for Winter Frost and one for Noire. The report's own style sheet holds no palette here, and every rule in it applies inside `.bench` only.
+- Report pages carry a content security policy that allows files of this site only. Text from a run can never become a script or a style.
+- The homepage and `/benchmarks/` are built from the same report. `src/benchmarks.js` places the library's leaderboard and text and formats no number. The homepage shows at most four configurations in the compact form. `/benchmarks/` shows the full leaderboard, with a square for each run that links into the report.
+
+With no records, `/benchmarks/` and the report say that no result is published yet, and the homepage skips the section. A standalone copy of the website without the benchmark workspace builds the same way and shows the empty state. It has no report.
+
+The website has no Markdown pipeline, so Methodology still links to the benchmark README on GitHub. The rules the numbers follow are printed under the leaderboard.
+
+To preview real results, put `<batch>.tar.gz` archives in `packages/benchmark/published/` (they are ignored by git) and build.
 
 ## Checks before release
 

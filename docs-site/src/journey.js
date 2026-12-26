@@ -6,7 +6,7 @@ const chapters = [
   ['Puzzle', 'Chain reactions'],
   ['Strategy', 'Deterministic replay'],
 ]
-export function journey(icon, report) {
+export function journey(icon, bench) {
   const heading = (i, title) =>
     `<div><div class="eyeline">0${i + 1} &nbsp;/&nbsp; ${chapters[i].join(' &nbsp; + &nbsp; ')}</div><h2>${title}.</h2></div>`
   const play = (id, label, keys = '') =>
@@ -124,7 +124,7 @@ export function journey(icon, report) {
  </div>
  <div class="between verdict"><p id="verdict" role="status"></p><button id="script" class="inline">View replay inputs ${icon('arrow-right')}</button></div>
  </div></section>
- ${modelSection(report, true)}
+ ${modelSection(bench, true)}
  <section class="band onward"><div><div class="eyeline">Next steps</div><h2>Take your rules with you.</h2></div><div class="row">
  <a class="cta" href="libraries/">Use a runtime ${icon('arrow-right')}</a><a class="cta outline" href="agents/">Agent guide ${icon('bot')}</a>
  </div></section></div>`

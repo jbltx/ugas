@@ -1,0 +1,71 @@
+/* The colours and the page frame of the standalone results site (`pnpm bench:site` with its own layout).
+   A host page that embeds the report (see `Layout` in render.ts) does not get this file: it defines the
+   same colour variables itself, from its own themes. Colours have a light and a dark set, chosen by the
+   reader's system setting.
+   Status colours (pass, fail, hold, unsup) always come with a sign and a word. The three tool colours
+   that carry meaning (write, run, learn) stay apart under the common colour vision deficiencies in both
+   sets; read and other are greys on purpose, close to each other and to learn for some readers, which
+   is why every kind also has its own lane and its own word. `--series` is the colour of a charted value. */
+:root {
+  color-scheme: light;
+  --bg: #eef0f3;
+  --surface: #ffffff;
+  --sunken: #e4e7ec;
+  --lane: #e4e7ec;
+  --ink: #0d1220;
+  --muted: #55607a;
+  --line: #d3d8e2;
+  --accent: #1b3df5;
+  --pass: #097540;
+  --pass-bg: #dff3e8;
+  --fail: #c2251e;
+  --fail-bg: #fbe3e1;
+  --hold: #8f5200;
+  --hold-bg: #fbecd0;
+  --unsup: #6436c2;
+  --unsup-bg: #ebe4fa;
+  --cat-write: #1b3df5;
+  --cat-run: #8a0f6b;
+  --cat-read: #5b6780;
+  --cat-learn: #0e8f98;
+  --cat-learn-ink: #0d1220;
+  --cat-other: #7a8497;
+  --code-value: #a3127f;
+  --series: #1b3df5;
+  --series-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #070b16;
+    --surface: #0f1526;
+    --sunken: #151c31;
+    --lane: #1c2542;
+    --ink: #eaf0ff;
+    --muted: #9aa6c4;
+    --line: #26304b;
+    --accent: #6f9bff;
+    --pass: #3fd98a;
+    --pass-bg: #0f2c20;
+    --fail: #ff7a70;
+    --fail-bg: #3a1614;
+    --hold: #f0b23e;
+    --hold-bg: #33260b;
+    --unsup: #b79bff;
+    --unsup-bg: #241a40;
+    --cat-write: #5b8cff;
+    --cat-run: #b845a8;
+    --cat-read: #8b97b3;
+    --cat-learn: #3cc4cf;
+    --cat-learn-ink: #070b16;
+    --cat-other: #6c7796;
+    --code-value: #e58bd6;
+    --series: #6f9bff;
+    --series-ink: #070b16;
+  }
+}
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--bg); }
+@media print {
+  body { background: var(--surface); }
+}

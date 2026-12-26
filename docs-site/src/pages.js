@@ -36,12 +36,13 @@ const wordmark = readFileSync(new URL('./wordmark.svg', import.meta.url), 'utf8'
 const logo = `<a href="./" class="logo" aria-label="UGAS home">
   <img src="assets/mark.svg" alt="" width="40" height="40">${wordmark}
 </a>`
-export function masthead(active) {
+/** `skip` is where the skip link leads: the page's own #main by default, written for a page with a <base>. */
+export function masthead(active, skip) {
   const item = (key, title) =>
     `<a href="${key}/" ${active === key || (key === 'docs' && active === 'reference') ? 'aria-current="page"' : ''}>${title}</a>`
   const nav = `${item('journey', 'Journey')}${item('docs', 'Docs')}${item('agents', 'Agent guide')}${item('libraries', 'Libraries')}${item('benchmarks', 'Benchmarks')}`
   const route = active === 'home' ? './' : active === 'reference' ? 'docs/reference/' : active + '/'
-  return `<header id="top"><a href="${route}#main" class="skip">Skip to content</a>
+  return `<header id="top"><a href="${skip ?? route + '#main'}" class="skip">Skip to content</a>
     ${logo}<nav id="nav" aria-label="Main">${nav}<a href="${github}" class="mobile">GitHub ${icon('arrow-up-right')}</a></nav>
     <div class="actions">
       <button class="icon" data-action="search" aria-label="Search" title="Search (/)">${icon('search')}</button>
@@ -183,7 +184,7 @@ function libraries() {
 export const pages = {
   '': {
     key: 'home',
-    html: (report) => journey(icon, report),
+    html: (bench) => journey(icon, bench),
     title: 'Universal Gameplay Ability System',
     desc: 'Build a 3D action RPG with UGAS. Edit gameplay rules, inspect YAML and replay decisions in The Ember Sanctum.',
   },
@@ -213,8 +214,8 @@ export const pages = {
   },
   benchmarks: {
     key: 'benchmarks',
-    html: (report) => modelSection(report),
+    html: (bench) => modelSection(bench),
     title: 'Model benchmarks',
-    desc: 'Published coding agent results for gameplay authoring and repair.',
+    desc: 'Published results of coding agents on gameplay data tasks.',
   },
 }

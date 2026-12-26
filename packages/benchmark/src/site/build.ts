@@ -15,7 +15,8 @@ import { ARCHIVE_DIR, isRunNumber, layoutNameProblem, RECORD_FILE, SUMMARY_FILE 
 import { REPO_ROOT } from '../runner/workdir.ts';
 import { MAX_TIMELINE_BYTES, TIMELINE_FILE, timelineProblem, type Timeline } from '../timeline.ts';
 import { behaviourChecks, configKey, flagsOf, gateReasons, groupBy, outcomeOf, siteData, summarise, type RunEntry, type RunSummary } from './model.ts';
-import { briefExcerpt, emptyPage, exampleOf, indexPage, MAX_MATRIX_CELLS, MAX_PAGE_CHECKS, MAX_PAGE_SCENARIOS, MAX_STAGE_FAILURES, runPage, SCRIPT, STYLE, taskPage, type AgentFile, type RunDetail, type IndexExample, type PageCaps, type ReplayRef, type TimelineView } from './render.ts';
+import { briefExcerpt, emptyPage, exampleOf, indexPage, MAX_MATRIX_CELLS, MAX_PAGE_CHECKS, MAX_PAGE_SCENARIOS, MAX_STAGE_FAILURES, runPage, SCRIPT, styleFor, taskPage, type AgentFile, type Layout, type RunDetail, type IndexExample, type PageCaps, type ReplayRef, type TimelineView } from './render.ts';
+import { reportOf, type Report } from './report.ts';
 import { ArchiveError, ARCHIVE_SUFFIX, extractArchive } from './archive.ts';
 import { parseViewerPath, REPLAY_PAGE, replayable, replayLink } from './viewer.ts';
 
@@ -138,6 +139,8 @@ export interface BuildOptions {
   fullDetail?: boolean;
   /** Where the complete published archives are (an https URL), linked from the run pages; none when absent. */
   archives?: string | null;
+  /** The frame every page is set in; the standalone site's own when absent (`PLAIN_LAYOUT`). */
+  layout?: Layout;
 }
 
 /** Throws a SiteError unless `input` is an https URL. Returns it. */
@@ -227,8 +230,10 @@ export class SiteFiles {
   /** Files written so far. */
   count = 0;
   readonly root: string;
+  /** True for a build that only reads: every file is claimed and counted as in a real build, and none is written. */
+  readonly dry: boolean;
   private readonly owner = new Map<string, { path: string; source: string }>();
-  constructor(root: string) { this.root = root; }
+  constructor(root: string, dry = false) { this.root = root; this.dry = dry; }
   claim(path: string, source: string): void {
     const long = path.split('/').find((c) => !nameFits(c));
     if (long !== undefined) throw new Error(`internal error: ${source} would write ${JSON.stringify(path)}, whose name ${JSON.stringify(long)} is longer than MAX_NAME_BYTES (${MAX_NAME_BYTES})`);
@@ -244,6 +249,7 @@ export class SiteFiles {
   /** Write a file whose path is unique by construction (a replay under its run's own directory) without claiming it. */
   write(path: string, text: string | Buffer): void {
     if (path.split('/').some((c) => !nameFits(c))) throw new Error(`internal error: ${JSON.stringify(path)} has a name longer than MAX_NAME_BYTES`);
+    if (this.dry) { this.count += 1; return; }
     const at = join(this.root, ...path.split('/'));
     try {
       mkdirSync(dirname(at), { recursive: true });
@@ -495,7 +501,7 @@ export function listArchive(root: string, rel: string, lim: SiteLimits): { entri
  * `files` as its record is read, so that only a RunSummary of each stays in memory. Without `preview`,
  * a record the publishing gate refuses is named and not rendered. Throws a SiteError naming each bad run.
  */
-export function loadRuns(root: string | string[], opts: { preview: boolean; viewer: string | null; files: SiteFiles; limits?: Partial<SiteLimits>; skipped?: SkipReport; allowEmpty?: boolean; example?: ExamplePick; calibration?: { count: number }; detail?: { keep: Set<string> | null; archives: string | null }; summaryOnly?: boolean }): Loaded[] {
+export function loadRuns(root: string | string[], opts: { preview: boolean; viewer: string | null; files: SiteFiles; limits?: Partial<SiteLimits>; skipped?: SkipReport; allowEmpty?: boolean; example?: ExamplePick; calibration?: { count: number }; detail?: { keep: Set<string> | null; archives: string | null }; summaryOnly?: boolean; layout?: Layout }): Loaded[] {
   const lim: SiteLimits = { ...LIMITS, ...opts.limits };
   const bad: string[] = [];
   const refused: string[] = [];
@@ -551,7 +557,7 @@ export function loadRuns(root: string | string[], opts: { preview: boolean; view
     const entry: RunEntry = { rel, slug: runSlug, record: r, checks: behaviourChecks(r), outcome: outcomeOf(r), config: configKey(r), flags: flagsOf(r) };
     const caps: PageCaps = { scenarios: lim.pageScenarios, checks: lim.pageChecks, failures: lim.pageFailures };
     const detail: RunDetail = { kind: full ? 'full' : 'light', archives: opts.detail?.archives ?? null };
-    opts.files.set(`runs/${runSlug}.html`, runPage({ preview: opts.preview, depth: 1 }, entry, taskSlug(run.task), files.files, files.filesNote, refs, caps, timeline, detail), `run ${rel}`);
+    opts.files.set(`runs/${runSlug}.html`, runPage({ preview: opts.preview, depth: 1, layout: opts.layout }, entry, taskSlug(run.task), files.files, files.filesNote, refs, caps, timeline, detail), `run ${rel}`);
     if (opts.example !== undefined && (opts.example.best === null || compareStrings(rel, opts.example.best.rel) < 0)) opts.example.best = exampleOf(entry, files.files) ?? opts.example.best;
     out.push({ run, record: { path, rel: recordRel, slug: runSlug, sha256: sha256(read.bytes), replays } });
   }
@@ -686,8 +692,9 @@ export function runtimeReplayPage(): { bytes: Buffer; info: ReplayPageInfo } {
   return { bytes, info: { path: REPLAY_PAGE, sha256: sha256(bytes), runtime_version: pkg.version } };
 }
 
-/** The index, data and task pages, written to `files`; run pages are already there. With `replayPage`, the page is copied too. */
-export function renderSite(loaded: Loaded[], opts: { preview: boolean; tasksDir: string; files: SiteFiles; matrixCells?: number; example?: IndexExample | null; replayPage?: { bytes: Buffer; info: ReplayPageInfo } | null }): void {
+/** The index, data and task pages, written to `files`; run pages are already there. With `replayPage`, the page is copied too. Returns the report of these runs. */
+export function renderSite(loaded: Loaded[], opts: { preview: boolean; tasksDir: string; files: SiteFiles; matrixCells?: number; example?: IndexExample | null; replayPage?: { bytes: Buffer; info: ReplayPageInfo } | null; layout?: Layout }): Report {
+  const layout = opts.layout;
   const files = opts.files;
   const runs = loaded.map((l) => l.run);
   const page = opts.replayPage ?? null;
@@ -696,7 +703,7 @@ export function renderSite(loaded: Loaded[], opts: { preview: boolean; tasksDir:
   const taskSlugs = new Map(data.tasks.map((t) => [t, taskSlug(t)]));
   const bySlug = new Map(runs.map((r) => [r.slug, r]));
   files.set(MARKER, MARKER_TEXT, 'the marker');
-  files.set('style.css', STYLE, 'the style sheet');
+  files.set('style.css', styleFor(layout), 'the style sheet');
   files.set('site.js', SCRIPT, 'the script');
   files.set('data.json', compactStringify(data), 'the site data');
   const byTask = groupBy(runs, (r) => r.task);
@@ -708,15 +715,16 @@ export function renderSite(loaded: Loaded[], opts: { preview: boolean; tasksDir:
     const info = taskInfo(opts.tasksDir, ex.task, new Set());
     example = { run: ex, brief: info.brief !== null && given !== null && info.sha === given ? briefExcerpt(info.brief) : null };
   }
-  files.set('index.html', runs.length === 0 ? emptyPage({ preview: opts.preview, depth: 0 }) : indexPage({ preview: opts.preview, depth: 0 }, data, bySlug, taskSlugs, opts.matrixCells ?? MAX_MATRIX_CELLS, example), 'the index page');
+  files.set('index.html', runs.length === 0 ? emptyPage({ preview: opts.preview, depth: 0, layout }) : indexPage({ preview: opts.preview, depth: 0, layout }, data, bySlug, taskSlugs, opts.matrixCells ?? MAX_MATRIX_CELLS, example), 'the index page');
   const labels = new Map(data.leaderboard.map((c) => [c.config_id, c.config]));
   // Task pages list runs in the leaderboard's configuration order.
   const rank = new Map(data.leaderboard.map((c, i) => [c.config_id, i]));
   for (const task of data.tasks) {
     const shas = new Set(byTask.get(task)!.flatMap((r) => (r.brief_sha256 ? [r.brief_sha256] : [])));
     const info = taskInfo(opts.tasksDir, task, shas);
-    files.set(`tasks/${taskSlugs.get(task)}.html`, taskPage({ preview: opts.preview, depth: 1 }, task, info.title, info.brief, info.note, [...byTask.get(task)!].sort((a, b) => rank.get(a.config_id)! - rank.get(b.config_id)! || compareStrings(a.rel, b.rel)), labels), `task ${task}`);
+    files.set(`tasks/${taskSlugs.get(task)}.html`, taskPage({ preview: opts.preview, depth: 1, layout }, task, info.title, info.brief, info.note, [...byTask.get(task)!].sort((a, b) => rank.get(a.config_id)! - rank.get(b.config_id)! || compareStrings(a.rel, b.rel)), labels), `task ${task}`);
   }
+  return reportOf(data, runs);
 }
 
 /**
@@ -938,29 +946,50 @@ function userPath(flag: string, input: string): string {
 
 /** The whole build: read, check, gate, render, publish. Returns lines to print. */
 export function buildSite(opts: BuildOptions): string[] {
-  const prev = io;
-  io = { ...REAL_IO, ...opts.seams?.io };
-  try { return build(opts); } finally { io = prev; }
+  return buildReport(opts).lines;
 }
 
-function build(opts: BuildOptions): string[] {
+/** What a build gives back: the lines to print, and the report of the runs it published. */
+export interface Built { lines: string[]; report: Report }
+
+/** The whole build, as `buildSite`, which also returns the report the pages were made from: the same runs, gate and numbers. */
+export function buildReport(opts: BuildOptions): Built {
+  const prev = io;
+  io = { ...REAL_IO, ...opts.seams?.io };
+  try { return build(opts, opts.out); } finally { io = prev; }
+}
+
+/**
+ * The report of the results, with nothing written: the same reading, limits, gate, selection and refusals
+ * as a build (every page is rendered and dropped), so it throws the SiteError a build of the same results
+ * would. For a page that shows the leaderboard without holding the report.
+ */
+export function loadReport(opts: Omit<BuildOptions, 'out'>): Report {
+  const prev = io;
+  io = { ...REAL_IO, ...opts.seams?.io };
+  try { return build({ ...opts, out: '' }, null).report; } finally { io = prev; }
+}
+
+function build(opts: BuildOptions, outPath: string | null): Built {
   const viewer = opts.viewer === null ? null : parseViewerPath(opts.viewer);
   const results = userPath('--results', opts.results);
-  const out = userPath('--out', opts.out);
+  const out = outPath === null ? null : userPath('--out', outPath);
   const tasksDir = userPath('tasks directory', opts.tasksDir ?? join(REPO_ROOT, 'tasks'));
   const rk = inspect(results);
   if (rk.kind === 'error') throw new SiteError(`--results ${results} cannot be checked (${rk.code}); nothing written`);
   if (rk.kind !== 'dir') throw new SiteError('--results is not a directory');
-  const state = checkOut(out, results, tasksDir);
+  const state = out === null ? null : checkOut(out, results, tasksDir);
   const lim: SiteLimits = { ...LIMITS, ...opts.limits };
   let runs = 0;
+  const made: { report: Report | null } = { report: null };
   const skipped = new SkipReport(lim.skippedShown);
   const calibration = { count: 0 };
   const temp = mkdtempSync(join(opts.seams?.tempParent ?? tmpdir(), 'ugas-bench-archives-'));
-  let staged: Staged;
+  let staged: Staged | null = null;
+  let count = 0;
   try {
   const roots = archiveRoots(results, temp);
-  staged = stage(out, (files) => {
+  const fill = (files: SiteFiles) => {
     const example: ExamplePick = { best: null };
     const archives = opts.archives === undefined || opts.archives === null ? null : parseArchivesUrl(opts.archives);
     // Without --full-detail, a first pass reads only the summaries to choose the runs kept in full detail.
@@ -970,18 +999,22 @@ function build(opts: BuildOptions): string[] {
       first = loadRuns(roots, { preview: opts.preview, viewer, files, limits: opts.limits, skipped: new SkipReport(lim.skippedShown), allowEmpty: opts.allowEmpty, calibration: { count: 0 }, summaryOnly: true });
       keep = selectDetailed(first.map((l) => l.run), opts.preview);
     }
-    const loaded = loadRuns(roots, { preview: opts.preview, viewer, files, limits: opts.limits, skipped, allowEmpty: opts.allowEmpty, example, calibration, detail: { keep, archives } });
+    const loaded = loadRuns(roots, { preview: opts.preview, viewer, files, limits: opts.limits, skipped, allowEmpty: opts.allowEmpty, example, calibration, detail: { keep, archives }, layout: opts.layout });
     if (first !== null && (first.length !== loaded.length || first.some((l, i) => l.record.sha256 !== loaded[i].record.sha256))) throw new SiteError('the results changed while the site was built; nothing written');
     // The runtime's replay page is copied only when a run page links to it: not with --viewer, not when no scenario is replayable.
     const replayPage = viewer === null && loaded.some((l) => l.record.replays > 0) ? runtimeReplayPage() : null;
-    renderSite(loaded, { preview: opts.preview, tasksDir, files, matrixCells: lim.matrixCells, example: example.best, replayPage });
+    made.report = renderSite(loaded, { preview: opts.preview, tasksDir, files, matrixCells: lim.matrixCells, example: example.best, replayPage, layout: opts.layout });
     writeReplays(files, loaded.map((l) => l.record), lim);
     runs = loaded.length;
-  });
+  };
+  if (out === null) { const files = new SiteFiles('', true); fill(files); count = files.count; }
+  else { staged = stage(out, fill); count = staged.count; }
   } finally { rmSync(temp, { recursive: true, force: true }); }
-  const warnings = publish(out, state, staged, opts.seams);
+  const report = made.report;
+  if (report === null) throw new Error('internal error: the build made no report');
+  const warnings = out === null || state === null || staged === null ? [] : publish(out, state, staged, opts.seams);
   const shown = skipped.shown.map((x) => `skipped ${x.rel.slice(0, MAX_SKIPPED_REL)}: ${x.why}`);
   if (skipped.total > skipped.shown.length) shown.push(`skipped ${skipped.total - skipped.shown.length} more entries (limit MAX_SKIPPED_SHOWN)`);
   if (calibration.count > 0) shown.push(`skipped ${calibration.count} calibration record${calibration.count === 1 ? '' : 's'} (never a result)`);
-  return [`published the site: ${staged.count} files for ${runs} runs read, ${skipped.total} entries skipped${opts.preview ? ' (preview)' : ''}`, ...shown, ...warnings];
+  return { lines: [`${out === null ? 'read the results' : 'published the site'}: ${count} files for ${runs} runs read, ${skipped.total} entries skipped${opts.preview ? ' (preview)' : ''}`, ...shown, ...warnings], report };
 }

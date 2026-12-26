@@ -179,6 +179,10 @@ export interface RunSummary {
   config: string;
   /** The configuration's identity, `configId`: what runs are grouped and compared by. */
   config_id: string;
+  /** The parts the label starts with, each as it reads in the label (`configParts`). */
+  config_parts: ConfigParts;
+  /** True for a repair run (`run.repair`): the agent started from a pack with a fault, not from a brief alone. */
+  repair: boolean;
   /** What the label leaves out, in words: the shell permission, protocol, spec and runtime. Each added to a label only where it tells two configurations apart. */
   config_words: string[];
   /** Where the run's token counts came from (`run.tokens_source`); null when the record has none or the field is absent. Not part of the configuration. */
@@ -204,7 +208,7 @@ export interface RunSummary {
 
 export function summarise(rel: string, slug: string, r: ResultRecord): RunSummary {
   return {
-    rel, slug, task: capText(r.task), config: capText(configKey(r)), config_id: configId(r), config_words: configWords(r).map(capText), tokens_source: r.run.tokens_source === undefined || r.run.tokens_source === null ? null : capText(r.run.tokens_source), outcome: outcomeOf(r), graded: gradedOf(r), flags: flagsOf(r).map(capText), contamination_state: contaminationState(r.run),
+    rel, slug, task: capText(r.task), config: capText(configKey(r)), config_id: configId(r), config_parts: cappedParts(r), repair: r.run.repair !== undefined, config_words: configWords(r).map(capText), tokens_source: r.run.tokens_source === undefined || r.run.tokens_source === null ? null : capText(r.run.tokens_source), outcome: outcomeOf(r), graded: gradedOf(r), flags: flagsOf(r).map(capText), contamination_state: contaminationState(r.run),
     scenarios: r.grade.scenarios.length, checks: behaviourChecks(r), behaviour_run: r.grade.stages.behaviour.status !== 'not_run', tokens: totalTokens(r), token_breakdown: tokenBreakdown(r),
     cost_usd: r.run.cost_usd, wall_time_s: r.run.wall_time_s,
     brief_sha256: r.run.brief_sha256 ? capText(r.run.brief_sha256) : null,
@@ -366,10 +370,28 @@ export function fmtCap(n: number): string {
  * its version, then the cost cap, as one comma-separated line. Not an identity: use `configId` to group or compare.
  */
 export function configKey(r: ResultRecord): string {
-  const d = r.run.driver;
-  const driver = d === null ? 'no driver' : `${d.name} ${d.version ?? '(version unknown)'}`;
-  return `${r.run.model ?? '(no model)'}${r.run.effort === null ? '' : ` (effort ${r.run.effort})`}, ${driver}${r.run.max_cost_usd === null ? '' : `, cost cap ${fmtCap(r.run.max_cost_usd)}`}${ablationSuffix(r)}`;
+  return `${partsPrefix(configParts(r))}${ablationSuffix(r)}`;
 }
+
+/**
+ * The three parts every configuration label starts with, as text: the model with its effort, the agent
+ * program with its version, and the cost cap as money (null when the run had none).
+ */
+export interface ConfigParts { model: string; agent: string; cap: string | null }
+export function configParts(r: ResultRecord): ConfigParts {
+  const d = r.run.driver;
+  return {
+    model: `${r.run.model ?? '(no model)'}${r.run.effort === null ? '' : ` (effort ${r.run.effort})`}`,
+    agent: d === null ? 'no driver' : `${d.name} ${d.version ?? '(version unknown)'}`,
+    cap: r.run.max_cost_usd === null ? null : fmtCap(r.run.max_cost_usd),
+  };
+}
+/** The words a cost cap is shown with, in a label and beside one. */
+export const capWords = (cap: string): string => `cost cap ${cap}`;
+/** The start of a label made from its parts: `model, agent`, then the cap when there is one. */
+export const partsPrefix = (p: ConfigParts): string => `${p.model}, ${p.agent}${p.cap === null ? '' : `, ${capWords(p.cap)}`}`;
+/** The parts as a run summary keeps them: each through `capText`, so they stay bounded. */
+const cappedParts = (r: ResultRecord): ConfigParts => { const p = configParts(r); return { model: capText(p.model), agent: capText(p.agent), cap: p.cap === null ? null : capText(p.cap) }; };
 
 /** The end of the label of a run made with no skills. */
 export const NO_SKILLS_SUFFIX = ', no skills';

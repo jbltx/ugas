@@ -1,42 +1,17 @@
-/* The results site's one style sheet. Colours, type sizes and the corner radius come from the tokens
-   below; colours have a light and a dark set, chosen by the reader's system setting. No page holds a
-   style attribute, so nothing a run wrote can set a style. System fonts only: the site loads no font.
-   The palette and the bracket mark are the UGAS site's own, dark navy included: this site is its kin.
+/* The report's one style sheet. Every rule is nested in `.bench`, the element that holds a page of the
+   report: the body of the standalone site, or one box in a host page. Nothing here styles anything
+   outside it, so a host page keeps its own header and footer. Colours come from variables this file
+   does not set (--bg, --surface, --sunken, --lane, --ink, --muted, --line, --accent, --series,
+   --series-ink, the status and tool colours, --code-value): standalone.css sets them for the
+   standalone site, a host sets them from its own themes. Type sizes and the corner radius come from the
+   tokens below, which a host may override on `.bench`. No page holds a style attribute, so nothing a
+   run wrote can set a style. System fonts only by default: the report loads no font.
    A coloured edge is kept only where it says something (the kind of tool on a step, the status of a
    stage); a box does not get one for decoration. The monospace face is for code, paths, digests and
    file text only.
-   Status colours (pass, fail, hold, unsup) always come with a sign and a word. The three tool colours
-   that carry meaning (write, run, learn) stay apart under the common colour vision deficiencies in both
-   sets; read and other are greys on purpose, close to each other and to learn for some readers, which
-   is why every kind also has its own lane and its own word.
    Sides are named by the flow of the text (inline-start, inline-end), so a page shown right to left
    keeps its layout; code, paths and drawings always run left to right. */
-:root {
-  color-scheme: light;
-  --bg: #eef0f3;
-  --surface: #ffffff;
-  --sunken: #e4e7ec;
-  --lane: #e4e7ec;
-  --ink: #0d1220;
-  --muted: #55607a;
-  --line: #d3d8e2;
-  --accent: #1b3df5;
-  --accent-ink: #ffffff;
-  --pass: #097540;
-  --pass-bg: #dff3e8;
-  --fail: #c2251e;
-  --fail-bg: #fbe3e1;
-  --hold: #8f5200;
-  --hold-bg: #fbecd0;
-  --unsup: #6436c2;
-  --unsup-bg: #ebe4fa;
-  --cat-write: #1b3df5;
-  --cat-run: #8a0f6b;
-  --cat-read: #5b6780;
-  --cat-learn: #0e8f98;
-  --cat-learn-ink: #0d1220;
-  --cat-other: #7a8497;
-  --code-value: #a3127f;
+:where(.bench) {
   --display: "Avenir Next Condensed", "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
   --body: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
@@ -56,42 +31,13 @@
   --page: 76rem;
   --gutter: clamp(0.9rem, 3vw, 1.25rem);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #070b16;
-    --surface: #0f1526;
-    --sunken: #151c31;
-    --lane: #1c2542;
-    --ink: #eaf0ff;
-    --muted: #9aa6c4;
-    --line: #26304b;
-    --accent: #6f9bff;
-    --accent-ink: #070b16;
-    --pass: #3fd98a;
-    --pass-bg: #0f2c20;
-    --fail: #ff7a70;
-    --fail-bg: #3a1614;
-    --hold: #f0b23e;
-    --hold-bg: #33260b;
-    --unsup: #b79bff;
-    --unsup-bg: #241a40;
-    --cat-write: #5b8cff;
-    --cat-run: #b845a8;
-    --cat-read: #8b97b3;
-    --cat-learn: #3cc4cf;
-    --cat-learn-ink: #070b16;
-    --cat-other: #6c7796;
-    --code-value: #e58bd6;
-  }
-}
+/* Any word too long for its line breaks, wherever it is: a name from a record can be of any length. */
+.bench {
+color: var(--ink); font: 400 var(--text-md)/1.5 var(--body); overflow-wrap: break-word;
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
-/* Any word too long for its line breaks, wherever it is: a name from a record can be of any length. */
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--text-md)/1.5 var(--body); overflow-wrap: break-word; }
 /* The page column is the container the parts lay themselves out from, whatever the window is. */
-main { max-width: var(--page); margin: 0 auto; padding: 1.5rem var(--gutter) 4rem; container: page / inline-size; }
+main, &.bench-col { max-width: var(--page); margin: 0 auto; padding: 1.5rem var(--gutter) 4rem; container: page / inline-size; }
 section { margin-top: 3rem; }
 h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.1; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
 h1 { font-size: var(--text-3xl); letter-spacing: -0.01em; }
@@ -263,7 +209,7 @@ tbody th { font-weight: 600; }
 /* The readout under a chart, for the script only. Its slots are in the page from the start, in a grid
    of fixed cells: moving the playhead changes their text and never their place. */
 .scrub { display: none; margin-top: 0.4rem; max-width: 60rem; }
-html.js .scrub { display: block; }
+html.js & .scrub { display: block; }
 .scrub-range { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: var(--text-sm); color: var(--muted); }
 .scrub-range input { width: 100%; min-height: 1.5rem; margin: 0; accent-color: var(--accent); }
 .readout { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: 0.15rem 1.5rem; margin: 0.3rem 0 0; max-width: none; font-size: var(--text-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -340,12 +286,12 @@ pre.clip { max-height: 14rem; overflow: auto; }
 .pane .code { flex: 1 1 auto; min-height: 0; max-height: none; }
 @media screen {
   @container page (min-width: 60rem) {
-    html.js .player.has-previews { position: relative; min-height: 26rem; }
-    html.js .player.has-previews .turns { width: calc(50% - 0.625rem); }
-    html.js .player.has-previews .preview { display: none; }
-    html.js .player.has-previews .call-open { display: inline-block; }
-    html.js .player.has-previews .pane-col { display: block; position: absolute; top: 0; bottom: 0; inset-inline-end: 0; width: calc(50% - 0.625rem); }
-    html.js .player.has-previews .call.is-current { outline: 2px solid var(--accent); outline-offset: -2px; }
+    html.js & .player.has-previews { position: relative; min-height: 26rem; }
+    html.js & .player.has-previews .turns { width: calc(50% - 0.625rem); }
+    html.js & .player.has-previews .preview { display: none; }
+    html.js & .player.has-previews .call-open { display: inline-block; }
+    html.js & .player.has-previews .pane-col { display: block; position: absolute; top: 0; bottom: 0; inset-inline-end: 0; width: calc(50% - 0.625rem); }
+    html.js & .player.has-previews .call.is-current { outline: 2px solid var(--accent); outline-offset: -2px; }
   }
 }
 
@@ -361,17 +307,17 @@ pre.clip { max-height: 14rem; overflow: auto; }
 .trace .lane-group { fill: var(--ink); font-size: var(--chart-text-group); font-weight: 600; font-family: var(--display); }
 .trace .lane-value { fill: var(--ink); font-variant-numeric: tabular-nums; }
 .lane-bg { fill: var(--lane); }
-.line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; }
 .line-quiet { stroke: var(--muted); stroke-width: 1.5; }
-.line-end { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.line-end { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
 .turn-dot { fill: var(--muted); }
 .chk-pass { fill: var(--surface); stroke: var(--pass); stroke-width: 2.5; }
 .chk-fail path { stroke: var(--fail); stroke-width: 2.5; stroke-linecap: round; fill: none; }
 .chk-ring { fill: var(--surface); stroke: var(--fail); stroke-width: 1.5; }
 .span { fill: var(--cat-read); }
-.span-effect { fill: var(--accent); }
+.span-effect { fill: var(--series); }
 .span-ability { fill: var(--cat-learn); }
-.trace .span-n { fill: var(--accent-ink); font-size: var(--chart-text-small); font-weight: 700; }
+.trace .span-n { fill: var(--series-ink); font-size: var(--chart-text-small); font-weight: 700; }
 .trace .span-n-ability { fill: var(--cat-learn-ink); }
 .exec { stroke: var(--ink); stroke-width: 1.5; }
 .rejected { stroke: var(--fail); stroke-width: 2; stroke-linecap: round; fill: none; }
@@ -389,7 +335,7 @@ pre.clip { max-height: 14rem; overflow: auto; }
 .trace .tick, .placement .tick { font-variant-numeric: tabular-nums; }
 .step-mark { fill: var(--ink); }
 .trace .step-label { fill: var(--ink); }
-.actor { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.actor { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
 .actor-t1 { fill: var(--cat-run); }
 .actor-t2 { fill: var(--hold); }
 .actor-t3 { fill: var(--unsup); }
@@ -451,10 +397,10 @@ pre.clip { max-height: 14rem; overflow: auto; }
   .board .big { font-size: var(--text-xl); }
 }
 @media print {
-  .top nav, .toc, .skip, .pane-col, .call-open, html.js .scrub { display: none; }
-  body { background: var(--surface); }
+  .top nav, .toc, .skip, .pane-col, .call-open, html.js & .scrub { display: none; }
   .scroll { -webkit-mask-image: none; mask-image: none; }
   .code, pre.clip { max-height: none; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 .cost { margin: 1.25rem 0 0; }
 .cost figcaption { font-size: var(--text-xs); color: var(--muted); }
+}
