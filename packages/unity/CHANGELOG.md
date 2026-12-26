@@ -83,6 +83,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed (breaking)
 
+- The test project moved to `ci/UnityProject~`, so Unity no longer imports it as part of the package. This
+  stops the "infinite import loop" error and the duplicate asset GUIDs in the test project.
 - Pinned to UGAS spec 1.0.0-draft.36. A `CustomCalculation` magnitude is evaluated once, when the effect is applied (when
   it is queued, for a `RunInSequence` instance; again on a `RunInMerge` merge), and the instance keeps the value: its
   periodic executions and recalculations no longer run the calculator, and it is never live (#109). A snapshot record

@@ -14,7 +14,7 @@ name: Unity CI
 #   * unity-tests — EditMode + PlayMode suites via game-ci/unity-test-runner. MANUAL-ONLY
 #     (workflow_dispatch): never runs on push/PR, so it neither gates the PR nor burns a Unity license
 #     activation automatically. Requires Unity license secrets (see below) + an available seat; trigger
-#     from Actions ▸ Unity CI ▸ Run workflow. Until then, verify locally via packages/unity/ci/UnityProject in the editor.
+#     from Actions ▸ Unity CI ▸ Run workflow. Until then, verify locally via packages/unity/ci/UnityProject~ in the editor.
 #
 # === Unity license secrets the repo owner must add (Settings ▸ Secrets and variables ▸ Actions) ===
 #   Personal (free) license:
@@ -116,7 +116,7 @@ jobs:
     runs-on: ubuntu-latest
     # Manual-only (workflow_dispatch): does not run on push/PR, so it never gates the PR or consumes a
     # Unity license activation automatically. Trigger from Actions ▸ Unity CI ▸ Run workflow once license
-    # secrets + an available activation seat are in place; until then verify locally via packages/unity/ci/UnityProject.
+    # secrets + an available activation seat are in place; until then verify locally via packages/unity/ci/UnityProject~.
     if: github.event_name == 'workflow_dispatch'
     # The package is consumed as an embedded package of a throwaway project at <root>/Packages.
     # game-ci resolves the project at projectPath; tests in the package's asmdefs are discovered.
@@ -131,7 +131,7 @@ jobs:
 
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: packages/unity/ci/UnityProject/Library
+          path: "packages/unity/ci/UnityProject~/Library"
           key: Library-${{ matrix.testMode }}
           restore-keys: Library-
 
@@ -145,7 +145,7 @@ jobs:
         with:
           unityVersion: 6000.3.0f1
           testMode: ${{ matrix.testMode }}
-          projectPath: packages/unity/ci/UnityProject
+          projectPath: "packages/unity/ci/UnityProject~"
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           customParameters: -assemblyNames "Jbltx.Ugas.EditorTests;Jbltx.Ugas.PlayTests"
 

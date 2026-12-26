@@ -81,7 +81,7 @@ is also plain Markdown (replace `.html` with `.md` in its URL, or append `.md` t
 
 ## Development
 
-Open [`ci/UnityProject`](ci/UnityProject) in Unity. It embeds this package, and the tests appear in
+Open [`ci/UnityProject~`](ci/UnityProject~) in Unity. It embeds this package, and the tests appear in
 **Window ▸ General ▸ Test Runner**. To check spec conformance:
 
 ```sh
