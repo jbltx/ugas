@@ -251,7 +251,15 @@ namespace Jbltx.Ugas.Runtime
 
             State = AbilityState.Activating;
             // §8.3: checks 3-7, then check 8 (range), then check 9 (target) last.
-            if (!MeetsActivationRequirements(runtime) || !CheckRange(runtime, target) || !CheckTarget(runtime, target))
+            bool admitted;
+            // A check that throws (a team model's Relation, for one) leaves the grant Granted, as a failed check does.
+            try { admitted = MeetsActivationRequirements(runtime) && CheckRange(runtime, target) && CheckTarget(runtime, target); }
+            catch
+            {
+                State = AbilityState.Granted;
+                throw;
+            }
+            if (!admitted)
             {
                 State = AbilityState.Granted;
                 return false;

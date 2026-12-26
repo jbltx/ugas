@@ -528,9 +528,17 @@ namespace Jbltx.Ugas.Runtime
                 if (!_sets.ContainsKey(dep))
                     throw new UgasDependencyException($"AttributeSet '{set.Name}' requires '{dep}', which is not registered.");
             }
+            bool replaced = _sets.TryGetValue(set.Name, out var previous);
             _sets[set.Name] = set;
             // §9.4.2: a CustomCalculation modifier skipped while its Attribute was unregistered is now evaluated, once.
-            _effects.CaptureMissingCustomMagnitudes();
+            // A calculator that throws leaves the controller as it was before the call.
+            try { _effects.CaptureMissingCustomMagnitudes(); }
+            catch
+            {
+                if (replaced) _sets[set.Name] = previous;
+                else _sets.Remove(set.Name);
+                throw;
+            }
             // Pre-intern channels referenced by no effects yet; sized on demand during recompute.
             // A new or replaced set changes values without a Current Value moving from what it held, so
             // the controllers that read this one live recalculate whatever the comparison finds (§9.4.2).
