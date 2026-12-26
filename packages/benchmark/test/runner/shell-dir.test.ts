@@ -267,6 +267,11 @@ describe('planCall', () => {
       expect(plan(no).reach, no).toEqual({ dirs: ['/w'], unknown: true });
     }
   });
+  it('every other way to reach `cd` or change its meaning is a command it cannot read', () => {
+    for (const no of ['cd -- .claude/skills', 'cd -P .claude', 'cd a b', 'cd', 'cd -', 'cd ~/x', 'command cd a', 'builtin cd a', 'env cd a', 'echo a | xargs cd', 'sh -c "cd a"', 'pushd a', 'CDPATH=/ cd a', 'CDPATH=/; cd a', 'X=1 && cd a', 'HOME=/ cd', 'cd a\\ b', '(cd a)', '{ cd a; }', 'cd a # x']) {
+      expect(plan(no).reach, no).toEqual({ dirs: ['/w'], unknown: true });
+    }
+  });
   it('a command it cannot read is read from every directory so far and from the work directory', () => {
     expect(plan('cd "$X" && cat ../y', { dirs: ['/w/a'], unknown: false }).parts).toEqual([{ text: 'cd "$X" && cat ../y', dirs: ['/w', '/w/a'], unknown: true }]);
     expect(shellAccess('cd "$X" && cat ../y', '/w', '/h', plan('cd "$X" && cat ../y', { dirs: ['/w/a'], unknown: false }))).toEqual({ paths: ['../y', '/w/a/../y'], guesses: ['../y', '/w/a/../y'], verifiable: false });
