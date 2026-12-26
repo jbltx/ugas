@@ -1,6 +1,7 @@
 name: Preview docs on pull request
 
 # Not run for a change only inside packages/js, packages/unity or packages/benchmark.
+# docs-site-check.yml runs the website checks for the package paths the site reads.
 on:
   pull_request:
     paths-ignore:
