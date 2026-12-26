@@ -1,0 +1,80 @@
+name: Deploy the website to Pages
+
+# Rebuilds the whole site on every run: each published spec release's docs
+# archive (uploaded by publish-docs.yml) plus the website built from main.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "docs-site/**"
+      - "packages/benchmark/**"
+      - "packages/unity/package.json"
+      - "packages/js/docs/playtest.md"
+      - "scripts/assemble-site.sh"
+      - ".github/workflows/deploy-site.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      # Spec releases only: other packages publish tags with `@` or `/`.
+      - name: Download the docs archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ARCHIVES="${RUNNER_TEMP}/archives"
+          mkdir -p "${ARCHIVES}"
+          gh release list --repo "${GITHUB_REPOSITORY}" --limit 1000 --exclude-drafts \
+            --json tagName,publishedAt \
+            --jq '.[] | select((.tagName | test("[@/]")) | not) | "\(.tagName) \(.publishedAt[0:10])"' \
+            > "${RUNNER_TEMP}/releases.txt"
+          : > "${RUNNER_TEMP}/dates.txt"
+          while read -r TAG DATE; do
+            VERSION="${TAG#v}"
+            if ! gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" \
+                --pattern "ugas-docs-v${VERSION}.tar.gz" --dir "${ARCHIVES}"; then
+              echo "::error::Release ${TAG} has no ugas-docs-v${VERSION}.tar.gz asset; run publish-docs.yml for ${VERSION}. The live site is unchanged." >&2
+              exit 1
+            fi
+            echo "${VERSION} ${DATE}" >> "${RUNNER_TEMP}/dates.txt"
+          done < "${RUNNER_TEMP}/releases.txt"
+
+      - name: Set up Node.js for the website
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
+      - name: Assemble the site
+        run: bash scripts/assemble-site.sh "${RUNNER_TEMP}/archives" "${RUNNER_TEMP}/dates.txt" "${RUNNER_TEMP}/site"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
