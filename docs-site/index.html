@@ -11,7 +11,7 @@
   <script>
     try {
       const choice = localStorage.getItem('ugas.theme')
-      if (['light','dark','system'].includes(choice)) document.documentElement.dataset.theme = choice
+      if (choice === 'dark' || (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'
     } catch {}
   </script>
   <link rel="stylesheet" href="assets/site.css">

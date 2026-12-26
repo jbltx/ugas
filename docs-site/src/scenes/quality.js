@@ -1,9 +1,9 @@
-// Screen space only. Collision, inputs, tire history and replay clocks always
+// Screen space only. Collision, inputs and replay clocks always
 // use the same simulation, even when a large display exceeds the pixel budget.
 const levels = [
-  { pixels: 2600000, scale: 1, shadow: 1024, reflection: 1, finish: true },
-  { pixels: 1600000, scale: 0.82, shadow: 768, reflection: 0.75, finish: true },
-  { pixels: 950000, scale: 0.65, shadow: 512, reflection: 0.5, finish: false },
+  { pixels: 2600000, scale: 1, shadow: 1024, finish: true },
+  { pixels: 1600000, scale: 0.82, shadow: 768, finish: true },
+  { pixels: 950000, scale: 0.65, shadow: 512, finish: false },
 ]
 
 export function renderRatio(width, height, deviceRatio, quality) {

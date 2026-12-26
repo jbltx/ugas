@@ -1,9 +1,8 @@
-import { driveReplay, driveStep, startDrive } from './drive.js'
-import { inputStrip, dashInput, driveInput, gemInput, orderInput } from './inputs.js'
+import { inputStrip, dashInput, gemInput, orderInput } from './inputs.js'
 import { copy, modal } from './app.js'
 import { stringify } from 'yaml'
 import { dropDistances, dashDuration, impactTime } from './scenes/motion.js'
-import { boardGame, cascade, dash, dashHit, defense, tires } from './scenarios.js'
+import { boardGame, cascade, dash, dashHit, defense } from './scenarios.js'
 
 const $ = (selector) => document.querySelector(selector)
 const all = (selector) => [...document.querySelectorAll(selector)]
@@ -12,27 +11,6 @@ const text = (selector, value) => {
   if (el.textContent !== String(value)) el.textContent = value
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const names = ['Phase Dash', 'Red Mesa', 'Gem Grove', 'Iron Pass']
-const ids = ['action', 'racing', 'puzzle', 'strategy']
-let feature = 0
-all('.picker button').forEach(
-  (button, i) =>
-    (button.onclick = () => {
-      feature = (feature + (i ? 1 : 3)) % 4
-      const id = ids[feature]
-      $('#feature').href = './#' + id
-      text('#feature small', id + '  0' + (feature + 1) + ' / 04')
-      text('#feature strong', names[feature])
-      const hero = $('.runner')
-      const file = ['main', 'rally', 'board', 'fort'][feature]
-      hero.classList.toggle('preview', feature !== 0)
-      $('.cover source[data-noire]').srcset = `assets/${file}-noire.webp`
-      hero.src = `assets/${file}.webp`
-      hero.alt = names[feature]
-    }),
-)
-if (['#pulse', '#why'].includes(location.hash)) location.replace('playground/targeting/' + location.hash)
-
 // Create a renderer only after an explicit interaction. A slow import must
 // not restart an animation after reset or a newer input.
 function player(id) {
@@ -77,7 +55,6 @@ function player(id) {
         if (token !== request) return
         console.error(error)
         reset()
-        if (id === 'racing') pause()
         if (id === 'strategy') markPlaying(false)
         say('3D unavailable. Check WebGL 2 or reload.')
         return
@@ -180,93 +157,6 @@ document.addEventListener('keydown', (e) => {
     triggerDash('Space')
   }
 })
-
-const race = player('racing'),
-  traction = tires(),
-  keys = new Set()
-let moving = false,
-  mud = true,
-  modifiers,
-  car = startDrive()
-const keyLabels = {}
-function drivingInput() {
-  race.input(driveInput({ mud, grip: modifiers.grip, keys }, keyLabels))
-}
-function drive() {
-  race.show(({ draw }, dt) => {
-    car = driveStep(car, dt, keys, { ...modifiers, mud })
-    drivingInput()
-    text('.speed b', Math.round(car.speed))
-    draw({ ...car, mud, grip: modifiers.grip }, dt)
-    return moving
-  })
-}
-const terrain = switches('terrain', (i, redraw) => {
-  mud = i === 0
-  modifiers = traction(mud)
-  text('#factor', mud ? '× 0.40' : '× 1.00')
-  text('#grip', modifiers.grip.toFixed(2))
-  drivingInput()
-  if (redraw) drive()
-})
-modifiers = traction(true)
-drivingInput()
-function pause() {
-  moving = false
-  keys.clear()
-  drivingInput()
-  race.stop()
-  $('#drive').setAttribute('aria-pressed', false)
-  text('#drive span', 'Drive car')
-}
-$('#drive').onclick = () => {
-  if (moving) return pause()
-  moving = true
-  $('#drive').setAttribute('aria-pressed', true)
-  text('#drive span', 'Pause')
-  race.el.focus({ preventScroll: true })
-  drive()
-}
-$('#racing .rewind').onclick = () => {
-  pause()
-  car = startDrive()
-  terrain(0, false)
-  race.reset()
-  text('.speed b', 86)
-}
-$('#inspect').onclick = () =>
-  modal(
-    'Tire grip',
-    `<p>UGAS multiplies separate modifier channels. The sport upgrade stays active on both surfaces.</p><pre>Base grip       1.00
-Upgrades      × 1.10
-Surface       × ${mud ? '0.40' : '1.00'}
-Current grip    ${modifiers.grip.toFixed(2)}
-Max speed       ${modifiers.maxSpeed} km/h</pre><a class="link" href="${document.documentElement.dataset.spec}genres/racing/index.html">Racing pack →</a>`,
-  )
-const key = (e) =>
-  ({ ArrowLeft: 'a', ArrowRight: 'd', ArrowUp: 'w', ArrowDown: 's' })[e.key] || e.key.toLowerCase()
-document.addEventListener('keydown', (e) => {
-  if (!moving || !e.target.closest('#racing') || !['w', 'a', 's', 'd', 'shift'].includes(key(e))) return
-  e.preventDefault()
-  keyLabels[key(e)] = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' }[e.key]
-  keys.add(key(e))
-  drivingInput()
-})
-window.addEventListener('keyup', (e) => keys.delete(key(e)))
-window.addEventListener('blur', () => keys.clear())
-for (const b of all('[data-key]')) {
-  b.onpointerdown = (e) => {
-    b.setPointerCapture(e.pointerId)
-    if (!moving) $('#drive').click()
-    keyLabels[b.dataset.key] = b.textContent
-    keys.add(b.dataset.key)
-    drivingInput()
-  }
-  b.onlostpointercapture = () => {
-    keys.delete(b.dataset.key)
-    drivingInput()
-  }
-}
 
 const puzzle = player('puzzle'),
   sample = cascade()
@@ -527,18 +417,15 @@ $('#script').onclick = () =>
 const observer = new IntersectionObserver((entries) => {
   for (const entry of entries)
     if (!entry.isIntersecting) {
-      if (entry.target === race.el && moving) pause()
       if (entry.target === strategy.el && playing) {
         markPlaying(false)
         strategy.stop()
       }
     }
 })
-observer.observe(race.el)
 observer.observe(strategy.el)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return
-  if (moving) pause()
   if (playing) {
     markPlaying(false)
     strategy.stop()
@@ -555,11 +442,6 @@ if (play && location.hash === '#' + play) {
     damage.value = params.get('damage') === '20' ? 20 : 40
     tune()
     action.show(({ draw }) => draw({ t: 0, health: dash(+damage.value) }))
-  } else if (play === 'racing') {
-    car = driveReplay()(at >= 0 && at <= 8 ? at : 0)
-    terrain(car.mud ? 0 : 1, false)
-    text('.speed b', Math.round(car.speed))
-    race.show(({ draw }) => draw(car))
   } else if (play === 'puzzle') {
     $('#board').click()
   } else if (play === 'strategy') {

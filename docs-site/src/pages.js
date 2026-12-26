@@ -1,7 +1,11 @@
+import { stringify } from 'yaml'
+import { definitions } from './quest/definitions.js'
+import { chapters, defaults } from './quest/chapters.js'
+import { concepts, experiments, paths, number, conceptId } from './handbook.js'
 import { journey } from './journey.js'
 import { modelSection } from './benchmarks.js'
 import { readFileSync } from 'node:fs'
-import { objects, version, installRuntime } from './rules.js'
+import { version, installRuntime, brief } from './rules.js'
 import {
   github,
   js,
@@ -17,7 +21,6 @@ import {
 
 const docs = 'https://ugas.jbltx.com/'
 const spec = '%%SPEC_BASE%%'
-const ref = docs + version + '/'
 export const icon = (name) =>
   readFileSync(new URL(`../node_modules/lucide-static/icons/${name}.svg`, import.meta.url), 'utf8').replace(
     '<svg',
@@ -33,29 +36,25 @@ const wordmark = readFileSync(new URL('./wordmark.svg', import.meta.url), 'utf8'
 const logo = `<a href="./" class="logo" aria-label="UGAS home">
   <img src="assets/mark.svg" alt="" width="40" height="40">${wordmark}
 </a>`
-const yaml = button('yaml', '{ } &nbsp; View YAML')
-const download = button('download', icon('download') + ' Download test case')
-const adjust = `<div class="stepper"><button data-step="-1" aria-label="Shorter duration">−</button><output data-seconds>4 s</output><button data-step="1" aria-label="Longer duration">+</button></div>`
-const artwork = `<div class="worlds">
-  <img src="assets/worlds.webp" alt="A racing car, an industrial conveyor and a pinball table" width="1254" height="1254" fetchpriority="high">
-  <canvas width="1254" height="1254" aria-hidden="true"></canvas>
-</div>`
-
 export function masthead(active) {
   const item = (key, title) =>
-    `<a href="${key}/" ${active === key || (key === 'playground' && ['targeting', 'heist'].includes(active)) ? 'aria-current="page"' : ''}>${title}</a>`
-  const nav = `<a href="./#journey">Play demos</a>${item('playground', 'Playground')}
-    <details class="doc-menu">
-      <summary>Docs ${icon('chevron-down')}</summary>
-      <div>${item('manuals', 'Manuals')}${item('agents', 'Agent guide')}${link(spec, 'Full spec ' + icon('arrow-up-right'), 'plain')}</div>
-    </details>
-    ${item('libraries', 'Libraries')}${item('benchmarks', 'Benchmarks')}`
-  return `<header id="top"><a href="${active === 'home' ? './' : ['targeting', 'heist'].includes(active) ? 'playground/' + active + '/' : active + '/'}#main" class="skip">Skip to content</a>
+    `<a href="${key}/" ${active === key || (key === 'docs' && active === 'reference') ? 'aria-current="page"' : ''}>${title}</a>`
+  const nav = `${item('journey', 'Journey')}${item('docs', 'Docs')}${item('agents', 'Agent guide')}${item('libraries', 'Libraries')}${item('benchmarks', 'Benchmarks')}`
+  const route = active === 'home' ? './' : active === 'reference' ? 'docs/reference/' : active + '/'
+  return `<header id="top"><a href="${route}#main" class="skip">Skip to content</a>
     ${logo}<nav id="nav" aria-label="Main">${nav}<a href="${github}" class="mobile">GitHub ${icon('arrow-up-right')}</a></nav>
     <div class="actions">
       <button class="icon" data-action="search" aria-label="Search" title="Search (/)">${icon('search')}</button>
-      <button class="icon" popovertarget="themes" aria-label="Appearance" title="Appearance">${icon('sun')}${icon('moon')}</button>
-      <div popover id="themes">${[['light', 'sun', 'Winter Frost'], ['dark', 'moon', 'Noire'], ['system', 'monitor', 'System']].map(([theme, symbol, label]) => `<button data-theme-choice="${theme}">${icon(symbol)}${label}</button>`).join('')}</div>
+      <button class="icon" popovertarget="themes" aria-label="Appearance" title="Appearance"><span id="palette-name"></span>${icon('chevron-down')}</button>
+      <div popover id="themes">${[
+        ['light', 'snowflake', 'Winter Frost'],
+        ['dark', 'moon', 'Noire'],
+        ['system', 'monitor', 'System'],
+      ]
+        .map(
+          ([theme, symbol, label]) => `<button data-theme-choice="${theme}">${icon(symbol)}${label}</button>`,
+        )
+        .join('')}</div>
       <a aria-label="GitHub" class="icon gh" href="${github}"><svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.54 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02-.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 8 0Z"/></svg></a>
       <button class="icon mobile" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">${icon('menu')}</button>
     </div></header>`
@@ -67,243 +66,144 @@ export function footer(archive) {
    ${archive.includes('VERSION_ROWS') ? link(docs + 'versions.json', 'Published version index') : archive}</details>`
       : ''
   }
-   <div class="between">${logo}<div class="row">${link(docs + 'llms.txt', 'llms.txt')}${link(spec + 'SPEC.md', 'Markdown')}${link(spec + 'genres/index.html', 'Genre packs')}${link('./#versions', 'Versions')}${link(github, 'GitHub ↗')}</div></div></footer>`
+   <div class="between">${logo}<div class="row">${link(docs + 'llms.txt', 'llms.txt')}${link(spec + 'SPEC.md', 'Markdown')}${link(spec, 'Full spec ↗')}${link('./#versions', 'Versions')}${link(github, 'GitHub ↗')}</div></div></footer>`
 }
-const targeting = () => `<section id="pulse" class="wrap" tabindex="-1" aria-labelledby="playtest-title">
-    <div class="playtest-intro" id="why">
-      <h1 id="playtest-title">Can you fix friendly fire?</h1>
-      <p>Edit the targeting rule. UGAS replays all 49 shots from the same board.</p>
-    </div>
-    <div class="playtest-board">
-      <div class="arena-header">
-        <div class="tabs" role="group" aria-label="Replay a rule version">
-          <button data-pulse="original" aria-pressed="true">Original</button>
-          <button data-pulse="edited" aria-pressed="false" hidden>Your edit</button>
-        </div>
-        <button data-pulse="sweep" class="plain">${icon('grid-3x3')} Shot map</button>
-        <button class="icon" data-pulse="reset" aria-label="Return to the original center shot" title="Return to the original center shot">${icon('rotate-ccw')}</button>
-      </div>
-      <div class="aim-zone">
-        <div id="arena" tabindex="0" role="button" aria-label="Aim the pulse with arrow keys and press Enter to fire">
-          <canvas aria-hidden="true"></canvas>
-          <noscript>Enable JavaScript to play. Try a change to the targeting rule and replay the same shots.</noscript>
-        </div>
-        <div class="aim-hint">${icon('crosshair')} <span id="progress" aria-live="polite">Aim D4</span></div>
-        <button class="icon pulse-motion" data-pulse="motion" aria-label="Pause ambient motion">${icon('pause')}${icon('play')}</button>
-      </div>
-      <div class="arena-status" role="status"><strong id="objective">Clear all five reds. Spare white.</strong><button id="advice" class="link" hidden></button></div>
-      <div class="rule-controls">
-        <div class="target-filter" role="group" aria-labelledby="filter-name">
-          <span id="filter-name" class="kicker">Targets</span>
-          <div><button data-filter-red="no" aria-pressed="true">All</button><button data-filter-red="yes" aria-pressed="false">Red only</button></div>
-        </div>
-        <label class="radius"><span class="kicker">Radius <output id="reach" for="range">2.5</output></span>
-          <input type="range" aria-label="Pulse radius" id="range" min="1" max="4" step=".5" value="2.5"></label>
-        <button id="cast" class="btn" data-pulse="fire">${icon('crosshair')} <span>Fire pulse</span></button>
-      </div>
-    </div>
-    <div class="playtest-data">
-      <div class="file-panel">
-        <div class="between">
-          <h3>Pulse.yaml</h3>
-          <a class="plain" href="${ref}schemas/gameplay_effect.json" target="_blank" rel="noopener">Schema ${externalArrow}</a>
-          <button class="plain" data-pulse="copy" aria-label="Copy YAML">${icon('copy')} Copy</button>
-        </div>
-        <pre id="live-rule" aria-label="Live targeting rule"></pre>
-      </div>
-      <div class="run-panel" role="group" aria-label="Select a version to replay the same shot">
-        <div class="between">
-          <h3><span>Playtest </span>History</h3>
-          <button class="plain" data-pulse="csv" title="Export the last 12 edits saved in this browser">${icon('download')} CSV</button>
-        </div>
-        <div class="run-row run-heading"><span>Version</span><span>Hit white</span><span>Clean</span></div>
-        <div id="run-list"></div>
-        <p id="impact" role="status"></p>
-      </div>
-    </div>
-    <div class="playtest-tools">
-      <button class="plain" data-pulse="brief">${icon('copy')} Copy agent brief</button>
-      <button class="plain" data-pulse="pack">${icon('download')} Download test</button>
-    </div>
-  </section>
-`
-const lessons = [
-  [
-    'attributes',
-    'Attributes',
-    '5',
-    'Give an object a number that can change. Speed starts at its base value. A modifier changes its current value while the base stays put.',
-  ],
-  [
-    'tags',
-    'Tags',
-    '7',
-    'A tag is a named fact. A racing game could give a car State.Overheated and use that tag to block a boost. Names are hierarchical, so plan their shared prefixes.',
-  ],
-  [
-    'abilities',
-    'Abilities',
-    '8',
-    'An ability describes an action. Check the owner’s tags, pay a cost, then apply the effect. The example above applies SpeedBoost directly so you can focus on expiry.',
-  ],
-  [
-    'controllers',
-    'Controllers',
-    '4',
-    'Give each object its own controller. It holds attributes, active effects and tags. Two conveyors can share the same definition while their boost timers run independently.',
-  ],
-  [
-    'playtests',
-    'Playtests',
-    '9',
-    'Change the expected speed from 10 to 9 in scenario.json. Run node check.mjs and find the failed observation. Restore 10 and rerun the test from a fresh controller.',
-  ],
-  [
-    'replay',
-    'Replay',
-    '9',
-    'Keep the original entities, initial state and timed inputs together. Replay the same steps on a fresh controller. Compare the first speed observation that differs, even when the final values match.',
-  ],
-]
-const specId = {
-  4: 'gameplay_controller_gc',
-  5: 'attributes',
-  7: 'gameplay_tags',
-  8: 'gameplay_abilities',
-  9: 'gameplay_effects',
+const zip = link('agents/haste.zip', icon('download') + ' Download test case', 'btn')
+function codeSample(doc) {
+  const text = stringify(doc).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+  return `<div class="sample"><div class="between"><strong>${doc.name}.yaml</strong>${button('copy-yaml', icon('copy') + ' Copy', 'plain')}</div><pre><code>${text}</code></pre></div>`
 }
-function manuals() {
-  return `<article class="guide wrap">
-    <h1 id="effects">Make a rule expire${dot}</h1><p class="intro">Double the speed for <span data-seconds>4 s</span>. What happens when the effect ends?</p>
-    <div class="tabs">${objects.map((o, i) => link('manuals/?object=' + i, o.label, 'object-tab')).join('')}</div>
-    <div class="lab">
-      <div class="lab-tools"><div class="kicker">Duration</div>${adjust}${button('boost', 'Boost belt', 'btn boost')}${yaml}</div>
-      <div class="closeup">${artwork}<b class="meter">5 m/s</b><button class="icon pause" data-action="motion" aria-label="Pause motion">${icon('pause')}${icon('play')}</button></div>
-    </div>
-    <h2>What changed?</h2><p id="observed">The multiplier expires after 4 seconds. The belt returns to 5 m/s.</p>
-    <div class="row">${link(ref + '#_9_gameplay_effects', 'Read section 9')}${button('brief', 'Copy agent brief')}${download}</div>
-    <section class="lesson"><h2>Start with the data</h2><p>Open the YAML and find <code>duration</code>. It controls the lifetime of the effect. The host reads the current speed each step and uses it for wheel motion, belt travel or ball velocity.</p>${link('libraries/', 'Try in a runtime')}</section>
-    ${lessons.map(([id, name, num, description]) => `<section class="lesson" id="${id}"><h2>${name}</h2><p>${description}</p>${num === '9' ? link(playDocs + id.replace('playtests', 'playtest') + '.md', 'Open guide ↗') : link(ref + '#_' + num + '_' + specId[num], 'Read section ' + num + ' ↗')}</section>`).join('')}
-    <div class="row lesson">${button('markdown', 'Copy Markdown')}${link(ref + 'genres/index.html', 'Genre packs ↗')}${link('agents/', 'Agent guide →')}</div>
-    </article>`
+function example(n, file) {
+  const doc = definitions(n, defaults)[file]
+  return `<details class="source"><summary>${icon('code-xml')} View ${file}.yaml</summary>${codeSample(doc)}${link(doc.$schema, 'Open schema ↗')}</details>`
+}
+const launch = (n) =>
+  link('journey/?chapter=' + n, icon('play') + ' Play chapter ' + number(n), 'plain launch')
+function handbook(active, eyebrow, title, lead, body) {
+  const nav = [
+    ['docs', 'route', 'RPG learning path'],
+    ['docs/reference', 'book-open', 'Concept reference'],
+    ['agents', 'bot', 'Agent guide'],
+    ['libraries', 'boxes', 'Libraries'],
+  ]
+  return `<div class="band handbook"><aside class="doc-nav">
+  <div class="kicker">Documentation</div>
+  <label class="doc-search">${icon('search')}<input id="learn-search" type="search" aria-label="Search docs" placeholder="Search docs"><kbd>/</kbd></label>
+  <nav aria-label="Documentation">${nav.map(([route, id, title]) => `<a href="${route}/" ${route === active ? 'aria-current="page"' : ''}>${icon(id)}${title}</a>`).join('')}
+  ${link(spec, icon('scroll-text') + ' Full spec ↗', 'plain')}</nav>
+  <div class="version">Examples · ${version}</div>
+  </aside><article class="guide">
+  <section id="doc-results" hidden><h1>Search results</h1><p role="status"></p><div></div></section>
+  <div id="doc-page"><div class="eyeline">${eyebrow}</div><h1>${title}${dot}</h1><p class="intro">${lead}</p>${body}</div></article></div>`
+}
+function learning() {
+  const lessons = chapters.map((chapter, i) => {
+    const [file, tip] = experiments[i]
+    return `<section class="lesson" id="chapter-${i + 1}">
+   <div class="lesson-head"><span class="num" data-completed="${i + 1}">${number(i + 1)}</span>
+   <div><h3>${chapter.title}</h3><small>${chapter.topic}</small></div>${launch(i + 1)}</div>
+   <p>${tip}</p>${example(i + 1, file)}
+  </section>`
+  })
+  return handbook(
+    'docs',
+    'Journey · 16 chapters',
+    'RPG learning path',
+    'Follow the Wanderer from an empty mountain sanctuary to the Sentinel fight. Each chapter adds a rule you can edit and play.',
+    `<div class="doc-banner"><span>The Ember Sanctum</span><a class="btn" href="journey/" data-journey>${icon('play')} <span>Start Journey</span></a></div>
+ <p class="hint">Play in order to carry your choices forward. Opening a different chapter starts it at its checkpoint with your chosen rules. Examples below use the defaults.</p>
+ <nav class="jump" aria-label="Learning path sections">${paths.map((label, i) => link('docs/#part-' + (i + 1), label, 'plain')).join('')}</nav>
+ ${paths.map((label, i) => `<h2 id="part-${i + 1}">${label}</h2>${lessons.slice(i * 4, i * 4 + 4).join('')}`).join('')}
+ <div class="row">${link('docs/reference/', 'Concept reference →')}${link('agents/', 'Write a test with an agent →')}</div>`,
+  )
+}
+function reference() {
+  return handbook(
+    'docs/reference',
+    'UGAS concepts',
+    'Concept reference',
+    'See how each rule works in the RPG. Inspect the exact default YAML, follow its schema or open the corresponding chapter.',
+    `<nav class="jump" aria-label="Concepts">${concepts.map(([title]) => link('docs/reference/#' + conceptId(title), title, 'plain')).join('')}</nav>
+ ${concepts.map(([title, n, file, text]) => `<section class="term" id="${conceptId(title)}"><h2>${title}</h2><p>${text}</p><div class="row">${launch(n)}${link('docs/#chapter-' + n, chapters[n - 1].title + ' lesson')}</div>${example(n, file)}</section>`).join('')}
+ <div class="row">${link(spec, 'Full specification ↗')}${link(spec + 'SPEC.md', 'Markdown ↗')}${link(spec + 'schemas/bundle.json', 'Schemas ↗')}</div>`,
+  )
 }
 function agents() {
-  return `<article class="guide wrap">
-    <h1 id="quickstart">Agent guide${dot}</h1>
-    <p class="intro">Give your coding agent a gameplay rule and a test that tells you if it works.</p>
-    <pre id="prompt">Use UGAS to double a conveyor’s speed from 5 to 10 m/s for <span data-duration>4 seconds</span>. Check its speed before, during and at expiry. Show the expected and observed speeds.</pre>
-    <div class="row">${button('prompt', 'Copy prompt', 'btn')}${button('download', 'Download test case ' + icon('arrow-down'), 'plain')}</div>
-    <h2>Expected result</h2>
-    <p>The belt starts at 5 m/s, runs at 10 m/s for <span data-duration>4 seconds</span>, then returns to 5 m/s. The base speed stays the same.</p>
-    <details class="guide-topic" id="validation"><summary>Run the test locally</summary>
-      <p>Unzip the test case. With Node 24 or newer, run these commands in the extracted folder.</p>
-      <pre>${installRuntime}
+  return handbook(
+    'agents',
+    'Authoring and testing',
+    'Agent guide',
+    'Give your coding agent a single gameplay change and a way to prove it works. This exercise uses the default Wanderer from chapter four.',
+    `<h2 id="quickstart">1. Specify the effect</h2>
+ <p id="prompt">${brief}</p>
+ <div class="row">${button('prompt', icon('copy') + ' Copy prompt', 'btn')}${link('agents/quickstart.md', 'Quickstart.md ↗')}${launch(4)}</div>
+ ${codeSample(definitions(4, defaults).GE_Haste)}
+ <h2 id="playtesting">2. Run the check</h2>
+ <p>Extract the example and open its directory in a terminal. Use Node 24 or newer. The validator checks the entity files, then the runner grades scenario.json against a fresh controller.</p>
+ <div class="row">${zip}${link(playDocs + 'playtest.md', 'Playtesting ↗')}</div>
+ <pre>${installRuntime}
 npx ugas-play validate .
 node check.mjs</pre>
-      <p id="playtesting">The effect starts at simulation time 1 s. The test checks the speed just before expiry, at expiry and immediately after it.</p>
-      <p id="grading">If a check fails, compare the first mismatched value and its timestamp. Return the entity files, scenario, versions and JSON grade.</p>
-      <div class="row">${link(playDocs + 'playtest.md', 'Playtesting ↗')}${link(playDocs + 'grading.md', 'Grading ↗')}${link(playDocs + 'replay.md', 'Replay ↗')}</div>
-    </details>
-    <details class="guide-topic" id="writing-rules"><summary>Adjust the example</summary>
-      <p>Change the duration to update the prompt and the downloaded test case.</p>
-      <div class="row">${adjust}${yaml}${button('brief', 'Copy brief with files')}</div>
-      <p>Use ${version} for this example. Define Speed in Motion, attach Motion to Conveyor and write a timed Multiply modifier. Keep entity names stable across files.</p>
-      <div class="row">${link('manuals/?object=1', 'Try the conveyor')}${link(consumerGuide, 'Consumption guide ↗')}</div>
-    </details>
-    <details class="guide-topic" id="agent-skills"><summary>Agent skills and references</summary>
-      ${skills.map(({ label, name, url }) => `<p>${link(url, label + ' ↗')} with <code>${name}</code></p>`).join('')}
-      <div class="row">${link('agents/quickstart.md', 'Quickstart.md')}${link(docs + 'llms.txt', 'llms.txt')}${link(docs + 'llms-full.txt', 'llms-full.txt')}${link(ref + 'schemas/', 'Schemas')}${link('benchmarks/', 'Benchmarks')}</div>
-    </details>
-  </article>`
+ <h2 id="grading">3. Interpret the grade</h2>
+ <p>Haste starts one second into this test. It lasts three seconds, so the effect expires at exactly 4.0 s. The base stays at 4 m/s throughout.</p>
+ <table><thead><tr><th>Time</th><th>State</th><th>Current Speed</th></tr></thead><tbody>${[
+   ['0.0', 'Before activation', 4],
+   ['3.9', 'Haste active', 6],
+   ['4.0', 'Expires', 4],
+   ['4.1', 'After expiry', 4],
+ ]
+   .map(([t, s, v]) => `<tr><td>${t} s</td><td>${s}</td><td>${v} m/s</td></tr>`)
+   .join('')}</tbody></table>
+ <p>Try changing the expected value at 3.9 s to 5. Run the checker again. Ask the agent for the first divergence, the observed value and the exact input that reproduces it. Restore the expectation to 6 before continuing.</p>
+ <div class="row">${link(playDocs + 'grading.md', 'Grading ↗')}${link(playDocs + 'replay.md', 'Replay ↗')}</div>
+ <h2>Agent resources</h2>
+ ${skills.map(({ label, name, url }) => `<p>${link(url, label + ' ↗')} with <code>${name}</code></p>`).join('')}
+ <div class="row">${link(docs + 'llms.txt', 'llms.txt')}${link(docs + 'llms-full.txt', 'llms-full.txt')}${link(consumerGuide, 'Consumption guide ↗')}${link('benchmarks/', 'Benchmarks')}</div>`,
+  )
 }
 function libraries() {
-  const configs = [
-    [
-      'JS',
-      'JavaScript / TypeScript',
-      'Run in Node.js or the browser.',
-      'Terminal',
-      installRuntime,
-      'Quickstart',
-      'libraries/#js',
-      js,
-    ],
-    [
-      '◇',
-      'Unity',
-      'Import YAML packs as ScriptableObjects.',
-      'Package Manager',
-      unityInstall,
-      'Unity manual',
-      unityManual,
-      unity,
-    ],
-  ]
-  return `<section class="wrap catalog"><h1>Choose a runtime${dot}</h1><p class="intro">Run your game’s rules in the engine or test them headlessly before a build.</p>
-  <div class="implementations">${configs
-    .map(
-      ([mark, title, desc, label, cmd, action, url, source]) => `<div>
-    <div class="row"><strong class="brand-mark">${mark}</strong><div><h2>${title}</h2><p>${desc}</p></div></div>
-    <div class="kicker">${label}</div><button class="command" data-action="command"><code>${cmd}</code>${icon('copy')}</button>
-    <div class="row">${link(url, action, 'btn paper')}${link(source, 'GitHub ↗')}</div></div>`,
-    )
-    .join('')}</div>
-    <div class="kicker">How it connects</div><div class="diagram">
-      <button data-action="yaml">${icon('file-code')}UGAS data</button><i></i><div><a href="libraries/#js">JS runtime</a><a href="libraries/#unity">Unity runtime</a></div><i></i>
-      <a href="manuals/">${icon('activity')}Gameplay state</a>
-    </div>
-    <div class="row">${download}${link(specPackage, '@ugas/spec ↗')}${link(docs + 'versions.json', 'Version index ↗')}</div>
-    <section class="lesson" id="js"><h2>JavaScript quickstart</h2><p>With Node 24+, extract the test case, install the runtime above and run <code>node check.mjs</code>. The fixture targets ${version}. In a browser, advance your controller every simulation step and read the current speed.</p><div class="row">${link(playDocs + 'conformance.md', 'Conformance ↗')}${link(viewerGuide, 'Three.js viewer ↗')}${link('https://www.npmjs.com/package/@ugas/runtime', 'npm ↗')}${link('agents/#playtesting', 'Test guide')}</div></section>
-    <section class="lesson" id="unity"><h2>Unity setup</h2><p>Use Unity 6000.3 or newer. Add the Git URL in Package Manager, then choose Assets → UGAS → Import Spec Pack. Select a genre folder. Bind the controller assets to scene objects and use Speed to drive their motion. Check the package revision against your chosen spec before importing.</p><div class="row">${link(unity + '/ci/conformance~', 'Conformance ↗')}${link(unityManual + 'llms.txt', 'Unity agent index ↗')}</div></section>
-    <section class="lesson"><div class="kicker">Integration ideas</div><h2>Beyond these runtimes</h2>
-    <p>These are examples for building your own integrations. The two packages above provide the working implementations.</p>
-    <div class="ideas">${[
-      ['Unreal Engine', 'Map a controller to a component and feed Speed into a vehicle movement component.'],
-      ['Godot', 'Let a node own a controller. Read the current multiplier on each physics tick.'],
-      ['Blender', 'Export custom object properties as UGAS attributes alongside the scene.'],
-      [
-        'AI world generators',
-        'Generate rules with the world, validate entity references, then test a fixed set of inputs before rendering.',
-      ],
-    ]
-      .map(([name, desc]) => `<div><h3>${name}</h3><p>${desc}</p></div>`)
-      .join('')}</div>${link(spec, 'Implementation reference ↗')}</section>
-  </section>`
+  const command = (text) =>
+    `<button class="command" data-action="command" title="Copy command"><code>${text}</code>${icon('copy')}</button>`
+  return handbook(
+    'libraries',
+    'Integration',
+    'Libraries',
+    'Run the same UGAS definitions in an engine or a headless test. Choose a library and pin the package version before importing a pack.',
+    `<h2 id="js">JavaScript / TypeScript</h2>
+ <p>Install the runtime in your Node.js project or bundle it for the browser.</p>${command(installRuntime)}
+ <p>Download and extract the chapter four test. Install the runtime in the extracted directory and run <code>node check.mjs</code>. Read the current Speed on each simulation step to drive movement.</p>
+ <div class="row">${zip}${link('agents/#playtesting', 'Test guide')}${link(js, 'Source ↗')}${link(viewerGuide, 'Three.js viewer ↗')}</div>
+ <h2 id="unity">Unity</h2><p>Use Unity 6000.3 or newer. In Package Manager choose Install package from Git URL and paste the link below.</p>${command(unityInstall)}
+ <p>Choose Assets → UGAS → Import Spec Pack and select a genre folder. Bind the resulting controller assets to scene objects. Use the Wanderer’s current Speed for movement and the Health attribute for the HUD.</p>
+ <div class="row">${link(unityManual, 'Unity manual ↗')}${link(unity, 'Source ↗')}${link(unityManual + 'llms.txt', 'Unity agent index ↗')}</div>
+ <h2>Data formats</h2><p>Match your entities to the schema version supported by the runtime you install. The Journey export includes the versions in <code>journey.json</code>.</p>
+ <div class="row">${link(specPackage, '@ugas/spec ↗')}${link(docs + 'versions.json', 'Version index ↗')}${link(playDocs + 'conformance.md', 'Conformance ↗')}</div>`,
+  )
 }
-const playground =
-  () => `<section class="play-index wrap"><h1>Pick an experiment${dot}</h1><p class="pulse-link">${link('./#journey', 'Play action, racing, puzzle and strategy demos →')}</p>
-  <div class="choices"><a href="playground/heist/"><div class="kicker">Strategy / 100 trials</div><h2>The Impossible Heist</h2><p>Drive a stolen vault through a 3D harbor. Branch the route and compare futures.</p><span class="btn">Steal the vault →</span></a>
-  <a href="manuals/?object=2"><div class="kicker">Arcade / Effect timing</div><h2>Double or nothing</h2><p>Test whether a speed boost wears off exactly on time.</p><span class="btn">Play with speed →</span></a></div><p class="pulse-link">${link('playground/targeting/', 'Benchmark a targeting change on 49 shots →')}</p></section>`
-const heist = () => `<div class="local">
-  <a href="playground/" class="kicker">${icon('arrow-left')} The Impossible Heist</a>
-  <nav class="tabs" aria-label="Heist views">${['Getaway', 'Futures', 'Trials', 'Casebook'].map((label, i) => `<a href="playground/heist/#${i ? label.toLowerCase() : 'board'}">${label}</a>`).join('')}</nav>
-  <div class="heist-tools">
-    <button class="plain" aria-label="How to play" data-game="help">${icon('circle-help')}<span>How to play</span></button>
-    <button class="plain" data-game="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen">${icon('maximize')}</button>
-  </div></div>
-  <template id="heist-icons">${['arrow-right', 'chevron-right', 'play', 'pause', 'skip-forward', 'radio-tower', 'shuffle', 'truck', 'file-code', 'git-fork', 'pin', 'download', 'camera', 'trophy', 'volume-2', 'volume-x', 'map', 'timer', 'zap', 'rewind', 'chart-no-axes-column', 'book-open'].map(icon).join('')}</template>
-  <div id="game">
-    <div id="harbor"><canvas aria-hidden="true"></canvas><div class="map-fallback" hidden></div></div>
-    <div id="console"><noscript>Enable JavaScript to play the heist.</noscript></div>
-  </div>`
 export const pages = {
   '': {
     key: 'home',
     html: (report) => journey(icon, report),
     title: 'Universal Gameplay Ability System',
-    desc: 'Explore UGAS, the Universal Gameplay Ability System. Define game rules in data, replay deterministic playtests and track balance changes over time with AI agents.',
+    desc: 'Build a 3D action RPG with UGAS. Edit gameplay rules, inspect YAML and replay decisions in The Ember Sanctum.',
   },
-  manuals: {
-    key: 'manuals',
-    html: manuals,
-    title: 'Manuals',
-    desc: 'Try a temporary speed boost and explore UGAS effects, attributes, tags, abilities and controllers.',
+  docs: {
+    key: 'docs',
+    html: learning,
+    title: 'RPG learning path',
+    desc: 'Learn UGAS by building an action RPG in 16 playable chapters.',
+  },
+  'docs/reference': {
+    key: 'reference',
+    html: reference,
+    title: 'Concept reference',
+    desc: 'Explore UGAS concepts with real examples, schemas and playable lessons.',
   },
   agents: {
     key: 'agents',
     html: agents,
-    title: 'For agents',
-    desc: 'Build a repeatable UGAS assignment with example data, expected values and a headless test.',
+    title: 'Agent guide',
+    desc: 'Write, validate and grade a timed gameplay effect with an agent.',
   },
   libraries: {
     key: 'libraries',
@@ -316,23 +216,5 @@ export const pages = {
     html: (report) => modelSection(report),
     title: 'Model benchmarks',
     desc: 'Published coding agent results for gameplay authoring and repair.',
-  },
-  playground: {
-    key: 'playground',
-    html: playground,
-    title: 'Playground',
-    desc: 'Pick a UGAS experiment. Compare escape strategies, test effect timing or replay a targeting change.',
-  },
-  'playground/targeting': {
-    key: 'targeting',
-    html: targeting,
-    title: 'Friendly fire',
-    desc: 'Tune a targeting rule and replay all 49 shots.',
-  },
-  'playground/heist': {
-    key: 'heist',
-    html: heist,
-    title: 'The Impossible Heist',
-    desc: 'Drive a vault across three districts in a Three.js harbor. Rewind decisions, compare futures and test your route with 100 drivers.',
   },
 }

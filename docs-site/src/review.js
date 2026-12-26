@@ -1,5 +1,4 @@
-import { driveReplay } from './drive.js'
-import { inputStrip, dashInput, driveInput, gemInput, orderInput } from './inputs.js'
+import { inputStrip, dashInput, gemInput, orderInput } from './inputs.js'
 import { mount } from './stages.js'
 import { cascade, dash, defense, swap } from './scenarios.js'
 import { dropDistances, dashDuration } from './scenes/motion.js'
@@ -46,23 +45,6 @@ const scenes = [
       return { ...input, value: state.damage + ' damage · ' + input.value }
     },
     frame: (t, damage = 40) => ({ t, damage, health: results[damage] }),
-  },
-  {
-    id: 'racing',
-    title: 'Red Mesa',
-    art: 'rally',
-    ratio: '9 / 5',
-    pose: 0,
-    end: 8,
-    caption:
-      'Sport tires multiply grip by 1.10. Mud multiplies it by 0.40. Compare the rear slide on mud with the sharper turn on asphalt.',
-    moments: [
-      ['Mud drift', 0.94],
-      ['Brake', 4.31],
-      ['Asphalt drift', 5.25],
-    ],
-    frame: driveReplay(),
-    input: (_, state) => driveInput(state),
   },
   {
     id: 'puzzle',
@@ -164,7 +146,6 @@ async function player(el, { id, pose, end, frame, input, moments }) {
       // An explicit play link carries only the choices needed to reconstruct
       // the scene. The demo creates its own runtime and owns all future input.
       if (id === 'action') game.href = './?play=action&damage=' + state.damage + '#action'
-      if (id === 'racing') game.href = './?play=racing&at=' + time.value + '#racing'
       if (id === 'strategy')
         game.href = './?play=strategy&at=' + time.value + '&order=' + state.order + '#strategy'
     }

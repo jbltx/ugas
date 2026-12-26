@@ -24,7 +24,7 @@ test('sustained slow playback reduces GPU work and recovery needs consistent fas
   const full = sample(0)
   const medium = frames(sample, 24, 1 / 24)
   const low = frames(sample, 24, 1 / 24)
-  for (const key of ['pixels', 'scale', 'shadow', 'reflection']) {
+  for (const key of ['pixels', 'scale', 'shadow']) {
     assert.ok(low[key] < medium[key] && medium[key] < full[key])
   }
   assert.equal(low.finish, false)

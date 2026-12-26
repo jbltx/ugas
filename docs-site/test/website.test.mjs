@@ -5,55 +5,65 @@ import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { loadGame, gradeScenario, runtimeInfo } from '@ugas/runtime'
-import { objects, example, createMover, version } from '../src/rules.js'
+import { example, version, brief } from '../src/rules.js'
 import { pages } from '../src/pages.js'
-import { pulseFiles, defaultRule, center } from '../src/pulse.js'
+import { unzipSync, strFromU8 } from 'fflate'
+import { chapters, defaults } from '../src/quest/chapters.js'
+import { definitions, files } from '../src/quest/definitions.js'
+import { concepts, conceptId, learningIndex, experiments } from '../src/handbook.js'
 import { github, unityInstall, unityManual } from '../src/project.js'
 
-test('all hosts double and return to their original speed at expiry', () => {
-  for (const { base } of objects) {
-    for (let seconds = 1; seconds <= 10; seconds++) {
-      const mover = createMover(base, seconds)
-      assert.equal(mover.speed, base)
-      mover.activate()
-      mover.tick(seconds - 0.5)
-      assert.equal(mover.speed, 2 * base)
-      mover.tick(0.5)
-      assert.equal(mover.speed, base)
-    }
-  }
+test('the Haste fixture is chapter four and its expectations catch incorrect behavior', () => {
+  const pack = example()
+  const inputs = files(definitions(4, defaults))
+  for (const { path, text } of inputs) assert.equal(pack['entities/' + path], text)
+  const { game, issues } = loadGame(inputs)
+  assert.deepEqual(issues, [])
+  const scenario = JSON.parse(pack['scenario.json'])
+  assert.equal(gradeScenario(game, scenario).pass, true)
+  scenario.expect[1].current.Speed = 5
+  assert.equal(gradeScenario(game, scenario).pass, false)
 })
-
-test('every downloadable conveyor example validates and passes the real grader', () => {
-  for (let duration = 1; duration <= 10; duration++) {
-    const files = example(duration)
-    const inputs = Object.entries(files)
-      .filter(([p]) => p.endsWith('yaml'))
-      .map(([path, text]) => ({ path, text }))
-    const { game, issues } = loadGame(inputs)
-    assert.deepEqual(issues, [])
-    const scenario = JSON.parse(files['scenario.json'])
-    const result = gradeScenario(game, scenario)
-    assert.equal(result.pass, true, JSON.stringify(result))
-    scenario.expect[1].current.Speed = 9
-    assert.equal(gradeScenario(game, scenario).pass, false)
-  }
-})
-
-test('commands, briefs and exported games use the installed runtime and its spec', () => {
+test('the guide, prompt and command use the installed runtime and spec', () => {
   const { version: runtime, spec } = runtimeInfo()
   const install = 'npm install @ugas/runtime@' + runtime
-  const conveyor = example(4)
-  const pulse = pulseFiles(defaultRule, center)
-  assert.ok(pages.libraries.html().includes(install))
-  assert.ok(pages.agents.html().includes(install))
-  assert.ok(conveyor['README.md'].includes(install))
-  assert.equal(JSON.parse(pulse['package.json']).dependencies['@ugas/runtime'], runtime)
-  assert.equal(JSON.parse(pulse['trials.json']).version, 'v' + spec)
-  for (const [name, file] of Object.entries({ ...conveyor, ...pulse })) {
-    if (name.endsWith('.yaml')) assert.ok(file.includes('/v' + spec + '/schemas/'), name)
-  }
+  for (const page of [pages.libraries, pages.agents]) assert.ok(page.html().includes(install))
+  assert.ok(pages.agents.html().includes(brief))
+  assert.ok(brief.includes('v' + spec) && brief.includes(runtime))
+  assert.ok(example()['README.md'].includes(install))
 })
+function checkSite(dist) {
+  const root = readFileSync(join(dist, 'index.html'), 'utf8')
+  assert.match(root, /href="journey\/" data-journey/)
+  assert.match(root, /href="docs\/"/)
+  const page = readFileSync(join(dist, 'journey/index.html'), 'utf8')
+  assert.match(page, /id="chapters"/)
+  assert.match(page, /href="docs\/"/)
+  for (const path of [
+    'assets/quest/journey.js',
+    'assets/quest/journey.css',
+    'assets/sanctum/pilgrim.glb',
+    'docs/reference/index.html',
+  ])
+    assert.ok(existsSync(join(dist, path)), path)
+  const retired = /playground|red mesa|heist|arcade|conveyor|pinball|racing|rally/i
+  for (const route of Object.keys(pages)) {
+    const html = readFileSync(join(dist, route, 'index.html'), 'utf8')
+    assert.ok(!retired.test(html), route)
+  }
+  for (const name of [
+    'playground',
+    'assets/rally.webp',
+    'assets/scenes/models/coupe.glb',
+    'assets/heist.js',
+    'assets/targeting.js',
+    'assets/chunks/stages-2AZGC9PB.js',
+    'assets/chunks/rally-W3BB31FU.js',
+  ])
+    assert.equal(existsSync(join(dist, name)), false)
+  const pack = unzipSync(readFileSync(join(dist, 'agents/haste.zip')))
+  for (const [path, text] of Object.entries(example())) assert.equal(strFromU8(pack[path]), text)
+}
 
 test('source links resolve in the monorepo and the Unity command matches its package', (t) => {
   // The downloadable website source also builds on its own.
@@ -91,7 +101,16 @@ test('release build respects the latest version, deep links and old versions', (
       .replace('%%LATEST_VERSION%%', latest)
       .replace('<!-- VERSION_ROWS -->', '<a href="' + version + '/">Archived spec</a>'),
   )
+  mkdirSync(join(path, 'playground'))
+  mkdirSync(join(path, 'assets/chunks'), { recursive: true })
+  writeFileSync(join(path, 'assets/chunks/stages-2AZGC9PB.js'), 'stale')
+  writeFileSync(join(path, 'assets/chunks/rally-W3BB31FU.js'), 'stale')
+  writeFileSync(join(path, 'assets/heist.js'), 'stale')
+  writeFileSync(join(path, version, 'SPEC.md'), 'preserved')
   execFileSync(process.execPath, ['build.mjs', path], { cwd: process.cwd() })
+  checkSite(path)
+  assert.equal(readFileSync(join(path, version, 'SPEC.md'), 'utf8'), 'preserved')
+  assert.equal(existsSync(join(path, 'journey/art/index.html')), false)
   assert.equal(existsSync(join(path, 'review/index.html')), false)
   assert.equal(existsSync(join(path, 'assets/review.js')), false)
   const quickstart = readFileSync(join(path, 'agents/quickstart.md'), 'utf8')
@@ -111,13 +130,18 @@ test('PR previews open the game at the root and link to the bundled specificatio
   t.after(() => rmSync(path, { recursive: true, force: true }))
   execFileSync(process.execPath, [join(process.cwd(), 'build.mjs'), '--preview'], { cwd: path })
   const dist = join(path, 'dist')
+  const journey = readFileSync(join(dist, 'assets/quest/journey.js'), 'utf8')
+  for (const id of ['brand', 'elixir']) {
+    const thumbnail = readFileSync(`art/sanctum/${id}.webp`, 'base64')
+    assert.ok(journey.includes('data:image/webp;base64,' + thumbnail), `Missing inventory image for ${id}`)
+  }
   const review = readFileSync(join(dist, 'review/index.html'), 'utf8')
   assert.ok(review.includes('<base href="../"'))
   for (const file of ['review.js', 'review.css']) {
     assert.ok(review.includes('assets/' + file))
     assert.ok(existsSync(join(dist, 'assets', file)))
   }
-  for (const scene of ['alpine', 'mesa', 'vault', 'pass']) {
+  for (const scene of ['alpine', 'vault', 'pass']) {
     for (const suffix of ['', '-noire'])
       assert.ok(existsSync(join(dist, 'assets/scenes', scene + suffix + '.webp')))
   }
@@ -125,11 +149,8 @@ test('PR previews open the game at the root and link to the bundled specificatio
   assert.ok(home.includes('data-page="home"'))
   assert.ok(home.includes('src="assets/home.js"'))
   assert.ok(existsSync(join(dist, 'assets/home.js')))
-  const heist = readFileSync(join(dist, 'playground/heist/index.html'), 'utf8')
-  assert.ok(heist.includes('src="assets/heist.js"'))
-  assert.ok(existsSync(join(dist, 'assets/heist.js')))
-  assert.ok(heist.includes('href="playground/heist/#casebook"'))
-  assert.ok(heist.includes('id="harbor"'))
+  checkSite(dist)
+  assert.ok(existsSync(join(dist, 'journey/art/index.html')))
   for (const route of Object.keys(pages)) {
     const html = readFileSync(join(dist, route, 'index.html'), 'utf8')
     assert.doesNotMatch(html, /%%\w+%%/)
@@ -138,50 +159,33 @@ test('PR previews open the game at the root and link to the bundled specificatio
   }
 })
 
-test('the targeting playground keeps the rule, results and exports in the playable section', () => {
-  const playtest = pages['playground/targeting']
-    .html()
-    .match(/<section id="pulse"[^>]*>([\s\S]*?)<\/section>/)?.[1]
-  assert.ok(playtest)
-  for (const id of ['arena', 'range', 'live-rule', 'run-list', 'impact']) {
-    assert.ok(playtest.includes(`id="${id}"`), id)
+test('every lesson and reference entry has playable and searchable examples', () => {
+  const path = pages.docs.html(),
+    ref = pages['docs/reference'].html()
+  for (const [i, c] of chapters.entries()) {
+    const n = i + 1
+    assert.ok(
+      path.includes('id="chapter-' + n + '"') && path.includes('href="journey/?chapter=' + n + '"'),
+      c.title,
+    )
+    assert.ok(learningIndex().some((row) => row[2] === 'docs/#chapter-' + n))
+    assert.ok(definitions(n, defaults)[experiments[i][0]])
   }
-  for (const action of ['copy', 'csv', 'pack', 'brief', 'sweep']) {
-    assert.ok(playtest.includes(`data-pulse="${action}"`), action)
+  for (const [title, n, file] of concepts) {
+    const id = conceptId(title)
+    assert.ok(ref.includes('id="' + id + '"') && ref.includes('href="journey/?chapter=' + n + '"'), title)
+    assert.ok(learningIndex().some((row) => row[2] === 'docs/reference/#' + id))
+    assert.ok(definitions(n, defaults)[file])
   }
-  assert.ok(playtest.includes(`href="https://ugas.jbltx.com/${version}/schemas/gameplay_effect.json"`))
 })
-
-test('the new landing page keeps a direct path to the game and agent task', () => {
-  const home = pages[''].html()
-  assert.ok(home.includes('href="./#action"'))
-  assert.ok(home.includes('href="agents/#playtesting"'))
-  assert.ok(pages.playground.html().includes('href="playground/targeting/"'))
-  for (const chapter of ['action', 'racing', 'puzzle', 'strategy'])
-    assert.ok(home.includes('id="' + chapter + '"'))
-  for (const image of ['genres', 'end']) assert.ok(existsSync('static/' + image + '.webp'))
-  const guide = pages.agents.html()
-  assert.equal(guide.match(/<h1\b/g).length, 1)
-  assert.doesNotMatch(guide, /<aside|Agent manual/i)
-  assert.ok(guide.includes('data-action="prompt"'))
-  assert.ok(guide.includes('data-action="download"'))
-  for (const id of ['validation', 'playtesting', 'grading', 'writing-rules', 'agent-skills'])
-    assert.ok(guide.includes('id="' + id + '"'))
-})
-
-test('the hero and all four demos have matching Winter Frost and Noire artwork', () => {
-  const pictures = pages[''].html().match(/<picture>.*?<\/picture>/gs) ?? []
-  for (const image of ['main', 'arena', 'rally', 'board', 'fort']) {
-    const picture = pictures.find((html) => html.includes(`src="assets/${image}.webp"`))
-    assert.ok(picture?.includes(`srcset="assets/${image}-noire.webp"`), image)
+test('both themes cover Journey and the three other games', () => {
+  const html = pages[''].html()
+  for (const name of ['The Ember', 'Phase Dash', 'Gem Grove', 'Iron Pass']) assert.ok(html.includes(name))
+  for (const key of ['sanctum', 'arena', 'board', 'fort']) {
     for (const suffix of ['', '-noire']) {
-      const file = `static/${image}${suffix}.webp`
-      assert.ok(existsSync(file), file)
+      const file = key + suffix + '.webp'
+      assert.ok(html.includes('assets/' + file))
+      assert.ok(existsSync('static/' + file))
     }
   }
-})
-
-test('touch driving includes all five controls available to keyboard players', () => {
-  const keys = [...pages[''].html().matchAll(/<button data-key="(\w+)"/g)].map((match) => match[1])
-  assert.deepEqual(keys.sort(), ['a', 'd', 's', 'shift', 'w'])
 })

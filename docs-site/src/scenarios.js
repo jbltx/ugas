@@ -11,37 +11,6 @@ export function dash(damage) {
   return target.currentValue('Health')
 }
 
-export function tires() {
-  const gc = new GameplayController({
-    attributes: attrs({ TireGripMultiplier: 1, MaxSpeed: 250 }),
-    effects: [
-      effect(
-        'GE_Sport',
-        [{ attribute: 'TireGripMultiplier', operation: 'Multiply', channel: 'Upgrades', magnitude: 1.1 }],
-        { durationPolicy: 'Infinite' },
-      ),
-      effect(
-        'GE_Biome_Mud',
-        [
-          { attribute: 'TireGripMultiplier', operation: 'Multiply', channel: 'Surface', magnitude: 0.4 },
-          add('MaxSpeed', -30),
-        ],
-        { durationPolicy: 'Infinite', grantedTags: ['Surface.Mud'] },
-      ),
-    ],
-  })
-  gc.applyEffect('GE_Sport')
-  let mud
-  return (onMud) => {
-    if (onMud && !mud) mud = gc.applyEffect('GE_Biome_Mud').handle
-    if (!onMud && mud) {
-      gc.removeEffect(mud)
-      mud = null
-    }
-    return { grip: gc.currentValue('TireGripMultiplier'), maxSpeed: gc.currentValue('MaxSpeed') }
-  }
-}
-
 // The board finds matches and resolves gravity. The controller owns the move
 // budget, expiring combo instances, chain length and score.
 export function scoring() {
