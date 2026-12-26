@@ -61,24 +61,28 @@ Local and PR preview builds include [the scene review](http://localhost:8080/rev
 
 Use **Play**, scrub in seconds or select a moment under the artwork. **Replay inputs** shows the commands and UGAS values at the selected time. **Play demo** opens that game on the homepage with the selected palette.
 
+In Red Mesa, select **Mud drift**, **Brake** or **Asphalt drift** to compare the tire tracks and spray. The car keeps the last eight metres of wheel travel. Each wheel leaves a patterned track in slush and deposits rubber under braking or slip on asphalt. The replay reconstructs spray from the same wheel positions and timestamps, so rewinding shows the same droplets and tracks.
+
 ### Model sources
 
-The ten self-contained GLBs in `static/scenes/models/` were generated with the Unity AI CLI from crops of the approved UGAS artwork. GPT Image 2.6 Flare produced isolated reference images. The published files contain the edited geometry and embedded PBR maps. Local source generations and CLI receipts live under the ignored `UnityCliGeneratedAssets/` folder.
+The eleven self-contained GLBs in `static/scenes/models/` were generated with the Unity AI CLI from crops of the approved UGAS artwork. GPT Image 2.6 Flare produced isolated reference images. The published files contain the edited geometry and embedded PBR maps. Local source generations and CLI receipts live under the ignored `UnityCliGeneratedAssets/` folder.
 
 | Scene | Models | Animation |
 | --- | --- | --- |
 | Phase Dash | Meshy 7.5 android with a Meshy biped rig, Meshy T3 eyebot | A 60 fps Uthana Text to Motion 3.0 take supplies the idle, crouch, airborne dash, landing and recovery. Three.js retimes the take for contact at 0.92 s and corrects the boots against the stage floor. The eyebot follows the dash result. |
+| Red Mesa | Tripo P2 coupe | The body and four wheels have independent pivots. Steering, suspension, tire rotation and lights follow the driving state. A level chase camera follows travel direction with damping, keeping body slip visible during a drift. |
 | Iron Pass | Meshy T3 headquarters, depot, extractor, platform, scout, crawler, hauler and walker | The four walker legs have separate pivots. The replay clock controls construction, vehicle positions and lights. |
 
 `src/scenes/assets.js` applies each palette to the same mesh. Terrain, distant architecture and the perimeter are illustrated. The scarf, gantries, rotating machinery, and particles use custom geometry. The visual paths in `src/scenes/motion.js` sample the replay clock. Iron Pass uses a separate UGAS controller group in `src/scenes/pass-replay.js` to mark convoy units in each pulse area. Only the presentation uses those tags. Vehicle removal is visual, and the commander record still measures income, costs and readiness.
 
-## Play the three demos
+## Play the four demos
 
 Start at `/#demos`. Each illustration stays in place until the first WebGL 2 frame is ready. The first interaction loads just that scene. A reset during loading cancels the pending action. Reduced motion skips the crossfade. `src/stages.js` mounts the WebGL renderer and loads the requested scene from `src/scenes/`. The scenes combine articulated geometric models, studio reflections, and illustrated backgrounds derived from the Winter Frost and Noire posters. Switching themes changes the lighting, materials and scenery without restarting a run. The same gameplay functions in `src/scenarios.js` run in a browser and under Node with the published UGAS runtime.
 
 1. **Action** — Set damage to 20 and press Dash or Space. The drone survives with 20 Health. Copy the effect as YAML or reset to the original hit.
-2. **Puzzle** — Step through two swaps and a cascade to score 100, 200 and 600 points. Play a new board with taps or arrows and Enter. The host finds matches and refills the board from a fixed sequence. The runtime tracks the move budget, combo timer, cascade and score.
-3. **Strategy** — Scrub to 32 seconds and switch build orders. The runtime processes income, costs and timed effects in one-second steps. Building first finishes both defenses at 30 seconds. Training first delays the turret to 35. The replay check reruns the orders and compares the full sequence of observations.
+2. **Racing** — Drive with WASD, arrow keys or the touch controls. Hold Shift while steering to drift. On touchscreens, hold Drift and a direction together. Switch from mud to asphalt to see grip change from 0.44 to 1.10. UGAS keeps the sport tire upgrade active as it applies or removes the terrain modifier.
+3. **Puzzle** — Step through two swaps and a cascade to score 100, 200 and 600 points. Play a new board with taps or arrows and Enter. The host finds matches and refills the board from a fixed sequence. The runtime tracks the move budget, combo timer, cascade and score.
+4. **Strategy** — Scrub to 32 seconds and switch build orders. The runtime processes income, costs and timed effects in one-second steps. Building first finishes both defenses at 30 seconds. Training first delays the turret to 35. The replay check reruns the orders and compares the full sequence of observations.
 
 ### Rendering quality
 
@@ -92,6 +96,6 @@ With no records, `/benchmarks/` links to the methodology and shows an empty stat
 
 ## Checks before release
 
-Run the tests and build. Check the homepage and all three demos in both themes. Open Journey, change a setting, reload and continue. Try a chapter from Docs and return to the same lesson from the game. Verify the inventory with the network offline after the scene loads. Check site search at phone width. Validate the downloaded Haste entities and run the included checker. Inspect the benchmark report or its empty state and verify the version archive.
+Run the tests and build. Check the homepage and all four demos in both themes. Open Journey, change a setting, reload and continue. Try a chapter from Docs and return to the same lesson from the game. Verify the inventory with the network offline after the scene loads. Check site search at phone width. Validate the downloaded Haste entities and run the included checker. Inspect the benchmark report or its empty state and verify the version archive.
 
 The original scene illustrations in `static/` were generated for this website. Fonts and icons are packaged locally with licenses.

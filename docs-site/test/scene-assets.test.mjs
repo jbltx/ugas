@@ -13,6 +13,7 @@ test('all scene models are self-contained and have colour and normal maps', () =
   for (const name of [
     'athlete',
     'eyebot',
+    'coupe',
     'hq',
     'extractor',
     'depot',
@@ -39,6 +40,15 @@ test('animated model parts have stable names and pivots', () => {
   for (const side of ['Left', 'Right'])
     for (const bone of ['Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot'])
       assert.ok(joints.includes(side + bone), side + bone)
+  const coupe = model('coupe')
+  for (const name of ['FrontL', 'FrontR', 'RearL', 'RearR']) {
+    const wheel = coupe.nodes.find((node) => node.name === name)
+    const [x, y, z] = wheel.translation
+    assert.ok(y > 0 && Math.sign(x) === (name.endsWith('L') ? -1 : 1))
+    assert.equal(Math.sign(z), name.startsWith('Front') ? -1 : 1)
+    const pos = coupe.meshes[wheel.mesh].primitives[0].attributes.POSITION
+    assert.ok(Math.abs(coupe.accessors[pos].min[1] + y) < 0.002)
+  }
   const walker = model('walker')
   for (let i = 0; i < 4; i++) assert.ok(walker.nodes.some((n) => n.name === 'Leg' + i && n.translation))
 })

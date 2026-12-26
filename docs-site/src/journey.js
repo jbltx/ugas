@@ -2,6 +2,7 @@ import { modelSection } from './benchmarks.js'
 
 const chapters = [
   ['Action', 'One effect'],
+  ['Racing', 'Stacking modifiers'],
   ['Puzzle', 'Chain reactions'],
   ['Strategy', 'Deterministic replay'],
 ]
@@ -9,7 +10,7 @@ export function journey(icon, report) {
   const heading = (i, title) =>
     `<div><div class="eyeline">0${i + 1} &nbsp;/&nbsp; ${chapters[i].join(' &nbsp; + &nbsp; ')}</div><h2>${title}.</h2></div>`
   const play = (id, label, keys = '') =>
-    `<button class="cta" id="${id}">${icon('play')}<span>${label}</span>${keys}</button>`
+    `<button class="cta" id="${id}">${icon('play')}${id === 'drive' ? icon('pause') : ''}<span>${label}</span>${keys}</button>`
   const reset = (name) => `<button class="rewind" aria-label="Reset ${name}">${icon('rotate-ccw')}</button>`
   const preview = (file, alt, attributes) => `<picture>
  <source data-noire media="not all" srcset="assets/${file}-noire.webp">
@@ -63,6 +64,7 @@ export function journey(icon, report) {
  <div class="examples">
  ${[
    ['arena', 'Phase Dash', 'action', 'Damage effects'],
+   ['rally', 'Red Mesa', 'racing', 'Stacking modifiers'],
    ['board', 'Gem Grove', 'puzzle', 'Combos and cascades'],
    ['fort', 'Iron Pass', 'strategy', 'Deterministic replay'],
  ]
@@ -88,15 +90,26 @@ export function journey(icon, report) {
     operation: <span>Add</span>
     magnitude: <mark id="magnitude">-40</mark></pre></div></div>
  </div></section>
+ <section class="band chapter split" id="racing">
+ <div>${heading(1, 'Feel the grip')}<p>Now two effects act on the same attribute. Drive onto mud and watch the surface cut tire grip by 60% while the upgrade stays active.</p>
+ ${switches('terrain', ['Mud', 'Asphalt'])}
+ <dl><dt>Sport tires</dt><dd>× 1.10</dd><dt>Surface</dt><dd id="factor">× 0.40</dd></dl>
+ <div class="result">Tire grip <output>1.10 ${icon('arrow-right')} <b id="grip">0.44</b></output></div>
+ <button class="inline" id="inspect">Inspect modifiers ${icon('arrow-right')}</button></div>
+ <div class="player">${stage('rally', '3D demo / Red Mesa', 'Rally car on a canyon road. Use WASD or arrows to steer and brake.', '<div class="speed"><b>86</b> km/h</div>')}
+ <div class="console"><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive &nbsp; <kbd>Shift</kbd> Drift</div>
+ <div class="steer" role="group" aria-label="Hold to drive"><button data-key="a" aria-label="Left">◀</button><button data-key="d" aria-label="Right">▶</button><button data-key="shift">Drift</button><button data-key="s">Brake</button><button data-key="w" aria-label="Accelerate">Gas</button></div>
+ ${reset('race')}${play('drive', 'Drive car')}</div></div>
+ </section>
  <section class="band chapter split" id="puzzle">
- <div>${heading(1, 'Chain a combo')}<p>Now the order matters. Make two swaps within 2.5 seconds. When the falling gems match again, the combo and cascade multiply each other.</p>
+ <div>${heading(2, 'Chain a combo')}<p>Now the order matters. Make two swaps within 2.5 seconds. When the falling gems match again, the combo and cascade multiply each other.</p>
  <ol class="combo"></ol><div id="formula"></div><div class="result">Total score <output id="total">900</output></div>
  <button id="step-combo" class="inline"><span>Step through the cascade</span> ${icon('arrow-right')}</button></div>
  <div class="player">${stage('board', '3D demo / Gem Grove', 'Match three gems. Select adjacent gems to swap.')}
  <div class="console">${stat('<span id="score">900</span> / 1,000', 'Score')}${stat('<span id="left">23</span>', 'Moves left')}${stat('<span id="swaps">2</span>', 'Swaps')}${reset('puzzle')}${play('board', 'Play board')}</div></div>
  </section>
  <section id="strategy"><div class="band chapter">
- <div class="chapterhead">${heading(2, 'Hold the pass')}<p>Start with 50 minerals and earn 10 per second. A turret costs 150 and a unit costs 50. Replay both build orders before enemies reach the base at 32 seconds.</p></div>
+ <div class="chapterhead">${heading(3, 'Hold the pass')}<p>Start with 50 minerals and earn 10 per second. A turret costs 150 and a unit costs 50. Replay both build orders before enemies reach the base at 32 seconds.</p></div>
  <div class="between">${switches('order', ['A · Build first', 'B · Train first'])}<button class="inline" id="compare">Compare openings ${icon('arrow-right')}</button></div>
  <div class="player">${stage(
    'fort',

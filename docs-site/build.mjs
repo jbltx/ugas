@@ -33,11 +33,9 @@ for (const path of [
   'assets/review.js',
   'assets/sanctum/preview.js',
   'assets/sanctum/preview.css',
-  ...['circuit', 'end', 'forks', 'genres', 'harbor', 'rally', 'rally-noire', 'truck', 'worlds'].map(
+  ...['circuit', 'end', 'forks', 'genres', 'harbor', 'truck', 'worlds'].map(
     (name) => 'assets/' + name + '.webp',
   ),
-  ...['grit', 'mesa', 'mesa-noire', 'pavement', 'slush'].map((name) => 'assets/scenes/' + name + '.webp'),
-  'assets/scenes/models/coupe.glb',
 ])
   rmSync(join(out, path), { recursive: true, force: true })
 const chunks = join(assets, 'chunks')

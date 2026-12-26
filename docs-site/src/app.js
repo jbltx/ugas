@@ -121,6 +121,7 @@ const index = [
   ['Docs', 'Concept reference', 'docs/reference/', 'YAML rules'],
   ...learningIndex(),
   ['Demo', 'Phase Dash', './#action', 'dash damage health drone'],
+  ['Demo', 'Red Mesa', './#racing', 'racing rally car drift mud asphalt tire grip stacking modifiers'],
   ['Demo', 'Gem Grove', './#puzzle', 'cascade match combo'],
   ['Demo', 'Iron Pass', './#strategy', 'replay build economy'],
   ['Libraries', 'JavaScript and TypeScript', 'libraries/#js', 'library JS runtime installation npm node'],

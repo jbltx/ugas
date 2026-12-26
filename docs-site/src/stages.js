@@ -5,6 +5,7 @@ import { adaptiveQuality, renderRatio } from './scenes/quality.js'
 
 const scenes = {
   action: { file: 'alpine', load: () => import('./scenes/dash.js'), height: 5, min: 1.9, max: 3 },
+  racing: { file: 'mesa', load: () => import('./scenes/rally.js'), min: 1.2, max: 2.2 },
   puzzle: { file: 'vault', load: () => import('./scenes/grove.js'), height: 64 / 9, min: 1, max: 1.5 },
   strategy: { file: 'pass', load: () => import('./scenes/pass.js'), height: 10, min: 1.72, max: 1856 / 832 },
 }

@@ -59,15 +59,25 @@ function checkSite(dist) {
     'docs/reference/index.html',
   ])
     assert.ok(existsSync(join(dist, path)), path)
-  const retired = /playground|red mesa|heist|arcade|conveyor|pinball|racing|rally/i
+  const retired = /playground|heist|arcade|conveyor|pinball/i
   for (const route of Object.keys(pages)) {
     const html = readFileSync(join(dist, route, 'index.html'), 'utf8')
     assert.ok(!retired.test(html), route)
+    if (route) assert.doesNotMatch(html, /red mesa|#racing|assets\/rally/i, route)
   }
+  for (const file of [
+    'rally.webp',
+    'rally-noire.webp',
+    'scenes/mesa.webp',
+    'scenes/mesa-noire.webp',
+    'scenes/slush.webp',
+    'scenes/pavement.webp',
+    'scenes/grit.webp',
+    'scenes/models/coupe.glb',
+  ])
+    assert.deepEqual(readFileSync(join(dist, 'assets', file)), readFileSync(join('static', file)), file)
   for (const name of [
     'playground',
-    'assets/rally.webp',
-    'assets/scenes/models/coupe.glb',
     'assets/heist.js',
     'assets/targeting.js',
     'assets/chunks/stages-2AZGC9PB.js',
@@ -191,16 +201,26 @@ test('every lesson and reference entry has playable and searchable examples', ()
     assert.ok(definitions(n, defaults)[file])
   }
 })
-test('both themes include the original homepage illustration and three demo posters', () => {
+test('both themes include the original homepage illustration and four demo posters', () => {
   const html = pages[''].html()
-  for (const name of ['The Ember', 'Phase Dash', 'Gem Grove', 'Iron Pass']) assert.ok(html.includes(name))
-  for (const key of ['main', 'arena', 'board', 'fort']) {
+  for (const name of ['The Ember', 'Phase Dash', 'Red Mesa', 'Gem Grove', 'Iron Pass'])
+    assert.ok(html.includes(name))
+  for (const key of ['main', 'arena', 'rally', 'board', 'fort']) {
     for (const suffix of ['', '-noire']) {
       const file = key + suffix + '.webp'
       assert.ok(html.includes('assets/' + file))
       assert.ok(existsSync('static/' + file))
     }
   }
+})
+
+test('the Red Mesa card links to the playable tire grip demo on the homepage', () => {
+  const html = pages[''].html()
+  const card = html.match(/<a href="\.\/#racing">[\s\S]*?<\/a>/)[0]
+  assert.match(card, /Red Mesa/)
+  const demo = html.match(/<section [^>]*id="racing">[\s\S]*?<\/section>/)[0]
+  for (const id of ['terrain', 'grip', 'inspect', 'drive']) assert.ok(demo.includes(`id="${id}"`))
+  assert.match(demo, /data-key="shift"/)
 })
 
 test('the Journey heading, launch button and chapter links share a section below the hero', () => {

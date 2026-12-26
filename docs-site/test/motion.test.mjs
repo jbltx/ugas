@@ -1,5 +1,7 @@
-import { dashInput, gemInput, orderInput } from '../src/inputs.js'
+import { driveReplay, driveStep, startDrive, roadFrame, roadHeading } from '../src/drive.js'
+import { dashInput, driveInput, gemInput, orderInput } from '../src/inputs.js'
 import { field, passReplay } from '../src/scenes/pass-replay.js'
+import { contactPatch, tirePath } from '../src/scenes/tire-path.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -10,8 +12,9 @@ import {
   dropDistances,
   dashDuration,
   impactTime,
+  rallyPose,
 } from '../src/scenes/motion.js'
-import { cascade, collapse, defense, dash } from '../src/scenarios.js'
+import { cascade, collapse, defense, dash, tires } from '../src/scenarios.js'
 
 test('every visible gem falls from its surviving cell in the worked cascade', () => {
   for (const { hits } of cascade()) {
@@ -121,10 +124,140 @@ test('independent pulses mark moving units in the area without changing either c
   }
 })
 
-test('the displayed commands and effects follow damage, swaps and order timing', () => {
+test('the chase follows travel, stays level and is repeatable across both surfaces', () => {
+  const replay = driveReplay()
+  assert.equal(replay(0).grip.toFixed(2), '0.44')
+  assert.equal(replay(4).grip, 1.1)
+  let prev
+  for (let frame = 0; frame <= 960; frame++) {
+    const state = replay(frame / 120)
+    const pose = rallyPose(state)
+    assert.ok(Math.abs(pose.eyeX - state.lane) < 1.45)
+    assert.ok(pose.eyeZ > 6 && pose.eyeY > 2)
+    if (prev) assert.ok(Math.abs(pose.eyeX - prev.eyeX) < 0.09)
+    prev = pose
+  }
+  const drift = replay(0.94)
+  assert.ok(drift.keys.has('a') && drift.slide)
+  const pose = rallyPose(drift)
+  assert.ok(pose.yaw < -0.3 && pose.steer < 0 && pose.skid > 0.5)
+  assert.ok(rallyPose(replay(5.25)).yaw > 0.3)
+  assert.deepEqual(drift, replay(0.94))
+  assert.equal(rallyPose({ ...drift, speed: 0 }).skid, 0)
+  const straight = startDrive()
+  for (const distance of [0, 40, 110, 800]) {
+    assert.deepEqual(rallyPose({ ...straight, distance }), rallyPose(straight))
+  }
+})
+
+test('the driving model carries momentum, countersteers, brakes to rest and respects the UGAS tire limits', () => {
+  function check(mud, dt) {
+    const mods = tires()(mud)
+    let car = startDrive()
+    function hold(keys, duration) {
+      for (let i = 0; i < Math.round(duration / dt); i++) car = driveStep(car, dt, new Set(keys), mods)
+      return car
+    }
+    const slide = hold(['shift', 'd'], 0.6)
+    const recover = hold([], 0.1)
+    assert.ok(recover.lane > slide.lane && recover.slip > 0)
+    hold(['s'], 9)
+    assert.equal(car.speed, 0)
+    const parked = hold([], 0.6)
+    assert.equal(parked.speed, 0)
+    assert.equal(parked.lateral, 0)
+    assert.equal(rallyPose(parked).skid, 0)
+    const accelerating = hold(['w'], 4)
+    assert.ok(accelerating.speed > 0 && accelerating.speed < mods.maxSpeed)
+    const edge = hold(['w', 'a'], 8)
+    assert.ok(Math.abs(edge.lane) <= 5 && Math.abs(rallyPose(edge).eyeX) < 6)
+    return { slide, accelerating }
+  }
+  const mud = check(true, 1 / 60)
+  const pavement = check(false, 1 / 60)
+  assert.ok(mud.slide.slip > pavement.slide.slip)
+  assert.ok(mud.accelerating.speed < pavement.accelerating.speed)
+  assert.deepEqual(mud, check(true, 1 / 30))
+})
+
+test('road curvature stays fixed relative to the rails, including as the car progresses through a bend', () => {
+  for (const distance of [0, 39, 90, 254]) {
+    const before = roadFrame(distance)
+    const after = roadFrame(distance + 5)
+    const angle = roadHeading(distance + 5) - roadHeading(distance)
+    const origin = before(5, 0)
+    for (const s of [-6, 0, 34, 78])
+      for (const side of [-7, 7]) {
+        const a = before(s + 5, side)
+        const b = after(s, side)
+        const x = b.x * Math.cos(angle) - b.z * Math.sin(angle)
+        const z = b.z * Math.cos(angle) + b.x * Math.sin(angle)
+        assert.ok(Math.hypot(origin.x + x - a.x, origin.z + z - a.z) < 1e-6)
+      }
+  }
+})
+
+test('the four tire tracks stay on the road through a bend and survive releasing the brake', () => {
+  const replay = driveReplay()
+  for (const [then, now] of [
+    [0.84, 0.94],
+    [4.31, 4.5],
+    [5.15, 5.25],
+  ]) {
+    const earlier = replay(then)
+    const car = replay(now)
+    const road = roadFrame(car.distance)
+    const history = tirePath(car, road)
+    const at = history.find((frame) => frame.time === earlier.time)
+    const center = road(earlier.distance - car.distance, earlier.lane)
+    const heading = center.angle + rallyPose(earlier).yaw
+    for (const x of [-0.91, 0.91]) {
+      for (const z of [-1.3, 1.3]) {
+        const mark = contactPatch(at, { x, z })
+        assert.ok(Math.abs(mark.x - center.x - x * Math.cos(heading) + z * Math.sin(heading)) < 1e-6)
+        assert.ok(Math.abs(mark.z - center.z - z * Math.cos(heading) - x * Math.sin(heading)) < 1e-6)
+        assert.ok(mark.pressure > 0 && mark.pressure <= 1)
+        if (earlier.braking) assert.equal(contactPatch(history[0], { x, z }).pressure, 0)
+      }
+    }
+  }
+})
+
+test('tire spray follows surface, slide and wheel load, then stops with the car', () => {
+  const replay = driveReplay()
+  function patch(car, x = 1, z = 1) {
+    const [frame] = tirePath(car, roadFrame(car.distance))
+    return contactPatch(frame, { x, z })
+  }
+  const mud = replay(0)
+  assert.ok(patch(mud).spray > patch({ ...mud, mud: false }).spray)
+  const drift = replay(0.94)
+  assert.ok(patch(drift).spray > patch(mud).spray)
+  assert.ok(patch(drift).spray > patch(drift, -1).spray)
+  assert.ok(patch(drift).pressure > patch(drift, 1, -1).pressure)
+  const mods = { ...tires()(false), mud: false }
+  const rest = driveStep(drift, 5, new Set(['s']), mods)
+  const parked = driveStep(rest, 2, new Set(), mods)
+  assert.equal(patch(parked).spray, 0)
+  assert.deepEqual(parked.trail, rest.trail)
+  assert.ok(parked.trail.every((frame) => !('trail' in frame)))
+  assert.deepEqual(replay(0.94), drift)
+})
+
+test('the displayed commands and effects follow damage, sport tires, swaps and order timing', () => {
   assert.equal(dashInput(0.91, dash(40), 'Space').value, 'Health 40 / 40')
   assert.equal(dashInput(0.92, dash(40), 'Space').value, 'Health 40 → 0')
   assert.equal(dashInput(0.92, dash(20), 'Space').value, 'Health 40 → 20')
+  const keys = new Set(['d', 'shift'])
+  const mods = tires()(true)
+  const car = driveStep(startDrive(), 0.1, keys, mods)
+  assert.ok(car.slide && car.turn > 0)
+  const input = driveInput({ mud: true, keys, ...mods })
+  assert.deepEqual(
+    input.buttons.filter(([, active]) => active).map(([key]) => key),
+    ['D', 'Shift'],
+  )
+  assert.equal(input.value, 'Mud · Grip 0.44')
   assert.equal(gemInput([15, 21], cascade()[2]).value, '×3 combo · ×2 chain · +600')
   assert.equal(orderInput(defense('train'), 32).value, 'Unit ready · Turret 3s')
   assert.equal(orderInput(defense('build'), 32.5).value, 'Area effect · 2 marked')

@@ -36,6 +36,14 @@ export function dashInput(t, health, key) {
   }
 }
 
+const names = { w: 'W', a: 'A', s: 'S', d: 'D', shift: 'Shift' }
+export function driveInput({ mud, grip, keys }, labels = names) {
+  return {
+    buttons: Object.keys(names).map((key) => [labels[key] || names[key], keys.has(key)]),
+    value: (mud ? 'Mud' : 'Asphalt') + ' · Grip ' + grip.toFixed(2),
+  }
+}
+
 export function gemInput(cells, event, active = false) {
   return {
     buttons: cells.map((i) => ['ABCDEF'[i % 6] + (1 + Math.floor(i / 6)), active]),

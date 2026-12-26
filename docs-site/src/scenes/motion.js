@@ -101,3 +101,34 @@ export const scouts = [
   { x: 1.19, z: -0.84 },
   { x: 1.51, z: 1.13 },
 ]
+
+// A level chase rig behind the velocity vector. Steering lag belongs to
+// the drive state, so playing, seeking and switching themes agree exactly.
+export function rallyPose({ lane, speed, lateral, slip, chase, turn, cornering, acceleration }) {
+  const v = speed / 3.6
+  const pace = clamp(v / 13)
+  const fast = clamp(v / 60)
+  const heading = Math.asin(Math.max(-1, Math.min(1, lateral / Math.max(v, 1))))
+  const yaw = heading + slip * pace
+  const skid = pace * clamp((Math.abs(slip) - 0.038) * 3.55)
+  const steer = Math.max(-0.5, Math.min(0.5, slip * 0.74 - turn * (0.5 - 0.43 * pace)))
+  const radius = 6.42 + fast * 1.04
+  const eyeX = Math.max(-5.92, Math.min(5.92, lane - Math.sin(chase) * radius))
+  const eyeZ = radius * Math.cos(chase)
+  const eyeY = 2.42 + 0.22 * fast
+  const fov = 40 + fast * 8
+  const lead = chase * 2.6 + cornering * 0.025
+  return {
+    yaw,
+    heading,
+    skid,
+    steer,
+    eyeX,
+    eyeY,
+    eyeZ,
+    lead,
+    fov,
+    pitch: 0.003 * acceleration,
+    roll: 0.0053 * cornering,
+  }
+}

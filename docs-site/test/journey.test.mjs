@@ -1,10 +1,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { boardGame, cascade, dash, defense, scoring } from '../src/scenarios.js'
+import { boardGame, cascade, dash, defense, scoring, tires } from '../src/scenarios.js'
 import { modelSection } from '../src/benchmarks.js'
 
 test('damage subtracts from Health and never crosses zero', () => {
   assert.deepEqual([0, 20, 40, 60].map(dash), [40, 20, 0, 0])
+})
+test('the surface channel does not remove or stack the tire upgrade', () => {
+  const surface = tires()
+  for (const mud of [false, true, true, false, false, true]) {
+    const { grip, maxSpeed } = surface(mud)
+    assert.equal(grip.toFixed(2), mud ? '0.44' : '1.10')
+    assert.equal(maxSpeed, mud ? 220 : 250)
+  }
 })
 test('the two actual swaps give the worked cascade, spending only two moves', () => {
   const game = boardGame()
