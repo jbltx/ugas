@@ -84,6 +84,7 @@ await build({
     'src/targeting.js',
     'src/heist.js',
     'src/site.css',
+    ...(release ? [] : ['src/review.css', 'src/review.js']),
   ],
   define: { __PULSE_RUNNER__: JSON.stringify(resolveShot.toString()) },
   outdir: assets,
@@ -96,6 +97,10 @@ await build({
   minify: true,
   external: ['*.woff2', '*.webp'],
 })
+if (!release) {
+  mkdirSync(join(out, 'review'), { recursive: true })
+  cpSync('src/review.html', join(out, 'review/index.html'))
+}
 for (const [path, page] of Object.entries(pages)) {
   const location = join(out, path)
   mkdirSync(location, { recursive: true })

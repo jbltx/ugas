@@ -29,8 +29,10 @@ const link = (href, text, style = 'link') =>
 const dot = '<span class="red">.</span>'
 const button = (action, label, style = 'link') =>
   `<button class="${style}" data-action="${action}">${label}</button>`
-const logo =
-  '<a href="./" class="logo" aria-label="UGAS home"><img src="assets/mark.svg" alt="" width="41" height="38">UGAS</a>'
+const wordmark = readFileSync(new URL('./wordmark.svg', import.meta.url), 'utf8')
+const logo = `<a href="./" class="logo" aria-label="UGAS home">
+  <img src="assets/mark.svg" alt="" width="40" height="40">${wordmark}
+</a>`
 const yaml = button('yaml', '{ } &nbsp; View YAML')
 const download = button('download', icon('download') + ' Download test case')
 const adjust = `<div class="stepper"><button data-step="-1" aria-label="Shorter duration">−</button><output data-seconds>4 s</output><button data-step="1" aria-label="Longer duration">+</button></div>`
@@ -53,7 +55,7 @@ export function masthead(active) {
     <div class="actions">
       <button class="icon" data-action="search" aria-label="Search" title="Search (/)">${icon('search')}</button>
       <button class="icon" popovertarget="themes" aria-label="Appearance" title="Appearance">${icon('sun')}${icon('moon')}</button>
-      <div popover id="themes">${['dark', 'light', 'system'].map((t, i) => `<button data-theme-choice="${t}">${icon(['moon', 'sun', 'monitor'][i])}${t}</button>`).join('')}</div>
+      <div popover id="themes">${[['light', 'sun', 'Winter Frost'], ['dark', 'moon', 'Noire'], ['system', 'monitor', 'System']].map(([theme, symbol, label]) => `<button data-theme-choice="${theme}">${icon(symbol)}${label}</button>`).join('')}</div>
       <a aria-label="GitHub" class="icon gh" href="${github}"><svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.54 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02-.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 8 0Z"/></svg></a>
       <button class="icon mobile" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">${icon('menu')}</button>
     </div></header>`

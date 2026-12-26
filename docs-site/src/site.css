@@ -247,19 +247,10 @@ header {
   gap: 15px;
 }
 .logo {
-  font:
-    950 1.65rem/1 Inter,
-    sans-serif;
-  letter-spacing: -0.055em;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   width: max-content;
-  transform: skew(-15deg) scaleX(1.22);
-  transform-origin: left;
-}
-.logo::after {
-  content: '/';
-  margin-left: 0.13em;
-  color: var(--accent);
 }
 header nav {
   margin-left: auto;
@@ -375,6 +366,7 @@ header nav > a[aria-current]::after,
   color: var(--accent);
 }
 #themes svg {
+  display: block;
   width: 1.1em;
 }
 .lucide-moon,
@@ -960,9 +952,6 @@ td {
   }
   .actions .icon {
     width: 31px;
-  }
-  .logo {
-    font-size: 1.375rem;
   }
   .guide .row {
     gap: 1rem;

@@ -22,14 +22,40 @@ The website has its own npm lockfile. It needs no install in the root, [JavaScri
 
 Use `npm install --save-exact @ugas/runtime@<version>` in this directory to adopt a published runtime. The demos and downloadable tests use `runtimeInfo()` for both runtime and schema versions. This lets visitors replay the examples outside the repository. The full spec and archive links follow the spec release independently.
 
+## Review the Three.js scenes
+
+Local and PR preview builds include [the scene review](http://localhost:8080/review/). A release build omits this page. Use **Winter Frost** or **Noire** to set the palette for the comparisons and playable demos. Each row pairs the original artwork with a WebGL 2 canvas at the same aspect ratio. Click the artwork to inspect it at full size.
+
+Use **Play**, scrub in seconds or select a moment underneath the artwork. **Replay inputs** shows the commands and UGAS values at the selected time. The playable demos show your own controls. **Reset pose** returns to the standing idle, the start of the rally, the last worked match or second 25 of the build-first replay. **Play demo** opens the corresponding game on the homepage using the current palette. Phase Dash keeps the damage choice and starts at idle. Red Mesa pauses the car at the selected point so you can take the wheel. Gem Grove opens a fresh playable board for the worked swaps. Iron Pass keeps the selected order and replay time. Steering in the review replays a script of driving inputs through the same controls and grip modifiers as the game. The puzzle and outpost depict actual runtime states, so pieces and unit counts can differ from the illustrations.
+
+The renderer combines custom geometry with illustrated scenery in `static/scenes/`. Each backdrop also supplies the scenery reflected by the scene’s materials. An HDR lighting rig, shadows, surface shaders and a final color pass bring the foreground and backdrop together.
+
+In Red Mesa, select **Mud drift**, **Brake** or **Asphalt drift** to compare the tire tracks and spray. The car keeps the last eight metres of wheel travel. Each wheel leaves a patterned track in slush and deposits rubber under braking or slip on asphalt. The replay reconstructs spray from the same wheel positions and timestamps, so rewinding shows the same droplets and tracks.
+
+### Model sources
+
+The eleven self-contained GLBs in `static/scenes/models/` were generated with the Unity AI CLI from crops of the approved UGAS artwork. GPT Image 2.6 Flare produced isolated reference images. The published files contain the edited geometry and embedded PBR maps. Local source generations and CLI receipts live under the ignored `UnityCliGeneratedAssets/` folder.
+
+| Scene | Models | Animation |
+| --- | --- | --- |
+| Phase Dash | Meshy 7.5 android with a Meshy biped rig, Meshy T3 eyebot | A 60 fps Uthana Text to Motion 3.0 take supplies the idle, crouch, airborne dash, landing and recovery. Three.js retimes the take for contact at 0.92 s and corrects the boots against the stage floor. The eyebot follows the dash result. |
+| Red Mesa | Tripo P2 coupe | The body and four wheels have independent pivots. Steering, suspension, tire rotation and lights follow the driving state. A level chase camera follows travel direction with damping, keeping body slip visible during a drift. |
+| Iron Pass | Meshy T3 headquarters, depot, extractor, platform, scout, crawler, hauler and walker | The four walker legs have separate pivots. The replay clock controls construction, vehicle positions and lights. |
+
+`src/scenes/assets.js` applies each palette to the same mesh. Terrain, distant architecture and the perimeter are illustrated. The scarf, gantries, rotating machinery, road and particles use custom geometry. The visual paths in `src/scenes/motion.js` sample the replay clock. Iron Pass uses a separate UGAS controller group in `src/scenes/pass-replay.js` to mark convoy units in each pulse area. Only the presentation uses those tags. Vehicle removal is visual, and the commander record still measures income, costs and readiness.
+
 ## Play the four demos
 
-Start at `/#journey`. The illustrations are posters. The first interaction with a scene loads its WebGL 2 renderer. Three.js handles the low-poly models, cameras and animation in `src/stages.js`. The same gameplay functions in `src/scenarios.js` run in a browser and under Node with the published UGAS runtime.
+Start at `/#journey`. Each illustration stays in place until the first WebGL 2 frame is ready. The first interaction loads just that scene. A reset during loading cancels the pending action. Reduced motion skips the crossfade. `src/stages.js` mounts the WebGL renderer and loads the requested scene from `src/scenes/`. The scenes combine articulated geometric models, studio reflections, and illustrated backgrounds derived from the Winter Frost and Noire posters. Switching themes changes the lighting, materials and scenery without restarting a run. The same gameplay functions in `src/scenarios.js` run in a browser and under Node with the published UGAS runtime.
 
 1. **Action** — Set damage to 20 and press Dash or Space. The drone survives with 20 Health. Copy the effect as YAML or reset to the original hit.
-2. **Racing** — Drive with WASD, arrow keys or the touch controls. Switch from mud to asphalt and check that grip changes from 0.44 to 1.10. UGAS applies the tire and terrain modifiers. The host uses grip to change steering response.
+2. **Racing** — Drive with WASD, arrow keys or the touch controls. Switch from mud to asphalt and check that grip changes from 0.44 to 1.10. UGAS applies the tire and terrain modifiers. The assisted drive opens at 86 km/h. Using the throttle or brake hands speed control to the player, so releasing the throttle lets the car coast. Hold Shift while steering to slide. On touchscreens, hold Drift with a direction and use Gas or Brake to control speed. The host uses the grip and speed limit from UGAS to bound acceleration, braking and cornering. The chase camera and road follow the car’s travel, and steering changes the lane relative to an assisted racing line.
 3. **Puzzle** — Step through two swaps and a cascade to score 100, 200 and 600 points. Play a new board with taps or arrows and Enter. The host finds matches and refills the board from a fixed sequence. The runtime tracks the move budget, combo timer, cascade and score.
 4. **Strategy** — Scrub to 32 seconds and switch build orders. The runtime processes income, costs and timed effects in one-second steps. Building first finishes both defenses at 30 seconds. Training first delays the turret to 35. The replay check reruns the orders and compares the full sequence of observations.
+
+### Rendering quality
+
+Each game measures its own frame intervals during animation. The initial render uses up to twice the CSS resolution per axis and at most 2.6 million pixels. If the average frame takes more than 32 ms over 24 frames, the renderer reduces resolution, shadow size and wet-road reflection size. The lowest setting skips the final grain and highlight pass. Five consecutive windows under 21 ms restore one level. Figure sizes, picking coordinates, animation clocks and UGAS values stay independent of the render resolution.
 
 ## Targeting playground
 

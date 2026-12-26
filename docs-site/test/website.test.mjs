@@ -92,6 +92,8 @@ test('release build respects the latest version, deep links and old versions', (
       .replace('<!-- VERSION_ROWS -->', '<a href="' + version + '/">Archived spec</a>'),
   )
   execFileSync(process.execPath, ['build.mjs', path], { cwd: process.cwd() })
+  assert.equal(existsSync(join(path, 'review/index.html')), false)
+  assert.equal(existsSync(join(path, 'assets/review.js')), false)
   const quickstart = readFileSync(join(path, 'agents/quickstart.md'), 'utf8')
   assert.ok(quickstart.includes(github + '/blob/main/packages/js/docs/playtest.md'))
   assert.ok(quickstart.includes('https://ugas.jbltx.com/' + version + '/SPEC.md'))
@@ -109,6 +111,16 @@ test('PR previews open the game at the root and link to the bundled specificatio
   t.after(() => rmSync(path, { recursive: true, force: true }))
   execFileSync(process.execPath, [join(process.cwd(), 'build.mjs'), '--preview'], { cwd: path })
   const dist = join(path, 'dist')
+  const review = readFileSync(join(dist, 'review/index.html'), 'utf8')
+  assert.ok(review.includes('<base href="../"'))
+  for (const file of ['review.js', 'review.css']) {
+    assert.ok(review.includes('assets/' + file))
+    assert.ok(existsSync(join(dist, 'assets', file)))
+  }
+  for (const scene of ['alpine', 'mesa', 'vault', 'pass']) {
+    for (const suffix of ['', '-noire'])
+      assert.ok(existsSync(join(dist, 'assets/scenes', scene + suffix + '.webp')))
+  }
   const home = readFileSync(join(dist, 'index.html'), 'utf8')
   assert.ok(home.includes('data-page="home"'))
   assert.ok(home.includes('src="assets/home.js"'))
@@ -147,8 +159,7 @@ test('the new landing page keeps a direct path to the game and agent task', () =
   assert.ok(pages.playground.html().includes('href="playground/targeting/"'))
   for (const chapter of ['action', 'racing', 'puzzle', 'strategy'])
     assert.ok(home.includes('id="' + chapter + '"'))
-  for (const image of ['main', 'arena', 'board', 'rally', 'fort', 'genres', 'end'])
-    assert.ok(existsSync('static/' + image + '.webp'))
+  for (const image of ['genres', 'end']) assert.ok(existsSync('static/' + image + '.webp'))
   const guide = pages.agents.html()
   assert.equal(guide.match(/<h1\b/g).length, 1)
   assert.doesNotMatch(guide, /<aside|Agent manual/i)
@@ -156,4 +167,21 @@ test('the new landing page keeps a direct path to the game and agent task', () =
   assert.ok(guide.includes('data-action="download"'))
   for (const id of ['validation', 'playtesting', 'grading', 'writing-rules', 'agent-skills'])
     assert.ok(guide.includes('id="' + id + '"'))
+})
+
+test('the hero and all four demos have matching Winter Frost and Noire artwork', () => {
+  const pictures = pages[''].html().match(/<picture>.*?<\/picture>/gs) ?? []
+  for (const image of ['main', 'arena', 'rally', 'board', 'fort']) {
+    const picture = pictures.find((html) => html.includes(`src="assets/${image}.webp"`))
+    assert.ok(picture?.includes(`srcset="assets/${image}-noire.webp"`), image)
+    for (const suffix of ['', '-noire']) {
+      const file = `static/${image}${suffix}.webp`
+      assert.ok(existsSync(file), file)
+    }
+  }
+})
+
+test('touch driving includes all five controls available to keyboard players', () => {
+  const keys = [...pages[''].html().matchAll(/<button data-key="(\w+)"/g)].map((match) => match[1])
+  assert.deepEqual(keys.sort(), ['a', 'd', 's', 'shift', 'w'])
 })

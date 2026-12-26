@@ -93,6 +93,8 @@ document.addEventListener('click', (e) => {
 })
 function theme(choice) {
   root.dataset.theme = choice
+  const noire = choice === 'system' ? '(prefers-color-scheme: dark)' : choice === 'dark' ? 'all' : 'not all'
+  all('source[data-noire]').forEach((source) => (source.media = noire))
   all('[data-theme-choice]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.themeChoice === choice))
 }
 theme(root.dataset.theme || 'light')
