@@ -72,6 +72,12 @@ namespace Jbltx.Ugas.Persistence
 
         /// <summary>Instants processed one by one.</summary>
         public long Instants;
+
+        /// <summary>Counts taken at once, each over any number of instants.</summary>
+        public long Batches;
+
+        /// <summary>Instants replayed to settle the counts of a batch (<c>LeadSkip</c>).</summary>
+        public long Replayed;
     }
 
     /// <summary>
@@ -491,7 +497,7 @@ namespace Jbltx.Ugas.Persistence
             Instant(now, double.PositiveInfinity);
             for (int instants = 0; ; instants++)
             {
-                if (!work.StepOnly) SkipExecutions(runs, target, elapsed, ref now);
+                if (!work.StepOnly) SkipExecutions(runs, target, elapsed, ref now, work);
                 double due = double.PositiveInfinity;
                 foreach (var x in runs)
                 {
@@ -515,6 +521,7 @@ namespace Jbltx.Ugas.Persistence
                     if (!x.Ended && GameplayEffectsSystem.InInstant(x.End, now, double.PositiveInfinity)) expiry = true;
                 if (!expiry && !work.StepOnly)
                 {
+                    work.Batches++;
                     foreach (var x in runs)
                         if (!x.Ended && x.Period > 0)
                         {
@@ -653,13 +660,15 @@ namespace Jbltx.Ugas.Persistence
         }
 
         // Counts at once the executions live play processes before the next structural event (an expiry, which may
-        // promote a record, or the gap's end), then leaves the instants near it to the instant loop. Two exact skips,
-        // each verified over every instant it covers; when neither applies, the loop processes one instant.
-        private static void SkipExecutions(List<Running> runs, double target, double elapsed, ref double now)
+        // promote a record, or the gap's end), then leaves the instants near it to the instant loop. Three exact
+        // skips, each shown to hold over every instant it covers; when none applies, the loop processes one instant.
+        private static void SkipExecutions(List<Running> runs, double target, double elapsed, ref double now, AdvanceWork work)
         {
+            // The next structural event: the earliest expiry the instants before the target process. An expiry in the
+            // target instant is left to the capture, as live play leaves it (GameplayEffectsSystem.InInstant).
             double limit = double.PositiveInfinity;
             foreach (var y in runs)
-                if (!y.Ended && y.End < limit) limit = y.End;
+                if (!y.Ended && y.End < limit && GameplayEffectsSystem.BeforeTarget(y.End, target)) limit = y.End;
             var periodic = new List<Running>();
             foreach (var x in runs)
                 if (!x.Ended && x.Period > 0) periodic.Add(x);
@@ -669,10 +678,12 @@ namespace Jbltx.Ugas.Persistence
                 // No expiry is pending: every execution due before the target instant is processed before it, whatever
                 // instants live play groups it into, and nothing else happens until the target.
                 foreach (var x in periodic) Take(x, k => GameplayEffectsSystem.BeforeTarget(Due(x, k), target), elapsed);
+                work.Batches++;
                 return;
             }
-            if (QuietSkip(periodic, limit, target, now, elapsed)) return;
-            DenseSkip(periodic, limit, target, elapsed, ref now);
+            if (QuietSkip(periodic, limit, target, now, elapsed)) { work.Batches++; return; }
+            if (DenseSkip(periodic, limit, target, elapsed, ref now)) work.Batches++;
+            if (LeadSkip(periodic, limit, target, now, elapsed, work)) work.Batches++;
         }
 
         // A safe point g before the event with no due of any instance in [g - TimeResolution(g) - margin, g): every
@@ -688,34 +699,50 @@ namespace Jbltx.Ugas.Persistence
             // No instant opened before g processes the expiry, and every due before g is before the target instant.
             if (!(latest + GameplayEffectsSystem.TimeResolution(latest) < limit) || !GameplayEffectsSystem.BeforeTarget(latest, target)) return false;
             double back = GameplayEffectsSystem.TimeResolution(latest);
+            var before = new long[periodic.Count];
             for (int probe = 0; probe < 2100; probe++, back *= 2)
             {
                 double g = probe == 0 ? latest : latest - back;
                 if (!(now < g) || double.IsInfinity(back)) return false;
-                if (QuietAt(periodic, g, now, elapsed)) return true;
+                if (QuietAt(periodic, g, now, elapsed, before)) return true;
             }
             return false;
         }
 
-        // Commits the counts before a quiet point found at or just below g; false when none is found there.
-        private static bool QuietAt(List<Running> periodic, double g, double now, double elapsed)
+        // Commits the counts before a quiet point found at or just below g; false when none is found there. `before`
+        // is its scratch: the index of each instance's first execution due in the window or after it.
+        private static bool QuietAt(List<Running> periodic, double g, double now, double elapsed, long[] before)
         {
             for (int attempt = 0; attempt < MaxQuietAttempts; attempt++)
             {
                 double from = g - GameplayEffectsSystem.TimeResolution(g) - Margin(g);
                 if (!(now < from)) return false;
                 double earliest = double.PositiveInfinity;
-                foreach (var x in periodic)
+                double last = now;
+                bool pending = false;
+                for (int i = 0; i < periodic.Count; i++)
                 {
-                    double d = Due(x, Find(x, k => Due(x, k) < from, elapsed));
+                    var x = periodic[i];
+                    long k = before[i] = Find(x, j => Due(x, j) < from, elapsed);
+                    double d = Due(x, k);
                     if (d < g && d < earliest) earliest = d;
+                    if (k > x.Scheduled) { pending = true; last = Math.Max(last, Due(x, k - 1)); }
                 }
                 if (double.IsPositiveInfinity(earliest))
                 {
                     foreach (var x in periodic) Take(x, k => Due(x, k) < g, elapsed);
                     return true;
                 }
-                // A due in the window: try just below it.
+                // A due in the window. The point just below it is quiet all the same when the latest instant opened
+                // before it does not reach it, by live play's own rule and no margin (InInstant): that instant opens
+                // at the latest due before the window, or at the clock when that is later. Until every due before the
+                // window has run, the next instant opens at one of them, so they all run before any other.
+                if (pending && now >= 0 && !GameplayEffectsSystem.InInstant(earliest, last, double.PositiveInfinity))
+                {
+                    for (int i = 0; i < periodic.Count; i++) Commit(periodic[i], before[i], elapsed);
+                    return true;
+                }
+                // Try just below it.
                 g = earliest;
             }
             return false;
@@ -739,19 +766,19 @@ namespace Jbltx.Ugas.Persistence
         // and the steps of M shrink: (a) holds over 1..K when it holds at 1 and K, (b) and (c) when they hold at the
         // first step, each with a margin of a few ulps for the rounding. A K that passes therefore holds over its whole
         // prefix; the search only commits a K it checked, so it needs no monotone predicate.
-        private static void DenseSkip(List<Running> periodic, double limit, double target, double elapsed, ref double now)
+        private static bool DenseSkip(List<Running> periodic, double limit, double target, double elapsed, ref double now)
         {
             double m1 = double.PositiveInfinity;
             foreach (var x in periodic) m1 = Math.Min(m1, Due(x, x.Scheduled));
             // A due before the clock is a backlog at that clock: its instants are processed one by one.
-            if (!(m1 >= now)) return;
+            if (!(m1 >= now)) return false;
             double x1 = m1 + GameplayEffectsSystem.TimeResolution(m1);
             var lead = new List<Running>();
             var rest = new List<Running>();
             foreach (var x in periodic) (Due(x, x.Scheduled) <= x1 ? lead : rest).Add(x);
             long room = long.MaxValue;
             foreach (var x in lead) room = Math.Min(room, (long)MaxCount - x.Count);
-            if (room < 1) return;
+            if (room < 1) return false;
 
             double Clock(long k)
             {
@@ -785,7 +812,7 @@ namespace Jbltx.Ugas.Persistence
                 return true;
             }
 
-            if (!Valid(1)) return;
+            if (!Valid(1)) return false;
             // lo passed its check; hi failed or is past the room.
             long lo = 1, hi, span = 1;
             while (true)
@@ -806,7 +833,195 @@ namespace Jbltx.Ugas.Persistence
             foreach (var x in lead) Commit(x, x.Scheduled + lo, elapsed);
             foreach (var x in rest) Take(x, k => Due(x, k) <= reachK, elapsed);
             now = clock;
+            return true;
         }
+
+        // Dense schedules of unequal periods, at any ratio of the periods to the clock's float spacing: no quiet point
+        // exists and DenseSkip's margins do not hold. The `leads` are the instances of the least period P. While (1)
+        // holds, each lead executes in every instant, so the instants before the event are counted by a lead's
+        // schedule: instant j runs its j-th next execution, at a clock no later than that execution's due. Every other
+        // instance runs an execution in an instant exactly when its next one is in the instant (InInstant), a map of
+        // its count that keeps order: of two states at the same instant, the one behind stays behind or level. So the
+        // counts W instants before the end of the batch are bracketed (2), the instants from there are replayed from
+        // both ends of the bracket, and where the two replays agree the counts are those of live play. Only then is the
+        // batch committed. The cost is the replay, W instants: it does not grow with the length of the batch.
+        //
+        // (1) Each lead executes in every instant: its next due D is never more than `lag` above the instant's clock,
+        // and an instant reaches at least `lag` above its clock. An instant opens at the earliest next due. When that
+        // is another instance's, look back to the last instant of the batch that instance sat out: its due was past
+        // that instant's reach, which the lead's due of that instant was not. Since then both executed in every
+        // instant, n times, the lead once more: D gained (n + 1) P, the other due n periods, each not less than P. With
+        // e the rounding of one due (half a spacing: a Deadline is its exact sum rounded), D is under P + 4e above the
+        // clock: two dues then, two now. When the other instance has not sat out in the batch (another lead never
+        // does), the gap is the one at the start, `ahead` at most, plus 4e. Two forms of the check:
+        //  - margin: max(ahead, P) + Margin <= TimeResolution, at any clocks. The margin covers 4e and the rounding
+        //    of the reach.
+        //  - grid: within one binade every due and every reach is a multiple of the spacing u = 2e, so the gaps are
+        //    whole numbers of u. The due that passed a reach passed it by u at least: the gap is at most the multiple
+        //    of u under P + 4e - u = P + u, or ahead + 2u; and a reach is its clock plus TimeResolution rounded to a
+        //    multiple of u.
+        //
+        // (2) The bracket before instant j0. The instant before it ran the first lead's execution due at A: it opened no
+        // earlier than A - lag, and every due before an instant's clock has run (the batch starts with no due behind
+        // the clock, and an instant opens at the earliest next due); it reached no further than an instant at A
+        // reaches, so no due past that has run.
+        //
+        // An instance whose period is so close above P that the replays could not meet in MaxReplay instants must stay
+        // idle: the batch ends before an instant reaches its next due. False when (1) cannot be shown or the batch is
+        // too short: the loop then processes the instant.
+        private static bool LeadSkip(List<Running> periodic, double limit, double target, double now, double elapsed, AdvanceWork work)
+        {
+            // Every due before the event is then before the target instant, and every clock is at or above 0, where a
+            // later clock reaches further.
+            if (periodic.Count < 2 || !(now >= 0) || !GameplayEffectsSystem.BeforeTarget(limit, target)) return false;
+            double period = double.PositiveInfinity, first = double.PositiveInfinity;
+            foreach (var x in periodic)
+            {
+                period = Math.Min(period, x.Period);
+                first = Math.Min(first, Due(x, x.Scheduled));
+            }
+            // A due before the clock is a backlog at that clock: its instants are processed one by one.
+            if (!(first >= now)) return false;
+            double resolution = GameplayEffectsSystem.TimeResolution(first);   // the least of the batch: clocks do not decrease
+            // A period an instant does not reach: no instance executes in every instant.
+            if (!(period < resolution)) return false;
+
+            // The batch ends before an instant could reach the event, or the next due of an instance that must stay idle.
+            double ceiling = limit;
+            double ahead = 0;
+            var leads = new List<Running>();
+            var others = new List<Running>();
+            foreach (var x in periodic)
+            {
+                double gain = x.Period - period;
+                if (gain == 0)
+                {
+                    leads.Add(x);
+                    ahead = Math.Max(ahead, Due(x, x.Scheduled) - first);
+                }
+                else if (4 * GameplayEffectsSystem.TimeResolution(limit) / gain <= MaxReplay) others.Add(x);
+                else ceiling = Math.Min(ceiling, Due(x, x.Scheduled));
+            }
+            if (!(Math.Max(ahead, period) < resolution)) return false;
+            var lead = leads[0];
+            long from = lead.Scheduled;
+            long end = LeadEnd(lead, ceiling, elapsed);
+            // (1), margin form.
+            double lag = double.NaN;
+            if (end - from >= MinLeadBatch)
+            {
+                double top = Due(lead, end - 1);
+                lag = Math.Max(ahead, period) + Margin(top + GameplayEffectsSystem.TimeResolution(top));
+            }
+            if (!(lag <= resolution))
+            {
+                // (1), grid form: the batch also ends before an instant could reach the top of the binade.
+                long bits = BitConverter.DoubleToInt64Bits(first);
+                long exponent = bits & 0x7FF0000000000000L;
+                if (exponent == 0 || exponent >= 0x7FE0000000000000L) return false;
+                double u = BitConverter.Int64BitsToDouble(bits + 1) - first;
+                ceiling = Math.Min(ceiling, BitConverter.Int64BitsToDouble(exponent + 0x0010000000000000L));
+                end = LeadEnd(lead, ceiling, elapsed);
+                // Divisions by u, a power of two, are exact. GridSlack: what a Deadline's sum is off by before rounding.
+                double units = Math.Max(ahead / u + 2, Math.Floor(period / u + 1 + GridSlack));
+                if (!(units <= Math.Ceiling(resolution / u - 0.5 - GridSlack))) return false;
+                lag = units * u;
+            }
+            long instants = end - from;
+            // Under MinLeadBatch instants the loop is as fast.
+            if (instants < MinLeadBatch) return false;
+            foreach (var x in leads)
+                if (x.Scheduled > MaxExactIndex - instants) return false;
+
+            int n = others.Count;
+            var lo = new long[n];
+            var hi = new long[n];
+            var dueLo = new double[n];
+            var dueHi = new double[n];
+            var dueLead = new double[leads.Count];
+            long window = Math.Min(instants, 64);
+            while (true)
+            {
+                long j0 = instants - window;
+                if (j0 == 0)
+                    for (int i = 0; i < n; i++) lo[i] = hi[i] = others[i].Scheduled;
+                else
+                {
+                    double at = Due(lead, from + j0 - 1);   // the due the instant before j0 ran
+                    double below = at - lag;
+                    for (int i = 0; i < n; i++)
+                    {
+                        var x = others[i];
+                        lo[i] = Find(x, k => Due(x, k) < below, elapsed);
+                        hi[i] = Find(x, k => GameplayEffectsSystem.InInstant(Due(x, k), at, double.PositiveInfinity), elapsed);
+                        if (hi[i] >= MaxExactIndex) return false;
+                    }
+                }
+                bool same = true;
+                for (int i = 0; i < n; i++)
+                {
+                    dueLo[i] = Due(others[i], lo[i]);
+                    dueHi[i] = Due(others[i], hi[i]);
+                    if (lo[i] != hi[i]) same = false;
+                }
+                for (long j = j0; j < instants; j++)
+                {
+                    double earliest = double.PositiveInfinity;
+                    for (int l = 0; l < dueLead.Length; l++)
+                    {
+                        dueLead[l] = Due(leads[l], leads[l].Scheduled + j);
+                        earliest = Math.Min(earliest, dueLead[l]);
+                    }
+                    double clock = earliest;
+                    for (int i = 0; i < n; i++) clock = Math.Min(clock, dueLo[i]);
+                    // Once the replays agree they are live play's: its leads execute here, or (1) does not hold.
+                    if (same)
+                        for (int l = 0; l < dueLead.Length; l++)
+                            if (!GameplayEffectsSystem.InInstant(dueLead[l], clock, target)) return false;
+                    for (int i = 0; i < n; i++)
+                        if (GameplayEffectsSystem.InInstant(dueLo[i], clock, target)) dueLo[i] = Due(others[i], ++lo[i]);
+                    if (same) continue;
+                    clock = earliest;
+                    for (int i = 0; i < n; i++) clock = Math.Min(clock, dueHi[i]);
+                    same = true;
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (GameplayEffectsSystem.InInstant(dueHi[i], clock, target)) dueHi[i] = Due(others[i], ++hi[i]);
+                        if (lo[i] != hi[i]) same = false;
+                    }
+                }
+                work.Replayed += window;
+                if (same) break;
+                if (window < MaxWindow) window = Math.Min(instants, window * 4);
+                // The replays do not meet: the batch is cut to this window, replayed next from the counts as they are.
+                else instants = window;
+            }
+            foreach (var x in leads)
+            {
+                long to = x.Scheduled + instants;
+                Take(x, k => k < to, elapsed);
+            }
+            for (int i = 0; i < n; i++) Commit(others[i], lo[i], elapsed);
+            return true;
+        }
+
+        // The index of the lead's first execution whose instant could reach `ceiling`, MaxExactIndex at most: the
+        // batch takes the executions before it.
+        private static long LeadEnd(Running lead, double ceiling, double elapsed) =>
+            Find(lead, k => k < MaxExactIndex && !GameplayEffectsSystem.InInstant(ceiling, Due(lead, k), double.PositiveInfinity), elapsed);
+
+        // What the grid form of (1) allows for the error of a Deadline's compensated sum before its rounding, in
+        // spacings: far above what the sum leaves, far under one.
+        private const double GridSlack = 1e-9;
+
+        // LeadSkip: the instants a replay needs for one instance to settle, at most, or the instance stays idle; the
+        // widest window replayed for a bracket; and the batch under which the instants are left to the loop.
+        private const long MaxReplay = 1L << 14;
+        private const long MaxWindow = 4 * MaxReplay;
+        private const long MinLeadBatch = 16;
+
+        // Below this index a schedule's due is its exact sum rounded once: the index is exact in a double.
+        private const long MaxExactIndex = 1L << 52;
 
         // The rounding the checks above allow for, in ulps of the largest clock involved: a Deadline's Value is its exact
         // sum rounded (half an ulp), so the difference of two dues is off by at most one ulp, and an instant's reach

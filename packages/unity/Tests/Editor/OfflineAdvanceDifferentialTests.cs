@@ -85,6 +85,10 @@ namespace Jbltx.Ugas.Tests.Editor
 
             public long Instants => (long)Hook.GetField("Instants").GetValue(_hook);
 
+            public long Batches => (long)Hook.GetField("Batches").GetValue(_hook);
+
+            public long Replayed => (long)Hook.GetField("Replayed").GetValue(_hook);
+
             public GCSnapshot Advance(GCSnapshot snapshot, double elapsed, out MissedEvents missed)
             {
                 var arguments = new object[] { snapshot, elapsed, null, null, (Func<string, bool>)Known, _hook };
@@ -570,6 +574,70 @@ namespace Jbltx.Ugas.Tests.Editor
             Assert.That(refused, Is.LessThan(Documents / 20));
             Assert.That(plain, Is.GreaterThan(20L * Documents));
             Assert.That(batched, Is.LessThan(plain));
+        }
+
+        // ---- The bound ----
+
+        // A world save at `time`, where the clock's spacing is u and an instant reaches a few u: one instance of each
+        // period, given in u, with none of its period elapsed. The last one has `remaining` left; the others are infinite.
+        private static Case Dense(double time, double elapsed, double remaining, double[] periods)
+        {
+            double u = Spacing(time);
+            var c = new Case { Origin = time, Elapsed = elapsed, World = true };
+            for (int i = 0; i < periods.Length; i++)
+                c.Recs.Add(new Rec { Effect = i, Period = periods[i] * u, HasDuration = i == periods.Length - 1, Remaining = remaining });
+            return c;
+        }
+
+        // Periods at the spacing of the clock's floats that differ from each other, with an expiry inside the dense
+        // stretch (#360): no point before the expiry is quiet, and the periods are too close to the reach of an instant
+        // for a margin of a few spacings. Each case holds tens of millions of instants. Processed one by one they would
+        // not finish in reasonable time; the advance counts them in a few batches, and its work does not grow with them.
+        [TestCase(100.0, 1e-6, 5e-7, new[] { 1.25, 1.5 }, TestName = "DenseUnequalPeriods_AreCountedInBatches(the issue's example)")]
+        [TestCase(100.0, 1e-6, 5e-7, new[] { 1.5, 1.25 }, TestName = "DenseUnequalPeriods_AreCountedInBatches(the shorter period expires)")]
+        [TestCase(100.0, 1e-6, 5e-7, new[] { 1.25, 2.75, 1.5 }, TestName = "DenseUnequalPeriods_AreCountedInBatches(three periods)")]
+        [TestCase(100.0, 1e-6, 5e-7, new[] { 1.25, 1.25, 1.5 }, TestName = "DenseUnequalPeriods_AreCountedInBatches(two share the least period)")]
+        [TestCase(4096.0, 4e-5, 2e-5, new[] { 1.25, 1.5 }, TestName = "DenseUnequalPeriods_AreCountedInBatches(start of a binade)")]
+        [TestCase(1e6, 1e-2, 5e-3, new[] { 2.5, 2.75 }, TestName = "DenseUnequalPeriods_AreCountedInBatches(clock 1e6)")]
+        [Timeout(60000)]
+        public void DenseUnequalPeriods_AreCountedInBatches(double time, double elapsed, double remaining, double[] periods)
+        {
+            // The same schedules over a gap 5000 times shorter, against the plain run: thousands of instants.
+            var small = Dense(time, elapsed / 5000, remaining / 5000, periods);
+            Fill(small);
+            var step = new Work(stepOnly: true);
+            string expected = Result(small, step);
+            Assert.That(step.Instants, Is.GreaterThan(1000));
+            Assert.That(Result(small, new Work()), Is.EqualTo(expected), "the advance differs from the instant-by-instant run");
+
+            var c = Dense(time, elapsed, remaining, periods);
+            Fill(c);
+            var work = new Work();
+            var advanced = Advance(c, work, out var missed, out string refusal);
+            Assert.That(refusal, Is.Null);
+            TestContext.Out.WriteLine($"{work.Instants} instants one by one, {work.Batches} batches, {work.Replayed} instants replayed");
+
+            // The work: a few instants around the expiry and the gap's end, a few batches, and one short replay per
+            // batch that needs one. None of it grows with the tens of millions of instants of the gap.
+            Assert.That(work.Instants, Is.LessThanOrEqualTo(32), "instants processed one by one");
+            Assert.That(work.Batches, Is.LessThanOrEqualTo(16), "batches");
+            Assert.That(work.Replayed, Is.LessThanOrEqualTo(1024), "instants replayed");
+
+            // The counts: one execution per period until the expiry or the gap's end, give or take the executions that
+            // share the last instants (an instant reaches under nine spacings).
+            Assert.That(missed.Executions, Has.Count.EqualTo(periods.Length));
+            double u = Spacing(time);
+            long total = 0;
+            for (int i = 0; i < periods.Length; i++)
+            {
+                double span = i == periods.Length - 1 ? remaining : elapsed;
+                long count = missed.Executions[i].Count;
+                Assert.That((double)count, Is.EqualTo(span / (periods[i] * u)).Within(16), $"instance {i}");
+                total += count;
+            }
+            Assert.That(total, Is.GreaterThan(40_000_000));
+            Assert.That(missed.Expirations, Has.Count.EqualTo(1));
+            Assert.That(advanced[0].ActiveEffects.Count + advanced[1].ActiveEffects.Count, Is.EqualTo(periods.Length - 1));
         }
 
         // ---- Against live play ----
