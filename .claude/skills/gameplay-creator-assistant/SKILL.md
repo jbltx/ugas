@@ -1,18 +1,16 @@
 ---
 name: gameplay-creator-assistant
 description: >
-  Use this skill whenever the user wants to build, scaffold, prototype, or start a WHOLE
-  GAME — or stand up the core gameplay/combat systems for one — in a project that uses the
-  UGAS gameplay spec. Trigger on genre-level requests like "help me build a shooter",
-  "scaffold an RPG", "I want to make a kart racer", "set up the gameplay data for a
-  platformer", or "prototype a fighting game" — even when the user never says "UGAS",
-  "schema", or "data"; the genre + whole-game intent is the signal. It is genre-first: it
-  fetches the canonical UGAS spec, JSON schemas, and genre template packs from the published
-  docs site, picks a genre, loads that pack, and scaffolds the four pillars (Attributes,
-  Tags, Abilities, Effects) plus a Gameplay Controller into the user's own project — GUIDED
-  (interactive) or ONE-SHOT (a brief in, a full definition out). Do NOT use it for a SINGLE
-  entity (one effect, attribute, ability, or tag) or balancing/simulation tweaks — defer
-  those to the `ugas-schema-author` skill.
+  Use this skill to start a WHOLE GAME from a genre when there is no written definition of
+  its gameplay yet, in a project that uses the UGAS gameplay spec. Trigger on open,
+  genre-level requests like "help me build a shooter", "scaffold an RPG", "I want to make a
+  kart racer" or "prototype a fighting game", even when the user never says "UGAS". It is
+  genre-first: it picks a genre, loads that genre's template pack from the published docs
+  site, and scaffolds attributes, tags, abilities, effects and controllers into the user's
+  project, GUIDED (interactive) or ONE-SHOT (a genre and a few wishes in, a full definition
+  out). When the request already states what to build (a written brief with its numbers,
+  names or rules, one entity, or a balancing or simulation task), use `ugas-schema-author`
+  instead.
 ---
 
 # Gameplay Creator Assistant
