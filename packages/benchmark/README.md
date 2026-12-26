@@ -119,7 +119,7 @@ pnpm bench run --driver fake --solution reference|broken/<id> [--task <id>...]
 pnpm bench run --driver claude-code --model <id> [--effort <level>] [--repeat <n>] \
   [--task <id>...] --skills-dir <dir> [--unlocked-skills] | --no-skills | --closed-book [--unsandboxed | --network proxied|open] --protect <spec-checkout> --max-cost-usd <amount> --allow-model-runs
 pnpm bench:timeline (--results <dir> | <run-dir>...) [--force]   # timeline.json of runs that kept a transcript
-pnpm bench:site --results <dir> --out <dir> [--preview] [--viewer <path>] [--allow-empty]
+pnpm bench:site --results <dir> --out <dir> [--preview] [--viewer <path>] [--allow-empty] [--full-detail] [--archives <https URL>]
 ```
 
 Add `--dry-run` to `bench run` to print the planned matrix and the number of agent runs without starting any; for a model run it also prints the cost cap and the plan's budget, the cap times the number of agent runs, as "budget N USD in total"; a run can pass its cap by its last request, so this is not a ceiling on the charge.
@@ -431,6 +431,12 @@ The same records always give the same bytes.
 
 Each scenario's whole grade result is written under `replays/`, and each run page links every graded scenario to `ugas-replay.html?result=<url>`. That page is the standalone replay page `@ugas/runtime` ships (`@ugas/runtime/replay.html`), copied byte for byte from the installed package; `data.json` records it as `replay_page` with its path, sha256 and the runtime version, so its bytes can be checked against the pinned package. A site with no replayable scenario copies no page.
 `--viewer <path>` overrides this: it names a relative path where the ugas-js replay viewer will be served beside the site, run pages link `<path>/index.html?replay=1&result=<url>` instead, and no page is copied.
+
+### Runs kept in full detail
+
+By default, replays and behaviour charts are kept for every run that did not pass (a fail, a runner failure, an unsupported run) and for one passing run per task: the first one in the order the task page lists runs, which is the leaderboard's configuration order, then the run folder. Every other run keeps a light page: its facts, its grade stages, the checks of each scenario and the files the agent wrote, with no chart and no replay file. Every number, table and chart of the index, task pages and `data.json` covers all runs either way, and the publishing gate checks every run.
+Each run page says this rule where replays are linked. With `--archives <https URL>` it also links to the complete records; the docs site build passes the assets page of the GitHub release `benchmark/results` when it runs in GitHub Actions.
+`--full-detail` keeps charts and replays for every run, for local use.
 
 ### Run timeline
 

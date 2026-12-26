@@ -15,7 +15,7 @@ import { ARCHIVE_DIR, isRunNumber, layoutNameProblem, RECORD_FILE, SUMMARY_FILE 
 import { REPO_ROOT } from '../runner/workdir.ts';
 import { MAX_TIMELINE_BYTES, TIMELINE_FILE, timelineProblem, type Timeline } from '../timeline.ts';
 import { behaviourChecks, configKey, flagsOf, gateReasons, groupBy, outcomeOf, siteData, summarise, type RunEntry, type RunSummary } from './model.ts';
-import { briefExcerpt, emptyPage, exampleOf, indexPage, MAX_MATRIX_CELLS, MAX_PAGE_CHECKS, MAX_PAGE_SCENARIOS, MAX_STAGE_FAILURES, runPage, SCRIPT, STYLE, taskPage, type AgentFile, type IndexExample, type PageCaps, type ReplayRef, type TimelineView } from './render.ts';
+import { briefExcerpt, emptyPage, exampleOf, indexPage, MAX_MATRIX_CELLS, MAX_PAGE_CHECKS, MAX_PAGE_SCENARIOS, MAX_STAGE_FAILURES, runPage, SCRIPT, STYLE, taskPage, type AgentFile, type RunDetail, type IndexExample, type PageCaps, type ReplayRef, type TimelineView } from './render.ts';
 import { ArchiveError, ARCHIVE_SUFFIX, extractArchive } from './archive.ts';
 import { parseViewerPath, REPLAY_PAGE, replayable, replayLink } from './viewer.ts';
 
@@ -134,6 +134,35 @@ export interface BuildOptions {
   results: string; out: string; preview: boolean; viewer: string | null; tasksDir?: string; limits?: Partial<SiteLimits>; seams?: PublishSeams;
   /** Build a site that says no result is published yet when the results root holds nothing at all; without it that is refused. */
   allowEmpty?: boolean;
+  /** Keep every run in full detail (charts and replays). Off by default: see `selectDetailed`. */
+  fullDetail?: boolean;
+  /** Where the complete published archives are (an https URL), linked from the run pages; none when absent. */
+  archives?: string | null;
+}
+
+/** Throws a SiteError unless `input` is an https URL. Returns it. */
+export function parseArchivesUrl(input: string): string {
+  let u: URL;
+  try { u = new URL(input); } catch { throw new SiteError(`--archives ${JSON.stringify(input)}: not a URL`); }
+  if (u.protocol !== 'https:') throw new SiteError(`--archives ${JSON.stringify(input)}: must be an https URL`);
+  return u.href;
+}
+
+/**
+ * The runs whose pages keep full detail (charts and replay files): every run that did not pass (a fail, a
+ * runner failure, an unsupported run), and for each task its first passing run in the order the task page
+ * lists runs (the configurations in leaderboard order, then the run folder). Returns their `rel`s.
+ */
+export function selectDetailed(runs: RunSummary[], preview: boolean): Set<string> {
+  const rank = new Map(siteData(runs, preview).leaderboard.map((c, i) => [c.config_id, i]));
+  const order = [...runs].sort((a, b) => rank.get(a.config_id)! - rank.get(b.config_id)! || compareStrings(a.rel, b.rel));
+  const kept = new Set<string>();
+  const passed = new Set<string>();
+  for (const r of order) {
+    if (r.outcome !== 'pass') kept.add(r.rel);
+    else if (!passed.has(r.task)) { passed.add(r.task); kept.add(r.rel); }
+  }
+  return kept;
 }
 
 /** Hex digits of the digest a slug carries; a group of inputs whose short slugs collide all get the whole digest. */
@@ -466,7 +495,7 @@ export function listArchive(root: string, rel: string, lim: SiteLimits): { entri
  * `files` as its record is read, so that only a RunSummary of each stays in memory. Without `preview`,
  * a record the publishing gate refuses is named and not rendered. Throws a SiteError naming each bad run.
  */
-export function loadRuns(root: string | string[], opts: { preview: boolean; viewer: string | null; files: SiteFiles; limits?: Partial<SiteLimits>; skipped?: SkipReport; allowEmpty?: boolean; example?: ExamplePick; calibration?: { count: number } }): Loaded[] {
+export function loadRuns(root: string | string[], opts: { preview: boolean; viewer: string | null; files: SiteFiles; limits?: Partial<SiteLimits>; skipped?: SkipReport; allowEmpty?: boolean; example?: ExamplePick; calibration?: { count: number }; detail?: { keep: Set<string> | null; archives: string | null }; summaryOnly?: boolean }): Loaded[] {
   const lim: SiteLimits = { ...LIMITS, ...opts.limits };
   const bad: string[] = [];
   const refused: string[] = [];
@@ -497,6 +526,9 @@ export function loadRuns(root: string | string[], opts: { preview: boolean; view
     const why = gateReasons(r);
     if (why.length > 0 && !opts.preview) { refused.push(`${recordRel}: ${why.join(', ')}`); continue; }
     const runSlug = runSlugs.get(rel)!;
+    if (opts.summaryOnly === true) { out.push({ run: summarise(rel, runSlug, r), record: { path, rel: recordRel, slug: runSlug, sha256: sha256(read.bytes), replays: 0 } }); continue; }
+    const keep = opts.detail?.keep ?? null;
+    const full = keep === null || keep.has(rel);
     let replays = 0;
     const refs: ReplayRef[] = [];
     let tooBig: string | null = null;
@@ -504,8 +536,10 @@ export function loadRuns(root: string | string[], opts: { preview: boolean; view
       const name = String(s.scenario);
       if (!replayable(s)) { refs.push({ scenario: name, href: null }); return; }
       const jsonPath = replayPath(runSlug, i, name);
+      // Checked for every run, kept in full detail or not: the same records are refused either way.
       const size = Buffer.byteLength(replayJson(s));
       if (size > lim.replayBytes && tooBig === null) tooBig = `${recordRel}: scenario ${i} replay JSON is ${size} bytes, more than ${lim.replayBytes} (limit MAX_REPLAY_BYTES)`;
+      if (!full) { refs.push({ scenario: name, href: null }); return; }
       replays += 1;
       refs.push({ scenario: name, href: replayLink(opts.viewer, jsonPath, 1) });
     });
@@ -514,10 +548,11 @@ export function loadRuns(root: string | string[], opts: { preview: boolean; view
     const files = agentFiles(runRoot, rel, archive.entries, archive.notes, archive.left, lim);
     const timeline: TimelineView = { ...readTimeline(runRoot, rel, lim), finals: files.finals };
     const run = summarise(rel, runSlug, r);
-    const full: RunEntry = { rel, slug: runSlug, record: r, checks: behaviourChecks(r), outcome: outcomeOf(r), config: configKey(r), flags: flagsOf(r) };
+    const entry: RunEntry = { rel, slug: runSlug, record: r, checks: behaviourChecks(r), outcome: outcomeOf(r), config: configKey(r), flags: flagsOf(r) };
     const caps: PageCaps = { scenarios: lim.pageScenarios, checks: lim.pageChecks, failures: lim.pageFailures };
-    opts.files.set(`runs/${runSlug}.html`, runPage({ preview: opts.preview, depth: 1 }, full, taskSlug(run.task), files.files, files.filesNote, refs, caps, timeline), `run ${rel}`);
-    if (opts.example !== undefined && (opts.example.best === null || compareStrings(rel, opts.example.best.rel) < 0)) opts.example.best = exampleOf(full, files.files) ?? opts.example.best;
+    const detail: RunDetail = { kind: full ? 'full' : 'light', archives: opts.detail?.archives ?? null };
+    opts.files.set(`runs/${runSlug}.html`, runPage({ preview: opts.preview, depth: 1 }, entry, taskSlug(run.task), files.files, files.filesNote, refs, caps, timeline, detail), `run ${rel}`);
+    if (opts.example !== undefined && (opts.example.best === null || compareStrings(rel, opts.example.best.rel) < 0)) opts.example.best = exampleOf(entry, files.files) ?? opts.example.best;
     out.push({ run, record: { path, rel: recordRel, slug: runSlug, sha256: sha256(read.bytes), replays } });
   }
   if (bad.length > 0) throw new SiteError(`not valid result records, nothing written:\n${bad.map((b) => `  ${b}`).join('\n')}`);
@@ -927,7 +962,16 @@ function build(opts: BuildOptions): string[] {
   const roots = archiveRoots(results, temp);
   staged = stage(out, (files) => {
     const example: ExamplePick = { best: null };
-    const loaded = loadRuns(roots, { preview: opts.preview, viewer, files, limits: opts.limits, skipped, allowEmpty: opts.allowEmpty, example, calibration });
+    const archives = opts.archives === undefined || opts.archives === null ? null : parseArchivesUrl(opts.archives);
+    // Without --full-detail, a first pass reads only the summaries to choose the runs kept in full detail.
+    let keep: Set<string> | null = null;
+    let first: Loaded[] | null = null;
+    if (opts.fullDetail !== true) {
+      first = loadRuns(roots, { preview: opts.preview, viewer, files, limits: opts.limits, skipped: new SkipReport(lim.skippedShown), allowEmpty: opts.allowEmpty, calibration: { count: 0 }, summaryOnly: true });
+      keep = selectDetailed(first.map((l) => l.run), opts.preview);
+    }
+    const loaded = loadRuns(roots, { preview: opts.preview, viewer, files, limits: opts.limits, skipped, allowEmpty: opts.allowEmpty, example, calibration, detail: { keep, archives } });
+    if (first !== null && (first.length !== loaded.length || first.some((l, i) => l.record.sha256 !== loaded[i].record.sha256))) throw new SiteError('the results changed while the site was built; nothing written');
     // The runtime's replay page is copied only when a run page links to it: not with --viewer, not when no scenario is replayable.
     const replayPage = viewer === null && loaded.some((l) => l.record.replays > 0) ? runtimeReplayPage() : null;
     renderSite(loaded, { preview: opts.preview, tasksDir, files, matrixCells: lim.matrixCells, example: example.best, replayPage });

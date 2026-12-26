@@ -14,7 +14,7 @@ import { FakeDriver } from '../src/runner/fake.ts';
 import { runnerFailureReasons, runOne } from '../src/runner/run.ts';
 import type { AgentDriver } from '../src/runner/types.ts';
 import { REPO_ROOT } from '../src/runner/workdir.ts';
-import { boundedName, buildSite, loadRuns, MARKER, MAX_EMBED_FILE, MAX_NAME_BYTES, MAX_RECORD_BYTES, nameFits, SiteError, SiteFiles, SkipReport, slug, slugs, stage, taskSlug, type SiteIo, type SiteLimits } from '../src/site/build.ts';
+import { boundedName, buildSite, loadRuns, parseArchivesUrl, selectDetailed, MARKER, MAX_EMBED_FILE, MAX_NAME_BYTES, MAX_RECORD_BYTES, nameFits, SiteError, SiteFiles, SkipReport, slug, slugs, stage, taskSlug, type SiteIo, type SiteLimits } from '../src/site/build.ts';
 import { capText, configId, configKey, cutPoint, distinctLabels, gateReasons, identity, MAX_SUMMARY_TEXT, outcomeOf, passRate, PASS_INTERVAL_RULE, PASS_RATE_RULE, taskPassStats, RUNNER_FAILURE_MEANS, siteData, UNSUPPORTED_MEANS, summarise, tokenSources, tokenSourcesNote, type RunSummary } from '../src/site/model.ts';
 import { MAX_CHART_ATTRIBUTES, MAX_CHART_FRAMES, MAX_CHART_POINTS, MAX_CHART_STEPS, MAX_FRAME_ROWS, MAX_LANE_MARKS, scenarioView } from '../src/site/behaviour.ts';
 import { chartLegend, COST_CHART, costChart, esc, scaleLinear, placementLegend, placementMap, placementWords, scenarioChart, timelineStrip, yamlHtml } from '../src/site/charts.ts';
@@ -2648,5 +2648,79 @@ describe('published archives', () => {
     made.push(res);
     publishBatches([join(res, 'b')], res);
     expect(() => build(res)).toThrow(/batch b is given twice/);
+  });
+});
+
+describe('runs kept in full detail', () => {
+  const made: string[] = [];
+  afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true }); });
+  const priced = (r: ResultRecord, task: string, cost: number) => { r.task = task; r.run.cost_usd = cost; return r; };
+  // fake-a is cheaper, so the leaderboard lists it first.
+  const a = (task: string) => priced(good('fake-a'), task, 0.1);
+  const b = (task: string) => priced(good('fake-b'), task, 0.5);
+  const summaries = (recs: ResultRecord[]) => recs.map((r, i) => summarise(`b/${r.task}/${i + 1}`, `s${i}`, r));
+  const pathsUnder = (dir: string, prefix: string) => (existsSync(join(dir, prefix)) ? files(dir, prefix) : []);
+  const both = (recs: ResultRecord[], extra: { archives?: string } = {}) => {
+    const res = results(recs);
+    const trimmedParent = tmp('ugas-site-out-');
+    const fullParent = tmp('ugas-site-out-');
+    made.push(res, trimmedParent, fullParent);
+    const trimmed = join(trimmedParent, 'site');
+    const full = join(fullParent, 'site');
+    buildSite({ results: res, out: trimmed, preview: false, viewer: null, archives: extra.archives });
+    buildSite({ results: res, out: full, preview: false, viewer: null, fullDetail: true });
+    return { trimmed, full };
+  };
+
+  it('keeps every failure and the first passing run of each task, in leaderboard then folder order', () => {
+    const recs = [b('t1'), a('t1'), a('t1'), failed(a('t1')), crashed(b('t1')), unsupported(b('t1')), b('t2'), b('t2'), failed(a('t3')), crashed(b('t3'))];
+    const keep = selectDetailed(summaries(recs), false);
+    expect([...keep].sort()).toEqual(['b/t1/2', 'b/t1/4', 'b/t1/5', 'b/t1/6', 'b/t2/7', 'b/t3/10', 'b/t3/9']);
+    // The same choice whatever order the runs are given in.
+    expect([...selectDetailed(summaries(recs).reverse(), false)].sort()).toEqual([...keep].sort());
+  });
+
+  it('a task with only passing runs keeps one; a task with no passing run keeps all', () => {
+    expect([...selectDetailed(summaries([a('t'), a('t'), b('t')]), false)]).toEqual(['b/t/1']);
+    expect([...selectDetailed(summaries([failed(a('t')), crashed(b('t'))]), false)].sort()).toEqual(['b/t/1', 'b/t/2']);
+  });
+
+  it('changes no number, writes no replay for a light run and links only to files that exist', () => {
+    const recs = [a('fireball'), a('fireball'), failed(a('fireball')), b('fireball'), crashed(b('fireball'))];
+    const { trimmed, full } = both(recs, { archives: 'https://example.org/releases/tag/benchmark/results' });
+    expect(readFileSync(join(trimmed, 'data.json'), 'utf8')).toBe(readFileSync(join(full, 'data.json'), 'utf8'));
+    expect(readFileSync(join(trimmed, 'index.html'), 'utf8')).toBe(readFileSync(join(full, 'index.html'), 'utf8'));
+    expect(files(trimmed).filter((f) => f.startsWith('runs/') || f.startsWith('tasks/'))).toEqual(files(full).filter((f) => f.startsWith('runs/') || f.startsWith('tasks/')));
+    const replayDirs = (dir: string) => [...new Set(pathsUnder(dir, 'replays').map((f) => f.split('/')[1]))].sort();
+    const slugOf = (rel: string) => (JSON.parse(readFileSync(join(full, 'data.json'), 'utf8')).runs as Array<{ path: string; slug: string }>).find((r) => r.path === rel)!.slug;
+    expect(replayDirs(full).length).toBe(5);
+    expect(replayDirs(trimmed)).toEqual(['b/fireball/1', 'b/fireball/3', 'b/fireball/5'].map(slugOf).sort());
+    const light = readFileSync(join(trimmed, 'runs', `${slugOf('b/fireball/2')}.html`), 'utf8');
+    expect(light).not.toContain('ugas-replay.html');
+    expect(light).toContain('Replays are kept for every failed run and for one passing run per task');
+    expect(light).toContain('href="https://example.org/releases/tag/benchmark/results"');
+    expect(light).toContain('Files the agent wrote');
+    expect(light.length).toBeLessThan(readFileSync(join(full, 'runs', `${slugOf('b/fireball/2')}.html`), 'utf8').length);
+    // The runtime's replay page is copied as shipped; its script builds links at run time.
+    for (const f of files(trimmed).filter((x) => x.endsWith('.html') && x !== 'ugas-replay.html')) {
+      const html = readFileSync(join(trimmed, f), 'utf8');
+      const dir = f.split('/').slice(0, -1).join('/');
+      for (const m of html.matchAll(/href="([^"#?]+)(?:\?result=([^"]+))?[^"]*"/g)) {
+        if (/^[a-z]+:/.test(m[1])) continue;
+        expect(existsSync(join(trimmed, dir, m[1])), `${f} -> ${m[1]}`).toBe(true);
+        if (m[2] !== undefined) expect(existsSync(join(trimmed, decodeURIComponent(m[2]))), `${f} -> ${m[2]}`).toBe(true);
+      }
+    }
+  });
+
+  it('with --full-detail, keeps replays for every run and links no archive when none is given', () => {
+    const { full } = both([a('fireball'), a('fireball')]);
+    expect(new Set(pathsUnder(full, 'replays').map((f) => f.split('/')[1])).size).toBe(2);
+    for (const f of files(full).filter((x) => x.startsWith('runs/'))) expect(readFileSync(join(full, f), 'utf8')).not.toContain('download the archives');
+  });
+
+  it('accepts only an https URL for --archives', () => {
+    expect(parseArchivesUrl('https://example.org/x')).toBe('https://example.org/x');
+    for (const bad of ['http://example.org/x', 'javascript:alert(1)', 'releases', '']) expect(() => parseArchivesUrl(bad)).toThrow(SiteError);
   });
 });
