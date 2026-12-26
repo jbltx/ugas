@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process'
 import { build } from 'esbuild'
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -7,6 +6,8 @@ import { version, brief, example } from './src/rules.js'
 import { playDocs, skills } from './src/project.js'
 import { strToU8, zipSync } from 'fflate'
 import { pages, masthead, footer, icon } from './src/pages.js'
+import { hasResults, reportPath } from './src/benchmarks.js'
+import { fillTemplate, pageStyles, reportLayout } from './src/report.js'
 
 const preview = process.argv[2] === '--preview'
 const release = !preview && process.argv[2]
@@ -54,32 +55,38 @@ for (const [pkg, name, weight] of [
   cpSync(folder + '/LICENSE', join(assets, name + '-license.txt'))
 }
 cpSync('node_modules/lucide-static/LICENSE', join(assets, 'lucide-license.txt'))
-// The repository's publishing gate validates the artifacts and computes
-// the official leaderboard. Never run --preview, even on a docs PR.
-let report
+// The benchmark library reads the published results, applies its publishing gate and writes the report
+// inside this site's frame. It also returns the report the homepage and /benchmarks/ show. A refusal
+// fails the build. Never a preview, even on a docs PR. A copy of the website without the benchmark
+// workspace builds without it.
+let bench
 const results = '../packages/benchmark/published'
 if (existsSync(results)) {
-  const dest = join(out, 'benchmarks/report')
+  // The resolution hook lets the library use this site's installed dependencies.
+  await import('./benchmark-deps.mjs')
+  const library = await import('../packages/benchmark/src/site/index.ts')
+  const dest = join(out, reportPath)
   mkdirSync(join(out, 'benchmarks'), { recursive: true })
-  execFileSync(
-    process.execPath,
-    [
-      '--import',
-      './benchmark-deps.mjs',
-      '../packages/benchmark/src/site/cli.ts',
-      '--results',
+  try {
+    const { lines, report } = library.buildReport({
       results,
-      '--out',
-      dest,
-      '--allow-empty',
+      out: dest,
+      preview: false,
+      viewer: null,
+      allowEmpty: true,
       // In GitHub Actions, link the run pages to the complete published archives.
-      ...(process.env.GITHUB_REPOSITORY
-        ? ['--archives', `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/releases/tag/benchmark/results`]
-        : []),
-    ],
-    { stdio: 'inherit' },
-  )
-  report = JSON.parse(readFileSync(join(dest, 'data.json'), 'utf8'))
+      archives: process.env.GITHUB_REPOSITORY
+        ? `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/releases/tag/benchmark/results`
+        : null,
+      layout: reportLayout({ template: layout, latest, specBase }),
+    })
+    for (const line of lines) (line.startsWith('warning:') ? console.error : console.log)(line)
+    bench = { report, fragment: library.leaderboardFragment }
+  } catch (error) {
+    if (!(error instanceof library.SiteError)) throw error
+    console.error('benchmark report: ' + error.message)
+    process.exit(2)
+  }
 }
 const bundled = [
   '@ugas/runtime',
@@ -151,6 +158,7 @@ await build({
     'src/quest/journey.js',
     'src/quest/journey.css',
     'src/site.css',
+    'src/report.css',
     ...(release
       ? []
       : ['src/review.css', 'src/review.js', 'src/sanctum/preview.js', 'src/sanctum/preview.css']),
@@ -197,18 +205,14 @@ for (const [path, page] of Object.entries(pages)) {
     DESCRIPTION: page.desc,
     PAGE: page.key,
     SCRIPT: page.key === 'home' ? 'home' : 'app',
+    // The benchmarks page shows the report's own leaderboard, so it loads the report's style sheet.
+    STYLES: pageStyles(page.key === 'benchmarks' && hasResults(bench) ? reportPath : ''),
     HEADER: masthead(page.key),
-    CONTENT: page.html(report),
+    CONTENT: page.html(bench),
     CLOSE: icon('x'),
     FOOTER: footer(path === '' ? archive : ''),
   }
-  writeFileSync(
-    join(location, 'index.html'),
-    layout
-      .replace(/%%(\w+)%%/g, (_, key) => vars[key])
-      .replaceAll('%%LATEST_VERSION%%', latest)
-      .replaceAll('%%SPEC_BASE%%', specBase),
-  )
+  writeFileSync(join(location, 'index.html'), fillTemplate(layout, vars, latest, specBase))
 }
 const testCase = Object.fromEntries(
   Object.entries(example()).map(([name, content]) => [name, strToU8(content)]),

@@ -115,6 +115,8 @@ for (const b of all('[data-theme-choice]'))
   }
 
 const spec = root.dataset.spec
+// A page without a <base> (the benchmark report) names the way back to the site root.
+const home = root.dataset.home || ''
 const index = [
   ['Game', 'Journey · The Ember Sanctum', 'journey/', 'play action RPG Winter Frost Noire'],
   ['Docs', 'RPG learning path', 'docs/', 'lessons tutorials chapters'],
@@ -136,7 +138,7 @@ function results(input, container) {
   const entries = index.filter((row) => words.every((w) => row.join(' ').toLowerCase().includes(w)))
   const links = entries.map(([type, label, path]) => {
     const a = document.createElement('a')
-    a.href = path
+    a.href = /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(path) ? path : home + path
     const small = document.createElement('small')
     small.textContent = type
     a.append(small, label)

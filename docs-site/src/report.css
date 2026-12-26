@@ -1,0 +1,81 @@
+/* The benchmark report inside the website. The report's own style sheet
+   (benchmarks/report/style.css) reads these variables and sets none of them. Neutral colours and the
+   accent are the site's theme variables, so the report follows Winter Frost and Noire. The site has no
+   status colours of its own: the two sets below are the report's, chosen by the site's theme. */
+.bench {
+  --bg: var(--paper);
+  --surface: var(--panel);
+  --sunken: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  --lane: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  --series: #6f9bff;
+  --series-ink: var(--paper);
+  --pass: #3fd98a;
+  --fail: #ff7a70;
+  --hold: #f0b23e;
+  --unsup: #b79bff;
+  --pass-bg: color-mix(in srgb, var(--pass) 16%, var(--paper));
+  --fail-bg: color-mix(in srgb, var(--fail) 16%, var(--paper));
+  --hold-bg: color-mix(in srgb, var(--hold) 16%, var(--paper));
+  --unsup-bg: color-mix(in srgb, var(--unsup) 16%, var(--paper));
+  --cat-write: #5b8cff;
+  --cat-run: #d05cc0;
+  --cat-read: #9a9ea6;
+  --cat-learn: #3cc4cf;
+  --cat-learn-ink: var(--paper);
+  --cat-other: #73777f;
+  --code-value: #e58bd6;
+  --display: Inter, Arial, sans-serif;
+  --body: Inter, Arial, sans-serif;
+  /* Inter runs wider than the report's own condensed face. */
+  --text-xl: 1.125rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: clamp(2rem, 3.25vw, 2.5rem);
+}
+[data-theme='light'] .bench {
+  --series: #1b3df5;
+  --pass: #097540;
+  --fail: #c2251e;
+  --hold: #8f5200;
+  --unsup: #6436c2;
+  --cat-write: #1b3df5;
+  --cat-run: #8a0f6b;
+  --cat-read: #5b6780;
+  --cat-learn: #0e8f98;
+  --cat-learn-ink: var(--ink);
+  --cat-other: #7a8497;
+  --code-value: #a3127f;
+}
+/* Site rules the report's content must not inherit. This file loads before the report's style sheet,
+   which then sets what it needs. */
+.bench a {
+  text-decoration: underline;
+}
+.bench pre {
+  padding: 0;
+  background: none;
+}
+.bench input[type='range'] {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.bench table.plain {
+  display: table;
+  line-height: inherit;
+}
+.bench table.plain:hover {
+  color: inherit;
+}
+.bench .skip:not(:focus) {
+  display: block;
+}
+.bench summary span {
+  font-weight: inherit;
+}
+.bench .colophon {
+  margin-top: 3rem;
+}
+/* The leaderboard on the benchmarks page sits in the site's own column. */
+.scores .bench {
+  margin-top: 28px;
+}

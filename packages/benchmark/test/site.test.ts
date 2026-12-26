@@ -14,11 +14,13 @@ import { FakeDriver } from '../src/runner/fake.ts';
 import { runnerFailureReasons, runOne } from '../src/runner/run.ts';
 import type { AgentDriver } from '../src/runner/types.ts';
 import { REPO_ROOT } from '../src/runner/workdir.ts';
-import { boundedName, buildSite, loadRuns, parseArchivesUrl, selectDetailed, MARKER, MAX_EMBED_FILE, MAX_NAME_BYTES, MAX_RECORD_BYTES, nameFits, SiteError, SiteFiles, SkipReport, slug, slugs, stage, taskSlug, type SiteIo, type SiteLimits } from '../src/site/build.ts';
+import { boundedName, buildReport, buildSite, loadReport, loadRuns, parseArchivesUrl, selectDetailed, MARKER, MAX_EMBED_FILE, MAX_NAME_BYTES, MAX_RECORD_BYTES, nameFits, SiteError, SiteFiles, SkipReport, slug, slugs, stage, taskSlug, type SiteIo, type SiteLimits } from '../src/site/build.ts';
 import { capText, configId, configKey, cutPoint, distinctLabels, gateReasons, identity, MAX_SUMMARY_TEXT, outcomeOf, passRate, PASS_INTERVAL_RULE, PASS_RATE_RULE, taskPassStats, RUNNER_FAILURE_MEANS, siteData, UNSUPPORTED_MEANS, summarise, tokenSources, tokenSourcesNote, type RunSummary } from '../src/site/model.ts';
 import { MAX_CHART_ATTRIBUTES, MAX_CHART_FRAMES, MAX_CHART_POINTS, MAX_CHART_STEPS, MAX_FRAME_ROWS, MAX_LANE_MARKS, scenarioView } from '../src/site/behaviour.ts';
 import { chartLegend, COST_CHART, costChart, esc, scaleLinear, placementLegend, placementMap, placementWords, scenarioChart, timelineStrip, yamlHtml } from '../src/site/charts.ts';
-import { bound, briefExcerpt, checksText, costFigure, passByTask, builtinsCell, CONTENT_POLICY, fmtCap, indexPage, leakCell, MAX_EXAMPLE_HEAD_CHARS, MAX_MATRIX_CELLS, permissionsCell, PREVIEW_BANNER, SCRIPT, STYLE, tokenSourceCell } from '../src/site/render.ts';
+import { bound, briefExcerpt, checksText, costFigure, passByTask, builtinsCell, CONTENT_POLICY, fmtCap, indexPage, leakCell, MAX_EXAMPLE_HEAD_CHARS, MAX_MATRIX_CELLS, permissionsCell, PLAIN_LAYOUT, PREVIEW_BANNER, SCRIPT, STYLE, CONTENT_STYLE, tokenSourceCell, type Layout } from '../src/site/render.ts';
+import { HOST_COLOURS, leaderboardFragment } from '../src/site/index.ts';
+import { COLUMNS, configView, introText } from '../src/site/report.ts';
 import { MAX_TIMELINE_BYTES, TIMELINE_FILE, TIMELINE_FORMAT, timelineProblem, type Timeline, type ToolEvent } from '../src/timeline.ts';
 import { parseViewerPath, replayLink } from '../src/site/viewer.ts';
 import { listTasks, loadTask } from '../src/task.ts';
@@ -1143,8 +1145,8 @@ describe('memory per run', () => {
     expect(Buffer.byteLength(JSON.stringify(s))).toBeLessThan(SUMMARY_BOUND);
     const mine = reachable(s);
     for (const o of reachable(r)) if (typeof o === 'object') expect(mine.has(o)).toBe(false);
-    for (const v of [s.task, s.config, ...s.flags, ...s.provenance.flatMap((p) => p ?? [])]) expect([...v].length).toBeLessThan(MAX_SUMMARY_TEXT + 200);
-    expect(Object.keys(s).sort()).toEqual(['behaviour_run', 'brief_sha256', 'checks', 'config', 'config_id', 'config_words', 'contamination_state', 'cost_usd', 'flags', 'graded', 'outcome', 'provenance', 'rel', 'scenarios', 'slug', 'task', 'token_breakdown', 'tokens', 'tokens_source', 'wall_time_s']);
+    for (const v of [s.task, s.config, s.config_parts.model, s.config_parts.agent, ...s.flags, ...s.provenance.flatMap((p) => p ?? [])]) expect([...v].length).toBeLessThan(MAX_SUMMARY_TEXT + 200);
+    expect(Object.keys(s).sort()).toEqual(['behaviour_run', 'brief_sha256', 'checks', 'config', 'config_id', 'config_parts', 'config_words', 'contamination_state', 'cost_usd', 'flags', 'graded', 'outcome', 'provenance', 'rel', 'repair', 'scenarios', 'slug', 'task', 'token_breakdown', 'tokens', 'tokens_source', 'wall_time_s']);
     expect(summarise('b/x/1', 'x', { ...r, task: `${r.task}2` }).task).not.toBe(s.task);
   });
 
@@ -2477,7 +2479,7 @@ describe('reaching and reading every part', () => {
       expect(STYLE, sel).toMatch(rule);
     }
     expect(STYLE).toMatch(/\.board th\[scope="row"\] \{[^}]*max-width: 22rem;/);
-    expect(STYLE).toMatch(/main \{[^}]*container: page \/ inline-size;/);
+    expect(STYLE).toMatch(/main, &\.bench-col \{[^}]*container: page \/ inline-size;/);
     expect(STYLE).toMatch(/@container page \(max-width: 46rem\)/);
     // No part is laid out from the window's width.
     expect(STYLE).not.toMatch(/@media[^{]*(?:min|max)-width/);
@@ -2722,5 +2724,182 @@ describe('runs kept in full detail', () => {
   it('accepts only an https URL for --archives', () => {
     expect(parseArchivesUrl('https://example.org/x')).toBe('https://example.org/x');
     for (const bad of ['http://example.org/x', 'javascript:alert(1)', 'releases', '']) expect(() => parseArchivesUrl(bad)).toThrow(SiteError);
+  });
+});
+
+describe('the report as a library', () => {
+  const made: string[] = [];
+  afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true }); });
+  const dir = (prefix = 'ugas-site-lib-') => { const d = tmp(prefix); made.push(d); return d; };
+  const priced = (r: ResultRecord, task: string, cost: number, time: number, tokens: number) => { r.task = task; r.run.cost_usd = cost; r.run.wall_time_s = time; r.run.tokens = { input: tokens, output: 0 }; return r; };
+  /** Two configurations: fake-a passes both tasks, fake-b (with an effort and a cap) passes one of two. */
+  const set = () => {
+    const b = (task: string, cost: number) => { const r = priced(good('fake-b'), task, cost, 66.108, 319004); r.run.effort = 'low'; r.run.max_cost_usd = 1.5; return r; };
+    const res = results([priced(good('fake-a'), 'fireball', 0.013610069, 31.596, 158542), priced(good('fake-a'), 'healer', 0.0142, 38.39, 177855), b('fireball', 0.11156), failed(b('healer', 0.1837))]);
+    made.push(res);
+    return res;
+  };
+  /** A host layout: its own frame around the content, and no colour of the report's own. */
+  const host: Layout = { palette: 'host', page: (shell) => `<!DOCTYPE html>\n<html lang="en" data-host="1" data-root="${shell.root}" data-depth="${shell.depth}"><head><title>${esc(shell.name)} | Host</title><link rel="stylesheet" href="${shell.stylesheet}"><script src="${shell.script}"></script></head><body><header>HOST HEADER</header><main>${shell.content}</main><footer>HOST FOOTER</footer></body></html>\n` };
+  const rowsOf = (html: string) => [...html.matchAll(/<tr><th scope="row"><span class="cfg-model">([\s\S]*?)<\/tr>/g)].map((m) => m[1]);
+  const textOf = (html: string) => html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  it('returns the report with every leaderboard value already written, beside its raw number', () => {
+    const res = set();
+    const out = join(dir(), 'site');
+    const { lines, report } = buildReport({ results: res, out, preview: false, viewer: null });
+    expect(lines[0]).toBe(buildSite({ results: res, out, preview: false, viewer: null })[0]);
+    expect(report).toMatchObject({ format: 'ugas-benchmark/report@1', preview: false, empty: false, counts: { runs: 4, tasks: 2, configurations: 2 }, kinds: { authoring: 4, repair: 0 } });
+    expect(report.leaderboard.map((e) => [e.model, e.agent, e.cap, e.extra])).toEqual([['fake-a', 'claude-code 1.0.0', null, null], ['fake-b (effort low)', 'claude-code 1.0.0', '$1.50', null]]);
+    expect(report.leaderboard[0]).toMatchObject({ runs: 2, passed: 2, graded: 2, pass_rate: 1, median_tokens: 168198.5, text: { rest: 'claude-code 1.0.0', cap: null, passed_graded: '2 / 2', pass_rate: '100%', by_task: '100% (34 to 100)', median_cost: '$0.0139', median_time: '35.0 s', median_tokens: '168,199' } });
+    expect(report.leaderboard[1]).toMatchObject({ label: 'fake-b (effort low), claude-code 1.0.0, cost cap $1.50', passed: 1, graded: 2, pass_rate: 0.5, text: { rest: 'claude-code 1.0.0, cost cap $1.50', cap: 'cost cap $1.50', passed_graded: '1 / 2', pass_rate: '50%', by_task: '50% (9 to 91)', median_cost: '$0.1476', median_time: '66.1 s', median_tokens: '319,004' } });
+    // The raw numbers are the ones data.json holds, and the model reads back as plain JSON.
+    const data = JSON.parse(readFileSync(join(out, 'data.json'), 'utf8'));
+    expect(report.leaderboard.map((e) => [e.label, e.median_cost_usd, e.median_wall_time_s, e.median_tokens, e.passed, e.graded])).toEqual(data.leaderboard.map((r: { config: string; median_cost_usd: number; median_wall_time_s: number; median_tokens: number; pass_rate: { numerator: number; denominator: number } }) => [r.config, r.median_cost_usd, r.median_wall_time_s, r.median_tokens, r.pass_rate.numerator, r.pass_rate.denominator]));
+    expect(JSON.parse(JSON.stringify(report))).toEqual(report);
+    expect(report.text.columns).toBe(COLUMNS);
+    expect(report.text.tally).toBe('4 runs of 2 tasks by 2 configurations of model and agent.');
+  });
+
+  it('shows the same text for each value in the model, the report index, the full fragment and the compact one', () => {
+    const res = set();
+    const out = join(dir(), 'site');
+    const { report } = buildReport({ results: res, out, preview: false, viewer: null });
+    const index = readFileSync(join(out, 'index.html'), 'utf8');
+    const full = leaderboardFragment(report, { form: 'full', base: 'bench/report/' });
+    const compact = leaderboardFragment(report, { form: 'compact' });
+    expect(full.startsWith('<div class="bench">')).toBe(true);
+    expect(compact.startsWith('<div class="bench-compact"')).toBe(true);
+    const board = index.slice(index.indexOf('<table class="board">'), index.indexOf('<ul class="legend"'));
+    for (const [where, html] of [['index', board], ['full', full], ['compact', compact]] as const) {
+      const rows = rowsOf(html).map(textOf);
+      expect(rows, where).toHaveLength(2);
+      report.leaderboard.forEach((e, i) => {
+        for (const v of [e.model, e.text.rest!, e.text.passed_graded, e.text.pass_rate, `by task: ${e.text.by_task}`, e.text.median_cost, e.text.median_time, e.text.median_tokens]) expect(rows[i], `${where}: ${v}`).toContain(v);
+      });
+    }
+    // The full fragment is the index's own table, with its links led to the report's folder.
+    expect(full.replaceAll('href="bench/report/runs/', 'href="runs/')).toContain(board);
+    expect(full).toContain(`<th scope="col">${COLUMNS.config}</th><th scope="col">${COLUMNS.runs}</th><th scope="col">${COLUMNS.pass_rate}</th>`);
+    expect([...full.matchAll(/href="([^"]*)"/g)].every((m) => /^bench\/report\/runs\/[a-z0-9-]+\.html$/.test(m[1]))).toBe(true);
+    // The compact one has six columns, no link and no more rows than asked for.
+    expect(compact).toContain(`<thead><tr><th scope="col">${COLUMNS.config}</th><th scope="col">${COLUMNS.passed}</th><th scope="col">${COLUMNS.pass_rate}</th><th scope="col">${COLUMNS.cost}</th><th scope="col">${COLUMNS.time}</th><th scope="col">${COLUMNS.tokens}</th></tr></thead>`);
+    expect(compact).not.toMatch(/href=|<svg|style=/);
+    expect(rowsOf(leaderboardFragment(report, { form: 'compact', limit: 1 }))).toHaveLength(1);
+    expect(rowsOf(leaderboardFragment(report, { form: 'compact', limit: 1 }))[0]).toContain('fake-a');
+    expect(rowsOf(leaderboardFragment(report, { form: 'compact', limit: 9 }))).toHaveLength(2);
+  });
+
+  it('gives the same report with nothing written, and the same refusals as a build', () => {
+    const res = set();
+    const out = join(dir(), 'site');
+    const built = buildReport({ results: res, out, preview: false, viewer: null }).report;
+    const parent = dir();
+    const before = files(res);
+    const loaded = loadReport({ results: res, preview: false, viewer: null, seams: { tempParent: parent } });
+    expect(loaded).toEqual(built);
+    expect(files(res)).toEqual(before);
+    expect(readdirSync(parent)).toEqual([]);
+    // From archives as from folders.
+    const arch = dir();
+    publishBatches([join(res, 'b')], arch);
+    expect(loadReport({ results: arch, preview: false, viewer: null })).toEqual(built);
+    // A gated record, an invalid record and an empty folder are refused in the build's own words.
+    const gated = results([good(), base]);
+    made.push(gated);
+    const refusal = (f: () => unknown) => { try { f(); } catch (e) { expect(e).toBeInstanceOf(SiteError); return (e as Error).message; } throw new Error('not refused'); };
+    expect(refusal(() => loadReport({ results: gated, preview: false, viewer: null }))).toBe(refusal(() => buildSite({ results: gated, out: join(dir(), 'site'), preview: false, viewer: null })));
+    expect(refusal(() => loadReport({ results: gated, preview: false, viewer: null }))).toMatch(/refused to build a publishable site[\s\S]*fake driver/);
+    const empty = dir();
+    expect(refusal(() => loadReport({ results: empty, preview: false, viewer: null }))).toMatch(/holds no run/);
+    const none = loadReport({ results: empty, preview: false, viewer: null, allowEmpty: true });
+    expect(none).toMatchObject({ empty: true, leaderboard: [], counts: { runs: 0, tasks: 0, configurations: 0 }, text: { tally: null, empty: { head: 'No results are published yet.' } } });
+    expect(leaderboardFragment(none, { form: 'full' })).toBe('');
+    expect(leaderboardFragment(none, { form: 'compact', limit: 4 })).toBe('');
+  });
+
+  it('sets every page in the layout it is given, with the content rules alone as its style sheet', () => {
+    const res = set();
+    putTimeline(res, stableStringify(timeline()));
+    const out = join(dir(), 'site');
+    const plain = join(dir(), 'site');
+    buildReport({ results: res, out, preview: false, viewer: null, layout: host });
+    buildSite({ results: res, out: plain, preview: false, viewer: null });
+    expect(files(out)).toEqual(files(plain));
+    const pages = htmlPages(out).filter(([f]) => f !== 'ugas-replay.html');
+    expect(pages.length).toBe(1 + 2 + 4);
+    for (const [f, html] of pages) {
+      const depth = f.split('/').length - 1;
+      expect(html, f).toContain(`data-root="${'../'.repeat(depth)}" data-depth="${depth}"`);
+      expect(html, f).toContain(`<link rel="stylesheet" href="${'../'.repeat(depth)}style.css"><script src="${'../'.repeat(depth)}site.js"></script>`);
+      expect(html, f).toMatch(/<header>HOST HEADER<\/header><main><div class="bench bench-col">\n[\s\S]*<p class="note colophon">Built from published result records\. These pages load nothing from another site\.<\/p>\n<\/div><\/main><footer>HOST FOOTER<\/footer>/);
+      // Nothing of the standalone frame is left, and the content is the plain layout's own.
+      expect(html, f).not.toMatch(/class="top"|class="brand"|class="foot"|pnpm bench:site/);
+      const own = readFileSync(join(plain, f), 'utf8');
+      const content = own.slice(own.indexOf('<main id="main">\n') + '<main id="main">\n'.length, own.indexOf('\n</main>'));
+      expect(html, f).toContain(content);
+    }
+    expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('<title>Results | Host</title>');
+    expect(readFileSync(join(out, 'tasks/fireball.html'), 'utf8')).toContain('<title>task fireball | Host</title>');
+    expect(readFileSync(join(out, 'style.css'), 'utf8')).toBe(CONTENT_STYLE);
+    expect(readFileSync(join(plain, 'style.css'), 'utf8')).toBe(STYLE);
+    expect(STYLE.endsWith(CONTENT_STYLE)).toBe(true);
+    expect(readFileSync(join(plain, 'index.html'), 'utf8')).toContain('<body class="bench">');
+    expect(PLAIN_LAYOUT.palette).toBe('own');
+    // A preview says so inside the content, whatever the frame.
+    const pre = join(dir(), 'site');
+    buildReport({ results: res, out: pre, preview: true, viewer: null, layout: host });
+    expect(readFileSync(join(pre, 'index.html'), 'utf8')).toContain(`<div class="bench bench-col">\n<p class="banner" role="note"><strong>${PREVIEW_BANNER}</strong></p>`);
+  });
+
+  it('keeps every content rule inside .bench and takes each colour from a variable the host sets', () => {
+    const css = CONTENT_STYLE.replace(/\/\*[\s\S]*?\*\//g, '');
+    // The selectors at the top level of the file: the tokens, then the one block every rule is nested in.
+    const top: string[] = [];
+    let depth = 0;
+    let from = 0;
+    for (let i = 0; i < css.length; i += 1) {
+      if (css[i] === '{') { if (depth === 0) top.push(css.slice(from, i).trim()); depth += 1; }
+      else if (css[i] === '}') { depth -= 1; if (depth === 0) from = i + 1; }
+    }
+    expect(depth).toBe(0);
+    expect(top).toEqual([':where(.bench)', '.bench']);
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|:root|prefers-color-scheme|(?:^|[\n,{}])\s*(?:html|body)\s*[{,]/);
+    // A selector that names the root element says where .bench stands under it.
+    for (const m of css.matchAll(/html\.js[^{,]*/g)) expect(m[0]).toMatch(/^html\.js & /);
+    const tokens = new Set([...css.slice(0, css.indexOf('}')).matchAll(/(--[a-z0-9-]+):/g)].map((m) => m[1]));
+    const used = new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]));
+    expect([...used].filter((v) => !tokens.has(v)).sort()).toEqual([...HOST_COLOURS].sort());
+    // The standalone site sets each of them, in both of its sets.
+    const own = STYLE.slice(0, STYLE.length - CONTENT_STYLE.length);
+    for (const v of HOST_COLOURS) expect(own.match(new RegExp(`${v}: `, 'g')), v).toHaveLength(2);
+  });
+
+  it('names repair only when the data holds a repair run, and splits a label only where its parts are', () => {
+    expect(introText({ authoring: 3, repair: 0 }).title).toBe('How well do coding agents write gameplay data?');
+    expect(introText({ authoring: 0, repair: 0 })).toEqual(introText({ authoring: 3, repair: 0 }));
+    expect(introText({ authoring: 3, repair: 0 }).intro).not.toMatch(/repair|fault|bug/);
+    expect(introText({ authoring: 3, repair: 2 }).title).toBe('How well do coding agents write and repair gameplay data?');
+    expect(introText({ authoring: 3, repair: 2 }).intro).toContain('In a repair task it gets a bug report and files with a fault instead, and fixes them.');
+    expect(introText({ authoring: 0, repair: 2 }).title).toBe('How well do coding agents repair gameplay data?');
+    expect(introText({ authoring: 0, repair: 2 }).intro).not.toContain('short brief');
+    const fixed = good();
+    fixed.run.repair = { of: 'fireball', broken: 'x' };
+    const res = results([good(), fixed]);
+    made.push(res);
+    const out = join(dir(), 'site');
+    const { report } = buildReport({ results: res, out, preview: false, viewer: null });
+    expect(report.kinds).toEqual({ authoring: 1, repair: 1 });
+    expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('<h1>How well do coding agents write and repair gameplay data?</h1>');
+    expect(readFileSync(join(build(results([good()])), 'index.html'), 'utf8')).toContain('<h1>How well do coding agents write gameplay data?</h1>');
+    // Words that tell two configurations apart come after the three parts; a label that is not made of its parts stays whole.
+    const parts = { model: 'm (effort low)', agent: 'claude-code 2.0.0', cap: '$1.50' };
+    expect(configView('m (effort low), claude-code 2.0.0, cost cap $1.50, protocol 2, no skills', parts)).toEqual({ label: 'm (effort low), claude-code 2.0.0, cost cap $1.50, protocol 2, no skills', model: 'm (effort low)', agent: 'claude-code 2.0.0', cap: '$1.50', extra: 'protocol 2, no skills', rest: 'claude-code 2.0.0, cost cap $1.50, protocol 2, no skills' });
+    expect(configView('m (effort low), claude-code 2.0.0, cost cap $1.50', parts)).toMatchObject({ extra: null, rest: 'claude-code 2.0.0, cost cap $1.50' });
+    expect(configView('a, b, c', parts)).toEqual({ label: 'a, b, c', model: 'a, b, c', agent: null, cap: null, extra: null, rest: null });
+    const hostile = good(HOSTILE);
+    const page = readFileSync(join(build(results([hostile])), 'index.html'), 'utf8');
+    expect(page).not.toContain('<script>alert');
+    expect(rowsOf(page)).toHaveLength(1);
   });
 });
