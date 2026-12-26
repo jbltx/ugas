@@ -72,6 +72,10 @@ if (existsSync(results)) {
       '--out',
       dest,
       '--allow-empty',
+      // In GitHub Actions, link the run pages to the complete published archives.
+      ...(process.env.GITHUB_REPOSITORY
+        ? ['--archives', `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/releases/tag/benchmark/results`]
+        : []),
     ],
     { stdio: 'inherit' },
   )

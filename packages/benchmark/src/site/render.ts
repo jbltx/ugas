@@ -605,7 +605,20 @@ ${table}
 </article>`;
 }
 
-export function runPage(ctx: PageContext, run: RunEntry, taskSlug: string, files: AgentFile[], filesNote: string | null, replays: ReplayRef[], caps: PageCaps = PAGE_CAPS, timeline: TimelineView = NO_TIMELINE): string {
+/** The one sentence that says which runs keep their replays, with a link to the published archives when the build knows where they are. */
+export function detailRule(archives: string | null): string {
+  return `<p class="note">Replays are kept for every failed run and for one passing run per task; the complete records are in the published archives${archives === null ? '' : ` (<a href="${esc(archives)}">download the archives</a>)`}.</p>`;
+}
+
+/**
+ * How much of a run its page shows. `full`: the charts and the replay links. `light`: the facts, the checks
+ * and the files only; `archives` is where the complete records are (or null when the build was not told).
+ */
+export type RunDetail = { kind: 'full'; archives: string | null } | { kind: 'light'; archives: string | null };
+export const FULL_DETAIL: RunDetail = { kind: 'full', archives: null };
+
+export function runPage(ctx: PageContext, run: RunEntry, taskSlug: string, files: AgentFile[], filesNote: string | null, replays: ReplayRef[], caps: PageCaps = PAGE_CAPS, timeline: TimelineView = NO_TIMELINE, detail: RunDetail = FULL_DETAIL): string {
+  const light = detail.kind === 'light';
   const r: ResultRecord = run.record;
   const checks = run.checks;
   const graded = gradedOf(r);
@@ -630,12 +643,19 @@ export function runPage(ctx: PageContext, run: RunEntry, taskSlug: string, files
   }).join('\n');
   const scenarios = r.grade.scenarios;
   const scenNote = scenarios.length > caps.scenarios ? `<p class="note">truncated: showing ${caps.scenarios} of ${scenarios.length} scenarios; ${scenarios.length - caps.scenarios} more not shown. The behaviour check count above covers every scenario.</p>\n` : '';
-  const views = scenarios.slice(0, caps.scenarios).map((s, i) => (i < MAX_PAGE_CHARTS ? scenarioView(s) : null));
-  const scen = scenNote + chartLegend(views.filter((v) => v !== null)) + scenarios.slice(0, caps.scenarios).map((s, i) => scenarioSection(ctx, s, caps, views[i])).join('\n');
+  const views = light ? [] : scenarios.slice(0, caps.scenarios).map((s, i) => (i < MAX_PAGE_CHARTS ? scenarioView(s) : null));
+  // A light page names each scenario's result and check counts; the checks themselves are in the published records.
+  const lightList = () => `<p class="note">This run keeps a short page: each scenario's result and check counts, with no chart, check table or replay.</p>\n<ul class="tight">${scenarios.slice(0, caps.scenarios).map((s) => {
+    const failing = s.checks.filter((c) => c.pass !== true).length;
+    return `<li><span class="result result-${s.pass ? 'pass' : 'fail'}">${s.pass ? 'pass' : 'fail'}</span> <bdi>${esc(bound(String(s.scenario), 200))}</bdi>: ${plural(s.checks.length, 'check')}, ${failing === 0 ? 'all passed' : `${failing} failed`}</li>`;
+  }).join('')}</ul>`;
+  const scen = scenarios.length === 0 ? '' : light ? scenNote + lightList() : scenNote + chartLegend(views.filter((v) => v !== null)) + scenarios.slice(0, caps.scenarios).map((s, i) => scenarioSection(ctx, s, caps, views[i])).join('\n');
   const noScenario = `<p class="empty-state">No scenario was played.${stopped !== null && stopped !== 'behaviour' ? ` The ${stopped} stage did not pass, and a stage after a failing one is not run.` : ''}</p>`;
-  const replayHtml = replays.length === 0 || replays.every((x) => x.href === null)
-    ? '<p>Replay: not available yet</p>'
-    : `<ul>${replays.map((x) => `<li>${bdi(x.scenario, 200)}: ${x.href === null ? 'not available yet' : `<a href="${esc(x.href)}">Replay this scenario</a>`}</li>`).join('')}</ul>`;
+  const replayHtml = light
+    ? `<p>Replay: not kept for this run.</p>${detailRule(detail.archives)}`
+    : replays.length === 0 || replays.every((x) => x.href === null)
+    ? `<p>Replay: not available yet</p>${detailRule(detail.archives)}`
+    : `${detailRule(detail.archives)}<ul>${replays.map((x) => `<li>${bdi(x.scenario, 200)}: ${x.href === null ? 'not available yet' : `<a href="${esc(x.href)}">Replay this scenario</a>`}</li>`).join('')}</ul>`;
   const fileHtml = files.map((f) => `<details class="file"${files.length <= 3 ? ' open' : ''}><summary><code>${t(f.rel, 300)}</code></summary>${f.note ? `<p class="note">${esc(f.note)}</p>` : ''}${f.text === null ? '' : codeBlock(f.rel, f.text)}</details>`).join('\n');
   const flags = run.flags.length === 0 ? '<p>None.</p>' : `<ul class="tight">${run.flags.map((f) => `<li>${t(f)}</li>`).join('')}</ul>`;
   const unexpected = r.run.context?.unexpected ?? [];
@@ -661,7 +681,7 @@ ${stages}
 </section>
 <section>
 <h2 id="timeline">What the agent did</h2>
-${timelineSection(timeline)}
+${light ? '<p>Not shown for this run. Its timeline is in the published records.</p>' : timelineSection(timeline)}
 </section>
 <section>
 <h2 id="behaviour">Behaviour checks</h2>
