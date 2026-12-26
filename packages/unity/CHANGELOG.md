@@ -67,6 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The importer now binds a controller's attribute sets and startup effects by name, as it binds its abilities.
   A definition in the same file is bound at import. Others are bound with `GameplayControllerConfig.BindNames`,
   which returns the names it could not resolve.
+- The test project moved to `ci/UnityProject~`, so Unity no longer imports it as part of the package. This
+  stops the "infinite import loop" error and the duplicate asset GUIDs in the test project.
 
 ### Changed (breaking)
 

@@ -92,16 +92,16 @@ if [ "${UGAS_ROUNDTRIP:-0}" = 1 ]; then
 fi
 
 cd "$repo"
-# The run's cleanup reverts and removes everything under ci/UnityProject, so refuse to start over local changes.
-if [ -n "$(git status --porcelain --untracked-files=all -- ci/UnityProject)" ]; then
-  echo "ci/UnityProject has local changes; commit or stash them first:" >&2
-  git status --short --untracked-files=all -- ci/UnityProject >&2
+# The run's cleanup reverts and removes everything under ci/UnityProject~, so refuse to start over local changes.
+if [ -n "$(git status --porcelain --untracked-files=all -- "ci/UnityProject~")" ]; then
+  echo "ci/UnityProject~ has local changes; commit or stash them first:" >&2
+  git status --short --untracked-files=all -- "ci/UnityProject~" >&2
   exit 3
 fi
-"$unity" -runTests -batchmode -projectPath ci/UnityProject -testPlatform EditMode \
+"$unity" -runTests -batchmode -projectPath "ci/UnityProject~" -testPlatform EditMode \
   -testCategory "$categories" -testResults "$out_dir/editmode.xml" -logFile "$out_dir/unity.log"
 unity_status=$?
-git checkout -- ci/UnityProject && git clean -fdq ci/UnityProject
+git checkout -- "ci/UnityProject~" && git clean -fdq "ci/UnityProject~"
 
 grep -o '<test-run[^>]*>' "$out_dir/editmode.xml" 2>/dev/null | grep -o 'total="[0-9]*" passed="[0-9]*" failed="[0-9]*" inconclusive="[0-9]*" skipped="[0-9]*"'
 if [ ! -f "$UGAS_OBSERVED_OUT" ]; then
