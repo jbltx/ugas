@@ -1423,5 +1423,66 @@ namespace Jbltx.Ugas.Tests.Editor
             Assert.That(refused, Is.Not.Null, "a capture during a region entry is refused");
             Assert.That(flashed, Is.True, "the refused capture did not close the instant");
         }
+        // #385: a direct Base Value write leaves the Current Value to the next recalculation; a capture brings it up to date.
+        private static AttributeState Health(GCSnapshot s) => s.Attributes.Find(x => x.Name == "Health");
+
+        private static string Values(WorldSave save)
+        {
+            var parts = new List<string>();
+            foreach (var i in save.Instances)
+                foreach (var x in i.Snapshot.Attributes) parts.Add($"{i.InstanceId}.{x.Name}={x.BaseValue}/{x.CurrentValue}");
+            return string.Join(",", parts);
+        }
+
+        [Test]
+        public void ACaptureRightAfterABaseValueWriteRoundTrips()
+        {
+            var clock = new UgasWorld();
+            var scene = Setup(clock, new UgasSpatialWorld());
+            scene.Instance("a").SetBaseValue("Health", 40f);
+
+            var save = scene.CaptureWorld();
+            var h = Health(save.Instances.Find(i => i.InstanceId == "a").Snapshot);
+            Assert.That(h.BaseValue, Is.EqualTo(40f));
+            Assert.That(h.CurrentValue, Is.EqualTo(40f));
+
+            var next = Load(save, scene, clock);
+            Assert.That(next.Instance("a").GetCurrentValue("Health"), Is.EqualTo(40f));
+            Assert.That(Values(next.CaptureWorld()), Is.EqualTo(Values(save)), "capture, load, capture gives the same values");
+        }
+
+        [Test]
+        public void ACaptureRightAfterABaseValueWriteUnderAModifierRoundTrips()
+        {
+            var clock = new UgasWorld();
+            var scene = Setup(clock, new UgasSpatialWorld());
+            var a = scene.Instance("a");
+            a.ApplyEffect(_buff);
+            a.SetBaseValue("Health", 40f);
+
+            var save = scene.CaptureWorld();
+            var h = Health(save.Instances.Find(i => i.InstanceId == "a").Snapshot);
+            Assert.That(h.CurrentValue, Is.EqualTo(45f));
+
+            var next = Load(save, scene, clock);
+            Assert.That(next.Instance("a").GetCurrentValue("Health"), Is.EqualTo(45f));
+            Assert.That(Values(next.CaptureWorld()), Is.EqualTo(Values(save)));
+        }
+
+        [Test]
+        public void ASnapshotRightAfterABaseValueWriteRoundTrips()
+        {
+            var clock = new UgasWorld();
+            var scene = Setup(clock, new UgasSpatialWorld());
+            var a = scene.Instance("a");
+            a.ApplyEffect(_buff);
+            a.AddToBaseValue("Health", -20f);
+            float expected = a.GetBaseValue("Health") + 5f;
+
+            var snapshot = a.CaptureSnapshot();
+            Assert.That(Health(snapshot).CurrentValue, Is.EqualTo(expected));
+            Assert.DoesNotThrow(() => a.RestoreSnapshot(snapshot));
+            Assert.That(a.GetCurrentValue("Health"), Is.EqualTo(expected));
+        }
     }
 }
