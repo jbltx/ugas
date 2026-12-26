@@ -5,7 +5,9 @@ import { homedir, tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { writeArchive } from '../src/site/archive.ts';
+import { publishBatches } from '../src/site/publish.ts';
 import { loadUgasJsPlayer } from '../src/players/ugas-js.ts';
 import { stableStringify, validateResult, type ResultRecord, type SkillsLockRecord } from '../src/result.ts';
 import { FakeDriver } from '../src/runner/fake.ts';
@@ -2605,5 +2607,46 @@ describe('the index says what a run is before it counts them', () => {
     // No label is strung together with middle dots, and no link or label ends in an arrow.
     for (const [f, page] of htmlPages(out)) expect(page, f).not.toMatch(/ · |→|—/);
     expect(configKey(good())).toBe('fake-a, claude-code 1.0.0');
+  });
+});
+
+describe('published archives', () => {
+  const made: string[] = [];
+  afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true }); });
+  const dir = () => { const d = tmp('ugas-site-archive-'); made.push(d); return d; };
+
+  it('builds from <batch>.tar.gz exactly as from the batch folder, and removes its temp folder', () => {
+    const res = results([good(), failed(good('fake-b'))]);
+    made.push(res);
+    const arch = dir();
+    publishBatches([join(res, 'b')], arch);
+    const parent = dir();
+    const fromDir = build(res);
+    const fromArchive = join(dir(), 'site');
+    buildSite({ results: arch, out: fromArchive, preview: false, viewer: null, seams: { tempParent: parent } });
+    expect(files(fromArchive)).toEqual(files(fromDir));
+    expect(readFileSync(join(fromArchive, 'data.json'), 'utf8')).toBe(readFileSync(join(fromDir, 'data.json'), 'utf8'));
+    expect(readdirSync(parent)).toEqual([]);
+    const replay = files(fromArchive).find((f) => f.startsWith('replays/'))!;
+    const text = readFileSync(join(fromArchive, replay), 'utf8');
+    expect(text).not.toContain('\n');
+    expect(Object.keys(JSON.parse(text))).not.toContain('states');
+  });
+
+  it('refuses a bad archive, writes nothing and still removes its temp folder', () => {
+    const arch = dir();
+    writeFileSync(join(arch, 'b.tar.gz'), writeArchive([{ path: 'b/../evil', bytes: Buffer.from('x') }]));
+    const parent = dir();
+    const out = join(dir(), 'site');
+    expect(() => buildSite({ results: arch, out, preview: false, viewer: null, seams: { tempParent: parent } })).toThrow(/"\.\." part/);
+    expect(existsSync(out)).toBe(false);
+    expect(readdirSync(parent)).toEqual([]);
+  });
+
+  it('refuses a batch given both as a folder and as an archive', () => {
+    const res = results([good()]);
+    made.push(res);
+    publishBatches([join(res, 'b')], res);
+    expect(() => build(res)).toThrow(/batch b is given twice/);
   });
 });

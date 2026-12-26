@@ -313,6 +313,11 @@ function sortKeys(value: unknown): unknown {
   return value;
 }
 
+/** JSON with sorted object keys and no whitespace: what the results site writes. */
+export function compactStringify(value: unknown): string {
+  return JSON.stringify(sortKeys(value));
+}
+
 /** JSON with sorted object keys, 2-space indent and a trailing newline, so saved records diff cleanly. */
 export function stableStringify(value: unknown): string {
   return `${JSON.stringify(sortKeys(value), null, 2)}\n`;

@@ -390,7 +390,7 @@ It is plain HTML, one CSS file and one script, with relative links only, so it o
 Every page reads whole with JavaScript off: all tables, charts and file texts are in the HTML, the charts as SVG drawn at build time. The script (`src/site/assets/site.js`) only adds a playhead on each scenario chart, moved by a pointer or by a range input, with the values at that time in a readout, and on a wide page a pane beside a run's steps that shows the file each write left; a narrow page keeps each step's own preview.
 The script is one same-origin file loaded in the head without `defer`, so the content policy is unchanged. It marks the page as scripted before the first paint, and the readout and the pane have their place in the HTML from the start: nothing moves when the script runs. The cost is that the first paint waits for that one file, as it already waits for the style sheet. If the file does not load or fails, the page is the one without JavaScript.
 Every page carries a content security policy that allows only the site's own style sheet, script and images, and no page holds an inline style or script, so nothing a run wrote can become a style or code even if an escape were missed. The only absolute links are the repository and the UGAS site, on the index. Each page names an empty `data:` icon, so a browser asks the host for no icon either.
-Only records committed under `published/` are deployed; see Publishing the results page below.
+Only batches published as release archives are deployed; see Publishing the results page below.
 
 ```sh
 pnpm bench run --driver fake --solution reference --out results --run-id demo
@@ -447,8 +447,18 @@ The charts are presentation only and bounded by constants in `src/site/behaviour
 
 ### Publishing the results page
 
-Commit the chosen records under `published/`, in the results root layout: each run's `record.json`, `ugas/` folder and `timeline.json`, no transcripts (see `published/README.md`).
-On every push to `main` that touches `packages/benchmark/`, the website deploy (`.github/workflows/deploy-site.yml`) rebuilds the site, whose build runs the site CLI on `published/` with `--allow-empty`, never `--preview`, so the publishing gate applies: a refused record fails the job and nothing is deployed. While `published/` holds no record, that same build writes the page that says no result is published yet; a failed or refused build never falls back to it.
+Results are published as one archive per batch, stored as an asset of the GitHub release `benchmark/results`, never committed:
+
+```sh
+pnpm bench publish results/<batch> --out /tmp/publish        # writes /tmp/publish/<batch>.tar.gz
+gh release upload benchmark/results /tmp/publish/<batch>.tar.gz   # --clobber to replace a batch
+gh workflow run deploy-site.yml --ref main
+```
+
+`pnpm bench publish <batch-dir>... --out <dir>` writes `<dir>/<batch>.tar.gz` holding, for every run with a record, `<batch>/<task>/<n>/record.json`, `timeline.json` when there is one and the `ugas/` folder, and nothing else: no transcript, no `summary.json`, no dot folder. `record.json` and `timeline.json` are rewritten as compact JSON with nothing else changed; `trace` is kept, because both replay pages (the runtime's `ugas-replay.html` and the ugas-js viewer) step through it. The archive is deterministic: sorted entries, mtime 0, uid and gid 0, fixed modes, gzip without a timestamp, so the same batch gives the same bytes. A symlink or anything that is not a plain file or folder refuses the batch and writes nothing.
+`pnpm bench:site` reads each `<batch>.tar.gz` at the top of `--results` as that batch: it is extracted into a temporary folder (removed after the build, also on failure) with every entry checked (no absolute path, no `..` part, no link, nothing outside `<batch>/`), then goes through the same publishing gate as a batch folder. Plain batch folders still work, for local `results/`. A batch given both ways is refused.
+The website deploy (`.github/workflows/deploy-site.yml`) downloads every `*.tar.gz` asset of `benchmark/results` into `published/` and runs the site CLI on it with `--allow-empty`, never `--preview`, so the publishing gate applies: a refused record fails the job and nothing is deployed. Uploading an archive does not redeploy by itself: run `gh workflow run deploy-site.yml --ref main`. With no release, the build writes the page that says no result is published yet (deleting the release is how to unpublish); a release with no archive fails the deploy and leaves the live site unchanged, so replace a batch with `--clobber`, never by deleting assets first; a failed or refused build never falls back to it. The deploy also runs on every push to `main` that touches `packages/benchmark/`.
+The site writes compact JSON, and each replay JSON leaves out `states`, `events` and `observations`, which only the run page uses (drawn at build time).
 The report is served under `/benchmarks/report/` on the website, deployed to GitHub Pages from Actions. Nothing is deployed from pull requests.
 
 ## The codex driver

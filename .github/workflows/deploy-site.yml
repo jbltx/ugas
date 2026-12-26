@@ -59,6 +59,35 @@ jobs:
             echo "${VERSION} ${DATE}" >> "${RUNNER_TEMP}/dates.txt"
           done < "${RUNNER_TEMP}/releases.txt"
 
+      # Published benchmark batches are assets of the release `benchmark/results`
+      # (its tag has a `/`, so the spec release listing above and the release
+      # workflows skip it). No release, or no archive, builds the report with no result.
+      - name: Download the published benchmark results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # No release: nothing is published yet (or it was deleted on purpose to unpublish), so the
+          # build writes the empty report. A release with no archive is a mistake (assets deleted
+          # before a replacement): fail and leave the live site as it is. Any other API error fails.
+          # To replace a batch, use gh release upload ... --clobber; never delete assets first.
+          TAG="benchmark/results"
+          if ! COUNT="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json assets \
+              --jq '[.assets[].name | select(endswith(".tar.gz"))] | length' 2> "${RUNNER_TEMP}/bench-release.err")"; then
+            if grep -q "release not found" "${RUNNER_TEMP}/bench-release.err"; then
+              echo "No ${TAG} release: the report says no result is published yet."
+              exit 0
+            fi
+            cat "${RUNNER_TEMP}/bench-release.err" >&2
+            exit 1
+          fi
+          if [ "${COUNT}" -eq 0 ]; then
+            echo "::error::The ${TAG} release has no .tar.gz archive; the live site is unchanged. Upload an archive, or delete the release to unpublish."
+            exit 1
+          fi
+          gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" \
+            --pattern "*.tar.gz" --dir packages/benchmark/published
+
       - name: Set up Node.js for the website
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:

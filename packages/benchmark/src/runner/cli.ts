@@ -1,6 +1,7 @@
 // pnpm bench run --driver fake --solution reference|broken/<id> [--task <id>...]
 // pnpm bench run --driver claude-code --model <id>... [--effort <level>] [--repeat <n>] [--task <id>...] --skills-dir <dir> | --no-skills --max-cost-usd <amount> --allow-model-runs
 // pnpm bench run --driver codex ... as claude-code, with --codex-bin <path>; refused until calibrated, except one --calibration-run
+// pnpm bench publish <batch-dir>... --out <dir> (see site/publish.ts)
 // pnpm bench preflight [--driver claude-code|codex] [--skills-dir <dir> | --no-skills | --closed-book] [--runs-dir <dir>]
 // Exit status: see isRunnerFailure in run.ts and the README. 0 when every run started and was recorded
 // (whatever the grades), 1 when a run failed to run or threw, 2 on usage or guard refusal.
@@ -32,12 +33,14 @@ import { checkpoint, exitStatus, installInterruptHandlers, releaseAll } from './
 import { platformRefusal } from './platform.ts';
 import { CODEX_NETWORK_FILE, NETWORK_FLAG, NETWORK_MODES, type NetworkMode } from './network.ts';
 import { layoutNameProblem } from './layout.ts';
+import { publishCommand } from '../site/publish.ts';
 import { envPathProblems, userPathProblem } from './user-paths.ts';
 
 const USAGE = `usage:
   pnpm bench run --driver fake --solution reference|broken/<id> [--task <id>...] [options]
   pnpm bench run --driver claude-code --model <id>... [--effort <level>] [--repeat <n>] [--task <id>...] --skills-dir <dir> [--unlocked-skills] | --no-skills | --closed-book [${UNSANDBOXED_FLAG} | ${NETWORK_FLAG} proxied|open] --protect <spec-checkout> ${COST_FLAG} <amount> ${ALLOW_FLAG} [options]
   pnpm bench run --driver codex --model <id> [--effort <level>] --task <id> --skills-dir <dir> | --no-skills | --closed-book [${NETWORK_FLAG} proxied] --protect <spec-checkout> ${COST_FLAG} <amount> ${ALLOW_FLAG} ${CALIBRATION_FLAG} [--codex-bin <path>] [options]
+  pnpm bench publish <batch-dir>... --out <dir>
   pnpm bench preflight [--driver claude-code|codex] [--skills-dir <dir> | --no-skills | --closed-book] [--runs-dir <dir>] [--protect <dir>...] [--claude-bin <path>] [--codex-bin <path>] [${BUILTINS_FLAG} <file>] [${NETWORK_FLAG} proxied|open]
 options: --dry-run --keep-workdirs --runs-dir <dir> --out <dir> --run-id <id> --timeout-min <n> --protect <dir>... --claude-bin <path> --codex-bin <path>`;
 
@@ -71,6 +74,7 @@ const CLOSED_BOOK_LINE = 'closed book: no skills, and the spec site is not reach
 // (see `startTracked`), so a signal from then on stops its group and ends on the single exit path below.
 async function main(): Promise<number> {
   const [command, ...rest] = process.argv.slice(2);
+  if (command === 'publish') return publishCommand(rest);
   const single: Record<string, string> = {};
   const multi: Record<string, string[]> = {};
   const flags = new Set<string>();
