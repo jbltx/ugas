@@ -137,7 +137,8 @@ namespace Jbltx.Ugas.Runtime
 
         // The configuration this GC was bootstrapped from; a value probe (§14.4 step 6) is made from it.
         private GameplayControllerConfig _bootConfig;
-        // Set on a value probe: the GC whose load it evaluates. A probe touches no region and reads no other GC.
+        // Set on a value probe: the GC whose load it evaluates. A probe holds the generated effects of the regions its
+        // document lists, touches no region and reads no other GC.
         private UgasController _probeOf;
         private Dictionary<string, float> _valuesAtDestroy;
 
@@ -2566,8 +2567,6 @@ namespace Jbltx.Ugas.Runtime
             }
         }
 
-        // The Current Values `snapshot` restores to, by attribute name, from a value probe; each CurrentValue copy of
-        // the snapshot is set to them. A snapshot with region memberships keeps its copies: the probe joins no region.
         private static bool SameValues(Dictionary<string, float> a, Dictionary<string, float> b)
         {
             if (a.Count != b.Count) return false;
@@ -2575,6 +2574,8 @@ namespace Jbltx.Ugas.Runtime
             return true;
         }
 
+        // The Current Values `snapshot` restores to, by attribute name, from a value probe; each CurrentValue copy of
+        // the snapshot is set to them, also when it lists regions: the probe holds their generated effects.
         private Dictionary<string, float> ProbeCurrentValues(GCSnapshot snapshot)
         {
             return WithProbe(snapshot, probe =>
@@ -2589,7 +2590,6 @@ namespace Jbltx.Ugas.Runtime
                     else attr = probe.FindAttribute(a.Name);
                     if (attr == null) continue;
                     if (!byName.ContainsKey(a.Name)) byName[a.Name] = probe.GetCurrentValue(a.Name);
-                    if (snapshot.Regions.Count > 0) continue;
                     a.CurrentValue = attr.CurrentValue;
                     attrs[i] = a;
                 }
@@ -3075,7 +3075,9 @@ namespace Jbltx.Ugas.Runtime
                 }
 
                 // 4 (memberships). The GC is a member of the regions the snapshot lists, and of no other (§14.4 step 4).
+                // A value probe holds what those memberships generate and leaves the regions as they are.
                 if (_probeOf == null) RestoreRegionMemberships(snapshot);
+                else GenerateRegionEffectsOnProbe(snapshot);
 
                 // 3b. Re-grant the directly-granted (loose) tags (§14.2 / §14.4) — lifecycle, class, faction,
                 // quest flags. Effect-granted tags already returned via step 2; these are the disjoint remainder.
@@ -3200,6 +3202,18 @@ namespace Jbltx.Ugas.Runtime
                 catch (Exception e) { first ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e); }
             }
             first?.Throw();
+        }
+
+        // §14.4 step 4 on a value probe: it holds the generated GrantedTags effect of each region its document lists,
+        // as a member does, so its values are those of the restored member. The regions are not touched: they take no
+        // occupant and track no instance of the probe, so nothing of it is left in them when it ends.
+        private void GenerateRegionEffectsOnProbe(GCSnapshot snapshot)
+        {
+            foreach (var m in snapshot.Regions)
+            {
+                var effect = m.Region?.GrantedTagsEffect;
+                if (effect != null) _effects.RestoreGenerated(effect, _instanceId, new List<long>());
+            }
         }
 
         // ---- IUgasRuntime ----
@@ -4139,35 +4153,117 @@ namespace Jbltx.Ugas.Runtime
         // §14.4 step 6: each restored Current Value is compared with the document's CurrentValue copy, where it has one;
         // a difference above the value tolerance refuses the load (value-mismatch) and nothing changes. The values are
         // those of a throwaway GC, inactive and in a world of its own, that restores the document and is then ended
-        // silently: no event, cue or observer of this GC or its world runs. No copy is compared when a record makes a
-        // late Source read of another GC that exists, captures from one at the load (its values now are not those
-        // of the capture), nor when the document lists regions, whose generated effects the probe does not join.
+        // silently: no event, cue or observer of this GC or its world runs. It holds the generated effects of the
+        // regions the document lists, so a document that lists regions is checked like any other. No copy is compared
+        // when a record makes a late Source read of another GC that exists or captures from one at the load (its
+        // values now are not those of the capture), nor when a record takes a Snapshot capture at the load.
         private void ValidateCurrentValues(GCSnapshot snapshot)
         {
-            bool anyCopy = false;
-            foreach (var a in snapshot.Attributes) if (a.CurrentValue.HasValue) { anyCopy = true; break; }
-            if (!anyCopy || snapshot.Regions.Count > 0) return;
+            if (!HasCopies(snapshot)) return;
             foreach (var r in snapshot.ActiveEffects)
-                if (r.Effect != null && r.InstigatorIsOther && r.Source is UgasController c && c.Exists
+            {
+                if (r.Effect == null) continue;
+                if (r.InstigatorIsOther && r.Source is UgasController c && c.Exists
                     && (HasLateSourceReads(r.Effect, this) || r.CapturedMagnitudes == null))
                     return;
+                if (TakesACaptureAtLoad(r)) return;
+            }
 
             WithProbe(snapshot, probe =>
             {
-                foreach (var a in snapshot.Attributes)
-                {
-                    if (!a.CurrentValue.HasValue) continue;
-                    RuntimeAttribute attr = null;
-                    if (a.Set != null) { if (probe._sets.TryGetValue(a.Set, out var s)) s.TryGet(a.Name, out attr); }
-                    else attr = probe.FindAttribute(a.Name);
-                    if (attr == null) continue;
-                    float expected = a.CurrentValue.Value;
-                    if (Mathf.Abs(attr.CurrentValue - expected) > ValueTolerance * Mathf.Max(1f, Mathf.Abs(expected)))
-                        throw new SnapshotRefusedException("value-mismatch",
-                            $"Snapshot has Current Value {expected} for '{a.Name}'; its restored state gives {attr.CurrentValue} (§14.4 step 6, §14.4.1).");
-                }
+                CompareCopies(snapshot, probe, null);
                 return true;
             });
+        }
+
+        private static bool HasCopies(GCSnapshot snapshot)
+        {
+            foreach (var a in snapshot.Attributes) if (a.CurrentValue.HasValue) return true;
+            return false;
+        }
+
+        // A Snapshot magnitude whose captured value the record does not carry (an older document) is captured again
+        // when the restore ends, from the values of the load, not those of its application: what the document
+        // restores does not give the value its copies were written with, so they are not compared.
+        private static bool TakesACaptureAtLoad(in ActiveEffectRecord r)
+        {
+            var e = r.Effect;
+            if (e == null) return false;
+            bool periodic = e.IsPeriodic;
+            var mods = e.Modifiers;
+            for (int m = 0; m < mods.Count; m++)
+            {
+                var mag = mods[m].Magnitude;
+                if (mag.Type != MagnitudeType.AttributeBased || !mag.Snapshot || !IsHeldAsCurrentValue(mods[m].Operation, periodic)) continue;
+                if (r.CapturedMagnitudes == null || m >= r.CapturedMagnitudes.Length || float.IsNaN(r.CapturedMagnitudes[m])) return true;
+            }
+            return false;
+        }
+
+        // §14.4 step 6: the CurrentValue copies of `snapshot` against the Current Values of `restored`, a GC that
+        // restored it. `instance` names the snapshot in a world save; null for a lone snapshot.
+        private static void CompareCopies(GCSnapshot snapshot, UgasController restored, string instance)
+        {
+            foreach (var a in snapshot.Attributes)
+            {
+                if (!a.CurrentValue.HasValue) continue;
+                RuntimeAttribute attr = null;
+                if (a.Set != null) { if (restored._sets.TryGetValue(a.Set, out var s)) s.TryGet(a.Name, out attr); }
+                else attr = restored.FindAttribute(a.Name);
+                if (attr == null) continue;
+                float expected = a.CurrentValue.Value;
+                if (Mathf.Abs(attr.CurrentValue - expected) > ValueTolerance * Mathf.Max(1f, Mathf.Abs(expected)))
+                    throw new SnapshotRefusedException("value-mismatch", instance == null
+                        ? $"Snapshot has Current Value {expected} for '{a.Name}'; its restored state gives {attr.CurrentValue} (§14.4 step 6, §14.4.1)."
+                        : $"World save entry '{instance}' has Current Value {expected} for '{a.Name}'; the restored world gives {attr.CurrentValue} (§14.4 step 6, §14.4.1, §14.6).");
+            }
+        }
+
+        /// <summary>
+        /// §14.4 step 6 at a world load (§14.6): the <c>CurrentValue</c> copies of every snapshot of the save are compared
+        /// with the whole restored world, not snapshot by snapshot: <paramref name="restored"/> are the instances the
+        /// load created and restored apart from the world, every one of them, with their instigators bound to each
+        /// other, so a copy that reads an instance listed later is checked against that instance as restored. A
+        /// difference above the value tolerance refuses the load (<c>value-mismatch</c>). Nothing is changed and
+        /// nothing is raised: the values are read as they stand.
+        /// </summary>
+        /// <remarks>
+        /// No copy of the save is compared when a record's value reads something the save does not restore: a late
+        /// <c>Source</c> read of a GC that exists and is not an instance of the save (§14.4 step 6, §14.6 rule 8) or of
+        /// a source that is no GC, and a Snapshot capture the record does not carry, which is taken at the load.
+        /// </remarks>
+        /// <param name="restored">The instances of the save, restored, in the order of its <c>Instances</c>.</param>
+        /// <param name="documents">The snapshot of each instance as the save holds it, with its copies.</param>
+        /// <param name="loaded">The snapshot each instance was restored from: its instigators bound to <paramref name="restored"/>.</param>
+        internal static void ValidateWorldCurrentValues(IReadOnlyList<UgasController> restored,
+            IReadOnlyList<GCSnapshot> documents, IReadOnlyList<GCSnapshot> loaded)
+        {
+            bool anyCopy = false;
+            for (int i = 0; i < documents.Count && !anyCopy; i++) anyCopy = HasCopies(documents[i]);
+            if (!anyCopy) return;
+
+            var inSave = new HashSet<UgasController>(restored);
+            for (int i = 0; i < restored.Count; i++)
+            {
+                // A source that is no GC is not an instigator a save names: the load bound the record to its own
+                // instance in its place, so what it read at the capture is not restored.
+                foreach (var r in documents[i].ActiveEffects)
+                    if (r.Effect != null && !r.NoInstigator && !r.InstigatorIsOther && r.Source != null && !(r.Source is UgasController)
+                        && HasLateSourceReads(r.Effect, restored[i]))
+                        return;
+                foreach (var r in loaded[i].ActiveEffects)
+                {
+                    if (r.Effect == null) continue;
+                    if (TakesACaptureAtLoad(r)) return;
+                    // What the restore bound the record to: an instance of the save, a GC outside it that exists, the
+                    // kept values of one that does not, or nothing.
+                    var source = RestoredSource(r);
+                    bool outside = source is UgasController c ? !inSave.Contains(c) : source != null && !(source is KeptSourceValues);
+                    if (outside && HasLateSourceReads(r.Effect, restored[i])) return;
+                }
+            }
+            for (int i = 0; i < restored.Count; i++)
+                CompareCopies(documents[i], restored[i], documents[i].OwnerActorId ?? restored[i].name);
         }
 
         // Runs `read` on a value probe of this GC (§14.4 step 6): a throwaway GC, inactive and in a world of its own,
