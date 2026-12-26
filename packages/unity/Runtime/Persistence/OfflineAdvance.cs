@@ -62,6 +62,19 @@ namespace Jbltx.Ugas.Persistence
     }
 
     /// <summary>
+    /// The work of one offline advance, counted for the tests, and the switch that makes an advance process every
+    /// instant one by one: the plain run the batched counts are compared with.
+    /// </summary>
+    internal sealed class AdvanceWork
+    {
+        /// <summary>True: no count is taken at once. Every instant is processed as live play processes it.</summary>
+        public bool StepOnly;
+
+        /// <summary>Instants processed one by one.</summary>
+        public long Instants;
+    }
+
+    /// <summary>
     /// Offline duration advancement (SPEC §14.5): advances a saved document by the time that passed between the save and
     /// the load, before the load. The advanced document is what a capture would write of a world loaded from the document
     /// and run for <c>elapsed</c> with no call from the host, except that no periodic execution is performed: each is
@@ -92,7 +105,12 @@ namespace Jbltx.Ugas.Persistence
         /// <exception cref="SnapshotRefusedException">The document fails the check of §14.4.1 (except
         /// <c>value-mismatch</c> and <c>dependency-cycle</c>). A lone snapshot does not say which GC it is for, so its
         /// owner, the attributes that GC registers and the regions of its world are not checked: the load checks them.</exception>
-        public static GCSnapshot Advance(GCSnapshot snapshot, double elapsed, double? timestamp, out MissedEvents missed, Func<string, bool> knownEffect)
+        public static GCSnapshot Advance(GCSnapshot snapshot, double elapsed, double? timestamp, out MissedEvents missed, Func<string, bool> knownEffect) =>
+            Advance(snapshot, elapsed, timestamp, out missed, knownEffect, null);
+
+        // The advance of a lone snapshot, with its work counted when `work` is given.
+        internal static GCSnapshot Advance(GCSnapshot snapshot, double elapsed, double? timestamp, out MissedEvents missed, Func<string, bool> knownEffect,
+            AdvanceWork work)
         {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
             if (knownEffect == null) throw new ArgumentNullException(nameof(knownEffect));
@@ -101,7 +119,7 @@ namespace Jbltx.Ugas.Persistence
             var copy = Clone(snapshot);
             missed = new MissedEvents();
             if (elapsed == 0) return copy;
-            Run(new List<GCSnapshot> { copy }, worldSave: false, elapsed, origin: 0.0, timestamp, missed, knownEffect);
+            Run(new List<GCSnapshot> { copy }, worldSave: false, elapsed, origin: 0.0, timestamp, missed, knownEffect, work);
             return copy;
         }
 
@@ -130,7 +148,7 @@ namespace Jbltx.Ugas.Persistence
             if (knownEffect == null) throw new ArgumentNullException(nameof(knownEffect));
             if (scene != null && !string.IsNullOrEmpty(save.Scene) && LoadedScene.SceneNameOfDefinition(scene) != save.Scene)
                 throw new ArgumentException($"World save names scene '{save.Scene}'; the scene given is '{LoadedScene.SceneNameOfDefinition(scene)}' (§14.5).", nameof(scene));
-            return Advance(save, elapsed, timestamp, n => scene, configurations, out missed, knownEffect);
+            return Advance(save, elapsed, timestamp, n => scene, configurations, out missed, knownEffect, null);
         }
 
         /// <summary>
@@ -139,7 +157,12 @@ namespace Jbltx.Ugas.Persistence
         /// <param name="scenes">The scene definition of a scene name, or null when the data has none
         /// (refused as <c>unknown-reference</c>).</param>
         public static WorldSave Advance(WorldSave save, double elapsed, double? timestamp, Func<string, SceneDefinition> scenes,
-            Func<string, GameplayControllerConfig> configurations, out MissedEvents missed, Func<string, bool> knownEffect)
+            Func<string, GameplayControllerConfig> configurations, out MissedEvents missed, Func<string, bool> knownEffect) =>
+            Advance(save, elapsed, timestamp, scenes, configurations, out missed, knownEffect, null);
+
+        // The advance of a world save, with its work counted when `work` is given.
+        internal static WorldSave Advance(WorldSave save, double elapsed, double? timestamp, Func<string, SceneDefinition> scenes,
+            Func<string, GameplayControllerConfig> configurations, out MissedEvents missed, Func<string, bool> knownEffect, AdvanceWork work)
         {
             if (save == null) throw new ArgumentNullException(nameof(save));
             if (scenes == null) throw new ArgumentNullException(nameof(scenes));
@@ -172,7 +195,7 @@ namespace Jbltx.Ugas.Persistence
             double clock = save.Time + elapsed;
             if (double.IsInfinity(clock))
                 throw new ArgumentOutOfRangeException(nameof(elapsed), elapsed, $"World save Time {save.Time} advanced by {elapsed} is not a finite clock (§14.5, §14.6).");
-            Run(snapshots, worldSave: true, elapsed, origin: save.Time, timestamp, missed, knownEffect);
+            Run(snapshots, worldSave: true, elapsed, origin: save.Time, timestamp, missed, knownEffect, work);
             copy.Time = clock;
             copy.CaptureTimestamp = timestamp;
             return copy;
@@ -306,8 +329,9 @@ namespace Jbltx.Ugas.Persistence
         }
 
         private static void Run(List<GCSnapshot> snapshots, bool worldSave, double elapsed, double origin, double? timestamp, MissedEvents events,
-            Func<string, bool> knownEffect)
+            Func<string, bool> knownEffect, AdvanceWork work)
         {
+            work ??= new AdvanceWork();
             // The records of each snapshot, and the order the running ones keep in it.
             var slots = new Dictionary<GCSnapshot, List<Slot>>();
             var runningOrder = new Dictionary<GCSnapshot, List<Slot>>();
@@ -442,6 +466,7 @@ namespace Jbltx.Ugas.Persistence
             // waits for the next one.
             void Instant(double t, double limit)
             {
+                work.Instants++;
                 var collected = runs.ToArray();
                 foreach (var x in collected)
                     if (!x.Ended && GameplayEffectsSystem.InInstant(x.NextExecutionAt, t, limit))
@@ -466,7 +491,7 @@ namespace Jbltx.Ugas.Persistence
             Instant(now, double.PositiveInfinity);
             for (int instants = 0; ; instants++)
             {
-                SkipExecutions(runs, target, elapsed, ref now);
+                if (!work.StepOnly) SkipExecutions(runs, target, elapsed, ref now);
                 double due = double.PositiveInfinity;
                 foreach (var x in runs)
                 {
@@ -488,7 +513,7 @@ namespace Jbltx.Ugas.Persistence
                 bool expiry = false;
                 foreach (var x in runs)
                     if (!x.Ended && GameplayEffectsSystem.InInstant(x.End, now, double.PositiveInfinity)) expiry = true;
-                if (!expiry)
+                if (!expiry && !work.StepOnly)
                 {
                     foreach (var x in runs)
                         if (!x.Ended && x.Period > 0)
