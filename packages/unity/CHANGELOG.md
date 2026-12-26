@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entry is refused. `UgasSpecImporter` is version 18, so imported assets are rebuilt.
 - The importer builds a scene document (§18) into a `SceneDefinition`, with its placements, regions and spawn points.
   Controllers and effects in the same file are bound at import; `SceneDefinition.BindNames` binds the others by name.
-  What the scene schema refuses is refused. `extends` is recorded but not composed. `UgasSpecImporter` is version 20,
+  What the scene schema refuses is refused. `extends` is recorded and bound; the loader composes it (§18.5). `UgasSpecImporter` is version 20,
   so imported assets are rebuilt.
 
 ### Fixed
@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A CustomCalculation evaluated when its Attribute is registered reads a destroyed instigator through its kept values.
 - A calculator that throws while an attribute set is registered leaves the controller as it was: the set is not
   installed and no magnitude is kept.
+- `SetBaseValue`, `AddToBaseValue` and `MultiplyBaseValue` called from outside an effect execution now recalculate at
+  once, so a Current Value read right after the write returns the new value (#387). A write made during an execution
+  or a recalculation still waits for that execution's recalculation, so calculators read what they read before.
 - A scene load does not instantiate a placement whose InstanceId an instance kept by an unload holds; the
   placement is listed in `LoadedScene.NotInstantiated` (§18.2 rule 9). A world capture no longer writes duplicate IDs.
 - Instances kept by several unloads join the next scene in creation order, not unload order (§17.2).
