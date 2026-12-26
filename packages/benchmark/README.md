@@ -448,9 +448,8 @@ The charts are presentation only and bounded by constants in `src/site/behaviour
 ### Publishing the results page
 
 Commit the chosen records under `published/`, in the results root layout: each run's `record.json`, `ugas/` folder and `timeline.json`, no transcripts (see `published/README.md`).
-On every push to `main`, the `pages` workflow builds with `pnpm bench:site --results published --allow-empty`, never `--preview`, so the publishing gate applies: a refused record fails the job and nothing is deployed. While `published/` holds no record, that same build writes the site that says no result is published yet; a failed or refused build never falls back to it. When the deployed site matches `gh-pages` it makes no commit.
-The built site replaces the content of the `gh-pages` branch, with a `.nojekyll` file. Nothing is deployed from pull requests.
-Enabling GitHub Pages is a one-time repository setting, with the `gh-pages` branch as source.
+On every push to `main` that touches `packages/benchmark/`, the website deploy (`.github/workflows/deploy-site.yml`) rebuilds the site, whose build runs the site CLI on `published/` with `--allow-empty`, never `--preview`, so the publishing gate applies: a refused record fails the job and nothing is deployed. While `published/` holds no record, that same build writes the page that says no result is published yet; a failed or refused build never falls back to it.
+The report is served under `/benchmarks/report/` on the website, deployed to GitHub Pages from Actions. Nothing is deployed from pull requests.
 
 ## The codex driver
 

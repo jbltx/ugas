@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <base href="../" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>UGAS · Scene review</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/review.css" />
+    <script type="module" src="assets/review.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="assets/mark.svg" alt="" />UGAS <span>/</span> Art direction</div>
+      <h1>Scene review<span>.</span></h1>
+      <p>
+        Compare the approved artwork with live Three.js scenes. Follow the replay inputs, jump to a moment or
+        open a game to play.
+      </p>
+    </header>
+    <div class="tools">
+      <div role="group" aria-label="Scene palette">
+        <button data-mode="light" aria-pressed="true">Winter Frost</button>
+        <button data-mode="dark" aria-pressed="false">Noire</button>
+      </div>
+      <nav aria-label="Games"></nav>
+    </div>
+    <main></main>
+    <template>
+      <section>
+        <div class="title">
+          <h2><small></small></h2>
+          <a class="game">Play demo <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="pair">
+          <figure>
+            <figcaption>Approved artwork</figcaption>
+            <a class="original" target="_blank" rel="noopener"><img /></a>
+            <p class="caption"></p>
+            <div class="moments"></div>
+          </figure>
+          <figure>
+            <figcaption>Three.js <span>Live</span></figcaption>
+            <div class="stage">
+              <canvas></canvas>
+              <div role="status">Loading 3D…</div>
+            </div>
+            <fieldset disabled>
+              <button class="play">Play</button>
+              <input type="range" min="0" step=".01" />
+              <output></output>
+              <button class="reset">Reset pose</button>
+            </fieldset>
+          </figure>
+        </div>
+      </section>
+    </template>
+    <noscript>Enable JavaScript to view the scenes.</noscript>
+  </body>
+</html>

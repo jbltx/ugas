@@ -12,7 +12,7 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
+  actions: write
 
 jobs:
   publish-docs:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
+      actions: write
     steps:
       # Runs before any checkout: the version decides which ref is built. The
       # dispatch input reaches the shell through the environment, never through
@@ -77,19 +77,6 @@ jobs:
         with:
           ref: refs/tags/${{ steps.version.outputs.tag }}
           path: source
-
-      # The landing page and versions.json are shared by every version, so they
-      # are built by this run's scripts, not by the ones the tag shipped with.
-      - name: Checkout tooling
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          path: tools
-
-      - name: Checkout docs branch
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          ref: docs
-          path: docs
 
       - name: Check the tag carries the requested version
         env:
@@ -169,10 +156,10 @@ jobs:
         run: |
           bash source/scripts/generate-llm-files.sh source source "v${{ steps.version.outputs.version }}"
 
-      - name: Copy files to docs branch
+      - name: Stage the version folder
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          DEST="docs/v${VERSION}"
+          DEST="stage/v${VERSION}"
           mkdir -p "${DEST}/schemas"
           cp -r source/schemas/* "${DEST}/schemas/"
           cp source/SPEC.adoc "${DEST}/SPEC.adoc"
@@ -181,7 +168,7 @@ jobs:
           [ -d source/conformance ] && cp -r source/conformance "${DEST}/conformance"
           cp source/index.html "${DEST}/index.html"
           cp source/SPEC.md "${DEST}/SPEC.md"
-          cp source/llms-full.txt docs/llms-full.txt
+          cp source/llms-full.txt stage/llms-full.txt
 
       - name: Set up Python for artifacts
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
@@ -194,71 +181,33 @@ jobs:
       - name: Generate consumer artifacts (sections + manifest + llms.txt)
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          bash source/scripts/build-artifacts.sh "docs/v${VERSION}" "v${VERSION}" docs/llms.txt
+          bash source/scripts/build-artifacts.sh "stage/v${VERSION}" "v${VERSION}" stage/llms.txt
 
-      - name: Update README version table
-        run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          DATE="$(date -u +%Y-%m-%d)"
-
-          if [ ! -f docs/README.md ]; then
-            echo "README.md not found, skipping"
-          elif grep -qF "[v${VERSION}]" docs/README.md; then
-            echo "Version v${VERSION} already in README, skipping"
-          else
-            ROW="| [v${VERSION}](v${VERSION}/) | ${DATE} | Pre-release | [Spec](v${VERSION}/index.html) | [Schemas](v${VERSION}/schemas/) |"
-            # Insert as first data row after the table separator (newest first)
-            awk -v row="$ROW" '/^\|[-| ]+\|$/ && !done { print; print row; done=1; next } 1' \
-              docs/README.md > docs/README.tmp && mv docs/README.tmp docs/README.md
-          fi
-
-      - name: Build landing page
-        run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          DATE="$(date -u +%Y-%m-%d)"
-          bash tools/scripts/build-landing-page.sh "${VERSION}" "${DATE}" docs tools
-
+      # check_artifacts.py validates the versions.json beside the version folder
+      # against the schema and resolves llms.txt links to it. The deploy writes
+      # the real one; this one-entry copy stays out of the archive.
       - name: Verify consumer artifacts
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          python3 source/scripts/check_artifacts.py "docs/v${VERSION}" docs/llms.txt
+          case "${VERSION%%+*}" in *-*) STATUS=pre-release ;; *) STATUS=stable ;; esac
+          jq -n --arg v "v${VERSION}" --arg s "${STATUS}" --arg r "$(date -u +%Y-%m-%d)" \
+            '{latest: $v, versions: [{version: $v, status: $s, released: $r,
+              changelog: "https://github.com/jbltx/ugas/blob/main/CHANGELOG.md"}]}' > stage/versions.json
+          python3 source/scripts/check_artifacts.py "stage/v${VERSION}" stage/llms.txt
 
-      - name: Create PR to docs branch
+      - name: Pack and upload the docs archive
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          BRANCH="docs-pr/v${VERSION}"
+          ARCHIVE="${RUNNER_TEMP}/ugas-docs-v${VERSION}.tar.gz"
+          tar -C stage -czf "${ARCHIVE}" "v${VERSION}" llms.txt llms-full.txt
+          gh release upload "${TAG}" "${ARCHIVE}" --clobber --repo "${GITHUB_REPOSITORY}"
 
-          cd docs
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git diff --cached --quiet && echo "No changes to commit" && exit 0
-
-          git checkout -b "${BRANCH}"
-          git commit -m "docs: publish v${VERSION}"
-          git push -u origin "${BRANCH}" --force
-
-          EXISTING_PR=$(gh pr list --base docs --head "${BRANCH}" --json number --jq '.[0].number')
-          if [ -n "${EXISTING_PR}" ]; then
-            echo "PR #${EXISTING_PR} already exists, updated with force push"
-          else
-            gh pr create \
-              --base docs \
-              --head "${BRANCH}" \
-              --title "docs: publish v${VERSION}" \
-              --body "Automated PR to publish docs for release v${VERSION}.
-
-          - \`SPEC.adoc\` → \`v${VERSION}/SPEC.adoc\`
-          - \`SPEC.adoc\` → \`v${VERSION}/index.html\` (HTML with AsciiDoctor)
-          - \`SPEC.adoc\` → \`v${VERSION}/SPEC.md\` (Markdown via Pandoc)
-          - \`schemas/**/*\` → \`v${VERSION}/schemas/\`
-          - \`genres/**\` → \`v${VERSION}/genres/\` (genre pack templates + rendered specs, index, taxonomy)
-          - \`sections/**\` → \`v${VERSION}/sections/\` (pre-chunked spec + section index)
-          - \`index.json\` → \`v${VERSION}/index.json\` (checksummed resource manifest)
-          - \`llms.txt\` → root (generated from the manifest — LLM discoverability)
-          - \`llms-full.txt\` → root (complete LLM context)
-          - \`index.html\` → root (landing page, version table + latest links)
-          - \`versions.json\` → root (version manifest)"
-          fi
+      # The github-pages environment only accepts deploys from main, and a
+      # release run is on a tag ref, so the deploy runs as its own workflow.
+      - name: Start the site deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-site.yml --ref main --repo "${GITHUB_REPOSITORY}"

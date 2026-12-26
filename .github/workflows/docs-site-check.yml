@@ -1,0 +1,44 @@
+name: Check the website against package changes
+
+# preview-docs.yml skips changes only inside packages/. The website's tests and
+# build still read these package paths, so a change to them runs the site's
+# tests and build here, without a preview deploy.
+on:
+  pull_request:
+    paths:
+      - "packages/benchmark/**"
+      - "packages/unity/package.json"
+      - "packages/js/docs/playtest.md"
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/benchmark/**"
+      - "packages/unity/package.json"
+      - "packages/js/docs/playtest.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "docs-site-check-${{ github.event.pull_request.number || github.ref_name }}"
+  cancel-in-progress: true
+
+jobs:
+  docs-site-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Set up Node.js for the website
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
+      - name: Test and build the website
+        working-directory: docs-site
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run build -- --preview

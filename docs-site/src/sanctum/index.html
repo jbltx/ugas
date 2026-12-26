@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="frost">
+  <head>
+    <meta charset="utf-8" />
+    <base href="../" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>The Ember Sanctum · UGAS Journey</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/sanctum/preview.css" />
+    <script type="module" src="assets/sanctum/preview.js"></script>
+  </head>
+  <body>
+    <main>
+      <canvas
+        tabindex="0"
+        aria-label="The Ember Sanctum in 3D. Drag to orbit, scroll to zoom, or use arrow keys and plus or minus."
+      ></canvas>
+      <div id="veil"></div>
+      <header>
+        <div class="brand"><img src="assets/mark.svg" alt="" />UGAS <i></i><span>Journey</span></div>
+        <nav aria-label="Explore the art"></nav>
+        <div class="themes" role="group" aria-label="World theme">
+          <button data-sky="frost" aria-pressed="true"><b data-icon="snowflake"></b>Winter Frost</button>
+          <button data-sky="night" aria-pressed="false"><b data-icon="moon"></b>Noire</button>
+        </div>
+      </header>
+      <aside aria-label="View controls">
+        <button id="pause" title="Pause motion" aria-label="Pause motion"><b data-icon="pause"></b></button>
+        <button id="center" title="Reset view" aria-label="Reset view"><b data-icon="focus"></b></button>
+        <button id="full" title="Fullscreen" aria-label="Fullscreen"><b data-icon="maximize"></b></button>
+      </aside>
+      <footer>
+        <div id="legend" aria-live="polite">
+          <div id="caption"></div>
+          <h1>The Ember Sanctum</h1>
+          <p id="line"></p>
+        </div>
+        <div id="choices" role="group" aria-label="Scene options"></div>
+        <div id="tools" role="group" aria-label="Animation"></div>
+      </footer>
+      <div id="hint"><b data-icon="move"></b>Drag to orbit<i></i>Scroll to zoom</div>
+      <div id="loading" role="status">
+        <img src="assets/mark.svg" alt="UGAS" /><strong>The Ember Sanctum</strong
+        ><progress max="1" value="0"></progress><span>Opening the sanctuary</span>
+      </div>
+      <noscript>Enable JavaScript to view the interactive scene.</noscript>
+    </main>
+  </body>
+</html>

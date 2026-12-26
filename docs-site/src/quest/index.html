@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="frost">
+  <head>
+    <meta charset="utf-8" />
+    <base href="../" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Build an action RPG in 16 interactive chapters with UGAS. Edit rules, play the encounter and inspect its YAML."
+    />
+    <title>Journey · The Ember Sanctum · UGAS</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/quest/journey.css" />
+    <script type="module" src="assets/quest/journey.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="./" class="brand" aria-label="UGAS home"
+        ><img src="assets/mark.svg" alt="" />UGAS<span>Journey</span></a
+      >
+      <button id="chapters" title="Chapters" aria-label="Chapters">
+        <i data-icon="list"></i><span id="progressLabel"></span>
+        <div id="steps"></div>
+        <i data-icon="chevron-down"></i>
+      </button>
+      <div class="tools">
+        <a href="docs/" class="lesson-link" id="docs">Docs</a><button id="theme"></button
+        ><button id="pause" aria-label="Pause"></button>
+      </div>
+    </header>
+    <main>
+      <section id="field" aria-label="The Ember Sanctum">
+        <canvas tabindex="0" aria-label="Play in the sanctuary. Tap the floor to walk or use WASD."></canvas>
+        <div id="labels"></div>
+        <div id="vitals" hidden></div>
+        <div class="map-tools">
+          <button id="center" title="Reset zoom" aria-label="Reset zoom"><i data-icon="focus"></i></button>
+          <button id="bag" hidden title="Inventory" aria-label="Inventory">
+            <i data-icon="backpack"></i>
+          </button>
+        </div>
+        <div id="place"><span>THE</span> EMBER SANCTUM</div>
+        <div id="status" aria-live="polite"></div>
+        <div id="controls"></div>
+        <button id="exitReplay" hidden></button>
+        <div id="loading">
+          <img src="assets/mark.svg" width="42" alt="" /><span>Opening the sanctuary</span
+          ><progress max="1" value="0"></progress>
+        </div>
+      </section>
+      <aside>
+        <div id="lesson">
+          <div class="intro">
+            <div class="eyebrow" id="topic"></div>
+            <h1></h1>
+            <p id="explanation"></p>
+          </div>
+          <div id="objective"><i data-icon="focus"></i><span></span></div>
+          <div id="edit"></div>
+          <div id="metrics"></div>
+          <div id="cta"></div>
+          <div id="more"></div>
+        </div>
+        <section id="activity">
+          <button id="history"><i data-icon="history"></i>Event log<i data-icon="chevron-right"></i></button>
+          <div id="events"></div>
+        </section>
+        <div class="foot">
+          <button id="inspect"><i data-icon="code-xml"></i>Inspect rules</button
+          ><button id="restart" title="Restart chapter"><i data-icon="rotate-ccw"></i>Retry</button
+          ><button id="help" aria-label="Guide"><i data-icon="book-open"></i></button>
+        </div>
+      </aside>
+    </main>
+    <dialog aria-labelledby="modalName">
+      <div id="modalTop">
+        <h2 id="modalName"></h2>
+        <button id="close" aria-label="Close"><i data-icon="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>
