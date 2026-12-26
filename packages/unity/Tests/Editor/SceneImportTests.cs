@@ -232,9 +232,6 @@ durationPolicy: Infinite
 " + Arena, out var errors);
             Assert.That(errors, Is.Empty);
             var scene = entities.OfType<SceneDefinition>().Single();
-            // The importer does not bind a controller's attribute sets; the test does.
-            entities.OfType<GameplayControllerConfig>().Single()
-                .SetAttributeSets(new List<AttributeSetDefinition> { entities.OfType<AttributeSetDefinition>().Single() });
 
             _loaded = SceneLoader.Load(scene, new UgasSpatialWorld());
             Assert.That(_loaded.Instances.Count, Is.EqualTo(1), "the disabled placement is not instantiated");

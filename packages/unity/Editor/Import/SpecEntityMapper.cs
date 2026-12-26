@@ -1254,6 +1254,9 @@ namespace Jbltx.Ugas.Editor
         public static void PopulateController(GameplayControllerConfig so, YamlMapping m)
         {
             var startingValues = new List<GameplayControllerConfig.StartingAttribute>();
+            // §4.6 attributeSets: by name; bound to definitions with GameplayControllerConfig.BindAttributeSets
+            // (the importer binds the ones defined in the same file).
+            var setNames = new List<string>();
             if (m.Get("attributeSets") is YamlSequence sets)
             {
                 foreach (var item in sets.Items)
@@ -1261,6 +1264,7 @@ namespace Jbltx.Ugas.Editor
                     if (item is YamlMapping sm)
                     {
                         string setName = Str(sm.Get("name"));
+                        if (!string.IsNullOrEmpty(setName)) setNames.Add(setName);
                         if (sm.Get("attributes") is YamlSequence attrs)
                         {
                             foreach (var a in attrs.Items)
@@ -1287,9 +1291,11 @@ namespace Jbltx.Ugas.Editor
 
             so.Populate(StrList(m.Get("ownedTags")), startingValues,
                 ParseControllerReplication(Str(m.Get("replicationMode"))), display);
+            so.SetAttributeSetNames(setNames);
             so.SetTeam(Str(m.Get("team"))); // §4.6 / §17.2: the team every GC created from this configuration is on
 
-            // §4.3 step 6 / §4.6: StartupEffects, by name and Level; the runtime resolves them through RegisterEffect.
+            // §4.3 step 6 / §4.6: StartupEffects, by name and Level; bound with GameplayControllerConfig.BindStartupEffects
+            // (the importer binds the ones defined in the same file), else the runtime resolves them through RegisterEffect.
             // A controller definition is configuration only (draft.20): saved state such as CurrentValue, grant
             // handles or active flags is not read from it.
             var startup = new List<StartupEffectConfig>();

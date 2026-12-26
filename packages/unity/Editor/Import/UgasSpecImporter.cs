@@ -24,7 +24,7 @@ namespace Jbltx.Ugas.Editor
     /// detected from its root <c>kind</c>, else its root keys, so one importer handles every UGAS entity type. YAML parsing and
     /// mapping live entirely in this editor assembly — the runtime never parses YAML.</para>
     /// </remarks>
-    [ScriptedImporter(version: 20, ext: "ugasentity")]
+    [ScriptedImporter(version: 21, ext: "ugasentity")]
     public sealed class UgasSpecImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)
@@ -204,25 +204,30 @@ namespace Jbltx.Ugas.Editor
             for (int k = 0; k < curveDocs.Count; k++)
                 if (refusals[k] != null)
                     errors.Add($"UGAS import: document {curveDocs[k].doc} in '{fileName}': {refusals[k]}.");
-            // §4.6: a controller's abilities name abilities; the ones defined in this file are bound here, the others
-            // stay names for GameplayControllerConfig.BindGrantedAbilities.
+            // §4.6: a controller names attribute sets, startup effects and abilities; the ones defined in this file
+            // are bound here, the others stay names for GameplayControllerConfig.BindNames.
             var abilities = new Dictionary<string, GameplayAbilityDefinition>();
-            foreach (var e in entities)
-                if (e is GameplayAbilityDefinition a && !string.IsNullOrEmpty(a.AbilityName) && !abilities.ContainsKey(a.AbilityName))
-                    abilities.Add(a.AbilityName, a);
-            foreach (var e in entities)
-                if (e is GameplayControllerConfig c)
-                    c.BindGrantedAbilities(n => abilities.TryGetValue(n, out var a) ? a : null);
-            // §18.2, §17.4: a scene names controllers and effects; the ones defined in this file are bound here, the
-            // others stay names for SceneDefinition.BindNames.
-            var controllers = new Dictionary<string, GameplayControllerConfig>();
+            var setDefs = new Dictionary<string, AttributeSetDefinition>();
             var effects = new Dictionary<string, GameplayEffectDefinition>();
             foreach (var e in entities)
             {
-                if (e is GameplayControllerConfig c && !controllers.ContainsKey(c.name)) controllers.Add(c.name, c);
+                if (e is GameplayAbilityDefinition a && !string.IsNullOrEmpty(a.AbilityName) && !abilities.ContainsKey(a.AbilityName))
+                    abilities.Add(a.AbilityName, a);
+                if (e is AttributeSetDefinition sd && !string.IsNullOrEmpty(sd.SetName) && !setDefs.ContainsKey(sd.SetName))
+                    setDefs.Add(sd.SetName, sd);
                 if (e is GameplayEffectDefinition ef && !string.IsNullOrEmpty(ef.EffectName) && !effects.ContainsKey(ef.EffectName))
                     effects.Add(ef.EffectName, ef);
             }
+            foreach (var e in entities)
+                if (e is GameplayControllerConfig c)
+                    c.BindNames(n => setDefs.TryGetValue(n, out var sd) ? sd : null,
+                        n => effects.TryGetValue(n, out var ef) ? ef : null,
+                        n => abilities.TryGetValue(n, out var a) ? a : null);
+            // §18.2, §17.4: a scene names controllers and effects; the ones defined in this file are bound here, the
+            // others stay names for SceneDefinition.BindNames.
+            var controllers = new Dictionary<string, GameplayControllerConfig>();
+            foreach (var e in entities)
+                if (e is GameplayControllerConfig c && !controllers.ContainsKey(c.name)) controllers.Add(c.name, c);
             foreach (var e in entities)
                 if (e is SceneDefinition scene)
                     scene.BindNames(n => controllers.TryGetValue(n, out var c) ? c : null,
