@@ -10,29 +10,27 @@
   font-display: swap;
 }
 :root {
-  --paper: #110f19;
-  --panel: #201b2e;
-  --ink: #f9f8ff;
-  --muted: #c3bbd2;
-  --line: #3b344c;
-  --accent: #ff845e;
+  --paper: #0c0b0b;
+  --panel: #191817;
+  --ink: #faf9f6;
+  --muted: #bcb9b6;
+  --line: #44413f;
+  --accent: #ff5729;
   --red: #ff5120;
   --button: #d8360a;
   --flame: #e9380c;
   --head: 76px;
   --gutter: max(6vw, (100% - 1248px)/2);
-  --hero: #110f19;
   --ink-faint: var(--muted);
   color-scheme: dark;
 }
 [data-theme='light'] {
-  --paper: #fcfdff;
-  --panel: #edf3f9;
-  --ink: #111a29;
-  --muted: #516178;
-  --line: #d5dfe9;
-  --accent: #c2350d;
-  --hero: #f0f6fd;
+  --paper: #fff;
+  --panel: #f6f7f8;
+  --ink: #121416;
+  --muted: #505458;
+  --line: #d6d9dc;
+  --accent: #c91e10;
   color-scheme: light;
 }
 * {

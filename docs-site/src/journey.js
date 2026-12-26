@@ -31,15 +31,15 @@ export function journey(icon, report) {
   const glyph = `<span class="dashmark">${icon('chevrons-right')}</span>`
   return `<div class="journey">
  <section class="sanctuary">
- ${preview('sanctum', 'The Wanderer draws Emberbrand in front of the sanctuary gate', 'width="2160" height="990" fetchpriority="high"')}
  <div class="band">
- <div class="pitch">
- <div class="eyeline">Universal Gameplay Ability System</div>
- <h1>The Ember <br>Sanctum<span>.</span></h1>
- <p>Build a 3D action RPG with UGAS. Bring a hero to life, shape their abilities and test your rules in combat.</p>
- <div class="row"><a class="cta" href="journey/" data-journey>${icon('play')}<span>Start Journey</span></a>
- <a class="cta outline" href="docs/">Read the docs ${icon('arrow-up-right')}</a></div>
- <div class="journey-note">${icon('route')}<span>16 playable chapters</span><i></i><span>Progress saved locally</span></div>
+ ${preview('main', 'An armored runner in a red scarf dashes forward', 'class="runner" width="1550" height="969" fetchpriority="high"')}
+ <div class="pitch"><h1>Universal<br>Gameplay<br>Ability System<span>.</span></h1>
+ <p>An open gameplay spec and runtime library for any genre. Define rules in YAML or JSON, playtest them in 3D and replay every decision.</p>
+ <div class="row"><a class="cta" href="./#demos">Play the demos ${icon('arrow-down')}</a><a class="cta outline" href="%%SPEC_BASE%%">${icon('book-open')} Read the spec</a></div>
+ <a class="engine" href="libraries/">${icon('box')} Three.js &nbsp; + &nbsp; @ugas/runtime</a></div>
+ <div class="journey-note">
+ <div><span>16 playable chapters</span><strong>The Ember Sanctum</strong></div>
+ <a class="cta" href="journey/" data-journey>${icon('play')}<span>Start Journey</span></a>
  </div></div>
  </section>
  <nav class="milestones band" aria-label="Journey learning path">

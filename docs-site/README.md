@@ -24,7 +24,7 @@ Use `npm install --save-exact @ugas/runtime@<version>` in this directory to adop
 
 ## Journey
 
-Open `/journey/` with WebGL 2 enabled. The sixteen chapters start in an empty sanctuary and build up to a fight with the Sentinel and a free play arena. The homepage uses stills rendered from the same 3D scene. WebGL loads when you enter Journey.
+Open `/journey/` with WebGL 2 enabled. The sixteen chapters start in an empty sanctuary and build up to a fight with the Sentinel and a free play arena. The homepage uses the original illustrated runner in both palettes. The learning path banner uses stills of the Wanderer rendered in the sanctuary. WebGL loads when you enter Journey.
 
 - Edit a rule before starting each chapter. Use **Retry** to return to the checkpoint and change your setting. Open **Inspect rules** to pause, inspect the YAML and live controller values, or export a ZIP of the definitions, checkpoint, inputs and recent events.
 - Tap the ground or use WASD or the arrow keys to move. Select a target by its model or label. The Wanderer walks into range for targeted abilities. Use E to interact, Space to attack, R to heal, Shift to dash, Q for Flame Strike and F for Whirlwind. I opens the inventory and P pauses play. The skill bar provides touch controls as abilities unlock.

@@ -27,6 +27,7 @@
 }
 .journey button,
 .cta,
+.engine,
 .console,
 .stat,
 .telemetry,
@@ -69,6 +70,7 @@
 .journey [hidden] {
   display: none;
 }
+.engine,
 .journey small,
 .eyeline,
 .scene-label,
@@ -960,84 +962,57 @@ body:has(.player.expanded) {
     padding-inline: 9px;
   }
 }
-/* The landing page uses a still of the playable scene. Load WebGL on entry. */
 .sanctuary {
-  position: relative;
+  background: var(--paper);
   isolation: isolate;
-  background: var(--hero);
-  overflow: hidden;
-}
-.sanctuary picture,
-.sanctuary:after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-.sanctuary picture {
-  max-width: 1830px;
-  margin-inline: auto;
-}
-.sanctuary img {
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-  object-position: 62% 44%;
-  display: block;
-}
-.sanctuary:after {
-  content: '';
-  background: linear-gradient(
-    90deg,
-    var(--hero) 3%,
-    color-mix(in srgb, var(--hero) 96%, transparent) 25%,
-    color-mix(in srgb, var(--hero) 80%, transparent) 37%,
-    transparent 60%
-  );
-}
-@media (min-width: 1830px) {
-  .sanctuary picture {
-    mask-image: linear-gradient(90deg, transparent, #000 25%, #000 89%, transparent);
-  }
 }
 .sanctuary .band {
+  position: relative;
   display: flex;
   align-items: center;
-  min-height: clamp(550px, 45vw, 810px);
-  padding-block: 60px;
+  height: clamp(548px, 49vw, 705px);
 }
-.pitch {
-  width: 45%;
+.sanctuary picture {
+  display: contents;
+}
+.runner {
+  position: absolute;
+  width: 88%;
+  height: auto;
+  right: -6.6%;
+  top: -7%;
+  z-index: -1;
+  mask-image: linear-gradient(100deg, transparent 17%, black 39%),
+    radial-gradient(ellipse 17% 34% at 23% 61%, transparent 60%, black),
+    linear-gradient(180deg, black 88%, transparent 99%);
+  mask-composite: intersect;
+  mix-blend-mode: multiply;
+}
+[data-theme='dark'] .runner {
+  mix-blend-mode: screen;
 }
 .pitch h1 {
-  font:
-    400 clamp(76px, 7.6vw, 119px) / 1.02 Anton,
-    sans-serif;
-  letter-spacing: -0.027em;
-  text-transform: uppercase;
-  margin-left: -0.01em;
+  font-size: clamp(51px, 6.18vw, 89px);
+  font-weight: 740;
+  line-height: 1;
+  letter-spacing: -0.073em;
+  margin-left: -0.044em;
 }
 .pitch h1 span {
-  color: #ff5120;
-}
-.pitch .eyeline {
-  font: 760 clamp(10px, 0.88vw, 13px) / 1.4 Inter;
-  letter-spacing: 0.115em;
-  gap: 10px;
-  margin-bottom: 20px;
+  color: var(--flame);
 }
 .pitch p {
-  font-size: clamp(16px, 1.35vw, 20px);
-  max-width: 24em;
-  margin: 22px 0 26px;
-  line-height: 1.52;
-  letter-spacing: -0.018em;
-  color: var(--ink);
+  font-size: clamp(17px, 1.48vw, 21px);
+  line-height: 1.5;
+  width: min(36vw, 480px);
+  margin: 1.3em 0 1.55em;
 }
-.pitch .row {
-  gap: 11px;
+.engine {
+  margin-top: 26px;
+  color: var(--muted);
+  width: fit-content;
 }
-.pitch .cta,
+.journey-note .cta,
 .onward .cta {
   min-height: 51px;
   gap: 11px;
@@ -1045,45 +1020,33 @@ body:has(.player.expanded) {
   font-weight: 710;
   border-radius: 8px;
 }
-.pitch .cta:first-child,
+.journey-note .cta,
 .onward .cta:first-child {
   background: #ff5120;
   color: #1c0d08;
 }
-.pitch .cta:first-child:hover,
+.journey-note .cta:hover,
 .onward .cta:first-child:hover {
   background: #ff7a51;
 }
-.pitch .cta.outline {
-  background: var(--paper);
-  border-color: var(--line);
-  color: var(--ink);
-}
-.pitch .cta.outline:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.pitch .cta:first-child svg {
-  fill: currentColor;
-  width: 16px;
-}
 .journey-note {
+  position: absolute;
+  right: 0;
+  bottom: 7%;
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 22px;
-  color: var(--muted);
-  font-size: 13px;
-  letter-spacing: -0.005em;
-  font-weight: 520;
+  gap: 20px;
 }
-.journey-note i {
-  background: currentColor;
-  border-radius: 50%;
-  height: 3px;
-  width: 3px;
+.journey-note strong {
+  display: block;
+  font-size: 20px;
+}
+.journey-note div span {
+  font-size: 12px;
+  color: var(--muted);
 }
 .journey-note svg {
+  fill: currentColor;
   width: 16px;
 }
 .milestones {
@@ -1185,12 +1148,18 @@ body:has(.player.expanded) {
   font-size: clamp(38px, 3.65vw, 58px);
   letter-spacing: -0.055em;
 }
-@media (max-width: 1100px) {
-  .sanctuary img {
-    object-position: 54% center;
+@media (max-width: 1150px) {
+  .sanctuary .band {
+    height: max(53vw, 520px);
   }
-  .pitch {
-    width: 49%;
+  .journey-note {
+    bottom: 5%;
+  }
+  .pitch p {
+    width: 41vw;
+  }
+  .runner {
+    top: 0;
   }
   .milestones a {
     gap: 10px;
@@ -1200,23 +1169,13 @@ body:has(.player.expanded) {
   }
 }
 @media (max-width: 900px) {
-  .pitch {
-    width: 53%;
+  .journey-note {
+    gap: 12px;
   }
-  .pitch h1 {
-    font-size: 70px;
+  .journey-note strong {
+    font-size: 17px;
   }
-  .pitch p {
-    max-width: 21em;
-  }
-  .sanctuary:after {
-    background: linear-gradient(
-      90deg,
-      var(--hero),
-      color-mix(in srgb, var(--hero) 93%, transparent) 29%,
-      transparent 68%
-    );
-  }
+  .journey-note .cta,
   .pitch .cta {
     padding: 0 14px;
     font-size: 14px;
@@ -1234,40 +1193,29 @@ body:has(.player.expanded) {
     display: block;
   }
 }
-@media (max-width: 720px) {
-  .sanctuary picture {
-    height: clamp(275px, 73vw, 395px);
-  }
-  .sanctuary img {
-    object-position: 84% center;
-  }
-  .sanctuary:after {
-    height: clamp(275px, 73vw, 395px);
-    background: linear-gradient(transparent 59%, var(--hero) 89%);
-  }
+@media (max-width: 760px) {
   .sanctuary .band {
-    padding: clamp(234px, 61vw, 333px) 0 30px;
-    min-height: auto;
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 50px 0 34px;
   }
   .pitch {
-    width: 100%;
-  }
-  .pitch .eyeline {
-    font-size: 10px;
-    margin-bottom: 10px;
-    letter-spacing: 0.07em;
+    grid-row: 1;
   }
   .pitch h1 {
-    font-size: clamp(45px, 11.8vw, 69px);
-    line-height: 1.12;
-  }
-  .pitch h1 br {
-    display: none;
+    font-size: min(11.9vw, 75px);
   }
   .pitch p {
-    margin: 14px 0 19px;
-    max-width: 34em;
+    width: auto;
+    max-width: 30em;
     font-size: 16px;
+  }
+  .runner {
+    position: static;
+    width: 112%;
+    margin: -4% -6% -2%;
+    mask-image: linear-gradient(90deg, transparent, black 25%);
   }
   .pitch .row {
     gap: 9px;
@@ -1280,10 +1228,25 @@ body:has(.player.expanded) {
     padding-inline: 7px;
     white-space: nowrap;
   }
-  .journey-note {
-    margin-top: 15px;
+  .engine {
+    margin-top: 19px;
     font-size: 12px;
   }
+  .journey-note {
+    position: static;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .journey-note .cta {
+    min-height: 46px;
+    padding-inline: 12px;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .journey-note strong {
+    font-size: 16px;
+  }
+
   .milestones strong {
     font-size: 14px;
   }
@@ -1347,9 +1310,17 @@ body:has(.player.expanded) {
   .milestones a + a {
     padding-left: 9px;
   }
-  .journey-note {
+  .journey-note strong {
+    font-size: 14px;
+  }
+  .journey-note .cta {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .journey-note div span {
     font-size: 11px;
   }
+
   .examples small {
     letter-spacing: 0.01em;
   }

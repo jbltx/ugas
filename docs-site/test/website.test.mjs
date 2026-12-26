@@ -36,6 +36,19 @@ function checkSite(dist) {
   const root = readFileSync(join(dist, 'index.html'), 'utf8')
   assert.match(root, /href="journey\/" data-journey/)
   assert.match(root, /href="docs\/"/)
+  assert.ok(root.includes('Universal<br>Gameplay<br>Ability System<span>.</span>'))
+  assert.ok(
+    root.includes(
+      'An open gameplay spec and runtime library for any genre. Define rules in YAML or JSON, playtest them in 3D and replay every decision.',
+    ),
+  )
+  for (const label of ['Play the demos', 'Read the spec', 'Three.js', '@ugas/runtime'])
+    assert.ok(root.includes(label), label)
+  for (const file of ['main.webp', 'main-noire.webp']) {
+    const path = 'assets/' + file
+    assert.ok(root.includes(path))
+    assert.deepEqual(readFileSync(join(dist, path)), readFileSync(join('static', file)))
+  }
   const page = readFileSync(join(dist, 'journey/index.html'), 'utf8')
   assert.match(page, /id="chapters"/)
   assert.match(page, /href="docs\/"/)
@@ -178,14 +191,58 @@ test('every lesson and reference entry has playable and searchable examples', ()
     assert.ok(definitions(n, defaults)[file])
   }
 })
-test('both themes cover Journey and the three other games', () => {
+test('both themes include the original homepage illustration and three demo posters', () => {
   const html = pages[''].html()
   for (const name of ['The Ember', 'Phase Dash', 'Gem Grove', 'Iron Pass']) assert.ok(html.includes(name))
-  for (const key of ['sanctum', 'arena', 'board', 'fort']) {
+  for (const key of ['main', 'arena', 'board', 'fort']) {
     for (const suffix of ['', '-noire']) {
       const file = key + suffix + '.webp'
       assert.ok(html.includes('assets/' + file))
       assert.ok(existsSync('static/' + file))
     }
   }
+})
+
+test('the website preserves the original Noire and Winter Frost palettes', () => {
+  const css = readFileSync('src/site.css', 'utf8')
+  const palette = (selector) => {
+    const block = css.split(selector + ' {')[1].split('}')[0]
+    return Object.fromEntries(
+      [...block.matchAll(/--([\w-]+): (#[a-f0-9]+);/g)].map(([, key, value]) => [key, value]),
+    )
+  }
+  const base = palette(':root')
+  const colors = ({ paper, panel, ink, muted, line, accent, red, button, flame }) => [
+    paper,
+    panel,
+    ink,
+    muted,
+    line,
+    accent,
+    red,
+    button,
+    flame,
+  ]
+  assert.deepEqual(colors(base), [
+    '#0c0b0b',
+    '#191817',
+    '#faf9f6',
+    '#bcb9b6',
+    '#44413f',
+    '#ff5729',
+    '#ff5120',
+    '#d8360a',
+    '#e9380c',
+  ])
+  assert.deepEqual(colors({ ...base, ...palette("[data-theme='light']") }), [
+    '#fff',
+    '#f6f7f8',
+    '#121416',
+    '#505458',
+    '#d6d9dc',
+    '#c91e10',
+    '#ff5120',
+    '#d8360a',
+    '#e9380c',
+  ])
 })

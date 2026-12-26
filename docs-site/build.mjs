@@ -33,19 +33,9 @@ for (const path of [
   'assets/review.js',
   'assets/sanctum/preview.js',
   'assets/sanctum/preview.css',
-  ...[
-    'circuit',
-    'end',
-    'forks',
-    'genres',
-    'harbor',
-    'main',
-    'main-noire',
-    'rally',
-    'rally-noire',
-    'truck',
-    'worlds',
-  ].map((name) => 'assets/' + name + '.webp'),
+  ...['circuit', 'end', 'forks', 'genres', 'harbor', 'rally', 'rally-noire', 'truck', 'worlds'].map(
+    (name) => 'assets/' + name + '.webp',
+  ),
   ...['grit', 'mesa', 'mesa-noire', 'pavement', 'slush'].map((name) => 'assets/scenes/' + name + '.webp'),
   'assets/scenes/models/coupe.glb',
 ])
