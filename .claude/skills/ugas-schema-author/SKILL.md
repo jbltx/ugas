@@ -1,15 +1,14 @@
 ---
 name: ugas-schema-author
 description: >
-  Author, analyze, and simulate UGAS gameplay entities (Attributes, Attribute Sets,
-  Gameplay Effects, Gameplay Abilities, Gameplay Tags, Gameplay Controllers).
-  Use this skill whenever the user wants to create, edit, review, or balance gameplay
-  data for the Universal Gameplay Attribute System — even if they describe it in
-  natural language like "I need a poison DOT effect" or "design a stamina system".
-  Also triggers when the user wants to simulate how attributes evolve over time under
-  effects, project DPS curves, compare builds, or export/import gameplay data
-  from spreadsheets. If the user mentions UGAS entities, game balancing, attribute
-  math, modifier pipelines, or gameplay data files (YAML/JSON), use this skill.
+  Write, edit, fix or check UGAS gameplay data as YAML files: attribute sets, tags, effects,
+  abilities and controllers, from one entity up to all the data of a game or mechanic
+  described in a written brief. Load this first, before reading the spec site or exploring
+  the project, whenever a request asks for gameplay data in a project that contains or asks
+  for UGAS data, even in plain game terms ("a poison that ticks for 4 seconds", "a mage with
+  mana and a fireball on a cooldown"). Also use it to review existing gameplay data,
+  balance numbers, simulate attributes over time (damage per second, time to kill, build
+  comparisons) and import or export gameplay data from spreadsheets.
 ---
 
 # UGAS authoring
@@ -32,6 +31,10 @@ A mechanic is usually several documents: a fireball is an ability, its cost, its
 damage and its tags. Write them all. Choose sensible defaults and say what you assumed. Confirm
 the target folder once before the first write into the user's project; when another skill drives
 you, it owns that confirmation.
+
+Work order: write the files, run the bundled validator once (below), fix what it reports, stop.
+When you need a type's exact fields, fetch only that type's schema. Do not crawl the spec site
+index or explore the project first.
 
 <!-- core:start -->
 ## Worked example
