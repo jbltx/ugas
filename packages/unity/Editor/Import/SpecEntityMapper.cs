@@ -448,6 +448,7 @@ namespace Jbltx.Ugas.Editor
             PlainNameEntries(root.Get("attributeSets"), "name");
             PlainNameEntries(root.Get("abilities"), "abilityClass");
             PlainNameEntries(root.Get("startupEffects"), "effectClass");
+            if (ControllerAbilitiesRefusal(root) is string badAbility) return badAbility;
             if (!(root.Get("attributeSets") is YamlSequence sets)) return null;
             foreach (var item in sets.Items)
             {
@@ -458,6 +459,36 @@ namespace Jbltx.Ugas.Editor
                     if (!(a is YamlMapping am)) continue;
                     if (BareIn(am, "name", setName) is string bad) return bad;
                 }
+            }
+            return null;
+        }
+
+        private static readonly string[] ControllerAbilityFields = { "abilityClass", "level", "inputId" };
+
+        // §4.6 / gameplay_controller.yaml: each abilities entry (in its long form) is {abilityClass, level?, inputId?},
+        // abilityClass a non-empty name, level an integer >= 1, inputId a name.
+        private static string ControllerAbilitiesRefusal(YamlMapping root)
+        {
+            var list = root.Get("abilities");
+            if (YamlParser.IsAbsent(list)) return null;
+            if (!(list is YamlSequence seq)) return "'abilities' must be a list of ability names or {abilityClass, level?, inputId?} entries (§4.6).";
+            for (int i = 0; i < seq.Items.Count; i++)
+            {
+                string at = $"abilities entry #{i + 1}";
+                if (!(seq.Items[i] is YamlMapping g))
+                    return $"{at} is neither an ability name nor {{abilityClass, level?, inputId?}} (§4.6).";
+                foreach (var key in g.Keys)
+                    if (Array.IndexOf(ControllerAbilityFields, key) < 0)
+                        return $"{at}: unknown field '{key}' (§4.6). Allowed fields: {string.Join(", ", ControllerAbilityFields)}.";
+                if (!(g.Get("abilityClass") is YamlScalar cls) || string.IsNullOrEmpty(Str(cls)))
+                    return $"{at}: missing 'abilityClass' (§4.6).";
+                if (g.Has("level") && !YamlParser.IsAbsent(g.Get("level")) &&
+                    (!(g.Get("level") is YamlScalar lv) || lv.WasQuoted || !YamlParser.TryParseNumber(lv, out double level) ||
+                     level != Math.Floor(level) || level < 1 || level > int.MaxValue))
+                    return $"{at} ('{Str(cls)}'): 'level' must be an integer >= 1 (§4.6).";
+                if (g.Has("inputId") && !YamlParser.IsAbsent(g.Get("inputId")) &&
+                    (!(g.Get("inputId") is YamlScalar input) || string.IsNullOrEmpty(Str(input))))
+                    return $"{at} ('{Str(cls)}'): 'inputId' must be an Action Name (§4.6).";
             }
             return null;
         }
@@ -1268,6 +1299,26 @@ namespace Jbltx.Ugas.Editor
                 }
             }
             so.SetStartupEffects(startup);
+
+            // §4.6 abilities: granted at initialisation (§4.3 step 4) by name; bound to definitions with
+            // GameplayControllerConfig.BindGrantedAbilities (the importer binds the ones defined in the same file).
+            var grants = new List<GrantedAbilityConfig>();
+            if (m.Get("abilities") is YamlSequence abilities)
+            {
+                foreach (var item in abilities.Items)
+                {
+                    if (!(item is YamlMapping gm)) continue;
+                    string abilityClass = Str(gm.Get("abilityClass"));
+                    if (string.IsNullOrEmpty(abilityClass)) continue;
+                    grants.Add(new GrantedAbilityConfig
+                    {
+                        AbilityClass = abilityClass,
+                        Level = Mathf.Max(1, I(gm, "level", 1)),
+                        InputID = Str(gm.Get("inputId")),
+                    });
+                }
+            }
+            so.SetGrantedAbilities(grants);
         }
 
         // ---- Scalar helpers ----
