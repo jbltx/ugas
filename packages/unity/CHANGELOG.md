@@ -60,6 +60,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no value (0) are now refused (§17.3).
 - A scene load also skips a placement whose InstanceId a GC of another loaded scene holds, placed or spawned
   (§18.2 rule 9).
+- A world load compares the `CurrentValue` copies of the save with the whole restored world. A save whose values
+  were changed is refused as `value-mismatch` and the world is left as it was (§14.4 step 6, §14.6).
+- A snapshot that lists regions has its `CurrentValue` copies compared at a restore, like any other snapshot.
+- A capture made while an ability is active writes the values of a controller in a region as if the ability were
+  cancelled. It kept the live values before (§14.2, §14.6 rule 1).
+- A world load that is refused ends the instances it created silently before it destroys them.
+- A restore compares no `CurrentValue` copy when a record lacks a Snapshot capture and takes it at the load.
 
 ### Changed (breaking)
 
