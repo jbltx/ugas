@@ -258,6 +258,8 @@ namespace Jbltx.Ugas.Scene
         {
             if (world == null || !s_survivors.TryGetValue(world, out var kept)) return;
             s_survivors.Remove(world);
+            // Several unloads append in unload order: the world's order is creation order (§17.2).
+            kept.Sort((x, y) => x.gc.CreationOrder.CompareTo(y.gc.CreationOrder));
             foreach (var (id, gc, controller, anchored) in kept)
                 if (gc != null && !gc.IsDestroyed) loaded.AddInstance(id, gc, null, controller, anchored);
         }
