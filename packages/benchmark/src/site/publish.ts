@@ -1,7 +1,8 @@
 // pnpm bench publish <batch-dir>... --out <dir>
 // Turns each finished batch folder into one deterministic archive `<out>/<batch>.tar.gz` holding, for
 // every run, `<batch>/<task>/<n>/record.json` and `timeline.json` (both rewritten as compact JSON, nothing
-// else changed) and the `ugas/` folder byte for byte. Never a transcript, never the batch summary.
+// else changed but JSON number forms, normalised by re-serialising: `1.0` becomes `1`, and an integer
+// above 2^53 would lose precision) and the `ugas/` folder byte for byte. Never a transcript, never the batch summary.
 // A symlink or anything that is not a plain file or folder in what is read refuses the batch.
 import { lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -26,7 +27,10 @@ function plain(path: string, rel: string, want: 'dir' | 'file'): void {
   if (k !== want) throw new PublishError(`${rel}: ${k === 'other' ? 'a symlink or special file' : k === 'absent' ? 'missing' : `not a ${want === 'dir' ? 'folder' : 'file'}`}; nothing written`);
 }
 
-/** Compact JSON of a JSON file, values and key order unchanged. */
+/**
+ * Compact JSON of a JSON file, values and key order unchanged, except that re-serialising normalises
+ * number forms (`1.0` becomes `1`, `1e3` becomes `1000`) and an integer above 2^53 would lose precision.
+ */
 function compactJson(path: string, rel: string): Buffer {
   try { return Buffer.from(JSON.stringify(JSON.parse(readFileSync(path, 'utf8')))); } catch (e) {
     throw new PublishError(`${rel}: not a JSON file (${e instanceof Error ? e.message : String(e)}); nothing written`);
@@ -99,8 +103,9 @@ export function publishBatches(dirs: string[], out: string): string[] {
     const bytes = writeArchive(b.entries);
     const path = join(out, `${b.batch}${ARCHIVE_SUFFIX}`);
     const tmp = join(out, `.${b.batch}.${randomBytes(6).toString('hex')}.tmp`);
+    const replaced = kind(path) !== 'absent';
     try { writeFileSync(tmp, bytes, { flag: 'wx' }); renameSync(tmp, path); } finally { rmSync(tmp, { force: true }); }
-    lines.push(`wrote ${path}: ${b.runs} runs, ${bytes.length} bytes`, ...b.skipped.map((s) => `skipped ${s}`));
+    lines.push(`${replaced ? 'replaced' : 'wrote'} ${path}: ${b.runs} runs, ${bytes.length} bytes`, ...b.skipped.map((s) => `skipped ${s}`));
   }
   return lines;
 }

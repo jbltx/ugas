@@ -12,7 +12,7 @@ export const ARCHIVE_SUFFIX = '.tar.gz';
 /** Largest archive read, compressed. */
 export const MAX_ARCHIVE_BYTES = 256 * 1024 * 1024;
 /** Largest archive read, uncompressed. A real batch of 54 runs is about 35 MB. */
-export const MAX_UNPACKED_BYTES = 1024 * 1024 * 1024;
+export const MAX_UNPACKED_BYTES = 256 * 1024 * 1024;
 /** Most entries in one archive. */
 export const MAX_ARCHIVE_ENTRIES = 200_000;
 
@@ -117,11 +117,11 @@ export function entryPathProblem(path: string, batch: string): string | null {
  * must be a plain folder or file under `<batch>/`; a link, a device, an absolute path, a ".." part, a
  * duplicate or anything outside `<batch>/` refuses the whole archive. Throws ArchiveError naming the entry.
  */
-export function extractArchive(bytes: Buffer, batch: string, dest: string, name: string): void {
+export function extractArchive(bytes: Buffer, batch: string, dest: string, name: string, maxUnpacked = MAX_UNPACKED_BYTES): void {
   if (bytes.length > MAX_ARCHIVE_BYTES) throw new ArchiveError(`${name}: ${bytes.length} bytes, more than ${MAX_ARCHIVE_BYTES} (limit MAX_ARCHIVE_BYTES)`);
   let tar: Buffer;
-  try { tar = gunzipSync(bytes, { maxOutputLength: MAX_UNPACKED_BYTES }); } catch (e) {
-    throw new ArchiveError(`${name}: not a gzip archive within ${MAX_UNPACKED_BYTES} bytes (${e instanceof Error ? e.message : String(e)})`);
+  try { tar = gunzipSync(bytes, { maxOutputLength: maxUnpacked }); } catch (e) {
+    throw new ArchiveError(`${name}: not a gzip archive within ${maxUnpacked} bytes (${e instanceof Error ? e.message : String(e)})`);
   }
   let at = 0;
   let count = 0;
@@ -142,9 +142,11 @@ export function extractArchive(bytes: Buffer, batch: string, dest: string, name:
     at = dataAt + size + ((BLOCK - (size % BLOCK)) % BLOCK);
     if (++count > MAX_ARCHIVE_ENTRIES) throw new ArchiveError(`${name}: more than ${MAX_ARCHIVE_ENTRIES} entries (limit MAX_ARCHIVE_ENTRIES)`);
     if (type === 'x') {
-      const m = /^\d+ path=([^\n]*)\n$/.exec(data.toString('utf8'));
+      if (longPath !== null) throw new ArchiveError(`${name}: two pax headers in a row at byte ${dataAt - BLOCK}`);
+      const m = /^(\d+) path=([^\n]*)\n$/.exec(data.toString('utf8'));
       if (m === null) throw new ArchiveError(`${name}: a pax header other than one path record`);
-      longPath = m[1]!;
+      if (Number(m[1]) !== data.length) throw new ArchiveError(`${name}: a pax record declares ${m[1]} bytes but has ${data.length}`);
+      longPath = m[2]!;
       continue;
     }
     const ustarPrefix = field(h, 345, 155);

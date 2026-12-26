@@ -67,6 +67,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # No release: nothing is published yet (or it was deleted on purpose to unpublish), so the
+          # build writes the empty report. A release with no archive is a mistake (assets deleted
+          # before a replacement): fail and leave the live site as it is. Any other API error fails.
+          # To replace a batch, use gh release upload ... --clobber; never delete assets first.
           TAG="benchmark/results"
           if ! COUNT="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json assets \
               --jq '[.assets[].name | select(endswith(".tar.gz"))] | length' 2> "${RUNNER_TEMP}/bench-release.err")"; then
@@ -78,8 +82,8 @@ jobs:
             exit 1
           fi
           if [ "${COUNT}" -eq 0 ]; then
-            echo "The ${TAG} release has no archive: the report says no result is published yet."
-            exit 0
+            echo "::error::The ${TAG} release has no .tar.gz archive; the live site is unchanged. Upload an archive, or delete the release to unpublish."
+            exit 1
           fi
           gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" \
             --pattern "*.tar.gz" --dir packages/benchmark/published

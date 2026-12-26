@@ -8,6 +8,8 @@ gh release upload benchmark/results /tmp/publish/<batch>.tar.gz
 gh workflow run deploy-site.yml --ref main
 ```
 
+Uploading an archive does not redeploy by itself: run the deploy workflow as above. To replace a batch, upload with `--clobber`; never delete assets first, since a release with no archive fails the deploy and leaves the live site unchanged. To unpublish everything, delete the release: the deploy then writes the page that says no result is published yet.
+
 This folder stays because the website build reads it: the deploy downloads every archive of the release into it, then the site builder reads each `<batch>.tar.gz` here, with its publishing gate. If any record is refused, the workflow fails and nothing is deployed. With no archive here (a docs pull request, a local preview, or no release yet) the same build writes a site that says no result is published yet.
 
 To preview locally, drop archives here (they are git-ignored) and run the docs-site build.

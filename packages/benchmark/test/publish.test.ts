@@ -100,4 +100,58 @@ describe('archive reader', () => {
     refuses(gzipSync(plain), /not a plain file or folder/);
     expect(ArchiveError).toBeDefined();
   });
+
+  const tarOf = (entries: Parameters<typeof writeArchive>[0]) => Buffer.from(gunzipSync(writeArchive(entries)));
+  const fixSum = (t: Buffer, at = 0) => {
+    t.fill(0x20, at + 148, at + 156);
+    let sum = 0; for (let i = at; i < at + 512; i += 1) sum += t[i]!;
+    t.write(`${sum.toString(8).padStart(6, '0')}\0 `, at + 148, 8, 'ascii');
+  };
+  const long = (dir: string) => `${dir}/${'a'.repeat(200)}`;
+
+  it('refuses an archive over the decompressed-size cap', () => {
+    const dest = temp();
+    const bytes = writeArchive([{ path: 'b1/big', bytes: Buffer.alloc(4096) }]);
+    expect(() => extractArchive(bytes, 'b1', dest, 'b1.tar.gz', 1024)).toThrow(/within 1024 bytes/);
+  });
+
+  it('refuses a duplicate entry', () => {
+    const t = tarOf([file('b1/x')]);
+    refuses(gzipSync(Buffer.concat([t.subarray(0, 1024), t])), /appears twice/);
+  });
+
+  it('refuses a pax path with a ".." part or outside the batch', () => {
+    refuses(writeArchive([file(long('b1/..'))]), /"\.\." part/);
+    refuses(writeArchive([file(long('b2'))]), /outside b1\//);
+  });
+
+  it('refuses two pax headers in a row and a pax length mismatch', () => {
+    const t = tarOf([file(long('b1'))]);
+    refuses(gzipSync(Buffer.concat([t.subarray(0, 1024), t])), /two pax headers/);
+    const bad = Buffer.from(t);
+    bad[512] = bad[512] === 0x39 ? 0x38 : 0x39;
+    refuses(gzipSync(bad), /pax record declares/);
+  });
+
+  it('refuses an invalid or base-256 size field', () => {
+    const t = tarOf([file('b1/x')]);
+    const bad = Buffer.from(t); bad.write('zzzzzzzzzzz\0', 124, 12, 'ascii'); fixSum(bad);
+    refuses(gzipSync(bad), /entry size: not an octal number/);
+    const b256 = Buffer.from(t); b256.fill(0, 124, 136); b256[124] = 0x80; b256[135] = 1; fixSum(b256);
+    refuses(gzipSync(b256), /entry size: not an octal number/);
+  });
+
+  it('round-trips a non-ASCII path longer than 100 bytes through a pax record', () => {
+    const name = 'é'.repeat(60);
+    const bytes = writeArchive([{ path: `b1/${name}`, bytes: Buffer.from('hi') }]);
+    expect(gunzipSync(bytes)[156]).toBe('x'.charCodeAt(0));
+    const dest = temp();
+    extractArchive(bytes, 'b1', dest, 'b1.tar.gz');
+    expect(readFileSync(join(dest, 'b1', name), 'utf8')).toBe('hi');
+  });
+
+  it('refuses x.tar.gz whose inner folder is y/', () => {
+    const dest = temp();
+    expect(() => extractArchive(writeArchive([file('y/a')]), 'x', dest, 'x.tar.gz')).toThrow(/outside x\//);
+  });
 });
