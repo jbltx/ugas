@@ -17,6 +17,11 @@
 # - <docs-dir>:   checked-out docs branch
 # - <source-dir>: checked-out source (contains docs-site/index.html)
 #
+# The website is built in a staging copy of the docs checkout and synced back
+# only when the whole build succeeds. If it fails, the docs checkout keeps its
+# current landing page (versions.json is still updated) and the script exits
+# with status 2, so the caller can publish the spec pages and fail afterwards.
+#
 set -euo pipefail
 
 VERSION="${1:?Usage: $0 <version> <date> <docs-dir> <source-dir>}"
@@ -102,9 +107,8 @@ jq -n --arg latest "$LATEST" --argjson versions "$ENTRIES" \
 # 2. Generate version-table rows HTML from the regenerated manifest
 # ---------------------------------------------------------------------------
 ROWS_FILE=$(mktemp)
-WORK=$(mktemp)
-trap 'rm -f "$ROWS_FILE" "$WORK"' EXIT
-
+STAGE=$(mktemp -d)
+trap 'rm -rf "$ROWS_FILE" "$STAGE"' EXIT
 while IFS= read -r entry; do
   ver=$(echo "$entry" | jq -r '.version')
   date_val=$(echo "$entry" | jq -r '.released')
@@ -130,19 +134,32 @@ ROWEOF
 done < <(jq -c '.versions[]' "$VERSIONS_FILE")
 
 # ---------------------------------------------------------------------------
-# 3. Render template → output
+# 3. Render template and build the website in a staging copy of the site-owned
+#    files (everything but .git and the versioned spec trees).
 # ---------------------------------------------------------------------------
+SYNC_EXCLUDES=(--exclude=/.git --exclude='/v[0-9]*/')
+rsync -a "${SYNC_EXCLUDES[@]}" "${DOCS_DIR}/" "${STAGE}/"
+
 # Every "latest" link on the page follows versions.json, not this run's version.
-sed "s/%%LATEST_VERSION%%/${LATEST}/g" "$TEMPLATE" > "$WORK"
+sed "s/%%LATEST_VERSION%%/${LATEST}/g" "$TEMPLATE" \
+  | awk -v rfile="$ROWS_FILE" '
+      /<!-- VERSION_ROWS -->/ { while ((getline line < rfile) > 0) print line; next }
+      { print }
+    ' > "${STAGE}/index.html"
 
-awk -v rfile="$ROWS_FILE" '
-  /<!-- VERSION_ROWS -->/ { while ((getline line < rfile) > 0) print line; next }
-  { print }
-' "$WORK" > "$OUTPUT"
+build_site() {
+  if [ ! -d "${SOURCE_DIR}/docs-site/node_modules" ]; then
+    npm ci --prefix "${SOURCE_DIR}/docs-site" --ignore-scripts --no-audit --no-fund || return 1
+  fi
+  node "${SOURCE_DIR}/docs-site/build.mjs" "$STAGE"
+}
 
-if [ ! -d "${SOURCE_DIR}/docs-site/node_modules" ]; then
-  npm ci --prefix "${SOURCE_DIR}/docs-site" --ignore-scripts --no-audit --no-fund
+if ! build_site; then
+  echo "::error::Website build failed; the docs checkout keeps its current landing page (versions.json was updated)." >&2
+  exit 2
 fi
-node "${SOURCE_DIR}/docs-site/build.mjs" "$DOCS_DIR"
+
+# --delete removes the routes build.mjs retired; excluded paths are never deleted.
+rsync -a --delete "${SYNC_EXCLUDES[@]}" "${STAGE}/" "${DOCS_DIR}/"
 
 echo "Built landing page: ${OUTPUT} (latest: ${LATEST})"

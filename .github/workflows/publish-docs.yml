@@ -217,11 +217,20 @@ jobs:
         with:
           node-version: 24
 
+      # Exit status 2: the website build failed and the docs checkout kept its
+      # landing page. The spec pages still publish; the last step fails the job.
       - name: Build landing page
+        id: landing
         run: |
           VERSION="${{ steps.version.outputs.version }}"
           DATE="$(date -u +%Y-%m-%d)"
-          bash tools/scripts/build-landing-page.sh "${VERSION}" "${DATE}" docs tools
+          status=0
+          bash tools/scripts/build-landing-page.sh "${VERSION}" "${DATE}" docs tools || status=$?
+          if [ "${status}" -eq 2 ]; then
+            echo "site_failed=true" >> "$GITHUB_OUTPUT"
+          elif [ "${status}" -ne 0 ]; then
+            exit "${status}"
+          fi
 
       - name: Verify consumer artifacts
         run: |
@@ -267,3 +276,9 @@ jobs:
           - \`index.html\` → root (landing page, version table + latest links)
           - \`versions.json\` → root (version manifest)"
           fi
+
+      - name: Fail when the website was not updated
+        if: steps.landing.outputs.site_failed == 'true'
+        run: |
+          echo "::error::The spec pages were published, but the website build failed: the landing page on the docs branch was not updated. See the Build landing page step." >&2
+          exit 1
