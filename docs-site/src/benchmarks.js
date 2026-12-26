@@ -1,4 +1,4 @@
-import { benchmarkGuide, benchmark } from './project.js'
+import { benchmarkGuide, github } from './project.js'
 
 const escape = (text) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('%', '&#37;')
@@ -23,7 +23,7 @@ export function resultsTable(report, limit = Infinity) {
      const { numerator, denominator } = row.pass_rate
      return `<tr><th scope="row">${escape(row.config)}</th>
    <td>${numerator} / ${denominator}</td><td>${denominator ? ((100 * numerator) / denominator).toFixed(1) + '%' : '—'}</td>
-   <td>${number(row.median_tokens)}</td><td>${row.median_cost_usd == null ? '—' : '$' + number(row.median_cost_usd)}</td>
+   <td>${number(row.median_tokens == null ? null : Math.round(row.median_tokens))}</td><td>${row.median_cost_usd == null ? '—' : '$' + number(row.median_cost_usd)}</td>
    <td>${row.median_wall_time_s == null ? '—' : number(row.median_wall_time_s) + ' s'}</td></tr>`
    })
    .join('')}</tbody></table></div>`
@@ -38,5 +38,5 @@ export function modelSection(report, compact = false) {
  ${table ? '<p class="fine">Configurations ordered by median cost. Pass rates exclude runner failures and unsupported attempts.</p>' : ''}
  <div class="row">${compact ? '<a class="cta" href="benchmarks/">All results →</a>' : table ? '<a class="cta" href="benchmarks/report/">Explore runs →</a><a href="benchmarks/report/data.json" download>Download JSON</a>' : ''}
  <a href="${benchmarkGuide}#results-site">Methodology ↗</a>
- <a href="${benchmark}/published">Published records ↗</a></div></section>`
+ <a href="${github}/releases/tag/benchmark/results">Published records ↗</a></div></section>`
 }

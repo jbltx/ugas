@@ -68,7 +68,7 @@ test('the official denominator excludes runner failures. Config text is escaped 
     runs: 5,
     pass_rate: { numerator: 2, denominator: 3 },
     median_cost_usd: 0,
-    median_tokens: 20,
+    median_tokens: 319004.5,
     median_wall_time_s: null,
   }
   const report = {
@@ -82,6 +82,8 @@ test('the official denominator excludes runner failures. Config text is escaped 
   assert.match(view, /&lt;demo&gt;/)
   assert.match(view, /\$0</)
   assert.match(view, /report\/data.json/)
+  assert.match(view, />319,005</)
+  assert.match(view, /href="https:\/\/github.com\/jbltx\/ugas\/releases\/tag\/benchmark\/results"/)
   assert.doesNotMatch(view, /<demo>|%%SPEC_BASE%%|NaN|Infinity/)
   assert.match(modelSection(report, true), /All results/)
 })
