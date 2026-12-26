@@ -50,6 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A CustomCalculation evaluated when its Attribute is registered reads a destroyed instigator through its kept values.
 - A calculator that throws while an attribute set is registered leaves the controller as it was: the set is not
   installed and no magnitude is kept.
+- A scene load does not instantiate a placement whose InstanceId an instance kept by an unload holds; the
+  placement is listed in `LoadedScene.NotInstantiated` (§18.2 rule 9). A world capture no longer writes duplicate IDs.
+- Instances kept by several unloads join the next scene in creation order, not unload order (§17.2).
 
 ### Changed (breaking)
 

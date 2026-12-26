@@ -591,6 +591,61 @@ namespace Jbltx.Ugas.Tests.Editor
         }
 
         [Test]
+        public void AKeptInstanceKeepsItsIdentity_AndThePlacementOfThatIdIsNotInstantiated()
+        {
+            // Issue 356: a kept instance holding a placement's InstanceId keeps it (§18.2 rule 9), so a capture has no duplicate.
+            var clock = new UgasWorld();
+            var world = new UgasSpatialWorld();
+            var annexDef = New<SceneDefinition>();
+            annexDef.Populate("Annex", new List<ScenePlacement>(), new List<SceneRegionPlacement>(), new List<SceneSpawnPoint>());
+            var annex = SceneLoader.Load(annexDef, world);
+            _scenes.Add(annex);
+            var go = new GameObject("summon");
+            _spawned.Add(go);
+            var gc = go.AddComponent<UgasController>();
+            clock.Add(gc);
+            annex.AddSpawned("a", gc, "Soldier", anchored: false);
+            annex.Unload();
+
+            var again = Setup(clock, world);
+            gc.Bootstrap(_config);
+
+            Assert.That(again.Instance("a"), Is.SameAs(gc));
+            Assert.That(again.NotInstantiated, Is.EqualTo(new[] { _scene.Placements[0] }));
+            var save = again.CaptureWorld();
+            Assert.That(save.Instances.ConvertAll(i => i.InstanceId), Is.EqualTo(new[] { "a", "b" }));
+            Assert.DoesNotThrow(() => Load(save, again, clock));
+        }
+
+        [Test]
+        public void InstancesKeptBySeveralUnloadsAreAdoptedInCreationOrder()
+        {
+            // Issue 356: survivors of several unloads join the next scene in creation order (§17.2), not unload order.
+            var clock = new UgasWorld();
+            var world = new UgasSpatialWorld();
+            var annexDef = New<SceneDefinition>();
+            annexDef.Populate("Annex", new List<ScenePlacement>(), new List<SceneRegionPlacement>(), new List<SceneSpawnPoint>());
+            var annex = SceneLoader.Load(annexDef, world);
+            _scenes.Add(annex);
+            var scene = Setup(clock, world);
+            var early = new GameObject("early").AddComponent<UgasController>();
+            _spawned.Add(early.gameObject);
+            var late = new GameObject("late").AddComponent<UgasController>();
+            _spawned.Add(late.gameObject);
+            clock.Add(early);
+            clock.Add(late);
+            annex.AddSpawned("early", early, "Soldier", anchored: false);
+            scene.AddSpawned("late", late, "Soldier", anchored: false);
+            scene.Unload();
+            annex.Unload();
+
+            var again = SceneLoader.Load(_scene, world, null, (p, c) => clock.Add(c));
+            _scenes.Add(again);
+
+            Assert.That(again.CaptureWorld().Instances.ConvertAll(i => i.InstanceId), Is.EqualTo(new[] { "early", "late", "a", "b" }));
+        }
+
+        [Test]
         public void AThrowingWorldLoadedListenerDoesNotFailACommittedLoad()
         {
             var clock = new UgasWorld();

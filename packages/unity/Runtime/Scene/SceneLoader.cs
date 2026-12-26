@@ -40,6 +40,11 @@ namespace Jbltx.Ugas.Scene
         /// <summary>Every spawned instance, in placement order.</summary>
         public IReadOnlyList<UgasController> Instances => _spawned;
 
+        /// <summary>The enabled placements this load did not instantiate because a GC of the world already holds
+        /// their <c>InstanceId</c> (§18.2 rule 9), in declaration order.</summary>
+        public IReadOnlyList<ScenePlacement> NotInstantiated => _notInstantiated;
+        internal readonly List<ScenePlacement> _notInstantiated = new List<ScenePlacement>();
+
         /// <summary>The regions this scene added to the world.</summary>
         public IReadOnlyList<SpatialRegion> Regions => _regions;
 
@@ -213,6 +218,12 @@ namespace Jbltx.Ugas.Scene
                 {
                     var p = placements[i];
                     if (p == null || !p.Enabled) continue;
+                    // §18.2 rule 9: an identity a GC of the world holds (an instance an unload kept) stays with it.
+                    if (!string.IsNullOrEmpty(p.InstanceId) && loaded.Instance(p.InstanceId) != null)
+                    {
+                        loaded._notInstantiated.Add(p);
+                        continue;
+                    }
 
                     var go = new GameObject(string.IsNullOrEmpty(p.InstanceId) ? p.Controller.name : p.InstanceId);
                     go.transform.SetPositionAndRotation(p.HasPosition ? p.Position : Vector3.zero, Quaternion.Euler(p.EulerRotation));
