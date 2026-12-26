@@ -31,6 +31,7 @@ namespace Jbltx.Ugas.Scene
         {
             _world = world;
             _localPlayers = localPlayers;
+            SceneLoader.TrackScene(world, this);
         }
 
         /// <summary>The instance the scene placed for local player <paramref name="playerIndex"/> (§18.2), or null.</summary>
@@ -142,6 +143,7 @@ namespace Jbltx.Ugas.Scene
             try { SceneLoader.ReleasePlayerIndices(_world, this); }
             catch (System.Exception e) { first ??= ExceptionDispatchInfo.Capture(e); }
             _players.Clear();
+            SceneLoader.UntrackScene(_world, this);
             first?.Throw();
         }
     }
@@ -218,8 +220,9 @@ namespace Jbltx.Ugas.Scene
                 {
                     var p = placements[i];
                     if (p == null || !p.Enabled) continue;
-                    // §18.2 rule 9: an identity a GC of the world holds (an instance an unload kept) stays with it.
-                    if (!string.IsNullOrEmpty(p.InstanceId) && loaded.Instance(p.InstanceId) != null)
+                    // §18.2 rule 9: an identity a GC of the world holds stays with it, whoever that GC is: an instance
+                    // an unload kept, the instance of a placement of another loaded scene, or a spawned one.
+                    if (!string.IsNullOrEmpty(p.InstanceId) && IdentityHeld(world, p.InstanceId))
                     {
                         loaded._notInstantiated.Add(p);
                         continue;
@@ -280,6 +283,29 @@ namespace Jbltx.Ugas.Scene
             // failed load leaves each player's existing mapping untouched.
             loaded.ApplyPlayers();
             return loaded;
+        }
+
+        // The scenes loaded into a world and not unloaded or handed over: together they hold every GC of the world.
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<UgasSpatialWorld, List<LoadedScene>> s_scenes
+            = new System.Runtime.CompilerServices.ConditionalWeakTable<UgasSpatialWorld, List<LoadedScene>>();
+
+        internal static void TrackScene(UgasSpatialWorld world, LoadedScene scene)
+        {
+            if (world != null) s_scenes.GetOrCreateValue(world).Add(scene);
+        }
+
+        internal static void UntrackScene(UgasSpatialWorld world, LoadedScene scene)
+        {
+            if (world != null && s_scenes.TryGetValue(world, out var list)) list.Remove(scene);
+        }
+
+        // Whether a live GC of the world holds instanceId (§18.2 rule 9), in any scene loaded into it.
+        private static bool IdentityHeld(UgasSpatialWorld world, string instanceId)
+        {
+            if (!s_scenes.TryGetValue(world, out var list)) return false;
+            foreach (var s in list)
+                if (s.Instance(instanceId) != null) return true;
+            return false;
         }
 
         // Hands the load's controllers back the world's provider and leaves its index fresh (one rebuild at most).

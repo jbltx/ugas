@@ -618,6 +618,50 @@ namespace Jbltx.Ugas.Tests.Editor
         }
 
         [Test]
+        public void APlacementWhoseIdASpawnedInstanceOfAnotherLoadedSceneHolds_IsNotInstantiated()
+        {
+            // Issue 356: §18.2 rule 9 covers a spawned GC of another scene still loaded in the world.
+            var clock = new UgasWorld();
+            var world = new UgasSpatialWorld();
+            var annexDef = New<SceneDefinition>();
+            annexDef.Populate("Annex", new List<ScenePlacement>(), new List<SceneRegionPlacement>(), new List<SceneSpawnPoint>());
+            var annex = SceneLoader.Load(annexDef, world);
+            _scenes.Add(annex);
+            var go = new GameObject("summon");
+            _spawned.Add(go);
+            var gc = go.AddComponent<UgasController>();
+            clock.Add(gc);
+            annex.AddSpawned("a", gc, "Soldier", anchored: false);
+
+            var camp = Setup(clock, world);
+
+            Assert.That(camp.NotInstantiated, Is.EqualTo(new[] { _scene.Placements[0] }));
+            Assert.That(camp.Instance("a"), Is.Null);
+            Assert.That(camp.Instance("b"), Is.Not.Null);
+        }
+
+        [Test]
+        public void APlacementWhoseIdAPlacementOfAnotherLoadedSceneHolds_IsNotInstantiated_UntilThatSceneUnloads()
+        {
+            // Issue 356: §18.2 rule 9 covers the instance of a placement of another loaded scene.
+            var clock = new UgasWorld();
+            var world = new UgasSpatialWorld();
+            var first = Setup(clock, world);
+
+            var second = SceneLoader.Load(_scene, world, null, (p, c) => clock.Add(c));
+            _scenes.Add(second);
+            Assert.That(second.NotInstantiated, Is.EqualTo(new[] { _scene.Placements[0], _scene.Placements[1] }));
+            Assert.That(second.Instances, Is.Empty);
+
+            second.Unload();
+            first.Unload();
+            var third = SceneLoader.Load(_scene, world, null, (p, c) => clock.Add(c));
+            _scenes.Add(third);
+            Assert.That(third.NotInstantiated, Is.Empty, "an unloaded scene holds no identity any more");
+            Assert.That(third.Instance("a"), Is.Not.Null);
+        }
+
+        [Test]
         public void InstancesKeptBySeveralUnloadsAreAdoptedInCreationOrder()
         {
             // Issue 356: survivors of several unloads join the next scene in creation order (§17.2), not unload order.
