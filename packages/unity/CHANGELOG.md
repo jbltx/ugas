@@ -56,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A scene load does not instantiate a placement whose InstanceId an instance kept by an unload holds; the
   placement is listed in `LoadedScene.NotInstantiated` (§18.2 rule 9). A world capture no longer writes duplicate IDs.
 - Instances kept by several unloads join the next scene in creation order, not unload order (§17.2).
+- An area radius is checked on the value the runtime uses. `{value: -2, curve: null}` and a ScalableFloat with
+  no value (0) are now refused (§17.3).
+- A scene load also skips a placement whose InstanceId a GC of another loaded scene holds, placed or spawned
+  (§18.2 rule 9).
 
 ### Changed (breaking)
 

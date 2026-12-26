@@ -176,6 +176,8 @@ namespace Jbltx.Ugas.Tests.Editor
         [TestCase("radius: 0")]
         [TestCase("radius: -2")]
         [TestCase("radius: {type: ScalableFloat, value: 0}")]
+        [TestCase("radius: {value: -2, curve: null}")]
+        [TestCase("radius: {type: ScalableFloat}")]
         public void Effect_Area_WithAStaticRadiusOfZeroOrLess_IsRefused(string radius)
         {
             // Issue 138 / schema: a static radius, or a number, must be positive (§17.3).
@@ -191,6 +193,8 @@ namespace Jbltx.Ugas.Tests.Editor
                 "name: Blast\ndurationPolicy: Instant\narea:\n  shape: Sphere\n  radius: 2.5\n")), Is.Null);
             Assert.That(SpecEntityMapper.ValidateEffectDocument((YamlMapping)YamlParser.Parse(
                 "name: Blast\ndurationPolicy: Instant\narea:\n  shape: Sphere\n  radius: {type: ScalableFloat, value: 0, curve: Size}\n")), Is.Null);
+            Assert.That(SpecEntityMapper.ValidateEffectDocument((YamlMapping)YamlParser.Parse(
+                "name: Blast\ndurationPolicy: Instant\narea:\n  shape: Sphere\n  radius: {type: AttributeBased, backingAttribute: Reach}\n")), Is.Null);
         }
     }
 }

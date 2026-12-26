@@ -743,12 +743,14 @@ namespace Jbltx.Ugas.Editor
                 + "it must be finite and greater than zero (SPEC §9.1).";
         }
 
-        // The value of a radius that is a ScalableFloat with no curve; null for any other (evaluated) one.
+        // The value the runtime uses for a radius that is a ScalableFloat with no curve, read from the mapped
+        // magnitude (a null curve is no curve; a missing value is 0); null for an evaluated one (curve, attribute, ...).
         private static double? StaticRadius(YamlNode n)
         {
-            if (n is YamlMapping rm && (Str(rm.Get("type")) ?? "ScalableFloat") == "ScalableFloat" && !rm.Has("curve")
-                && double.TryParse(Str(rm.Get("value")), NumberStyles.Float, CultureInfo.InvariantCulture, out var sv)) return sv;
-            return null;
+            if (!(n is YamlMapping)) return null;
+            var mag = MapMagnitude(n);
+            if (mag.Type != MagnitudeType.ScalableFloat || !string.IsNullOrEmpty(mag.Curve)) return null;
+            return mag.Value;
         }
 
         private static Jbltx.Ugas.Spatial.Affiliation ParseAffiliation(string s)

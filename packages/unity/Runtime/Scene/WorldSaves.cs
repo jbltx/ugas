@@ -239,6 +239,7 @@ namespace Jbltx.Ugas.Scene
             _players.Clear();
             // No scene is held here any more: a capture through a kept reference is refused, not an empty save.
             Definition = null;
+            SceneLoader.UntrackScene(_world, this);
         }
     }
 
