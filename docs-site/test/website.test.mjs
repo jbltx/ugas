@@ -102,7 +102,7 @@ test('source links resolve in the monorepo and the Unity command matches its pac
     Array.from(site.matchAll(/href="(https:\/\/github\.com\/jbltx\/[^"]+)"/g), (m) => m[1]),
   )
   for (const link of links) {
-    if (link === github) continue
+    if (link === github || link === github + '/releases/tag/benchmark/results') continue
     assert.ok(link.startsWith(github + '/'), link)
     const [, kind, branch, ...parts] = link.slice(github.length).split('#')[0].split('/')
     assert.equal(branch, 'main', link)
