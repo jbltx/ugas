@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The scene loader composes a scene with the scenes it `extends` (§18.5). Parents load first, in listed order, then the scene. A duplicate instance id or region name across them is reported; spawn points sharing a name are all kept, and so are a cycle, a parent reached twice and a parent that is not bound. The importer binds parents defined in the same file. ([#377](https://github.com/jbltx/ugas/issues/377))
 - Pinned to UGAS spec 1.0.0-draft.37. An ability's root `target` is read with a fallback when it is absent, and
   check 9 refuses an invalid one. The normalization corpus runs against the importer, which reads every short form in
   a single rewrite pass, and a tolerated spelling is reported with its marker. The four core scenarios the spec moved
@@ -74,11 +75,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cancelled. It kept the live values before (§14.2, §14.6 rule 1).
 - A world load that is refused ends the instances it created silently before it destroys them.
 - A restore compares no `CurrentValue` copy when a record lacks a Snapshot capture and takes it at the load.
-- The test project moved to `ci/UnityProject~`, so Unity no longer imports it as part of the package. This
-  stops the "infinite import loop" error and the duplicate asset GUIDs in the test project.
+- A capture right after `SetBaseValue`, `AddToBaseValue` or `MultiplyBaseValue` records the recalculated Current Value. It
+  recorded the old one before, and the load refused that save as `value-mismatch`.
 
 ### Changed (breaking)
 
+- The test project moved to `ci/UnityProject~`, so Unity no longer imports it as part of the package. This
+  stops the "infinite import loop" error and the duplicate asset GUIDs in the test project.
 - Pinned to UGAS spec 1.0.0-draft.36. A `CustomCalculation` magnitude is evaluated once, when the effect is applied (when
   it is queued, for a `RunInSequence` instance; again on a `RunInMerge` merge), and the instance keeps the value: its
   periodic executions and recalculations no longer run the calculator, and it is never live (#109). A snapshot record

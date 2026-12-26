@@ -126,6 +126,9 @@ namespace Jbltx.Ugas.Scene
 
             var idOf = new Dictionary<UgasController, string>();
             foreach (var e in alive) idOf[e.Gc] = e.Id;
+            // Every Current Value a direct Base Value write left for later is brought up to date before any controller
+            // is read, so a live reader of another controller sees the same values (#385).
+            foreach (var e in alive) e.Gc.RecalculateIfBaseChanged();
             var save = new WorldSave
             {
                 Scene = SceneNameOfDefinition(Definition),
@@ -474,7 +477,7 @@ namespace Jbltx.Ugas.Scene
 
             var next = new LoadedScene(world, players) { Definition = current.Definition, _clock = clock };
             foreach (var region in regions) next.AddRegion(region);
-            if (current.Definition != null) foreach (var sp in current.Definition.SpawnPoints) next.AddSpawnPoint(sp);
+            if (current.Definition != null) foreach (var sp in ComposeOrSelf(current.Definition).SpawnPoints) next.AddSpawnPoint(sp);
             current.HandOver();
 
             Dictionary<int, LoadedScene> held = world != null ? s_reservations.GetOrCreateValue(world) : null;
@@ -606,7 +609,7 @@ namespace Jbltx.Ugas.Scene
         {
             var placements = new Dictionary<string, ScenePlacement>();
             if (scene != null)
-                foreach (var p in scene.Placements)
+                foreach (var p in ComposeOrSelf(scene).Placements) // §18.5: the placements of the composed load
                     if (p != null && !string.IsNullOrEmpty(p.InstanceId)) placements[p.InstanceId] = p;
             var playerIndices = new Dictionary<int, string>();
             var resolved = new List<ResolvedEntry>(save.Instances.Count);

@@ -1,0 +1,5 @@
+---
+"ugas-benchmark": patch
+---
+
+The contamination check no longer reads every relative path of a Bash command from the work directory. Claude Code keeps the shell's directory between Bash calls, so the check keeps every directory the shell may be in, reads the path from each, and counts a leak in any reading. `cd .claude/skills/x/references` and then `ls ../scripts` is no longer reported as a read outside the run. A directory is dropped only where nothing else is possible: inside one command by the shell's own rules (`cd a && x`), when the harness's record shows the call ran, and for a `cd` that cannot fail (first in its call, no redirection, into the work directory or the sandbox-sealed `.claude`). A `cd` that may have been skipped, a background or denied call, and any other way to change directory (`pushd`, `cd -`, a variable, a subshell, a link, `CDPATH`) keep the work directory possible, so a read outside the run is still reported. The record format and the verdict rule are unchanged.

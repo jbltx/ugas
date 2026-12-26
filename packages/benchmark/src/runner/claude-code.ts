@@ -22,6 +22,8 @@
  * - Tool calls in assistant messages (content blocks of type "tool_use" with `name` and
  *   `input`) follow the Messages API; the tool names and input keys read by `toolAccess`
  *   held on the first real runs. A name or key that differs is an access that could not be verified, never clean on the transcript.
+ * - A Bash result: `is_error` on the `tool_result` block and the message's `tool_use_result` object (see `BASH_RESULT`),
+ *   read on 895 stored transcripts of Claude Code 2.1.352 and 2.1.357; how the shell keeps its directory: shell-dir.ts.
  */
 import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process';
 import { accessSync, closeSync, constants, openSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -37,6 +39,7 @@ import type { SandboxRecord, TokenUsage, TokensByModel, TokensSource } from '../
 import { runRoots } from './roots.ts';
 import { CLAUDE_CODE_FOLDERS, type AgentFolders } from './folders.ts';
 import { WRITES_OUTSIDE, WRITES_UNDER_CLAUDE, sandboxProven, type CoverableAccess } from './leak.ts';
+import { afterCall, lostDirs, planCall, realDir, startDirs, type CallPlan, type DirFacts, type ShellDirs } from './shell-dir.ts';
 import { sandboxCommand, type SandboxSetup } from './sandbox.ts';
 import { startProxy, type ProxyOptions, type RunProxy } from './proxy.ts';
 import { envBin, inside, pythonEnvVars, runnerPath, type PythonEnvInfo } from './python-env.ts';
@@ -305,7 +308,8 @@ export function accessKind(prefix: string, name: unknown): string {
  * checked only when it is positively recognised below, and anything else makes the run unknown
  * unless the run's sandbox is proven (see `leakVerdict` in leak.ts, `contamination_basis: "sandbox"`).
  * `contaminated: false` on the transcript basis means every line of a complete transcript was read, every tool call in it was recognised, every path
- * it names or searches was resolved (relative to the work directory, following symlinks and `..`),
+ * it names or searches was resolved (a tool's path relative to the work directory, a shell command's relative to
+ * every directory the shell may be in, see shell-dir.ts; following symlinks and `..`),
  * none is inside or an ancestor of a protected checkout, no write left the work directory or touched
  * `.claude`, and the installed `.claude` directory
  * is byte for byte what the runner installed.
@@ -337,32 +341,61 @@ function expandHomeOf(p: string, home: string): string {
 
 
 /**
- * The paths a shell command reaches, and whether that list is complete. A command is checkable
- * only when the whole string is exactly `python3 <script> <args...>`, words separated by single
- * spaces, every word a plain path word or option (see `PATH_WORD`, `OPTION`), the script inside the installed skills
- * (`<workdir>/.claude/skills/`, or the driver's `folders.skillsDir`), and no argument pointing into its config folder. Each argument
- * (and each `--name=value` value) is then a path to check. Anything else is not checkable: its
- * paths are a best-effort guess, kept so a visible leak is still reported.
+ * The one checkable form, read from `cwd`: the whole string is exactly `python3 <script> <args...>`, words
+ * separated by single spaces, every word a plain path word or option (see `PATH_WORD`, `OPTION`), the script
+ * inside the installed skills (`<workdir>/.claude/skills/`, or the driver's `folders.skillsDir`), and no argument
+ * pointing into its config folder. Gives the script and each argument (and each `--name=value` value) as
+ * written: the paths to check. Null for anything else.
  */
-export function commandAccess(command: string, workdir: string | null, home: string = homedir(), folders: AgentFolders = CLAUDE_CODE_FOLDERS): { paths: string[]; verifiable: boolean } {
-  const unknown = { paths: mentionedPaths(command, home), verifiable: false };
-  if (workdir === null) return unknown;
+function skillCall(command: string, workdir: string, cwd: string, folders: AgentFolders): string[] | null {
   const words = command.split(' ');
   const [cmd, script, ...args] = words;
-  if (cmd !== 'python3' || !script || script.startsWith('-') || !PATH_WORD.test(script)) return unknown;
+  if (cmd !== 'python3' || !script || script.startsWith('-') || !PATH_WORD.test(script)) return null;
   const claudeDir = join(workdir, folders.configDir);
-  if (!strictlyContains(join(workdir, folders.skillsDir), resolve(workdir, script))) return unknown;
+  if (!strictlyContains(join(workdir, folders.skillsDir), resolve(cwd, script))) return null;
   const paths = [script];
   for (const arg of args) {
     if (arg.startsWith('-')) {
       const m = OPTION.exec(arg);
-      if (!m) return unknown;
+      if (!m) return null;
       if (m[1]) paths.push(m[1]);
     } else if (PATH_WORD.test(arg)) paths.push(arg);
-    else return unknown;
+    else return null;
   }
-  if (paths.slice(1).some((p) => isInside(resolve(workdir, p), claudeDir))) return unknown;
-  return { paths, verifiable: true };
+  if (paths.slice(1).some((p) => isInside(resolve(cwd, p), claudeDir))) return null;
+  return paths;
+}
+
+/**
+ * The paths a shell command reaches from the work directory, and whether that list is complete. A command is
+ * checkable only in the one form `skillCall` reads. Anything else is not checkable: its paths are a best-effort
+ * guess, kept so a visible leak is still reported.
+ */
+export function commandAccess(command: string, workdir: string | null, home: string = homedir(), folders: AgentFolders = CLAUDE_CODE_FOLDERS): { paths: string[]; verifiable: boolean } {
+  const paths = workdir === null ? null : skillCall(command, workdir, workdir, folders);
+  return paths === null ? { paths: mentionedPaths(command, home), verifiable: false } : { paths, verifiable: true };
+}
+
+/**
+ * `commandAccess` for a shell that keeps its directory between calls (see shell-dir.ts): `plan` says where each
+ * stretch of the command may run. A relative path is read from each of those directories, as written from the
+ * work directory and joined as text from any other, so `..` is folded only after links are seen (see `checkAccess`).
+ * Each directory is checked as if the shell were there: the paths of a reading in which the command is the
+ * checkable form are checked paths (`paths` without `guesses`), those of any other reading are guesses. The
+ * command is `verifiable` only when it is the checkable form from every directory the shell may be in.
+ */
+export function shellAccess(command: string, workdir: string, home: string, plan: CallPlan, folders: AgentFolders = CLAUDE_CODE_FOLDERS): { paths: string[]; guesses: string[]; verifiable: boolean } {
+  const from = (p: string, dir: string): string => (isAbsolute(p) || dir === workdir ? p : `${dir}/${p}`);
+  const guess = (text: string, dirs: string[]): string[] => mentionedPaths(text, home).flatMap((p) => [...new Set(dirs.map((d) => from(p, d)))]);
+  // The checkable form is one command: one stretch.
+  const calls = plan.parts.length !== 1 ? [] : plan.parts[0]!.dirs.map((dir) => ({ dir, paths: skillCall(command, workdir, dir, folders) }));
+  if (calls.some((c) => c.paths !== null)) {
+    const sure = [...new Set(calls.flatMap((c) => (c.paths ?? []).map((p) => from(p, c.dir))))];
+    const guesses = calls.flatMap((c) => (c.paths === null ? guess(command, [c.dir]) : []));
+    return { paths: [...sure, ...guesses], guesses, verifiable: calls.every((c) => c.paths !== null) };
+  }
+  const guesses = plan.parts.flatMap((part) => guess(part.text, part.dirs));
+  return { paths: guesses, guesses, verifiable: false };
 }
 
 const GLOB_CHARS = /[*?[\]{}!\\]/;
@@ -382,7 +415,7 @@ function globRoot(base: string, pattern: string): string | null {
 const str = (v: unknown): v is string => typeof v === 'string';
 
 /** One tool call: the paths it reaches, or why it cannot be checked. */
-function toolAccess(name: unknown, input: unknown, workdir: string | null, home: string): { paths: string[]; unknown: string | null; kind?: string; coverable?: boolean; guessed?: boolean; unrecognised?: boolean } {
+function toolAccess(name: unknown, input: unknown, workdir: string | null, home: string, shell?: (command: string, input: Record<string, unknown>) => ReturnType<typeof shellAccess>): { paths: string[]; unknown: string | null; kind?: string; coverable?: boolean; guesses?: string[]; unrecognised?: boolean } {
   const expandHome = (p: string): string => expandHomeOf(p, home);
   const no = (why: string) => ({ paths: [] as string[], unknown: `${String(name)}: ${why}`, kind: why });
   // Could not verify: covered by a proven sandbox (see `sandboxProven`).
@@ -418,8 +451,9 @@ function toolAccess(name: unknown, input: unknown, workdir: string | null, home:
     }
     case 'Bash': {
       if (!str(i.command)) return no('no command');
-      const access = commandAccess(i.command, workdir, home);
-      return access.verifiable ? { paths: access.paths, unknown: null } : { paths: access.paths, unknown: i.command, coverable: true, guessed: true };
+      const once = shell === undefined ? commandAccess(i.command, workdir, home) : null;
+      const access = once === null ? shell!(i.command, i) : { ...once, guesses: once.verifiable ? [] : once.paths };
+      return access.verifiable ? { paths: access.paths, unknown: null } : { paths: access.paths, unknown: i.command, coverable: true, guesses: access.guesses };
     }
     // Tools that touch no local file: the spec site, the task list, loading an installed skill,
     // reading or stopping a shell already checked above.
@@ -460,6 +494,31 @@ export function deniedResult(name: unknown, block: Record<string, unknown>): boo
   if (text === null) return false;
   if (DENIED_RESULT.notRun.test(text)) return true;
   return typeof name === 'string' && FILE_TOOLS.has(name) && DENIED_RESULT.failed.test(text);
+}
+
+/** A tool result as the transcript holds it: its block, its line, whether it is the only result of its message, and that message's `tool_use_result`. */
+interface ToolResult { block: Record<string, unknown>; line: number; alone: boolean; detail: unknown }
+
+/** The input keys of a Bash call the directory tracker reads. With any other the call is taken as a command it cannot read. */
+const BASH_INPUT = new Set(['command', 'description', 'timeout', 'run_in_background']);
+/**
+ * The keys of a foreground Bash call's `tool_use_result`, seen in Claude Code 2.1.352 and 2.1.357. With any
+ * other (a background task, say) the call is not taken as run.
+ */
+const BASH_RESULT = new Set(['stdout', 'stderr', 'interrupted', 'isImage', 'noOutputExpected', 'persistedOutputPath', 'persistedOutputSize', 'returnCodeInterpretation', 'exitMeaning']);
+
+/**
+ * Whether the harness's own record shows the shell ran a Bash call's command line, in the foreground, before
+ * transcript line `before` (the next Bash call): its result came first, alone in its message, with `is_error`
+ * false, and the message's `tool_use_result` holds only known keys and was not interrupted. This says the
+ * command line ran, never how it ended: `is_error` is false for some failed commands too (a `grep` that
+ * matched nothing after a `cd` that failed). No output text is read: the agent's command can print any.
+ */
+function bashRan(input: Record<string, unknown>, res: ToolResult | undefined, before: number): boolean {
+  if (res === undefined || res.line >= before || !res.alone || res.block.is_error !== false) return false;
+  if (input.run_in_background !== undefined && input.run_in_background !== false) return false;
+  const d = res.detail;
+  return isObject(d) && d.interrupted === false && Object.keys(d).every((k) => BASH_RESULT.has(k));
 }
 
 /** Content blocks that carry no tool call. Any other block type makes the run unknown. */
@@ -534,8 +593,10 @@ function userContentProblems(message: unknown): Array<{ why: string; kind: strin
  * (its private HOME when the run has one). A non-empty line the parser cannot
  * read, or a message or content block of a shape it does not know, is recorded as unverified:
  * missing evidence can never give a clean verdict.
+ * A Bash command's relative paths are read from every directory the shell may be in (see shell-dir.ts).
+ * `sealed`: the proven sandbox keeps the installed configuration folder read only; `real` is a seam for tests.
  */
-export function parseStream(text: string, workdir: string | null = null, home: string = homedir()): ParsedStream {
+export function parseStream(text: string, workdir: string | null = null, home: string = homedir(), sealed = false, real: DirFacts['real'] = realDir): ParsedStream {
   let model: string | null = null;
   let init: Record<string, unknown> | null = null;
   let result: Record<string, unknown> | null = null;
@@ -548,15 +609,26 @@ export function parseStream(text: string, workdir: string | null = null, home: s
   const guessed: string[] = [];
   const denied: string[] = [];
   // Each call's result, by its id, read first: a result comes after its call in the stream.
-  const results = new Map<string, Record<string, unknown>>();
-  for (const line of text.split('\n')) {
-    if (!line.trim() || jsonTooDeep(line)) continue;
+  const results = new Map<string, ToolResult>();
+  text.split('\n').forEach((line, n) => {
+    if (!line.trim() || jsonTooDeep(line)) return;
     let v: unknown;
-    try { v = JSON.parse(line); } catch { continue; }
+    try { v = JSON.parse(line); } catch { return; }
     const content = isObject(v) && v.type === 'user' && isObject(v.message) ? v.message.content : undefined;
-    if (!Array.isArray(content)) continue;
-    for (const b of content as unknown[]) if (isObject(b) && b.type === 'tool_result' && typeof b.tool_use_id === 'string') results.set(b.tool_use_id, b);
-  }
+    if (!Array.isArray(content)) return;
+    const blocks = (content as unknown[]).filter((b): b is Record<string, unknown> => isObject(b) && b.type === 'tool_result');
+    for (const b of blocks) if (typeof b.tool_use_id === 'string') results.set(b.tool_use_id, { block: b, line: n, alone: blocks.length === 1, detail: (v as Record<string, unknown>).tool_use_result });
+  });
+  // Where the agent's shell may be, and the Bash call whose effect on it is not settled yet (see shell-dir.ts).
+  const facts: DirFacts | null = workdir === null ? null : { work: workdir, sealed: sealed ? join(workdir, CLAUDE_CODE_FOLDERS.configDir) : null, real };
+  let dirs: ShellDirs | null = facts === null ? null : startDirs(facts.work);
+  let pending: { plan: CallPlan; input: Record<string, unknown>; id: string | null } | null = null;
+  /** Settles the pending call before transcript line `before`, where the next Bash call is. */
+  const settle = (before: number): void => {
+    if (pending === null || facts === null) return;
+    dirs = afterCall(pending.plan, bashRan(pending.input, pending.id === null ? undefined : results.get(pending.id), before), facts.work);
+    pending = null;
+  };
   text.split('\n').forEach((line, n) => {
     if (!line.trim()) return;
     const where = `transcript line ${n + 1}`;
@@ -593,12 +665,23 @@ export function parseStream(text: string, workdir: string | null = null, home: s
             if (typeof block.type !== 'string' || !NON_TOOL_BLOCKS.has(block.type)) coverable.push({ kind: accessKind('assistant', block.type), unrecognised: true, detail: `${where}: content block type not recognised: ${String(block.type)}` });
             continue;
           }
-          const access = toolAccess(block.name, block.input, workdir, home);
+          let followed = false;
+          const access = toolAccess(block.name, block.input, workdir, home, facts === null ? undefined : (command, input) => {
+            settle(n);
+            // A sub-agent's call, or an input key not known here: a command the tracker cannot read.
+            const readable = (msg.parent_tool_use_id === undefined || msg.parent_tool_use_id === null) && Object.keys(input).every((k) => BASH_INPUT.has(k));
+            const plan = planCall(command, dirs!, facts, readable);
+            pending = { plan, input, id: typeof block.id === 'string' ? block.id : null };
+            followed = true;
+            return shellAccess(command, facts.work, home, plan);
+          });
+          // A Bash call with no command to read: the shell may be anywhere after it.
+          if (block.name === 'Bash' && !followed && facts !== null) { settle(n); dirs = lostDirs(facts.work); }
           const res = typeof block.id === 'string' ? results.get(block.id) : undefined;
           // A call that did nothing: its paths are only an attempt, and it wrote nothing.
-          if (res !== undefined && deniedResult(block.name, res)) { denied.push(...access.paths); continue; }
+          if (res !== undefined && deniedResult(block.name, res.block)) { denied.push(...access.paths); continue; }
           touched.push(...access.paths);
-          if (access.guessed === true) guessed.push(...access.paths);
+          guessed.push(...(access.guesses ?? []));
           if (access.unknown !== null && access.coverable === true) coverable.push({ kind: accessKind('tool', block.name), unrecognised: access.unrecognised === true, detail: access.unknown });
           else if (access.unknown !== null) miss(access.kind ?? 'other', access.unknown);
         }
@@ -864,7 +947,7 @@ export class ClaudeCodeDriver implements AgentDriver {
     closeSync(out);
     const wall = (performance.now() - start) / 1000;
     // `~` in the transcript is the agent's HOME: the private one when the run has a private directory.
-    const parsed = parseStream(readFileSync(transcriptPath, 'utf8'), req.workdir, env.HOME ?? homedir());
+    const parsed = parseStream(readFileSync(transcriptPath, 'utf8'), req.workdir, env.HOME ?? homedir(), sandboxProven(this.sandboxSetup, this.sandbox));
     const r = parsed.result;
     const entry = builtinsFor(this.builtins, this.lastVersion);
     const seen = initContext(parsed.init, installed, entry);

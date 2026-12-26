@@ -24,7 +24,7 @@ namespace Jbltx.Ugas.Editor
     /// detected from its root <c>kind</c>, else its root keys, so one importer handles every UGAS entity type. YAML parsing and
     /// mapping live entirely in this editor assembly — the runtime never parses YAML.</para>
     /// </remarks>
-    [ScriptedImporter(version: 21, ext: "ugasentity")]
+    [ScriptedImporter(version: 22, ext: "ugasentity")]
     public sealed class UgasSpecImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)
@@ -228,10 +228,14 @@ namespace Jbltx.Ugas.Editor
             var controllers = new Dictionary<string, GameplayControllerConfig>();
             foreach (var e in entities)
                 if (e is GameplayControllerConfig c && !controllers.ContainsKey(c.name)) controllers.Add(c.name, c);
+            var scenes = new Dictionary<string, SceneDefinition>();
+            foreach (var e in entities)
+                if (e is SceneDefinition sc && !string.IsNullOrEmpty(sc.SceneName) && !scenes.ContainsKey(sc.SceneName)) scenes.Add(sc.SceneName, sc);
             foreach (var e in entities)
                 if (e is SceneDefinition scene)
                     scene.BindNames(n => controllers.TryGetValue(n, out var c) ? c : null,
-                        n => effects.TryGetValue(n, out var ef) ? ef : null);
+                        n => effects.TryGetValue(n, out var ef) ? ef : null,
+                        n => scenes.TryGetValue(n, out var ps) ? ps : null);
             return entities;
         }
 

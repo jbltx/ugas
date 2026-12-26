@@ -2331,6 +2331,7 @@ namespace Jbltx.Ugas.Runtime
             // Close the capture instant first (§14.3.1): the snapshot is the state after every event due at
             // or before now, so each record has time left and is part-way through its current period.
             if (closeInstant) _effects.CloseInstant();
+            RecalculateIfBaseChanged();
             var snapshot = new GCSnapshot { OwnerActorId = name };
             // §14.2: the state as if every active attempt were cancelled now, computed without cancelling anything:
             // every running and waiting instance of an effect a pending cleanup task would remove is left out.
@@ -3346,19 +3347,19 @@ namespace Jbltx.Ugas.Runtime
         public void AddToBaseValue(string attributeName, float delta)
         {
             var attr = FindAttribute(attributeName);
-            if (attr != null) { ClampBase(attr); attr.BaseValue += delta; ClampBase(attr); }
+            if (attr != null) { ClampBase(attr); attr.BaseValue += delta; ClampBase(attr); _baseChanged = true; }
         }
 
         public void SetBaseValue(string attributeName, float value)
         {
             var attr = FindAttribute(attributeName);
-            if (attr != null) { attr.BaseValue = value; ClampBase(attr); }
+            if (attr != null) { attr.BaseValue = value; ClampBase(attr); _baseChanged = true; }
         }
 
         public void MultiplyBaseValue(string attributeName, float magnitude)
         {
             var attr = FindAttribute(attributeName);
-            if (attr != null) { ClampBase(attr); attr.BaseValue *= magnitude; ClampBase(attr); }
+            if (attr != null) { ClampBase(attr); attr.BaseValue *= magnitude; ClampBase(attr); _baseChanged = true; }
         }
 
         // §5.2, §9.5 rule 2: one execution's one Base Value write. Each attribute it writes is re-clamped to its current
@@ -3396,6 +3397,17 @@ namespace Jbltx.Ugas.Runtime
         /// </summary>
         public void RecalculateAttributes() => Recalculate(forceNotify: false);
 
+        // Set by a direct Base Value write (SetBaseValue, AddToBaseValue, MultiplyBaseValue), which leaves the Current
+        // Values to the next recalculation; cleared by every recalculation.
+        private bool _baseChanged;
+
+        // Runs the recalculation a direct Base Value write left for later, so a capture records the Current Values the
+        // next tick would show (#385). The same recalculation the tick would run: it fires no event or cue.
+        internal void RecalculateIfBaseChanged()
+        {
+            if (_baseChanged) Recalculate(forceNotify: false);
+        }
+
         private void Recalculate(bool forceNotify)
         {
             EnsureInitialized();
@@ -3404,6 +3416,7 @@ namespace Jbltx.Ugas.Runtime
             // otherwise be misread by the kernel as an implicit singleton channel).
             PreInternChannels();
             EnsureChannelScratch();
+            _baseChanged = false;
             var resolveRef = (Func<string, float?>)ResolveAttributeRef;
 
             // AttributeBased magnitudes (§9.4.2) and attribute-reference clamp bounds (§5.4) read OTHER
