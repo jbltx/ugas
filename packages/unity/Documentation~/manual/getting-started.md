@@ -39,3 +39,7 @@ In a scene, assign a <xref:Jbltx.Ugas.Definitions.GameplayControllerConfig> asse
 Use **Assets ▸ UGAS ▸ Import Spec Pack…** and pick a genre pack folder, such as `genres/rpg` from the
 [spec repo](https://github.com/jbltx/ugas). Each entity becomes the matching asset. A single entity
 renamed to `*.ugasentity` is imported the same way.
+
+Names are bound across the files of a folder: a controller gets its attribute sets, effects and abilities, a scene
+its controllers, an ability its Cost and Cooldown. A name no file of the folder defines stays a name; bind it with
+the definition's Bind methods.

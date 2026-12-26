@@ -1286,20 +1286,26 @@ namespace Jbltx.Ugas.Runtime
         // when the Attribute becomes registered, and the instance keeps that value from then on (§14.3.2).
         internal void CaptureMissingCustomMagnitudes()
         {
-            for (int i = 0; i < _active.Count; i++) CaptureMissingCustom(_active[i]);
-            for (int i = 0; i < _pending.Count; i++) CaptureMissingCustom(_pending[i]);
+            // Every newly eligible calculator runs before any value is kept: one that throws leaves nothing written.
+            var staged = new List<(ActiveGameplayEffect Instance, int Index, float Value)>();
+            for (int i = 0; i < _active.Count; i++) StageMissingCustom(_active[i], staged);
+            for (int i = 0; i < _pending.Count; i++) StageMissingCustom(_pending[i], staged);
+            foreach (var (instance, index, value) in staged) instance.KeepCustom(index, instance.Definition.Modifiers.Count, value);
         }
 
-        private void CaptureMissingCustom(ActiveGameplayEffect a)
+        private void StageMissingCustom(ActiveGameplayEffect a, List<(ActiveGameplayEffect, int, float)> staged)
         {
             var target = _runtime as UgasController;
             var mods = a.Definition.Modifiers;
+            // §9.4.2, §4.3 step 2: an instigator destroyed since the application is read through the values it had then.
+            IUgasRuntime source = a.KeptSourceValues != null && a.Source is UgasController gone && !gone.Exists
+                ? new KeptSourceValues(a.KeptSourceValues) : a.Source;
             for (int i = 0; i < mods.Count; i++)
             {
                 var mag = mods[i].Magnitude;
                 if (mag.Type != MagnitudeType.CustomCalculation || a.TryGetCustom(i, out _)) continue;
                 if (target != null && target.FindAttribute(mods[i].Attribute) == null) continue;
-                a.KeepCustom(i, mods.Count, _runtime.ResolveMagnitude(mag, a.Level, a.Source, a.SetByCaller));
+                staged.Add((a, i, _runtime.ResolveMagnitude(mag, a.Level, source, a.SetByCaller)));
             }
         }
 
@@ -2304,76 +2310,82 @@ namespace Jbltx.Ugas.Runtime
         private System.Runtime.ExceptionServices.ExceptionDispatchInfo Execute(GameplayEffectDefinition effect, int level, IUgasRuntime source,
             IReadOnlyDictionary<string, float> setByCaller, ActiveGameplayEffect holder)
         {
-            // §9.5 rule 1: every magnitude is evaluated and every calculation runs before anything of this execution is
-            // written, so a calculation sees the values from before it.
-            var mods = effect.Modifiers;
-            // §9.4.2, §4.3 step 2: an instigator destroyed since the application is read through the values it had then.
-            IUgasRuntime magnitudeSource = holder != null && holder.KeptSourceValues != null && source is UgasController gone && !gone.Exists
-                ? new KeptSourceValues(holder.KeptSourceValues) : source;
-            var ops = new List<(string Attribute, ModifierOp Operation, float Magnitude)>(mods.Count + 1);
-            for (int i = 0; i < mods.Count; i++)
+            // A direct Base Value write made inside this window keeps waiting for the recalculation below.
+            UgasController.s_executionDepth++;
+            try
             {
-                var mod = mods[i];
-                // §5.2/§5.3: an *Instant* Multiply multiplies the Base Value by its magnitude, a factor as in
-                // the Current-Value pipeline. A DURATIONAL effect's Multiply is a Current-Value modifier
-                // (aggregated in RecalculateAttributes): it is NOT written to the base, including on the periodic
-                // ticks of a periodic durational effect, or it would count twice and compound each tick.
-                if (mod.Operation == ModifierOp.Multiply && effect.DurationPolicy != DurationPolicy.Instant) continue;
-                // §9.4.2: a CustomCalculation magnitude uses the value the instance kept at application.
-                if (holder != null && mod.Magnitude.Type == MagnitudeType.CustomCalculation && holder.TryGetCustom(i, out float kept))
+                // §9.5 rule 1: every magnitude is evaluated and every calculation runs before anything of this execution is
+                // written, so a calculation sees the values from before it.
+                var mods = effect.Modifiers;
+                // §9.4.2, §4.3 step 2: an instigator destroyed since the application is read through the values it had then.
+                IUgasRuntime magnitudeSource = holder != null && holder.KeptSourceValues != null && source is UgasController gone && !gone.Exists
+                    ? new KeptSourceValues(holder.KeptSourceValues) : source;
+                var ops = new List<(string Attribute, ModifierOp Operation, float Magnitude)>(mods.Count + 1);
+                for (int i = 0; i < mods.Count; i++)
                 {
-                    ops.Add((mod.Attribute, mod.Operation, kept));
-                    continue;
+                    var mod = mods[i];
+                    // §5.2/§5.3: an *Instant* Multiply multiplies the Base Value by its magnitude, a factor as in
+                    // the Current-Value pipeline. A DURATIONAL effect's Multiply is a Current-Value modifier
+                    // (aggregated in RecalculateAttributes): it is NOT written to the base, including on the periodic
+                    // ticks of a periodic durational effect, or it would count twice and compound each tick.
+                    if (mod.Operation == ModifierOp.Multiply && effect.DurationPolicy != DurationPolicy.Instant) continue;
+                    // §9.4.2: a CustomCalculation magnitude uses the value the instance kept at application.
+                    if (holder != null && mod.Magnitude.Type == MagnitudeType.CustomCalculation && holder.TryGetCustom(i, out float kept))
+                    {
+                        ops.Add((mod.Attribute, mod.Operation, kept));
+                        continue;
+                    }
+                    ops.Add((mod.Attribute, mod.Operation, _runtime.ResolveMagnitude(mod.Magnitude, level, magnitudeSource, setByCaller)));
                 }
-                ops.Add((mod.Attribute, mod.Operation, _runtime.ResolveMagnitude(mod.Magnitude, level, magnitudeSource, setByCaller)));
+
+                // §9.6: run the effect's custom execution calculation, if any, with source/target and the effect stream
+                // (context.RNG, §9.5 rule 3). Its results are written after the Modifiers (§9.5 rule 2).
+                if (effect.HasExecution && _runtime is UgasController target)
+                {
+                    var calc = target.ResolveExecution(effect.ExecutionClass);
+                    if (calc != null)
+                    {
+                        long serial = holder != null ? holder.Serial : 0;
+                        var rng = TakeStream(effect, holder);
+                        // §9.5: a Source capture reads the instigator; one that no longer exists through its last values (an
+                        // OnExecution capture is a late Source read, §9.4.2), and the target when the effect never had one.
+                        var context = new ExecutionContext { Source = magnitudeSource ?? target, Target = target, Level = level, Rng = rng, SetByCaller = setByCaller, Results = ops };
+                        // §9.5: an OnApplication capture returns the value taken at application; an Instant application is
+                        // executed as it is made, so its captures read now.
+                        if (holder != null)
+                        {
+                            context.SourceApplicationCaptures = holder.SourceApplicationCaptures;
+                            context.TargetApplicationCaptures = holder.TargetApplicationCaptures;
+                        }
+                        try { calc.Execute(context); }
+                        finally
+                        {
+                            // Every execution continues the instance's own stream (§9.5 rule 3).
+                            if (holder != null && holder.Serial == serial) { holder.StreamValue = context.Rng; holder.HasStreamValue = true; }
+                            else if (holder == null) _context.Stream = context.Rng;
+                            context.Results = null;
+                        }
+                    }
+                }
+
+                // §5.2, §9.5 rule 2: one Base Value write: the Modifiers in authored order, then the results.
+                if (_runtime is UgasController writer) writer.WriteBaseValues(ops);
+                else
+                    for (int i = 0; i < ops.Count; i++)
+                    {
+                        var op = ops[i];
+                        switch (op.Operation)
+                        {
+                            case ModifierOp.Add:
+                            case ModifierOp.AddPost: _runtime.AddToBaseValue(op.Attribute, op.Magnitude); break;
+                            case ModifierOp.Override: _runtime.SetBaseValue(op.Attribute, op.Magnitude); break;
+                            case ModifierOp.Multiply: _runtime.MultiplyBaseValue(op.Attribute, op.Magnitude); break;
+                        }
+                    }
+
+                _runtime.RecalculateAttributes();
             }
-
-            // §9.6: run the effect's custom execution calculation, if any, with source/target and the effect stream
-            // (context.RNG, §9.5 rule 3). Its results are written after the Modifiers (§9.5 rule 2).
-            if (effect.HasExecution && _runtime is UgasController target)
-            {
-                var calc = target.ResolveExecution(effect.ExecutionClass);
-                if (calc != null)
-                {
-                    long serial = holder != null ? holder.Serial : 0;
-                    var rng = TakeStream(effect, holder);
-                    // §9.5: a Source capture reads the instigator; one that no longer exists through its last values (an
-                    // OnExecution capture is a late Source read, §9.4.2), and the target when the effect never had one.
-                    var context = new ExecutionContext { Source = magnitudeSource ?? target, Target = target, Level = level, Rng = rng, SetByCaller = setByCaller, Results = ops };
-                    // §9.5: an OnApplication capture returns the value taken at application; an Instant application is
-                    // executed as it is made, so its captures read now.
-                    if (holder != null)
-                    {
-                        context.SourceApplicationCaptures = holder.SourceApplicationCaptures;
-                        context.TargetApplicationCaptures = holder.TargetApplicationCaptures;
-                    }
-                    try { calc.Execute(context); }
-                    finally
-                    {
-                        // Every execution continues the instance's own stream (§9.5 rule 3).
-                        if (holder != null && holder.Serial == serial) { holder.StreamValue = context.Rng; holder.HasStreamValue = true; }
-                        else if (holder == null) _context.Stream = context.Rng;
-                        context.Results = null;
-                    }
-                }
-            }
-
-            // §5.2, §9.5 rule 2: one Base Value write: the Modifiers in authored order, then the results.
-            if (_runtime is UgasController writer) writer.WriteBaseValues(ops);
-            else
-                for (int i = 0; i < ops.Count; i++)
-                {
-                    var op = ops[i];
-                    switch (op.Operation)
-                    {
-                        case ModifierOp.Add:
-                        case ModifierOp.AddPost: _runtime.AddToBaseValue(op.Attribute, op.Magnitude); break;
-                        case ModifierOp.Override: _runtime.SetBaseValue(op.Attribute, op.Magnitude); break;
-                        case ModifierOp.Multiply: _runtime.MultiplyBaseValue(op.Attribute, op.Magnitude); break;
-                    }
-                }
-
-            _runtime.RecalculateAttributes();
+            finally { UgasController.s_executionDepth--; }
             // The writes have committed: a throwing subscriber is returned like a cue failure, not thrown, so the
             // caller still finishes the application (its cues, its §9.1 removals) before rethrowing it.
             System.Runtime.ExceptionServices.ExceptionDispatchInfo notifyFail = null;

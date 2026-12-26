@@ -126,6 +126,9 @@ namespace Jbltx.Ugas.Scene
 
             var idOf = new Dictionary<UgasController, string>();
             foreach (var e in alive) idOf[e.Gc] = e.Id;
+            // Every Current Value a direct Base Value write left for later is brought up to date before any controller
+            // is read, so a live reader of another controller sees the same values (#385).
+            foreach (var e in alive) e.Gc.RecalculateIfBaseChanged();
             var save = new WorldSave
             {
                 Scene = SceneNameOfDefinition(Definition),
@@ -239,6 +242,7 @@ namespace Jbltx.Ugas.Scene
             _players.Clear();
             // No scene is held here any more: a capture through a kept reference is refused, not an empty save.
             Definition = null;
+            SceneLoader.UntrackScene(_world, this);
         }
     }
 
@@ -258,6 +262,8 @@ namespace Jbltx.Ugas.Scene
         {
             if (world == null || !s_survivors.TryGetValue(world, out var kept)) return;
             s_survivors.Remove(world);
+            // Several unloads append in unload order: the world's order is creation order (§17.2).
+            kept.Sort((x, y) => x.gc.CreationOrder.CompareTo(y.gc.CreationOrder));
             foreach (var (id, gc, controller, anchored) in kept)
                 if (gc != null && !gc.IsDestroyed) loaded.AddInstance(id, gc, null, controller, anchored);
         }
@@ -278,6 +284,10 @@ namespace Jbltx.Ugas.Scene
         /// (§14.4), ranks the running instances of every controller by their saved <c>ActivationOrder</c>, and binds
         /// the region memberships. No region is evaluated. Local players then control the placements their
         /// <c>PlayerIndex</c> names (§11.9). Last, <see cref="UgasWorld.WorldLoaded"/> is raised once.</para>
+        /// <para>Before anything of the world changes, the <c>CurrentValue</c> copies of the save are compared with
+        /// the instances as restored, all of them together (§14.4 step 6): a difference above the value tolerance
+        /// refuses the load as <c>value-mismatch</c>. No copy is compared when a record makes a late <c>Source</c>
+        /// read of a GC that exists and is not an instance of the save, or lacks a Snapshot capture.</para>
         /// <para>Not supported yet: a GC the host keeps outside the world on the world's clock (rule 10), streams
         /// (rule 8), and a silent end in Play mode: an ended GC is destroyed, so its OnDestroy still retires its pending
         /// attempts and active abilities with their outcomes. Tags granted with <c>GrantTag</c> are not restored by a world
@@ -356,58 +366,77 @@ namespace Jbltx.Ugas.Scene
                 // The Snapshot captures a record did not carry are taken once every instance is restored: a source
                 // listed later is read in its saved state, not its configuration's (§9.4.2, §14.4).
                 foreach (var gc in created) gc.DeferRestoreCaptures = true;
+                var loaded = new List<GCSnapshot>(plan.Count);
                 for (int i = 0; i < plan.Count; i++)
                 {
                     // The memberships ForLoad leaves to the commit each regenerate a region effect under a new handle:
                     // the restore counts them, so a sequence with no room for them is refused here, not in the commit.
                     created[i].WorldLoadRegionCount = plan[i].Memberships.Regions.Count;
-                    created[i].RestoreSnapshot(ForLoad(save.Instances[i].Snapshot, created[i], byId));
+                    loaded.Add(ForLoad(save.Instances[i].Snapshot, created[i], byId));
+                    created[i].RestoreSnapshot(loaded[i]);
                     created[i].WorldLoadRegionCount = 0;
                 }
                 foreach (var gc in created) gc.RecalculateAttributes();
-                // The memberships are bound only in the commit, but a missing capture reads the instance with its
-                // regions' GrantedTags (§14.4 step 4): they are held on each instance while the captures are taken,
-                // with no tag event, and taken off again before the commit generates them.
+                // The memberships are bound only in the commit, but the restored world is read with each instance's
+                // regions' GrantedTags (§14.4 step 4), by a missing capture and by the value check: they are held on
+                // each instance meanwhile, with no tag event, and taken off again before the commit generates them.
                 var counts = new List<Dictionary<int, int>>(created.Count);
-                for (int i = 0; i < created.Count; i++)
+                try
                 {
-                    var tags = created[i].OwnedTags;
-                    counts.Add(tags.CaptureCounts());
-                    foreach (var m in plan[i].Memberships.Regions)
-                        foreach (var tag in m.Region.Definition.GrantedTags)
-                            if (!string.IsNullOrEmpty(tag)) tags.AddTagSilently(tags.Registry.Resolve(tag));
-                }
-                // The Current Values with the region tags in place give the values the captures read.
-                foreach (var gc in created) gc.RecalculateAttributes();
-                // Every missing capture is taken before any is applied, so the order of Instances changes nothing.
-                var captures = new List<List<ActiveGameplayEffect>>(created.Count);
-                try { foreach (var gc in created) captures.Add(gc.Effects.TakeRestoreCaptures()); }
-                finally { for (int i = 0; i < created.Count; i++) created[i].OwnedTags.RestoreCounts(counts[i]); }
-                for (int i = 0; i < created.Count; i++) created[i].Effects.CommitRestoreCaptures(captures[i]);
-                foreach (var gc in created)
-                {
-                    gc.DeferRestoreCaptures = false;
-                    gc.Effects.StartRestoredCues();
-                }
-
-                // §14.3.5: the restored running instances of every controller rank by their saved ActivationOrder.
-                var ranked = new List<KeyValuePair<long, ActiveGameplayEffect>>();
-                for (int i = 0; i < plan.Count; i++)
-                    foreach (var r in save.Instances[i].Snapshot.ActiveEffects)
+                    for (int i = 0; i < created.Count; i++)
                     {
-                        if (!IsRunning(r) || r.ActivationOrder == null || r.Handle <= 0) continue;
-                        foreach (var a in created[i].Effects.ActiveEffects)
-                            if (a.Handle == r.Handle) { ranked.Add(new KeyValuePair<long, ActiveGameplayEffect>(r.ActivationOrder.Value, a)); break; }
+                        var tags = created[i].OwnedTags;
+                        counts.Add(tags.CaptureCounts());
+                        foreach (var m in plan[i].Memberships.Regions)
+                            foreach (var tag in m.Region.Definition.GrantedTags)
+                                if (!string.IsNullOrEmpty(tag)) tags.AddTagSilently(tags.Registry.Resolve(tag));
                     }
-                ranked.Sort((x, y) => x.Key.CompareTo(y.Key));
-                foreach (var kv in ranked) kv.Value.ActivationOrder = staged.NextActivationOrder();
+                    // The Current Values with the region tags in place give the values the captures read.
+                    foreach (var gc in created) gc.RecalculateAttributes();
+                    // Every missing capture is taken before any is applied, so the order of Instances changes nothing.
+                    var captures = new List<List<ActiveGameplayEffect>>(created.Count);
+                    foreach (var gc in created) captures.Add(gc.Effects.TakeRestoreCaptures());
+                    for (int i = 0; i < created.Count; i++) created[i].Effects.CommitRestoreCaptures(captures[i]);
+                    foreach (var gc in created)
+                    {
+                        gc.DeferRestoreCaptures = false;
+                        gc.Effects.StartRestoredCues();
+                    }
 
-                // A live magnitude may read an instance listed later: every value is derived from the whole world.
-                foreach (var gc in created) gc.RecalculateAttributes();
+                    // §14.3.5: the restored running instances of every controller rank by their saved ActivationOrder.
+                    var ranked = new List<KeyValuePair<long, ActiveGameplayEffect>>();
+                    for (int i = 0; i < plan.Count; i++)
+                        foreach (var r in save.Instances[i].Snapshot.ActiveEffects)
+                        {
+                            if (!IsRunning(r) || r.ActivationOrder == null || r.Handle <= 0) continue;
+                            foreach (var a in created[i].Effects.ActiveEffects)
+                                if (a.Handle == r.Handle) { ranked.Add(new KeyValuePair<long, ActiveGameplayEffect>(r.ActivationOrder.Value, a)); break; }
+                        }
+                    ranked.Sort((x, y) => x.Key.CompareTo(y.Key));
+                    foreach (var kv in ranked) kv.Value.ActivationOrder = staged.NextActivationOrder();
+
+                    // A live magnitude may read an instance listed later: every value is derived from the whole world.
+                    foreach (var gc in created) gc.RecalculateAttributes();
+
+                    // §14.4 step 6, §14.6: the staged instances are the whole save, restored apart from the world, so
+                    // the CurrentValue copies of every snapshot are compared with them here, once, before anything of
+                    // the world changes. A difference refuses the load (value-mismatch) like any other staged refusal.
+                    var documents = new List<GCSnapshot>(plan.Count);
+                    for (int i = 0; i < plan.Count; i++) documents.Add(save.Instances[i].Snapshot);
+                    UgasController.ValidateWorldCurrentValues(created, documents, loaded);
+                }
+                finally { for (int i = 0; i < counts.Count; i++) created[i].OwnedTags.RestoreCounts(counts[i]); }
             }
             catch
             {
-                foreach (var gc in created) DestroyController(gc);
+                // A refused load leaves nothing behind and raises nothing (§14.4.1): each staged instance is ended
+                // silently before it is destroyed, so its teardown runs no cleanup and emits no event.
+                foreach (var gc in created)
+                {
+                    try { gc.EndForWorldLoad(); }
+                    catch (Exception e) { Debug.LogException(e); }
+                    DestroyController(gc);
+                }
                 throw;
             }
 
@@ -448,7 +477,7 @@ namespace Jbltx.Ugas.Scene
 
             var next = new LoadedScene(world, players) { Definition = current.Definition, _clock = clock };
             foreach (var region in regions) next.AddRegion(region);
-            if (current.Definition != null) foreach (var sp in current.Definition.SpawnPoints) next.AddSpawnPoint(sp);
+            if (current.Definition != null) foreach (var sp in ComposeOrSelf(current.Definition).SpawnPoints) next.AddSpawnPoint(sp);
             current.HandOver();
 
             Dictionary<int, LoadedScene> held = world != null ? s_reservations.GetOrCreateValue(world) : null;
@@ -580,7 +609,7 @@ namespace Jbltx.Ugas.Scene
         {
             var placements = new Dictionary<string, ScenePlacement>();
             if (scene != null)
-                foreach (var p in scene.Placements)
+                foreach (var p in ComposeOrSelf(scene).Placements) // §18.5: the placements of the composed load
                     if (p != null && !string.IsNullOrEmpty(p.InstanceId)) placements[p.InstanceId] = p;
             var playerIndices = new Dictionary<int, string>();
             var resolved = new List<ResolvedEntry>(save.Instances.Count);

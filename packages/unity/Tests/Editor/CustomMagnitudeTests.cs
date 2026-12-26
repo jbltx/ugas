@@ -284,5 +284,76 @@ namespace Jbltx.Ugas.Tests.Editor
             Assert.That(snapshot.ActiveEffects[0].CustomMagnitudes[0], Is.EqualTo(4f));
             Assert.DoesNotThrow(() => gc.RestoreSnapshot(snapshot));
         }
+
+        // An Infinite effect whose modifiers each add a magnitude to their Attribute.
+        private GameplayEffectDefinition EffectOf(string name, params (string Attribute, MagnitudeDefinition Magnitude)[] mods)
+        {
+            var e = ScriptableObject.CreateInstance<GameplayEffectDefinition>();
+            _spawned.Add(e);
+            var list = new List<ModifierDefinition>();
+            foreach (var (attribute, magnitude) in mods)
+                list.Add(new ModifierDefinition { Attribute = attribute, Operation = ModifierOp.Add, Magnitude = magnitude });
+            e.Populate(name, DurationPolicy.Infinite, default, default, ExecutionPolicy.RunInParallel, 0, list, null, null, null);
+            return e;
+        }
+
+        private static MagnitudeDefinition Custom(string calculator)
+            => new MagnitudeDefinition { Type = MagnitudeType.CustomCalculation, CalculatorClass = calculator };
+
+        // #355: a calculator that throws at registration leaves the controller as it was before the call.
+        [Test]
+        public void LateRegisteredAttribute_ThrowingCalculator_RollsTheRegistrationBack()
+        {
+            var mmc = new SettableMMC { Value = 4f };
+            var other = new SettableMMC { Value = 7f, Throw = true };
+            var gc = Controller(mmc);
+            gc.RegisterMagnitudeCalculation("Other", other);
+            gc.ApplyEffect(EffectOf("GE_Mana", ("Mana", Custom("MMC"))));
+            gc.ApplyEffect(EffectOf("GE_Mana2", ("Mana", Custom("Other"))));
+            Assert.Throws<System.InvalidOperationException>(() => gc.RegisterAttributeSet(ManaSet()));
+            Assert.That(gc.FindAttribute("Mana"), Is.Null, "the set is not installed");
+            Assert.That(gc.AttributeSets.Count, Is.EqualTo(1));
+            other.Throw = false;
+            gc.RegisterAttributeSet(ManaSet());
+            Assert.That(mmc.Runs, Is.EqualTo(2), "the failed call kept nothing: the first calculator runs again");
+            Assert.That(gc.GetCurrentValue("Mana"), Is.EqualTo(21f));
+        }
+
+        // Reads the source's Power.
+        private sealed class SourceReadingMMC : IMagnitudeCalculation
+        {
+            public float Read = float.NaN;
+            public float Calculate(MagnitudeCalculationContext c)
+            {
+                Read = c.Source != null ? c.Source.GetCurrentValue("Power") : float.NaN;
+                return 0f;
+            }
+        }
+
+        // #355: the late capture at registration reads a destroyed instigator through the values it kept.
+        [Test]
+        public void LateRegisteredAttribute_DestroyedSource_ReadsTheKeptValues()
+        {
+            var mmc = new SourceReadingMMC();
+            var gc = Controller(new SettableMMC());
+            gc.RegisterMagnitudeCalculation("Reader", mmc);
+            var srcSet = ScriptableObject.CreateInstance<AttributeSetDefinition>();
+            _spawned.Add(srcSet);
+            srcSet.Populate("P", null, new List<AttributeDefinition>
+                { new AttributeDefinition { Name = "Power", DefaultBaseValue = 30f, Category = AttributeCategory.Statistic } });
+            var go = new GameObject("src");
+            _spawned.Add(go);
+            var src = go.AddComponent<UgasController>();
+            src.RegisterAttributeSet(new RuntimeAttributeSet(srcSet));
+            src.ApplyEffect(EffectOf("GE_Boost", ("Power", MagnitudeDefinition.Scalable(10f))));
+            // A live Source read of Power, so the instance keeps Power when its instigator is destroyed.
+            gc.ApplyEffect(EffectOf("GE_Aura",
+                ("Health", new MagnitudeDefinition { Type = MagnitudeType.AttributeBased, BackingAttribute = "Power", Source = MagnitudeSource.Source, Coefficient = 1f }),
+                ("Mana", Custom("Reader"))), 1, src, null);
+            src.RequestDestroy();
+            Assert.That(src.GetCurrentValue("Power"), Is.EqualTo(30f), "the destroyed GC reads its Base Values");
+            gc.RegisterAttributeSet(ManaSet());
+            Assert.That(mmc.Read, Is.EqualTo(40f), "the value the instigator had when destroyed, not the one after its cleanup");
+        }
     }
 }

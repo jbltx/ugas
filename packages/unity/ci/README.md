@@ -3,7 +3,7 @@
 This folder holds tooling used by continuous integration; it is **not** part of the runtime
 package surface.
 
-## `UnityProject/`
+## `UnityProject~/`
 
 A minimal throwaway Unity project that embeds this repository as a local UPM package so
 `game-ci/unity-test-runner` can discover and run the package's EditMode/PlayMode tests.
@@ -22,9 +22,9 @@ A separate matrix entry could add Entities to also exercise the DOTS path.
 
 ## Running tests locally
 
-Open `ci/UnityProject` in Unity 6.3 and use **Window ▸ General ▸ Test Runner**, or run headless:
+Open `ci/UnityProject~` in Unity 6.3 and use **Window ▸ General ▸ Test Runner**, or run headless:
 
 ```bash
-Unity -runTests -batchmode -projectPath ci/UnityProject \
+Unity -runTests -batchmode -projectPath "ci/UnityProject~" \
   -testPlatform EditMode -testResults results-editmode.xml
 ```

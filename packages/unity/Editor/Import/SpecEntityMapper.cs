@@ -16,11 +16,11 @@ namespace Jbltx.Ugas.Editor
     /// YAML; it consumes the <c>.asset</c> definitions this mapper produces at import time.
     /// </summary>
     /// <remarks>Public so editor tooling and tests can convert spec text to SOs without the AssetDatabase.</remarks>
-    public static class SpecEntityMapper
+    public static partial class SpecEntityMapper
     {
         /// <summary>
         /// The spec type names a document's root <c>kind</c> takes (draft.32), mapped to the entity this importer
-        /// builds from it. Kinds the spec defines that the importer does not build (scenes, input actions, snapshots,
+        /// builds from it. Kinds the spec defines that the importer does not build (input actions, snapshots,
         /// ...) map to <see cref="SpecEntityKind.Unknown"/>.
         /// </summary>
         private static readonly Dictionary<string, SpecEntityKind> Kinds = new Dictionary<string, SpecEntityKind>
@@ -32,7 +32,7 @@ namespace Jbltx.Ugas.Editor
             ["GameplayController"] = SpecEntityKind.GameplayController,
             ["Curve"] = SpecEntityKind.Curve,
             ["InputMapping"] = SpecEntityKind.InputMapping,
-            ["Scene"] = SpecEntityKind.Unknown,
+            ["Scene"] = SpecEntityKind.Scene,
             ["InputAction"] = SpecEntityKind.Unknown,
             ["InputActionSet"] = SpecEntityKind.Unknown,
             ["InputModifier"] = SpecEntityKind.Unknown,
@@ -76,6 +76,8 @@ namespace Jbltx.Ugas.Editor
             if (root == null) return SpecEntityKind.Unknown;
             if (root.Has("kind"))
                 return Str(root.Get("kind")) is string kind && Kinds.TryGetValue(kind, out var named) ? named : SpecEntityKind.Unknown;
+            // §18: only a scene has root placements.
+            if (root.Has("placements") || IsSchema(root, "scene.json")) return SpecEntityKind.Scene;
             if (root.Has("actionSet") && root.Get("bindings") is YamlSequence) return SpecEntityKind.InputMapping;
             if (root.Has("durationPolicy")) return SpecEntityKind.GameplayEffect;
             // §4.6: ownerActor is optional, so a controller is also known by its other lists. Effects (which may carry
@@ -89,7 +91,7 @@ namespace Jbltx.Ugas.Editor
             if (root.Has("name") && root.Has("points")) return SpecEntityKind.Curve;
             if (root.Has("tags") && root.Get("tags") is YamlSequence) return SpecEntityKind.GameplayTagRegistry;
             if (root.Has("name") && (root.Has("cost") || root.Has("cooldown") || root.Has("tasks") ||
-                                     root.Has("effects") || AbilityTagLists.Any(root.Has)) ||
+                                     root.Has("effects") || root.Has("target") || AbilityTagLists.Any(root.Has)) ||
                 IsSchema(root, "gameplay_ability.json"))
                 return SpecEntityKind.GameplayAbility;
             if (root.Has("name") && EffectKeys.Any(root.Has) || IsSchema(root, "gameplay_effect.json"))
@@ -146,6 +148,7 @@ namespace Jbltx.Ugas.Editor
                 case SpecEntityKind.AttributeSet: return AttributeSetShortForms(root, name);
                 case SpecEntityKind.GameplayController: return ControllerShortForms(root);
                 case SpecEntityKind.GameplayAbility: return AbilityShortForms(root, name);
+                case SpecEntityKind.Scene: return SceneShortForms(root);
                 case SpecEntityKind.GameplayTagRegistry:
                     // draft.31 (§7.6): a plain name "X" in tags is {tag: X}.
                     PlainNameEntries(root.Get("tags"), "tag");
@@ -448,6 +451,7 @@ namespace Jbltx.Ugas.Editor
             PlainNameEntries(root.Get("attributeSets"), "name");
             PlainNameEntries(root.Get("abilities"), "abilityClass");
             PlainNameEntries(root.Get("startupEffects"), "effectClass");
+            if (ControllerAbilitiesRefusal(root) is string badAbility) return badAbility;
             if (!(root.Get("attributeSets") is YamlSequence sets)) return null;
             foreach (var item in sets.Items)
             {
@@ -458,6 +462,36 @@ namespace Jbltx.Ugas.Editor
                     if (!(a is YamlMapping am)) continue;
                     if (BareIn(am, "name", setName) is string bad) return bad;
                 }
+            }
+            return null;
+        }
+
+        private static readonly string[] ControllerAbilityFields = { "abilityClass", "level", "inputId" };
+
+        // §4.6 / gameplay_controller.yaml: each abilities entry (in its long form) is {abilityClass, level?, inputId?},
+        // abilityClass a non-empty name, level an integer >= 1, inputId a name.
+        private static string ControllerAbilitiesRefusal(YamlMapping root)
+        {
+            var list = root.Get("abilities");
+            if (YamlParser.IsAbsent(list)) return null;
+            if (!(list is YamlSequence seq)) return "'abilities' must be a list of ability names or {abilityClass, level?, inputId?} entries (§4.6).";
+            for (int i = 0; i < seq.Items.Count; i++)
+            {
+                string at = $"abilities entry #{i + 1}";
+                if (!(seq.Items[i] is YamlMapping g))
+                    return $"{at} is neither an ability name nor {{abilityClass, level?, inputId?}} (§4.6).";
+                foreach (var key in g.Keys)
+                    if (Array.IndexOf(ControllerAbilityFields, key) < 0)
+                        return $"{at}: unknown field '{key}' (§4.6). Allowed fields: {string.Join(", ", ControllerAbilityFields)}.";
+                if (!(g.Get("abilityClass") is YamlScalar cls) || string.IsNullOrEmpty(Str(cls)))
+                    return $"{at}: missing 'abilityClass' (§4.6).";
+                if (g.Has("level") && !YamlParser.IsAbsent(g.Get("level")) &&
+                    (!(g.Get("level") is YamlScalar lv) || lv.WasQuoted || !YamlParser.TryParseNumber(lv, out double level) ||
+                     level != Math.Floor(level) || level < 1 || level > int.MaxValue))
+                    return $"{at} ('{Str(cls)}'): 'level' must be an integer >= 1 (§4.6).";
+                if (g.Has("inputId") && !YamlParser.IsAbsent(g.Get("inputId")) &&
+                    (!(g.Get("inputId") is YamlScalar input) || string.IsNullOrEmpty(Str(input))))
+                    return $"{at} ('{Str(cls)}'): 'inputId' must be an Action Name (§4.6).";
             }
             return null;
         }
@@ -712,12 +746,14 @@ namespace Jbltx.Ugas.Editor
                 + "it must be finite and greater than zero (SPEC §9.1).";
         }
 
-        // The value of a radius that is a ScalableFloat with no curve; null for any other (evaluated) one.
+        // The value the runtime uses for a radius that is a ScalableFloat with no curve, read from the mapped
+        // magnitude (a null curve is no curve; a missing value is 0); null for an evaluated one (curve, attribute, ...).
         private static double? StaticRadius(YamlNode n)
         {
-            if (n is YamlMapping rm && (Str(rm.Get("type")) ?? "ScalableFloat") == "ScalableFloat" && !rm.Has("curve")
-                && double.TryParse(Str(rm.Get("value")), NumberStyles.Float, CultureInfo.InvariantCulture, out var sv)) return sv;
-            return null;
+            if (!(n is YamlMapping)) return null;
+            var mag = MapMagnitude(n);
+            if (mag.Type != MagnitudeType.ScalableFloat || !string.IsNullOrEmpty(mag.Curve)) return null;
+            return mag.Value;
         }
 
         private static Jbltx.Ugas.Spatial.Affiliation ParseAffiliation(string s)
@@ -1218,6 +1254,9 @@ namespace Jbltx.Ugas.Editor
         public static void PopulateController(GameplayControllerConfig so, YamlMapping m)
         {
             var startingValues = new List<GameplayControllerConfig.StartingAttribute>();
+            // §4.6 attributeSets: by name; bound to definitions with GameplayControllerConfig.BindAttributeSets
+            // (the importer binds the ones defined in the same file).
+            var setNames = new List<string>();
             if (m.Get("attributeSets") is YamlSequence sets)
             {
                 foreach (var item in sets.Items)
@@ -1225,6 +1264,7 @@ namespace Jbltx.Ugas.Editor
                     if (item is YamlMapping sm)
                     {
                         string setName = Str(sm.Get("name"));
+                        if (!string.IsNullOrEmpty(setName)) setNames.Add(setName);
                         if (sm.Get("attributes") is YamlSequence attrs)
                         {
                             foreach (var a in attrs.Items)
@@ -1251,9 +1291,11 @@ namespace Jbltx.Ugas.Editor
 
             so.Populate(StrList(m.Get("ownedTags")), startingValues,
                 ParseControllerReplication(Str(m.Get("replicationMode"))), display);
+            so.SetAttributeSetNames(setNames);
             so.SetTeam(Str(m.Get("team"))); // §4.6 / §17.2: the team every GC created from this configuration is on
 
-            // §4.3 step 6 / §4.6: StartupEffects, by name and Level; the runtime resolves them through RegisterEffect.
+            // §4.3 step 6 / §4.6: StartupEffects, by name and Level; bound with GameplayControllerConfig.BindStartupEffects
+            // (the importer binds the ones defined in the same file), else the runtime resolves them through RegisterEffect.
             // A controller definition is configuration only (draft.20): saved state such as CurrentValue, grant
             // handles or active flags is not read from it.
             var startup = new List<StartupEffectConfig>();
@@ -1268,6 +1310,26 @@ namespace Jbltx.Ugas.Editor
                 }
             }
             so.SetStartupEffects(startup);
+
+            // §4.6 abilities: granted at initialisation (§4.3 step 4) by name; bound to definitions with
+            // GameplayControllerConfig.BindGrantedAbilities (the importer binds the ones defined in the same file).
+            var grants = new List<GrantedAbilityConfig>();
+            if (m.Get("abilities") is YamlSequence abilities)
+            {
+                foreach (var item in abilities.Items)
+                {
+                    if (!(item is YamlMapping gm)) continue;
+                    string abilityClass = Str(gm.Get("abilityClass"));
+                    if (string.IsNullOrEmpty(abilityClass)) continue;
+                    grants.Add(new GrantedAbilityConfig
+                    {
+                        AbilityClass = abilityClass,
+                        Level = Mathf.Max(1, I(gm, "level", 1)),
+                        InputID = Str(gm.Get("inputId")),
+                    });
+                }
+            }
+            so.SetGrantedAbilities(grants);
         }
 
         // ---- Scalar helpers ----
@@ -1302,9 +1364,9 @@ namespace Jbltx.Ugas.Editor
             var n = m.Get("target");
             if (YamlParser.IsAbsent(n)) return null;
             string name = n is YamlScalar ? Str(n) : null;
-            if (!string.IsNullOrEmpty(name) && char.IsLetter(name[0])
-                && System.Enum.TryParse(name, false, out Jbltx.Ugas.Spatial.Affiliation a))
-                return a;
+            // Exact names only: Enum.TryParse also takes "Allied, Any" (a combined value) and numbers.
+            if (name != null && Array.IndexOf(Enum.GetNames(typeof(Jbltx.Ugas.Spatial.Affiliation)), name) >= 0)
+                return (Jbltx.Ugas.Spatial.Affiliation)Enum.Parse(typeof(Jbltx.Ugas.Spatial.Affiliation), name);
             NumberError("target", n, "one of Any, Allied, Hostile, Neutral, SelfOnly, ExcludeSelf");
             return null;
         }

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The scene loader composes a scene with the scenes it `extends` (§18.5). Parents load first, in listed order, then the scene. A duplicate instance id or region name across them is reported; spawn points sharing a name are all kept, and so are a cycle, a parent reached twice and a parent that is not bound. The importer binds parents defined in the same file. ([#377](https://github.com/jbltx/ugas/issues/377))
 - Pinned to UGAS spec 1.0.0-draft.37. An ability's root `target` is read with a fallback when it is absent, and
   check 9 refuses an invalid one. The normalization corpus runs against the importer, which reads every short form in
   a single rewrite pass, and a tolerated spelling is reported with its marker. The four core scenarios the spec moved
@@ -30,15 +31,71 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The importer reads an effect's `area` (§17.3), a number `radius` included, and refuses a static radius of 0 or less,
   an area with no radius, and a Cone with no `halfAngleDeg`. `UgasSpecImporter` is version 14, so imported assets are
   rebuilt.
+- The importer reads a controller's `abilities` (§4.6) into its granted abilities, with level and input ID. An ability
+  in the same file is bound at import; `GameplayControllerConfig.BindGrantedAbilities` binds the others by name. A bad
+  entry is refused. `UgasSpecImporter` is version 18, so imported assets are rebuilt.
+- The importer binds names across the files of a folder, so a pack imported with **Import Spec Pack…** needs no bind
+  code. A controller's attribute sets, startup effects and abilities, a scene's controllers, effects and parent scenes,
+  an effect's granted abilities and an ability's Cost and Cooldown are bound to the definition of another
+  `.ugasentity` file of the same folder. An ability's Cost and Cooldown, which no import bound before, are also bound
+  in its own file. The binding follows a file that is changed, added, removed or moved. A name two files define is
+  not bound and is reported as an import error. A name no file defines stays a name for the Bind methods.
+  `UgasSpecImporter` is version 23, so imported assets are rebuilt.
+  ([#379](https://github.com/jbltx/ugas/issues/379))
+- The importer builds a scene document (§18) into a `SceneDefinition`, with its placements, regions and spawn points.
+  Controllers and effects in the same file are bound at import; `SceneDefinition.BindNames` binds the others by name.
+  What the scene schema refuses is refused. `extends` is recorded and bound; the loader composes it (§18.5). `UgasSpecImporter` is version 20,
+  so imported assets are rebuilt.
 
 ### Fixed
 
+- The offline advance counts dense periodic effects of unequal periods in batches. Periods near the spacing of the
+  clock's floats, with an expiry in the gap, ran one instant at a time: millions of instants. The work now follows the
+  number of expiries, not of executions. Counts, event order and timers are those of live play, as before: a
+  differential test compares the advance with an instant-by-instant run and with live play.
+  ([#360](https://github.com/jbltx/ugas/issues/360))
+- `UgasSpecImporter.Build` reads a document's short forms first, like `BuildAll`, so an `effects` list gives tasks and
+  a number magnitude is kept.
+- An ability `target` must be one of the six names exactly. A combined value such as `"Allied, Any"` is refused.
+- A document with `target` and `name` is detected as an ability.
+- The Import Spec Pack menu reads input files in their long form, so an `input_modifiers.yaml` that writes `id` for
+  `name` is copied.
+- `UgasSpecImporter` is version 17, so imported assets are rebuilt.
 - An area application made from an Add cue callback keeps the order of each instance's effect events and of each tag's
   changes: a nested removal's Removed and tag-removed events no longer come before that instance's Applied and
   tag-added events (§17.3 rule 6).
 - A scene unload destroys a placement's GameObject even when a callback of its §4.3 cleanup throws.
 - The instances a scene unload keeps (§18.3) are held by the next scene loaded into the same world, so a world capture
   writes them and a world load ends them (§14.6).
+- An input mapping file now imports. `InputMappingDefinition` sits in a file of its own name, as Unity needs for a saved asset. A new test imports one file of each kind through the real importer.
+- An ability stays Granted when a team model throws during its Target check, instead of staying Activating.
+- A CustomCalculation evaluated when its Attribute is registered reads a destroyed instigator through its kept values.
+- A calculator that throws while an attribute set is registered leaves the controller as it was: the set is not
+  installed and no magnitude is kept.
+- `SetBaseValue`, `AddToBaseValue` and `MultiplyBaseValue` called from outside an effect execution now recalculate at
+  once, so a Current Value read right after the write returns the new value (#387). A write made during an execution
+  or a recalculation still waits for that execution's recalculation, so calculators read what they read before.
+- A scene load does not instantiate a placement whose InstanceId an instance kept by an unload holds; the
+  placement is listed in `LoadedScene.NotInstantiated` (§18.2 rule 9). A world capture no longer writes duplicate IDs.
+- Instances kept by several unloads join the next scene in creation order, not unload order (§17.2).
+- An area radius is checked on the value the runtime uses. `{value: -2, curve: null}` and a ScalableFloat with
+  no value (0) are now refused (§17.3).
+- A scene load also skips a placement whose InstanceId a GC of another loaded scene holds, placed or spawned
+  (§18.2 rule 9).
+- The importer now binds a controller's attribute sets and startup effects by name, as it binds its abilities.
+  A definition in the same file is bound at import. Others are bound with `GameplayControllerConfig.BindNames`,
+  which returns the names it could not resolve.
+- A world load compares the `CurrentValue` copies of the save with the whole restored world. A save whose values
+  were changed is refused as `value-mismatch` and the world is left as it was (§14.4 step 6, §14.6).
+- A snapshot that lists regions has its `CurrentValue` copies compared at a restore, like any other snapshot.
+- A capture made while an ability is active writes the values of a controller in a region as if the ability were
+  cancelled. It kept the live values before (§14.2, §14.6 rule 1).
+- A world load that is refused ends the instances it created silently before it destroys them.
+- A restore compares no `CurrentValue` copy when a record lacks a Snapshot capture and takes it at the load.
+- A capture right after `SetBaseValue`, `AddToBaseValue` or `MultiplyBaseValue` records the recalculated Current Value. It
+  recorded the old one before, and the load refused that save as `value-mismatch`.
+- The test project moved to `ci/UnityProject~`, so Unity no longer imports it as part of the package. This
+  stops the "infinite import loop" error and the duplicate asset GUIDs in the test project.
 
 ### Changed (breaking)
 

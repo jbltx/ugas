@@ -453,6 +453,14 @@ namespace Jbltx.Ugas.Tests.Editor
             world.Tick();
             Assume.That(src.Effects.ActiveEffects.Count, Is.EqualTo(1));
             var snapshot = src.CaptureSnapshot();
+            // Without CurrentValue copies the load compares nothing (§14.2, §14.4 step 6), so the calculation first
+            // runs in the restore itself. With them it would run on the value probe, and throw before anything changes.
+            for (int i = 0; i < snapshot.Attributes.Count; i++)
+            {
+                var copy = snapshot.Attributes[i];
+                copy.CurrentValue = null;
+                snapshot.Attributes[i] = copy;
+            }
 
             var gc = GcWithHealth(); // not registered in the world: no evaluation enters it
             gc.transform.position = new Vector3(100f, 0f, 0f);

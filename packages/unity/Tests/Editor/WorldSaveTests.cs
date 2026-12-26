@@ -591,6 +591,105 @@ namespace Jbltx.Ugas.Tests.Editor
         }
 
         [Test]
+        public void AKeptInstanceKeepsItsIdentity_AndThePlacementOfThatIdIsNotInstantiated()
+        {
+            // Issue 356: a kept instance holding a placement's InstanceId keeps it (§18.2 rule 9), so a capture has no duplicate.
+            var clock = new UgasWorld();
+            var world = new UgasSpatialWorld();
+            var annexDef = New<SceneDefinition>();
+            annexDef.Populate("Annex", new List<ScenePlacement>(), new List<SceneRegionPlacement>(), new List<SceneSpawnPoint>());
+            var annex = SceneLoader.Load(annexDef, world);
+            _scenes.Add(annex);
+            var go = new GameObject("summon");
+            _spawned.Add(go);
+            var gc = go.AddComponent<UgasController>();
+            clock.Add(gc);
+            annex.AddSpawned("a", gc, "Soldier", anchored: false);
+            annex.Unload();
+
+            var again = Setup(clock, world);
+            gc.Bootstrap(_config);
+
+            Assert.That(again.Instance("a"), Is.SameAs(gc));
+            Assert.That(again.NotInstantiated, Is.EqualTo(new[] { _scene.Placements[0] }));
+            var save = again.CaptureWorld();
+            Assert.That(save.Instances.ConvertAll(i => i.InstanceId), Is.EqualTo(new[] { "a", "b" }));
+            Assert.DoesNotThrow(() => Load(save, again, clock));
+        }
+
+        [Test]
+        public void APlacementWhoseIdASpawnedInstanceOfAnotherLoadedSceneHolds_IsNotInstantiated()
+        {
+            // Issue 356: §18.2 rule 9 covers a spawned GC of another scene still loaded in the world.
+            var clock = new UgasWorld();
+            var world = new UgasSpatialWorld();
+            var annexDef = New<SceneDefinition>();
+            annexDef.Populate("Annex", new List<ScenePlacement>(), new List<SceneRegionPlacement>(), new List<SceneSpawnPoint>());
+            var annex = SceneLoader.Load(annexDef, world);
+            _scenes.Add(annex);
+            var go = new GameObject("summon");
+            _spawned.Add(go);
+            var gc = go.AddComponent<UgasController>();
+            clock.Add(gc);
+            annex.AddSpawned("a", gc, "Soldier", anchored: false);
+
+            var camp = Setup(clock, world);
+
+            Assert.That(camp.NotInstantiated, Is.EqualTo(new[] { _scene.Placements[0] }));
+            Assert.That(camp.Instance("a"), Is.Null);
+            Assert.That(camp.Instance("b"), Is.Not.Null);
+        }
+
+        [Test]
+        public void APlacementWhoseIdAPlacementOfAnotherLoadedSceneHolds_IsNotInstantiated_UntilThatSceneUnloads()
+        {
+            // Issue 356: §18.2 rule 9 covers the instance of a placement of another loaded scene.
+            var clock = new UgasWorld();
+            var world = new UgasSpatialWorld();
+            var first = Setup(clock, world);
+
+            var second = SceneLoader.Load(_scene, world, null, (p, c) => clock.Add(c));
+            _scenes.Add(second);
+            Assert.That(second.NotInstantiated, Is.EqualTo(new[] { _scene.Placements[0], _scene.Placements[1] }));
+            Assert.That(second.Instances, Is.Empty);
+
+            second.Unload();
+            first.Unload();
+            var third = SceneLoader.Load(_scene, world, null, (p, c) => clock.Add(c));
+            _scenes.Add(third);
+            Assert.That(third.NotInstantiated, Is.Empty, "an unloaded scene holds no identity any more");
+            Assert.That(third.Instance("a"), Is.Not.Null);
+        }
+
+        [Test]
+        public void InstancesKeptBySeveralUnloadsAreAdoptedInCreationOrder()
+        {
+            // Issue 356: survivors of several unloads join the next scene in creation order (§17.2), not unload order.
+            var clock = new UgasWorld();
+            var world = new UgasSpatialWorld();
+            var annexDef = New<SceneDefinition>();
+            annexDef.Populate("Annex", new List<ScenePlacement>(), new List<SceneRegionPlacement>(), new List<SceneSpawnPoint>());
+            var annex = SceneLoader.Load(annexDef, world);
+            _scenes.Add(annex);
+            var scene = Setup(clock, world);
+            var early = new GameObject("early").AddComponent<UgasController>();
+            _spawned.Add(early.gameObject);
+            var late = new GameObject("late").AddComponent<UgasController>();
+            _spawned.Add(late.gameObject);
+            clock.Add(early);
+            clock.Add(late);
+            annex.AddSpawned("early", early, "Soldier", anchored: false);
+            scene.AddSpawned("late", late, "Soldier", anchored: false);
+            scene.Unload();
+            annex.Unload();
+
+            var again = SceneLoader.Load(_scene, world, null, (p, c) => clock.Add(c));
+            _scenes.Add(again);
+
+            Assert.That(again.CaptureWorld().Instances.ConvertAll(i => i.InstanceId), Is.EqualTo(new[] { "early", "late", "a", "b" }));
+        }
+
+        [Test]
         public void AThrowingWorldLoadedListenerDoesNotFailACommittedLoad()
         {
             var clock = new UgasWorld();
@@ -1323,6 +1422,67 @@ namespace Jbltx.Ugas.Tests.Editor
             Assert.That(tried, Is.True);
             Assert.That(refused, Is.Not.Null, "a capture during a region entry is refused");
             Assert.That(flashed, Is.True, "the refused capture did not close the instant");
+        }
+        // #385: a direct Base Value write leaves the Current Value to the next recalculation; a capture brings it up to date.
+        private static AttributeState Health(GCSnapshot s) => s.Attributes.Find(x => x.Name == "Health");
+
+        private static string Values(WorldSave save)
+        {
+            var parts = new List<string>();
+            foreach (var i in save.Instances)
+                foreach (var x in i.Snapshot.Attributes) parts.Add($"{i.InstanceId}.{x.Name}={x.BaseValue}/{x.CurrentValue}");
+            return string.Join(",", parts);
+        }
+
+        [Test]
+        public void ACaptureRightAfterABaseValueWriteRoundTrips()
+        {
+            var clock = new UgasWorld();
+            var scene = Setup(clock, new UgasSpatialWorld());
+            scene.Instance("a").SetBaseValue("Health", 40f);
+
+            var save = scene.CaptureWorld();
+            var h = Health(save.Instances.Find(i => i.InstanceId == "a").Snapshot);
+            Assert.That(h.BaseValue, Is.EqualTo(40f));
+            Assert.That(h.CurrentValue, Is.EqualTo(40f));
+
+            var next = Load(save, scene, clock);
+            Assert.That(next.Instance("a").GetCurrentValue("Health"), Is.EqualTo(40f));
+            Assert.That(Values(next.CaptureWorld()), Is.EqualTo(Values(save)), "capture, load, capture gives the same values");
+        }
+
+        [Test]
+        public void ACaptureRightAfterABaseValueWriteUnderAModifierRoundTrips()
+        {
+            var clock = new UgasWorld();
+            var scene = Setup(clock, new UgasSpatialWorld());
+            var a = scene.Instance("a");
+            a.ApplyEffect(_buff);
+            a.SetBaseValue("Health", 40f);
+
+            var save = scene.CaptureWorld();
+            var h = Health(save.Instances.Find(i => i.InstanceId == "a").Snapshot);
+            Assert.That(h.CurrentValue, Is.EqualTo(45f));
+
+            var next = Load(save, scene, clock);
+            Assert.That(next.Instance("a").GetCurrentValue("Health"), Is.EqualTo(45f));
+            Assert.That(Values(next.CaptureWorld()), Is.EqualTo(Values(save)));
+        }
+
+        [Test]
+        public void ASnapshotRightAfterABaseValueWriteRoundTrips()
+        {
+            var clock = new UgasWorld();
+            var scene = Setup(clock, new UgasSpatialWorld());
+            var a = scene.Instance("a");
+            a.ApplyEffect(_buff);
+            a.AddToBaseValue("Health", -20f);
+            float expected = a.GetBaseValue("Health") + 5f;
+
+            var snapshot = a.CaptureSnapshot();
+            Assert.That(Health(snapshot).CurrentValue, Is.EqualTo(expected));
+            Assert.DoesNotThrow(() => a.RestoreSnapshot(snapshot));
+            Assert.That(a.GetCurrentValue("Health"), Is.EqualTo(expected));
         }
     }
 }

@@ -11,7 +11,7 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance
     /// <summary>
     /// The spec's schema corpus (<c>conformance/valid</c> and <c>conformance/invalid</c>), run through the importer:
     /// every valid document must import, every invalid one must be refused. A document of a kind the importer does not
-    /// build (a scene, a snapshot, a world save, an input action, ...) cannot be judged and is ignored with that reason.
+    /// build (a snapshot, a world save, an input action, ...) cannot be judged and is ignored with that reason.
     /// </summary>
     [TestFixture]
     [RequiresSpecCorpus]
@@ -85,9 +85,9 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance
 
         // The types the spec defines that the importer does not build, by kind and by $schema file.
         private static readonly HashSet<string> NotBuiltKinds = new HashSet<string>
-            { "Scene", "InputAction", "InputActionSet", "InputModifier", "GCSnapshot", "WorldSave" };
+            { "InputAction", "InputActionSet", "InputModifier", "GCSnapshot", "WorldSave" };
         private static readonly HashSet<string> NotBuiltSchemas = new HashSet<string>
-            { "scene.json", "input_action.json", "input_action_set.json", "input_modifier.json", "gc_snapshot.json", "world_save.json" };
+            { "input_action.json", "input_action_set.json", "input_modifier.json", "gc_snapshot.json", "world_save.json" };
 
         private static string Dir(string which) => Path.Combine(CorpusPaths.SpecRoot, "conformance", which);
 
@@ -125,7 +125,7 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance
             }
             var built = UgasSpecImporter.BuildAll(text, Path.GetFileName(path), out var errors);
             try { return (errors.Count == 0 && built.Count == docs.Count, errors, null); }
-            finally { foreach (var o in built) if (o != null) Object.DestroyImmediate(o); }
+            finally { foreach (var o in built) if (o != null) UgasSpecImporter.DestroyBuilt(o); }
         }
 
         [TestCaseSource(nameof(ValidFiles))]
