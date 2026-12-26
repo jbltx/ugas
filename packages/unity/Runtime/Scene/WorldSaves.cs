@@ -474,7 +474,7 @@ namespace Jbltx.Ugas.Scene
 
             var next = new LoadedScene(world, players) { Definition = current.Definition, _clock = clock };
             foreach (var region in regions) next.AddRegion(region);
-            if (current.Definition != null) foreach (var sp in current.Definition.SpawnPoints) next.AddSpawnPoint(sp);
+            if (current.Definition != null) foreach (var sp in ComposeOrSelf(current.Definition).SpawnPoints) next.AddSpawnPoint(sp);
             current.HandOver();
 
             Dictionary<int, LoadedScene> held = world != null ? s_reservations.GetOrCreateValue(world) : null;
@@ -606,7 +606,7 @@ namespace Jbltx.Ugas.Scene
         {
             var placements = new Dictionary<string, ScenePlacement>();
             if (scene != null)
-                foreach (var p in scene.Placements)
+                foreach (var p in ComposeOrSelf(scene).Placements) // §18.5: the placements of the composed load
                     if (p != null && !string.IsNullOrEmpty(p.InstanceId)) placements[p.InstanceId] = p;
             var playerIndices = new Dictionary<int, string>();
             var resolved = new List<ResolvedEntry>(save.Instances.Count);

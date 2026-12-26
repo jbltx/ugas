@@ -192,11 +192,13 @@ namespace Jbltx.Ugas.Scene
 
             // §18.2 rule 11: a scene with an authoring error is not loaded at all. Every check runs before
             // anything is created, so an invalid scene leaves nothing behind.
-            ValidateScene(scene);
-            ValidatePlayerIndices(scene);
+            // §18.5: the load is the additive union of the scene and the scenes it extends, parents first.
+            var composed = Compose(scene);
+            ValidateScene(scene, composed);
+            ValidatePlayerIndices(scene, composed);
             // §18.2: PlayerIndex is unique within one loaded world, so a scene may not claim an index another
             // scene loaded into this world still holds. Reserved before anything is created; released by Unload.
-            ReservePlayerIndices(scene, world, loaded);
+            ReservePlayerIndices(scene, composed, world, loaded);
 
             // The instances an earlier unload of this world kept are still in it (§18.3), created before this load's.
             SceneLoader.AdoptSurvivors(world, loaded);
@@ -206,7 +208,7 @@ namespace Jbltx.Ugas.Scene
             try
             {
                 // 1. Regions first — a zone is ready before an instance spawns into it; no occupancy yet (§18.3).
-                var regions = scene.Regions;
+                var regions = composed.Regions;
                 for (int i = 0; i < regions.Count; i++)
                 {
                     var rp = regions[i];
@@ -215,7 +217,7 @@ namespace Jbltx.Ugas.Scene
                 }
 
                 // 2. Placements in declaration order (§18.3).
-                var placements = scene.Placements;
+                var placements = composed.Placements;
                 for (int i = 0; i < placements.Count; i++)
                 {
                     var p = placements[i];
@@ -262,7 +264,7 @@ namespace Jbltx.Ugas.Scene
                 }
 
                 // 3. Spawn points — registered, they instantiate nothing (§18.4).
-                var spawns = scene.SpawnPoints;
+                var spawns = composed.SpawnPoints;
                 for (int i = 0; i < spawns.Count; i++) loaded.AddSpawnPoint(spawns[i]);
 
                 // 4. First evaluation: region membership once, after the last placement (§17.4, §18.3). Any
@@ -360,11 +362,53 @@ namespace Jbltx.Ugas.Scene
         }
 
         // §17.4 / §18.2 authoring errors other than PlayerIndex, all found before anything is created.
-        private static void ValidateScene(SceneDefinition scene)
+        /// <summary>The placements, regions and spawn points of one scene load (§18.5): the union of the scene and
+        /// the scenes it extends, parents first in listed order, then the scene.</summary>
+        internal sealed class ComposedScene
+        {
+            public readonly List<ScenePlacement> Placements = new List<ScenePlacement>();
+            public readonly List<SceneRegionPlacement> Regions = new List<SceneRegionPlacement>();
+            public readonly List<SceneSpawnPoint> SpawnPoints = new List<SceneSpawnPoint>();
+        }
+
+        // §18.5: an unbound parent, a cycle or a scene reached twice is an authoring error; the scene is not loaded.
+        internal static ComposedScene Compose(SceneDefinition scene)
+        {
+            var order = scene.Composition(out var error);
+            if (order == null)
+            {
+                Debug.LogError($"UGAS: scene '{scene.name}' is invalid: {error}");
+                throw new UgasException(error);
+            }
+            var composed = new ComposedScene();
+            foreach (var s in order)
+            {
+                composed.Placements.AddRange(s.Placements);
+                composed.Regions.AddRange(s.Regions);
+                composed.SpawnPoints.AddRange(s.SpawnPoints);
+            }
+            return composed;
+        }
+
+        // The composition of a scene already loaded, or the scene alone if its parents no longer compose.
+        internal static ComposedScene ComposeOrSelf(SceneDefinition scene)
+        {
+            var order = scene.Composition(out _) ?? new List<SceneDefinition> { scene };
+            var composed = new ComposedScene();
+            foreach (var s in order)
+            {
+                composed.Placements.AddRange(s.Placements);
+                composed.Regions.AddRange(s.Regions);
+                composed.SpawnPoints.AddRange(s.SpawnPoints);
+            }
+            return composed;
+        }
+
+        private static void ValidateScene(SceneDefinition scene, ComposedScene composed)
         {
             string error = null;
             var ids = new Dictionary<string, int>();
-            var placements = scene.Placements;
+            var placements = composed.Placements;
             for (int i = 0; i < placements.Count && error == null; i++)
             {
                 var p = placements[i];
@@ -387,7 +431,7 @@ namespace Jbltx.Ugas.Scene
                     break;
                 }
             }
-            var regions = scene.Regions;
+            var regions = composed.Regions;
             for (int i = 0; i < regions.Count && error == null; i++)
             {
                 var r = regions[i]?.Region;
@@ -414,6 +458,16 @@ namespace Jbltx.Ugas.Scene
                     error = $"regions {first} and {i} both use Name '{name}'; the regions of a scene have distinct Names (§17.4, §18.5).";
                 else regionNames.Add(name, i);
             }
+            // §18.4 names a spawn point for selection; a name two composed spawn points share would silently pick one.
+            var spawnNames = new Dictionary<string, int>();
+            for (int i = 0; i < composed.SpawnPoints.Count && error == null; i++)
+            {
+                var sp = composed.SpawnPoints[i];
+                if (sp == null || string.IsNullOrEmpty(sp.Name)) continue;
+                if (spawnNames.TryGetValue(sp.Name, out var first))
+                    error = $"spawn points {first} and {i} both use Name '{sp.Name}' (§18.4, §18.5).";
+                else spawnNames.Add(sp.Name, i);
+            }
             if (error == null) return;
             Debug.LogError($"UGAS: scene '{scene.name}' is invalid: {error}");
             throw new UgasException(error);
@@ -431,10 +485,10 @@ namespace Jbltx.Ugas.Scene
             return false;
         }
 
-        private static void ValidatePlayerIndices(SceneDefinition scene)
+        private static void ValidatePlayerIndices(SceneDefinition scene, ComposedScene composed)
         {
             var seen = new Dictionary<int, int>();
-            var placements = scene.Placements;
+            var placements = composed.Placements;
             for (int i = 0; i < placements.Count; i++)
             {
                 var p = placements[i];
@@ -455,10 +509,10 @@ namespace Jbltx.Ugas.Scene
         private static readonly ConditionalWeakTable<UgasSpatialWorld, Dictionary<int, LoadedScene>> s_reservations
             = new ConditionalWeakTable<UgasSpatialWorld, Dictionary<int, LoadedScene>>();
 
-        private static void ReservePlayerIndices(SceneDefinition scene, UgasSpatialWorld world, LoadedScene loaded)
+        private static void ReservePlayerIndices(SceneDefinition scene, ComposedScene composed, UgasSpatialWorld world, LoadedScene loaded)
         {
             var held = s_reservations.GetOrCreateValue(world);
-            var placements = scene.Placements;
+            var placements = composed.Placements;
             var claimed = new List<int>();
             for (int i = 0; i < placements.Count; i++)
             {
