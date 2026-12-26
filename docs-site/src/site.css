@@ -275,13 +275,17 @@ header nav > a[aria-current]::after {
   padding: 1em;
   z-index: 10;
 }
+[data-theme='light'] [popovertarget='themes'] .lucide-sun,
+[data-theme='dark'] [popovertarget='themes'] .lucide-moon {
+  display: none;
+}
 #themes {
   background: var(--panel);
   color: var(--ink);
   border: 1px solid var(--line);
   padding: 7px;
   margin: 0;
-  inset: var(--head) 4vw auto auto;
+  inset: var(--head) calc(var(--gutter) + 108px) auto auto;
   box-shadow: 0 14px 32px #0004;
 }
 #themes button {
@@ -424,30 +428,6 @@ header nav {
 .gh svg {
   width: 18px;
 }
-[popovertarget='themes'] {
-  white-space: nowrap;
-  padding: 0 12px;
-  width: auto;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-weight: 630;
-  font-size: 13px;
-}
-[popovertarget='themes'] svg {
-  width: 14px;
-}
-#themes {
-  inset: calc(var(--head) - 5px) calc(var(--gutter) + 108px) auto auto;
-  border-radius: 11px;
-}
-#themes button {
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 600;
-}
-#themes button:hover {
-  background: var(--paper);
-}
 footer > .between {
   gap: 24px;
   flex-wrap: wrap;
@@ -556,13 +536,7 @@ html {
   .actions {
     gap: 2px;
   }
-  [popovertarget='themes'] {
-    font-size: 12px;
-    padding: 0 8px;
-    gap: 4px;
-    height: 36px;
-  }
-  .icon:not([popovertarget]) {
+  .icon {
     width: 34px;
   }
   header {
@@ -973,11 +947,5 @@ html {
   #doc-results a {
     grid-template-columns: 78px 1fr;
     font-size: 14px;
-  }
-}
-
-@media (max-width: 345px) {
-  [popovertarget='themes'] svg {
-    display: none;
   }
 }

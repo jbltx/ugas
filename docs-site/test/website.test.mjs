@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { loadGame, gradeScenario, runtimeInfo } from '@ugas/runtime'
 import { example, version, brief } from '../src/rules.js'
-import { pages } from '../src/pages.js'
+import { icon, masthead, pages } from '../src/pages.js'
 import { unzipSync, strFromU8 } from 'fflate'
 import { chapters, defaults } from '../src/quest/chapters.js'
 import { definitions, files } from '../src/quest/definitions.js'
@@ -245,4 +245,12 @@ test('the website preserves the original Noire and Winter Frost palettes', () =>
     '#d8360a',
     '#e9380c',
   ])
+})
+
+test('the appearance button uses only the sun and moon icons and keeps all three preferences', () => {
+  const header = masthead('home')
+  const trigger = header.match(/<button [^>]*popovertarget="themes"[^>]*>([\s\S]*?)<\/button>/)[1]
+  assert.equal(trigger, icon('sun') + icon('moon'))
+  for (const choice of ['light', 'dark', 'system'])
+    assert.ok(header.includes(`data-theme-choice="${choice}"`))
 })

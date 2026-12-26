@@ -45,9 +45,9 @@ export function masthead(active) {
     ${logo}<nav id="nav" aria-label="Main">${nav}<a href="${github}" class="mobile">GitHub ${icon('arrow-up-right')}</a></nav>
     <div class="actions">
       <button class="icon" data-action="search" aria-label="Search" title="Search (/)">${icon('search')}</button>
-      <button class="icon" popovertarget="themes" aria-label="Appearance" title="Appearance"><span id="palette-name"></span>${icon('chevron-down')}</button>
+      <button class="icon" popovertarget="themes" aria-label="Appearance" title="Appearance">${icon('sun')}${icon('moon')}</button>
       <div popover id="themes">${[
-        ['light', 'snowflake', 'Winter Frost'],
+        ['light', 'sun', 'Winter Frost'],
         ['dark', 'moon', 'Noire'],
         ['system', 'monitor', 'System'],
       ]

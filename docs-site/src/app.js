@@ -79,7 +79,6 @@ document.addEventListener('click', (e) => {
 function theme(choice) {
   const dark = isNight(choice)
   root.dataset.theme = dark ? 'dark' : 'light'
-  $('#palette-name').textContent = dark ? 'Noire' : 'Winter Frost'
   all('source[data-noire]').forEach((source) => (source.media = dark ? 'all' : 'not all'))
   all('[data-theme-choice]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.themeChoice === choice))
 }
