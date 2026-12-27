@@ -414,7 +414,7 @@ export async function startProxy(o: ProxyOptions): Promise<RunProxy> {
   /** `recordedHost`, except a hidden host (in any case, or inside a malformed target) shows as `<gateway>`. */
   const shownHost = (raw: string): string => {
     const h = raw.toLowerCase();
-    return (o.hide ?? []).some((x) => h.includes(x.toLowerCase())) ? GATEWAY_PLACEHOLDER : recordedHost(raw);
+    return (o.hide ?? []).some((x) => h === x.toLowerCase()) ? GATEWAY_PLACEHOLDER : recordedHost(raw);
   };
 
   const onConnect = (req: IncomingMessage, sock: Duplex, head: Buffer): void => {

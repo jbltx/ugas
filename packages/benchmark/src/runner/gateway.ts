@@ -49,13 +49,20 @@ export function parseGatewayUrl(raw: string | undefined): Gateway | string {
   return { url, base: /\/v1$/.test(path) ? url : `${url}/v1`, host };
 }
 
-/** Codex's `-c` overrides that send every request to the gateway, authenticated with `CODEX_API_KEY`. */
-export function gatewayOverrides(g: Gateway): string[] {
+/**
+ * Codex's `config.toml` for a gateway run, written into the run's private `CODEX_HOME`: every request goes to the
+ * gateway, authenticated with `CODEX_API_KEY`. The address is in this file only, never on Codex's command line,
+ * where any process (the agent's shell included) could read it.
+ */
+export function gatewayConfigToml(g: Gateway): string {
   return [
-    'model_provider="gateway"', 'model_providers.gateway.name="gateway"', `model_providers.gateway.base_url="${g.base}"`,
-    `model_providers.gateway.env_key="${CODEX_AUTH_VAR}"`, 'model_providers.gateway.wire_api="responses"',
-  ];
+    'model_provider = "gateway"', '', '[model_providers.gateway]', 'name = "gateway"', `base_url = "${g.base}"`,
+    `env_key = "${CODEX_AUTH_VAR}"`, 'wire_api = "responses"', '',
+  ].join('\n');
 }
+
+/** The keys `gatewayConfigToml` sets, as dotted names (for the list of overrides recorded with a run). */
+export const GATEWAY_CONFIG_KEYS: readonly string[] = ['model_provider', 'model_providers.gateway.name', 'model_providers.gateway.base_url', 'model_providers.gateway.env_key', 'model_providers.gateway.wire_api'];
 
 /** The strings that must never be written: the URL, Codex's base URL, and the host. Longest first, so redaction replaces whole URLs. */
 export function hiddenStrings(g: Gateway): string[] {

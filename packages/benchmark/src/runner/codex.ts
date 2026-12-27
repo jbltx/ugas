@@ -26,7 +26,7 @@ import { sandboxCommand, type SandboxSetup } from './sandbox.ts';
 import type { AgentDriver, AgentRunInfo, AgentRunRequest } from './types.ts';
 import { isInside, realish, REPO_ROOT } from './workdir.ts';
 import { secretValues } from './timeline.ts';
-import { gatewayOverrides, GATEWAY_URL_VAR, hiddenStrings, redact, type CodexProvider, type Gateway } from './gateway.ts';
+import { GATEWAY_CONFIG_KEYS, gatewayConfigToml, GATEWAY_URL_VAR, hiddenStrings, redact, type CodexProvider, type Gateway } from './gateway.ts';
 import type { ChildProcess } from 'node:child_process';
 
 /** False until one real run has checked the shapes above (see the README, "The codex driver"). */
@@ -138,9 +138,9 @@ export const EFFORT = /^[a-z]+$/;
 export function codexArgs(req: Pick<AgentRunRequest, 'workdir' | 'prompt' | 'model' | 'effort'>, gateway: Gateway | null = null): string[] {
   if (req.effort !== null && !EFFORT.test(req.effort)) throw new Error(`effort ${JSON.stringify(req.effort)} is not plain lower-case letters`);
   return [
-    'exec', '--json', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules', '--dangerously-bypass-approvals-and-sandbox', '-C', req.workdir,
+    'exec', '--json', '--skip-git-repo-check', ...(gateway === null ? ['--ignore-user-config'] : []), '--ignore-rules', '--dangerously-bypass-approvals-and-sandbox', '-C', req.workdir,
     ...(req.model ? ['-m', req.model] : []), ...(req.effort ? ['-c', `model_reasoning_effort="${req.effort}"`] : []),
-    ...CODEX_OVERRIDES.flatMap((o) => ['-c', o]), ...(gateway === null ? [] : gatewayOverrides(gateway).flatMap((o) => ['-c', o])), '--', req.prompt,
+    ...CODEX_OVERRIDES.flatMap((o) => ['-c', o]), '--', req.prompt,
   ];
 }
 
@@ -431,7 +431,7 @@ export class CodexDriver implements AgentDriver {
 
   /** The keys of the `-c` overrides (never their values, which may hold the gateway's URL). */
   private configKeys(): string[] {
-    return [...CODEX_OVERRIDES, ...(this.gateway === null ? [] : gatewayOverrides(this.gateway))].map((o) => o.split('=')[0]!);
+    return [...CODEX_OVERRIDES.map((o) => o.split('=')[0]!), ...(this.gateway === null ? [] : GATEWAY_CONFIG_KEYS)];
   }
 
   /** `codex --version` prints `codex-cli <version>`: the second word. */
@@ -473,6 +473,11 @@ export class CodexDriver implements AgentDriver {
     const { env, names } = codexEnv(process.env, this.pythonEnvDir, [...this.forbidden, req.workdir], privateDir, proxy?.url ?? null, agentKeepPath(this.bin));
     const codexHome = env.CODEX_HOME ?? null;
     if (refused === null && codexHome !== null) mkdirSync(codexHome, { recursive: true });
+    if (refused === null && this.gateway !== null) {
+      // The gateway's address goes only into the private CODEX_HOME, removed with the private directory after the run.
+      if (codexHome === null) refused = 'not started: a gateway run needs a private CODEX_HOME';
+      else writeFileSync(join(codexHome, 'config.toml'), gatewayConfigToml(this.gateway), { mode: 0o600 });
+    }
     let installed: string[] = [];
     try { installed = readdirSync(join(req.workdir, this.folders.skillsDir)).sort(); } catch { /* none installed */ }
     const transcriptPath = join(req.runDir, CODEX_TRANSCRIPT);

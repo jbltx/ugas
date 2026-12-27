@@ -381,19 +381,20 @@ export async function runOne(input: RunOneInput): Promise<ResultRecord> {
   dropInvalidRunFields(record, notes);
   record.run.error = [info.error, ...(notes.length > 0 ? [`runner: ${notes.join('; ')}`] : [])].filter((x): x is string => x !== null).join('; ') || null;
   record = ensureValid(record, task, input);
-  record = guardHidden(record, driver.hiddenStrings ?? [], input.runDir, task, input);
+  record = guardHidden(record, driver.hiddenStrings ?? [], input.runDir, task, input, record.run.workdir === 'deleted' ? null : workdir);
   writeAtomic(join(input.runDir, RECORD_FILE), stableStringify(record));
   return record;
 }
 
 /**
  * The last check before a record is written, for a driver with strings no file may hold (a private gateway's
- * address): the record and every file in the run directory are read. On a hit the files holding it are removed
- * and the record is replaced by a runner failure that says only `gateway host leaked`.
+ * address): the record, every file in the run directory and every file in a kept work directory (`workdir`, null
+ * when deleted) are read. On a hit the files holding it are removed and the record is replaced by a runner failure
+ * that says only `gateway host leaked`.
  */
-export function guardHidden(record: ResultRecord, hidden: readonly string[], runDir: string, task: LoadedTask, input: Pick<RunOneInput, 'solution' | 'runId'>): ResultRecord {
+export function guardHidden(record: ResultRecord, hidden: readonly string[], runDir: string, task: LoadedTask, input: Pick<RunOneInput, 'solution' | 'runId'>, workdir: string | null = null): ResultRecord {
   if (hidden.length === 0) return record;
-  const files = filesHoldingHidden(runDir, hidden, [RECORD_FILE]);
+  const files = [...filesHoldingHidden(runDir, hidden, [RECORD_FILE]), ...(workdir === null ? [] : filesHoldingHidden(workdir, hidden))];
   if (files.length === 0 && !holdsHidden(stableStringify(record), hidden)) return record;
   removeFiles(files);
   const failed = runnerFailed(task, input.solution, GATEWAY_LEAK);

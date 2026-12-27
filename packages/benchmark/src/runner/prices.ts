@@ -21,21 +21,34 @@ export function perMillion(v: number): number {
 
 /**
  * The named models' prices from a `/v1/model/info` reply (`{data: [{model_name, model_info: {...}}]}`). A missing
- * cached price takes the input price; a missing input or output price is an error naming the model.
+ * cached price takes the input price (the model is added to `fellBack`); a missing input or output price is an error
+ * naming the model, and so are several entries of one model with different prices.
  */
-export function gatewayPrices(reply: unknown, models: readonly string[], asOf: string): Map<string, ModelPrice> {
+export function gatewayPrices(reply: unknown, models: readonly string[], asOf: string, fellBack: string[] = []): Map<string, ModelPrice> {
   const data = isObject(reply) && Array.isArray(reply.data) ? reply.data : null;
   if (data === null) throw new Error('the gateway\'s model table is not {data: [...]}');
   const out = new Map<string, ModelPrice>();
   for (const id of models) {
-    const row = data.find((d) => isObject(d) && d.model_name === id);
-    if (!isObject(row) || !isObject(row.model_info)) throw new Error(`model ${id} is not in the gateway's model table`);
-    const info = row.model_info;
-    const input = perToken(info.input_cost_per_token);
-    const output = perToken(info.output_cost_per_token);
-    if (input === null || output === null) throw new Error(`model ${id} has no input or output price in the gateway's model table`);
-    const cached = perToken(info.cache_read_input_token_cost) ?? input;
-    out.set(id, { input: perMillion(input), cached_input: perMillion(cached), output: perMillion(output), source: GATEWAY_SOURCE, as_of: asOf });
+    const rows = data.filter((d) => isObject(d) && d.model_name === id);
+    if (rows.length === 0) throw new Error(`model ${id} is not in the gateway's model table`);
+    let price: ModelPrice | null = null;
+    let fell = false;
+    for (const row of rows) {
+      if (!isObject(row) || !isObject(row.model_info)) throw new Error(`model ${id} is not in the gateway's model table`);
+      const info = row.model_info;
+      const input = perToken(info.input_cost_per_token);
+      const output = perToken(info.output_cost_per_token);
+      if (input === null || output === null) throw new Error(`model ${id} has no input or output price in the gateway's model table`);
+      const cachedRaw = perToken(info.cache_read_input_token_cost);
+      const p: ModelPrice = { input: perMillion(input), cached_input: perMillion(cachedRaw ?? input), output: perMillion(output), source: GATEWAY_SOURCE, as_of: asOf };
+      if (price !== null && (price.input !== p.input || price.cached_input !== p.cached_input || price.output !== p.output)) {
+        throw new Error(`model ${id} has several entries with different prices in the gateway's model table`);
+      }
+      price = p;
+      fell ||= cachedRaw === null;
+    }
+    if (fell) fellBack.push(id);
+    out.set(id, price!);
   }
   return out;
 }
@@ -80,7 +93,9 @@ export async function pricesCommand(args: string[], env: NodeJS.ProcessEnv, fetc
   }
   let text: string;
   try {
-    const entries = gatewayPrices(reply, models, today);
+    const fellBack: string[] = [];
+    const entries = gatewayPrices(reply, models, today, fellBack);
+    for (const id of fellBack) say(1, `prices: ${id} has no cached price in the gateway's model table; its input price is used`);
     text = mergePrices(file, entries);
   } catch (e) { say(2, `prices: ${(e as Error).message}`); return 1; }
   writeAtomic(file, text);

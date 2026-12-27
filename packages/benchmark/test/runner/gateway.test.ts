@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadUgasJsPlayer } from '../../src/players/ugas-js.ts';
 import { validateResult } from '../../src/result.ts';
 import { codexArgs, CodexDriver, CODEX_OVERRIDES, loadPrices } from '../../src/runner/codex.ts';
-import { filesHoldingHidden, gatewayAllowList, gatewayAllowSha, gatewayOverrides, hiddenStrings, parseGatewayUrl, redact, type Gateway } from '../../src/runner/gateway.ts';
+import { filesHoldingHidden, gatewayAllowList, gatewayAllowSha, gatewayConfigToml, hiddenStrings, parseGatewayUrl, redact, type Gateway } from '../../src/runner/gateway.ts';
 import { parseCostCap } from '../../src/runner/guard.ts';
 import { CODEX_NETWORK_FILE, loadAllowList } from '../../src/runner/network.ts';
 import { gatewayItems } from '../../src/runner/preflight.ts';
@@ -49,12 +49,15 @@ describe('gateway URL and codex overrides', () => {
     }
   });
 
-  it('adds the provider overrides to codex exec, and excludes the URL variable from the shell', () => {
+  it('keeps the gateway address off codex exec\'s command line, puts it in config.toml, and excludes the URL variable from the shell', () => {
     const args = codexArgs({ workdir: '/w', prompt: 'P', model: 'm', effort: null }, gw());
-    for (const o of gatewayOverrides(gw())) expect(args).toContain(o);
-    expect(args).toEqual(expect.arrayContaining(['model_provider="gateway"', `model_providers.gateway.base_url="${URL_}/v1"`, 'model_providers.gateway.env_key="CODEX_API_KEY"', 'model_providers.gateway.wire_api="responses"']));
+    expect(args.join(' ')).not.toContain(HOST);
+    expect(args.join(' ')).not.toContain('model_provider');
+    expect(args).not.toContain('--ignore-user-config');
     expect(args.slice(-2)).toEqual(['--', 'P']);
-    expect(codexArgs({ workdir: '/w', prompt: 'P', model: 'm', effort: null }).join(' ')).not.toContain('model_provider');
+    expect(codexArgs({ workdir: '/w', prompt: 'P', model: 'm', effort: null })).toContain('--ignore-user-config');
+    const toml = gatewayConfigToml(gw());
+    for (const line of ['model_provider = "gateway"', '[model_providers.gateway]', `base_url = "${URL_}/v1"`, 'env_key = "CODEX_API_KEY"', 'wire_api = "responses"']) expect(toml).toContain(line);
     expect(CODEX_OVERRIDES).toContain('shell_environment_policy.exclude=["CODEX_API_KEY", "CODEX_GATEWAY_URL"]');
   });
 
@@ -107,6 +110,16 @@ describe('gateway prices', () => {
     expect(() => gatewayPrices(reply, ['nope'], '2026-12-27')).toThrow(/nope/);
   });
 
+  it('takes duplicate entries with equal prices, refuses different ones, and reports a cached-price fallback', () => {
+    const dup = { data: [...reply.data, { model_name: 'gw-a', model_info: { input_cost_per_token: 1.25e-6, cache_read_input_token_cost: 1.25e-7, output_cost_per_token: 1e-5 } }, { model_name: 'gw-b', model_info: { input_cost_per_token: 4e-7, output_cost_per_token: 1.2e-6 } }] };
+    const fell: string[] = [];
+    expect(gatewayPrices(dup, ['gw-a'], '2026-12-27', fell).get('gw-a')).toMatchObject({ input: 1.25 });
+    expect(fell).toEqual([]);
+    expect(() => gatewayPrices(dup, ['gw-b'], '2026-12-27')).toThrow(/gw-b.*different prices/);
+    gatewayPrices(reply, ['gw-a', 'gw-b'], '2026-12-27', fell);
+    expect(fell).toEqual(['gw-b']);
+  });
+
   it('fetches with the key, merges into the table, and prints neither URL nor key', async () => {
     const dir = temp();
     const file = join(dir, 'codex.prices.json');
@@ -148,22 +161,24 @@ const PRICES = { sha256: 'x', models: new Map([['m', { input: 1, cached_input: 0
 
 describe('gateway runs through runOne (stub codex)', () => {
   /** A stub that saves its argv outside the run, writes one YAML file and prints `lines`. */
-  const run = async (lines: string[]) => {
+  const run = async (lines: string[], keepWorkdir = false, workdirLeak = false) => {
     const base = temp();
     const argvFile = join(base, 'argv.json');
     const bin = stubExecutable(`
 const fs = require('node:fs');
 if (process.argv[2] === '--version') { console.log('codex-cli 9.9.9'); process.exit(0); }
-fs.writeFileSync(${JSON.stringify(argvFile)}, JSON.stringify({ argv: process.argv.slice(2), env: Object.keys(process.env) }));
+const home = process.env.CODEX_HOME;
+fs.writeFileSync(${JSON.stringify(argvFile)}, JSON.stringify({ argv: process.argv.slice(2), env: Object.keys(process.env), codexHome: home, config: fs.readFileSync(home + '/config.toml', 'utf8') }));
 fs.mkdirSync('ugas/p/entities', { recursive: true });
 fs.writeFileSync('ugas/p/entities/a.yaml', 'Name: A\\n');
+if (${JSON.stringify(workdirLeak)}) fs.writeFileSync('notes.txt', ${JSON.stringify(`via ${HOST}`)});
 process.stdout.write(${JSON.stringify(lines.join('\n'))} + '\\n');`);
     made.push(join(bin, '..'));
     process.env.CODEX_GATEWAY_URL = URL_;
     const driver = new CodexDriver({ bin, maxCost: parseCostCap('1') as Exclude<ReturnType<typeof parseCostCap>, string>, prices: PRICES, gateway: gw() });
     const runDir = join(base, 'out', '1');
-    const record = await runOne({ task, driver, solution: 'agent', model: 'm', effort: null, skillsDir: null, workdir: join(base, 'work'), runDir, runId: 'r', player, timeoutMs: 20_000, keepWorkdir: false, noSkills: true });
-    return { record, runDir, call: JSON.parse(readFileSync(argvFile, 'utf8')) as { argv: string[]; env: string[] } };
+    const record = await runOne({ task, driver, solution: 'agent', model: 'm', effort: null, skillsDir: null, workdir: join(base, 'work'), runDir, runId: 'r', player, timeoutMs: 20_000, keepWorkdir, noSkills: true });
+    return { record, runDir, workdir: join(base, 'work'), call: JSON.parse(readFileSync(argvFile, 'utf8')) as { argv: string[]; env: string[]; codexHome: string; config: string } };
   };
   const allText = (dir: string): string => readdirSync(dir, { recursive: true }).map(String).filter((f) => statSync(join(dir, f)).isFile()).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
 
@@ -172,7 +187,9 @@ process.stdout.write(${JSON.stringify(lines.join('\n'))} + '\\n');`);
     expect(validateResult(record)).toBe(true);
     expect(record.run.provider).toBe('gateway');
     expect(record.run.exit).toBe('ok');
-    expect(call.argv).toContain(`model_providers.gateway.base_url="${URL_}/v1"`);
+    expect(call.argv.join(' ')).not.toContain(HOST);
+    expect(call.config).toContain(`base_url = "${URL_}/v1"`);
+    expect(existsSync(call.codexHome)).toBe(false);
     expect(call.env).not.toContain('CODEX_GATEWAY_URL');
     expect(JSON.stringify(record)).not.toContain(HOST);
     expect(allText(runDir)).not.toContain(HOST);
@@ -188,6 +205,15 @@ process.stdout.write(${JSON.stringify(lines.join('\n'))} + '\\n');`);
     expect(existsSync(join(runDir, 'transcript.jsonl'))).toBe(false);
     expect(filesHoldingHidden(runDir, [HOST])).toEqual([]);
     expect(allText(runDir)).not.toContain(HOST);
+  });
+
+  it('checks a kept work directory too: a file there holding the host fails the run and is removed', async () => {
+    const { record, workdir, call } = await run(STREAM, true, true);
+    expect(validateResult(record)).toBe(true);
+    expect(record.run.error).toBe('gateway host leaked');
+    expect(existsSync(join(workdir, 'notes.txt'))).toBe(false);
+    expect(filesHoldingHidden(workdir, [HOST])).toEqual([]);
+    expect(existsSync(call.codexHome)).toBe(false);
   });
 });
 
