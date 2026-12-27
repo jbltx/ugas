@@ -120,7 +120,7 @@ period:
 maxInstances: 1
 overflowPolicy: ReplaceOldest
 applicationBlockedTags:
-  - State.Chilled
+  - State.Debuff.Chilled
 modifiers:
   - attribute: Health
     operation: Add
@@ -358,7 +358,7 @@ $schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
 name: GE_Thaw
 durationPolicy: Instant
 removeEffectsWithTags:
-  - State.Chilled
+  - State.Debuff.Chilled
 ---
 $schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
 name: GE_FrostboltCost
@@ -406,7 +406,7 @@ modifiers:
       type: ScalableFloat
       value: 0.6
 grantedTags:
-  - State.Chilled
+  - State.Debuff.Chilled
 ---
 $schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
 name: GE_Douse

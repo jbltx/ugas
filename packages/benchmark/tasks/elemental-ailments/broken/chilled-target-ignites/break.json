@@ -1,7 +1,7 @@
 {
   "id": "chilled-target-ignites",
   "reason": "GE_Burning is not blocked by the chill, so a fire bolt on a chilled target adds a stack.",
-  "change": "GE_Burning ApplicationBlockedTags without State.Chilled",
+  "change": "GE_Burning ApplicationBlockedTags without State.Debuff.Chilled",
   "expect": {
     "stage": "behaviour",
     "failing": [
