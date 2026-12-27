@@ -14,7 +14,7 @@ import { compactStringify, stableStringify, validateResult, type ResultRecord, t
 import { ARCHIVE_DIR, isRunNumber, layoutNameProblem, RECORD_FILE, SUMMARY_FILE } from '../runner/layout.ts';
 import { REPO_ROOT } from '../runner/workdir.ts';
 import { MAX_TIMELINE_BYTES, TIMELINE_FILE, timelineProblem, type Timeline } from '../timeline.ts';
-import { behaviourChecks, configKey, flagsOf, gateReasons, groupBy, outcomeOf, siteData, summarise, type RunEntry, type RunSummary } from './model.ts';
+import { behaviourChecks, capText, configKey, configRank, flagsOf, gateReasons, groupBy, outcomeOf, siteData, summarise, type GameInfo, type RunEntry, type RunSummary } from './model.ts';
 import { briefExcerpt, emptyPage, exampleOf, indexPage, MAX_MATRIX_CELLS, MAX_PAGE_CHECKS, MAX_PAGE_SCENARIOS, MAX_STAGE_FAILURES, runPage, SCRIPT, styleFor, taskPage, type AgentFile, type Layout, type RunDetail, type IndexExample, type PageCaps, type ReplayRef, type TimelineView } from './render.ts';
 import { reportOf, type Report } from './report.ts';
 import { ArchiveError, ARCHIVE_SUFFIX, extractArchive } from './archive.ts';
@@ -157,7 +157,7 @@ export function parseArchivesUrl(input: string): string {
  * lists runs (the configurations in leaderboard order, then the run folder). Returns their `rel`s.
  */
 export function selectDetailed(runs: RunSummary[], preview: boolean): Set<string> {
-  const rank = new Map(siteData(runs, preview).leaderboard.map((c, i) => [c.config_id, i]));
+  const rank = configRank(siteData(runs, preview));
   const order = [...runs].sort((a, b) => rank.get(a.config_id)! - rank.get(b.config_id)! || compareStrings(a.rel, b.rel));
   const kept = new Set<string>();
   const passed = new Set<string>();
@@ -670,6 +670,23 @@ function taskInfo(tasksDir: string, id: string, briefSha: Set<string>): { title:
   return { title, brief, note: withTitleNote(note), sha };
 }
 
+/**
+ * The title and step order of each game the project runs name, from `games/<game>/game.json` beside the
+ * tasks folder. A repository file: a game that is missing or cannot be read has no title and its steps
+ * are ordered by name; the build never refuses for it.
+ */
+function gameInfos(tasksDir: string, runs: RunSummary[]): Map<string, GameInfo> {
+  const out = new Map<string, GameInfo>();
+  for (const game of new Set(runs.flatMap((r) => (r.project ? [r.project.game] : [])))) {
+    if (!PLAIN_TASK.test(game)) continue;
+    try {
+      const j = JSON.parse(STRICT.decode(readBounded(join(tasksDir, '..', 'games', game, 'game.json'), MAX_TASK_FILE_BYTES).bytes));
+      out.set(game, { title: typeof j?.title === 'string' ? capText(j.title) : null, steps: Array.isArray(j?.steps) ? j.steps.filter((x: unknown): x is string => typeof x === 'string') : [] });
+    } catch { /* no title, steps by name */ }
+  }
+  return out;
+}
+
 /** Whether `e` is a file system error that proves the path absent (`fsFailure`). */
 const fsAbsent = (e: unknown): boolean => !(e instanceof SiteError) && typeof (e as NodeJS.ErrnoException)?.code === 'string' && fsFailure(e).absent;
 
@@ -703,7 +720,7 @@ export function renderSite(loaded: Loaded[], opts: { preview: boolean; tasksDir:
   const runs = loaded.map((l) => l.run);
   const page = opts.replayPage ?? null;
   if (page !== null) files.set(REPLAY_PAGE, page.bytes, 'the replay page');
-  const data = { ...siteData(runs, opts.preview), replay_page: page === null ? null : page.info };
+  const data = { ...siteData(runs, opts.preview, gameInfos(opts.tasksDir, runs)), replay_page: page === null ? null : page.info };
   const taskSlugs = new Map(data.tasks.map((t) => [t, taskSlug(t)]));
   const bySlug = new Map(runs.map((r) => [r.slug, r]));
   files.set(MARKER, MARKER_TEXT, 'the marker');
@@ -720,9 +737,9 @@ export function renderSite(loaded: Loaded[], opts: { preview: boolean; tasksDir:
     example = { run: ex, brief: info.brief !== null && given !== null && info.sha === given ? briefExcerpt(info.brief) : null };
   }
   files.set('index.html', runs.length === 0 ? emptyPage({ preview: opts.preview, depth: 0, layout }) : indexPage({ preview: opts.preview, depth: 0, layout }, data, bySlug, taskSlugs, opts.matrixCells ?? MAX_MATRIX_CELLS, example), 'the index page');
-  const labels = new Map(data.leaderboard.map((c) => [c.config_id, c.config]));
-  // Task pages list runs in the leaderboard's configuration order.
-  const rank = new Map(data.leaderboard.map((c, i) => [c.config_id, i]));
+  const labels = new Map(data.runs.map((r) => [r.config_id, r.config]));
+  // Task pages list runs in the leaderboard's configuration order, then configurations with project runs only.
+  const rank = configRank(data);
   for (const task of data.tasks) {
     const shas = new Set(byTask.get(task)!.flatMap((r) => (r.brief_sha256 ? [r.brief_sha256] : [])));
     const info = taskInfo(opts.tasksDir, task, shas);

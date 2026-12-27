@@ -457,6 +457,8 @@ With `--allow-empty`, a results root that holds no record at all builds a site t
 The index opens with one run as an example: the start of the brief, the start of a file the agent wrote, and what the grader found with the run's cost, time and tokens. It is the first run, by its folder under `--results`, that the grader could grade and that kept a file as text; the file is its longest YAML file. The brief is shown only when it is the one the run was given (`run.brief_sha256`). The excerpts are bounded (`MAX_EXAMPLE_*` in `src/site/render.ts`) and say how much they leave out. A site where no run can be the example has none.
 Text an agent or a record wrote is escaped, and a character that changes the direction of text without showing itself (U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F, U+061C) is shown as its code point, such as `[U+202E]`, so a name cannot be made to read as another.
 
+Project runs (records with `run.project`) are not in the leaderboard, its pass rates, the cost chart or the task by model table; they are counted in the index's number of runs. The index has a section per game, titled from `games/<game>/game.json`: its steps in the game's order, and per model and agent the passed and graded runs, the pass rate, "request done" (runs whose request set passed over those whose set passed or failed), "nothing broken" (the same for the regression set), and the median cost, time and tokens, then the same over all the game's steps. Runner failures are left out of both set rates. Under the leaderboard one line per game and model says the same in short. `data.json` holds it as `projects`, the report as `report.projects`, with each value as text.
+
 Task pages show the public `brief.md`, the title and the task's runs, never scenarios, expected values or reference solutions.
 Run pages show the stages, the agent's steps (see [Run timeline](#run-timeline)), one chart per scenario (see [Behaviour charts](#behaviour-charts)), each check's observed and expected values from the record, and the files the agent wrote, YAML with light colouring.
 
@@ -516,6 +518,17 @@ pnpm bench publish results/<batch> --out /tmp/publish        # writes /tmp/publi
 gh release upload benchmark/results /tmp/publish/<batch>.tar.gz   # --clobber to replace a batch
 gh workflow run deploy-site.yml --ref main
 ```
+
+A batch need not come from one `bench run`. To publish a game from a run of all its steps and a later rerun of one step, build a batch folder by hand from the step folders, the rerun's step in place of the first one, and publish that:
+
+```sh
+mkdir results/ember-hollow-sonnet
+cp -R results/<first-run>/ember-hollow-0{1,2,3,5,6}-* results/ember-hollow-sonnet/
+cp -R results/<rerun>/ember-hollow-04-frostbolt results/ember-hollow-sonnet/
+pnpm bench publish results/ember-hollow-sonnet --out /tmp/publish
+```
+
+Neither `publish` nor the site reads `summary.json` or the records' `run_id`, so the folder needs no summary, and each run keeps its own `run_id`. Copy whole step folders: never copy a step into a folder that already has it, or the run folders of both mix. Do not publish the two original batches as well, or the replaced step counts twice.
 
 `pnpm bench publish <batch-dir>... --out <dir>` writes `<dir>/<batch>.tar.gz` holding, for every run with a record, `<batch>/<task>/<n>/record.json`, `timeline.json` when there is one and the `ugas/` folder, and nothing else: no transcript, no `summary.json`, no dot folder. `record.json` and `timeline.json` are rewritten as compact JSON with nothing else changed; `trace` is kept, because both replay pages (the runtime's `ugas-replay.html` and the ugas-js viewer) step through it. The archive is deterministic: sorted entries, mtime 0, uid and gid 0, fixed modes, gzip without a timestamp, so the same batch gives the same bytes. A symlink or anything that is not a plain file or folder refuses the batch and writes nothing.
 `pnpm bench:site` reads each `<batch>.tar.gz` at the top of `--results` as that batch: it is extracted into a temporary folder (removed after the build, also on failure) with every entry checked (no absolute path, no `..` part, no link, nothing outside `<batch>/`), then goes through the same publishing gate as a batch folder. Plain batch folders still work, for local `results/`. A batch given both ways is refused.

@@ -1,6 +1,6 @@
 // The numbers the results site shows, computed once from validated records. Pure: no file access.
 import { createHash } from 'node:crypto';
-import { contaminationState, lockOf, NO_SKILLS, type ContaminationState, type PackageBuild, type ResultRecord, type ScenarioResult, type StageName } from '../result.ts';
+import { contaminationState, lockOf, NO_SKILLS, type ContaminationState, type PackageBuild, type ResultRecord, type ScenarioResult, type SetStatus, type StageName } from '../result.ts';
 import { compareStrings } from '../grader/util.ts';
 import { isRunnerFailure, notGraded, runnerFailureReasons } from '../runner/run.ts';
 
@@ -183,6 +183,8 @@ export interface RunSummary {
   config_parts: ConfigParts;
   /** True for a repair run (`run.repair`): the agent started from a pack with a fault, not from a brief alone. */
   repair: boolean;
+  /** A project run (`run.project`): the game, the step, and the grader's two verdicts (`grade.project`, null when absent). Absent or null otherwise. */
+  project?: ProjectRunInfo | null;
   /** What the label leaves out, in words: the shell permission, protocol, spec and runtime. Each added to a label only where it tells two configurations apart. */
   config_words: string[];
   /** Where the run's token counts came from (`run.tokens_source`); null when the record has none or the field is absent. Not part of the configuration. */
@@ -206,9 +208,13 @@ export interface RunSummary {
   provenance: Array<string[] | null>;
 }
 
+export interface ProjectRunInfo { game: string; step: string; request: SetStatus | null; regressions: SetStatus | null }
+
 export function summarise(rel: string, slug: string, r: ResultRecord): RunSummary {
+  const p = r.run.project;
   return {
-    rel, slug, task: capText(r.task), config: capText(configKey(r)), config_id: configId(r), config_parts: cappedParts(r), repair: r.run.repair !== undefined, config_words: configWords(r).map(capText), tokens_source: r.run.tokens_source === undefined || r.run.tokens_source === null ? null : capText(r.run.tokens_source), outcome: outcomeOf(r), graded: gradedOf(r), flags: flagsOf(r).map(capText), contamination_state: contaminationState(r.run),
+    rel, slug, task: capText(r.task), config: capText(configKey(r)), config_id: configId(r), config_parts: cappedParts(r), repair: r.run.repair !== undefined,
+    project: p === undefined ? null : { game: capText(p.game), step: capText(p.step), request: r.grade.project?.request ?? null, regressions: r.grade.project?.regressions ?? null }, config_words: configWords(r).map(capText), tokens_source: r.run.tokens_source === undefined || r.run.tokens_source === null ? null : capText(r.run.tokens_source), outcome: outcomeOf(r), graded: gradedOf(r), flags: flagsOf(r).map(capText), contamination_state: contaminationState(r.run),
     scenarios: r.grade.scenarios.length, checks: behaviourChecks(r), behaviour_run: r.grade.stages.behaviour.status !== 'not_run', tokens: totalTokens(r), token_breakdown: tokenBreakdown(r),
     cost_usd: r.run.cost_usd, wall_time_s: r.run.wall_time_s,
     brief_sha256: r.run.brief_sha256 ? capText(r.run.brief_sha256) : null,
@@ -536,7 +542,44 @@ export interface SiteData {
   matrix: MatrixCell[];
   provenance: ProvenanceField[];
   not_counted_rule: string;
-  runs: Array<{ slug: string; path: string; task: string; config: string; config_id: string; outcome: Outcome; graded: Graded; flags: string[]; scenarios: number; behaviour_checks: { passed: number; total: number }; behaviour_run: boolean; tokens: number | null; token_breakdown: TokenBreakdown; cost_usd: number | null; wall_time_s: number | null }>;
+  /** One entry per game with project runs, by game id. Project runs are here only: never in `leaderboard`, `matrix` or `configs`. */
+  projects: ProjectGame[];
+  runs: Array<{ slug: string; path: string; task: string; config: string; config_id: string; project?: { game: string; step: string }; outcome: Outcome; graded: Graded; flags: string[]; scenarios: number; behaviour_checks: { passed: number; total: number }; behaviour_run: boolean; tokens: number | null; token_breakdown: TokenBreakdown; cost_usd: number | null; wall_time_s: number | null }>;
+}
+
+/** One configuration's project runs: of one step, or of a whole game. */
+export interface ProjectRow extends Counts {
+  config: string;
+  config_id: string;
+  /** Passed over passed plus failed runs, as `passRate`: a pass needs both the request and no regression. */
+  pass_rate: { numerator: number; denominator: number; rate: number | null };
+  /** Runs whose request scenarios passed, over those whose request set passed or failed; runner failures left out. */
+  request: { numerator: number; denominator: number; rate: number | null };
+  /** Runs whose earlier scenarios all still passed, over those whose regression set passed or failed; runner failures left out. */
+  regressions: { numerator: number; denominator: number; rate: number | null };
+  median_cost_usd: number | null;
+  median_wall_time_s: number | null;
+  median_tokens: number | null;
+  runs_list: string[];
+}
+export interface ProjectGame {
+  game: string;
+  /** The game's title from its `game.json`; null when the checkout has no such game. */
+  title: string | null;
+  /** The steps in the game's order (unknown steps after, by name), each with one row per configuration that ran it. */
+  steps: Array<{ step: string; task: string; rows: ProjectRow[] }>;
+  /** One row per configuration over every step of the game. */
+  totals: ProjectRow[];
+}
+/** What the checkout says about a game: its title and its steps in order. */
+export interface GameInfo { title: string | null; steps: string[] }
+
+/** The order of every configuration: the leaderboard's, then those with project runs only. */
+export function configRank(data: Pick<SiteData, 'leaderboard' | 'projects'>): Map<string, number> {
+  const rank = new Map<string, number>();
+  for (const r of data.leaderboard) rank.set(r.config_id, rank.size);
+  for (const g of data.projects) for (const r of g.totals) if (!rank.has(r.config_id)) rank.set(r.config_id, rank.size);
+  return rank;
 }
 
 const byString = <T>(key: (t: T) => string) => (a: T, b: T) => compareStrings(key(a), key(b));
@@ -608,13 +651,18 @@ export const pairKey = (task: string, configId: string): string => identity([tas
  * configuration and by task and configuration pair, and the matrix holds only the occupied pairs (at
  * most one per run), never the cross product of tasks and configurations.
  */
-export function siteData(input: RunSummary[], preview: boolean): SiteData {
+export function siteData(input: RunSummary[], preview: boolean, games: ReadonlyMap<string, GameInfo> = new Map()): SiteData {
   const runs = [...input].sort(byString((r) => r.rel));
   const byConfig = groupBy(runs, (r) => r.config_id);
+  // Project runs have their own section; the leaderboard and the matrix hold the authoring and repair runs.
+  const boardRuns = runs.filter((r) => !r.project);
+  const boardByConfig = groupBy(boardRuns, (r) => r.config_id);
   // Configurations by median cost per run, cheapest first, those with no cost last, ties by label then identity: a
-  // total order whatever the input order. The cost is the leaderboard's own `median_cost_usd`.
-  const costOf = new Map([...byConfig].map(([id, rs]) => [id, medianCost(rs)]));
-  const ids = [...byConfig.keys()].sort((a, b) => compareCost(costOf.get(a)!, costOf.get(b)!) || compareStrings(byConfig.get(a)![0].config, byConfig.get(b)![0].config) || compareStrings(a, b));
+  // total order whatever the input order. The cost is the leaderboard's own `median_cost_usd`. Configurations
+  // with project runs only come after, ordered the same way by their project runs.
+  const costOf = new Map([...byConfig].map(([id, rs]) => [id, medianCost(boardByConfig.get(id) ?? rs)]));
+  const onBoard = (id: string) => (boardByConfig.has(id) ? 0 : 1);
+  const ids = [...byConfig.keys()].sort((a, b) => onBoard(a) - onBoard(b) || compareCost(costOf.get(a)!, costOf.get(b)!) || compareStrings(byConfig.get(a)![0].config, byConfig.get(b)![0].config) || compareStrings(a, b));
   // Configurations that share a label get, in words, each part of `config_words` that differs among them.
   // A no-skills, closed-book or off-lock row is compared with the rows of its label without that part, and keeps it last.
   const suffixOf = (config: string): string => [NO_SKILLS_SUFFIX, CLOSED_BOOK_SUFFIX].find((x) => config.endsWith(x)) ?? config.match(OFF_LOCK_SUFFIX)?.[0] ?? '';
@@ -633,9 +681,9 @@ export function siteData(input: RunSummary[], preview: boolean): SiteData {
   // MAX_SUMMARY_TEXT code points, longer text is more than that and carries its value's sha256.
   const tasks = [...new Set(runs.map((r) => r.task))].sort(compareStrings);
   const order = new Map(ids.map((id, i) => [id, i]));
-  const leaderboard = ids.map((config_id): LeaderRow => {
+  const leaderboard = ids.filter((id) => boardByConfig.has(id)).map((config_id): LeaderRow => {
     const config = label.get(config_id)!;
-    const rs = byConfig.get(config_id)!;
+    const rs = boardByConfig.get(config_id)!;
     const c = count(rs);
     const checks = rs.map((r) => r.checks);
     const nums = (f: (r: RunSummary) => number | null) => rs.flatMap((r) => { const v = f(r); return v === null ? [] : [v]; });
@@ -655,14 +703,51 @@ export function siteData(input: RunSummary[], preview: boolean): SiteData {
       attempted: rs.filter((r) => r.contamination_state === 'attempted').length,
     };
   });
-  const matrix: MatrixCell[] = [...groupBy(runs, (r) => pairKey(r.task, r.config_id)).values()]
+  const matrix: MatrixCell[] = [...groupBy(boardRuns, (r) => pairKey(r.task, r.config_id)).values()]
     .map((rs) => ({ task: rs[0].task, config: label.get(rs[0].config_id)!, config_id: rs[0].config_id, counts: count(rs), runs: rs.map((r) => r.slug) }))
     .sort((a, b) => compareStrings(a.task, b.task) || order.get(a.config_id)! - order.get(b.config_id)!);
   return {
     format: 'ugas-benchmark/site@1', preview, pass_rate_rule: PASS_RATE_RULE, config_order_rule: CONFIG_ORDER_RULE, pass_interval_rule: PASS_INTERVAL_RULE, not_counted_rule: NOT_COUNTED_RULE, token_total_rule: TOKEN_TOTAL_RULE, leaderboard, tasks, configs, matrix, provenance: provenance(runs),
+    projects: projectGames(runs, ids, label, games),
     runs: [...runs].sort(byString((r) => r.slug)).map((r) => ({
-      slug: r.slug, path: r.rel, task: r.task, config: label.get(r.config_id)!, config_id: r.config_id, outcome: r.outcome, graded: r.graded, flags: r.flags, scenarios: r.scenarios,
+      slug: r.slug, path: r.rel, task: r.task, config: label.get(r.config_id)!, config_id: r.config_id, ...(r.project ? { project: { game: r.project.game, step: r.project.step } } : {}), outcome: r.outcome, graded: r.graded, flags: r.flags, scenarios: r.scenarios,
       behaviour_checks: r.checks, behaviour_run: r.behaviour_run, tokens: r.tokens, token_breakdown: r.token_breakdown, cost_usd: r.cost_usd, wall_time_s: r.wall_time_s,
     })),
   };
+}
+
+/** A set verdict as a rate: passes over passes plus fails, runner failures and other verdicts left out. */
+function setRate(rs: RunSummary[], pick: (p: ProjectRunInfo) => SetStatus | null): { numerator: number; denominator: number; rate: number | null } {
+  let pass = 0;
+  let fail = 0;
+  for (const r of rs) {
+    if (r.outcome === 'runner_failure' || !r.project) continue;
+    const v = pick(r.project);
+    if (v === 'pass') pass += 1; else if (v === 'fail') fail += 1;
+  }
+  return passRate({ pass, fail });
+}
+
+function projectRow(config_id: string, config: string, rs: RunSummary[]): ProjectRow {
+  const c = count(rs);
+  const nums = (f: (r: RunSummary) => number | null) => rs.flatMap((r) => { const v = f(r); return v === null ? [] : [v]; });
+  return {
+    config, config_id, ...c, pass_rate: passRate(c), request: setRate(rs, (p) => p.request), regressions: setRate(rs, (p) => p.regressions),
+    median_cost_usd: median(nums((r) => r.cost_usd)), median_wall_time_s: median(nums((r) => r.wall_time_s)), median_tokens: median(nums((r) => r.tokens)),
+    runs_list: [...rs].sort(byString((r) => r.rel)).map((r) => r.slug),
+  };
+}
+
+/** The project section: one entry per game, its steps in the game's order, rows in configuration order. */
+function projectGames(runs: RunSummary[], ids: string[], label: Map<string, string>, games: ReadonlyMap<string, GameInfo>): ProjectGame[] {
+  const project = runs.filter((r) => r.project);
+  const rows = (rs: RunSummary[]) => { const by = groupBy(rs, (r) => r.config_id); return ids.filter((id) => by.has(id)).map((id) => projectRow(id, label.get(id)!, by.get(id)!)); };
+  return [...groupBy(project, (r) => r.project!.game)].sort(([a], [b]) => compareStrings(a, b)).map(([game, rs]) => {
+    const info = games.get(game);
+    const order = new Map((info?.steps ?? []).map((s, i) => [s, i]));
+    const pos = (s: string) => order.get(s) ?? Number.MAX_SAFE_INTEGER;
+    const steps = [...groupBy(rs, (r) => r.project!.step)].sort(([a], [b]) => pos(a) - pos(b) || compareStrings(a, b))
+      .map(([step, srs]) => ({ step, task: [...new Set(srs.map((r) => r.task))].sort(compareStrings)[0]!, rows: rows(srs) }));
+    return { game, title: info?.title ?? null, steps, totals: rows(rs) };
+  });
 }

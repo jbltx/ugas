@@ -9,7 +9,7 @@ import type { Timeline, TimelineEvent, ToolEvent } from '../timeline.ts';
 import { scenarioView, shortName, fmtValue, type ScenarioView } from './behaviour.ts';
 import { CATEGORY_LABEL, chartLegend, costChart, esc, fmtMs, placementLegend, placementMap, placementWords, scenarioChart, timelineStrip, yamlHtml } from './charts.ts';
 import { compareStrings } from '../grader/util.ts';
-import { COLUMNS, configView, DETAIL_RULE, EMPTY_HEAD, EMPTY_REST, fmtByTask, fmtCost, fmtInt, fmtNum, fmtPercent, fmtTime, introText, LOADS_NOTHING, reportOf, type ConfigView, type Report } from './report.ts';
+import { COLUMNS, configView, DETAIL_RULE, EMPTY_HEAD, EMPTY_REST, fmtByTask, fmtCost, fmtInt, fmtNum, fmtPercent, fmtTime, introText, LOADS_NOTHING, PROJECT_RATES_RULE, reportOf, type ConfigView, type ProjectEntry, type ProjectReport, type Report } from './report.ts';
 import { allowedTools, ATTEMPTED_WORDS, GUESSED_ROOT_WORDS, capText, cutPoint, failedStage, fmtCap, GRADED, GRADED_LABEL, gradedOf, groupBy, NOT_COUNTED_RULE, notCountedReasons, RUNNER_FAILURE_MEANS, UNSUPPORTED_MEANS, OUTCOME_LABEL, OUTCOMES, pairKey, PASS_RATE_RULE, shellWords, STAGES, TOKEN_TOTAL_RULE, totalTokens, tokenBreakdown, tokenSourcesNote, type Counts, type Graded, type MatrixCell, type TokenBreakdown, type Outcome, type RunEntry, type RunSummary, type SiteData } from './model.ts';
 
 export { esc };
@@ -404,7 +404,7 @@ export function boardHtml(report: Report, place: FragmentPlace = {}): string {
   const largest = (f: (r: SiteData['leaderboard'][number]) => number | null) => data.leaderboard.reduce((m, r) => Math.max(m, f(r) ?? 0), 0);
   const most = { cost: largest((r) => r.median_cost_usd), time: largest((r) => r.median_wall_time_s), tokens: largest((r) => r.median_tokens) };
   const bar = (v: number | null, max: number) => (v === null || !(max > 0) || data.leaderboard.length < 2 ? '' : `<svg class="bar" dir="ltr" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-bg" width="100" height="4"/><rect class="bar-fill" width="${Math.round((Math.max(0, v) / max) * 10000) / 100}" height="4"/></svg>`);
-  const byConfig = groupBy([...data.runs].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)), (r) => r.config_id);
+  const byConfig = groupBy([...data.runs].filter((r) => !r.project).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)), (r) => r.config_id);
   const lb = data.leaderboard.map((r, i) => {
     const e = report.leaderboard[i];
     const runs = byConfig.get(r.config_id) ?? [];
@@ -422,6 +422,8 @@ export function boardHtml(report: Report, place: FragmentPlace = {}): string {
       + `<td data-label="${c.time}">${e.text.median_time}${bar(r.median_wall_time_s, most.time)}</td>`
       + `<td data-label="${c.tokens}">${e.text.median_tokens}${bar(r.median_tokens, most.tokens)}<span class="sub">${fmtBreakdown(r.median_token_breakdown)}</span>${sourcesNote === null ? '' : `<span class="sub row-note">${esc(sourcesNote)}</span>`}</td></tr>`;
   }).join('\n');
+  const games = projectLines(report, base);
+  if (data.leaderboard.length === 0) return games;
   return `<p class="note">${esc(report.text.rules.runner_failure)} ${esc(report.text.rules.unsupported)}</p>
 <div class="scroll" data-label="Leaderboard table"><table class="board">
 ${caption({ preview: report.preview }, `One row per model and agent: the model and its effort, the agent program that ran it, and its cost cap. Each square is one run and links to it. ${report.text.rules.order}${data.leaderboard.length < 2 ? '' : ' The bar under a median compares it with the largest in its column.'}`)}
@@ -436,7 +438,33 @@ ${LEGEND}
 <li class="rule">${esc(report.text.rules.pass_interval)}</li>
 <li class="rule">${esc(report.text.rules.not_counted)}</li>
 <li class="rule">${esc(report.text.rules.tokens)} Each kind's median is over the runs that recorded it, because the kinds cost differently.</li>
-</ul>`;
+</ul>${games === '' ? '' : `\n${games}`}`;
+}
+
+/** Under the leaderboard: one line per game and model, with a link to the game's section. Empty with no project run. */
+export function projectLines(report: Report, base = ''): string {
+  if (report.projects.length === 0) return '';
+  const items = report.projects.flatMap((g, i) => g.totals.map((e) => `<li><a href="${esc(base)}index.html#game-${i + 1}">${t(g.game)}</a>, ${t(e.model)}: ${e.text.passed_graded} runs passed (${e.text.pass_rate}), request done ${e.text.request}, nothing broken ${e.text.regressions}, median ${e.text.median_cost} and ${e.text.median_time} a run</li>`));
+  return `<div class="project-lines"><p class="note">${esc(report.text.rules.projects)}</p><ul class="tight">${items.join('')}</ul></div>`;
+}
+
+const projectHead = (first: string) => `<thead><tr><th scope="col">${first}</th><th scope="col">${COLUMNS.config}</th><th scope="col">${COLUMNS.passed}</th><th scope="col">${COLUMNS.pass_rate}</th><th scope="col">Request done</th><th scope="col">Nothing broken</th><th scope="col">${COLUMNS.cost}</th><th scope="col">${COLUMNS.time}</th><th scope="col">${COLUMNS.tokens}</th></tr></thead>`;
+const projectCells = (e: ProjectEntry) => `<td data-label="${COLUMNS.config}">${configHtml(e)}</td><td data-label="${COLUMNS.passed}">${e.text.passed_graded}</td><td data-label="${COLUMNS.pass_rate}">${e.text.pass_rate}</td><td data-label="Request done">${e.text.request}</td><td data-label="Nothing broken">${e.text.regressions}</td><td data-label="${COLUMNS.cost}">${e.text.median_cost}</td><td data-label="${COLUMNS.time}">${e.text.median_time}</td><td data-label="${COLUMNS.tokens}">${e.text.median_tokens}</td>`;
+
+/** A game's section of the index: its steps in order, one row per model, then the whole game per model. */
+export function gameSection(ctx: PageContext, g: ProjectReport, n: number, taskSlugs: Map<string, string>, runsOf: Map<string, string[]>, runsBySlug: Map<string, RunSummary>): string {
+  const chips = (task: string, id: string) => (runsOf.get(pairKey(task, id)) ?? []).map((slug) => { const r = runsBySlug.get(slug)!; return `<a class="chip" href="runs/${slug}.html">${badge(r.outcome)}</a>`; }).join('');
+  const steps = g.steps.map((s) => s.entries.map((e, i) => `<tr>${i === 0 ? `<th scope="rowgroup" rowspan="${s.entries.length}"><a href="tasks/${taskSlugs.get(s.task)}.html">${t(s.step)}</a></th>` : ''}${projectCells(e)}<td data-label="Runs">${chips(s.task, e.config_id)}</td></tr>`).join('\n')).join('\n');
+  const totals = g.totals.map((e) => `<tr><th scope="row">all ${g.steps.length} steps</th>${projectCells(e)}<td class="empty"></td></tr>`).join('\n');
+  return `<h3 id="game-${n}">${t(g.game)}</h3>
+${g.title === null ? '' : `<p>${t(g.title)}</p>\n`}<div class="scroll" data-label="${esc(`Steps of ${bound(g.game, 80)}`)}"><table class="game">
+${caption(ctx, 'Each step of the game in order, for each model and agent: steps passed, request done and nothing broken, with the median cost, time and tokens of a step. Each square links to its run.')}
+${projectHead('Step').replace('</tr></thead>', '<th scope="col">Runs</th></tr></thead>')}
+<tbody>
+${steps}
+${totals}
+</tbody>
+</table></div>`;
 }
 
 /**
@@ -467,13 +495,15 @@ export function indexPage(ctx: PageContext, data: SiteData, runsBySlug: Map<stri
     return `<td>${cell.runs.length > 1 ? `<span class="counts">${esc(countsText(cell.counts))}</span>` : ''}${links}</td>`;
   };
   const taskTh = (task: string) => `<th scope="row"><a href="tasks/${taskSlugs.get(task)}.html">${t(task)}</a></th>`;
-  const cells = data.tasks.length * data.configs.length;
+  // The task table holds the leaderboard's runs: project steps have their own section.
+  const boardTasks = [...new Set(data.matrix.map((m) => m.task))];
+  const cells = boardTasks.length * data.leaderboard.length;
   let matrix: string;
   if (cells <= matrixCells) {
     const index = new Map(data.matrix.map((m) => [pairKey(m.task, m.config_id), m]));
     // The leaderboard holds one row per configuration, in the order of data.configs.
     const head = report.leaderboard.map((e) => `<th scope="col">${configHtml(e)}</th>`).join('');
-    const rows = data.tasks.map((task) => `<tr>${taskTh(task)}${data.leaderboard.map((c) => {
+    const rows = boardTasks.map((task) => `<tr>${taskTh(task)}${data.leaderboard.map((c) => {
       const cell = index.get(pairKey(task, c.config_id));
       return cell === undefined ? '<td><span class="none">no run</span></td>' : cellHtml(cell);
     }).join('')}</tr>`).join('\n');
@@ -487,7 +517,7 @@ ${rows}
   } else {
     // data.matrix is sorted by task, then configuration: one row per occupied pair, grouped by task.
     const rows = data.matrix.map((m) => `<tr>${taskTh(m.task)}<td>${t(m.config)}</td>${cellHtml(m)}</tr>`).join('\n');
-    matrix = `<p class="note">${data.tasks.length} tasks and ${data.configs.length} configurations make ${cells} cells, more than ${matrixCells} (limit MAX_MATRIX_CELLS), so each task with a model and agent that has runs is listed on its own row instead of a full table. No run is left out.</p>
+    matrix = `<p class="note">${boardTasks.length} tasks and ${data.leaderboard.length} configurations make ${cells} cells, more than ${matrixCells} (limit MAX_MATRIX_CELLS), so each task with a model and agent that has runs is listed on its own row instead of a full table. No run is left out.</p>
 <div class="scroll" data-label="Tasks by model table"><table class="matrix">
 ${caption(ctx, 'Each run of each task for each model and agent that has runs, with its cost, time and tokens. Each links to its run.')}
 <thead><tr><th scope="col">Task</th><th scope="col">${COLUMNS.config}</th><th scope="col">${COLUMNS.runs}</th></tr></thead>
@@ -499,6 +529,12 @@ ${rows}
   // A missing value is shown apart from any text, so a recorded "none" is never taken for it.
   // A digest is set as code; a version is plain text.
   const provValue = (name: string, v: string | null) => (v === null ? none() : name.endsWith('sha256') ? `<code>${t(v)}</code>` : bdi(v));
+  const runsOf = new Map(data.projects.flatMap((g) => g.steps.flatMap((st) => st.rows.map((r) => [pairKey(st.task, r.config_id), r.runs_list] as [string, string[]]))));
+  const projects = report.projects.length === 0 ? '' : `\n<section>
+<h2 id="projects">Project games</h2>
+<p class="note">${esc(report.text.rules.projects)} ${esc(PROJECT_RATES_RULE)}</p>
+${report.projects.map((g, i) => gameSection(ctx, g, i + 1, taskSlugs, runsOf, runsBySlug)).join('\n')}
+</section>`;
   const prov = data.provenance.map((f) => f.values.length === 1
     ? `<tr><th scope="row">${esc(f.name)}</th><td>${provValue(f.name, f.values[0].value)}</td></tr>`
     : `<tr><th scope="row">${esc(f.name)}</th><td><strong>mixed</strong><ul>${f.values.map((v) => `<li>${provValue(f.name, v.value)}: ${v.runs} ${v.runs === 1 ? 'run' : 'runs'}</li>`).join('')}</ul></td></tr>`).join('\n');
@@ -511,10 +547,10 @@ ${example === null ? '' : `${exampleSection(ctx, example.run, example.brief, tas
 <h2 id="leaderboard">Leaderboard</h2>
 ${boardHtml(report)}
 ${costFigure(data)}</section>
-<section>
+${data.matrix.length === 0 ? '' : `<section>
 <h2 id="matrix">Tasks by model</h2>
 ${matrix}
-</section>
+</section>`}${projects}
 <section>
 <h2 id="provenance">What the runs were made with</h2>
 <div class="scroll" data-label="Versions table"><table class="plain">
