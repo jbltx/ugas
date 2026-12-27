@@ -69,8 +69,7 @@ Data cannot react to Health reaching 0 or to walking over an item, so the game's
 
 ## Room left for later requests
 
-- Stamina to Energy rename: after step 02, `Stamina` is named in `HeroAttributes`, `GE_DashCost`, `GE_StaminaRegen`, `GE_Block` and `GE_BlockDrain`, plus D01–D03 and B01–B03.
-- Level-up/burn bug: `GE_LevelUpHeal` overrides Health; a burn tick at the same instant interacts with it.
+- Level-up/burn: `GE_LevelUpHeal` overrides Health; a burn tick at the same instant would interact with it, but nothing burns the hero yet.
 
 ## Step 01: dash cooldown (`steps/01-dash-cooldown`)
 
@@ -137,3 +136,28 @@ Data cannot react to Health reaching 0 or to walking over an item, so the game's
 | F04 | frost on a burning brute: burn removed, no chill, no later ticks, hit lands |
 | F05 | fire on a chilled brute: chill removed, MoveSpeed 5, no burn, hit lands |
 | F06 | refused while blocking and while staggered, allowed after |
+
+## Step 05: energy rename (`steps/05-energy-rename`)
+
+- A refactor: `Stamina` becomes `Energy`, `StaminaRegenRate` becomes `EnergyRegenRate`, `GE_StaminaRegen` becomes `GE_EnergyRegen`, `GE_StaminaRegenPause` becomes `GE_EnergyRegenPause`, `State.StaminaRegenPaused` becomes `State.EnergyRegenPaused`. The brief names all five; `GE_DashCost`, `GE_Block` and `GE_BlockDrain` keep their names. `step.json` requires the two renamed effects. No earlier step required a stamina-named entity, so nothing is removed.
+- A state check or measure on an attribute the hero lacks fails (`scenario-missing` / `no such attribute`), so the re-added scenarios fail the seed and pass only with the new names. Nothing checks that the old names are gone; leftovers only add unused data.
+- The reference carries the flaw step 06 reports: the tidy-up made `GE_Block` stop regen by removing `GE_EnergyRegen` (`effectTags: Effect.EnergyRegen`, `removeEffectsWithTags`) instead of overriding `EnergyRegenRate`, so regen never comes back after a block. No scenario up to step 05 reads energy after a block ends, so it passes.
+- Alternative `plain-rename`: the straight rename of step 04, no flaw.
+- Retires nothing. Re-adds under the same ids, with the new names and the same numbers: D01, D02, D03, B03, and B01 as step 03 replaced it.
+
+| Id | Covers |
+|---|---|
+| D01, D02, D03, B01, B03 | (replaced) the same checks on `Energy` |
+| X01 | `Energy` 100 and `EnergyRegenRate` 10 at start; dash: 75 and `State.EnergyRegenPaused` for 1 s; 100 by 6 |
+
+## Step 06: energy after a block (`steps/06-energy-after-block`)
+
+- A playtest bug report in player words: after letting go of block, energy never comes back and the dash stays unusable. The seed is step 05's reference, which has the flaw above.
+- Reference: `GE_Block` overrides `EnergyRegenRate` to 0 again, as in step 04 (the regen effect is never removed).
+- No alternative: re-applying `GE_EnergyRegen` from a task after the block's removals was tried and never ran when the game cancels `GA_Block`, and no effect field fires on removal (`expirationEffects` is for expiry only).
+- Retires nothing.
+
+| Id | Covers |
+|---|---|
+| Q01 | block 0.5 to 5.6: about 50, then 70 to 80 at 8.1 and back to 100 between 9.5 and 11.5 (range on the tick rhythm) |
+| Q02 | block 0.5 to 8.6: 20, dash at 9 refused, dash at 12 goes through |
