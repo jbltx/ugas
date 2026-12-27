@@ -1,11 +1,13 @@
 /*
  * The `codex` driver: the OpenAI Codex CLI run headless (`codex exec --json`), the way `claude-code.ts` runs Claude Code.
  *
- * UNCALIBRATED. Nothing here has been checked against a real run yet: the flags come from `codex exec --help`
- * (codex-cli 0.164.0); the event shapes from the documentation (https://learn.chatgpt.com/docs/non-interactive-mode)
- * and the 0.164.0 source (`codex-rs/exec/src/exec_events.rs`); the rollout file's `token_count` events, the
- * `bash -lc` wrapping of commands and whether `input_tokens` includes cached input, from memory. While
- * `CODEX_CALIBRATED` is false the CLI refuses a real codex run unless it is a single `--calibration-run`.
+ * Calibrated on two real runs (codex-cli 0.180.0, through an OpenAI-compatible gateway, task fireball, both passed).
+ * Checked there: the `codex exec --json` events (`thread.started`, `turn.started`, `item.started`/`item.completed`,
+ * `turn.completed`) and items (`command_execution`, `agent_message`, `error` as a warning, and `tool_call` with
+ * `tool: "exec"`, which pairs with the `command_execution` items and names no command); commands wrapped as
+ * `/bin/zsh -lc '<command>'`; `turn.completed.usage`, where `input_tokens` includes the cached input and
+ * `output_tokens` includes reasoning; and the rollout file's last `token_count` total, which matched
+ * `turn.completed.usage` exactly and fed the live cost cap. The flags come from `codex exec --help`.
  */
 import { createHash } from 'node:crypto';
 import { closeSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
@@ -29,8 +31,8 @@ import { secretValues } from './timeline.ts';
 import { GATEWAY_CONFIG_KEYS, gatewayConfigToml, GATEWAY_URL_VAR, hiddenStrings, redact, type CodexProvider, type Gateway } from './gateway.ts';
 import type { ChildProcess } from 'node:child_process';
 
-/** False until one real run has checked the shapes above (see the README, "The codex driver"). */
-export const CODEX_CALIBRATED = false;
+/** True since the calibration runs above (codex-cli 0.180.0; see the README, "The codex driver"). */
+export const CODEX_CALIBRATED = true;
 export const CALIBRATION_FLAG = '--calibration-run';
 export const CODEX_TRANSCRIPT = 'transcript.jsonl';
 /** Whether the runner derives a timeline from a codex transcript: see `CodexDriver.derivesTimeline`. */
@@ -96,7 +98,7 @@ export function readUsage(v: unknown): CodexUsage | null {
 }
 
 /**
- * The record's tokens. OpenAI's convention (uncalibrated): `input_tokens` includes the cached part, and
+ * The record's tokens. Checked on codex-cli 0.180.0: `input_tokens` includes the cached part, and
  * `output_tokens` includes reasoning. The record's `input` means uncached input, as for claude-code.
  */
 export function codexTokens(u: CodexUsage): TokenUsage {
@@ -106,8 +108,8 @@ export function codexTokens(u: CodexUsage): TokenUsage {
 }
 
 /**
- * USD for `u` at `p`. `forCap`: also prices the reasoning tokens as output, in case `output_tokens` leaves
- * them out, so the cap errs toward stopping early.
+ * USD for `u` at `p`. `forCap`: also prices the reasoning tokens as output. Calibration (codex-cli 0.180.0)
+ * showed `output_tokens` already includes them, so this counts them twice; kept so the cap errs toward stopping early.
  */
 export function codexCost(u: CodexUsage, p: ModelPrice, forCap = false): number {
   const uncached = Math.max(0, u.input_tokens - u.cached_input_tokens);
@@ -246,6 +248,8 @@ export function parseCodexStream(text: string, workdir: string | null = null, ho
       }
       continue;
     }
+    // Seen on codex-cli 0.180.0 beside each group of command_execution items, with no command or path: those items are checked.
+    if (type === 'tool_call' && item.tool === 'exec') continue;
     if (type === 'file_change') {
       if (!Array.isArray(item.changes) || !item.changes.every((c) => isObject(c) && typeof c.path === 'string')) { miss('no path', `${where}: file_change without paths`); continue; }
       const paths = (item.changes as Array<{ path: string }>).map((c) => c.path);
@@ -268,7 +272,8 @@ export function parseCodexStream(text: string, workdir: string | null = null, ho
 
 /**
  * The latest running total in a rollout file's text: the last `{"type":"event_msg","payload":{"type":"token_count",
- * "info":{"total_token_usage":{...}}}}` line. Uncalibrated: the shape is from memory of codex-rs.
+ * "info":{"total_token_usage":{...}}}}` line. Checked on codex-cli 0.180.0: its `total_token_usage` matched `turn.completed.usage`
+ * (plus a `total_tokens` field).
  */
 export function rolloutUsage(text: string): CodexUsage | null {
   let last: CodexUsage | null = null;

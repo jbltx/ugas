@@ -1,4 +1,4 @@
-// The codex driver, with no model call: a stub executable prints hand-written, uncalibrated event lines.
+// The codex driver, with no model call: a stub executable prints hand-written event lines, shaped as calibrated on codex-cli 0.180.0.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -115,6 +115,17 @@ describe('codex event stream', () => {
     const s = parseCodexStream([started, started].join('\n'), '/w', '/h');
     expect(s.touchedPaths).toEqual(['/etc/hosts']);
     expect(s.completed).toBe(false);
+  });
+
+  it('treats a tool_call exec item as touching no file, and any other tool_call as unrecognised', () => {
+    const lines = [
+      '{"type":"item.started","item":{"id":"item_1","type":"tool_call","tool":"exec"}}',
+      JSON.stringify({ type: 'item.completed', item: { id: 'item_2', type: 'tool_call', tool: 'other' } }),
+    ].join('\n');
+    const s = parseCodexStream(lines, '/w', '/h');
+    expect(s.touchedPaths).toEqual([]);
+    expect(s.coverable).toHaveLength(1);
+    expect(s.coverable[0]).toMatchObject({ kind: 'item/tool_call', unrecognised: true });
   });
 
   it('maps failures, declined commands, failed and outside writes, and unknown items', () => {
