@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "ugas-benchmark/task.schema.json",
   "title": "ugas-benchmark task",
-  "description": "An authoring task carries its own pack, scenarios and reference. A repair task names a parent task and one of its broken variants: the agent starts from that pack, and the parent's scenarios grade it.",
+  "description": "An authoring task carries its own pack, scenarios and reference. A repair task names a parent task and one of its broken variants: the agent starts from that pack, and the parent's scenarios grade it. A project task names a game under games/ and one of its steps: the agent starts from the game before that step, and the step's scenarios plus the earlier ones still in force grade it.",
   "oneOf": [
     {
       "type": "object",
@@ -148,6 +148,51 @@
                   }
                 }
               ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "difficulty",
+        "project"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "difficulty": {
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ]
+        },
+        "project": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "game",
+            "step"
+          ],
+          "properties": {
+            "game": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "step": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
             }
           }
         }

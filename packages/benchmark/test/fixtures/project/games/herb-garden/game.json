@@ -1,0 +1,27 @@
+{
+  "id": "herb-garden",
+  "title": "A gardener among thorns",
+  "pack": "garden",
+  "steps": [
+    "01-healing-herb",
+    "02-sharper-thorns"
+  ],
+  "spec": [
+    "9.2",
+    "9.3"
+  ],
+  "entities": [
+    {
+      "kind": "attribute_set",
+      "name": "GardenerAttributes"
+    },
+    {
+      "kind": "gameplay_effect",
+      "name": "GE_Thorns"
+    },
+    {
+      "kind": "gameplay_controller",
+      "name": "GC_Gardener"
+    }
+  ]
+}

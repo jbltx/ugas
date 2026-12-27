@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { loadUgasJsPlayer } from '../players/ugas-js.ts';
 import { stableStringify } from '../result.ts';
-import { listTasks, repairLine, type LoadedTask } from '../task.ts';
+import { listTasks, projectLine, repairLine, type LoadedTask } from '../task.ts';
 import { ClaudeCodeDriver, resolveAgentBin } from './claude-code.ts';
 import { CALIBRATION_FLAG, CODEX_CALIBRATED, CodexDriver, EFFORT, loadPrices, priceRefusal, type PriceTable } from './codex.ts';
 import { prepareSandbox, runSandboxProbes, sandboxRecord, sandboxRefusal, UNSANDBOXED_FLAG, type SandboxSetup } from './sandbox.ts';
@@ -124,7 +124,9 @@ async function main(): Promise<number> {
     const items = await preflight({ driver: pfDriver, codexBin: single['--codex-bin'], network, builtinsFile: single[BUILTINS_FLAG], claudeBin: single['--claude-bin'], skillsDir: single['--skills-dir'] ?? null, noSkills, closedBook, runsDir: resolve(single['--runs-dir'] ?? defaultRunsRoot()), protect: (multi['--protect'] ?? []).map((p) => realish(p)) });
     for (const it of items) say(1, `${it.ok ? 'PASS' : 'FAIL'} ${it.name}: ${it.detail}`);
     // Not a check: which tasks start from a seeded pack, by name only.
-    for (const line of listTasks(join(REPO_ROOT, 'tasks')).map(repairLine)) if (line !== null) say(1, `repair task ${line}`);
+    const listed = listTasks(join(REPO_ROOT, 'tasks'));
+    for (const line of listed.map(repairLine)) if (line !== null) say(1, `repair task ${line}`);
+    for (const line of listed.map(projectLine)) if (line !== null) say(1, `project task ${line}`);
     const failed = items.filter((it) => !it.ok).length;
     say(1, failed === 0 ? 'preflight: ready for a real run' : `preflight: ${failed} item(s) failed`);
     return failed === 0 ? 0 : 1;
@@ -250,6 +252,7 @@ async function main(): Promise<number> {
     say(1, `run id ${runId}, driver ${driverName}${effort ? `, effort ${effort}` : ''}`);
     say(1, `tasks: ${tasks.map((t) => t.task.id).join(', ')}`);
     for (const line of tasks.map(repairLine)) if (line !== null) say(1, `repair task ${line}`);
+    for (const line of tasks.map(projectLine)) if (line !== null) say(1, `project task ${line}`);
     say(1, `models: ${models.join(', ')}`);
     say(1, `repeats: ${repeat}`);
     if (closedBook) say(1, CLOSED_BOOK_LINE);

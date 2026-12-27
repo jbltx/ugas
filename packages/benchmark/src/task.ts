@@ -2,6 +2,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Ajv, type ValidateFunction } from 'ajv';
 import { CALCULATIONS } from './calculations.ts';
+import { isMeasure, measureProblem, splitExpect } from './grader/measure.ts';
+import { GameError, loadGame, mergeRequirements, planStep, type LoadedGame } from './game.ts';
 import { layoutNameProblem } from './runner/layout.ts';
 import { stripCanary } from './runner/seed.ts';
 
@@ -26,7 +28,15 @@ export interface TaskJson {
   calculations?: string[];
   /** A repair task: the agent starts from the parent's broken variant `broken` and is graded on the parent's scenarios. */
   repair?: RepairOf;
+  /** A project task: the agent starts from the game before step `step` and is graded on that step's request and on everything before it. */
+  project?: ProjectOf;
 }
+
+/** What a project task's `task.json` names: a game under `games/` and one of its steps. */
+export interface ProjectOf { game: string; step: string }
+
+/** A project task's `task.json`: pack, spec, entities and calculations come from the game and the step. */
+export interface ProjectTaskJson { id: string; title: string; difficulty: Difficulty; project: ProjectOf }
 
 /**
  * What a repair task's own `task.json` names: the parent task and the broken variant it seeds, or a
@@ -72,7 +82,10 @@ export interface Scenario {
   [key: string]: unknown;
 }
 
-export interface LoadedScenario { file: string; scenario: Scenario }
+/** `set` is given for a project task only: `request` for the step's own scenarios, `regression` for the earlier ones. */
+export interface LoadedScenario { file: string; scenario: Scenario; set?: ScenarioSet }
+
+export type ScenarioSet = 'request' | 'regression';
 
 export interface LoadedBreak {
   break: BreakJson;
@@ -94,6 +107,8 @@ export interface LoadedTask {
    * are the variants' one differing files laid over it.
    */
   repair?: RepairOf & { seed: string; faults?: SeedFault[] };
+  /** Set for a project task: `seed` is the root copied first (the previous step's reference, or the game's base), `prev` names it. */
+  project?: ProjectOf & { seed: string; prev: string };
 }
 
 const schemasDir = new URL('../schemas/', import.meta.url);
@@ -103,7 +118,7 @@ function compile<T>(name: string): ValidateFunction<T> {
   return ajv.compile<T>(JSON.parse(readFileSync(new URL(name, schemasDir), 'utf8')));
 }
 
-export const validateTaskJson = compile<TaskJson | RepairTaskJson>('task.schema.json');
+export const validateTaskJson = compile<TaskJson | RepairTaskJson | ProjectTaskJson>('task.schema.json');
 export const validateBreakJson = compile<BreakJson>('break.schema.json');
 
 export class FixtureError extends Error {
@@ -157,7 +172,51 @@ function readBrief(abs: string): string {
   }
 }
 
-const isRepair = (t: TaskJson | RepairTaskJson): t is RepairTaskJson => 'repair' in t;
+const isRepair = (t: TaskJson | RepairTaskJson | ProjectTaskJson): t is RepairTaskJson => 'repair' in t;
+const isProject = (t: TaskJson | RepairTaskJson | ProjectTaskJson): t is ProjectTaskJson => 'project' in t;
+
+/**
+ * A project task: the game's pack, the game's and the step's requirements together, the step's brief
+ * and reference. Its scenarios are the earlier ones still in force (`regression`) then the step's own
+ * (`request`). The game is read from `games/` beside the tasks folder.
+ */
+function loadProject(abs: string, taskPath: string, own: ProjectTaskJson): LoadedTask {
+  const { game: gameId, step: stepId } = own.project;
+  const gameDir = join(dirname(dirname(abs)), 'games', gameId);
+  if (!isDir(gameDir)) throw new FixtureError(`${taskPath}: unknown game "${gameId}"`);
+  try {
+    const game = loadGame(gameDir);
+    if (!game.game.steps.includes(stepId)) throw new FixtureError(`${taskPath}: game "${gameId}" has no step "${stepId}"`);
+    return stepTask(game, stepId, { id: own.id, title: own.title, difficulty: own.difficulty, dir: abs });
+  } catch (error) {
+    if (error instanceof GameError) throw new FixtureError(`${taskPath}: ${error.message}`);
+    throw error;
+  }
+}
+
+/**
+ * Step `stepId` of a loaded game as a task: the game's pack, the game's and the step's requirements
+ * together, the step's brief and reference, and its scenarios: the earlier ones still in force
+ * (`regression`), then the step's own (`request`). `meta` defaults to the game and step names.
+ */
+export function stepTask(game: LoadedGame, stepId: string, meta?: { id: string; title: string; difficulty: Difficulty; dir: string }): LoadedTask {
+  const plan = planStep(game, stepId);
+  const reqs = mergeRequirements(game.game, plan.step.requirements);
+  const { id, title, difficulty, dir } = meta ?? { id: `${game.game.id}-${stepId}`, title: game.game.title, difficulty: 'easy' as const, dir: plan.step.dir };
+  const task: TaskJson = {
+    id, title, difficulty, pack: game.game.pack, spec: reqs.spec, entities: reqs.entities,
+    ...(reqs.calculations.length > 0 ? { calculations: reqs.calculations } : {}), project: { game: game.game.id, step: stepId },
+  };
+  const index = game.game.steps.indexOf(stepId);
+  const scenarios: LoadedScenario[] = [
+    ...plan.regression.map((s) => ({ file: s.file, scenario: s.scenario as Scenario, set: 'regression' as const })),
+    ...plan.request.map((s) => ({ file: s.file, scenario: s.scenario as Scenario, set: 'request' as const })),
+  ];
+  return {
+    dir, task, brief: plan.step.brief, scenarios, reference: plan.step.reference, breaks: [],
+    project: { game: game.game.id, step: stepId, seed: plan.seed, prev: index === 0 ? 'base' : game.game.steps[index - 1]! },
+  };
+}
 
 /**
  * A repair task: its own id, title, difficulty and brief (the bug report); the parent's pack,
@@ -227,6 +286,13 @@ export function repairLine(t: LoadedTask): string | null {
   return t.repair ? `${t.task.id}: repair of ${t.repair.of}, seeded from ${seededVariants(t.repair).map((id) => `broken/${id}`).join(' + ')}` : null;
 }
 
+/** The one line that says a task is a project task and what it seeds, or null otherwise. No file content. */
+export function projectLine(t: LoadedTask): string | null {
+  if (!t.project) return null;
+  const { game, step, prev } = t.project;
+  return `${t.task.id}: step ${step} of game ${game}, seeded from ${prev === 'base' ? 'base' : `steps/${prev}/reference`}`;
+}
+
 export function loadTask(dir: string): LoadedTask {
   const abs = resolve(dir);
   const folder = abs.split(/[\\/]/).pop() ?? '';
@@ -236,6 +302,7 @@ export function loadTask(dir: string): LoadedTask {
   const idProblem = layoutNameProblem(json.id);
   if (idProblem !== null) throw new FixtureError(`${taskPath}: id "${json.id}" ${idProblem}`);
   if (isRepair(json)) return loadRepair(abs, taskPath, json);
+  if (isProject(json)) return loadProject(abs, taskPath, json);
   const task = json;
   for (const name of task.calculations ?? []) {
     if (!Object.hasOwn(CALCULATIONS, name)) throw new FixtureError(`${taskPath}: unknown calculation "${name}"`);
@@ -251,6 +318,11 @@ export function loadTask(dir: string): LoadedTask {
     const scenario = readJson(path) as Scenario;
     if (typeof scenario?.id !== 'string' || !Array.isArray(scenario.expect)) {
       throw new FixtureError(`${path}: not a scenario (needs id and expect)`);
+    }
+    if (splitExpect(scenario.expect) === null) throw new FixtureError(`${path}: every measure must come after the runtime checks`);
+    for (const e of scenario.expect.filter(isMeasure)) {
+      const problem = measureProblem(e);
+      if (problem !== null) throw new FixtureError(`${path}: ${problem}`);
     }
     return { file, scenario };
   });

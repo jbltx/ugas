@@ -352,6 +352,7 @@ export async function runOne(input: RunOneInput): Promise<ResultRecord> {
     run_id: input.runId,
     transcript: info.transcript,
     ...(task.repair ? { repair: { of: task.repair.of, broken: Array.isArray(task.repair.broken) ? [...task.repair.broken] : task.repair.broken } } : {}),
+    ...(task.project ? { project: { game: task.project.game, step: task.project.step } } : {}),
     ...(input.calibration === true ? { calibration: true as const } : {}),
     ...(input.closedBook === true ? { closed_book: true as const } : {}),
     ...(input.builds ? { builds: input.builds } : {}),
@@ -413,7 +414,7 @@ const NULLABLE: ReadonlySet<keyof RunInfo> = new Set<keyof RunInfo>([
 ]);
 
 /** `run` fields the schema allows to be absent but not null, so a value that does not fit is removed and the grade kept. */
-const OPTIONAL: ReadonlySet<keyof RunInfo> = new Set<keyof RunInfo>(['verdict_inputs', 'repair', 'calibration', 'closed_book', 'builds']);
+const OPTIONAL: ReadonlySet<keyof RunInfo> = new Set<keyof RunInfo>(['verdict_inputs', 'repair', 'project', 'calibration', 'closed_book', 'builds']);
 
 /** Each `run` field that fails the schema and may be null becomes null (or, if only optional, is removed), with a note. */
 function dropInvalidRunFields(record: ResultRecord, notes: string[]): void {

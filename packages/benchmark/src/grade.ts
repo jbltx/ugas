@@ -2,8 +2,9 @@ import { join } from 'node:path';
 import { VERSION } from '@ugas/spec';
 import { calculationsFor } from './calculations.ts';
 import { gradeStatic } from './grader/index.ts';
+import { measureChecks, splitExpect } from './grader/measure.ts';
 import type { ScenarioPlayer } from './player.ts';
-import { emptyRunInfo, RESULT_FORMAT, type ResultRecord, type ScenarioResult, type StageResult } from './result.ts';
+import { emptyRunInfo, RESULT_FORMAT, type ProjectGrade, type ResultRecord, type ScenarioResult, type SetStatus, type StageResult } from './result.ts';
 import type { LoadedTask } from './task.ts';
 
 export interface GradeSolutionInput {
@@ -48,6 +49,32 @@ function stableScenario(result: ScenarioResult): ScenarioResult {
   return { ...result, error: fixed };
 }
 
+/**
+ * Plays one scenario. Measures (`grader/measure.ts`) are taken out of `expect` before the runtime
+ * sees the scenario, then evaluated on its trace and appended to its checks; a failed one fails the
+ * scenario. A scenario without measures is the runtime's result as given.
+ */
+function playScenario(player: ScenarioPlayer, dataDir: string, scenario: LoadedTask['scenarios'][number]['scenario'], calculations: ReturnType<typeof calculationsFor>): { result: ScenarioResult; measureFailures: string[] } {
+  const split = splitExpect(scenario.expect);
+  if (split === null || split.measures.length === 0) return { result: stableScenario(player.play(dataDir, scenario, calculations)), measureFailures: [] };
+  const result = stableScenario(player.play(dataDir, { ...scenario, expect: split.checks }, calculations));
+  if (result.status !== 'graded' || !result.trace) return { result, measureFailures: [] };
+  const measured = measureChecks(split.measures, split.checks.length, result.trace);
+  const measureFailures = measured.filter((m) => !m.pass).map((m) => `${result.scenario}: measure ${m.index}: ${m.message}`);
+  return { result: { ...result, pass: result.pass && measureFailures.length === 0, checks: [...result.checks, ...measured] }, measureFailures };
+}
+
+/** A project step's two sets: each passes when every one of its scenarios passed. */
+function projectGrade(scenarios: ScenarioResult[], behaviour: StageResult): ProjectGrade {
+  const of = (set: 'request' | 'regression'): SetStatus => {
+    if (behaviour.status === 'not_run') return 'not_run';
+    const mine = scenarios.filter((s) => s.set === set);
+    if (mine.some((s) => s.status === 'unsupported')) return 'unsupported';
+    return mine.every((s) => s.status === 'graded' && s.pass) ? 'pass' : 'fail';
+  };
+  return { request: of('request'), regressions: of('regression') };
+}
+
 /** Grade one solution. `grade` holds nothing time- or machine-dependent. */
 export function gradeSolution({ task, solutionRoot, solution, player }: GradeSolutionInput): ResultRecord {
   const { pack, entities } = task.task;
@@ -57,12 +84,18 @@ export function gradeSolution({ task, solutionRoot, solution, player }: GradeSol
 
   if (statics.pass && player) {
     const dataDir = join(solutionRoot, pack);
-    const ordered = [...task.scenarios].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+    // A project task's scenarios keep the loader's order: regressions, then the request.
+    const ordered = task.project ? task.scenarios : [...task.scenarios].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
     const calculations = calculationsFor(task.task.calculations);
-    for (const { scenario } of ordered) scenarios.push(stableScenario(player.play(dataDir, scenario, calculations)));
+    const measureFailures: string[] = [];
+    for (const { scenario, set } of ordered) {
+      const played = playScenario(player, dataDir, scenario, calculations);
+      scenarios.push(set === undefined ? played.result : { ...played.result, set });
+      measureFailures.push(...played.measureFailures);
+    }
     const refused = scenarios.flatMap((s) => s.refusedGrants ?? []);
     const refusedLines = [...new Set(refused.map((g) => `refused grant ${g.ability}: ${g.code}: ${g.reason}`))].sort();
-    const failures = [...scenarios.map(scenarioFailure).filter((f): f is string => f !== null), ...refusedLines];
+    const failures = [...scenarios.map(scenarioFailure).filter((f): f is string => f !== null), ...measureFailures, ...refusedLines];
     // A runtime gap is not an agent failure: the run cannot be judged.
     const unsupported = scenarios.some((s) => s.status === 'unsupported') || refused.some((g) => g.code === 'not-implemented');
     const status = unsupported ? 'unsupported' : failures.length === 0 ? 'pass' : 'fail';
@@ -80,6 +113,7 @@ export function gradeSolution({ task, solutionRoot, solution, player }: GradeSol
     grade: {
       pass: Object.values(stages).every((s) => s.status === 'pass'), stages, scenarios,
       ...(statics.spelling ? { spelling: statics.spelling } : {}),
+      ...(task.project ? { project: projectGrade(scenarios, behaviour) } : {}),
     },
   };
 }
