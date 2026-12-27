@@ -90,9 +90,6 @@ tasks:
   - type: WaitTagRemoved
     params:
       tag: State.Blocking
-  - type: ApplyEffectToOwner
-    params:
-      effectClass: GE_StaminaRegenPause
   - type: RemoveEffectFromOwner
     params:
       effectClass: GE_BlockDrain

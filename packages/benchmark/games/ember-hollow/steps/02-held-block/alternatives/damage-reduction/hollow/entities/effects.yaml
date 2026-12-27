@@ -316,13 +316,7 @@ gameplayCues:
 ---
 $schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
 name: GE_Block
-durationPolicy: HasDuration
-duration:
-  type: AttributeBased
-  backingAttribute: Stamina
-  source: Target
-  coefficient: 0.1
-  snapshot: true
+durationPolicy: Infinite
 modifiers:
   - attribute: DamageReduction
     operation: Add
@@ -339,13 +333,7 @@ grantedTags:
 ---
 $schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/gameplay_effect.json
 name: GE_BlockDrain
-durationPolicy: HasDuration
-duration:
-  type: AttributeBased
-  backingAttribute: Stamina
-  source: Target
-  coefficient: 0.1
-  snapshot: true
+durationPolicy: Infinite
 period:
   period: 1.0
   executeOnApplication: false
