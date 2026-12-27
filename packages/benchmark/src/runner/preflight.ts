@@ -148,7 +148,7 @@ export async function preflight(options: { driver?: 'claude-code' | 'codex'; cod
   else if (!env.ok || agentBin === null) items.push({ name: 'sandbox', ok: false, detail: `not probed: needs the Python environment and the ${codex ? 'codex' : 'claude'} binary above` });
   else {
     const protect = options.protect ?? [];
-    const prepared = await prepareSandbox({ claudeBin: agentBin, envDir: realish(envDir), protect, runsRoot: realish(options.runsDir ?? defaultRunsRoot()), outRoot: realish(join(REPO_ROOT, 'results')), network: options.network ?? 'proxied', closedBook: options.closedBook === true, ...(codex ? { allowList: CODEX_NETWORK_FILE } : {}) });
+    const prepared = await prepareSandbox({ claudeBin: agentBin, envDir: realish(envDir), protect, runsRoot: realish(options.runsDir ?? defaultRunsRoot()), outRoot: realish(join(REPO_ROOT, 'results')), network: options.network ?? 'proxied', closedBook: options.closedBook === true, ...(codex ? { allowList: CODEX_NETWORK_FILE, agentPrefs: 'codex' as const } : {}) });
     if (prepared.setup === null) items.push({ name: 'sandbox', ok: false, detail: prepared.problems.join('; ') });
     else {
       items.push({ name: 'sandbox', ok: true, detail: `${BACKEND}, profile sha256 ${prepared.setup.profileSha256}, ${osVersion(platform)}, network ${prepared.setup.network.mode}${prepared.setup.network.allow === null ? '' : `, allow list sha256 ${prepared.setup.network.allow.sha256} (${prepared.setup.network.allow.entries.map((e) => `${e.host}:${e.port}`).join(', ')})`}` });

@@ -3,7 +3,7 @@
 ;   /usr/bin/sandbox-exec -f sandbox/macos.sb -D WORKDIR=... -D WORK_CLAUDE=... -D PRIVATE_DIR=... -D CLAUDE_DIR=... \
 ;     -D PYTHON_ENV=... -D PYTHON_BASE=... -D PYTHON_EXTRA_1=... ... -D PYTHON_EXTRA_6=... \
 ;     -D HIDE_CHECKOUT=... -D HIDE_RUNS=... -D HIDE_OUT=... -D HIDE_HOME=... -D HIDE_PROTECT_1=... ... -D HIDE_PROTECT_8=... \
-;     -D NETWORK=proxied|open -D PROXY_PORT=... <claude> <args>
+;     -D NETWORK=proxied|open -D PROXY_PORT=... -D AGENT_PREFS=codex|none <claude> <args>
 ; Order matters: among rules naming the same operation, the last one that matches wins (a rule naming one
 ; operation, such as file-read-metadata, outranks a wildcard such as file-read* whatever the order). So the
 ; file has three parts: the system allows, then the hidden roots denied by name, then the run's own roots allowed again.
@@ -15,6 +15,7 @@
 ; ipc-posix-shm, iokit-open, network-bind, network-inbound, Unix sockets other than DNS in the open mode.
 ; Known gaps, see the README: IP networking is open in the open mode, file-read-metadata lets stat() reach any path,
 ; and launchd answers through the bootstrap port, which no rule here closes.
+; One exception, for the codex driver only: cfprefsd for codex's own preference domain (see the end of this file).
 
 (version 1)
 (deny default)
@@ -102,3 +103,15 @@
 (if (equal? (param "NETWORK") "open")
     (allow network-outbound (remote ip "*:*") (literal "/private/var/run/mDNSResponder"))
     (allow network-outbound (remote tcp (string-append "localhost:" (param "PROXY_PORT")))))
+
+; The codex driver only (AGENT_PREFS=codex; Claude Code runs pass "none" and get nothing here). codex-cli syncs its
+; MDM managed preferences through CFPreferences (domain com.openai.codex) at start and refuses to start when that
+; fails ("Failed to synchronize managed preferences"). CFPreferences needs the cfprefsd daemon and agent (two Mach
+; services, both required) and read access to cfprefsd's shared memory segment (apple.cfprefs.<uid>, change counters,
+; no values). The preference rule limits what cfprefsd hands out to codex's own domain: no other app's preferences,
+; nor the global domain. The probes prove another domain stays unreadable and codex gets past its configuration.
+(if (equal? (param "AGENT_PREFS") "codex")
+    (begin
+      (allow mach-lookup (global-name "com.apple.cfprefsd.daemon") (global-name "com.apple.cfprefsd.agent"))
+      (allow ipc-posix-shm-read-data (ipc-posix-name-prefix "apple.cfprefs."))
+      (allow user-preference-read (preference-domain "com.openai.codex"))))

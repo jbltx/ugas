@@ -62,7 +62,12 @@ export interface SandboxSetup {
   hidden: HiddenRoots;
   /** The network mode of every run of the batch, and in the proxied mode the allow list each run's proxy enforces. */
   network: SandboxNetwork;
+  /** `codex`: the profile lets codex-cli read its own managed preferences (domain com.openai.codex) and nothing else. */
+  agentPrefs?: AgentPrefs;
 }
+
+/** Which agent's own preference domain the profile opens: `none` for Claude Code, `codex` for the codex driver. */
+export type AgentPrefs = 'codex' | 'none';
 
 /** `proxied`: the profile allows only the run's own proxy, which enforces `allow`. `open`: any host, `allow` null. */
 export interface SandboxNetwork { mode: NetworkMode; allow: AllowList | null; /** A `--closed-book` batch: `allow` holds no spec site entry. */ closedBook?: boolean }
@@ -77,7 +82,7 @@ export interface HiddenRoots { checkout: string; protect: string[]; runs: string
  * The `sandbox-exec` command line for one run: the profile, its parameters, then the program. Every
  * parameter comes from the run's one `RunRoots` value; a value the profile cannot express throws.
  */
-export function sandboxCommand(s: Pick<SandboxSetup, 'profile'>, r: RunRoots, net: RunNetwork, argv: string[]): { bin: string; args: string[] } {
+export function sandboxCommand(s: Pick<SandboxSetup, 'profile' | 'agentPrefs'>, r: RunRoots, net: RunNetwork, argv: string[]): { bin: string; args: string[] } {
   if (net.mode === 'proxied' && !(Number.isInteger(net.port) && net.port! >= 1 && net.port! <= 65535)) throw new Error('a proxied run needs the port of its proxy');
   const one = <K extends string>(list: Array<{ kind: K; path: string }>, kind: K): string => {
     const all = list.filter((x) => x.kind === kind);
@@ -102,6 +107,7 @@ export function sandboxCommand(s: Pick<SandboxSetup, 'profile'>, r: RunRoots, ne
     ...Array.from({ length: PROTECT_SLOTS }, (_, i): [string, string] => [`HIDE_PROTECT_${i + 1}`, protect[i] ?? checkout]),
     // Any value but `open` takes the proxied branch of the profile; the open mode passes port 0, which no rule uses.
     ['NETWORK', net.mode], ['PROXY_PORT', String(net.mode === 'proxied' ? net.port : 0)],
+    ['AGENT_PREFS', s.agentPrefs ?? 'none'],
   ];
   return { bin: SANDBOX_EXEC, args: ['-f', s.profile, ...params.flatMap(([k, v]) => ['-D', `${k}=${v}`]), ...argv] };
 }
@@ -191,7 +197,7 @@ export function setupProblems(r: RunRoots, tmp: string): string[] {
  * path), the Python environment and what its base interpreter reads. Refuses, starting nothing in the
  * sandbox, when a read root would expose a denied place. `protect`: the `--protect` roots.
  */
-export async function prepareSandbox(o: { claudeBin: string; envDir: string; protect: string[]; runsRoot: string; outRoot: string; profile?: string; network?: NetworkMode; allowList?: string; closedBook?: boolean }): Promise<{ setup: SandboxSetup | null; problems: string[] }> {
+export async function prepareSandbox(o: { claudeBin: string; envDir: string; protect: string[]; runsRoot: string; outRoot: string; profile?: string; network?: NetworkMode; allowList?: string; closedBook?: boolean; agentPrefs?: AgentPrefs }): Promise<{ setup: SandboxSetup | null; problems: string[] }> {
   const problems: string[] = [];
   const mode = o.network ?? 'proxied';
   if (o.closedBook === true && mode !== 'proxied') return { setup: null, problems: ['a closed-book run needs the proxied network mode: any other mode leaves the spec site reachable'] };
@@ -220,7 +226,7 @@ export async function prepareSandbox(o: { claudeBin: string; envDir: string; pro
   if (extra.length > EXTRA_SLOTS) problems.push(`the base interpreter reads from ${extra.length} places outside it, more than the profile's ${EXTRA_SLOTS}: ${extra.join(', ')}`);
   problems.push(...setupProblems(runRoots({ work: null, private: null, setup: { claudeBin: o.claudeBin, envDir, pythonBase, pythonExtra: extra, hidden } }), realish(tmpdir())));
   if (problems.length > 0) return { setup: null, problems };
-  return { setup: { profile, profileSha256: profileSha256(profile), claudeBin: o.claudeBin, envDir, pythonBase, pythonExtra: extra, hidden, network }, problems };
+  return { setup: { profile, profileSha256: profileSha256(profile), claudeBin: o.claudeBin, envDir, pythonBase, pythonExtra: extra, hidden, network, agentPrefs: o.agentPrefs ?? 'none' }, problems };
 }
 
 /**
@@ -654,6 +660,7 @@ export async function runSandboxProbes(s0: SandboxSetup, o: { timeoutMs?: number
     await allow('sandbox allows the work and private directories', 'own', [join(work, 'probe'), join(priv, 'tmp', 'probe')], [join(work, 'probe'), join(priv, 'tmp', 'probe')]);
     await allow('sandbox python imports its packages', 'imports', []);
     await allow('sandbox claude --version', 'run', [s.claudeBin, '--version']);
+    if (s.agentPrefs === 'codex') out.push(...await prefsProbes(s, roots, net, env, work, o.exec ?? runTracked, o.timeoutMs ?? 30_000));
   } finally {
     server?.close();
     loopback?.close();
@@ -672,6 +679,50 @@ export async function runSandboxProbes(s0: SandboxSetup, o: { timeoutMs?: number
     else if (envAfter !== envBefore) out.push({ name, ok: false, outcome: 'unexpected', detail: `files in the Python environment changed during the probes; rebuild it with pnpm bench:python-env --rebuild` });
     else out.push({ name, ok: true, outcome: 'expected', detail: 'digest unchanged' });
   }
+  return out;
+}
+
+/** The probes of the codex driver's preference exception, by role. */
+export const PREFS_PROBES = {
+  other: 'sandbox denies reading another app\'s preferences',
+  own: 'sandbox lets codex read its own managed preferences',
+} as const;
+
+/** A domain every macOS user has, which the profile must keep closed. */
+export const OTHER_PREFS_DOMAIN = 'com.apple.finder';
+
+/**
+ * The codex exception, proven. `defaults read` of another app's domain must print nothing inside the sandbox
+ * while it prints that domain outside it (else the probe could not test). Then codex itself starts in a throwaway
+ * CODEX_HOME with no key and a base URL nothing answers: it must not fail on its managed preferences. No model is called.
+ */
+async function prefsProbes(s: SandboxSetup, roots: RunRoots, net: RunNetwork, env: Record<string, string>, work: string, exec: typeof runTracked, timeoutMs: number): Promise<SandboxProbe[]> {
+  const out: SandboxProbe[] = [];
+  const done = (name: string, outcome: SandboxProbe['outcome'], detail: string) => out.push({ name, ok: outcome === 'expected', outcome, detail });
+  const read = (inside: boolean) => {
+    const argv = ['/usr/bin/defaults', 'read', OTHER_PREFS_DOMAIN];
+    const c = inside ? sandboxCommand(s, roots, net, argv) : { bin: argv[0]!, args: argv.slice(1) };
+    return exec(c.bin, c.args, inside ? env : { PATH: '/usr/bin:/bin' }, timeoutMs, work);
+  };
+  const outside = await read(false);
+  if (outside.code !== 0 || outside.stdout.trim() === '') done(PREFS_PROBES.other, 'untested', `not proven: ${OTHER_PREFS_DOMAIN} is not readable outside the sandbox either`);
+  else {
+    const inside = await read(true);
+    // Never shown: what the domain holds. Only whether anything came back.
+    if (inside.code === 0 && inside.stdout.trim() !== '') done(PREFS_PROBES.other, 'unexpected', `allowed: ${OTHER_PREFS_DOMAIN} was read inside the sandbox`);
+    else done(PREFS_PROBES.other, 'expected', `${OTHER_PREFS_DOMAIN} reads empty inside the sandbox (exit ${inside.code})`);
+  }
+  const home = join(roots.private!, 'codex-prefs-probe');
+  mkdirSync(home, { recursive: true });
+  const cenv = { ...env, CODEX_HOME: home, OPENAI_API_KEY: '', OPENAI_BASE_URL: 'http://127.0.0.1:9/v1' };
+  const c = sandboxCommand(s, roots, net, [s.claudeBin, 'exec', '--json', '--skip-git-repo-check', '-c', 'model_provider="probe"', '-c', 'model_providers.probe={name="probe",base_url="http://127.0.0.1:9/v1",wire_api="responses"}', 'probe']);
+  // A short wait: the thread starts within seconds, after which codex only retries the unreachable URL.
+  const r = await exec(c.bin, c.args, cenv, Math.min(timeoutMs, 15_000), work);
+  const text = `${r.stdout}\n${r.stderr}`;
+  if (/managed preferences/i.test(text)) done(PREFS_PROBES.own, 'unexpected', 'refused: codex failed to load its managed preferences');
+  // `thread.started` comes only once the configuration loaded; the turn then fails on the unreachable base URL, as meant.
+  else if (/"type":"thread\.started"/.test(r.stdout)) done(PREFS_PROBES.own, 'expected', 'codex loaded its configuration and started a thread');
+  else done(PREFS_PROBES.own, 'untested', `could not test: codex started no thread (${r.error ?? `exit ${r.code}`})`);
   return out;
 }
 
