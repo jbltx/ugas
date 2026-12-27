@@ -18,8 +18,8 @@ import type { Report } from './report.ts';
 
 export { buildReport, buildSite, loadReport, parseArchivesUrl, SiteError, type BuildOptions, type Built } from './build.ts';
 export { CONTENT_POLICY, CONTENT_STYLE, DESCRIPTION, PLAIN_LAYOUT, PREVIEW_BANNER, STYLE, type FragmentPlace, type Layout, type PageShell } from './render.ts';
-export { COLUMNS, configView, fmtByTask, fmtCost, fmtNum, fmtPassed, fmtPercent, fmtTime, introText, leaderboardEntries, LOADS_NOTHING, NOT_AVAILABLE, reportOf, type ConfigView, type LeaderboardEntry, type Report, type ReportText, type TaskKinds } from './report.ts';
-export type { LeaderRow, SiteData } from './model.ts';
+export { COLUMNS, configView, fmtByTask, fmtCost, fmtNum, fmtPassed, fmtPercent, fmtTime, introText, leaderboardEntries, PROJECT_RATES_RULE, PROJECTS_RULE, projectReports, type ProjectEntry, type ProjectReport, LOADS_NOTHING, NOT_AVAILABLE, reportOf, type ConfigView, type LeaderboardEntry, type Report, type ReportText, type TaskKinds } from './report.ts';
+export type { GameInfo, LeaderRow, ProjectGame, ProjectRow, SiteData } from './model.ts';
 export { sampleReport, sampleRuns } from './sample.ts';
 
 /**
@@ -40,7 +40,9 @@ export const HOST_COLOURS = ['--bg', '--surface', '--sunken', '--lane', '--ink',
 export type FragmentOptions = ({ form: 'full' } & FragmentPlace) | { form: 'compact'; limit?: number };
 
 export function leaderboardFragment(report: Report, opts: FragmentOptions): string {
-  if (report.leaderboard.length === 0) return '';
-  if (opts.form === 'compact') return compactBoardHtml(report, opts.limit);
+  if (opts.form === 'compact') {
+    if (report.leaderboard.length === 0) return ''; return compactBoardHtml(report, opts.limit);
+  }
+  if (report.leaderboard.length === 0 && report.projects.length === 0) return '';
   return `<div class="bench">\n${boardHtml(report, opts)}\n</div>`;
 }

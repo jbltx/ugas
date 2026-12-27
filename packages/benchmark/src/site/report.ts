@@ -1,7 +1,7 @@
 // The report as another page reads it: each value of the leaderboard as text, made by the one formatter
 // the report's own pages use, with the raw number beside it, and the words that go with the numbers.
 // Pure: no file access. A host page shows these texts as they are and never formats a number itself.
-import { capWords, partsPrefix, RUNNER_FAILURE_MEANS, UNSUPPORTED_MEANS, type ConfigParts, type RunSummary, type SiteData } from './model.ts';
+import { capWords, partsPrefix, RUNNER_FAILURE_MEANS, UNSUPPORTED_MEANS, type ConfigParts, type ProjectRow, type RunSummary, type SiteData } from './model.ts';
 
 /** What stands for a value no run recorded. */
 export const NOT_AVAILABLE = 'n/a';
@@ -90,11 +90,12 @@ export const COLUMNS = {
 } as const;
 
 /** How many of the published runs are of each kind of task. */
-export interface TaskKinds { authoring: number; repair: number }
+export interface TaskKinds { authoring: number; repair: number; project?: number }
 
 const WRITES = 'Each agent gets a short brief and writes the rules of a small game, its attributes, abilities and effects, as UGAS entity files.';
 const REPAIRS = 'Each agent gets a bug report and the rules of a small game with a fault, as UGAS entity files, and fixes them.';
 const ALSO_REPAIRS = 'In a repair task it gets a bug report and files with a fault instead, and fixes them.';
+const PROJECTS = 'In a project task it gets one request to change a small game that already works, and must not break what worked before.';
 const GRADES = 'A grader checks the files, then plays hidden scenarios against them in a headless runtime to see whether the game behaves as the brief asked. Every run shows what the agent did, what it wrote and what it cost.';
 
 /**
@@ -105,9 +106,11 @@ const GRADES = 'A grader checks the files, then plays hidden scenarios against t
 export function introText(kinds: TaskKinds): { title: string; intro: string } {
   const repair = kinds.repair > 0;
   const authoring = kinds.authoring > 0 || !repair;
+  const project = (kinds.project ?? 0) > 0;
+  if (project && kinds.authoring === 0 && !repair) return { title: 'How well do coding agents change a small game?', intro: `Each agent gets one request to change a small game that already works, written as UGAS entity files, and must not break what worked before. ${GRADES}` };
   return {
     title: `How well do coding agents ${authoring && repair ? 'write and repair' : repair ? 'repair' : 'write'} gameplay data?`,
-    intro: `${authoring ? WRITES : REPAIRS}${authoring && repair ? ` ${ALSO_REPAIRS}` : ''} ${GRADES}`,
+    intro: `${authoring ? WRITES : REPAIRS}${authoring && repair ? ` ${ALSO_REPAIRS}` : ''}${project ? ` ${PROJECTS}` : ''} ${GRADES}`,
   };
 }
 
@@ -131,7 +134,52 @@ export interface ReportText {
   empty: { head: string; rest: string };
   columns: typeof COLUMNS;
   /** The rules the numbers follow, each one sentence or two. */
-  rules: { order: string; pass_rate: string; pass_interval: string; not_counted: string; tokens: string; runner_failure: string; unsupported: string; detail: string };
+  rules: { order: string; pass_rate: string; pass_interval: string; not_counted: string; tokens: string; runner_failure: string; unsupported: string; detail: string; projects: string };
+}
+
+/** Where project runs are counted, in one sentence. */
+export const PROJECTS_RULE = 'Project steps are reported per game in their own section: they are counted in the number of runs above, but not in the leaderboard, its pass rates or the task table.';
+/** What the two project rates mean. */
+export const PROJECT_RATES_RULE = 'A step passes when its request is done and nothing broken. Request done is the share of runs whose new scenarios pass; nothing broken is the share whose earlier scenarios still pass. Each rate leaves out runs whose set was not run or unsupported, and runner failures.';
+
+/** One configuration's project numbers, raw and as every page writes them. */
+export interface ProjectEntry {
+  config_id: string;
+  label: string;
+  model: string;
+  rest: string | null;
+  runs: number;
+  pass_rate: number | null;
+  request_rate: number | null;
+  regressions_rate: number | null;
+  median_cost_usd: number | null;
+  median_wall_time_s: number | null;
+  median_tokens: number | null;
+  text: { rest: string | null; passed_graded: string; pass_rate: string; request: string; regressions: string; median_cost: string; median_time: string; median_tokens: string };
+}
+/** A game's project numbers: per step, and over all its steps. */
+export interface ProjectReport { game: string; title: string | null; steps: Array<{ step: string; task: string; entries: ProjectEntry[] }>; totals: ProjectEntry[] }
+
+export function projectEntry(r: ProjectRow, parts: ReadonlyMap<string, ConfigParts>): ProjectEntry {
+  const v = configView(r.config, parts.get(r.config_id));
+  const rate = (x: { numerator: number; denominator: number; rate: number | null }) => `${fmtPercent(x.rate)} (${fmtPassed(x)})`;
+  return {
+    config_id: r.config_id, label: r.config, model: v.model, rest: v.rest, runs: r.runs,
+    pass_rate: r.pass_rate.rate, request_rate: r.request.rate, regressions_rate: r.regressions.rate,
+    median_cost_usd: r.median_cost_usd, median_wall_time_s: r.median_wall_time_s, median_tokens: r.median_tokens,
+    text: {
+      rest: v.rest, passed_graded: fmtPassed(r.pass_rate), pass_rate: fmtPercent(r.pass_rate.rate), request: rate(r.request), regressions: rate(r.regressions),
+      median_cost: fmtCost(r.median_cost_usd), median_time: fmtTime(r.median_wall_time_s), median_tokens: fmtNum(r.median_tokens),
+    },
+  };
+}
+
+export function projectReports(data: Pick<SiteData, 'projects'>, parts: ReadonlyMap<string, ConfigParts>): ProjectReport[] {
+  return data.projects.map((g) => ({
+    game: g.game, title: g.title,
+    steps: g.steps.map((s) => ({ step: s.step, task: s.task, entries: s.rows.map((r) => projectEntry(r, parts)) })),
+    totals: g.totals.map((r) => projectEntry(r, parts)),
+  }));
 }
 
 /** The report as a host page reads it. `data` is what `data.json` holds, apart from its `replay_page` field. */
@@ -143,8 +191,10 @@ export interface Report {
   counts: { runs: number; tasks: number; configurations: number };
   kinds: TaskKinds;
   text: ReportText;
-  /** One entry per configuration, in the leaderboard's order. */
+  /** One entry per configuration, in the leaderboard's order. Authoring and repair runs only. */
   leaderboard: LeaderboardEntry[];
+  /** One entry per game with project runs. */
+  projects: ProjectReport[];
   data: SiteData;
 }
 
@@ -175,7 +225,7 @@ export function partsByConfig(runs: Iterable<Pick<RunSummary, 'config_id' | 'con
 
 /** The report of these runs: `data` is `siteData` of the same runs. */
 export function reportOf(data: SiteData, runs: RunSummary[]): Report {
-  const kinds: TaskKinds = { authoring: runs.filter((r) => r.repair !== true).length, repair: runs.filter((r) => r.repair === true).length };
+  const kinds: TaskKinds = { authoring: runs.filter((r) => r.repair !== true && !r.project).length, repair: runs.filter((r) => r.repair === true).length, ...(runs.some((r) => r.project) ? { project: runs.filter((r) => !!r.project).length } : {}) };
   const counts = { runs: data.runs.length, tasks: data.tasks.length, configurations: data.configs.length };
   return {
     format: 'ugas-benchmark/report@1', preview: data.preview, empty: data.runs.length === 0, counts, kinds,
@@ -184,9 +234,10 @@ export function reportOf(data: SiteData, runs: RunSummary[]): Report {
       tally: data.runs.length === 0 ? null : `${plural(counts.runs, 'run')} of ${plural(counts.tasks, 'task')} by ${plural(counts.configurations, 'configuration')} of model and agent.`,
       empty: { head: EMPTY_HEAD, rest: EMPTY_REST },
       columns: COLUMNS,
-      rules: { order: data.config_order_rule, pass_rate: data.pass_rate_rule, pass_interval: data.pass_interval_rule, not_counted: data.not_counted_rule, tokens: data.token_total_rule, runner_failure: RUNNER_FAILURE_MEANS, unsupported: UNSUPPORTED_MEANS, detail: `${DETAIL_RULE}.` },
+      rules: { order: data.config_order_rule, pass_rate: data.pass_rate_rule, pass_interval: data.pass_interval_rule, not_counted: data.not_counted_rule, tokens: data.token_total_rule, runner_failure: RUNNER_FAILURE_MEANS, unsupported: UNSUPPORTED_MEANS, detail: `${DETAIL_RULE}.`, projects: PROJECTS_RULE },
     },
     leaderboard: leaderboardEntries(data, partsByConfig(runs)),
+    projects: projectReports(data, partsByConfig(runs)),
     data,
   };
 }

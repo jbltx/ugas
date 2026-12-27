@@ -1148,7 +1148,7 @@ describe('memory per run', () => {
     const mine = reachable(s);
     for (const o of reachable(r)) if (typeof o === 'object') expect(mine.has(o)).toBe(false);
     for (const v of [s.task, s.config, s.config_parts.model, s.config_parts.agent, ...s.flags, ...s.provenance.flatMap((p) => p ?? [])]) expect([...v].length).toBeLessThan(MAX_SUMMARY_TEXT + 200);
-    expect(Object.keys(s).sort()).toEqual(['behaviour_run', 'brief_sha256', 'checks', 'config', 'config_id', 'config_parts', 'config_words', 'contamination_state', 'cost_usd', 'flags', 'graded', 'outcome', 'provenance', 'rel', 'repair', 'scenarios', 'slug', 'task', 'token_breakdown', 'tokens', 'tokens_source', 'wall_time_s']);
+    expect(Object.keys(s).sort()).toEqual(['behaviour_run', 'brief_sha256', 'checks', 'config', 'config_id', 'config_parts', 'config_words', 'contamination_state', 'cost_usd', 'flags', 'graded', 'outcome', 'project', 'provenance', 'rel', 'repair', 'scenarios', 'slug', 'task', 'token_breakdown', 'tokens', 'tokens_source', 'wall_time_s']);
     expect(summarise('b/x/1', 'x', { ...r, task: `${r.task}2` }).task).not.toBe(s.task);
   });
 
