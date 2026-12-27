@@ -118,6 +118,28 @@ describe('project seeding and runs', () => {
     }
   });
 
+  it("seeds a step from its own seed/ when it has one, instead of the previous step's reference", () => {
+    const dir = tmp();
+    cpSync(fixture, dir, { recursive: true });
+    const g = join(dir, 'games', 'herb-garden');
+    const seed = join(g, 'steps/02-sharper-thorns/seed');
+    cpSync(join(g, 'steps/01-healing-herb/reference'), seed, { recursive: true });
+    const marker = join(seed, 'garden/entities/tag_registry.yaml');
+    writeFileSync(marker, `${readFileSync(marker, 'utf8')}# planted\n`);
+    const t = loadTask(join(dir, 'tasks', 'herb-garden-02-sharper-thorns'));
+    expect(t.project?.seed).toBe(seed);
+    expect(projectLine(t)).toBe('herb-garden-02-sharper-thorns: step 02-sharper-thorns of game herb-garden, seeded from steps/02-sharper-thorns/seed');
+    const workdir = tmp();
+    const written = seedWorkdir(t, workdir);
+    expect(written).toEqual(files(seed));
+    const text = readFileSync(join(workdir, 'ugas', 'garden/entities/tag_registry.yaml'), 'utf8');
+    expect(text).toContain('# planted');
+    expect(text).not.toContain(CANARY);
+    // A seed folder without the pack's entities is refused.
+    rmSync(join(seed, 'garden'), { recursive: true });
+    expect(() => loadTask(join(dir, 'tasks', 'herb-garden-02-sharper-thorns'))).toThrow(/missing garden\/entities/);
+  });
+
   it('a fake run starts from the seed, gets the step brief, records the project and passes on the reference', async () => {
     const base = tmp();
     let seen: string[] = [];

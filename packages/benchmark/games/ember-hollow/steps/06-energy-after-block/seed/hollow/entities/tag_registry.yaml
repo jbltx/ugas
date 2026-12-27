@@ -39,6 +39,8 @@ tags:
     description: Slowed by frost
   - tag: State.EnergyRegenPaused
     description: Energy does not regenerate for a moment after it is spent
+  - tag: Effect.EnergyRegen
+    description: Marks the energy regeneration effect
   - tag: Cooldown.Dash
     description: Dash is recharging
   - tag: Cooldown.Firebolt

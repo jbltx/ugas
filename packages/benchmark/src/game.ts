@@ -31,6 +31,8 @@ export interface LoadedStep {
   retire: string[];
   alternatives: { id: string; root: string }[];
   requirements: StepRequirements;
+  /** Directory that holds `<pack>/entities/` when the step has its own `seed/`: it starts from it instead of the previous step's reference. */
+  seed?: string;
 }
 
 export interface LoadedGame {
@@ -190,8 +192,10 @@ export function loadGame(dir: string): LoadedGame {
       requireEntities(root, pack);
       return { id: a, root };
     });
+    const seedDir = join(sdir, 'seed');
+    if (isDir(seedDir)) requireEntities(seedDir, pack);
     for (const s of own) known.add(s.scenario.id);
-    return { id: stepId, dir: sdir, brief: readFileSync(briefPath, 'utf8'), reference, scenarios: own, retire, alternatives, requirements: reqs };
+    return { id: stepId, dir: sdir, brief: readFileSync(briefPath, 'utf8'), reference, scenarios: own, retire, alternatives, requirements: reqs, ...(isDir(seedDir) ? { seed: seedDir } : {}) };
   });
   // Refuses a step that removes an entity not required at that point.
   try {
@@ -209,7 +213,7 @@ export function listGames(gamesDir: string): LoadedGame[] {
 
 export interface StepPlan {
   step: LoadedStep;
-  /** The root the step starts from: the previous step's reference, or `base` for the first. */
+  /** The root the step starts from: its own `seed/` when it has one, else the previous step's reference, or `base` for the first. */
   seed: string;
   /** The base's and every earlier step's scenarios, less the retired ones and those a later step re-added. */
   regression: GameScenario[];
@@ -236,5 +240,5 @@ export function planStep(game: LoadedGame, stepId: string): StepPlan {
     return label === 'base' ? -1 : game.game.steps.indexOf(label);
   };
   regression.sort((a, b) => order(a) - order(b) || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
-  return { step, seed: index === 0 ? game.base : game.steps[index - 1]!.reference, regression, request: step.scenarios };
+  return { step, seed: step.seed ?? (index === 0 ? game.base : game.steps[index - 1]!.reference), regression, request: step.scenarios };
 }
