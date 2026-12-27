@@ -96,6 +96,7 @@
         "builds": { "type": "object", "additionalProperties": false, "required": ["spec", "runtime"], "description": "The @ugas/spec and @ugas/runtime builds the run used: the lockfile integrity, tarball true for a local tarball, and the commit from UGAS_BENCH_SPEC_COMMIT / UGAS_BENCH_RUNTIME_COMMIT when given. Null for a package the lockfile does not name. Absent in older records.", "properties": { "spec": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["integrity", "tarball"], "properties": { "integrity": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }] }, "tarball": { "type": "boolean" }, "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" } } }] }, "runtime": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["integrity", "tarball"], "properties": { "integrity": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }] }, "tarball": { "type": "boolean" }, "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" } } }] } } },
         "calibration": { "const": true, "description": "A run started with --calibration-run, to calibrate a driver: kept for study, not a result to publish. Absent otherwise and in older records." },
         "repair": { "type": "object", "additionalProperties": false, "required": ["of", "broken"], "description": "A repair run: the parent task and the broken variant whose pack the agent started from, or the list of variants whose faults were laid together over the parent's reference. Absent for an authoring run and in older records.", "properties": { "of": { "type": "string", "minLength": 1 }, "broken": { "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }] } } },
+        "project": { "type": "object", "additionalProperties": false, "required": ["game", "step"], "description": "A project run: the game and the step the agent was asked to make. Absent otherwise and in older records.", "properties": { "game": { "type": "string", "minLength": 1 }, "step": { "type": "string", "minLength": 1 } } },
         "verdict_inputs": { "type": "object", "additionalProperties": false, "required": ["rule", "sure", "unbounded", "moved", "unverified", "coverable", "transcript", "sandboxed"], "description": "Every input of the leak verdict that contamination does not hold, with no path, so a later rule can recompute it: sure and unbounded run along contamination (sure null when every leak counted as sure), moved holds hidden-root notes by role, unverified counts accesses no sandbox covers and unverified_kinds (absent in older records) names each by kind, coverable lists the others by kind, transcript is false without a checked transcript, denied (absent in older records) runs along contamination and marks a leak only from a tool call that was denied or failed, rule names the verdict rule. Absent in older records.", "properties": {
           "rule": { "type": "string", "minLength": 1 }, "sure": { "oneOf": [{ "type": "null" }, { "type": "array", "items": { "type": "boolean" } }] }, "unbounded": { "type": "array", "items": { "type": "boolean" } },
           "moved": { "type": "array", "items": { "type": "string" } }, "unverified": { "type": "integer", "minimum": 0 },
@@ -251,6 +252,16 @@
             "properties": { "path": { "type": "string" }, "message": { "type": "string" } }
           }
         },
+        "project": {
+          "type": "object",
+          "description": "A project task's two verdicts: request for the step's own scenarios, regressions for the earlier ones still in force. Absent otherwise.",
+          "additionalProperties": false,
+          "required": ["request", "regressions"],
+          "properties": {
+            "request": { "enum": ["pass", "fail", "not_run", "unsupported"] },
+            "regressions": { "enum": ["pass", "fail", "not_run", "unsupported"] }
+          }
+        },
         "scenarios": {
           "type": "array",
           "items": {
@@ -260,6 +271,7 @@
               "scenario": { "type": "string" },
               "status": { "enum": ["graded", "unsupported", "error"] },
               "pass": { "type": "boolean" },
+              "set": { "enum": ["request", "regression"], "description": "A project task's scenario: the step's own (request) or an earlier one (regression). Absent otherwise." },
               "trace": {
                 "description": "The spec's run trace. Only its scenario and events are relied on.",
                 "type": "object",

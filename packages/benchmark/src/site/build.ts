@@ -648,9 +648,13 @@ function taskInfo(tasksDir: string, id: string, briefSha: Set<string>): { title:
   const why = (e: unknown) => (e instanceof SiteError ? e.message : fsFailure(e).code);
   let title: string | null = null;
   let titleNote: string | null = null;
+  // A project task's brief is its step's, in the game folder beside the tasks folder.
+  let briefPath = join(dir, 'brief.md');
   try {
     const tj = JSON.parse(STRICT.decode(readBounded(join(dir, 'task.json'), MAX_TASK_FILE_BYTES).bytes));
     if (typeof tj?.title === 'string') title = tj.title;
+    const p = tj?.project;
+    if (typeof p?.game === 'string' && typeof p?.step === 'string' && PLAIN_TASK.test(p.game) && PLAIN_TASK.test(p.step)) briefPath = join(tasksDir, '..', 'games', p.game, 'steps', p.step, 'brief.md');
   } catch (e) {
     // The title is optional on the page; a task.json that is there but cannot be read is still said.
     if (e instanceof SyntaxError || e instanceof TypeError) titleNote = 'task.json is not valid UTF-8 JSON text.';
@@ -659,7 +663,7 @@ function taskInfo(tasksDir: string, id: string, briefSha: Set<string>): { title:
   const withTitleNote = (n: string | null) => [titleNote, n].filter((x) => x !== null).join(' ') || null;
   let bytes: Buffer;
   let brief: string;
-  try { bytes = readBounded(join(dir, 'brief.md'), MAX_TASK_FILE_BYTES).bytes; } catch (e) { return { title, brief: null, note: withTitleNote(`brief.md cannot be read (${why(e)}).`) }; }
+  try { bytes = readBounded(briefPath, MAX_TASK_FILE_BYTES).bytes; } catch (e) { return { title, brief: null, note: withTitleNote(`brief.md cannot be read (${why(e)}).`) }; }
   try { brief = STRICT.decode(bytes); } catch { return { title, brief: null, note: withTitleNote('brief.md is not UTF-8 text.') }; }
   const sha = createHash('sha256').update(bytes).digest('hex');
   const note = briefSha.size === 0 || (briefSha.size === 1 && briefSha.has(sha)) ? null : 'This brief differs from the one at least one run was given (brief_sha256).';
