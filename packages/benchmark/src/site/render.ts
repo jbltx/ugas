@@ -788,6 +788,7 @@ ${caption(ctx, 'Run')}
 <tr><th scope="row">Outcome</th><td>${badge(run.outcome)}</td></tr>
 <tr><th scope="row">Grader</th><td>${gradedBadge(graded)}</td></tr>
 <tr><th scope="row">Behaviour checks passed</th><td>${checksText(checks, r.grade.stages.behaviour.status !== 'not_run')}</td></tr>
+${r.grade.project ? `<tr><th scope="row">Project step</th><td>request: ${t(String(r.grade.project.request).replaceAll('_', ' '))}, regressions: ${t(String(r.grade.project.regressions).replaceAll('_', ' '))}</td></tr>` : ''}
 <tr><th scope="row">Tokens</th><td>${r.run.tokens === null ? 'n/a' : `${fmtNum(totalTokens(r))} (${fmtBreakdown(tokenBreakdown(r))})`}</td></tr>
 <tr><th scope="row">Token source</th><td>${tokenSourceCell(r)}</td></tr>
 <tr><th scope="row">Permissions</th><td>${permissionsCell(r)}</td></tr>

@@ -32,6 +32,8 @@ export interface ScenarioResult {
   refusedGrants?: RefusedGrant[];
   /** The spec's run trace, present when the runtime traced the run. `states` and `events` are provisional; nothing reads their inner shape. */
   trace?: RunTrace;
+  /** A project task's scenario: `request` (the step's own) or `regression` (an earlier one). Absent otherwise. */
+  set?: 'request' | 'regression';
   [key: string]: unknown;
 }
 
@@ -42,7 +44,12 @@ export interface Grade {
   scenarios: ScenarioResult[];
   /** Tolerated spellings the grader rewrote before the schema stage (the spec's `formatSpelling` notes); absent when there are none. */
   spelling?: { path: string; message: string }[];
+  /** A project task's two verdicts: the step's own scenarios (`request`) and the earlier ones still in force (`regressions`). Absent otherwise. */
+  project?: ProjectGrade;
 }
+
+export type SetStatus = 'pass' | 'fail' | 'not_run' | 'unsupported';
+export interface ProjectGrade { request: SetStatus; regressions: SetStatus }
 
 /** `commit` is the package's published `gitHead`, or null when absent. `dirty` is null for an installed package. */
 export interface RuntimeInfo { name: string; version: string; commit: string | null; dirty: boolean | null }
@@ -178,6 +185,8 @@ export interface RunInfo {
   verdict_inputs?: VerdictInputs;
   /** A repair run: the parent task and the broken variant the agent started from, or the list of variants whose faults it started from. Absent for an authoring run and in older records. */
   repair?: { of: string; broken: string | string[] };
+  /** A project run: the game and the step the agent was asked to make. Absent otherwise and in older records. */
+  project?: { game: string; step: string };
   /** True for a run started with `--calibration-run`: a study of an uncalibrated driver, not a result to publish. Absent otherwise and in older records. */
   calibration?: true;
   /** True for a run started with `--closed-book`: no skills and no spec site reachable. Absent otherwise and in older records. */
