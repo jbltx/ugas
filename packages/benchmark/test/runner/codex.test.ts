@@ -156,7 +156,7 @@ describe('the leak rule on wrapped commands', () => {
 describe('codex cost', () => {
   it('reads the tracked price table, each entry with a source and a date', () => {
     const t = loadPrices();
-    for (const p of t.models.values()) { expect(p.source).toMatch(/^https:\/\//); expect(p.as_of).toMatch(/^\d{4}-\d{2}-\d{2}$/); }
+    for (const p of t.models.values()) { expect(p.source).toMatch(/^(https:\/\/\S+|gateway)$/); expect(p.as_of).toMatch(/^\d{4}-\d{2}-\d{2}$/); }
     expect(priceRefusal(t, 'no-such-model')).toContain('no price for model no-such-model');
   });
 
