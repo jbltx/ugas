@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { Ajv } from 'ajv';
 import { parseAllDocuments } from 'yaml';
 import { VERSION, fileUrl } from '@ugas/spec';
+import { splitExpect } from '../src/grader/measure.ts';
 import { expectsFailing, listTasks, validateBreakJson, validateTaskJson } from '../src/task.ts';
 
 const tasksDir = fileURLToPath(new URL('../tasks/', import.meta.url));
@@ -48,7 +49,7 @@ describe('break.json format', () => {
 
 describe('tasks', () => {
   it('lists the ported tasks sorted by id', () => {
-    expect(tasks.map((t) => t.task.id)).toEqual(['arcade-taxi', 'area-blast', 'arena-brawler', 'boss-encounter', 'combo-finisher', 'elemental-ailments', 'fireball', 'flask-belt', 'healer', 'kitchen-rush', 'mage-duel', 'platformer-powerups', 'poison-dot', 'repair-boss-encounter-heal-halved-after-cleanse', 'repair-boss-encounter-mending-misbehaves', 'repair-boss-encounter-roar-ends-enrage', 'repair-boss-encounter-unruly-wrath', 'repair-elemental-ailments-burning-keeps-shock-bonus', 'repair-elemental-ailments-frost-and-flame', 'repair-flask-belt-hit-under-remedy-keeps-healing', 'repair-flask-belt-reeling-out-of-step', 'repair-kitchen-rush-served-pot-burns', 'repair-kitchen-rush-stove-and-hands', 'repair-tile-merge-combo-survives-spawn', 'repair-wanted-level-skips-heat-2', 'shield-absorb', 'stun-immunity', 'survival-crafting', 'tile-merge', 'wanted-level']);
+    expect(tasks.map((t) => t.task.id)).toEqual(['arcade-taxi', 'area-blast', 'arena-brawler', 'boss-encounter', 'combo-finisher', 'elemental-ailments', 'ember-hollow-01-dash-cooldown', 'ember-hollow-02-held-block', 'fireball', 'flask-belt', 'healer', 'kitchen-rush', 'mage-duel', 'platformer-powerups', 'poison-dot', 'repair-boss-encounter-heal-halved-after-cleanse', 'repair-boss-encounter-mending-misbehaves', 'repair-boss-encounter-roar-ends-enrage', 'repair-boss-encounter-unruly-wrath', 'repair-elemental-ailments-burning-keeps-shock-bonus', 'repair-elemental-ailments-frost-and-flame', 'repair-flask-belt-hit-under-remedy-keeps-healing', 'repair-flask-belt-reeling-out-of-step', 'repair-kitchen-rush-served-pot-burns', 'repair-kitchen-rush-stove-and-hands', 'repair-tile-merge-combo-survives-spawn', 'repair-wanted-level-skips-heat-2', 'shield-absorb', 'stun-immunity', 'survival-crafting', 'tile-merge', 'wanted-level']);
   });
 
   for (const t of tasks) {
@@ -69,7 +70,8 @@ describe('tasks', () => {
 
       it('every scenario validates against the core format and uses the task pack', () => {
         for (const { file, scenario } of t.scenarios) {
-          const ok = coreFormat(scenario);
+          // Range checks are the benchmark's own and are taken out before the runtime sees the scenario.
+          const ok = coreFormat({ ...scenario, expect: splitExpect(scenario.expect as unknown[])?.checks ?? scenario.expect });
           expect(ok, `${file}: ${JSON.stringify(coreFormat.errors)}`).toBe(true);
           expect(scenario.pack.name, file).toBe(t.task.pack);
         }
