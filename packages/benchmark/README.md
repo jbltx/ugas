@@ -51,12 +51,12 @@ games/<game-id>/
     reference/<pack>/entities/*.yaml   the game after this request
     scenarios/*.json            the request's hidden scenarios
     retire.json                 optional: { "retire": ["<scenario id>", ...] } earlier scenarios this request changes on purpose
-    step.json                   optional: "spec", "entities", "calculations" added to the game's
+    step.json                   optional: "spec", "entities", "calculations" added to the game's; "removeEntities" drops required entities
     alternatives/<alt-id>/<pack>/entities/*.yaml   optional: other honest answers
 tasks/<task-id>/task.json       id, title, difficulty, and "project": { "game": "<game-id>", "step": "<nn-slug>" }
 ```
 
-Before the agent starts, the runner copies the previous step's reference (the base for the first step) to `<workdir>/ugas/<pack>/` with the canary line taken out, as for a repair task. The prompt is the step's `brief.md` followed by the usual protocol lines. The required entities, spec sections and calculations are the game's and the step's together; a step entity replaces the game's of the same kind and name.
+Before the agent starts, the runner copies the previous step's reference (the base for the first step) to `<workdir>/ugas/<pack>/` with the canary line taken out, as for a repair task. The prompt is the step's `brief.md` followed by the usual protocol lines. The spec sections and calculations are the game's and the step's together. Required entities accumulate along the steps: the game's, then each `step.json` from the first step up to this one, a step entity replacing an earlier one of the same kind and name. A step that renames or drops an entity lists the old one in `"removeEntities": [{ "kind", "name" }]`, and later steps no longer require it; the loader refuses removing an entity that is not required at that point. No step folder may be named `base`.
 
 A step is graded on two sets of scenarios. The **request** set is the step's own scenarios. The **regression** set is the base scenarios and every earlier step's, less those a step retired and those a later step added again under the same id (the later one replaces the earlier). Each scenario result carries `set` (`request` or `regression`), and `grade.project` holds `{ "request", "regressions" }`, each `pass`, `fail`, `not_run` or `unsupported`. A run passes only when both pass. A run record carries `run.project` with the game and the step. Authoring and repair records do not change.
 
@@ -120,9 +120,9 @@ A scenario's `expect` list may end with range checks the benchmark evaluates its
 
 - `{ "measure": "value", "attribute", "at", "controller"? }`: the attribute's current value at time `at`, from the state after the last trace event at or before it (the initial state before any).
 - `{ "measure": "time_until", "attribute", "reaches", "from"?, "direction"?, "controller"? }`: the first time, from `from` (default 0), at which the current value is at most `reaches`, or at least it with `"direction": "up"`. Never reaching it fails.
-- `{ "measure": "count", "effect"?, "ability"?, "event"?, "controller"? }`: the number of trace events that match every given field. `event` is one of the trace's event names: `applied`, `executed`, `expired`, `removed`, `refreshed`, `merged`, `rejected` (effects), `activated`, `ended` (abilities) and `cue`.
+- `{ "measure": "count", "event", "effect"?, "ability"?, "controller"? }`: the number of trace events that match every given field. `event` is required, so a count of an effect's executions never also counts its `cue` events. `event` is one of the trace's event names: `applied`, `executed`, `expired`, `removed`, `refreshed`, `merged`, `rejected` (effects), `activated`, `ended` (abilities) and `cue`.
 
-`controller` is the scenario's controller id and is required for `value` and `time_until` when the scenario has several. Each result is appended to the scenario's `checks` as `{ "check": "measure", "index", "pass", "expected", "observed", "message" }`, with `index` its place in `expect`; a failed one fails the scenario, and the behaviour stage's failure line names the value measured and the range, such as `T01: measure 2: Health at 5 is 60, not within [45, 55]`. A scenario with no range check is stored exactly as the runtime gives it.
+`controller` is the scenario's controller id and is required for `value` and `time_until` when the scenario has several; with one controller it may only be that controller's name. A `controller` the scenario does not have fails the measure. A graded scenario with measures fails when the player gives no trace. Each result is appended to the scenario's `checks` as `{ "check": "measure", "index", "pass", "expected", "observed", "message" }`, with `index` its place in `expect`; a failed one fails the scenario, and the behaviour stage's failure line names the value measured and the range, such as `T01: measure 2: Health at 5 is 60, not within [45, 55]`. A scenario with no range check is stored exactly as the runtime gives it.
 
 
 ### Reading the work directory after a run

@@ -16,6 +16,9 @@ export interface GameScenario { file: string; scenario: { id: string; expect: un
 /** Game-wide (`game.json`) or per step (`step.json`): added to what the task requires. */
 export interface Requirements { spec?: string[]; entities?: EntityRequirement[]; calculations?: string[] }
 
+/** A `step.json`: its requirements, and the required entities it drops from those in force. */
+export interface StepRequirements extends Requirements { removeEntities?: EntityRequirement[] }
+
 export interface GameJson extends Requirements { id: string; title: string; pack: string; steps: string[] }
 
 export interface LoadedStep {
@@ -27,7 +30,7 @@ export interface LoadedStep {
   scenarios: GameScenario[];
   retire: string[];
   alternatives: { id: string; root: string }[];
-  requirements: Requirements;
+  requirements: StepRequirements;
 }
 
 export interface LoadedGame {
@@ -76,13 +79,35 @@ function requirements(json: Record<string, unknown>, path: string): Requirements
   return out;
 }
 
-/** The game's and the step's requirements together: lists joined, a step entity replacing the game's of the same kind and name. */
-export function mergeRequirements(game: Requirements, step: Requirements): Required<Requirements> {
-  const key = (e: EntityRequirement) => `${e.kind}\u0000${e.name}`;
-  const stepKeys = new Set((step.entities ?? []).map(key));
+const entityKey = (e: EntityRequirement) => `${e.kind}\u0000${e.name}`;
+
+/**
+ * The required entities in force after each step of `chain`: the game's, then each step's in order,
+ * a step entity replacing one of the same kind and name and `removeEntities` dropping one. Throws
+ * when a step removes an entity that is not required at that point.
+ */
+export function chainEntities(game: Requirements, chain: { id: string; requirements: StepRequirements }[]): EntityRequirement[] {
+  let entities = [...(game.entities ?? [])];
+  for (const step of chain) {
+    for (const e of step.requirements.removeEntities ?? []) {
+      if (!entities.some((x) => entityKey(x) === entityKey(e))) throw new GameError(`step "${step.id}": removes ${e.kind} "${e.name}", which is not required`);
+      entities = entities.filter((x) => entityKey(x) !== entityKey(e));
+    }
+    const added = new Set((step.requirements.entities ?? []).map(entityKey));
+    entities = [...entities.filter((e) => !added.has(entityKey(e))), ...(step.requirements.entities ?? [])];
+  }
+  return entities;
+}
+
+/**
+ * What step `chain.at(-1)` requires: the game's and that step's spec sections and calculations, and
+ * the required entities accumulated along the whole chain (see `chainEntities`).
+ */
+export function mergeRequirements(game: Requirements, chain: { id: string; requirements: StepRequirements }[]): Required<Requirements> {
+  const step = chain.at(-1)?.requirements ?? {};
   return {
     spec: [...new Set([...(game.spec ?? []), ...(step.spec ?? [])])],
-    entities: [...(game.entities ?? []).filter((e) => !stepKeys.has(key(e))), ...(step.entities ?? [])],
+    entities: chainEntities(game, chain),
     calculations: [...new Set([...(game.calculations ?? []), ...(step.calculations ?? [])])],
   };
 }
@@ -122,6 +147,7 @@ export function loadGame(dir: string): LoadedGame {
   if (typeof title !== 'string' || title === '') throw new GameError(`${path}: needs a title`);
   if (typeof pack !== 'string' || !/^[a-z0-9_-]+$/.test(pack)) throw new GameError(`${path}: needs a pack name`);
   if (!Array.isArray(steps) || steps.length === 0 || !steps.every((s) => typeof s === 'string' && SLUG.test(s))) throw new GameError(`${path}: "steps" must be a non-empty list of step folder names`);
+  if (steps.includes('base')) throw new GameError(`${path}: a step cannot be named "base", the label of the base scenarios`);
   if (new Set(steps).size !== steps.length) throw new GameError(`${path}: a step is listed twice`);
   for (const k of Object.keys(json)) if (!['id', 'title', 'pack', 'steps', 'spec', 'entities', 'calculations'].includes(k)) throw new GameError(`${path}: unknown field "${k}"`);
   const game: GameJson = { id, title, pack, steps: steps as string[], ...requirements(json, path) };
@@ -148,11 +174,16 @@ export function loadGame(dir: string): LoadedGame {
       for (const rid of retire) if (!known.has(rid)) throw new GameError(`${retirePath}: retires unknown scenario "${rid}"`);
     }
     const stepPath = join(sdir, 'step.json');
-    let reqs: Requirements = {};
+    let reqs: StepRequirements = {};
     if (isFile(stepPath)) {
       const sj = readJson(stepPath);
-      for (const k of Object.keys(sj)) if (!['spec', 'entities', 'calculations'].includes(k)) throw new GameError(`${stepPath}: unknown field "${k}"`);
+      for (const k of Object.keys(sj)) if (!['spec', 'entities', 'calculations', 'removeEntities'].includes(k)) throw new GameError(`${stepPath}: unknown field "${k}"`);
       reqs = requirements(sj, stepPath);
+      if (sj.removeEntities !== undefined) {
+        const ok = Array.isArray(sj.removeEntities) && sj.removeEntities.every((e) => typeof e?.kind === 'string' && typeof e?.name === 'string');
+        if (!ok) throw new GameError(`${stepPath}: "removeEntities" must be a list of { kind, name }`);
+        reqs.removeEntities = sj.removeEntities as EntityRequirement[];
+      }
     }
     const alternatives = subdirs(join(sdir, 'alternatives')).map((a) => {
       const root = join(sdir, 'alternatives', a);
@@ -162,6 +193,12 @@ export function loadGame(dir: string): LoadedGame {
     for (const s of own) known.add(s.scenario.id);
     return { id: stepId, dir: sdir, brief: readFileSync(briefPath, 'utf8'), reference, scenarios: own, retire, alternatives, requirements: reqs };
   });
+  // Refuses a step that removes an entity not required at that point.
+  try {
+    chainEntities(game, loaded);
+  } catch (error) {
+    throw new GameError(`${path}: ${(error as Error).message}`);
+  }
   return { dir: abs, game, base, scenarios, steps: loaded };
 }
 

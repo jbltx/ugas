@@ -201,7 +201,7 @@ function loadProject(abs: string, taskPath: string, own: ProjectTaskJson): Loade
  */
 export function stepTask(game: LoadedGame, stepId: string, meta?: { id: string; title: string; difficulty: Difficulty; dir: string }): LoadedTask {
   const plan = planStep(game, stepId);
-  const reqs = mergeRequirements(game.game, plan.step.requirements);
+  const reqs = mergeRequirements(game.game, game.steps.slice(0, game.steps.indexOf(plan.step) + 1));
   const { id, title, difficulty, dir } = meta ?? { id: `${game.game.id}-${stepId}`, title: game.game.title, difficulty: 'easy' as const, dir: plan.step.dir };
   const task: TaskJson = {
     id, title, difficulty, pack: game.game.pack, spec: reqs.spec, entities: reqs.entities,

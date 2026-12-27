@@ -58,8 +58,12 @@ function playScenario(player: ScenarioPlayer, dataDir: string, scenario: LoadedT
   const split = splitExpect(scenario.expect);
   if (split === null || split.measures.length === 0) return { result: stableScenario(player.play(dataDir, scenario, calculations)), measureFailures: [] };
   const result = stableScenario(player.play(dataDir, { ...scenario, expect: split.checks }, calculations));
-  if (result.status !== 'graded' || !result.trace) return { result, measureFailures: [] };
-  const measured = measureChecks(split.measures, split.checks.length, result.trace);
+  if (result.status !== 'graded') return { result, measureFailures: [] };
+  if (!result.trace) {
+    const line = `${result.scenario}: the player gave no trace, so its ${split.measures.length} measure(s) cannot be taken`;
+    return { result: { ...result, pass: false }, measureFailures: [line] };
+  }
+  const measured = measureChecks(split.measures, split.checks.length, result.trace, scenario.pack?.controller);
   const measureFailures = measured.filter((m) => !m.pass).map((m) => `${result.scenario}: measure ${m.index}: ${m.message}`);
   return { result: { ...result, pass: result.pass && measureFailures.length === 0, checks: [...result.checks, ...measured] }, measureFailures };
 }

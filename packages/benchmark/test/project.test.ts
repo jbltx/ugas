@@ -78,6 +78,23 @@ describe('project task loader', () => {
   it('refuses to retire an unknown scenario', () => {
     expect(broken((d) => writeFileSync(join(game(d), 'steps/02-sharper-thorns/retire.json'), '{ "retire": ["Z99-nothing"] }'))).toThrow(/retires unknown scenario "Z99-nothing"/);
   });
+  it('accumulates required entities along the steps and lets a step remove one', () => {
+    expect(step2.task.entities.map((e) => e.name)).toEqual(['GardenerAttributes', 'GE_Thorns', 'GC_Gardener', 'GE_HealingHerb']);
+    const dir = tmp();
+    cpSync(fixture, dir, { recursive: true });
+    writeFileSync(join(game(dir), 'steps/02-sharper-thorns/step.json'), JSON.stringify({ removeEntities: [{ kind: 'gameplay_effect', name: 'GE_Thorns' }] }));
+    const t = loadTask(join(dir, 'tasks', 'herb-garden-02-sharper-thorns'));
+    expect(t.task.entities.map((e) => e.name)).toEqual(['GardenerAttributes', 'GC_Gardener', 'GE_HealingHerb']);
+  });
+  it('refuses removing an entity that is not required', () => {
+    expect(broken((d) => writeFileSync(join(game(d), 'steps/02-sharper-thorns/step.json'), JSON.stringify({ removeEntities: [{ kind: 'gameplay_effect', name: 'GE_Nope' }] })))).toThrow(/removes gameplay_effect "GE_Nope", which is not required/);
+  });
+  it('refuses a step named base', () => {
+    expect(broken((d) => {
+      const p = join(game(d), 'game.json');
+      writeFileSync(p, JSON.stringify({ ...JSON.parse(readFileSync(p, 'utf8')), steps: ['01-healing-herb', 'base'] }));
+    })).toThrow(/cannot be named "base"/);
+  });
   it('refuses a malformed measure', () => {
     expect(broken((d) => {
       const p = join(game(d), 'scenarios/T01-thorns.json');
@@ -154,6 +171,13 @@ describe('project seeding and runs', () => {
     expect(validateResult(record), JSON.stringify(validateResult.errors)).toBe(true);
   });
 
+  it('a scenario with measures fails when the player gives no trace', () => {
+    const noTrace = { ...player, play: (...a: Parameters<typeof player.play>) => ({ ...player.play(...a), trace: undefined }) };
+    const record = gradeSolution({ task: step2, solutionRoot: step2.reference, solution: 'reference', player: noTrace });
+    expect(record.grade.pass).toBe(false);
+    expect(record.grade.stages.behaviour.failures).toContain('T01-thorns: the player gave no trace, so its 1 measure(s) cannot be taken');
+  });
+
   it('grading twice gives identical grade bytes', () => {
     const a = gradeSolution({ task: step2, solutionRoot: step2.reference, solution: 'reference', player });
     const b = gradeSolution({ task: step2, solutionRoot: step2.reference, solution: 'reference', player });
@@ -195,13 +219,20 @@ describe('measures', () => {
 
   it('count: matching trace events, by controller in a multi-controller trace', () => {
     expect(measure(m({ measure: 'count', effect: 'GE_A', event: 'executed', between: [2, 2] }), single).observed).toBe(2);
-    expect(measure(m({ measure: 'count', ability: 'GA_B', between: [0, 0] }), single)).toEqual({ observed: 1, message: 'count of GA_B events is 1, not within [0, 0]' });
-    expect(measure(m({ measure: 'count', controller: 'b', effect: 'GE_A', between: [1, 1] }), multi).observed).toBe(1);
+    expect(measure(m({ measure: 'count', event: 'activated', ability: 'GA_B', between: [0, 0] }), single)).toEqual({ observed: 1, message: 'count of activated GA_B events is 1, not within [0, 0]' });
+    expect(measure(m({ measure: 'count', controller: 'b', event: 'applied', effect: 'GE_A', between: [1, 1] }), multi).observed).toBe(1);
+  });
+
+  it('fails a measure naming a controller the scenario does not have', () => {
+    expect(measure(m({ measure: 'count', controller: 'c', event: 'applied', between: [0, 0] }), multi).message).toMatch(/no controller "c" in the scenario/);
+    expect(measure(m({ measure: 'value', controller: 'GC_Typo', attribute: 'Health', at: 0, between: [100, 100] }), single, 'GC_Gardener').message).toMatch(/no controller "GC_Typo".*one controller \(GC_Gardener\)/);
+    expect(measure(m({ measure: 'value', controller: 'GC_Gardener', attribute: 'Health', at: 0, between: [100, 100] }), single, 'GC_Gardener').message).toBeNull();
   });
 
   it('refuses malformed entries and measures before a runtime check', () => {
     expect(measureProblem({ measure: 'average', between: [0, 1] })).toMatch(/unknown measure/);
-    expect(measureProblem({ measure: 'count', between: [0, 1] })).toMatch(/needs "effect"/);
+    expect(measureProblem({ measure: 'count', between: [0, 1] })).toMatch(/missing "event"/);
+    expect(measureProblem({ measure: 'count', effect: 'GE_A', between: [0, 1] })).toMatch(/missing "event"/);
     expect(measureProblem({ measure: 'count', event: 'exploded', between: [0, 1] })).toMatch(/unknown event/);
     expect(measureProblem({ measure: 'value', attribute: 'Health', between: [0, 1] })).toMatch(/missing "at"/);
     expect(measureProblem({ measure: 'value', attribute: 'Health', at: 1, between: [0, 1], extra: 1 })).toMatch(/unknown field/);

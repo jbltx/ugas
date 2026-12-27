@@ -25,7 +25,7 @@ export interface Measure {
 const KEYS: Record<MeasureKind, { required: string[]; optional: string[] }> = {
   value: { required: ['attribute', 'at'], optional: ['controller'] },
   time_until: { required: ['attribute', 'reaches'], optional: ['controller', 'from', 'direction'] },
-  count: { required: [], optional: ['controller', 'effect', 'ability', 'event'] },
+  count: { required: ['event'], optional: ['controller', 'effect', 'ability'] },
 };
 
 export const isMeasure = (entry: unknown): boolean => typeof entry === 'object' && entry !== null && !Array.isArray(entry) && 'measure' in entry;
@@ -48,7 +48,6 @@ export function measureProblem(entry: unknown): string | null {
   for (const k of ['at', 'reaches', 'from']) if (k in m && !finite(m[k])) return `${kind}: "${k}" must be a number`;
   if ('direction' in m && m.direction !== 'up' && m.direction !== 'down') return `${kind}: "direction" must be "up" or "down"`;
   if ('event' in m && !(COUNT_EVENTS as readonly string[]).includes(m.event as string)) return `${kind}: unknown event "${String(m.event)}"`;
-  if (kind === 'count' && !('effect' in m || 'ability' in m || 'event' in m)) return 'count: needs "effect", "ability" or "event"';
   return null;
 }
 
@@ -72,6 +71,17 @@ function currentOf(state: unknown): Record<string, unknown> | null {
  * The controller's state over time: its initial state at 0, then the state after every event. One
  * controller traces `initial` and `state`; several trace `initial_states` and `states` by id.
  */
+/** Why `controller` does not name a controller of the trace, or null. `single` is the one controller's name, when known. */
+function controllerProblem(trace: RunTrace, controller: string | undefined, single: string | undefined): string | null {
+  if (controller === undefined) return null;
+  if ('initial_states' in trace) {
+    const ids = Object.keys((trace.initial_states as Record<string, unknown> | undefined) ?? {});
+    return ids.includes(controller) ? null : `no controller "${controller}" in the scenario (it has ${ids.join(', ')})`;
+  }
+  if (controller === single) return null;
+  return `no controller "${controller}" in the scenario: it has one controller${single === undefined ? '' : ` (${single})`}, so leave out "controller"`;
+}
+
 function frames(trace: RunTrace, controller: string | undefined): Frame[] | string {
   const multi = 'initial_states' in trace;
   if (multi && controller === undefined) return 'the scenario has several controllers: name one with "controller"';
@@ -102,8 +112,10 @@ const range = ([lo, hi]: [number, number]) => `[${lo}, ${hi}]`;
 const on = (m: Measure) => (m.controller === undefined ? '' : ` on ${m.controller}`);
 
 /** Measures one entry on a trace: the observed number (null when it cannot be measured) and its failure text, if any. */
-export function measure(m: Measure, trace: RunTrace): { observed: number | null; message: string | null } {
+export function measure(m: Measure, trace: RunTrace, single?: string): { observed: number | null; message: string | null } {
   const fail = (observed: number | null, why: string) => ({ observed, message: why });
+  const bad = controllerProblem(trace, m.controller, single);
+  if (bad !== null) return fail(null, `${m.measure}: ${bad}`);
   if (m.measure === 'count') {
     const n = (trace.events as TraceEvent[]).filter((e) =>
       (m.event === undefined || e?.event === m.event)
@@ -132,9 +144,9 @@ export function measure(m: Measure, trace: RunTrace): { observed: number | null;
 }
 
 /** The check results of the measures, indexed after the runtime's checks as they stand in `expect`. */
-export function measureChecks(measures: Measure[], firstIndex: number, trace: RunTrace): (CheckResult & { message: string | null })[] {
+export function measureChecks(measures: Measure[], firstIndex: number, trace: RunTrace, single?: string): (CheckResult & { message: string | null })[] {
   return measures.map((m, i) => {
-    const { observed, message } = measure(m, trace);
+    const { observed, message } = measure(m, trace, single);
     return { index: firstIndex + i, check: 'measure', pass: message === null, expected: m, observed, message };
   });
 }
