@@ -96,7 +96,7 @@ const WRITES = 'Each agent gets a short brief and writes the rules of a small ga
 const REPAIRS = 'Each agent gets a bug report and the rules of a small game with a fault, as UGAS entity files, and fixes them.';
 const ALSO_REPAIRS = 'In a repair task it gets a bug report and files with a fault instead, and fixes them.';
 const PROJECTS = 'In a project task it gets one request to change a small game that already works, and must not break what worked before.';
-const GRADES = 'A grader checks the files, then plays hidden scenarios against them in a headless runtime to see whether the game behaves as the brief asked. Every run shows what the agent did, what it wrote and what it cost.';
+const GRADES = 'A grader checks the files, then plays hidden scenarios against them in a headless runtime to see whether the game behaves as asked. Every run shows what the agent did, what it wrote and what it cost.';
 
 /**
  * The question the report answers and the paragraph under it. They name repair only when the data holds

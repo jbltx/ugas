@@ -164,6 +164,10 @@ tbody th { font-weight: 600; }
 .matrix td { min-width: 13rem; }
 .matrix th { max-width: 22rem; }
 .matrix th[scope="row"] { min-width: 9rem; }
+/* A game's steps: natural column widths, short numbers kept on one line. */
+.game td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.game td:first-of-type { white-space: normal; min-width: 10rem; }
+.game th[scope] { max-width: 16rem; }
 .chip { display: block; padding: 0.3rem 0.4rem; margin: -0.3rem -0.4rem; border-radius: var(--radius); text-decoration: none; color: var(--ink); }
 .chip + .chip { margin-top: 0.3rem; }
 .chip-n { color: var(--muted); font-size: var(--text-xs); }
@@ -395,6 +399,16 @@ pre.clip { max-height: 14rem; overflow: auto; }
   .board td { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); column-gap: 0.75rem; }
   .board td::before { content: attr(data-label); color: var(--muted); font-size: var(--text-xs); grid-row: span 4; }
   .board .big { font-size: var(--text-xl); }
+  /* A game's steps the same way: the step heads its group, each cell under the name of its column. */
+  .game thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .game, .game caption, .game tbody, .game tr, .game th, .game td { display: block; }
+  .game caption { position: static; max-inline-size: none; }
+  .game tr { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+  .game th, .game td { border: 0; padding: 0.2rem 0.75rem; min-width: 0; max-width: none; white-space: normal; }
+  .game th[scope="rowgroup"] { padding-top: 0.75rem; border-top: 2px solid var(--ink); }
+  .game td { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); column-gap: 0.75rem; }
+  .game td::before { content: attr(data-label); color: var(--muted); font-size: var(--text-xs); }
+  .game td.empty { display: none; }
 }
 @media print {
   .top nav, .toc, .skip, .pane-col, .call-open, html.js & .scrub { display: none; }

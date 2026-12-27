@@ -449,15 +449,15 @@ export function projectLines(report: Report, base = ''): string {
 }
 
 const projectHead = (first: string) => `<thead><tr><th scope="col">${first}</th><th scope="col">${COLUMNS.config}</th><th scope="col">${COLUMNS.passed}</th><th scope="col">${COLUMNS.pass_rate}</th><th scope="col">Request done</th><th scope="col">Nothing broken</th><th scope="col">${COLUMNS.cost}</th><th scope="col">${COLUMNS.time}</th><th scope="col">${COLUMNS.tokens}</th></tr></thead>`;
-const projectCells = (e: ProjectEntry) => `<td>${configHtml(e)}</td><td>${e.text.passed_graded}</td><td>${e.text.pass_rate}</td><td>${e.text.request}</td><td>${e.text.regressions}</td><td>${e.text.median_cost}</td><td>${e.text.median_time}</td><td>${e.text.median_tokens}</td>`;
+const projectCells = (e: ProjectEntry) => `<td data-label="${COLUMNS.config}">${configHtml(e)}</td><td data-label="${COLUMNS.passed}">${e.text.passed_graded}</td><td data-label="${COLUMNS.pass_rate}">${e.text.pass_rate}</td><td data-label="Request done">${e.text.request}</td><td data-label="Nothing broken">${e.text.regressions}</td><td data-label="${COLUMNS.cost}">${e.text.median_cost}</td><td data-label="${COLUMNS.time}">${e.text.median_time}</td><td data-label="${COLUMNS.tokens}">${e.text.median_tokens}</td>`;
 
 /** A game's section of the index: its steps in order, one row per model, then the whole game per model. */
 export function gameSection(ctx: PageContext, g: ProjectReport, n: number, taskSlugs: Map<string, string>, runsOf: Map<string, string[]>, runsBySlug: Map<string, RunSummary>): string {
   const chips = (task: string, id: string) => (runsOf.get(pairKey(task, id)) ?? []).map((slug) => { const r = runsBySlug.get(slug)!; return `<a class="chip" href="runs/${slug}.html">${badge(r.outcome)}</a>`; }).join('');
-  const steps = g.steps.map((s) => s.entries.map((e, i) => `<tr>${i === 0 ? `<th scope="rowgroup" rowspan="${s.entries.length}"><a href="tasks/${taskSlugs.get(s.task)}.html">${t(s.step)}</a></th>` : ''}${projectCells(e)}<td>${chips(s.task, e.config_id)}</td></tr>`).join('\n')).join('\n');
-  const totals = g.totals.map((e) => `<tr><th scope="row">all ${g.steps.length} steps</th>${projectCells(e)}<td></td></tr>`).join('\n');
+  const steps = g.steps.map((s) => s.entries.map((e, i) => `<tr>${i === 0 ? `<th scope="rowgroup" rowspan="${s.entries.length}"><a href="tasks/${taskSlugs.get(s.task)}.html">${t(s.step)}</a></th>` : ''}${projectCells(e)}<td data-label="Runs">${chips(s.task, e.config_id)}</td></tr>`).join('\n')).join('\n');
+  const totals = g.totals.map((e) => `<tr><th scope="row">all ${g.steps.length} steps</th>${projectCells(e)}<td class="empty"></td></tr>`).join('\n');
   return `<h3 id="game-${n}">${t(g.game)}</h3>
-${g.title === null ? '' : `<p>${t(g.title)}</p>\n`}<div class="scroll" data-label="${esc(`Steps of ${bound(g.game, 80)}`)}"><table class="matrix">
+${g.title === null ? '' : `<p>${t(g.title)}</p>\n`}<div class="scroll" data-label="${esc(`Steps of ${bound(g.game, 80)}`)}"><table class="game">
 ${caption(ctx, 'Each step of the game in order, for each model and agent: steps passed, request done and nothing broken, with the median cost, time and tokens of a step. Each square links to its run.')}
 ${projectHead('Step').replace('</tr></thead>', '<th scope="col">Runs</th></tr></thead>')}
 <tbody>
