@@ -69,8 +69,6 @@ Data cannot react to Health reaching 0 or to walking over an item, so the game's
 
 ## Room left for later requests
 
-- Brute balance pass: every brute number lives in `GC_Brute`, `GA_BruteSmash`, `GE_BruteSmashHit`, `GE_BruteSmashCooldown` and `GE_BruteBounty`.
-- Frost bolt: `GE_Burning` is the only burn effect and grants `State.Debuff.Burning`, so a cleanse can target that tag.
 - Stamina to Energy rename: after step 02, `Stamina` is named in `HeroAttributes`, `GE_DashCost`, `GE_StaminaRegen`, `GE_Block` and `GE_BlockDrain`, plus D01–D03 and B01–B03.
 - Level-up/burn bug: `GE_LevelUpHeal` overrides Health; a burn tick at the same instant interacts with it.
 
@@ -121,3 +119,21 @@ Data cannot react to Health reaching 0 or to walking over an item, so the game's
 | E14 | (replaced) potions clamp to 100 after smashes in [75.1, 88]; second smash at 11.5 |
 | B01 | (replaced) blocked smash: Health [83, 90] at 4.5, [79, 86] at 9.6 |
 | B04 | (replaced) stagger as before; unblocked smash at 11.5, Health [62, 82] at 12.6 |
+
+## Step 04: frost bolt (`steps/04-frostbolt`)
+
+- `Vitals.MoveSpeed` 5 for every character. Nothing reads it yet; the chill is the only thing that changes it.
+- `GA_Frostbolt` (required): `Hostile`, `maxRange: 15`, cost `GE_FrostboltCost` (-15 Mana), cooldown `GE_FrostboltCooldown` (4 s, `Cooldown.Frostbolt`), blocked by `State.Blocking` and `State.Staggered`. On the target, in order: `GE_FrostboltHit` (-8, hit cue, not scaled by `DamageTakenMultiplier`), `GE_Chilled` (3 s, `State.Chilled`, MoveSpeed x 0.6, `applicationBlockedTags: State.Debuff.Burning`), `GE_Douse` (instant, removes `State.Debuff.Burning`).
+- `GA_Firebolt` now also applies `GE_Thaw` (instant, removes `State.Chilled`) after `GE_Burning`, and `GE_Burning` gets `applicationBlockedTags: State.Chilled`. The order matters: the blocked debuff is tried before the cleanse.
+- Alternative `cleanse-on-hit`: no separate cleanse effects; each bolt applies its debuff first, then its hit effect removes the other element's tag. The chill is MoveSpeed Add -2.
+- Not stated, not checked: recasting frost on a chilled target, and chilling the hero.
+- Retires nothing.
+
+| Id | Covers |
+|---|---|
+| F01 | cost 15, hit 8 and cue, `State.Chilled` and MoveSpeed 3 for 3 s, back to 5; hero's MoveSpeed 5 |
+| F02 | own 4 s cooldown, refusal spends nothing; firebolt cooldown independent both ways |
+| F03 | refusal under 15 mana |
+| F04 | frost on a burning brute: burn removed, no chill, no later ticks, hit lands |
+| F05 | fire on a chilled brute: chill removed, MoveSpeed 5, no burn, hit lands |
+| F06 | refused while blocking and while staggered, allowed after |

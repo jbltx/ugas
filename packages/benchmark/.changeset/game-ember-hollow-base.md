@@ -2,4 +2,4 @@
 "ugas-benchmark": patch
 ---
 
-Add the first project, `games/ember-hollow`: a small action game pack (hero combo, dash, firebolt with a burn, grunt and brute, XP and levels, potions) with fifteen hidden scenarios, and its first two requests as project tasks: `ember-hollow-01-dash-cooldown` (a 2 s dash cooldown and a 1 s stamina regeneration pause after a spend) and `ember-hollow-02-held-block` (a held block that halves damage, drains stamina and can be staggered).
+Add the first project, `games/ember-hollow`: a small action game pack (hero combo, dash, firebolt with a burn, grunt and brute, XP and levels, potions) with fifteen hidden scenarios, and its first four requests as project tasks: `ember-hollow-01-dash-cooldown` (a 2 s dash cooldown and a 1 s stamina regeneration pause after a spend), `ember-hollow-02-held-block` (a held block that halves damage, drains stamina and can be staggered; the game cancels it on release and when stamina runs out), `ember-hollow-03-brute-balance` (a loose balance pass graded with range checks: hits survived and time to kill) and `ember-hollow-04-frostbolt` (a frost bolt that slows, and frost and fire cancelling each other).
