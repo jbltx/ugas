@@ -28,7 +28,7 @@ function copyTree(from: string, to: string, files: string[], rel: string): void 
 }
 
 /**
- * Copies a repair or project task's seed pack (for a project task, the previous step's reference or the game's base) to `<workdir>/ugas/<pack>/`, without the canary line. Returns the
+ * Copies a repair or project task's seed pack (for a project task, the step's own seed, the previous step's reference or the game's base) to `<workdir>/ugas/<pack>/`, without the canary line. Returns the
  * files written, relative to `<workdir>/ugas/`; empty for an authoring task, which starts empty.
  */
 export function seedWorkdir(task: LoadedTask, workdir: string): string[] {

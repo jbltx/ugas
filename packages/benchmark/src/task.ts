@@ -107,7 +107,7 @@ export interface LoadedTask {
    * are the variants' one differing files laid over it.
    */
   repair?: RepairOf & { seed: string; faults?: SeedFault[] };
-  /** Set for a project task: `seed` is the root copied first (the previous step's reference, or the game's base), `prev` names it. */
+  /** Set for a project task: `seed` is the root copied first (the step's own `seed/`, the previous step's reference, or the game's base), `prev` names it. */
   project?: ProjectOf & { seed: string; prev: string };
 }
 
@@ -214,7 +214,7 @@ export function stepTask(game: LoadedGame, stepId: string, meta?: { id: string; 
   ];
   return {
     dir, task, brief: plan.step.brief, scenarios, reference: plan.step.reference, breaks: [],
-    project: { game: game.game.id, step: stepId, seed: plan.seed, prev: index === 0 ? 'base' : game.game.steps[index - 1]! },
+    project: { game: game.game.id, step: stepId, seed: plan.seed, prev: plan.step.seed !== undefined ? `steps/${stepId}/seed` : index === 0 ? 'base' : `steps/${game.game.steps[index - 1]!}/reference` },
   };
 }
 
@@ -290,7 +290,7 @@ export function repairLine(t: LoadedTask): string | null {
 export function projectLine(t: LoadedTask): string | null {
   if (!t.project) return null;
   const { game, step, prev } = t.project;
-  return `${t.task.id}: step ${step} of game ${game}, seeded from ${prev === 'base' ? 'base' : `steps/${prev}/reference`}`;
+  return `${t.task.id}: step ${step} of game ${game}, seeded from ${prev}`;
 }
 
 export function loadTask(dir: string): LoadedTask {

@@ -104,7 +104,9 @@ describe('repair task', () => {
 
   it('keeps every authoring prompt as the brief file byte for byte, then the fixed suffix', () => {
     for (const t of tasks.filter((x) => x.repair === undefined)) {
-      expect(buildPrompt(t.brief), t.task.id).toBe(readFileSync(join(t.dir, 'brief.md'), 'utf8') + promptSuffix());
+      // A project task's brief is its step's.
+      const brief = t.project ? join(t.reference, '..', 'brief.md') : join(t.dir, 'brief.md');
+      expect(buildPrompt(t.brief), t.task.id).toBe(readFileSync(brief, 'utf8') + promptSuffix());
     }
   });
 
