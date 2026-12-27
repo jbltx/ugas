@@ -10,6 +10,7 @@ import { connect, isIP, type Socket } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import type { Duplex } from 'node:stream';
 import { trackCloser } from './interrupt.ts';
+import { GATEWAY_PLACEHOLDER } from './gateway.ts';
 import { addressProblem, allowed, capContacts, ContactTally, recordedHost, type AllowList, type ProxyLogEntry } from './network.ts';
 import type { NetworkContact } from '../result.ts';
 
@@ -18,6 +19,8 @@ export interface ProxyTimers { set(fn: () => void, ms: number): unknown; clear(h
 
 export interface ProxyOptions {
   allow: Pick<AllowList, 'entries'>;
+  /** Host names the log and record show as `<gateway>`, never by name (the codex driver's private gateway). */
+  hide?: readonly string[];
   /** Tunnels open at once; one more is refused with 503. */
   maxTunnels?: number;
   /** Name lookups pending at once, counted per request until the lookup settles; one more is refused with 503. */
@@ -408,18 +411,24 @@ export async function startProxy(o: ProxyOptions): Promise<RunProxy> {
   /** The client's request head is read: its header deadline no longer applies. */
   const headRead = (sock: Duplex): void => { headerDeadline.get(sock)?.(); headerDeadline.delete(sock); };
 
+  /** `recordedHost`, except a hidden host (in any case, or inside a malformed target) shows as `<gateway>`. */
+  const shownHost = (raw: string): string => {
+    const h = raw.toLowerCase();
+    return (o.hide ?? []).some((x) => h.includes(x.toLowerCase())) ? GATEWAY_PLACEHOLDER : recordedHost(raw);
+  };
+
   const onConnect = (req: IncomingMessage, sock: Duplex, head: Buffer): void => {
     headRead(sock);
     const m = TARGET.exec(req.url ?? '');
     if (m === null) {
       const raw = (req.url ?? '').replace(/:[0-9]*$/, '');
-      note(raw === '' ? '<invalid>' : recordedHost(raw), null, 'refused', 'malformed CONNECT target');
+      note(raw === '' ? '<invalid>' : shownHost(raw), null, 'refused', 'malformed CONNECT target');
       refuse(sock, 400, 'malformed CONNECT target: host:port expected');
       return;
     }
     const host = m[1]!.toLowerCase();
     const port = Number(m[2]);
-    const shown = recordedHost(host);
+    const shown = shownHost(host);
     const recPort = port <= 65535 ? port : null;
     if (isIP(host) !== 0 || shown === '<ip literal>') { note(shown, recPort, 'refused', 'IP literal'); refuse(sock, 403, 'refused: IP literals are not allowed, only listed host names'); return; }
     if (!allowed(o.allow, host, port)) { note(shown, recPort, 'refused', 'not on the allow list'); refuse(sock, 403, `refused: ${host}:${port} is not on the allow list`); return; }

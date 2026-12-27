@@ -13,7 +13,8 @@ import { VERSION } from '@ugas/spec';
 import { PINNED_VERSION } from './protocol.ts';
 import { checkPythonEnv, envBin, envPython, pythonEnvDir, type EnvCheck } from './python-env.ts';
 import { authVarsPresent, AUTH_VARS, CODEX_AUTH_VAR } from './guard.ts';
-import { adminConfigRefusal, CODEX_ADMIN_DIR, CODEX_CALIBRATED, CALIBRATION_FLAG, loadPrices, parseCodexVersion, PRICES_FILE } from './codex.ts';
+import { adminConfigRefusal, CODEX_ADMIN_DIR, CODEX_CALIBRATED, CALIBRATION_FLAG, loadPrices, parseCodexVersion, PRICES_FILE, type PriceTable } from './codex.ts';
+import { GATEWAY_FLAG, GATEWAY_PLACEHOLDER, GATEWAY_URL_VAR, parseGatewayUrl } from './gateway.ts';
 import { CODEX_NETWORK_FILE } from './network.ts';
 import { listSkills } from './skills.ts';
 import { BUILTINS_FILE, builtinsFor, collisions, loadBuiltins, noEntryMessage } from './builtins.ts';
@@ -49,7 +50,7 @@ const stopped = (name: string, reason: string): PreflightItem => ({ name, ok: fa
  * environment passed, must be the environment's own, and is started by its path. `python` overrides
  * the interpreter and `checkEnv` the lock check (tests).
  */
-export async function preflight(options: { driver?: 'claude-code' | 'codex'; codexBin?: string; adminDir?: string; claudeBin?: string; python?: string; pythonEnv?: string; checkEnv?: () => EnvCheck; skillsDir?: string | null; noSkills?: boolean; closedBook?: boolean; skillsLock?: string; builtinsFile?: string; runsDir?: string; fetchImpl?: typeof fetch; protect?: string[]; platform?: NodeJS.Platform; network?: NetworkMode } = {}): Promise<PreflightItem[]> {
+export async function preflight(options: { driver?: 'claude-code' | 'codex'; codexBin?: string; adminDir?: string; claudeBin?: string; python?: string; pythonEnv?: string; checkEnv?: () => EnvCheck; skillsDir?: string | null; noSkills?: boolean; closedBook?: boolean; skillsLock?: string; builtinsFile?: string; runsDir?: string; fetchImpl?: typeof fetch; protect?: string[]; platform?: NodeJS.Platform; network?: NetworkMode; gateway?: boolean; models?: string[] } = {}): Promise<PreflightItem[]> {
   const items: PreflightItem[] = [];
   const envDir = options.pythonEnv ?? pythonEnvDir();
 
@@ -66,8 +67,10 @@ export async function preflight(options: { driver?: 'claude-code' | 'codex'; cod
   const forbidden = [envDir, ...(options.runsDir ? [options.runsDir] : [])];
   const codex = options.driver === 'codex';
   let agentBin: string | null = null;
-  if (codex) agentBin = await codexItems(items, options.codexBin ?? 'codex', forbidden, options.adminDir ?? CODEX_ADMIN_DIR);
-  else {
+  if (codex) {
+    agentBin = await codexItems(items, options.codexBin ?? 'codex', forbidden, options.adminDir ?? CODEX_ADMIN_DIR);
+    if (options.gateway === true) items.push(...gatewayItems(process.env, options.models ?? []));
+  } else {
     let claude: { ok: boolean; out: string };
     try { agentBin = resolveAgentBin(options.claudeBin ?? 'claude', process.env.PATH, forbidden); claude = await runIn(agentBin, ['--version'], null, forbidden); } catch (e) { claude = { ok: false, out: (e as Error).message }; }
     items.push({ name: 'claude binary', ok: claude.ok, detail: claude.ok ? claude.out.split('\n')[0]! : `not usable: ${claude.out.split('\n').pop()}` });
@@ -196,6 +199,29 @@ export async function preflight(options: { driver?: 'claude-code' | 'codex'; cod
     items.push({ name: 'runs dir', ok: found === null, detail: found === null ? `${options.runsDir}: no instruction, settings or MCP file above it` : `${options.runsDir} is below ${found}, which the agent would load` });
   }
   return items;
+}
+
+/**
+ * The `--gateway` items: the URL variable (set or not, by name only), whether it is a plain https URL, and whether
+ * each model given has a price. Never the URL or any part of it.
+ */
+export function gatewayItems(env: NodeJS.ProcessEnv, models: readonly string[], pricesPath?: string): PreflightItem[] {
+  const out: PreflightItem[] = [];
+  const raw = env[GATEWAY_URL_VAR];
+  const set = raw !== undefined && raw !== '';
+  out.push({ name: 'gateway URL variable', ok: set, detail: set ? `${GATEWAY_URL_VAR} is set (value not shown)` : `${GATEWAY_URL_VAR} is not set` });
+  const g = parseGatewayUrl(raw);
+  out.push({ name: 'gateway URL https', ok: typeof g !== 'string', detail: typeof g === 'string' ? g : `${GATEWAY_URL_VAR} is a plain https URL; recorded as ${GATEWAY_PLACEHOLDER}` });
+  if (models.length > 0) {
+    let table: PriceTable | null = null;
+    let why = '';
+    try { table = loadPrices(pricesPath); } catch (e) { why = (e as Error).message; }
+    for (const m of models) {
+      const ok = table !== null && table.models.has(m);
+      out.push({ name: `gateway price ${m}`, ok, detail: ok ? `priced (source ${table!.models.get(m)!.source})` : table === null ? `cannot read the price table: ${why}` : `no price in ${PRICES_FILE}; run pnpm bench prices ${GATEWAY_FLAG} --model ${m}` });
+    }
+  }
+  return out;
 }
 
 /** The codex driver's items: its binary, the flags the runner passes, its price table, its authentication variable, no admin config, the calibration state. */

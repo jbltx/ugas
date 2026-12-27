@@ -13,6 +13,7 @@ import { seedWorkdir } from './seed.ts';
 import { buildPrompt, PROTOCOL, promptSuffix, schemaVersions, sha256 } from './protocol.ts';
 import { copyOutput } from './output.ts';
 import { writeAtomic } from './files.ts';
+import { filesHoldingHidden, GATEWAY_LEAK, holdsHidden, removeFiles } from './gateway.ts';
 import { ARCHIVE_DIR, RECORD_FILE, SNAPSHOT_PREFIX } from './layout.ts';
 import { hashTree, installSkills } from './skills.ts';
 import { driverFolders } from './folders.ts';
@@ -353,6 +354,7 @@ export async function runOne(input: RunOneInput): Promise<ResultRecord> {
     transcript: info.transcript,
     ...(task.repair ? { repair: { of: task.repair.of, broken: Array.isArray(task.repair.broken) ? [...task.repair.broken] : task.repair.broken } } : {}),
     ...(task.project ? { project: { game: task.project.game, step: task.project.step } } : {}),
+    ...(driver.provider !== undefined ? { provider: driver.provider } : {}),
     ...(input.calibration === true ? { calibration: true as const } : {}),
     ...(input.closedBook === true ? { closed_book: true as const } : {}),
     ...(input.builds ? { builds: input.builds } : {}),
@@ -379,8 +381,24 @@ export async function runOne(input: RunOneInput): Promise<ResultRecord> {
   dropInvalidRunFields(record, notes);
   record.run.error = [info.error, ...(notes.length > 0 ? [`runner: ${notes.join('; ')}`] : [])].filter((x): x is string => x !== null).join('; ') || null;
   record = ensureValid(record, task, input);
+  record = guardHidden(record, driver.hiddenStrings ?? [], input.runDir, task, input);
   writeAtomic(join(input.runDir, RECORD_FILE), stableStringify(record));
   return record;
+}
+
+/**
+ * The last check before a record is written, for a driver with strings no file may hold (a private gateway's
+ * address): the record and every file in the run directory are read. On a hit the files holding it are removed
+ * and the record is replaced by a runner failure that says only `gateway host leaked`.
+ */
+export function guardHidden(record: ResultRecord, hidden: readonly string[], runDir: string, task: LoadedTask, input: Pick<RunOneInput, 'solution' | 'runId'>): ResultRecord {
+  if (hidden.length === 0) return record;
+  const files = filesHoldingHidden(runDir, hidden, [RECORD_FILE]);
+  if (files.length === 0 && !holdsHidden(stableStringify(record), hidden)) return record;
+  removeFiles(files);
+  const failed = runnerFailed(task, input.solution, GATEWAY_LEAK);
+  failed.run = { ...emptyRunInfo(), exit: 'error', error: GATEWAY_LEAK, run_id: input.runId, ...(record.run.provider !== undefined ? { provider: record.run.provider } : {}) };
+  return failed;
 }
 
 /**
