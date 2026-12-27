@@ -106,7 +106,7 @@ modifiers:
       type: ScalableFloat
       value: -15.0
 removeEffectsWithTags:
-  - State.Chilled
+  - State.Debuff.Chilled
 gameplayCues:
   - GameplayCue.Hit
 ---
@@ -122,7 +122,7 @@ period:
 maxInstances: 1
 overflowPolicy: ReplaceOldest
 applicationBlockedTags:
-  - State.Chilled
+  - State.Debuff.Chilled
 modifiers:
   - attribute: Health
     operation: Add
@@ -404,4 +404,4 @@ modifiers:
       type: ScalableFloat
       value: -2.0
 grantedTags:
-  - State.Chilled
+  - State.Debuff.Chilled

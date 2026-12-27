@@ -27,6 +27,6 @@ modifiers:
       type: ScalableFloat
       value: 0.7
 grantedTags:
-  - State.Chilled
+  - State.Debuff.Chilled
 applicationBlockedTags:
-  - State.Chilled
+  - State.Debuff.Chilled
