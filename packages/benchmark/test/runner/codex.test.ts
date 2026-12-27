@@ -8,6 +8,7 @@ import { validateResult } from '../../src/result.ts';
 import { claudeArgs, claudePermissions, commandAccess, ENV_PASS } from '../../src/runner/claude-code.ts';
 import { adminConfigRefusal, codexArgs, codexCost, CodexDriver, codexEnv, codexTokens, CODEX_OVERRIDES, keepSessionFiles, loadPrices, sessionsUsage, parseCodexStream, parseCodexVersion, priceRefusal, rolloutUsage, unwrapShell, type PriceTable } from '../../src/runner/codex.ts';
 import { CODEX_FOLDERS } from '../../src/runner/folders.ts';
+import { codexCaVars } from '../../src/runner/sandbox.ts';
 import { parseCostCap } from '../../src/runner/guard.ts';
 import { CODEX_NETWORK_FILE, loadAllowList } from '../../src/runner/network.ts';
 import { runOne } from '../../src/runner/run.ts';
@@ -71,6 +72,12 @@ describe('codex command line and environment', () => {
     expect(env.CODEX_API_KEY).toBe(KEY);
     expect(names.some((n) => /ANTHROPIC|CLAUDE/.test(n))).toBe(false);
     expect(env.HTTPS_PROXY).toBe('http://127.0.0.1:1');
+  });
+
+  it('gives codex the CA file through CODEX_CA_CERTIFICATE and SSL_CERT_FILE, and nothing without one', () => {
+    expect(codexCaVars('/ca/cert.pem')).toEqual({ CODEX_CA_CERTIFICATE: '/ca/cert.pem', SSL_CERT_FILE: '/ca/cert.pem' });
+    expect(codexCaVars(null)).toEqual({});
+    expect(codexCaVars(undefined)).toEqual({});
   });
 
   it('reads the version as the second word', () => {
