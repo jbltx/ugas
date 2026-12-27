@@ -1,6 +1,8 @@
 // pnpm bench run --driver fake --solution reference|broken/<id> [--task <id>...]
 // pnpm bench run --driver claude-code --model <id>... [--effort <level>] [--repeat <n>] [--task <id>...] --skills-dir <dir> | --no-skills --max-cost-usd <amount> --allow-model-runs
 // pnpm bench run --driver codex ... as claude-code, with --codex-bin <path>; refused until calibrated, except one --calibration-run
+// pnpm bench run --driver codex --gateway ...: through an OpenAI-compatible gateway at $CODEX_GATEWAY_URL (never printed or recorded)
+// pnpm bench prices --gateway --model <id>...: reads the gateway's model prices into drivers/codex.prices.json
 // pnpm bench publish <batch-dir>... --out <dir> (see site/publish.ts)
 // pnpm bench preflight [--driver claude-code|codex] [--skills-dir <dir> | --no-skills | --closed-book] [--runs-dir <dir>]
 // Exit status: see isRunnerFailure in run.ts and the README. 0 when every run started and was recorded
@@ -34,14 +36,18 @@ import { platformRefusal } from './platform.ts';
 import { CODEX_NETWORK_FILE, NETWORK_FLAG, NETWORK_MODES, type NetworkMode } from './network.ts';
 import { layoutNameProblem } from './layout.ts';
 import { publishCommand } from '../site/publish.ts';
+import { GATEWAY_FLAG, GATEWAY_PLACEHOLDER, GATEWAY_URL_VAR, gatewayAllowList, parseGatewayUrl, type Gateway } from './gateway.ts';
+import { pricesCommand } from './prices.ts';
 import { envPathProblems, userPathProblem } from './user-paths.ts';
 
 const USAGE = `usage:
   pnpm bench run --driver fake --solution reference|broken/<id> [--task <id>...] [options]
   pnpm bench run --driver claude-code --model <id>... [--effort <level>] [--repeat <n>] [--task <id>...] --skills-dir <dir> [--unlocked-skills] | --no-skills | --closed-book [${UNSANDBOXED_FLAG} | ${NETWORK_FLAG} proxied|open] --protect <spec-checkout> ${COST_FLAG} <amount> ${ALLOW_FLAG} [options]
   pnpm bench run --driver codex --model <id> [--effort <level>] --task <id> --skills-dir <dir> | --no-skills | --closed-book [${NETWORK_FLAG} proxied] --protect <spec-checkout> ${COST_FLAG} <amount> ${ALLOW_FLAG} ${CALIBRATION_FLAG} [--codex-bin <path>] [options]
+  pnpm bench run --driver codex ${GATEWAY_FLAG} ... as above, through the OpenAI-compatible gateway at $${GATEWAY_URL_VAR}
+  pnpm bench prices ${GATEWAY_FLAG} --model <id>...
   pnpm bench publish <batch-dir>... --out <dir>
-  pnpm bench preflight [--driver claude-code|codex] [--skills-dir <dir> | --no-skills | --closed-book] [--runs-dir <dir>] [--protect <dir>...] [--claude-bin <path>] [--codex-bin <path>] [${BUILTINS_FLAG} <file>] [${NETWORK_FLAG} proxied|open]
+  pnpm bench preflight [--driver claude-code|codex] [--skills-dir <dir> | --no-skills | --closed-book] [--runs-dir <dir>] [--protect <dir>...] [--claude-bin <path>] [--codex-bin <path>] [${BUILTINS_FLAG} <file>] [${NETWORK_FLAG} proxied|open] [${GATEWAY_FLAG}]
 options: --dry-run --keep-workdirs --runs-dir <dir> --out <dir> --run-id <id> --timeout-min <n> --protect <dir>... --claude-bin <path> --codex-bin <path>`;
 
 function say(fd: 1 | 2, text: string): void {
@@ -64,7 +70,7 @@ const MULTI = new Set(['--task', '--model', '--protect']);
 const UNLOCKED_FLAG = '--unlocked-skills';
 const NO_SKILLS_FLAG = '--no-skills';
 const CLOSED_BOOK_FLAG = '--closed-book';
-const BOOL = new Set(['--dry-run', '--keep-workdirs', ALLOW_FLAG, UNLOCKED_FLAG, UNSANDBOXED_FLAG, NO_SKILLS_FLAG, CLOSED_BOOK_FLAG, CALIBRATION_FLAG]);
+const BOOL = new Set([GATEWAY_FLAG, '--dry-run', '--keep-workdirs', ALLOW_FLAG, UNLOCKED_FLAG, UNSANDBOXED_FLAG, NO_SKILLS_FLAG, CLOSED_BOOK_FLAG, CALIBRATION_FLAG]);
 /** The dry-run and preflight line of a closed-book run. */
 const CLOSED_BOOK_LINE = 'closed book: no skills, and the spec site is not reachable (the allow list holds only the model API)';
 
@@ -75,6 +81,7 @@ const CLOSED_BOOK_LINE = 'closed book: no skills, and the spec site is not reach
 async function main(): Promise<number> {
   const [command, ...rest] = process.argv.slice(2);
   if (command === 'publish') return publishCommand(rest);
+  if (command === 'prices') return pricesCommand(rest, process.env, fetch, (fd, t) => say(fd, t));
   const single: Record<string, string> = {};
   const multi: Record<string, string[]> = {};
   const flags = new Set<string>();
@@ -118,10 +125,12 @@ async function main(): Promise<number> {
     const problems = [...given.map(([f, v]) => userPathProblem(f, v)), ...envPathProblems()].filter((p) => p !== null);
     if (problems.length > 0) usage(problems.join('\n'));
   }
+  const gatewayOn = flags.has(GATEWAY_FLAG);
   if (command === 'preflight') {
     const pfDriver = single['--driver'] ?? 'claude-code';
     if (pfDriver !== 'claude-code' && pfDriver !== 'codex') usage('preflight --driver must be claude-code or codex');
-    const items = await preflight({ driver: pfDriver, codexBin: single['--codex-bin'], network, builtinsFile: single[BUILTINS_FLAG], claudeBin: single['--claude-bin'], skillsDir: single['--skills-dir'] ?? null, noSkills, closedBook, runsDir: resolve(single['--runs-dir'] ?? defaultRunsRoot()), protect: (multi['--protect'] ?? []).map((p) => realish(p)) });
+    if (gatewayOn && pfDriver !== 'codex') usage(`${GATEWAY_FLAG} is for --driver codex only`);
+    const items = await preflight({ gateway: gatewayOn, models: multi['--model'] ?? [], driver: pfDriver, codexBin: single['--codex-bin'], network, builtinsFile: single[BUILTINS_FLAG], claudeBin: single['--claude-bin'], skillsDir: single['--skills-dir'] ?? null, noSkills, closedBook, runsDir: resolve(single['--runs-dir'] ?? defaultRunsRoot()), protect: (multi['--protect'] ?? []).map((p) => realish(p)) });
     for (const it of items) say(1, `${it.ok ? 'PASS' : 'FAIL'} ${it.name}: ${it.detail}`);
     // Not a check: which tasks start from a seeded pack, by name only.
     const listed = listTasks(join(REPO_ROOT, 'tasks'));
@@ -141,6 +150,10 @@ async function main(): Promise<number> {
   const modelDriver = driverName !== 'fake';
   const calibration = flags.has(CALIBRATION_FLAG);
   if (calibration && driverName !== 'codex') usage(`${CALIBRATION_FLAG} is for --driver codex only`);
+  if (gatewayOn && driverName !== 'codex') usage(`${GATEWAY_FLAG} is for --driver codex only`);
+  // Parsed once, never printed: the value names a private host. Refused below, before anything starts, on a real run.
+  const gatewayParsed = gatewayOn ? parseGatewayUrl(process.env[GATEWAY_URL_VAR]) : null;
+  const gateway: Gateway | null = gatewayParsed !== null && typeof gatewayParsed !== 'string' ? gatewayParsed : null;
   if (single['--codex-bin'] !== undefined && driverName !== 'codex') usage('--codex-bin is for --driver codex');
   if (single['--claude-bin'] !== undefined && driverName === 'codex') usage('--claude-bin is for --driver claude-code; use --codex-bin');
   const repeat = Number(single['--repeat'] ?? '1');
@@ -220,7 +233,7 @@ async function main(): Promise<number> {
     if (flags.has(UNSANDBOXED_FLAG) && networkArg !== undefined) usage(`${NETWORK_FLAG} needs the sandbox; ${UNSANDBOXED_FLAG} runs are recorded as network open`);
     solution = 'agent';
     makeDriver = driverName === 'codex'
-      ? (_t, python) => new CodexDriver({ bin: agentBin ?? single['--codex-bin'], forbidden: [runsRoot], pythonEnv: python === null ? null : { dir: envDir, info: python }, sandbox, sandboxRecord: sandboxRec, maxCost: costCap, prices, keepSessions: calibration })
+      ? (_t, python) => new CodexDriver({ gateway, bin: agentBin ?? single['--codex-bin'], forbidden: [runsRoot], pythonEnv: python === null ? null : { dir: envDir, info: python }, sandbox, sandboxRecord: sandboxRec, maxCost: costCap, prices, keepSessions: calibration })
       : (_t, python) => new ClaudeCodeDriver({ bin: agentBin ?? single['--claude-bin'], forbidden: [runsRoot], pythonEnv: python === null ? null : { dir: envDir, info: python }, sandbox, sandboxRecord: sandboxRec, maxCost: costCap, builtins });
   }
 
@@ -257,6 +270,7 @@ async function main(): Promise<number> {
     say(1, `repeats: ${repeat}`);
     if (closedBook) say(1, CLOSED_BOOK_LINE);
     else if (noSkills) say(1, 'skills: none (--no-skills)');
+    if (gatewayOn) say(1, `provider: gateway, from ${GATEWAY_URL_VAR} (${typeof gatewayParsed === 'string' ? `refused on a real run: ${gatewayParsed}` : 'set, https'}); shown as ${GATEWAY_PLACEHOLDER}`);
     if (driverName === 'codex') say(1, CODEX_CALIBRATED ? 'codex driver: calibrated' : `codex driver: not calibrated; a real run needs ${CALIBRATION_FLAG}${calibration ? ' (given)' : ''}`);
     say(1, `${tasks.length} tasks x ${models.length} models x ${repeat} repeats = ${plan.length} agent runs`);
     if (costCap !== null) say(1, `cost cap: ${costCap.text} USD per agent run; budget ${formatCents(costCap.cents * plan.length)} USD in total (cap × runs); a run can pass its cap by its last request`);
@@ -269,6 +283,7 @@ async function main(): Promise<number> {
     say(2, `refusing to start: the codex driver is not calibrated yet. One real run to calibrate it needs ${CALIBRATION_FLAG} (one task, one model, one repeat); see the README.`);
     throw new Exit(2);
   }
+  if (typeof gatewayParsed === 'string') { say(2, `refusing to start: ${GATEWAY_FLAG}: ${gatewayParsed}`); throw new Exit(2); }
   // A model the price table does not hold cannot be priced, so its cap cannot be enforced.
   if (driverName === 'codex') for (const m of models) { const why = priceRefusal(prices!, m ?? ''); if (why !== null) { say(2, `refusing to start: ${why}`); throw new Exit(2); } }
   const refusal = spendGuard(modelDriver, flags.has(ALLOW_FLAG), process.env);
@@ -333,6 +348,8 @@ async function main(): Promise<number> {
       for (const p of probes) say(2, `${p.ok ? 'PASS' : 'FAIL'} ${p.name}: ${p.detail}`);
       if (probes.some((p) => !p.ok)) { say(2, `refusing to start: the sandbox probes did not all pass; pass ${UNSANDBOXED_FLAG} only for an experiment`); throw new Exit(2); }
       sandbox = prepared.setup;
+      // The gateway's host joins the allow list in memory only; the recorded hash covers the file and a fixed `<gateway>:443`.
+      if (gateway !== null && sandbox.network.mode === 'proxied' && sandbox.network.allow !== null) sandbox = { ...sandbox, network: { ...sandbox.network, allow: gatewayAllowList(sandbox.network.allow, gateway.host) } };
       sandboxRec = sandboxRecord(sandbox, probes);
     }
   }

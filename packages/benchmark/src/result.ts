@@ -189,6 +189,8 @@ export interface RunInfo {
   project?: { game: string; step: string };
   /** True for a run started with `--calibration-run`: a study of an uncalibrated driver, not a result to publish. Absent otherwise and in older records. */
   calibration?: true;
+  /** The API a codex run talked to: the OpenAI API, or an OpenAI-compatible gateway whose address is never recorded. Absent for other drivers and in older records. */
+  provider?: 'gateway' | 'openai';
   /** True for a run started with `--closed-book`: no skills and no spec site reachable. Absent otherwise and in older records. */
   closed_book?: true;
   /** The spec and runtime builds the run used, from the lockfile and the commit environment variables; see `runner/builds.ts`. Absent in older records and for `pnpm grade`. */

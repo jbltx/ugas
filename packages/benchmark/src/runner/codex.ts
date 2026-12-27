@@ -26,6 +26,7 @@ import { sandboxCommand, type SandboxSetup } from './sandbox.ts';
 import type { AgentDriver, AgentRunInfo, AgentRunRequest } from './types.ts';
 import { isInside, realish, REPO_ROOT } from './workdir.ts';
 import { secretValues } from './timeline.ts';
+import { GATEWAY_CONFIG_KEYS, gatewayConfigToml, GATEWAY_URL_VAR, hiddenStrings, redact, type CodexProvider, type Gateway } from './gateway.ts';
 import type { ChildProcess } from 'node:child_process';
 
 /** False until one real run has checked the shapes above (see the README, "The codex driver"). */
@@ -43,6 +44,9 @@ export const PRICES_FORMAT = 'ugas-driver-prices/1';
 /** The tracked price table, repository-relative. */
 export const PRICES_FILE = 'drivers/codex.prices.json';
 
+/** The source of a price read from the gateway's own model table (`pnpm bench prices --gateway`). */
+export const GATEWAY_SOURCE = 'gateway';
+
 export interface ModelPrice { input: number; cached_input: number; output: number; source: string; as_of: string }
 export interface PriceTable { sha256: string; models: Map<string, ModelPrice> }
 
@@ -58,8 +62,8 @@ export function loadPrices(path: string = join(REPO_ROOT, PRICES_FILE)): PriceTa
   const price = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
   for (const [id, e] of Object.entries(doc.models)) {
     if (!obj(e) || Object.keys(e).sort().join() !== 'as_of,cached_input,input,output,source' || !price(e.input) || !price(e.cached_input) || !price(e.output)
-      || typeof e.source !== 'string' || !/^https:\/\/\S+$/.test(e.source) || typeof e.as_of !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.as_of)) {
-      throw new Error(`${path}: model ${id} needs exactly input, cached_input, output (non-negative numbers), source (an https URL) and as_of (YYYY-MM-DD)`);
+      || typeof e.source !== 'string' || !(e.source === GATEWAY_SOURCE || /^https:\/\/\S+$/.test(e.source)) || typeof e.as_of !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.as_of)) {
+      throw new Error(`${path}: model ${id} needs exactly input, cached_input, output (non-negative numbers), source (an https URL, or "gateway") and as_of (YYYY-MM-DD)`);
     }
     models.set(id, e as unknown as ModelPrice);
   }
@@ -121,7 +125,7 @@ export function codexCost(u: CodexUsage, p: ModelPrice, forCap = false): number 
 export const CODEX_OVERRIDES: readonly string[] = [
   'web_search="disabled"', 'check_for_update_on_startup=false', 'analytics.enabled=false', 'otel.exporter="none"', 'otel.metrics_exporter="none"',
   'history.persistence="none"', 'features.memories=false', 'features.multi_agent=false', 'features.apps=false', 'features.hooks=false', 'features.goals=false',
-  'skills.bundled.enabled=false', 'shell_environment_policy.inherit="all"', `shell_environment_policy.exclude=["${CODEX_AUTH_VAR}"]`,
+  'skills.bundled.enabled=false', 'shell_environment_policy.inherit="all"', `shell_environment_policy.exclude=["${CODEX_AUTH_VAR}", "${GATEWAY_URL_VAR}"]`,
 ];
 
 /** An effort value is written into a TOML string: plain lower-case letters only. */
@@ -131,10 +135,10 @@ export const EFFORT = /^[a-z]+$/;
  * `codex exec` with the prompt as its last argument after `--` (stdin is closed, so nothing is appended to it).
  * Codex's own sandbox and approvals are off: it runs inside this runner's sandbox, as `--help` says that flag is for.
  */
-export function codexArgs(req: Pick<AgentRunRequest, 'workdir' | 'prompt' | 'model' | 'effort'>): string[] {
+export function codexArgs(req: Pick<AgentRunRequest, 'workdir' | 'prompt' | 'model' | 'effort'>, gateway: Gateway | null = null): string[] {
   if (req.effort !== null && !EFFORT.test(req.effort)) throw new Error(`effort ${JSON.stringify(req.effort)} is not plain lower-case letters`);
   return [
-    'exec', '--json', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules', '--dangerously-bypass-approvals-and-sandbox', '-C', req.workdir,
+    'exec', '--json', '--skip-git-repo-check', ...(gateway === null ? ['--ignore-user-config'] : []), '--ignore-rules', '--dangerously-bypass-approvals-and-sandbox', '-C', req.workdir,
     ...(req.model ? ['-m', req.model] : []), ...(req.effort ? ['-c', `model_reasoning_effort="${req.effort}"`] : []),
     ...CODEX_OVERRIDES.flatMap((o) => ['-c', o]), '--', req.prompt,
   ];
@@ -365,6 +369,8 @@ export interface CodexOptions {
   keepSessions?: boolean;
   /** Codex's administrative configuration folder; a run is refused when it exists. Tests pass a temp path. */
   adminDir?: string;
+  /** Run through an OpenAI-compatible gateway (see `gateway.ts`); null or absent: the OpenAI API. */
+  gateway?: Gateway | null;
 }
 
 export class CodexDriver implements AgentDriver {
@@ -390,6 +396,11 @@ export class CodexDriver implements AgentDriver {
   private readonly keepSessions: boolean;
   private readonly adminDir: string;
   private lastPermissions: Record<string, unknown> | null = null;
+  private readonly gateway: Gateway | null;
+  /** Which API the run talks to, recorded as `run.provider`. */
+  readonly provider: CodexProvider;
+  /** Strings no file of the run may hold (the gateway's address); the runner checks them before the record is written. */
+  readonly hiddenStrings: string[];
 
   constructor(o: CodexOptions = {}) {
     const bin = o.bin ?? 'codex';
@@ -411,9 +422,17 @@ export class CodexDriver implements AgentDriver {
     this.usageGraceMs = o.usageGraceMs ?? 60_000;
     this.keepSessions = o.keepSessions ?? false;
     this.adminDir = o.adminDir ?? CODEX_ADMIN_DIR;
+    this.gateway = o.gateway ?? null;
+    this.provider = this.gateway === null ? 'openai' : 'gateway';
+    this.hiddenStrings = this.gateway === null ? [] : hiddenStrings(this.gateway);
   }
 
   get permissions(): Record<string, unknown> | null { return this.lastPermissions; }
+
+  /** The keys of the `-c` overrides (never their values, which may hold the gateway's URL). */
+  private configKeys(): string[] {
+    return [...CODEX_OVERRIDES.map((o) => o.split('=')[0]!), ...(this.gateway === null ? [] : GATEWAY_CONFIG_KEYS)];
+  }
 
   /** `codex --version` prints `codex-cli <version>`: the second word. */
   async version(): Promise<string> {
@@ -427,7 +446,7 @@ export class CodexDriver implements AgentDriver {
 
   async run(req: AgentRunRequest): Promise<AgentRunInfo> {
     const privateDir = req.privateDir ?? null;
-    this.lastPermissions = { sandbox: this.sandboxSetup === null ? 'none' : 'external', approvals: 'bypassed', web_search: 'disabled', config_overrides: CODEX_OVERRIDES.map((o) => o.split('=')[0]) };
+    this.lastPermissions = { sandbox: this.sandboxSetup === null ? 'none' : 'external', approvals: 'bypassed', web_search: 'disabled', config_overrides: this.configKeys(), provider: this.provider };
     const price = req.model !== null ? this.prices?.models.get(req.model) ?? null : null;
     const refused = this.binError
       ?? (inside(this.bin, realish(req.workdir)) ? `${this.bin} lies inside the work directory` : null)
@@ -441,7 +460,7 @@ export class CodexDriver implements AgentDriver {
     let proxyError: string | null = null;
     const proxied = this.sandboxSetup?.network.mode === 'proxied';
     if (proxied && refused === null && interruption() === null) {
-      try { proxy = await startProxy({ ...this.proxySeams, allow: this.sandboxSetup!.network.allow! }); } catch (e) { proxyError = `the network proxy could not start: ${(e as Error).message}`; }
+      try { proxy = await startProxy({ ...this.proxySeams, allow: this.sandboxSetup!.network.allow!, ...(this.gateway === null ? {} : { hide: [this.gateway.host] }) }); } catch (e) { proxyError = `the network proxy could not start: ${(e as Error).message}`; }
     }
     try {
       return await this.runWith(req, privateDir, price, refused ?? proxyError ?? (proxied && proxy === null ? 'not started: no network proxy' : null), proxy);
@@ -454,6 +473,11 @@ export class CodexDriver implements AgentDriver {
     const { env, names } = codexEnv(process.env, this.pythonEnvDir, [...this.forbidden, req.workdir], privateDir, proxy?.url ?? null, agentKeepPath(this.bin));
     const codexHome = env.CODEX_HOME ?? null;
     if (refused === null && codexHome !== null) mkdirSync(codexHome, { recursive: true });
+    if (refused === null && this.gateway !== null) {
+      // The gateway's address goes only into the private CODEX_HOME, removed with the private directory after the run.
+      if (codexHome === null) refused = 'not started: a gateway run needs a private CODEX_HOME';
+      else writeFileSync(join(codexHome, 'config.toml'), gatewayConfigToml(this.gateway), { mode: 0o600 });
+    }
     let installed: string[] = [];
     try { installed = readdirSync(join(req.workdir, this.folders.skillsDir)).sort(); } catch { /* none installed */ }
     const transcriptPath = join(req.runDir, CODEX_TRANSCRIPT);
@@ -465,7 +489,7 @@ export class CodexDriver implements AgentDriver {
       if (refused !== null) { done({ code: null, timedOut: false, spawnError: refused, stoppedFor: null }); return; }
       if (interruption() !== null) { done({ code: null, timedOut: false, spawnError: null, stoppedFor: null }); return; }
       let child: ChildProcess;
-      const args = codexArgs(req);
+      const args = codexArgs(req, this.gateway);
       const cmd = this.sandboxSetup === null ? { bin: this.bin, args } : sandboxCommand(this.sandboxSetup, req.roots ?? runRoots({ work: req.workdir, private: privateDir, setup: this.sandboxSetup, configDir: this.folders.configDir }), proxy === null ? { mode: 'open', port: null } : { mode: 'proxied', port: proxy.port }, [this.bin, ...args]);
       try { child = startTracked(cmd.bin, cmd.args, { cwd: req.workdir, env, stdio: ['ignore', out, 'pipe'] }); } catch (e) { done({ code: null, timedOut: false, spawnError: (e as Error).message, stoppedFor: null }); return; }
       const group = child.pid;
@@ -528,7 +552,7 @@ export class CodexDriver implements AgentDriver {
     else if (!parsed.completed) { exit = 'error'; error = 'no turn.completed event in the output'; }
 
     if (this.keepSessions && codexHome !== null && privateDir !== null) {
-      const note = keepSessionFiles(join(codexHome, 'sessions'), join(req.runDir, SESSIONS_DIR), secretValues(), privateDir);
+      const note = keepSessionFiles(join(codexHome, 'sessions'), join(req.runDir, SESSIONS_DIR), [...secretValues(), ...this.hiddenStrings], privateDir);
       if (note !== null) error = [error, note].filter((x) => x !== null).join('; ');
     }
 
@@ -544,11 +568,12 @@ export class CodexDriver implements AgentDriver {
       // One `codex exec` prompt is one turn; the number of model requests is not in the events.
       turns: null,
       exit,
-      error,
+      // Codex's own messages (stderr, a failed turn) may name the gateway: never written as they came.
+      error: error === null ? null : redact(error, this.hiddenStrings),
       transcript: CODEX_TRANSCRIPT,
       touchedPaths: parsed.touchedPaths,
       context: {
-        requested: { codex_home: 'private', ignore_user_config: true, ignore_rules: true, config_overrides: CODEX_OVERRIDES.map((o) => o.split('=')[0]), ancestor_files_refused: true },
+        requested: { codex_home: 'private', ignore_user_config: true, ignore_rules: true, config_overrides: this.configKeys(), ancestor_files_refused: true },
         env: names,
         installed_skills: installed,
         // Codex's events list no loaded skills or instructions: nothing to report, and nothing checked.

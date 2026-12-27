@@ -58,7 +58,7 @@ describe('codex command line and environment', () => {
   it('builds the exec command with the isolation flags and the prompt last', () => {
     const args = codexArgs({ workdir: '/w', prompt: 'P', model: 'gpt-x', effort: 'low' });
     expect(args.slice(0, 8)).toEqual(['exec', '--json', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules', '--dangerously-bypass-approvals-and-sandbox', '-C', '/w']);
-    expect(args).toEqual(expect.arrayContaining(['-m', 'gpt-x', 'model_reasoning_effort="low"', 'web_search="disabled"', 'skills.bundled.enabled=false', 'shell_environment_policy.exclude=["CODEX_API_KEY"]']));
+    expect(args).toEqual(expect.arrayContaining(['-m', 'gpt-x', 'model_reasoning_effort="low"', 'web_search="disabled"', 'skills.bundled.enabled=false', 'shell_environment_policy.exclude=["CODEX_API_KEY", "CODEX_GATEWAY_URL"]']));
     expect(args.slice(-2)).toEqual(['--', 'P']);
     expect(args.filter((a) => a === '-c').length).toBe(CODEX_OVERRIDES.length + 1);
     expect(() => codexArgs({ workdir: '/w', prompt: 'P', model: null, effort: 'x"y' })).toThrow();

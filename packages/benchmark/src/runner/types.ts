@@ -90,6 +90,10 @@ export interface AgentDriver {
   readonly sandboxSetup?: SandboxSetup | null;
   /** Where the agent finds its configuration and skills in the work directory; absent means Claude Code's (`driverFolders`). */
   readonly folders?: AgentFolders;
+  /** The API a codex run talked to, recorded as `run.provider`; absent for other drivers. */
+  readonly provider?: 'gateway' | 'openai';
+  /** Strings no file of the run may hold (a private gateway's address): checked before the record is written. Absent: none. */
+  readonly hiddenStrings?: readonly string[];
   version(): Promise<string>;
   run(request: AgentRunRequest): Promise<AgentRunInfo>;
 }
