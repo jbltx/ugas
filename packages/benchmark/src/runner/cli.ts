@@ -1,6 +1,6 @@
 // pnpm bench run --driver fake --solution reference|broken/<id> [--task <id>...]
 // pnpm bench run --driver claude-code --model <id>... [--effort <level>] [--repeat <n>] [--task <id>...] --skills-dir <dir> | --no-skills --max-cost-usd <amount> --allow-model-runs
-// pnpm bench run --driver codex ... as claude-code, with --codex-bin <path>; refused until calibrated, except one --calibration-run
+// pnpm bench run --driver codex ... as claude-code, with --codex-bin <path>; --calibration-run keeps Codex's session files for study
 // pnpm bench run --driver codex --gateway ...: through an OpenAI-compatible gateway at $CODEX_GATEWAY_URL (never printed or recorded)
 // pnpm bench prices --gateway --model <id>...: reads the gateway's model prices into drivers/codex.prices.json
 // pnpm bench publish <batch-dir>... --out <dir> (see site/publish.ts)
@@ -278,7 +278,7 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  // Before every other guard: an uncalibrated driver makes one calibration run at most, asked for by name.
+  // Before every other guard: an uncalibrated driver makes one calibration run at most, asked for by name (inactive while CODEX_CALIBRATED is true).
   if (driverName === 'codex' && !CODEX_CALIBRATED && !calibration) {
     say(2, `refusing to start: the codex driver is not calibrated yet. One real run to calibrate it needs ${CALIBRATION_FLAG} (one task, one model, one repeat); see the README.`);
     throw new Exit(2);

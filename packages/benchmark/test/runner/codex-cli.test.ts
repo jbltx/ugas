@@ -1,4 +1,4 @@
-// The codex driver at the command line: the calibration gate, the dry run and preflight. No model call: every
+// The codex driver at the command line: the calibration flag, the dry run and preflight. No model call: every
 // real-run case below stays behind the spend guard or a refusal, and its binary is a stub that only leaves a mark.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -24,20 +24,20 @@ function base(model = PRICED) {
 const ran = (mark: string): boolean => { try { readFileSync(mark); return true; } catch { return false; } };
 
 describe('codex at the command line', () => {
-  it('plans a dry run without a key, and says the driver is not calibrated', () => {
+  it('plans a dry run without a key, and says the driver is calibrated', () => {
     const { args, mark } = base();
     const r = bench([...args, '--dry-run'], { STUB_MARK: mark });
     expect(r.status).toBe(0);
-    expect(r.stdout).toContain('codex driver: not calibrated; a real run needs --calibration-run');
+    expect(r.stdout).toContain('codex driver: calibrated');
     expect(r.stdout).toContain('dry run: nothing started');
     expect(ran(mark)).toBe(false);
   });
 
-  it('refuses a real run without --calibration-run before any other guard', () => {
+  it('no longer needs --calibration-run for a real run: the spend guard refuses it instead', () => {
     const { args, mark } = base();
     const r = bench(args, { STUB_MARK: mark });
     expect(r.status).toBe(2);
-    expect(r.stderr).toContain('the codex driver is not calibrated yet');
+    expect(r.stderr).not.toContain('not calibrated');
     expect(ran(mark)).toBe(false);
   });
 
@@ -91,7 +91,7 @@ describe('codex preflight', () => {
       expect(byName['codex cost cap']!.ok).toBe(true);
       expect(byName['codex admin config']!.ok).toBe(true);
       expect(byName['authentication variable']!.detail).toContain('CODEX_API_KEY is not set');
-      expect(byName['codex calibration']!.detail).toContain('not calibrated');
+      expect(byName['codex calibration']!.detail).toBe('calibrated');
       expect(items.some((i) => i.name.startsWith('claude'))).toBe(false);
       const admin = tmp();
       const flagged = await preflight({ driver: 'codex', codexBin: stubExecutable("console.log('codex-cli 1.2.3');"), adminDir: admin, platform: 'linux', checkEnv: goodEnv, python, noSkills: true, fetchImpl: okFetch });

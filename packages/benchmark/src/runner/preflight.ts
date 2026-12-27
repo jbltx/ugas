@@ -237,7 +237,7 @@ async function codexItems(items: PreflightItem[], bin: string, forbidden: string
   items.push({ name: 'codex exec flags', ok: missing.length === 0, detail: missing.length === 0 ? `exec --help lists ${needed.join(', ')}` : help === null ? 'no usable codex binary' : `exec --help does not list ${missing.join(', ')}` });
   try {
     const p = loadPrices();
-    items.push({ name: 'codex cost cap', ok: true, detail: `${p.models.size} priced model(s) in ${PRICES_FILE} (${[...p.models.keys()].join(', ') || 'none'}); a run is stopped when the usage read from the rollout file reaches the cap (not yet calibrated)` });
+    items.push({ name: 'codex cost cap', ok: true, detail: `${p.models.size} priced model(s) in ${PRICES_FILE} (${[...p.models.keys()].join(', ') || 'none'}); a run is stopped when the usage read from the rollout file reaches the cap (calibrated on codex-cli 0.180.0)` });
   } catch (e) {
     items.push({ name: 'codex cost cap', ok: false, detail: `cannot read the price table: ${(e as Error).message}` });
   }
