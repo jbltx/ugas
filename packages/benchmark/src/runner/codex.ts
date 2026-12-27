@@ -22,7 +22,7 @@ import { WRITES_OUTSIDE, type CoverableAccess } from './leak.ts';
 import { startProxy, type ProxyOptions, type RunProxy } from './proxy.ts';
 import { inside, type PythonEnvInfo } from './python-env.ts';
 import { runRoots } from './roots.ts';
-import { sandboxCommand, type SandboxSetup } from './sandbox.ts';
+import { codexCaVars, sandboxCommand, type SandboxSetup } from './sandbox.ts';
 import type { AgentDriver, AgentRunInfo, AgentRunRequest } from './types.ts';
 import { isInside, realish, REPO_ROOT } from './workdir.ts';
 import { secretValues } from './timeline.ts';
@@ -470,7 +470,10 @@ export class CodexDriver implements AgentDriver {
   }
 
   private async runWith(req: AgentRunRequest, privateDir: string | null, price: ModelPrice | null, refused: string | null, proxy: RunProxy | null): Promise<AgentRunInfo> {
-    const { env, names } = codexEnv(process.env, this.pythonEnvDir, [...this.forbidden, req.workdir], privateDir, proxy?.url ?? null, agentKeepPath(this.bin));
+    const base = codexEnv(process.env, this.pythonEnvDir, [...this.forbidden, req.workdir], privateDir, proxy?.url ?? null, agentKeepPath(this.bin));
+    // Inside the sandbox codex cannot reach trustd: it verifies certificates against the Python environment's CA file.
+    const env = { ...base.env, ...codexCaVars(this.sandboxSetup?.caFile) };
+    const names = Object.keys(env).sort();
     const codexHome = env.CODEX_HOME ?? null;
     if (refused === null && codexHome !== null) mkdirSync(codexHome, { recursive: true });
     if (refused === null && this.gateway !== null) {

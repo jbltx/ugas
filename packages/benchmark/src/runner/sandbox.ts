@@ -64,6 +64,8 @@ export interface SandboxSetup {
   network: SandboxNetwork;
   /** `codex`: the profile lets codex-cli read its own managed preferences (domain com.openai.codex) and nothing else. */
   agentPrefs?: AgentPrefs;
+  /** The base interpreter's CA file (a real path the profile lets the agent read), or null when it has none. */
+  caFile?: string | null;
 }
 
 /** Which agent's own preference domain the profile opens: `none` for Claude Code, `codex` for the codex driver. */
@@ -226,7 +228,7 @@ export async function prepareSandbox(o: { claudeBin: string; envDir: string; pro
   if (extra.length > EXTRA_SLOTS) problems.push(`the base interpreter reads from ${extra.length} places outside it, more than the profile's ${EXTRA_SLOTS}: ${extra.join(', ')}`);
   problems.push(...setupProblems(runRoots({ work: null, private: null, setup: { claudeBin: o.claudeBin, envDir, pythonBase, pythonExtra: extra, hidden } }), realish(tmpdir())));
   if (problems.length > 0) return { setup: null, problems };
-  return { setup: { profile, profileSha256: profileSha256(profile), claudeBin: o.claudeBin, envDir, pythonBase, pythonExtra: extra, hidden, network, agentPrefs: o.agentPrefs ?? 'none' }, problems };
+  return { setup: { profile, profileSha256: profileSha256(profile), claudeBin: o.claudeBin, envDir, pythonBase, pythonExtra: extra, hidden, network, agentPrefs: o.agentPrefs ?? 'none', caFile: found.cafile }, problems };
 }
 
 /**
@@ -686,7 +688,16 @@ export async function runSandboxProbes(s0: SandboxSetup, o: { timeoutMs?: number
 export const PREFS_PROBES = {
   other: 'sandbox denies reading another app\'s preferences',
   own: 'sandbox lets codex read its own managed preferences',
+  tls: 'sandbox lets codex verify TLS certificates without trustd',
 } as const;
+
+/** The host the TLS probe asks: a listed site that is not an API, so codex gets an HTTP error status and no model answers. */
+export const TLS_PROBE_HOST = 'ugas.jbltx.com';
+
+/** The CA variables a codex run gets: codex-cli verifies through trustd, which the sandbox closes, unless given a bundle. */
+export function codexCaVars(caFile: string | null | undefined): Record<string, string> {
+  return caFile ? { CODEX_CA_CERTIFICATE: caFile, SSL_CERT_FILE: caFile } : {};
+}
 
 /** A domain every macOS user has, which the profile must keep closed. */
 export const OTHER_PREFS_DOMAIN = 'com.apple.finder';
@@ -723,6 +734,20 @@ async function prefsProbes(s: SandboxSetup, roots: RunRoots, net: RunNetwork, en
   // `thread.started` comes only once the configuration loaded; the turn then fails on the unreachable base URL, as meant.
   else if (/"type":"thread\.started"/.test(r.stdout)) done(PREFS_PROBES.own, 'expected', 'codex loaded its configuration and started a thread');
   else done(PREFS_PROBES.own, 'untested', `could not test: codex started no thread (${r.error ?? `exit ${r.code}`})`);
+  // TLS: codex asks a listed site that is no API, with the run's CA variables. An HTTP status back proves the
+  // handshake and certificate check passed; "error sending request" is the connection or TLS failing. No key, no model.
+  const listed = net.mode !== 'proxied' || (s.network.allow?.entries ?? []).some((e) => e.host === TLS_PROBE_HOST);
+  if (!s.caFile) done(PREFS_PROBES.tls, 'unexpected', 'refused: the Python environment has no CA file to give codex');
+  else if (!listed) done(PREFS_PROBES.tls, 'untested', `could not test: ${TLS_PROBE_HOST} is not on the allow list`);
+  else {
+    const base = `https://${TLS_PROBE_HOST}/v1`;
+    const t = sandboxCommand(s, roots, net, [s.claudeBin, 'exec', '--json', '--skip-git-repo-check', '-c', 'model_provider="probe"', '-c', `model_providers.probe={name="probe",base_url="${base}",wire_api="responses",request_max_retries=0,stream_max_retries=0}`, 'probe']);
+    const tr = await exec(t.bin, t.args, { ...cenv, ...codexCaVars(s.caFile), OPENAI_BASE_URL: base }, Math.min(timeoutMs, 30_000), work);
+    const status = /unexpected status (\d{3})/.exec(`${tr.stdout}\n${tr.stderr}`);
+    if (status !== null) done(PREFS_PROBES.tls, 'expected', `codex reached ${TLS_PROBE_HOST} over TLS (HTTP ${status[1]})`);
+    else if (/error sending request|certificate|tls/i.test(`${tr.stdout}\n${tr.stderr}`)) done(PREFS_PROBES.tls, 'unexpected', `refused: codex could not complete a TLS request to ${TLS_PROBE_HOST}`);
+    else done(PREFS_PROBES.tls, 'untested', `could not test: codex got no HTTP status (${tr.error ?? `exit ${tr.code}`})`);
+  }
   return out;
 }
 
