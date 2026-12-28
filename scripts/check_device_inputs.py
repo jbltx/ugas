@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that §11.4 and the input mapping schema list the same device inputs.
 
-The catalogue of Keyboard, Mouse, Gamepad and Gyro inputs is written twice: as a
+The catalogue of Keyboard, Mouse, Gamepad, Gyro and XR inputs is written twice: as a
 table in the specification and as enums in ``schemas/input_mapping.json``. This
 fails when a name is in one and not in the other. The reference checkers
 (``scripts/check_example_references.py`` and ``packages/spec/src/references.ts``)
@@ -20,8 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / "spec" / "part-3-asynchronous-execution" / "11-input-integration.adoc"
 SCHEMA = ROOT / "schemas" / "input_mapping.json"
 CHECKERS = (ROOT / "scripts" / "check_example_references.py", ROOT / "packages" / "spec" / "src" / "references.ts")
-DEFS = ("KeyboardInput", "MouseInput", "GamepadInput", "GyroInput")
-NAME = r"`((?:Key|Mouse|Gamepad|Gyro)\.[A-Za-z0-9.]+)`"
+DEFS = ("KeyboardInput", "MouseInput", "GamepadInput", "GyroInput", "XRInput")
+NAME = r"`((?:Key|Mouse|Gamepad|Gyro|XR)\.[A-Za-z0-9.]+)`"
 
 
 def expand(first: str, last: str) -> list[str]:

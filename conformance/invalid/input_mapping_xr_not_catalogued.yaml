@@ -1,0 +1,8 @@
+# label: invalid — an XR input must be a catalogued name; the squeeze value is XR.LeftGrip (§11.4)
+$schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
+actionSet: OnFoot
+bindings:
+  - action: Grab
+    inputs:
+      - device: XR
+        input: XR.LeftSqueeze

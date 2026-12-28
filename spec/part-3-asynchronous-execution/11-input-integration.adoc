@@ -148,7 +148,7 @@ Each Action Set MAY carry its own `inputBuffer` configuration (see §11.7). A se
 
 A Device Input is a canonical, engine-agnostic identifier for a physical input on a hardware device. Device Inputs are referenced inline within Mappings using a `device` + `input` pair — they are not standalone entity files, since hardware is a finite catalogue, not game-specific authored data.
 
-Identifiers use hierarchical dot notation, `{Category}.{Identifier}`. For the `Keyboard`, `Mouse`, `Gamepad` and `Gyro` devices the catalogue below is closed: a Mapping that names any other identifier for one of these devices is invalid, so that a Mapping written for one implementation binds the same inputs in every other. The schema (`schemas/input_mapping.json`) carries the same lists.
+Identifiers use hierarchical dot notation, `{Category}.{Identifier}`. For the `Keyboard`, `Mouse`, `Gamepad`, `Gyro` and `XR` devices the catalogue below is closed: a Mapping that names any other identifier for one of these devices is invalid, so that a Mapping written for one implementation binds the same inputs in every other. The schema (`schemas/input_mapping.json`) carries the same lists.
 
 [cols="1,1,4",options="header"]
 |===
@@ -189,12 +189,26 @@ Identifiers use hierarchical dot notation, `{Category}.{Identifier}`. For the `K
 | Gyro
 | Axis
 | `Gyro.Pitch`, `Gyro.Yaw`, `Gyro.Roll`
+
+| XR
+| Button
+| `XR.LeftTriggerTouch`, `XR.LeftStickPress`, `XR.LeftStickTouch`, `XR.LeftPrimaryButton`, `XR.LeftSecondaryButton`, `XR.LeftMenu`
+
+`XR.RightTriggerTouch`, `XR.RightStickPress`, `XR.RightStickTouch`, `XR.RightPrimaryButton`, `XR.RightSecondaryButton`, `XR.RightMenu`
+
+| XR
+| Axis
+| `XR.LeftTrigger`, `XR.LeftGrip`, `XR.LeftStick` (2D), `XR.LeftStick.X`, `XR.LeftStick.Y`
+
+`XR.RightTrigger`, `XR.RightGrip`, `XR.RightStick` (2D), `XR.RightStick.X`, `XR.RightStick.Y`
 |===
 
 . *Keys are positions, not characters.* A `Key.*` identifier names the key at that position on a US QWERTY layout, whatever the player's layout prints on it: `Key.W`, `Key.A`, `Key.S`, `Key.D` are the same four keys on an AZERTY keyboard. `Key.0` to `Key.9` are the digit row; the numeric keypad has its own identifiers.
 . *On these devices a gesture is not an input.* A double click, a tap or a hold is the `triggerBehavior` of the Action (§11.2) or the `holdThreshold` of the binding (§11.5), applied to a catalogued input. There is no identifier such as `Mouse.LeftButton.Double`.
 . *Touch is not catalogued in this version.* A `Touch` identifier follows the same notation and starts with `Touch.`: for example `Touch.Tap`, `Touch.Swipe`, and on-screen controls the title defines, such as `Touch.Button.Hint` or `Touch.Region.Left`.
-. *Other hardware uses `Custom`.* VR controllers, flight sticks, steering wheels and keys outside the catalogue use `device: Custom` with a `customDeviceName`; their identifiers are the title's own.
+. *XR controllers are named by hand.* The `XR` inputs are the common controls of the OpenXR controller interaction profiles, one set per hand: `Left` is the controller of `/user/hand/left`, `Right` that of `/user/hand/right`. `XR.LeftTrigger` is the trigger value, `XR.LeftGrip` the squeeze value, `XR.LeftStick` the thumbstick, `XR.LeftStickPress` and `XR.LeftStickTouch` its click and touch, `XR.LeftTriggerTouch` the touch of the trigger. `XR.LeftPrimaryButton` is the lower face button and `XR.LeftSecondaryButton` the upper one (X and Y on a left Touch controller, A and B on a right one). `XR.LeftMenu` is the menu button. A runtime binds a name to the matching control of whatever profile the device has; a device without that control never reports it. A system button the platform reserves is not catalogued.
+. *XR poses are not catalogued in this version.* The pose of a hand or of the head is a position and an orientation, and no Action value type (§11.2) holds an orientation. A host that tracks a pose gives it to the GC as its anchor (§17.1), or keeps it as its own data.
+. *Other hardware uses `Custom`.* Flight sticks, steering wheels, XR inputs outside the catalogue (such as hand-tracking gestures) and keys outside the catalogue use `device: Custom` with a `customDeviceName`; their identifiers are the title's own.
 . *An uncatalogued input reports what the host declares.* For a `Touch` or `Custom` input, the host declares, when it bridges the input, how many components it reports; an input for which it declares nothing reports one. A runtime MUST NOT guess the count from the identifier: `Custom.Stick` is not a stick unless the host says so.
 
 Implementations MUST bridge canonical Device Input identifiers to their engine-specific equivalents at runtime.

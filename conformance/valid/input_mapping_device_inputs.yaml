@@ -1,4 +1,4 @@
-# label: valid — catalogued Keyboard, Mouse and Gamepad inputs, a Touch control and a Custom device (§11.4)
+# label: valid — catalogued Keyboard, Mouse, Gamepad and XR inputs, a Touch control and a Custom device (§11.4)
 $schema: https://ugas.jbltx.com/%%UGAS_VERSION%%/schemas/input_mapping.json
 actionSet: OnFoot
 bindings:
@@ -41,3 +41,15 @@ bindings:
       - device: Custom
         customDeviceName: FlightStick
         input: Throttle
+  - action: Grab
+    inputs:
+      - device: XR
+        input: XR.RightGrip
+  - action: Move
+    inputs:
+      - device: XR
+        input: XR.LeftStick
+  - action: Jump
+    inputs:
+      - device: XR
+        input: XR.RightPrimaryButton

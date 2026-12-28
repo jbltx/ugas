@@ -61,7 +61,7 @@ const EFFECT_TAG_FIELDS = [
   'gameplayCues',
 ];
 /** The device inputs that report a vector, marked (2D) in §11.4; check_device_inputs.py keeps this list equal to that table. */
-const VECTOR_INPUTS: readonly string[] = ['Mouse.Axis', 'Gamepad.LeftStick', 'Gamepad.RightStick'];
+const VECTOR_INPUTS: readonly string[] = ['Mouse.Axis', 'Gamepad.LeftStick', 'Gamepad.RightStick', 'XR.LeftStick', 'XR.RightStick'];
 
 /**
  * Every $schema basename the checker knows how to read: the 11 entity schemas and the
