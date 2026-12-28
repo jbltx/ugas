@@ -29,3 +29,11 @@ test('a split of any size gives the ticks of the total time', () => {
     expect(total(Array(n).fill(s))).toBe(Math.round(n * s * 60));
   }
 });
+
+test('reset drops the carry: the ticks after it are those of a fresh counter', () => {
+  const ticks = makeTickCounter();
+  expect(ticks(0.008)).toBe(0);
+  ticks.reset();
+  expect(ticks(0.008)).toBe(0);
+  expect(ticks(0.008)).toBe(1);
+});

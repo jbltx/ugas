@@ -200,7 +200,7 @@ function Driver({ port, feed, bodies, paused, onPlaced, onStatics }: {
   const waiters = useRef<{ left: number; resolve: () => void }[]>([]);
   // The fraction of a tick an advance leaves is carried to the next, so a split advance runs the
   // ticks of its total time, as the headless host does. The counter lives as long as the Driver:
-  // the hook the effect below rebuilds (on a pause toggle, say) keeps the carry.
+  // the hook the effect below rebuilds (on a pause toggle, say) keeps the carry; a load resets it.
   const [ticks] = useState(() => makeTickCounter(60));
 
   useBeforePhysicsStep(() => {
@@ -273,8 +273,12 @@ function Driver({ port, feed, bodies, paused, onPlaced, onStatics }: {
         return new Promise<void>((resolve) => waiters.current.push({ left: n, resolve }));
       },
     });
-    // Every completed world load, whoever made it: the instances are new controllers (§14.6).
-    const unsubscribe = port.subscribeLoad(follow);
+    // Every completed world load, whoever made it: the instances are new controllers (§14.6). The
+    // tick carry goes too, so the same time from the same save runs the same ticks as a fresh start.
+    const unsubscribe = port.subscribeLoad(() => {
+      ticks.reset();
+      follow();
+    });
     return () => {
       unsubscribe();
       delete window.ugas;

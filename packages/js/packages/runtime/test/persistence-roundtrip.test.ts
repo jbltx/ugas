@@ -119,3 +119,17 @@ test('a point mid-cast is one where the reference cancels: the casts of strike a
     expect(cancelActive(h).length).toBe(1);
   }
 });
+
+test('the headless host carries no time across a load: the same time from the same save runs the same', async () => {
+  const { host: make } = setup('duel', 'strike');
+  const data = make().save();
+  const used = make();
+  await used.advance(0.008);
+  used.load(data);
+  await used.advance(0.008);
+  const fresh = make();
+  fresh.load(data);
+  await fresh.advance(0.008);
+  expect(norm(used.snapshot())).toEqual(norm(fresh.snapshot()));
+  expect(used.world.save()).toEqual(fresh.world.save());
+});
