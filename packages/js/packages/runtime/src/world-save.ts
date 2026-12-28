@@ -6,7 +6,7 @@ import type { Game } from './game.ts';
 import { GameplayController, sameInstant, type ControllerGroup, type EffectHandle } from './gc/controller.ts';
 import type { EffectDefinition } from './gc/effects.ts';
 import {
-  asIfCancelled, attributeSetsOf, captureOne, checkCaptureAllowed, checkLoadAllowed, checkSnapshot, installPlans, isWaiting, keepControllerStream, OLD_FORMAT, only, planRestore, refuse, SAVE_VERSION,
+  asIfCancelled, attributeSetsOf, captureOne, checkCaptureAllowed, checkCaptureWindow, checkLoadAllowed, checkSnapshot, installPlans, isWaiting, keepControllerStream, OLD_FORMAT, only, planRestore, refuse, SAVE_VERSION,
   type Capture, type GCSnapshot, type RestorePlan,
 } from './persistence.ts';
 import { UgasError } from './errors.ts';
@@ -88,6 +88,7 @@ export interface WorldState {
 
 export function saveWorld(w: WorldState, options: { captureTimestamp?: number } = {}): WorldSave {
   checkCaptureAllowed(w.group);
+  checkCaptureWindow(w.instances.map((i) => i.gc));
   // One instant, closed once for the whole world (§14.6 rule 1).
   w.group.flush();
   const { tick, time } = w.clock();

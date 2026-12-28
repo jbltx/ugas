@@ -1,0 +1,137 @@
+{
+  "id": "S81-a-period-the-clock-cannot-tell-apart-is-refused-at-application",
+  "series": "S",
+  "title": "An application of a periodic effect whose period the time resolution does not exceed fails, and one a runtime accepts saves and loads",
+  "spec": [
+    "9.1",
+    "9.3",
+    "14.2",
+    "14.3.3"
+  ],
+  "comment": "Flicker has a period of 10^-17. At clock 1 no runtime that computes in double precision tells 1 + 10^-17 from 1: the time resolution there is not less than the period, so the application fails and changes nothing (9.1 test 6, 9.3 rule 7). A runtime that accepted it would capture a record its own load refuses as clock-mismatch (14.3.3), so a capture of it would be refused (14.2). Pulse (period 1, duration 10) is applied at the same instant: it is saved at 6.5 after five executions, with executionCount 5, and goes on to 90 at 11. Restored at 20, the record is in the window of the restoring clock: the load is accepted, Health is 95 again, and the five executions left bring it back to 90. The corpus keeps its instants 0.01 apart, so a period near the resolution is tested by each runtime on its own.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Flicker",
+        "durationPolicy": "HasDuration",
+        "duration": 1,
+        "period": {
+          "period": 1e-17
+        },
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
+          }
+        ]
+      },
+      {
+        "name": "Pulse",
+        "durationPolicy": "HasDuration",
+        "duration": 10,
+        "period": {
+          "period": 1
+        },
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Flicker",
+      "id": "f"
+    },
+    {
+      "at": 1,
+      "apply": "Pulse",
+      "id": "p"
+    },
+    {
+      "at": 6.5,
+      "save": "mid"
+    },
+    {
+      "at": 20,
+      "restore": "mid",
+      "id": "load"
+    }
+  ],
+  "duration": 30,
+  "expect": [
+    {
+      "check": "application",
+      "id": "f",
+      "outcome": "rejected"
+    },
+    {
+      "check": "application",
+      "id": "p",
+      "outcome": "applied"
+    },
+    {
+      "check": "saved",
+      "save": "mid",
+      "base": {
+        "Health": 95
+      },
+      "effects": [
+        {
+          "effectClass": "Pulse",
+          "durationPolicy": "HasDuration",
+          "level": 1,
+          "instigatorGC": "controller",
+          "remainingDuration": 4.5,
+          "periodicState": {
+            "periodElapsed": 0.5,
+            "executionCount": 5
+          }
+        }
+      ]
+    },
+    {
+      "check": "state",
+      "before": "load",
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "after": "load",
+      "base": {
+        "Health": 95
+      }
+    },
+    {
+      "check": "state",
+      "at": 30,
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "events",
+      "effect": "Flicker",
+      "sequence": [
+        {
+          "event": "rejected",
+          "at": 1
+        }
+      ]
+    }
+  ]
+}

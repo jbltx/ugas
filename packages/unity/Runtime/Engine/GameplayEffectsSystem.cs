@@ -1016,6 +1016,14 @@ namespace Jbltx.Ugas.Runtime
                 }
             }
 
+            // §9.1 test 6 / §9.3 rule 7: a Period the time resolution at this instant does not exceed is not
+            // accepted. Tested here, before anything changes; every failing test has the same outcome.
+            if (effect.IsPeriodic && !(TimeResolution(Now) < effect.Period.Period))
+            {
+                Emit(EffectEventKind.Rejected, effect, 0, Now);
+                return null;
+            }
+
             // Execution policy (§9.6) governs how re-applying an already-active effect combines.
             var existing = FindActive(effect);
 

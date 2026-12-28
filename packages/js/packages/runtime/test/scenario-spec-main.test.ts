@@ -19,6 +19,7 @@ describe('spec main scenarios', () => {
     'S78-a-record-whose-activation-time-the-clock-cannot-hold-is-refused',
     'S79-a-record-a-billion-periods-old-loads-and-executes-once-a-period',
     'S80-an-advance-past-the-clock-window-is-refused',
+    'S81-a-period-the-clock-cannot-tell-apart-is-refused-at-application',
     'E134-a-world-load-whose-time-is-behind-the-expected-time-is-refused',
     'E135-a-world-load-given-its-own-time-as-the-expected-time-is-accepted',
   ]) {

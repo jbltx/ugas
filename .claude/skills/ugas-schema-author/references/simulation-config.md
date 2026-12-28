@@ -330,7 +330,9 @@ plausible-looking but wrong curve.
   simulation `duration`; a `max_instances` below 1 or not an integer; an `overflow_policy`
   that is not one of its three values, or without `max_instances`; a non-integer
   `priority`; a `remove_at` before `apply_at`. `--duration` and `--timestep` are checked
-  the same way, and an explicit `0` is honoured.
+  the same way, and an explicit `0` is honoured. A positive `period` that the time
+  resolution at its application time does not exceed (`1e-12` relative, `5e-11` near
+  zero) is not a config error: the application is `rejected`, as §9.1 test 6 says.
 - **Combinations that mean nothing** — `period`, `granted_tags` or `remove_at` on an
   `Instant` effect; `expiration_effects` on an effect that is not `HasDuration`;
   `remove_at` on an entry whose `apply_at` is `null`.

@@ -89,6 +89,19 @@ def same_instant(a: float, b: float) -> bool:
     return math.isclose(a, b, rel_tol=1e-12, abs_tol=TIME_EPS)
 
 
+def time_resolution(time: float) -> float:
+    """The time resolution at clock `time` (§9.3 rule 7), as `same_instant` uses it:
+    infinite for a time that is not finite."""
+    if not math.isfinite(time):
+        return math.inf
+    return max(1e-12 * abs(time), TIME_EPS)
+
+
+class CaptureRefused(ValueError):
+    """A capture refused, changing nothing (§14.2): a running periodic record outside
+    the window of the capture clock (§14.3.3)."""
+
+
 def finite_number(value: Any) -> Optional[float]:
     """`value` as a float if it is a real, finite number; otherwise None.
 
@@ -1892,6 +1905,12 @@ class Engine:
             self._cues_executed(effect, now)
             return True
 
+        # Test 6 (§9.1, §9.3 rule 7): a period the time resolution at this instant
+        # does not exceed is not accepted. Every failing test has the same outcome.
+        if effect.period is not None and not time_resolution(now) < effect.period:
+            self._emit(now, "rejected", effect.name)
+            return False
+
         # The instance key is (target, effect name); this world has one target.
         running = [i for i in self.instances if i.definition.name == effect.name]
         queue = self.queues.setdefault(effect.name, [])
@@ -2155,6 +2174,16 @@ class Engine:
         named `attributes` holding every attribute. Every application is
         self-applied, so `owner` is also every record's `instigatorGC`.
         """
+        # §14.2, §14.3.3: no record outside the window of the capture clock. A running
+        # instance's activation time was in it when it was applied; only the clock moves.
+        # A waiting one would start outside it. Refused before anything is written.
+        resolution = time_resolution(now)
+        for definition in ([inst.definition for inst in self._record_order()]
+                           + [q.definition for queue in self.queues.values() for q in queue]):
+            if definition.period is not None and not resolution < definition.period:
+                raise CaptureRefused(
+                    f"{definition.name}: at the clock {now!r} the time resolution is not "
+                    f"below its Period {definition.period!r} (§14.2, §14.3.3)")
         if sets is None:
             sets = [("attributes", list(self.attributes))]
         current = self.current_values()
@@ -2241,6 +2270,7 @@ class Engine:
             record["remainingDuration"] = self._remaining(inst, now, elapsed)
         if definition.period is not None:
             record["periodicState"] = {"periodElapsed": elapsed, "executionCount": count}
+
         if definition.execution_policy == "RunInSequence":
             record["executionPolicyState"] = {"queueIndex": 0}
         # The grants it holds, in declaration order, which is grant order (§14.3).

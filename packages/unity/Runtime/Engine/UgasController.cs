@@ -2328,6 +2328,7 @@ namespace Jbltx.Ugas.Runtime
             // A region entry or exit is not settled: mid-entry the membership lists only the instances applied so far,
             // and a restore would skip the rest; mid-exit it is gone while instances remain (§14.4, §17.4). Refused.
             ThrowIfRegionTransition();
+            ThrowIfOutsideClockWindow();
             // Close the capture instant first (§14.3.1): the snapshot is the state after every event due at
             // or before now, so each record has time left and is part-way through its current period.
             if (closeInstant) _effects.CloseInstant();
@@ -2916,6 +2917,23 @@ namespace Jbltx.Ugas.Runtime
         {
             if (RegionTransitions > 0)
                 throw new UgasException("CaptureSnapshot cannot run while a region entry or exit on this controller is in progress. Capture after the region evaluation returns.");
+        }
+
+        // §14.2, §14.3.3: a capture writes no record outside the window of the capture clock, so the runtime never
+        // writes a save its own load refuses. A running instance's activation time was in the window when it was
+        // applied or restored, so only the clock is checked; a waiting one would start outside it. Refused before
+        // the instant closes, it changes nothing.
+        internal void ThrowIfOutsideClockWindow()
+        {
+            if (_effects == null) return;
+            double resolution = GameplayEffectsSystem.TimeResolution(_effects.Now);
+            foreach (var list in new[] { _effects.ActiveEffects, _effects.QueuedEffects })
+                foreach (var ae in list)
+                {
+                    var def = ae.Definition;
+                    if (def == null || !def.IsPeriodic || resolution < def.Period.Period) continue;
+                    throw new UgasException($"CaptureSnapshot: '{def.EffectName}' is periodic with Period {def.Period.Period}, and the time resolution at the clock {_effects.Now} is not below it (§14.2, §14.3.3).");
+                }
         }
 
         // True from the start of a restore's state changes until its handles are final (RestoreSnapshot).

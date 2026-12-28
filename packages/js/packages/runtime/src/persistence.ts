@@ -4,7 +4,7 @@
 import { InvalidSavedStateError, UgasError, errorCode, type SaveRefusalReason } from './errors.ts';
 import { longEntry, type Game } from './game.ts';
 import type { ControllerCheckpoint, EffectInstanceState, ModifierState } from './gc/checkpoint.ts';
-import { type ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, sameInstant, TIME_RESOLUTION } from './gc/controller.ts';
+import { type ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, sameInstant, timeResolution } from './gc/controller.ts';
 import { evaluateAttributeBased, type EffectDefinition, type EffectModifier } from './gc/effects.ts';
 import { RNG_PROFILE, type RngState } from './gc/rng.ts';
 import { dropRequest } from './gc/abilities.ts';
@@ -116,6 +116,18 @@ const unsupported = (why: string): never => { throw new UgasError('capture-unsup
 export function checkCaptureAllowed(group: ControllerGroup): void {
   if (group.operationOpen)
     throw new UgasError('capture-refused', 'capture: an operation is open (an application, execution, removal or expiry, a wait\'s continuation, or a callback inside one); capture between calls (§14.2)');
+}
+
+/**
+ * A capture writes no record outside the window of the capture clock (§14.2, §14.3.3), so the runtime
+ * never writes a save its own load refuses: refused (`capture-outside-window`) before the instant is
+ * closed, it changes nothing.
+ */
+export function checkCaptureWindow(gcs: Iterable<GameplayController>): void {
+  for (const gc of gcs) {
+    const x = gc.outgrownPeriodic();
+    if (x) throw new UgasError('capture-outside-window', `capture: effect ${JSON.stringify(x.name)} (handle ${x.handle}) runs at the clock ${gc.time}, where the time resolution is not below its period ${x.period} (§14.2, §14.3.3)`);
+  }
 }
 
 /**
@@ -302,11 +314,13 @@ function applicableModifiers(gc: GameplayController, def: EffectDefinition): Eff
  * current time are processed (§14.2). Refused (`capture-refused`) while an operation is open.
  * An active ability is saved as if cancelled now; the live controller goes on unchanged. Throws
  * `capture-unsupported` for state the format cannot name (an effect or ability given as an inline
- * definition), and `instigator-without-identity` for a record whose instigator exists and has no
- * identity (§14.2, §14.3.2).
+ * definition), `instigator-without-identity` for a record whose instigator exists and has no
+ * identity (§14.2, §14.3.2), and `capture-outside-window` for a running periodic instance whose period
+ * the time resolution at the clock does not exceed (§14.2, §14.3.3).
  */
 export function captureController(gc: GameplayController, options: CaptureOptions): GCSnapshot {
   checkCaptureAllowed(gc.group);
+  checkCaptureWindow([gc]);
   gc.group.flush();
   return captureOne(gc, options).snapshot;
 }
@@ -800,9 +814,7 @@ export function planRestore(gc: GameplayController, data: unknown, options: Plan
   };
 }
 
-/** The time resolution at clock `t` (§9.3 rule 7, `sameInstant`): infinite for a time that is not finite. */
-export const timeResolution = (t: number): number =>
-  Number.isFinite(t) ? Math.max(TIME_RESOLUTION.relative * Math.abs(t), TIME_RESOLUTION.absolute) : Infinity;
+export { timeResolution };
 
 /** The value tolerance of §14.4 step 6: equal, or apart by no more than 1e-12 relative (absolute near zero). */
 export function sameValue(a: number, b: number): boolean {

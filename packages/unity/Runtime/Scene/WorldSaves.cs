@@ -110,6 +110,7 @@ namespace Jbltx.Ugas.Scene
             ThrowIfUnidentified(before);
             // A region entry or exit in progress is checked before the instant closes: a refused capture changes nothing.
             foreach (var e in before) e.Gc.ThrowIfRegionTransition();
+            foreach (var e in before) e.Gc.ThrowIfOutsideClockWindow();
             if (clock != null)
             {
                 if (!clock.CanReplaceMembers)

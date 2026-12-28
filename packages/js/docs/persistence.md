@@ -29,6 +29,7 @@ fresh.load(JSON.parse(text));
 - An active ability is saved as if cancelled at the capture (§14.2). The save has no attempt, no `activationOwnedTags` effect, and no instance of an effect that a later `RemoveEffectFromOwner` task names. The live world is not changed and nothing is emitted. A world save applies it to the whole world at once: every derived copy (`currentValue`, `sourceLastValues`) is of that state, also one read from another controller. A lone `captureController` applies it to its own controller only; when this leaves out an instance with modifiers, that snapshot has no `currentValue` copies.
 - A capture throws `capture-unsupported` for state a save cannot name: an effect or ability given as an inline definition.
 - A capture throws `instigator-without-identity` when a record's instigator exists and has no identity (§14.3.2): another controller that `actorId` does not name. In a world, that is a controller of the group that is not a world instance and that `WorldOptions.actorId` does not name. It changes nothing.
+- A capture throws `capture-outside-window` when the time resolution at the clock (`TIME_RESOLUTION`) is not below the period of a running or waiting instance (§14.2, §14.3.3): its record would be one the load refuses as `clock-mismatch`. It is checked before the instant is closed, and changes nothing. `applyEffect` already rejects a periodic effect whose period that resolution does not exceed at the current clock (§9.1 test 6), so this happens only when an instance runs until the clock outgrows its period.
 
 ### Refusals
 
