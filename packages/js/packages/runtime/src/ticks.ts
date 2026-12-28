@@ -2,9 +2,10 @@
  * The physics ticks of successive `advance(seconds)` calls at `rate` ticks per second. Each call
  * runs the ticks its time reaches, rounded, and carries the fraction to the next call, so the same
  * total time gives the same ticks however it is split: 100 advances of 0.01 s run 60 ticks at 60 Hz,
- * as one advance of 1 s does, and an advance shorter than a tick is not lost. The headless host
- * sums its time exactly; this keeps the browser's fixed steps in line with it. reset() drops the
- * carry, as a world load must: the same time from the same save then gives the same ticks.
+ * as one advance of 1 s does, and an advance shorter than a tick is not lost. The headless host and
+ * the browser viewer both count their fixed steps with it, so the same advances run the same ticks
+ * in both. reset() drops the carry, as a world load must: the same time from the same save then
+ * gives the same ticks.
  */
 export interface TickCounter {
   (seconds: number): number;

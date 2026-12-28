@@ -13,4 +13,6 @@
 
 [Fixed] The arena declares `MoveSpeed` (5) in `CombatStatsSet`. docs/playtest.md lists the host conventions: forward is -Z, the action named `Move` walks, speed is the Current Value of `MoveSpeed`.
 
-[Fixed] The viewer's `window.ugas.advance` carries the fraction of a tick to the next call, a pause toggle between them included, so the same total time runs the same ticks however it is split, as the headless host does: 100 advances of 0.01 s run 60 ticks.
+[Fixed] The viewer's `window.ugas.advance` carries the fraction of a tick to the next call, a pause toggle between them included, so the same total time runs the same ticks however it is split, as the headless host now does: 100 advances of 0.01 s run 60 ticks.
+
+[Changed] The headless host's `advance(seconds)` runs fixed ticks of 1/60 s (or of `step`) and carries the fraction of a tick to the next call, as the viewer does; a successful load drops the carry. It used to run `ceil(seconds / step)` equal sub-steps summing to `seconds`. The same advances now run the same ticks in both hosts: 100 advances of 0.01 s run 60 ticks, and an advance shorter than a tick runs none until the carry reaches one. `makeTickCounter` is exported.

@@ -10,6 +10,7 @@ export { AnchorStore, type AnchorPose } from './anchors.ts';
 export { moveKeys, RawInput, type MoveKeys } from './input.ts';
 export { parseScript, runScript, type PlaytestHost, type PlaytestScript, type PlaytestStep } from './playtest.ts';
 export { createHeadlessHost } from './headless-host.ts';
+export { makeTickCounter, type TickCounter } from './ticks.ts';
 export {
   applyBounds, Attributes, pipeline,
   type AttributeDefinition, type Bound, type Operation, type ResolvedModifier,

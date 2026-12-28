@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { makeTickCounter } from './ticks.ts';
+import { makeTickCounter } from '../src/ticks.ts';
 
 const total = (seconds: number[]) => {
   const ticks = makeTickCounter();

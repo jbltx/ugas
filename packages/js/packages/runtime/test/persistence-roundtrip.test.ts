@@ -120,7 +120,7 @@ test('a point mid-cast is one where the reference cancels: the casts of strike a
   }
 });
 
-test('the headless host carries no time across a load: the same time from the same save runs the same', async () => {
+test('the headless host drops its tick carry on a load: the same time from the same save runs the same ticks', async () => {
   const { host: make } = setup('duel', 'strike');
   const data = make().save();
   const used = make();

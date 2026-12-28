@@ -5,11 +5,10 @@ import {
   type RapierRigidBody,
 } from '@react-three/rapier';
 import { Color, Quaternion, Vector3, type Mesh, type MeshBasicMaterial } from 'three';
-import type { InstanceSnapshot, RegionSnapshot, SpawnPointSnapshot, ViewerPort } from '@ugas/runtime';
+import { makeTickCounter, type InstanceSnapshot, type RegionSnapshot, type SpawnPointSnapshot, type ViewerPort } from '@ugas/runtime';
 import { makeHook } from './agent.ts';
 import { bodiesSettled, placed, planBodies } from './bodies.ts';
 import { cueColor, type CueFeed } from './cues.ts';
-import { makeTickCounter } from './ticks.ts';
 
 export const DT = 1 / 60;
 const RADIUS = 0.4;

@@ -37,6 +37,8 @@ Script format, shared by both hosts:
 ] }
 ```
 
+An `advance` step runs fixed ticks of 1/60 s in both hosts, counted the same way: the ticks its time reaches, rounded, with the fraction left carried to the next `advance`. 100 advances of 0.01 s run 60 ticks, as one of 1 s does, and advances shorter than a tick add up. A successful `load` drops the carry.
+
 A `set` step may add `"player": n` to feed local player n (§11.9), as in `{ "set": { "Key.D": 1 }, "player": 1 }`. Without it, the step feeds player 0.
 
 A `set` value is any finite number, so a script can drive an analog input too, such as `{ "Gamepad.LeftStick.X": 0.5 }`. A stick bound as one input (`Gamepad.LeftStick`) is read from its `.X` and `.Y` inputs. A value of 2 or 3 numbers sets a vector input in one call, as in `{ "Gamepad.LeftStick": [0.7, 0.7] }`: a diagonal move gives one edge (§11.10 "Vector inputs"). Naming `.X` alone changes that component only. The value goes through the binding's modifiers; `actions.Move` in the snapshot shows the result.
@@ -112,7 +114,7 @@ In the browser, `window.ugasReady` becomes `true` once the scene renders. Then `
 
 - `snapshot()`;
 - `set(input, value)`, where `value` is a number or a vector of 2 or 3 numbers;
-- `advance(seconds)`: resolves after the physics steps of `seconds` at 60 Hz, rounded, with the fraction left carried to the next call: 100 calls of 0.01 s run 60 steps, as one call of 1 s does, and calls shorter than a step add up. The same total time gives the same steps as the headless host (after a load, a destroy or an unload, the steps start once the bodies follow the world);
+- `advance(seconds)`: resolves after the physics steps of `seconds` at 60 Hz, rounded, with the fraction left carried to the next call: 100 calls of 0.01 s run 60 steps, as one call of 1 s does, and calls shorter than a step add up. The same advances give the same steps as the headless host, which counts its ticks the same way (after a load, a destroy or an unload, the steps start once the bodies follow the world);
 - `save()`, `load(data, { elapsed? })`, `destroy(id)` and `unload()`, as in a script;
 - `run(script)`: same format, resolves to `{ <label>: snapshot }`.
 
