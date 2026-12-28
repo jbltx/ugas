@@ -13,4 +13,4 @@
 
 [Fixed] The arena declares `MoveSpeed` (5) in `CombatStatsSet`. docs/playtest.md lists the host conventions: forward is -Z, the action named `Move` walks, speed is the Current Value of `MoveSpeed`.
 
-[Fixed] The viewer's `window.ugas.advance` carries the fraction of a tick to the next call, so the same total time runs the same ticks however it is split, as the headless host does: 100 advances of 0.01 s run 60 ticks.
+[Fixed] The viewer's `window.ugas.advance` carries the fraction of a tick to the next call, a pause toggle between them included, so the same total time runs the same ticks however it is split, as the headless host does: 100 advances of 0.01 s run 60 ticks.

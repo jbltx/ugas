@@ -198,6 +198,10 @@ function Driver({ port, feed, bodies, paused, onPlaced, onStatics }: {
 }) {
   const { step } = useRapier();
   const waiters = useRef<{ left: number; resolve: () => void }[]>([]);
+  // The fraction of a tick an advance leaves is carried to the next, so a split advance runs the
+  // ticks of its total time, as the headless host does. The counter lives as long as the Driver:
+  // the hook the effect below rebuilds (on a pause toggle, say) keeps the carry.
+  const [ticks] = useState(() => makeTickCounter(60));
 
   useBeforePhysicsStep(() => {
     port.advance(DT);
@@ -243,9 +247,6 @@ function Driver({ port, feed, bodies, paused, onPlaced, onStatics }: {
       onStatics(port.getSnapshot());
       feed.resync();
     };
-    // The fraction of a tick an advance leaves is carried to the next, so a split advance runs the
-    // ticks of its total time, as the headless host does.
-    const ticks = makeTickCounter(60);
     window.ugas = makeHook({
       snapshot: () => port.getSnapshot(),
       set: (input, value) => port.setRawInput(input, value),
@@ -279,7 +280,7 @@ function Driver({ port, feed, bodies, paused, onPlaced, onStatics }: {
       delete window.ugas;
       window.ugasReady = false;
     };
-  }, [port, feed, bodies, step, paused, onPlaced, onStatics]);
+  }, [port, feed, bodies, step, paused, ticks, onPlaced, onStatics]);
 
   const target = useMemo(() => new Vector3(), []);
   const first = useRef(true);
