@@ -226,6 +226,7 @@ export class PredictionClient {
     if (group.monotonicClock !== 'host' || group.time !== gc.time)
       throw new Error('PredictionClient: the predicted controller needs a group with a host-driven monotonic clock, and no group clock ahead of its own');
     this.gc = gc;
+    gc.predicted = true;
     this.limits = { maxMillis: o.maxMillis ?? 250, maxFrames: o.maxFrames ?? 16, maxActions: o.maxActions ?? 8, maxRequests: o.maxRequests ?? 64 };
     this.epoch = o.epoch;
     this.owner = o.owner;

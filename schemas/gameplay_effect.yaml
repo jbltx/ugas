@@ -341,7 +341,7 @@ $defs:
         default: Level
         description: Input parameter for curve evaluation. Level (the EffectSpec level) is the only defined input (§9.4.2)
       backingAttribute:
-        type: string
+        $ref: "#/$defs/AttributeReference"
         description: "Attribute to use for AttributeBased magnitude: its name, or Set.Attribute (§6.5)"
       source:
         type: string
@@ -414,7 +414,7 @@ $defs:
     additionalProperties: false
     properties:
       attribute:
-        type: string
+        $ref: "#/$defs/AttributeReference"
         description: "Target attribute to modify: its name, or Set.Attribute (§6.5)"
       operation:
         type: string
@@ -447,3 +447,7 @@ $defs:
           contributing its magnitude as a factor independently of every other modifier — omission does NOT
           pool modifiers into a shared global channel. Ignored on Add, AddPost, and Override
           modifiers.
+
+  AttributeReference:
+    type: string
+    description: "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"

@@ -4376,6 +4376,13 @@ namespace Jbltx.Ugas.Runtime
 
         /// <summary>§8.3 cost check with SetByCaller values for the cost's magnitudes (§9.4.2).</summary>
         public bool CanAfford(GameplayEffectDefinition cost, int level, IReadOnlyDictionary<string, float> setByCaller)
+            => CanAfford(cost, level, setByCaller, null);
+
+        // §8.3: `activation` is the attempt's PredictionKey seed when it has one. The cost effect's execution runs after
+        // its modifiers, as the Commit would run it: on a copy of the activation stream (else of the derived seed the
+        // Commit would take from the controller stream), with the cost's own derived seed. The check draws nothing.
+        internal bool CanAfford(GameplayEffectDefinition cost, int level, IReadOnlyDictionary<string, float> setByCaller,
+            ActivationSeed? activation)
         {
             if (cost == null) return true;
             EnsureInitialized();
@@ -4402,6 +4409,7 @@ namespace Jbltx.Ugas.Runtime
                 }
                 _costScratch[m.Attribute] = value;
             }
+            if (!CostExecutionAffordable(cost, level, setByCaller, activation)) return false;
             foreach (var kv in _costScratch)
             {
                 var attr = FindAttribute(kv.Key);
@@ -4409,6 +4417,106 @@ namespace Jbltx.Ugas.Runtime
                     out bool hasMin, out float min, out _, out _);
                 if (kv.Value < (hasMin ? min : 0f)) return false;
             }
+            return true;
+        }
+
+        // §8.3, §9.5: runs the cost effect's execution on copies of the streams and applies its results to _costScratch
+        // after the modifiers, unclamped. False when a capture or a result names an Attribute this controller lacks.
+        private bool CostExecutionAffordable(GameplayEffectDefinition cost, int level, IReadOnlyDictionary<string, float> setByCaller,
+            ActivationSeed? activation)
+        {
+            var calc = cost.HasExecution ? ResolveExecution(cost.ExecutionClass) : null;
+            if (calc == null) return true; // the Commit runs nothing either
+            // §9.1 test 3: a capture of an Attribute its side lacks fails the application; the cost's source side is this GC.
+            if (!RegistersCaptures(calc.SourceCaptureDefinitions) || !RegistersCaptures(calc.TargetCaptureDefinitions)) return false;
+            // §9.5 rule 3: the activation stream, then the cost effect's derived seed from it. UgasRandom is a value
+            // type: copies, so no stream of this GC moves.
+            UgasRandom stream;
+            if (activation is ActivationSeed key) stream = new UgasRandom(key.Seed, key.Sub);
+            else
+            {
+                var controller = _controllerStream;
+                stream = new UgasRandom(controller.DeriveSeed(), 0);
+            }
+            var results = new List<(string Attribute, ModifierOp Operation, float Magnitude)>();
+            // §8.3: the check changes nothing. The calculation sees a read-only view of this GC, and its results
+            // reach only _costScratch. A calculation that throws here, for one that reaches for the GC beyond its
+            // reads, is left to the Commit: it runs it on the GC itself, and a failure there rolls back (§8.4).
+            var view = new CostCheckView(this);
+            var context = new ExecutionContext
+            {
+                Source = view, Target = view, Level = level, Rng = new UgasRandom(stream.DeriveSeed(), 0),
+                SetByCaller = setByCaller, Results = results,
+            };
+            try { calc.Execute(context); }
+            catch (Exception) { return true; }
+            for (int i = 0; i < results.Count; i++)
+            {
+                var r = results[i];
+                if (!_costScratch.TryGetValue(r.Attribute, out float value))
+                {
+                    var attr = FindAttribute(r.Attribute);
+                    if (attr == null) return false; // §8.3: a result on an Attribute the owner lacks is not affordable
+                    value = attr.BaseValue;
+                }
+                switch (r.Operation) // §5.2 operations, unclamped
+                {
+                    case ModifierOp.Add:
+                    case ModifierOp.AddPost: value += r.Magnitude; break;
+                    case ModifierOp.Multiply: value *= r.Magnitude; break;
+                    case ModifierOp.Override: value = r.Magnitude; break;
+                }
+                _costScratch[r.Attribute] = value;
+            }
+            return true;
+        }
+
+        // §8.3: what a cost check's calculation sees of the owner. It answers reads and changes nothing: its tags are
+        // a copy, and every other write throws, so the check leaves the calculation to the Commit.
+        private sealed class CostCheckView : IUgasRuntime
+        {
+            private readonly UgasController _owner;
+            private GameplayTagContainer _tags;
+
+            public CostCheckView(UgasController owner) => _owner = owner;
+
+            public GameplayTagContainer OwnedTags
+            {
+                get
+                {
+                    if (_tags == null)
+                    {
+                        _tags = new GameplayTagContainer(_owner.OwnedTags.Registry);
+                        _tags.RestoreCounts(_owner.OwnedTags.CaptureCounts());
+                    }
+                    return _tags;
+                }
+            }
+
+            public float GetCurrentValue(string attributeName) => _owner.GetCurrentValue(attributeName);
+
+            public float ResolveMagnitude(in MagnitudeDefinition magnitude, int level, IUgasRuntime source = null,
+                IReadOnlyDictionary<string, float> setByCaller = null) =>
+                _owner.ResolveMagnitude(magnitude, level, source == this ? _owner : source, setByCaller);
+
+            private static InvalidOperationException Refused() =>
+                new InvalidOperationException("The cost check changes nothing (§8.3).");
+
+            public ActiveGameplayEffect ApplyEffect(GameplayEffectDefinition effect, int level) => throw Refused();
+            public void AddToBaseValue(string attributeName, float delta) => throw Refused();
+            public void SetBaseValue(string attributeName, float value) => throw Refused();
+            public void MultiplyBaseValue(string attributeName, float magnitude) => throw Refused();
+            public void GrantTag(string tag) => throw Refused();
+            public void RemoveGrantedTag(string tag) => throw Refused();
+            public void RecalculateAttributes() => throw Refused();
+            public bool CanAfford(GameplayEffectDefinition cost, int level = 1) => throw Refused(); // the check is not re-entered
+        }
+
+        private bool RegistersCaptures(IReadOnlyList<AttributeCapture> captures)
+        {
+            if (captures == null) return true;
+            for (int i = 0; i < captures.Count; i++)
+                if (FindAttribute(captures[i].Attribute) == null) return false;
             return true;
         }
 

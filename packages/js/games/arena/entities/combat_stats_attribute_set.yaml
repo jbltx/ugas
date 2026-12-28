@@ -1,5 +1,6 @@
 # Example: Attribute Set
-# A small set of combat statistics shared by the example controllers.
+# A small set of combat statistics shared by the example controllers, and the speed the
+# JS host moves a controlled instance at (MoveSpeed).
 
 $schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json
 name: CombatStatsSet
@@ -11,6 +12,12 @@ attributes:
     defaultBaseValue: 0.0
     category: Statistic
     min: 0.0
+  - name: MoveSpeed
+    defaultBaseValue: 5.0
+    category: Statistic
+    min: 0.0
+    metadata:
+      description: Units per second the JS host moves a controlled instance at (docs/playtest.md)
 metadata:
   displayName: Combat Stats
   description: Offensive and defensive statistics

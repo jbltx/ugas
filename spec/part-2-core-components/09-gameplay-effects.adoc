@@ -526,10 +526,19 @@ The rules for curves (normative):
   reason when it loads the data, and a magnitude that names the curve then names a curve the runtime
   cannot resolve.
 . `Curve(x)` is the first point's `out` when `x` is at or below the first point's `in`, and the last
-  point's `out` when `x` is at or above the last point's `in`. Between two neighbouring points
-  `(In0, Out0)` and `(In1, Out1)` it is the linear interpolation
-  `Out0 + (Out1 - Out0) × (x - In0) / (In1 - In0)`. A curve with one point is that point's `out` for
-  every `x`.
+  point's `out` when `x` is at or above the last point's `in`. At a point's `in` it is that point's
+  `out`. Strictly between two neighbouring points `(In0, Out0)` and `(In1, Out1)` it is the linear
+  interpolation `Out0 + (Out1 - Out0) × (x - In0) / (In1 - In0)`. A curve with one point is that
+  point's `out` for every `x`.
+. The interpolation is evaluated in this order, so that no step overflows, whatever the finite
+  `out` of the points, as long as `In1 - In0` is finite. Written left to right, `(Out1 - Out0) × (x - In0)` overflows for points such as `(1, 0)`
+  and `(5, 1e308)` at `x = 3`, and `Out1 - Out0` overflows for `Out0 = -1e308` and `Out1 = 1e308`.
+  First the weights: `W1 = (x - In0) / (In1 - In0)` and `W0 = (In1 - x) / (In1 - In0)`, each from
+  its own distance, so that a small weight is not lost to `1 - W1`. Then, when `Out0` and `Out1`
+  have the same sign or one of them is `0`, `Curve(x) = Out0 + (Out1 - Out0) × W1`; when they have
+  opposite signs, `Curve(x) = Out0 × W0 + Out1 × W1`. A runtime MAY evaluate it another way that
+  gives the same value within the tolerance of the conformance corpus and overflows nowhere this
+  order does not. Core scenarios `M16` to `M18` pin it.
 . A reference to a curve the runtime cannot resolve fails the application (§9.1).
 
 With the curve above, `Curve(1)` is `25`, `Curve(3)` is `42.5`, `Curve(10)` and `Curve(40)` are `90`,

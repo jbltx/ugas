@@ -1,7 +1,10 @@
 // The cases of scripts/test_check_example_references.py, against the JS port directly.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 import { test } from 'node:test';
-import { checkReferences, formatIssue, referenceNotes } from '../build/dist/references.js';
+import { fileURLToPath } from 'node:url';
+import { ATTRIBUTE_REFERENCES, checkReferences, formatIssue, referenceNotes } from '../build/dist/references.js';
 
 const BASE = 'https://ugas.jbltx.com/0/schemas/';
 const e = (type, fields) => ({ $schema: `${BASE}${type}.json`, ...fields });
@@ -310,4 +313,18 @@ test('a Multiply factor below 0, of 0 or of 1 gets a note, and nothing else does
     'ge.yaml: GE_Old: Multiply on Health has factor 1: it changes nothing. +100% is 2',
   ]);
   expectIssues(run(ATTRIBUTE, ge));
+});
+
+// The schemas mark each property that names an Attribute; the Python checker reads the
+// marks, and the JS table must say the same. Needs python3 (PYTHON overrides the binary).
+test('ATTRIBUTE_REFERENCES is what the schemas mark as AttributeReference', () => {
+  const scripts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../scripts');
+  const derived = JSON.parse(execFileSync(process.env.PYTHON || 'python3', ['-c', [
+    'import json, sys',
+    `sys.path.insert(0, ${JSON.stringify(scripts)})`,
+    'from pathlib import Path',
+    'from check_example_references import ROOT, attribute_reference_paths',
+    'print(json.dumps(attribute_reference_paths(ROOT / "schemas")))',
+  ].join('\n')], { encoding: 'utf8' }));
+  assert.deepEqual(JSON.parse(JSON.stringify(ATTRIBUTE_REFERENCES)), derived);
 });

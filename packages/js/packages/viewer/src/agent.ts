@@ -3,7 +3,10 @@ import { parseScript, runScript, type CueSnapshot, type Snapshot } from '@ugas/r
 export interface UgasHook {
   snapshot(): Snapshot;
   set(input: string, value: number | readonly number[]): void;
-  /** Resolves once round(seconds * 60) physics ticks have run. */
+  /**
+   * Resolves once the physics ticks of `seconds` at 60 Hz have run, rounded. The fraction left is
+   * carried to the next call, so 100 advances of 0.01 s run 60 ticks, as one of 1 s does.
+   */
   advance(seconds: number): Promise<void>;
   /** The cues (§12) since the last call, in processing order; a `run` observation lists those since the previous one. */
   drainCues(): CueSnapshot[];

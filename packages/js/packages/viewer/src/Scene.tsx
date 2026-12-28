@@ -5,7 +5,7 @@ import {
   type RapierRigidBody,
 } from '@react-three/rapier';
 import { Color, Quaternion, Vector3, type Mesh, type MeshBasicMaterial } from 'three';
-import type { InstanceSnapshot, RegionSnapshot, SpawnPointSnapshot, ViewerPort } from '@ugas/runtime';
+import { makeTickCounter, type InstanceSnapshot, type RegionSnapshot, type SpawnPointSnapshot, type ViewerPort } from '@ugas/runtime';
 import { makeHook } from './agent.ts';
 import { bodiesSettled, placed, planBodies } from './bodies.ts';
 import { cueColor, type CueFeed } from './cues.ts';
@@ -197,6 +197,10 @@ function Driver({ port, feed, bodies, paused, onPlaced, onStatics }: {
 }) {
   const { step } = useRapier();
   const waiters = useRef<{ left: number; resolve: () => void }[]>([]);
+  // The fraction of a tick an advance leaves is carried to the next, so a split advance runs the
+  // ticks of its total time, as the headless host does. The counter lives as long as the Driver:
+  // the hook the effect below rebuilds (on a pause toggle, say) keeps the carry; a load resets it.
+  const [ticks] = useState(() => makeTickCounter(60));
 
   useBeforePhysicsStep(() => {
     port.advance(DT);
@@ -258,7 +262,7 @@ function Driver({ port, feed, bodies, paused, onPlaced, onStatics }: {
         follow();
       },
       advance: async (seconds) => {
-        const n = Math.round(seconds * 60);
+        const n = ticks(seconds);
         if (n <= 0) return;
         await settled(port, bodies);
         if (paused) {
@@ -268,14 +272,18 @@ function Driver({ port, feed, bodies, paused, onPlaced, onStatics }: {
         return new Promise<void>((resolve) => waiters.current.push({ left: n, resolve }));
       },
     });
-    // Every completed world load, whoever made it: the instances are new controllers (§14.6).
-    const unsubscribe = port.subscribeLoad(follow);
+    // Every completed world load, whoever made it: the instances are new controllers (§14.6). The
+    // tick carry goes too, so the same time from the same save runs the same ticks as a fresh start.
+    const unsubscribe = port.subscribeLoad(() => {
+      ticks.reset();
+      follow();
+    });
     return () => {
       unsubscribe();
       delete window.ugas;
       window.ugasReady = false;
     };
-  }, [port, feed, bodies, step, paused, onPlaced, onStatics]);
+  }, [port, feed, bodies, step, paused, ticks, onPlaced, onStatics]);
 
   const target = useMemo(() => new Vector3(), []);
   const first = useRef(true);

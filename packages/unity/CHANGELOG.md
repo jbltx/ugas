@@ -49,6 +49,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The cost check runs the cost effect's execution after its modifiers (§8.3), on copies of the streams the Commit
+  would draw from: the attempt's `PredictionKey` stream when it has one, else the controller stream. The check draws
+  nothing. A capture or a result on an Attribute the controller lacks is not affordable. The check changes nothing
+  either: the execution sees a read-only view of the controller, and one that reaches for it beyond its reads is left
+  to the Commit, where a failure rolls back.
 - The offline advance counts dense periodic effects of unequal periods in batches. Periods near the spacing of the
   clock's floats, with an expiry in the gap, ran one instant at a time: millions of instants. The work now follows the
   number of expiries, not of executions. Counts, event order and timers are those of live play, as before: a

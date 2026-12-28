@@ -1007,6 +1007,8 @@ export class GameplayController {
   // ---------------------------------------------------------- speculation
   /** Set while the controller runs speculatively (§13.8.4); undefined otherwise. */
   speculation?: Speculation;
+  /** @internal Set by a `PredictionClient`: the controller is a predicting client's (§13.4). */
+  predicted = false;
   /** Set when a late find stops the application being made (§13.4 rule 5): an area application then makes no further one. */
   private stoppedAt = false;
 
@@ -1913,8 +1915,14 @@ export class GameplayController {
    * does not register, or a magnitude whose backing attribute it does not register, answers `false`.
    * Unlike an ordinary application (§9.1), such a modifier is not skipped. A curve is read at
    * `level` (the grant's, §9.9; default 1); one the runtime cannot resolve answers `false`.
+   *
+   * The cost effect's `executions` run too, after the modifiers, as the Commit would run them: on a
+   * copy of the streams, with the numbers the Commit would draw (§8.3). `activation` is the attempt's
+   * activation stream when it has one (a `PredictionKey`, §13.8.1); without it, the copy takes the
+   * derived seed the Commit would take from the controller stream. The check draws nothing itself.
+   * A capture or a result on an attribute this controller does not register answers `false`.
    */
-  canAfford(cost: string | EffectDefinition, level?: number): boolean {
+  canAfford(cost: string | EffectDefinition, level?: number, activation?: DeterministicRng): boolean {
     const def = this.definition(cost);
     if (def.durationPolicy !== 'Instant') throw new UgasError('data-refused', `cost effect ${JSON.stringify(def.name)} is not Instant (§8.3)`);
     const at = levelOf(level);
@@ -1931,8 +1939,24 @@ export class GameplayController {
       if (typeof m.magnitude !== 'number' && !this.attributes.has(m.magnitude.backingAttribute)) return false;
       bound.push(m as BoundModifier);
     }
-    // Magnitudes are evaluated as they would be on application (§8.3, §9.4.2).
-    for (const m of bound.map((x) => this.resolve(x))) {
+    // Every calculation is run on copies: the activation stream the Commit would hold, and the
+    // effect stream it would derive from it for the cost (§9.5 rule 3). Nothing here is drawn.
+    const calcs = this.calculationsOf(def);
+    let results: ResolvedModifier[] = [];
+    // A predicting client runs no calculation that cannot be predicted (§9.5 rule 4): the activation
+    // is not predicted, and the client's check reads the Modifiers alone.
+    if (calcs.length && !((this.predicted || this.speculation) && calcs.some((c) => c.calc.predictable === false))) {
+      const captures = this.captureOnApplication(calcs, this);
+      if (!captures) return false;
+      const parent = activation ? DeterministicRng.fromState(activation.save()) : DeterministicRng.fromState(this.stream.save()).derive();
+      const stream = parent.derive();
+      const all = this.runCalculations(calcs, { def, level: at, source: this, captures, stream }, this.time, true);
+      if (all.some((r) => !this.attributes.has(r.attribute))) return false;
+      results = all;
+    }
+    // Magnitudes are evaluated as they would be on application (§8.3, §9.4.2); the results follow
+    // the modifiers, as in an execution (§9.5).
+    for (const m of [...bound.map((x) => this.resolve(x)), ...results]) {
       let v = scratch.get(m.attribute) ?? this.attributes.base(m.attribute);
       if (m.operation === 'Add' || m.operation === 'AddPost') v += m.magnitude;
       else if (m.operation === 'Multiply') v *= m.magnitude;
@@ -2023,11 +2047,11 @@ export class GameplayController {
   /**
    * Runs the calculations of one execution, in declaration order, with the effect stream as
    * `context.rng`, and returns their results in order. Results on an Attribute this controller
-   * does not register are skipped, as a Modifier's are (§9.1).
+   * does not register are skipped, as a Modifier's are (§9.1), unless `keepAll` (the cost check, §8.3).
    */
   private runCalculations(calcs: readonly { name: string; calc: ExecutionCalculation }[],
     x: { def: EffectDefinition; level: number; source: GameplayController | null; captures: { source?: Record<string, number>; target?: Record<string, number> }; stream: DeterministicRng; sourceLast?: Record<string, number> },
-    at: number): ResolvedModifier[] {
+    at: number, keepAll = false): ResolvedModifier[] {
     const rng = x.stream;
     const context = { rng: { nextFloat: () => rng.nextFloat(), nextInt: (a: number, b: number) => rng.nextInt(a, b) }, effect: x.def.name, level: x.level, at };
     const out: ResolvedModifier[] = [];
@@ -2047,7 +2071,7 @@ export class GameplayController {
       const results: readonly ModifierResult[] = calc.execute(side('Source'), side('Target'), context);
       for (const r of results) {
         checkResult(name, r);
-        if (this.attributes.has(r.attribute)) out.push({ attribute: r.attribute, operation: r.operation, magnitude: r.magnitude });
+        if (keepAll || this.attributes.has(r.attribute)) out.push({ attribute: r.attribute, operation: r.operation, magnitude: r.magnitude });
       }
     }
     return out;

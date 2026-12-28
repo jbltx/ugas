@@ -137,6 +137,7 @@ REPEATED_BODIES = (
     ("world_save", ("$defs", "GCSnapshot"), "gc_snapshot", ()),
     ("world_save", ("$defs", "ActiveEffectRecord"), "gc_snapshot", ("$defs", "ActiveEffectRecord")),
     ("world_save", ("$defs", "StreamState"), "gc_snapshot", ("$defs", "StreamState")),
+    ("world_save", ("$defs", "AttributeReference"), "gc_snapshot", ("$defs", "AttributeReference")),
 )
 
 

@@ -232,13 +232,28 @@ modifies, applying the effect's Modifiers for that Attribute to its Base Value i
 evaluated exactly as they would be on application (§9.4.2), so an `AttributeBased` cost is checked at
 its current value. An ability with no `cost` is always affordable.
 
+A Cost effect's `executions` (§9.5) are part of the cost. The check runs its calculations as the
+Commit would run them, and applies their results to the same scratch values after the Modifiers, in
+the order of §9.5 ("Order of the writes"), also without clamping. The calculations run on a copy of
+the random streams, with the numbers the Commit would draw: the copy of the attempt's activation stream
+when it has one (§13.8.1), else the derived seed the Commit would take from a copy of the controller
+stream, and from that the Cost effect's own derived seed (§9.5 rule 3). The check draws nothing
+itself: no stream moves, and the Commit that follows draws the same numbers. Nor does it change
+anything else: the results reach only the scratch values, no Attribute, tag or effect of the owner
+changes, and no event or cue is raised. An Attribute an
+`OnApplication` or `OnExecution` capture reads is read at its current value. A predicting client
+runs none of the calculations when one of them cannot be predicted (§9.5 rule 4): the activation is
+not predicted, and the client's check reads the Modifiers alone.
+
 A cost that cannot be worked out is not affordable. That is the case when a magnitude of the Cost
 effect cannot be evaluated (§9.1 test 3: a missing `SetByCaller` key, a backing Attribute the GC it
 is read from does not register), and when a Modifier of the Cost effect names an Attribute the owner
 does not register: a resource the owner does not have cannot be spent. The second case differs from
 an ordinary application, where such a Modifier is skipped (§9.1): a cost is always paid by the owner
 of the ability, so a missing Attribute is a mistake in the data and not a target the author could
-not foresee. The check answers `false` in both cases and raises no error.
+not foresee. A capture of the Cost effect's calculations that reads an Attribute the owner does not
+register, and a result on such an Attribute, are the same case. The check answers `false` in each
+case and raises no error.
 
 [source,typescript]
 ----
@@ -275,6 +290,17 @@ function CanAffordCost(spec: AbilitySpec): boolean {
     if (!CanEvaluateMagnitude(modifier, cost)) return false;      // §9.1 test 3
     const base = scratch.get(modifier.attribute) ?? GC.GetBaseValue(modifier.attribute);
     scratch.set(modifier.attribute, ApplyOperationUnclamped(base, modifier, cost)); // §5.2
+  }
+  if (cost.EffectClass.executions.length > 0) {
+    if (!CanCaptureAll(cost)) return false;                       // §9.1 test 3
+    // Copies of the streams the Commit would draw from (§9.5 rule 3): nothing is drawn here.
+    const activation = spec.ActivationStream?.Copy() ?? GC.ControllerStream.Copy().Derive();
+    const results = RunCalculations(cost, activation.Derive());   // §9.5, declaration order
+    for (const result of results) {
+      if (!GC.HasAttribute(result.Attribute)) return false;       // a resource the owner lacks
+      const base = scratch.get(result.Attribute) ?? GC.GetBaseValue(result.Attribute);
+      scratch.set(result.Attribute, ApplyOperationUnclamped(base, result)); // §5.2
+    }
   }
   for (const [attribute, value] of scratch) {
     if (value < (GC.ResolveMin(attribute) ?? 0)) return false;

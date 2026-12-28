@@ -97,6 +97,30 @@ def root_property_drift() -> list[str]:
     return drift
 
 
+def attribute_reference_drift() -> list[str]:
+    """The embedded AUTHORED_ATTRIBUTE_REFERENCES must be what the schemas mark, and a
+    property a schema marks must be read without touching the checker."""
+    from check_example_references import AUTHORED_ATTRIBUTE_REFERENCES, attribute_reference_paths
+
+    drift = []
+    schemas = Path(__file__).resolve().parent.parent / "schemas"
+    derived = attribute_reference_paths(schemas)
+    if derived != AUTHORED_ATTRIBUTE_REFERENCES:
+        drift.append(f"AUTHORED_ATTRIBUTE_REFERENCES {AUTHORED_ATTRIBUTE_REFERENCES} != schemas {derived}")
+    with tempfile.TemporaryDirectory() as tmp:
+        ref = {"$ref": "#/$defs/AttributeReference"}
+        Path(tmp, "gameplay_effect.json").write_text(json.dumps({
+            "properties": {"period": {"oneOf": [{"type": "number"}, {"$ref": "#/$defs/M"}]},
+                           "weights": {"type": "object", "propertyNames": ref}},
+            "$defs": {"M": {"properties": {"backingAttribute": ref}}, "AttributeReference": {"type": "string"}},
+        }), encoding="utf-8")
+        got = attribute_reference_paths(Path(tmp))
+        want = {"gameplay_effect": (("period", "backingAttribute"), ("weights", "{key}"))}
+        if got != want:
+            drift.append(f"a marked property is not found: {got} != {want}")
+    return drift
+
+
 def format_spelling_mismatches() -> list[str]:
     """format_spelling writes each tolerated spelling as the format does, leaves the format's
     short forms as written, and leaves a place as written where the rewrite would hide an error."""
@@ -1261,6 +1285,10 @@ def main() -> int:
         expect(
             "format_spelling rewrites the tolerated spellings only, and none that would hide an error",
             format_spelling_mismatches(),
+        ),
+        expect(
+            "the attribute references are the properties the schemas mark as AttributeReference",
+            attribute_reference_drift(),
         ),
         expect(
             "ROOT_PROPERTIES lists the root properties of every schema",

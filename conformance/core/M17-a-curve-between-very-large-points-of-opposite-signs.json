@@ -1,0 +1,89 @@
+{
+  "id": "M17-a-curve-between-very-large-points-of-opposite-signs",
+  "series": "M",
+  "title": "A curve between very large points of opposite signs has a value between them",
+  "spec": [
+    "9.4.2"
+  ],
+  "comment": "Wide runs from (1, -1e308) to (5, 1e308). Each application overrides Score with Wide at its level: level 2 is -5e307, level 3 is 0, level 4 is 5e307. Out1 - Out0 is 2e308, beyond binary64: a runtime that takes the difference gets an infinity or not-a-number. With opposite signs the two points are weighed, -1e308 x W0 + 1e308 x W1, which cannot overflow (9.4.2).",
+  "world": {
+    "attributes": [
+      {
+        "name": "Score",
+        "baseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "name": "Set",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Score",
+            "operation": "Override",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "Wide"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "Wide",
+        "points": [
+          {
+            "in": 1,
+            "out": -1e+308
+          },
+          {
+            "in": 5,
+            "out": 1e+308
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Set",
+      "level": 2
+    },
+    {
+      "at": 2,
+      "apply": "Set",
+      "level": 3
+    },
+    {
+      "at": 3,
+      "apply": "Set",
+      "level": 4
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Score": -5e+307
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Score": 0.0
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Score": 5e+307
+      }
+    }
+  ]
+}

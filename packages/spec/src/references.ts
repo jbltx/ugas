@@ -96,6 +96,70 @@ const NAMED_SCHEMAS: [string, string][] = [
 ];
 
 /**
+ * Where each authored type names an Attribute: every property its schema marks with
+ * `$ref: "#/$defs/AttributeReference"` (a map whose keys name attributes marks its
+ * `propertyNames`). A step is a property name, `[]` for each item of a list, `{}` for each
+ * value of a map and `{key}` for each key. The save documents mark theirs too, but no rule
+ * reads a save (§14). The Python checker derives the same table from schemas/, and
+ * test/references.test.mjs holds this one to the schemas.
+ */
+export const ATTRIBUTE_REFERENCES: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  attribute_set: [['attributes', '[]', 'min'], ['attributes', '[]', 'max']],
+  gameplay_effect: [
+    ['duration', 'backingAttribute'],
+    ['modifiers', '[]', 'attribute'],
+    ['modifiers', '[]', 'magnitude', 'backingAttribute'],
+    ['area', 'radius', 'backingAttribute'],
+  ],
+  gameplay_controller: [['attributeSets', '[]', 'attributes', '[]', 'name']],
+  scene: [['placements', '[]', 'attributeOverrides', '{key}']],
+};
+
+/**
+ * [field, name] for every string a document writes at one of its type's attribute
+ * reference paths, in document order. The field is the dotted path without list and map
+ * steps, except that an attribute's own bound is named after the attribute (`Health.min`).
+ * A list step also walks a mapping's values (an attribute set's attributes as a mapping, §6.5).
+ */
+function referencesAt(doc: unknown, kind: string): [string, string][] {
+  type Trie = Map<string, Trie>;
+  const trie: Trie = new Map();
+  for (const path of ATTRIBUTE_REFERENCES[kind] ?? []) {
+    let node = trie;
+    for (const step of path) {
+      if (!node.has(step)) node.set(step, new Map());
+      node = node.get(step)!;
+    }
+  }
+  const found: [string, string][] = [];
+  const walk = (value: unknown, node: Trie, field: string[]): void => {
+    for (const [step, sub] of node) {
+      if (step === '{key}') {
+        for (const k of Object.keys(mapping(value))) found.push([field.join('.'), k]);
+      } else if (step === '[]' || step === '{}') {
+        if (step === '{}' && !isDict(value)) continue;
+        const pairs: [unknown, unknown][] = isDict(value)
+          ? Object.entries(value)
+          : items(value).map((v) => [null, v]);
+        for (const [key, entry] of pairs) {
+          let here = field;
+          if (kind === 'attribute_set' && field.length === 1 && field[0] === 'attributes') {
+            const name = isDict(entry) && 'name' in entry ? entry.name : key;
+            here = [pyStr(name)];
+          }
+          walk(entry, sub, here);
+        }
+      } else if (isDict(value) && step in value) {
+        if (sub.size) walk(value[step], sub, [...field, step]);
+        else if (typeof value[step] === 'string') found.push([[...field, step].join('.'), value[step] as string]);
+      }
+    }
+  };
+  walk(doc, trie, []);
+  return found;
+}
+
+/**
  * The root properties of each type ($schema and kind aside), from schemas/. A typed
  * document with none of them is likely not in this format (an old PascalCase document, say).
  */
@@ -337,14 +401,18 @@ export function checkReferences(
     }
     return bare;
   };
+  /** The attribute an attribute reference names, without reporting anything. */
+  const bareName = (name: unknown): unknown =>
+    typeof name === 'string' && name.split('.').length === 2 ? name.split('.')[1] : name;
+  /** Every property the schemas mark as naming an Attribute (ATTRIBUTE_REFERENCES). */
+  const attributeRefs = (src: string, kind: string, doc: unknown) => {
+    for (const [field, name] of referencesAt(doc, kind)) attribute(src, field, name);
+  };
   const tags = (src: string, field: string, values: unknown) => {
     for (const tag of items(values)) tagUses.push([src, field, tag]);
   };
   const magnitude = (src: string, field: string, mag: unknown) => {
     const m = mapping(mag);
-    if (get(m, 'backingAttribute') !== null) {
-      attribute(src, `${field}.backingAttribute`, m.backingAttribute);
-    }
     if (get(m, 'curve') !== null) expect(src, `${field}.curve`, m.curve, 'curve');
     if (get(m, 'dataTag') !== null) tags(src, `${field}.dataTag`, [m.dataTag]);
   };
@@ -357,16 +425,8 @@ export function checkReferences(
     }
   };
 
-  for (const [src, attr] of attributes) {
-    for (const bound of ['min', 'max']) {
-      const value = get(attr, bound);
-      if (typeof value === 'string') {
-        attribute(src, `${pyStr(get(attr, 'name'))}.${bound}`, value);
-      }
-    }
-  }
-
   for (const [src, aset] of of('attribute_set')) {
+    attributeRefs(src, 'attribute_set', aset);
     expectAll(src, 'dependencies', get(aset, 'dependencies'), 'attribute set');
   }
 
@@ -397,9 +457,9 @@ export function checkReferences(
   }
 
   for (const [src, effect] of of('gameplay_effect')) {
+    attributeRefs(src, 'gameplay_effect', effect);
     magnitude(src, 'duration', get(effect, 'duration'));
     for (const mod of items(get(effect, 'modifiers'))) {
-      attribute(src, 'modifiers.attribute', get(mod, 'attribute'));
       magnitude(src, 'modifiers.magnitude', get(mod, 'magnitude'));
     }
     grants(src, 'grantedAbilities', get(effect, 'grantedAbilities'));
@@ -484,6 +544,7 @@ export function checkReferences(
     const gcName = rootName(gc);
     if (!controllerAttributes.has(gcName)) controllerAttributes.set(gcName, new Set());
     const registeredHere = controllerAttributes.get(gcName)!;
+    attributeRefs(src, 'gameplay_controller', gc);
     for (const aset of entries(get(gc, 'attributeSets'), 'name')) {
       const [setName, listed] = setEntry(aset);
       if (setName === null) {
@@ -493,7 +554,9 @@ export function checkReferences(
       for (const member of setAttributes.get(setName) ?? []) registeredHere.add(member);
       expect(src, 'attributeSets.name', setName, 'attribute set');
       for (const [written, field] of listed) {
-        const attrName = attribute(src, field, written);
+        // A listed attribute is checked above with every reference its schema marks;
+        // `initial`, a tolerated spelling, is not in the schema.
+        const attrName = field === 'attributeSets.initial' ? attribute(src, field, written) : bareName(written);
         // An attribute listed under a set must be declared by that set, not merely exist.
         const declared = setAttributes.get(setName);
         if (declared !== undefined && known.attribute.has(attrName) && !declared.has(attrName)) {
@@ -509,6 +572,7 @@ export function checkReferences(
   }
 
   for (const [src, scene] of of('scene')) {
+    attributeRefs(src, 'scene', scene);
     expectAll(src, 'extends', get(scene, 'extends'), 'scene');
     for (const placement of items(get(scene, 'placements'))) {
       expect(src, 'placements.controller', get(placement, 'controller'), 'controller');
@@ -518,7 +582,7 @@ export function checkReferences(
       }
       const controller = get(placement, 'controller');
       for (const written of Object.keys(mapping(get(placement, 'attributeOverrides')))) {
-        const name = attribute(src, 'placements.attributeOverrides', written);
+        const name = bareName(written);
         // An override sets a Base Value the instance has (§18.2); it cannot add one.
         const held = controllerAttributes.get(controller);
         if (held !== undefined && known.attribute.has(name) && !held.has(name)) {

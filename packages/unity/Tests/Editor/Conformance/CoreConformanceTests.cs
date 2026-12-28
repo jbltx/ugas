@@ -33,6 +33,9 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance
             // Genre packs
 
             // Curves (series M, draft.19)
+            ["M16-a-curve-between-very-large-points"] = "magnitudes and curve points are float32, which cannot hold 1e308: the curve is refused as not finite",
+            ["M17-a-curve-between-very-large-points-of-opposite-signs"] = "magnitudes and curve points are float32, which cannot hold 1e308: the curve is refused as not finite",
+            ["M18-a-curve-with-points-one-ulp-apart"] = "magnitudes and curve points are float32, which cannot hold 1e308: the curve is refused as not finite",
 
             // Saves and restores (series S, draft.20)
 

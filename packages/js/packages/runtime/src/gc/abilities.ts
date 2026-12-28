@@ -549,7 +549,7 @@ export class AbilitySystem {
       return { activated: false, failed };
     };
     if (!grant) return reject('Granted');
-    const failed = this.check(grant, target, attemptId === undefined ? undefined : this.requests.get(attemptId));
+    const failed = this.check(grant, target, attemptId === undefined ? undefined : this.requests.get(attemptId), stream);
     if (failed) return reject(failed);
     // Activation is synchronous, so the recheck before Commit is the checks above.
     const attempt = this.commit(grant, target, this.nextAttempt++, attemptId === undefined ? undefined : (a) => {
@@ -565,7 +565,7 @@ export class AbilitySystem {
     return grant ? this.check(grant, target) : 'Granted';
   }
 
-  private check(grant: Grant, target?: GameplayController, current?: AsyncRequest): ActivationCheck | undefined {
+  private check(grant: Grant, target?: GameplayController, current?: AsyncRequest, stream?: DeterministicRng): ActivationCheck | undefined {
     const def = grant.def;
     const gc = this.owner;
     // From the start of its destruction cleanup the controller accepts no activation (§4.3).
@@ -578,7 +578,8 @@ export class AbilitySystem {
       return 'BlockedByAbility';
     const cooldown = def.cooldown === undefined ? undefined : this.cooldownDefinition(def);
     if (cooldown && cooldown.grantedTags.some((t) => gc.allTagCount(t) > 0)) return 'Cooldown';
-    if (def.cost !== undefined && !gc.canAfford(def.cost, grant.level)) return 'Cost';
+    // The cost's executions run on a copy of the stream the Commit would use (§8.3).
+    if (def.cost !== undefined && !gc.canAfford(def.cost, grant.level, stream)) return 'Cost';
     // §8.3 check 8 and §17.3: an instigator or target without an anchor is out of range. A target
     // that no longer exists has none (§10.8 rule 1).
     // A target on another clock (§9.3 rule 4) is treated as one that no longer exists.
