@@ -1537,7 +1537,7 @@
             "check": {"const": "advance"},
             "as": {"$ref": "#/definitions/id"},
             "outcome": {"enum": ["advanced", "refused"]},
-            "reason": {"enum": ["unsupported-version", "malformed", "unknown-reference", "content-mismatch"]},
+            "reason": {"enum": ["unsupported-version", "malformed", "unknown-reference", "content-mismatch", "clock-mismatch"]},
             "issues_grant_handles": {"description": "Whether the advanced document's lastGrantHandle is above the greatest grant handle of the document it was advanced from (14.5: a record that starts takes its grant handles).", "type": "boolean"},
             "comment": {"type": "string"}
           },

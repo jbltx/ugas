@@ -23,7 +23,7 @@ import { ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, sameInstant, ty
 import type { EffectDefinition } from './gc/effects.ts';
 import { controllerFromConfig } from './gc/from-config.ts';
 import type { ExecutionCalculation } from './gc/executions.ts';
-import { loadWorld, saveWorld, type WorldInstance, type WorldSave, type WorldState } from './world-save.ts';
+import { checkWorldSave, loadWorld, saveWorld, type WorldInstance, type WorldSave, type WorldState } from './world-save.ts';
 import { checkLoadAllowed, refuse as refuseSave } from './persistence.ts';
 
 export const DEFAULT_MOVE_SPEED = 5;
@@ -931,14 +931,16 @@ export function createWorld(game: Game, sceneName?: string, options: WorldOption
       if (expected !== undefined && !Number.isFinite(expected)) throw new Error(`load: expectedTime must be a finite number, got ${expected}`);
       let save = data;
       if (elapsed !== undefined) {
-        save = advanceWorldSave(game, data, elapsed).save;
-        // The expected time is of the save as given, compared before the advance moves `time` by
-        // `elapsed` (§14.5, §14.6 rule 10): offset by `elapsed`, a large gap would hide a mismatch
-        // within the time resolution. The advance checked the save's records first.
-        const time = (data as WorldSave).time;
-        if (expected !== undefined && !sameInstant(expected, time))
-          refuseSave('clock-mismatch', `the save's time is ${time} and the host expects ${expected}: the next advance would run every execution due between them (§14.6)`);
+        // The expected time is of the save as given, compared before the advance (§14.5, §14.6 rule
+        // 10): it does not depend on the advance, which moves `time` by `elapsed`, and a refused load
+        // runs none. Read once the save's form is checked.
+        if (expected !== undefined) {
+          checkWorldSave(data);
+          if (!sameInstant(expected, data.time))
+            refuseSave('clock-mismatch', `the save's time is ${data.time} and the host expects ${expected}: the next advance would run every execution due between them (§14.6)`);
+        }
         expected = undefined;
+        save = advanceWorldSave(game, data, elapsed).save;
       }
       // An accepted load drops a queued unload: it is never carried out and tells nothing (§18.3).
       // A refused one drops nothing.

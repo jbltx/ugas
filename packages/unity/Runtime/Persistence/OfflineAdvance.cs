@@ -395,7 +395,7 @@ namespace Jbltx.Ugas.Persistence
                     return c != 0 ? c : position[a].CompareTo(position[b]);
                 });
             }
-            foreach (var slot in initial) runs.Add(Restored(slot, origin));
+            foreach (var slot in initial) runs.Add(CheckEndWindow(Restored(slot, origin), origin + elapsed));
 
             // 1. Live play from the load: the Tick that starts it closes the instant at the load, then processes every
             // instant due before the gap's end, earliest first; the capture closes the instant at the end (§9.3 rule 4,
@@ -448,7 +448,7 @@ namespace Jbltx.Ugas.Persistence
                 lastGrant[s] = grant;
                 record.GrantHandles = held;
                 next.Record = record;
-                runs.Add(Promoted(next, new Deadline(x.End, x.EndError)));
+                runs.Add(CheckEndWindow(Promoted(next, new Deadline(x.End, x.EndError)), origin + elapsed));
                 ListExpiration(x);
             }
 
@@ -622,6 +622,19 @@ namespace Jbltx.Ugas.Persistence
         private static ArgumentOutOfRangeException UnsettledInstant(double clock, double elapsed) =>
             new ArgumentOutOfRangeException("elapsed", elapsed,
                 $"The instant at clock {clock} holds more executions than a capture closes in {MaxCloseInstantPasses} passes; live play could not capture it (§14.5).");
+
+        // §14.5: the window of §14.3.3 on the clock a periodic run ends at, its expiry or the gap's end (`target`).
+        // Outside it its due times stop moving: the document is refused (clock-mismatch) before anything is counted
+        // for it. The advance works on a copy, so a refusal changes nothing.
+        private static Running CheckEndWindow(Running x, double target)
+        {
+            if (x.Period <= 0) return x;
+            double end = Math.Min(x.End, target);
+            if (!(GameplayEffectsSystem.TimeResolution(end) < x.Period))
+                throw new SnapshotRefusedException("clock-mismatch",
+                    $"The advance runs a record of '{x.Slot.Record.Effect.EffectName}' to the clock {end}, where the time resolution is not below its Period {x.Period} (§14.3.3, §14.5).");
+            return x;
+        }
 
         // A running record of the document, restored at the load's clock (GameplayEffectsSystem.RestoreActive).
         private static Running Restored(Slot slot, double now)

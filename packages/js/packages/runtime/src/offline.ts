@@ -14,7 +14,7 @@ import { gameCurves, type Game } from './game.ts';
 import { ControllerGroup, GameplayController, sameInstant } from './gc/controller.ts';
 import type { ExecutionCalculation } from './gc/executions.ts';
 import type { EffectDefinition } from './gc/effects.ts';
-import { checkSnapshot, isWaiting, planRestore, refuse, type ActiveEffectRecord, type GCSnapshot, type RestoreOptions } from './persistence.ts';
+import { checkSnapshot, isWaiting, planRestore, refuse, timeResolution, type ActiveEffectRecord, type GCSnapshot, type RestoreOptions } from './persistence.ts';
 import { createWorld } from './world.ts';
 import { checkWorldSave, type WorldSave } from './world-save.ts';
 
@@ -241,6 +241,10 @@ function advanceDocument(snaps: readonly GCSnapshot[], elapsed: number, base: nu
     if (state) {
       const def = definition(x.snap.ownerActorId, x.record);
       const P = def.period?.period ?? refuse('content-mismatch', `${x.snap.ownerActorId}: effect ${JSON.stringify(x.record.effectClass)} (handle ${x.record.handle}): the effect has no period, the save has periodicState`);
+      // §14.5: the window of §14.3.3 on the clock this run ends at, its expiry or the end of the gap.
+      // Outside it the due times of the gap stop moving, and no count of them ends.
+      if (!(timeResolution(base + stop) < P))
+        refuse('clock-mismatch', `${x.snap.ownerActorId}: effect ${JSON.stringify(x.record.effectClass)} (handle ${x.record.handle}): the advance runs it to the clock ${base + stop}, where the time resolution is not below its period ${P} (§14.5)`);
       // Due times come from the schedule (§9.3 rule 1): the k-th is due at first + (k - 1) P.
       const first = x.start + P - state.periodElapsed;
       const dueAt = (k: number) => first + (k - 1) * P;

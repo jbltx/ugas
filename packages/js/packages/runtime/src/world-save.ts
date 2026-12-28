@@ -212,6 +212,11 @@ export function loadWorld(w: WorldState, data: unknown, expectedTime?: number): 
     if (!configs[i.controller!]) refuse('unknown-reference', `instance ${JSON.stringify(i.instanceId)}: no controller configuration ${JSON.stringify(i.controller)}`);
   }
 
+  // §14.6 rule 10: the host's own count of time is the clock the save was captured at. Checked
+  // before any instance is created, so a refusal calls nothing of the host's (§14.4.1).
+  if (expectedTime !== undefined && !sameInstant(expectedTime, s.time))
+    refuse('clock-mismatch', `the save's time is ${s.time} and the host expects ${expectedTime}: the next advance would run every execution due between them (§14.6)`);
+
   // The GCs the host keeps outside the world on its clock: the other members of its group (§14.6 rule 11).
   const outsideNow = () => w.group.controllers.filter((m) => !w.instances.some((i) => i.gc === m));
   let outside = outsideNow();
@@ -234,10 +239,6 @@ export function loadWorld(w: WorldState, data: unknown, expectedTime?: number): 
           ownerActorId: inst.id, attributeSets: attributeSetsOf(w.game, inst.controller), actor, regions: w.regions,
         }, s.time, `instance ${JSON.stringify(inst.id)}`));
       });
-      // §14.6 rule 10: the host's own count of time is the clock the save was captured at. After the
-      // records' checks (content-mismatch, then each record's window at `time`, §14.3.3).
-      if (expectedTime !== undefined && !sameInstant(expectedTime, s.time))
-        refuse('clock-mismatch', `the save's time is ${s.time} and the host expects ${expectedTime}: the next advance would run every execution due between them (§14.6)`);
       // §14.4 step 6: a record reads late, as its Source, a GC outside the world, which the save does
       // not restore: no copy of the save is compared.
       const outsideSet = new Set(outside);

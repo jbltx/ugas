@@ -801,7 +801,7 @@ export function planRestore(gc: GameplayController, data: unknown, options: Plan
 }
 
 /** The time resolution at clock `t` (§9.3 rule 7, `sameInstant`): infinite for a time that is not finite. */
-const timeResolution = (t: number): number =>
+export const timeResolution = (t: number): number =>
   Number.isFinite(t) ? Math.max(TIME_RESOLUTION.relative * Math.abs(t), TIME_RESOLUTION.absolute) : Infinity;
 
 /** The value tolerance of §14.4 step 6: equal, or apart by no more than 1e-12 relative (absolute near zero). */

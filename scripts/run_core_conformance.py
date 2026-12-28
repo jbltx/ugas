@@ -1478,6 +1478,13 @@ def advance_document(document: dict, elapsed, definitions: dict, timestamp=None,
         period = None
         if state is not None:
             period = definition["period"]["period"]
+            # §14.5: the window of §14.3.3 on the clock this run ends at, its expiry
+            # or the end of the gap (a lone snapshot's gap starts at clock 0). Outside
+            # it the due times stop moving and no count of them ends.
+            if not time_resolution(stop) < period:
+                raise AdvanceRefused("clock-mismatch", (
+                    f"{x.record['effectClass']}: the advance runs it to the clock {stop!r}, "
+                    f"where the time resolution is not below its Period {period!r}"))
             phase = state["periodElapsed"]
             on_application = x.started and executes_on_application(definition)
             n = scheduled_count(x.start, period, phase, stop)

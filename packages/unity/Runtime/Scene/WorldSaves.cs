@@ -329,6 +329,11 @@ namespace Jbltx.Ugas.Scene
             Action<string, UgasController> onCreated, double? expectedTime)
         {
             var plan = CheckWorldSave(save, current, clock, configurations, scenes);
+            // §14.6 rule 10: the host's own count of time is the clock the save was captured at (clock-mismatch,
+            // §14.4.1). Checked before staging: onCreated runs for each staged instance, and a refusal changes nothing.
+            if (expectedTime is double expected && !(Math.Abs(expected - save.Time) <= GameplayEffectsSystem.TimeResolution(Math.Max(Math.Abs(expected), Math.Abs(save.Time)))))
+                throw new SnapshotRefusedException("clock-mismatch",
+                    $"The save's Time is {save.Time} and the host expects {expectedTime}: the next advance would run every execution due between them (§14.6).");
 
             // Staging: every instance is created and restored on a clock of its own that reads Time, apart from the
             // world, so a refusal from any snapshot (§14.4.1) leaves the world exactly as it was.
@@ -379,11 +384,6 @@ namespace Jbltx.Ugas.Scene
                     created[i].RestoreSnapshot(loaded[i]);
                     created[i].WorldLoadRegionCount = 0;
                 }
-                // §14.6 rule 10: the host's own count of time is the clock the save was captured at; checked after each
-                // snapshot's records, the window of Time included (clock-mismatch, §14.3.3, §14.4.1).
-                if (expectedTime is double expected && !(Math.Abs(expected - save.Time) <= GameplayEffectsSystem.TimeResolution(Math.Max(Math.Abs(expected), Math.Abs(save.Time)))))
-                    throw new SnapshotRefusedException("clock-mismatch",
-                        $"The save's Time is {save.Time} and the host expects {expectedTime}: the next advance would run every execution due between them (§14.6).");
                 foreach (var gc in created) gc.RecalculateAttributes();
                 // The memberships are bound only in the commit, but the restored world is read with each instance's
                 // regions' GrantedTags (§14.4 step 4), by a missing capture and by the value check: they are held on
