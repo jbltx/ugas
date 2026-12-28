@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Jbltx.Ugas.Definitions;
 using Jbltx.Ugas.Kernel;
+using Jbltx.Ugas.Prediction;
 using Jbltx.Ugas.Runtime;
 using NUnit.Framework;
 using UnityEngine;
@@ -140,5 +141,87 @@ namespace Jbltx.Ugas.Tests.Editor
             var present = CostWith(new MagnitudeDefinition { Type = MagnitudeType.AttributeBased, BackingAttribute = "Level", Coefficient = -1 });
             Assert.That(gc.CanAfford(present), Is.True);
         }
+
+        // `ManaRoll`: spends NextInt(1, 7) Mana. `Ghost`: spends an Attribute the controller does not register.
+        private sealed class ManaRoll : IExecutionCalculation
+        {
+            public void Execute(ExecutionContext ctx) => ctx.AddToTarget("Mana", -ctx.Rng.NextInt(1, 7));
+        }
+
+        private sealed class Ghost : IExecutionCalculation
+        {
+            public void Execute(ExecutionContext ctx) => ctx.AddToTarget("Stamina", -1);
+        }
+
+        private UgasController Roller(float mana)
+        {
+            var gc = Controller(Attr("Mana", mana));
+            gc.RegisterExecution("ManaRoll", new ManaRoll());
+            gc.RegisterExecution("Ghost", new Ghost());
+            return gc;
+        }
+
+        private GameplayEffectDefinition ExecCost(string executionClass, params (string attr, ModifierOp op, float mag)[] mods)
+        {
+            var e = Cost(mods);
+            e.SetExecutionClass(executionClass);
+            return e;
+        }
+
+        // The roll the Commit makes: controller stream -> activation stream -> the cost's effect stream (§9.5 rule 3).
+        private static int CommitRoll(UgasRandom controller)
+        {
+            var activation = new UgasRandom(controller.DeriveSeed(), 0);
+            var effect = new UgasRandom(activation.DeriveSeed(), 0);
+            return effect.NextInt(1, 7);
+        }
+
+        [Test]
+        public void CostExecution_IsChecked_WithTheRollTheCommitWouldMake_AndDrawsNothing()
+        {
+            int roll = CommitRoll(new UgasRandom(0, 0)); // a controller with no Seed has Seed 0 (§9.5 rule 5)
+            var rich = Roller(1 + roll);
+            var cost = ExecCost("ManaRoll", ("Mana", ModifierOp.Add, -1));
+            var before = rich.ControllerStream;
+            Assert.That(rich.CanAfford(cost), Is.True);
+            Assert.That(rich.CanAfford(cost), Is.True);
+            Assert.That(StreamState.Of(rich.ControllerStream), Is.EqualTo(StreamState.Of(before)), "the check draws nothing");
+            Assert.That(Roller(roll).CanAfford(cost), Is.False);
+
+            // The Commit that follows draws the same roll.
+            var ability = ScriptableObject.CreateInstance<GameplayAbilityDefinition>();
+            _spawned.Add(ability);
+            ability.Populate("Gamble", default, new List<AbilityTaskDefinition>(), null, null);
+            ability.BindEffects(cost, null);
+            Assert.That(rich.TryActivateAbility(rich.GrantAbility(ability)), Is.True);
+            Assert.That(rich.FindAttribute("Mana").BaseValue, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void CostExecution_WithAPredictionKey_RollsFromACopyOfItsStream()
+        {
+            var key = new ActivationSeed(77, 3);
+            var effect = new UgasRandom(new UgasRandom(77, 3).DeriveSeed(), 0);
+            int roll = effect.NextInt(1, 7);
+            var cost = ExecCost("ManaRoll");
+            GameplayAbilityDefinition Gamble()
+            {
+                var a = ScriptableObject.CreateInstance<GameplayAbilityDefinition>();
+                _spawned.Add(a);
+                a.Populate("Gamble", default, new List<AbilityTaskDefinition>(), null, null);
+                a.BindEffects(cost, null);
+                return a;
+            }
+            var poor = Roller(roll - 1);
+            Assert.That(poor.TryActivateAbility(poor.GrantAbility(Gamble()), null, key), Is.False);
+            Assert.That(poor.FindAttribute("Mana").BaseValue, Is.EqualTo(roll - 1f));
+            var exact = Roller(roll);
+            Assert.That(exact.TryActivateAbility(exact.GrantAbility(Gamble()), null, key), Is.True);
+            Assert.That(exact.FindAttribute("Mana").BaseValue, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void CostExecution_ResultOnAnAttributeTheOwnerLacks_IsNotAffordable()
+            => Assert.That(Roller(10).CanAfford(ExecCost("Ghost")), Is.False);
     }
 }

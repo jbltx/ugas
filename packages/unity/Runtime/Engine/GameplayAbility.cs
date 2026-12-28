@@ -253,12 +253,15 @@ namespace Jbltx.Ugas.Runtime
             // §8.3: checks 3-7, then check 8 (range), then check 9 (target) last.
             bool admitted;
             // A check that throws (a team model's Relation, for one) leaves the grant Granted, as a failed check does.
+            // §8.3: the cost check runs the cost's execution on a copy of the stream this attempt's Commit would draw from.
+            _checkSeed = seed;
             try { admitted = MeetsActivationRequirements(runtime) && CheckRange(runtime, target) && CheckTarget(runtime, target); }
             catch
             {
                 State = AbilityState.Granted;
                 throw;
             }
+            finally { _checkSeed = null; }
             if (!admitted)
             {
                 State = AbilityState.Granted;
@@ -379,8 +382,12 @@ namespace Jbltx.Ugas.Runtime
 
         // ---- Hooks (overridable; default behaviour intentionally minimal) ----
 
+        // The PredictionKey seed of the attempt being checked, while TryActivate checks it; null otherwise (§8.3, §9.5 rule 3).
+        private ActivationSeed? _checkSeed;
+
         /// <summary>Validates the cost can be paid (§8.3): see <see cref="IUgasRuntime.CanAfford"/>.</summary>
-        protected virtual bool CheckCost(IUgasRuntime runtime) => runtime.CanAfford(Definition.Cost, Level);
+        protected virtual bool CheckCost(IUgasRuntime runtime)
+            => runtime is UgasController gc ? gc.CanAfford(Definition.Cost, Level, null, _checkSeed) : runtime.CanAfford(Definition.Cost, Level);
 
         /// <summary>
         /// Cost check with per-attempt SetByCaller values (§8.8). The default reads them through
@@ -388,7 +395,7 @@ namespace Jbltx.Ugas.Runtime
         /// other runtimes fall back to <see cref="CheckCost(IUgasRuntime)"/>.
         /// </summary>
         protected virtual bool CheckCost(IUgasRuntime runtime, IReadOnlyDictionary<string, float> setByCaller)
-            => runtime is UgasController gc ? gc.CanAfford(Definition.Cost, Level, setByCaller) : CheckCost(runtime);
+            => runtime is UgasController gc ? gc.CanAfford(Definition.Cost, Level, setByCaller, _checkSeed) : CheckCost(runtime);
 
         /// <summary>
         /// §8.3 check 8 (§17.3 Targeting range): when the ability declares a <c>MaxRange</c> and the activation names

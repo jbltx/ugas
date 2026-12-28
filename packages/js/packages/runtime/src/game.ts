@@ -133,10 +133,21 @@ export function loadGame(files: SourceFile[]): { game: Game; issues: Issue[]; no
     // §1.3: a UGAS YAML document reads the same under YAML 1.1 and 1.2.
     issues.push(...checkYamlPortability(file.text, file.path));
     const docs = parseAllDocuments(file.text, { version: '1.1' });
-    for (const doc of Array.isArray(docs) ? docs : [docs]) {
+    const list = Array.isArray(docs) ? docs : [docs];
+    for (const [index, doc] of list.entries()) {
       for (const err of doc.errors) issues.push({ path: file.path, message: err.message });
       const written = doc.toJS() as unknown;
-      if (written == null) continue; // empty document
+      // §1.3: a document is a mapping. An empty or `null` document (a trailing `---` leaves one)
+      // is refused, as is a list or a scalar. A document that failed to parse has its error.
+      if (written == null) {
+        if (doc.errors.length === 0) issues.push({ path: file.path, message: `document ${index + 1} is empty or null; a document is a mapping` });
+        continue;
+      }
+      if (typeof written !== 'object' || Array.isArray(written)) {
+        const what = Array.isArray(written) ? 'a list' : `a ${typeof written}`;
+        if (doc.errors.length === 0) issues.push({ path: file.path, message: `document ${index + 1} is ${what}, not a mapping` });
+        continue;
+      }
       // The tolerated spellings (a root `id`, `op`, a lower-case operation, ...) are not the
       // format: they are rewritten as the format writes them, each with a note, before validation.
       const spelled = formatSpelling(written, file.path);

@@ -23,6 +23,16 @@ test('a schema error yields an issue with its path', () => {
   expect(issues.some((i) => i.path === 'bad.yaml')).toBe(true);
 });
 
+test('an empty, null or non-mapping document is refused (§1.3)', () => {
+  const scene = '$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/scene.json\nname: S\n';
+  for (const text of ['null\n---\n', '~\n', `${scene}---\n`, '- 1\n', 'a string\n', '3\n']) {
+    const { issues } = loadGame([{ path: 'bad.yaml', text }]);
+    expect(issues.some((i) => i.path === 'bad.yaml' && /mapping/.test(i.message)), text).toBe(true);
+  }
+  // A file with no document at all holds nothing to refuse.
+  expect(loadGame([{ path: 'none.yaml', text: '# nothing\n' }]).issues).toEqual([]);
+});
+
 const SCHEMAS = 'https://ugas.jbltx.com/v1.0.0-draft.37/schemas';
 const KIND_OF: Record<string, string> = {
   attribute_set: 'AttributeSet', curve: 'Curve', gameplay_ability: 'GameplayAbility', gameplay_controller: 'GameplayController',

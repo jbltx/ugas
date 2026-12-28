@@ -4376,6 +4376,13 @@ namespace Jbltx.Ugas.Runtime
 
         /// <summary>§8.3 cost check with SetByCaller values for the cost's magnitudes (§9.4.2).</summary>
         public bool CanAfford(GameplayEffectDefinition cost, int level, IReadOnlyDictionary<string, float> setByCaller)
+            => CanAfford(cost, level, setByCaller, null);
+
+        // §8.3: `activation` is the attempt's PredictionKey seed when it has one. The cost effect's execution runs after
+        // its modifiers, as the Commit would run it: on a copy of the activation stream (else of the derived seed the
+        // Commit would take from the controller stream), with the cost's own derived seed. The check draws nothing.
+        internal bool CanAfford(GameplayEffectDefinition cost, int level, IReadOnlyDictionary<string, float> setByCaller,
+            ActivationSeed? activation)
         {
             if (cost == null) return true;
             EnsureInitialized();
@@ -4402,6 +4409,7 @@ namespace Jbltx.Ugas.Runtime
                 }
                 _costScratch[m.Attribute] = value;
             }
+            if (!CostExecutionAffordable(cost, level, setByCaller, activation)) return false;
             foreach (var kv in _costScratch)
             {
                 var attr = FindAttribute(kv.Key);
@@ -4409,6 +4417,60 @@ namespace Jbltx.Ugas.Runtime
                     out bool hasMin, out float min, out _, out _);
                 if (kv.Value < (hasMin ? min : 0f)) return false;
             }
+            return true;
+        }
+
+        // §8.3, §9.5: runs the cost effect's execution on copies of the streams and applies its results to _costScratch
+        // after the modifiers, unclamped. False when a capture or a result names an Attribute this controller lacks.
+        private bool CostExecutionAffordable(GameplayEffectDefinition cost, int level, IReadOnlyDictionary<string, float> setByCaller,
+            ActivationSeed? activation)
+        {
+            var calc = cost.HasExecution ? ResolveExecution(cost.ExecutionClass) : null;
+            if (calc == null) return true; // the Commit runs nothing either
+            // §9.1 test 3: a capture of an Attribute its side lacks fails the application; the cost's source side is this GC.
+            if (!RegistersCaptures(calc.SourceCaptureDefinitions) || !RegistersCaptures(calc.TargetCaptureDefinitions)) return false;
+            // §9.5 rule 3: the activation stream, then the cost effect's derived seed from it. UgasRandom is a value
+            // type: copies, so no stream of this GC moves.
+            UgasRandom stream;
+            if (activation is ActivationSeed key) stream = new UgasRandom(key.Seed, key.Sub);
+            else
+            {
+                var controller = _controllerStream;
+                stream = new UgasRandom(controller.DeriveSeed(), 0);
+            }
+            var results = new List<(string Attribute, ModifierOp Operation, float Magnitude)>();
+            var context = new ExecutionContext
+            {
+                Source = this, Target = this, Level = level, Rng = new UgasRandom(stream.DeriveSeed(), 0),
+                SetByCaller = setByCaller, Results = results,
+            };
+            calc.Execute(context);
+            for (int i = 0; i < results.Count; i++)
+            {
+                var r = results[i];
+                if (!_costScratch.TryGetValue(r.Attribute, out float value))
+                {
+                    var attr = FindAttribute(r.Attribute);
+                    if (attr == null) return false; // §8.3: a result on an Attribute the owner lacks is not affordable
+                    value = attr.BaseValue;
+                }
+                switch (r.Operation) // §5.2 operations, unclamped
+                {
+                    case ModifierOp.Add:
+                    case ModifierOp.AddPost: value += r.Magnitude; break;
+                    case ModifierOp.Multiply: value *= r.Magnitude; break;
+                    case ModifierOp.Override: value = r.Magnitude; break;
+                }
+                _costScratch[r.Attribute] = value;
+            }
+            return true;
+        }
+
+        private bool RegistersCaptures(IReadOnlyList<AttributeCapture> captures)
+        {
+            if (captures == null) return true;
+            for (int i = 0; i < captures.Count; i++)
+                if (FindAttribute(captures[i].Attribute) == null) return false;
             return true;
         }
 
