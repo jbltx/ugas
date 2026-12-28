@@ -352,6 +352,13 @@ export function sessionsUsage(dir: string, root: string = dir): CodexUsage | nul
   return best;
 }
 
+/** The total size of the session files under `dir` (anchored under `root`): it grows as Codex writes any rollout line. */
+export function sessionsBytes(dir: string, root: string = dir): number {
+  let total = 0;
+  for (const f of sessionFiles(dir, root)) { try { total += lstatSync(f).size; } catch { /* gone */ } }
+  return total;
+}
+
 // ---------- the driver ----------
 
 export interface CodexOptions {
@@ -368,8 +375,14 @@ export interface CodexOptions {
   prices?: PriceTable | null;
   /** How often the rollout is read for usage. Default 1000. */
   pollMs?: number;
-  /** How long after the agent's first output the run may go with no usage read before it is stopped (the cap would be blind). Default 60000. */
+  /**
+   * How long the run may go with no usage read before it is stopped (the cap would be blind). Before the first
+   * read, the clock starts at the agent's first output and restarts whenever the rollout files grow, so a model
+   * that thinks for minutes before its first `token_count` is not stopped. Default 60000.
+   */
   usageGraceMs?: number;
+  /** The most time after the agent's first output before a first usage read, growth or not. Default 600000. */
+  firstUsageMs?: number;
   /** A calibration run: Codex's session files are copied into the run directory. */
   keepSessions?: boolean;
   /** Codex's administrative configuration folder; a run is refused when it exists. Tests pass a temp path. */
@@ -398,6 +411,7 @@ export class CodexDriver implements AgentDriver {
   private readonly prices: PriceTable | null;
   private readonly pollMs: number;
   private readonly usageGraceMs: number;
+  private readonly firstUsageMs: number;
   private readonly keepSessions: boolean;
   private readonly adminDir: string;
   private lastPermissions: Record<string, unknown> | null = null;
@@ -425,6 +439,7 @@ export class CodexDriver implements AgentDriver {
     this.prices = o.prices ?? null;
     this.pollMs = o.pollMs ?? 1000;
     this.usageGraceMs = o.usageGraceMs ?? 60_000;
+    this.firstUsageMs = o.firstUsageMs ?? 600_000;
     this.keepSessions = o.keepSessions ?? false;
     this.adminDir = o.adminDir ?? CODEX_ADMIN_DIR;
     this.gateway = o.gateway ?? null;
@@ -525,6 +540,9 @@ export class CodexDriver implements AgentDriver {
       let firstOutput: number | null = null;
       // When usage was last read. An idle file still reads (the same total), so this tracks readability, not growth.
       let lastRead: number | null = null;
+      // Before the first read: when the rollout files last grew (any line, not only a token_count).
+      let lastGrowth: number | null = null;
+      let rolloutBytes = 0;
       timers.push(setInterval(() => {
         if (stoppedFor !== null || timedOut || codexHome === null || privateDir === null || price === null || this.maxCost === null) return;
         const now = performance.now();
@@ -534,7 +552,14 @@ export class CodexDriver implements AgentDriver {
         try { if (firstOutput === null && statSync(transcriptPath).size > 0) firstOutput = now; } catch { /* not yet */ }
         // Fail closed: output flows but no usage can be read, at the start or at any later point (the file gone,
         // unreadable, too large or no longer parsed), so the cap could not stop the run. A stale sample is not current.
-        const since = lastRead ?? firstOutput;
+        // Before the first read a growing rollout means the agent is working, so growth restarts the clock; a
+        // first read must still come within firstUsageMs of the first output.
+        if (lastRead === null) {
+          const bytes = sessionsBytes(join(codexHome, 'sessions'), privateDir);
+          if (bytes > rolloutBytes) { rolloutBytes = bytes; lastGrowth = now; }
+          if (firstOutput !== null && now - firstOutput > this.firstUsageMs) { stoppedFor = 'no-usage'; stop(); return; }
+        }
+        const since = lastRead ?? (firstOutput === null ? null : Math.max(firstOutput, lastGrowth ?? firstOutput));
         if (since !== null && now - since > this.usageGraceMs) { stoppedFor = 'no-usage'; stop(); }
       }, this.pollMs));
       child.stderr!.on('data', (d: Buffer) => { stderr = (stderr + d.toString()).slice(-4000); });
@@ -554,7 +579,7 @@ export class CodexDriver implements AgentDriver {
     else if (timedOut) { exit = 'timeout'; error = `timed out after ${req.timeoutMs} ms`; }
     else if (spawnError) { exit = 'error'; error = `cannot start ${this.bin}: ${spawnError}`; }
     else if (stoppedFor === 'budget') { exit = 'budget'; error = `stopped at the cost cap of ${this.maxCost!.text} USD (usage read from the rollout file)`; }
-    else if (stoppedFor === 'no-usage') { exit = 'error'; error = `stopped: no token usage could be read from the rollout file for more than ${this.usageGraceMs} ms, so the cost cap could not be enforced`; }
+    else if (stoppedFor === 'no-usage') { exit = 'error'; error = `stopped: no token usage could be read from the rollout file in time (${this.usageGraceMs} ms without a read or rollout growth, at most ${this.firstUsageMs} ms before a first read), so the cost cap could not be enforced`; }
     else if (code !== 0) { exit = 'error'; error = `exit code ${code}${stderr.trim() ? `: ${stderr.trim().split('\n').pop()}` : ''}`; }
     else if (parsed.failure !== null) { exit = 'error'; error = parsed.failure; }
     else if (!parsed.completed) { exit = 'error'; error = 'no turn.completed event in the output'; }
