@@ -260,6 +260,22 @@ setTimeout(() => process.exit(0), 15000);`);
     expect(info.wall_time_s).toBeLessThan(10);
   }, 20_000);
 
+  it('lets a run go on while its rollout grows before the first token_count', async () => {
+    // A reasoning model: rollout lines but no token_count for longer than the grace, then usage arrives.
+    const think = '{"type":"response_item","payload":{"type":"reasoning"}}';
+    const rollout = [think, think, think, think, think, tokenLine(10, 1)];
+    const info = await new CodexDriver({ bin: stub(STREAM, { rollout, stepMs: 200, sleepMs: 1600 }), maxCost: cap('2'), prices: PRICES, pollMs: 20, graceMs: 200, usageGraceMs: 400 }).run(req(dirs()));
+    expect(info).toMatchObject({ exit: 'ok', error: null });
+  }, 20_000);
+
+  it('still stops a run whose rollout grows but never holds usage', async () => {
+    const rollout = Array.from({ length: 60 }, () => '{"type":"response_item","payload":{"type":"reasoning"}}');
+    const info = await new CodexDriver({ bin: stub('{"type":"thread.started","thread_id":"t"}', { rollout, stepMs: 100, sleepMs: 15_000 }), maxCost: cap('2'), prices: PRICES, pollMs: 20, graceMs: 200, usageGraceMs: 400, firstUsageMs: 1200 }).run(req(dirs()));
+    expect(info.exit).toBe('error');
+    expect(info.error).toContain('cost cap could not be enforced');
+    expect(info.wall_time_s).toBeLessThan(10);
+  }, 20_000);
+
   it('lets a run go on while its rollout file is readable but idle', async () => {
     const info = await new CodexDriver({ bin: stub(STREAM, { rollout: [tokenLine(10, 1)], sleepMs: 1500 }), maxCost: cap('2'), prices: PRICES, pollMs: 20, graceMs: 200, usageGraceMs: 400 }).run(req(dirs()));
     expect(info).toMatchObject({ exit: 'ok', error: null });
