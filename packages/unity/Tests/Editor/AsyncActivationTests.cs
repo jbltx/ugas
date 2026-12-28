@@ -503,6 +503,9 @@ namespace Jbltx.Ugas.Tests.Editor
             _gc.OwnedTags.OnTagChanged += (t, present) => tagEvents.Add(t.Id + ":" + present);
             _gc.Effects.OnEffectEvent += e => effectEvents.Add(e.Kind + ":" + e.EffectName);
             _gc.BeginActivation("A", "Spell");
+            // Review PR 415: the preflight cost check runs the execution on a read-only view; it grants nothing.
+            Assert.That(_gc.OwnedTags.HasTag("State.NoCooldown"), Is.False);
+            Assert.That(tagEvents, Is.Empty);
             Assert.That(_gc.ResolveActivation("A", true), Is.EqualTo(ActivationOutcome.Rejected));
             AssertNothingCommitted();
             Assert.That(_gc.OwnedTags.HasTag("State.NoCooldown"), Is.False);

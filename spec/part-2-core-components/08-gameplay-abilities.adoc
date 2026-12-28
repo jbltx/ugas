@@ -238,7 +238,9 @@ the order of §9.5 ("Order of the writes"), also without clamping. The calculati
 the random streams, with the numbers the Commit would draw: the copy of the attempt's activation stream
 when it has one (§13.8.1), else the derived seed the Commit would take from a copy of the controller
 stream, and from that the Cost effect's own derived seed (§9.5 rule 3). The check draws nothing
-itself: no stream moves, and the Commit that follows draws the same numbers. An Attribute an
+itself: no stream moves, and the Commit that follows draws the same numbers. Nor does it change
+anything else: the results reach only the scratch values, no Attribute, tag or effect of the owner
+changes, and no event or cue is raised. An Attribute an
 `OnApplication` or `OnExecution` capture reads is read at its current value. A predicting client
 runs none of the calculations when one of them cannot be predicted (§9.5 rule 4): the activation is
 not predicted, and the client's check reads the Modifiers alone.

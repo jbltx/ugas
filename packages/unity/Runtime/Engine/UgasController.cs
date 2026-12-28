@@ -4439,12 +4439,17 @@ namespace Jbltx.Ugas.Runtime
                 stream = new UgasRandom(controller.DeriveSeed(), 0);
             }
             var results = new List<(string Attribute, ModifierOp Operation, float Magnitude)>();
+            // §8.3: the check changes nothing. The calculation sees a read-only view of this GC, and its results
+            // reach only _costScratch. A calculation that throws here, for one that reaches for the GC beyond its
+            // reads, is left to the Commit: it runs it on the GC itself, and a failure there rolls back (§8.4).
+            var view = new CostCheckView(this);
             var context = new ExecutionContext
             {
-                Source = this, Target = this, Level = level, Rng = new UgasRandom(stream.DeriveSeed(), 0),
+                Source = view, Target = view, Level = level, Rng = new UgasRandom(stream.DeriveSeed(), 0),
                 SetByCaller = setByCaller, Results = results,
             };
-            calc.Execute(context);
+            try { calc.Execute(context); }
+            catch (Exception) { return true; }
             for (int i = 0; i < results.Count; i++)
             {
                 var r = results[i];
@@ -4464,6 +4469,47 @@ namespace Jbltx.Ugas.Runtime
                 _costScratch[r.Attribute] = value;
             }
             return true;
+        }
+
+        // §8.3: what a cost check's calculation sees of the owner. It answers reads and changes nothing: its tags are
+        // a copy, and every other write throws, so the check leaves the calculation to the Commit.
+        private sealed class CostCheckView : IUgasRuntime
+        {
+            private readonly UgasController _owner;
+            private GameplayTagContainer _tags;
+
+            public CostCheckView(UgasController owner) => _owner = owner;
+
+            public GameplayTagContainer OwnedTags
+            {
+                get
+                {
+                    if (_tags == null)
+                    {
+                        _tags = new GameplayTagContainer(_owner.OwnedTags.Registry);
+                        _tags.RestoreCounts(_owner.OwnedTags.CaptureCounts());
+                    }
+                    return _tags;
+                }
+            }
+
+            public float GetCurrentValue(string attributeName) => _owner.GetCurrentValue(attributeName);
+
+            public float ResolveMagnitude(in MagnitudeDefinition magnitude, int level, IUgasRuntime source = null,
+                IReadOnlyDictionary<string, float> setByCaller = null) =>
+                _owner.ResolveMagnitude(magnitude, level, source == this ? _owner : source, setByCaller);
+
+            private static InvalidOperationException Refused() =>
+                new InvalidOperationException("The cost check changes nothing (§8.3).");
+
+            public ActiveGameplayEffect ApplyEffect(GameplayEffectDefinition effect, int level) => throw Refused();
+            public void AddToBaseValue(string attributeName, float delta) => throw Refused();
+            public void SetBaseValue(string attributeName, float value) => throw Refused();
+            public void MultiplyBaseValue(string attributeName, float magnitude) => throw Refused();
+            public void GrantTag(string tag) => throw Refused();
+            public void RemoveGrantedTag(string tag) => throw Refused();
+            public void RecalculateAttributes() => throw Refused();
+            public bool CanAfford(GameplayEffectDefinition cost, int level = 1) => throw Refused(); // the check is not re-entered
         }
 
         private bool RegistersCaptures(IReadOnlyList<AttributeCapture> captures)
