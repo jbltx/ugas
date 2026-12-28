@@ -634,7 +634,7 @@ The advanced document is of a closed instant (§14.2): a record whose expiry is 
 
 After an advance the records are in the order of §14.3: the running records, then the waiting records by queue, the queues in the order of their running records after the advance, with `queueIndex` from `0`. A world save's `time` is increased by `elapsed`.
 
-The advanced document is of a later clock reading than its `captureTimestamp`. The caller gives the new reading with the advance. The advance writes it, on a world save and on each of its snapshots, where the host would have given one (§14.2). When the caller gives none, the advance removes `captureTimestamp`: a reading left as saved would have the same gap counted again. `extensions` entries the runtime does not know are left as they are (§14.6).
+The advanced document is of a later clock reading than its `captureTimestamp`. The caller gives the new reading with the advance. An advance by more than `0` writes it, on a world save and on each of its snapshots, where the host would have given one (§14.2). When the caller gives none, an advance by more than `0` removes `captureTimestamp`: a reading left as saved would have the same gap counted again. An advance by `0` changes nothing, as said above: it leaves `captureTimestamp` as saved, even when the caller gives a reading. `extensions` entries the runtime does not know are left as they are (§14.6).
 
 An advance returns two lists, `Executions` and `Expirations`. Each is one list for the document, a world save included.
 

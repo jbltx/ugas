@@ -70,6 +70,16 @@ A snapshot has `tick`, `time`, `scene`, `instances[]`, `regions[]`, `spawnPoints
 
 Assert on gameplay state (`attributes`, `tags`, `effects`, `regions`), not on positions. Positions differ between hosts and, in the browser, by a few hundredths.
 
+### Host conventions
+
+These are conventions of the JS hosts (headless and browser), not of the spec. A game for another engine need not follow them.
+
+- **The action named `Move` walks.** The mover reads the `Axis2D` action named `Move` of the player's controlled instance; a game with no `Move` binding uses WASD.
+- **Forward is -Z.** `intent.velocity` is `[x, 0, -y] * speed` for a `Move` value `[x, y]`, diagonal normalised, so `W` (y = 1) walks towards -Z.
+- **Speed is `MoveSpeed`.** The speed is the Current Value of the instance's `MoveSpeed` Attribute, 5 when it registers none. The arena declares it, 5, in `CombatStatsSet`.
+
+[docs/conventions.md](conventions.md#conventions) gives the mover's full rules.
+
 ### Sample game workflows
 
 ```sh
@@ -102,7 +112,7 @@ In the browser, `window.ugasReady` becomes `true` once the scene renders. Then `
 
 - `snapshot()`;
 - `set(input, value)`, where `value` is a number or a vector of 2 or 3 numbers;
-- `advance(seconds)`: resolves after `round(seconds * 60)` physics steps (after a load, a destroy or an unload, once the bodies follow the world);
+- `advance(seconds)`: resolves after the physics steps of `seconds` at 60 Hz, rounded, with the fraction left carried to the next call: 100 calls of 0.01 s run 60 steps, as one call of 1 s does, and calls shorter than a step add up. The same total time gives the same steps as the headless host (after a load, a destroy or an unload, the steps start once the bodies follow the world);
 - `save()`, `load(data, { elapsed? })`, `destroy(id)` and `unload()`, as in a script;
 - `run(script)`: same format, resolves to `{ <label>: snapshot }`.
 

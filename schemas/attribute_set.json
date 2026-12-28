@@ -106,7 +106,7 @@
               "type": "number"
             },
             {
-              "type": "string"
+              "$ref": "#/$defs/AttributeReference"
             }
           ]
         },
@@ -116,7 +116,7 @@
               "type": "number"
             },
             {
-              "type": "string"
+              "$ref": "#/$defs/AttributeReference"
             }
           ]
         },
@@ -148,6 +148,10 @@
           }
         }
       }
+    },
+    "AttributeReference": {
+      "type": "string",
+      "description": "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"
     }
   }
 }

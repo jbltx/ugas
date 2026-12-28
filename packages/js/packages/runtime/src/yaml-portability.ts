@@ -76,7 +76,14 @@ function describe(x: Value): string {
 
 /** Why a plain scalar is not portable, or undefined when it is. */
 export function portabilityProblem(text: string, isKey: boolean): string | undefined {
-  if (/^[yYnN]$/.test(text)) return 'is a boolean in some YAML 1.1 parsers and a string in YAML 1.2';
+  // The rule is on the scalar's form, not on what two parsers happen to agree on (§1.3).
+  if (/^(?:yes|no|on|off|y|n)$/i.test(text)) return 'is a boolean word in YAML 1.1 and a string in YAML 1.2';
+  if (/^[-+]?0[0-9_]+(?:\.[0-9_]*)?(?:[eE][-+]?[0-9]+)?$/.test(text)) {
+    return 'is a number with a leading zero, which YAML 1.1 parsers read differently';
+  }
+  if (/^(?:[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$/.test(text)) {
+    return 'is not a finite number, and no UGAS number is .inf or .nan';
+  }
   if (isKey && text === '<<') return 'is a merge key in YAML 1.1 and a plain key in YAML 1.2';
   let one: Value;
   try {

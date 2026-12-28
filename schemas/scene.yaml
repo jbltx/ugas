@@ -84,6 +84,8 @@ properties:
         attributeOverrides:
           type: object
           description: Base Values that replace the configuration's, before any effect is applied (§18.2 rule 3); each key names an attribute the controller registers
+          propertyNames:
+            $ref: "#/$defs/AttributeReference"
           additionalProperties:
             type: number
         enabled:
@@ -246,3 +248,8 @@ properties:
     type: object
     description: Non-normative authoring metadata
     additionalProperties: true
+
+$defs:
+  AttributeReference:
+    type: string
+    description: "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"

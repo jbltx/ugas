@@ -9,6 +9,7 @@ import type { InstanceSnapshot, RegionSnapshot, SpawnPointSnapshot, ViewerPort }
 import { makeHook } from './agent.ts';
 import { bodiesSettled, placed, planBodies } from './bodies.ts';
 import { cueColor, type CueFeed } from './cues.ts';
+import { makeTickCounter } from './ticks.ts';
 
 export const DT = 1 / 60;
 const RADIUS = 0.4;
@@ -242,6 +243,9 @@ function Driver({ port, feed, bodies, paused, onPlaced, onStatics }: {
       onStatics(port.getSnapshot());
       feed.resync();
     };
+    // The fraction of a tick an advance leaves is carried to the next, so a split advance runs the
+    // ticks of its total time, as the headless host does.
+    const ticks = makeTickCounter(60);
     window.ugas = makeHook({
       snapshot: () => port.getSnapshot(),
       set: (input, value) => port.setRawInput(input, value),
@@ -258,7 +262,7 @@ function Driver({ port, feed, bodies, paused, onPlaced, onStatics }: {
         follow();
       },
       advance: async (seconds) => {
-        const n = Math.round(seconds * 60);
+        const n = ticks(seconds);
         if (n <= 0) return;
         await settled(port, bodies);
         if (paused) {

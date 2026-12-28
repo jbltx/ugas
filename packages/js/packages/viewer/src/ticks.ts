@@ -1,0 +1,18 @@
+/**
+ * The physics ticks of successive `advance(seconds)` calls at `rate` ticks per second. Each call
+ * runs the ticks its time reaches, rounded, and carries the fraction to the next call, so the same
+ * total time gives the same ticks however it is split: 100 advances of 0.01 s run 60 ticks at 60 Hz,
+ * as one advance of 1 s does, and an advance shorter than a tick is not lost. The headless host
+ * sums its time exactly; this keeps the browser's fixed steps in line with it.
+ */
+export function makeTickCounter(rate = 60): (seconds: number) => number {
+  let carry = 0;
+  return (seconds) => {
+    if (!(seconds > 0)) return 0; // nothing to run, and nothing carried
+    const exact = seconds * rate + carry;
+    // A tolerance well below one tick absorbs the float error of a sum of short advances.
+    const n = Math.max(0, Math.round(exact + 1e-9));
+    carry = exact - n;
+    return n;
+  };
+}

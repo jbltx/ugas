@@ -1,0 +1,97 @@
+{
+  "id": "M18-a-curve-with-points-one-ulp-apart",
+  "series": "M",
+  "title": "At the in of a point, a curve is that point's out, even next to a point one ulp away",
+  "spec": [
+    "9.4.2"
+  ],
+  "comment": "Wide has the points (1, 0), (2, -1e308), (2.0000000000000004, 1e308) and (5, 1e308): the second and third points are one ulp apart. Level 2 is the in of the second point, so Wide(2) is its out, -1e308. A runtime that evaluates level 2 on the segment from 2 to 2.0000000000000004 computes 1e308 - (-1e308), beyond binary64, times a weight of 0: not-a-number. Level 3 lies between (2.0000000000000004, 1e308) and (5, 1e308): 1e308. Level 1 is the first point, 0.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Score",
+        "baseValue": 0
+      }
+    ],
+    "effects": [
+      {
+        "name": "Set",
+        "durationPolicy": "Instant",
+        "modifiers": [
+          {
+            "attribute": "Score",
+            "operation": "Override",
+            "magnitude": {
+              "type": "ScalableFloat",
+              "curve": "Wide"
+            }
+          }
+        ]
+      }
+    ],
+    "curves": [
+      {
+        "name": "Wide",
+        "points": [
+          {
+            "in": 1,
+            "out": 0
+          },
+          {
+            "in": 2,
+            "out": -1e+308
+          },
+          {
+            "in": 2.0000000000000004,
+            "out": 1e+308
+          },
+          {
+            "in": 5,
+            "out": 1e+308
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 1,
+      "apply": "Set",
+      "level": 1
+    },
+    {
+      "at": 2,
+      "apply": "Set",
+      "level": 2
+    },
+    {
+      "at": 3,
+      "apply": "Set",
+      "level": 3
+    }
+  ],
+  "duration": 4,
+  "expect": [
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Score": 0.0
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Score": -1e+308
+      }
+    },
+    {
+      "check": "state",
+      "at": 3,
+      "base": {
+        "Score": 1e+308
+      }
+    }
+  ]
+}

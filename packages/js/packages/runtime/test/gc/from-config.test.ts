@@ -21,7 +21,7 @@ describe('controllerFromConfig: arena', () => {
 
   test('attributes of the registered sets, configuration Base Values over DefaultBaseValue, owned tags', () => {
     const gc = controllerFromConfig(game, 'PlayerCharacter');
-    expect(gc.attributeNames).toEqual(['MaxHealth', 'Health', 'Mana', 'AttackPower', 'Armor']);
+    expect(gc.attributeNames).toEqual(['MaxHealth', 'Health', 'Mana', 'AttackPower', 'Armor', 'MoveSpeed']);
     expect([gc.baseValue('AttackPower'), gc.baseValue('Armor')]).toEqual([15, 0]);
     expect(gc.tagCount('State.Alive')).toBe(1);
     const goblin = controllerFromConfig(game, 'Goblin', { baseValues: { Armor: -3 } });

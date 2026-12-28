@@ -29,11 +29,11 @@ test('attributes are current values, base values, sorted explicit tags, effects 
   const [player, goblin1, goblin2] = createWorld(arena()).getSnapshot().instances;
   expect(player).toMatchObject({ controller: 'PlayerCharacter', team: 'Player', controlled: true, position: [0, 0, 0] });
   expect(player!.tags).toEqual(['State.Alive', 'State.CanCast']);
-  expect(player!.attributes).toEqual({ MaxHealth: 100, Health: 100, Mana: 100, AttackPower: 15, Armor: 0 });
+  expect(player!.attributes).toEqual({ MaxHealth: 100, Health: 100, Mana: 100, AttackPower: 15, Armor: 0, MoveSpeed: 5 });
   expect(player!.base).toEqual(player!.attributes);
   expect(player!.effects).toEqual(['<OwnedTags>']);
   expect(player!.regions).toEqual([]);
-  expect(goblin1!.attributes).toEqual({ MaxHealth: 100, Health: 60, AttackPower: 10, Armor: 5 });
+  expect(goblin1!.attributes).toEqual({ MaxHealth: 100, Health: 60, AttackPower: 10, Armor: 5, MoveSpeed: 5 });
   expect(goblin2!.attributes.Health).toBe(100);
   expect(goblin1!.controlled).toBe(false);
   expect(goblin1!.intent).toBeNull();

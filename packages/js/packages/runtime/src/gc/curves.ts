@@ -16,9 +16,23 @@ export function curveValue(points: readonly CurvePoint[], x: number): number {
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1]!;
     const b = points[i]!;
-    if (x <= b.in) return a.out + (b.out - a.out) * (x - a.in) / (b.in - a.in);
+    if (x === b.in) return b.out;
+    if (x < b.in) return interpolate(a, b, x);
   }
   return points[points.length - 1]!.out;
+}
+
+/**
+ * The line through two points at `x` strictly between them (§9.4.2), in the order that overflows at
+ * no step: the weights first, each from its own distance, then the difference of the outs when they
+ * have one sign, else a weighted sum. Written left to right, `(b.out - a.out) * (x - a.in)` overflows
+ * for (1, 0) and (5, 1e308) at 3, and `b.out - a.out` for -1e308 and 1e308.
+ */
+function interpolate(a: CurvePoint, b: CurvePoint, x: number): number {
+  const span = b.in - a.in;
+  const w1 = (x - a.in) / span;
+  if ((a.out >= 0) === (b.out >= 0) || a.out === 0 || b.out === 0) return a.out + (b.out - a.out) * w1;
+  return a.out * ((b.in - x) / span) + b.out * w1;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);

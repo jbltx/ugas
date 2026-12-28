@@ -13,7 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_yaml_portability import check_text, main as checker_main  # noqa: E402
 
 # Each plain scalar here was checked by hand to read differently under PyYAML
-# (YAML 1.1) or the JS `yaml` package in 1.1 mode, and under YAML 1.2 core.
+# (YAML 1.1) or the JS `yaml` package in 1.1 mode, and under YAML 1.2 core, or is
+# refused by the rule itself (spec §1.3) even where those parsers agree.
 NOT_PORTABLE = [
     "010",  # 8 in 1.1, 10 in 1.2
     "08",  # string in PyYAML, 8 in 1.2
@@ -29,6 +30,9 @@ NOT_PORTABLE = [
     "+.5",  # string in PyYAML, 0.5 in 1.2
     "yes", "Yes", "NO", "on", "Off", "ON",
     "y", "Y", "n", "N",
+    "yEs", "nO", "oN", "oFF",  # boolean words in any case, whatever PyYAML reads
+    "00", "007", "-007", "+010", "0010.5", "00.5", "01e+2",  # a leading zero
+    ".inf", "-.Inf", "+.INF", ".nan", ".NaN",  # no UGAS number is .inf or .nan
     "2001-12-14",  # a date in 1.1, string in 1.2
     "2001-12-14t21:59:43.10-05:00",
     "=",  # PyYAML cannot read it
@@ -40,7 +44,8 @@ NOT_PORTABLE = [
 ]
 PORTABLE = [
     "0", "7", "-3", "+12", "100", "0.5", "-0.25", "1.0", "1.0e+3", "2.5E-2",
-    "0x1F", "true", "False", "TRUE", "null", "Null", "~", ".inf", "-.Inf", ".nan",
+    "0x1F", "true", "False", "TRUE", "null", "Null", "~", "-0", "0.0",
+    ".INf", "yess", "none", "online",
     "Damage", "Faction.Enemy", "Ability.Attack.Melee", "x", "In", "Out",
 ]
 

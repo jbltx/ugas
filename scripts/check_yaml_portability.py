@@ -49,9 +49,18 @@ _CORE = [
     (re.compile(r"\.(?:nan|NaN|NAN)"), lambda s: math.nan),
 ]
 
-# The JS `yaml` package in 1.1 mode reads these as booleans; PyYAML reads them as
-# strings. Either way YAML 1.2 reads them as strings.
-_ONE_LETTER_BOOLS = {"y", "Y", "n", "N"}
+# YAML 1.1 boolean words, in any case (spec §1.3). Some YAML 1.1 parsers read a mixed
+# case such as `yEs`, or a one-letter `y`/`n`, as a boolean where PyYAML and YAML 1.2
+# read a string, so the rule is on the word, not on what two parsers happen to agree on.
+_BOOL_WORD = re.compile(r"(?i:yes|no|on|off|y|n)")
+
+# A number with a leading zero, in any form: `00`, `007`, `-010`, `0010.5`, `00e+1`.
+# YAML 1.1 parsers disagree on these (octal, decimal or a string), whatever PyYAML does.
+_LEADING_ZERO = re.compile(r"[-+]?0[0-9_]+(?:\.[0-9_]*)?(?:[eE][-+]?[0-9]+)?")
+
+# What the YAML 1.2 core schema reads as an infinity or a NaN. No UGAS number is one
+# (spec §1.3): a document that writes one is refused.
+_NOT_FINITE = re.compile(r"[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN)")
 
 
 def read_12(text: str):
@@ -105,8 +114,12 @@ def _describe(value) -> str:
 
 def problem(text: str, is_key: bool) -> str | None:
     """Why a plain scalar is not portable, or None when it is."""
-    if text in _ONE_LETTER_BOOLS:
-        return "is a boolean in some YAML 1.1 parsers and a string in YAML 1.2"
+    if _BOOL_WORD.fullmatch(text):
+        return "is a boolean word in YAML 1.1 and a string in YAML 1.2"
+    if _LEADING_ZERO.fullmatch(text):
+        return "is a number with a leading zero, which YAML 1.1 parsers read differently"
+    if _NOT_FINITE.fullmatch(text):
+        return "is not a finite number, and no UGAS number is .inf or .nan"
     if is_key and text == "<<":
         return "is a merge key in YAML 1.1 and a plain key in YAML 1.2"
     one, two = read_11(text), read_12(text)

@@ -1591,9 +1591,22 @@ def curve_value(points: list, x: float) -> float:
     if x <= points[0]["in"]:
         return float(points[0]["out"])
     for a, b in zip(points, points[1:]):
-        if x <= b["in"]:
-            return a["out"] + (b["out"] - a["out"]) * (x - a["in"]) / (b["in"] - a["in"])
+        if x == b["in"]:
+            return float(b["out"])
+        if x < b["in"]:
+            return interpolate(float(a["in"]), float(a["out"]), float(b["in"]), float(b["out"]), float(x))
     return float(points[-1]["out"])
+
+
+def interpolate(in0: float, out0: float, in1: float, out1: float, x: float) -> float:
+    """§9.4.2: the line through two points at `x` strictly between them, in the order that
+    overflows at no step: the weights first, each from its own distance, then the difference
+    of the outs when they have one sign, else a weighted sum."""
+    span = in1 - in0
+    w1 = (x - in0) / span
+    if (out0 >= 0) == (out1 >= 0) or out0 == 0 or out1 == 0:
+        return out0 + (out1 - out0) * w1
+    return out0 * ((in1 - x) / span) + out1 * w1
 
 
 def magnitude_at(magnitude, level: int, curves: dict) -> float:
@@ -2679,6 +2692,12 @@ class Reference:
         if cost["durationPolicy"] != "Instant":
             raise CorpusError(f"{self.scenario['id']}: cost effect {cost_name!r} is "
                               f"not Instant (§8.3)")
+        if cost.get("executions"):
+            # §8.3 runs a cost's executions on a copy of the streams the Commit would draw
+            # from. The reference reads the check off its trace, which holds no stream
+            # positions, so it does not model that case.
+            raise CorpusError(f"{self.scenario['id']}: the reference does not model an "
+                              f"affordable check on a cost effect with Executions (§8.3)")
         current, base = self.trace.values_at(t), self.trace.base_values_at(t)
         scratch: dict = {}
         for modifier in cost.get("modifiers", []):

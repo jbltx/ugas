@@ -197,7 +197,13 @@ def validate_example_file(
 
     validated = 0
     for index, doc in enumerate(docs, start=1):
+        # §1.3: a document is a mapping. An empty or `null` document (a trailing `---`
+        # leaves one) is refused, as is a list or a scalar.
         if doc is None:
+            errors.append(f"{path}: document {index} is empty or null; a document is a mapping")
+            continue
+        if not isinstance(doc, dict):
+            errors.append(f"{path}: document {index} is a {type(doc).__name__}, not a mapping")
             continue
         schema_key = document_type(doc)
         if schema_key is None:
@@ -284,9 +290,11 @@ def main() -> int:
                 continue
 
             for index, doc in enumerate(docs, start=1):
-                if doc is None:
-                    continue
                 source = f"{rel}:{start_line} (doc {index})"
+                if doc is None:
+                    # An empty snippet, or a trailing `---`, is no document (§1.3).
+                    errors.append(f"{source}: the snippet holds an empty or null document")
+                    continue
                 # A snippet that carries a kind or $schema line claims to be a complete
                 # entity. It is validated in full: an unknown type, a placeholder value or
                 # a missing required field is a broken example, not a "partial snippet".

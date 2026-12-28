@@ -522,7 +522,7 @@
           "description": "Input parameter for curve evaluation. Level (the EffectSpec level) is the only defined input (§9.4.2)"
         },
         "backingAttribute": {
-          "type": "string",
+          "$ref": "#/$defs/AttributeReference",
           "description": "Attribute to use for AttributeBased magnitude: its name, or Set.Attribute (§6.5)"
         },
         "source": {
@@ -641,7 +641,7 @@
       "additionalProperties": false,
       "properties": {
         "attribute": {
-          "type": "string",
+          "$ref": "#/$defs/AttributeReference",
           "description": "Target attribute to modify: its name, or Set.Attribute (§6.5)"
         },
         "operation": {
@@ -662,6 +662,10 @@
           "description": "Optional named aggregation channel for Multiply modifiers. Modifiers sharing a channel add their bonuses (magnitude - 1) into a single factor of 1 + sum; distinct channels produce factors that multiply against each other. Used for damage-bucket systems (see §5.3 Channel Aggregation). Omit to place the modifier in its own implicit singleton channel, contributing its magnitude as a factor independently of every other modifier — omission does NOT pool modifiers into a shared global channel. Ignored on Add, AddPost, and Override modifiers."
         }
       }
+    },
+    "AttributeReference": {
+      "type": "string",
+      "description": "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"
     }
   }
 }

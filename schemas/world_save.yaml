@@ -145,7 +145,7 @@ $defs:
                 additionalProperties: false
                 properties:
                   name:
-                    type: string
+                    $ref: "#/$defs/AttributeReference"
                     description: Attribute name, unique within its set
                   baseValue:
                     type: number
@@ -304,11 +304,15 @@ $defs:
         properties:
           source:
             type: object
+            propertyNames:
+              $ref: "#/$defs/AttributeReference"
             additionalProperties: &id001
               type: number
             description: Captured values read from the source side, by attribute name
           target:
             type: object
+            propertyNames:
+              $ref: "#/$defs/AttributeReference"
             additionalProperties: *id001
             description: Captured values read from the target, by attribute name
       sourceLastValues:
@@ -402,3 +406,6 @@ $defs:
         type: integer
         minimum: 0
         description: Raw words drawn so far. The two initialization steps are not counted
+  AttributeReference:
+    type: string
+    description: "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"

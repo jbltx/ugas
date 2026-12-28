@@ -65,6 +65,7 @@ properties:
       type: [object, string]
       description: "A string is the short form of {name: <string>} (§4.6)"
       additionalProperties: false
+      required: [name]
       properties:
         name:
           type: string
@@ -74,9 +75,10 @@ properties:
           items:
             type: object
             additionalProperties: false
+            required: [name]
             properties:
               name:
-                type: string
+                $ref: "#/$defs/AttributeReference"
               baseValue:
                 type: number
                 description: Overrides the attribute's defaultBaseValue
@@ -159,3 +161,8 @@ properties:
           type: string
       debugCategory:
         type: string
+
+$defs:
+  AttributeReference:
+    type: string
+    description: "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"

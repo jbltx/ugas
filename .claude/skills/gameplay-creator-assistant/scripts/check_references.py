@@ -36,7 +36,9 @@ The check also reads the tolerated spellings, which the schemas refuse: a root i
 name, attributes as a mapping keyed by name, set and initial in a controller's
 attributeSets entry, name in a tag entry (format_spelling rewrites them; form_notes names
 them).
-An attribute reference may be written Set.Attribute (§6.5): the set must be defined and
+Which properties name an Attribute is read from the schemas, not listed here: each
+property a schema marks with `$ref: "#/$defs/AttributeReference"` (see
+attribute_reference_paths). An attribute reference may be written Set.Attribute (§6.5): the set must be defined and
 must declare the attribute, and a reference holds at most one dot.
 
 Also checked: entity names are unique per kind; a controller lists an attribute
@@ -154,6 +156,79 @@ NAMED_SCHEMAS = (
     ("input modifier", "input_modifier"),
     ("curve", "curve"),
 )
+
+
+# Where each authored type names an Attribute. A schema marks every such property with
+# `$ref: "#/$defs/AttributeReference"` (a map whose keys are attribute names marks its
+# `propertyNames`), and `attribute_reference_paths` reads those marks, so a new field that
+# names an attribute is checked once its schema marks it. A path step is a property name,
+# "[]" for each item of a list, "{}" for each value of a map and "{key}" for each key.
+# The save documents mark theirs too, but no rule here reads a save (§14).
+# This table is what `attribute_reference_paths(schemas/)` returns; it is used when the
+# script runs without the repo's schemas (as a skill's copy does), and
+# test_check_example_references.py keeps it equal to the schemas.
+ATTRIBUTE_REFERENCE = "#/$defs/AttributeReference"
+AUTHORED_ATTRIBUTE_REFERENCES = {
+    "attribute_set": (("attributes", "[]", "min"), ("attributes", "[]", "max")),
+    "gameplay_effect": (
+        ("duration", "backingAttribute"),
+        ("modifiers", "[]", "attribute"),
+        ("modifiers", "[]", "magnitude", "backingAttribute"),
+        ("area", "radius", "backingAttribute"),
+    ),
+    "gameplay_controller": (("attributeSets", "[]", "attributes", "[]", "name"),),
+    "scene": (("placements", "[]", "attributeOverrides", "{key}"),),
+}
+SAVE_SCHEMAS = ("gc_snapshot", "world_save")
+
+
+def attribute_reference_paths(schemas_dir: Path) -> dict:
+    """{schema type: (path, ...)} for every authored type whose schema marks a property that
+    names an Attribute, paths in the schema's property order."""
+    found: dict = {}
+    for path in sorted(schemas_dir.glob("*.json")):
+        if path.stem in SAVE_SCHEMAS:
+            continue
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        out: list = []
+
+        def walk(node, at: tuple, seen: frozenset) -> None:
+            if not isinstance(node, dict):
+                return
+            ref = node.get("$ref")
+            if ref == ATTRIBUTE_REFERENCE:
+                if at not in out:
+                    out.append(at)
+                return
+            if isinstance(ref, str) and ref.startswith("#/") and ref not in seen:
+                target = schema
+                for key in ref[2:].split("/"):
+                    target = mapping(target).get(key)
+                walk(target, at, seen | {ref})
+            for key, sub in mapping(node.get("properties")).items():
+                walk(sub, at + (key,), seen)
+            walk(node.get("items"), at + ("[]",), seen)
+            if mapping(node.get("propertyNames")).get("$ref") == ATTRIBUTE_REFERENCE and at + ("{key}",) not in out:
+                out.append(at + ("{key}",))
+            walk(node.get("additionalProperties"), at + ("{}",), seen)
+            for key in ("oneOf", "anyOf", "allOf"):
+                for sub in items(node.get(key)):
+                    walk(sub, at, seen)
+            for key in ("if", "then", "else"):
+                walk(node.get(key), at, seen)
+
+        walk(schema, (), frozenset())
+        if out:
+            found[path.stem] = tuple(out)
+    return found
+
+
+def attribute_references() -> dict:
+    """The paths the repo's schemas mark, or the embedded table when they are not there."""
+    schemas_dir = ROOT / "schemas"
+    if (schemas_dir / "gameplay_effect.json").is_file():
+        return attribute_reference_paths(schemas_dir)
+    return AUTHORED_ATTRIBUTE_REFERENCES
 
 
 # The kind of each document type: a document is typed by its kind, else by its $schema.
@@ -299,6 +374,43 @@ def set_entry(entry: dict) -> tuple:
     return name, listed
 
 
+def references_at(doc, paths, kind: str) -> list:
+    """[(field, name)] for every string a document writes at one of `paths`, in document order.
+
+    The field is the dotted path without its list and map steps (`modifiers.magnitude.backingAttribute`),
+    except that an attribute's own bound is named after the attribute (`Health.min`). A list step
+    also walks a mapping's values: the tolerated spelling of an attribute set's attributes (§6.5)."""
+    trie: dict = {}
+    for path in paths:
+        node = trie
+        for step in path:
+            node = node.setdefault(step, {})
+    found: list = []
+
+    def walk(value, node: dict, field: tuple) -> None:
+        for step, sub in node.items():
+            if step == "{key}":
+                found.extend((".".join(field), k) for k in mapping(value) if isinstance(k, str))
+            elif step in ("[]", "{}"):
+                pairs = value.items() if isinstance(value, dict) else ((None, v) for v in items(value))
+                if step == "{}" and not isinstance(value, dict):
+                    continue
+                for key, entry in pairs:
+                    here = field
+                    if kind == "attribute_set" and field == ("attributes",):
+                        name = mapping(entry).get("name", key)
+                        here = (str(name),)
+                    walk(entry, sub, here)
+            elif isinstance(value, dict) and step in value:
+                if sub:
+                    walk(value[step], sub, field + (step,))
+                elif isinstance(value[step], str):
+                    found.append((".".join(field + (step,)), value[step]))
+
+    walk(doc, trie, ())
+    return found
+
+
 def check(directory: Path) -> list[str]:
     errors: list[str] = []
     entities = load(directory, errors)
@@ -403,14 +515,23 @@ def check_entities(entities: dict, scope: str) -> list[str]:
             expect(src, field, bare, "attribute")
         return bare
 
+    def bare_name(name):
+        """The attribute an attribute reference names, without reporting anything."""
+        return name.split(".", 1)[1] if isinstance(name, str) and name.count(".") == 1 else name
+
+    # Every property a schema marks as naming an Attribute (see attribute_reference_paths).
+    reference_paths = attribute_references()
+
+    def attribute_refs(src: str, kind: str, doc) -> None:
+        for field, name in references_at(doc, reference_paths.get(kind, ()), kind):
+            attribute(src, field, name)
+
     def tags(src: str, field: str, values) -> None:
         for tag in items(values):
             tag_uses.append((src, field, tag))
 
     def magnitude(src: str, field: str, mag) -> None:
         mag = mapping(mag)
-        if mag.get("backingAttribute") is not None:
-            attribute(src, f"{field}.backingAttribute", mag["backingAttribute"])
         if mag.get("curve") is not None:
             expect(src, f"{field}.curve", mag["curve"], "curve")
         if mag.get("dataTag") is not None:
@@ -422,13 +543,8 @@ def check_entities(entities: dict, scope: str) -> list[str]:
             if grant.get("inputId") is not None:
                 expect(src, f"{field}.inputId", grant["inputId"], "input action")
 
-    for src, attr in attributes:
-        for bound in ("min", "max"):
-            value = attr.get(bound)
-            if isinstance(value, str):
-                attribute(src, f"{attr.get('name')}.{bound}", value)
-
     for src, aset in entities.get("attribute_set", []):
+        attribute_refs(src, "attribute_set", aset)
         expect_all(src, "dependencies", aset.get("dependencies"), "attribute set")
 
     # §9.4.2: a curve is read by the In of its points, so they are in strictly ascending In.
@@ -446,9 +562,9 @@ def check_entities(entities: dict, scope: str) -> list[str]:
             errors.append(f"{src}: input modifier '{root_name(mod)}' has curvePoints with a repeated in (§11.6)")
 
     for src, effect in entities.get("gameplay_effect", []):
+        attribute_refs(src, "gameplay_effect", effect)
         magnitude(src, "duration", effect.get("duration"))
         for mod in items(effect.get("modifiers")):
-            attribute(src, "modifiers.attribute", mod.get("attribute"))
             magnitude(src, "modifiers.magnitude", mod.get("magnitude"))
         grants(src, "grantedAbilities", effect.get("grantedAbilities"))
         expect_all(src, "expirationEffects", effect.get("expirationEffects"), "effect")
@@ -515,6 +631,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
     controller_attributes: dict = {}
     for src, gc in entities.get("gameplay_controller", []):
         registered_here = controller_attributes.setdefault(root_name(gc), set())
+        attribute_refs(src, "gameplay_controller", gc)
         for aset in entries(gc.get("attributeSets"), "name"):
             set_name, listed = set_entry(aset)
             if set_name is None:
@@ -523,7 +640,9 @@ def check_entities(entities: dict, scope: str) -> list[str]:
             registered_here |= set_attributes.get(set_name, set())
             expect(src, "attributeSets.name", set_name, "attribute set")
             for written, field in listed:
-                attr_name = attribute(src, field, written)
+                # A listed attribute is checked above with every reference its schema marks;
+                # `initial`, a tolerated spelling, is not in the schema.
+                attr_name = attribute(src, field, written) if field == "attributeSets.initial" else bare_name(written)
                 # An attribute listed under a set must be declared by that set, not merely exist.
                 declared = set_attributes.get(set_name)
                 if declared is not None and attr_name in known["attribute"] and attr_name not in declared:
@@ -534,6 +653,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
         tags(src, "ownedTags", gc.get("ownedTags"))
 
     for src, scene in entities.get("scene", []):
+        attribute_refs(src, "scene", scene)
         expect_all(src, "extends", scene.get("extends"), "scene")
         for placement in items(scene.get("placements")):
             expect(src, "placements.controller", placement.get("controller"), "controller")
@@ -542,7 +662,7 @@ def check_entities(entities: dict, scope: str) -> list[str]:
                 expect(src, "placements.startupEffects.effectClass", startup.get("effectClass"), "effect")
             controller = placement.get("controller")
             for written in mapping(placement.get("attributeOverrides")):
-                name = attribute(src, "placements.attributeOverrides", written)
+                name = bare_name(written)
                 # An override sets a Base Value the instance has (§18.2); it cannot add one.
                 held = controller_attributes.get(controller)
                 if held is not None and name in known["attribute"] and name not in held:

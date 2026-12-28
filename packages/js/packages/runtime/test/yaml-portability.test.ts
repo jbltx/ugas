@@ -9,10 +9,13 @@ const NOT_PORTABLE = [
   '010', '08', '1_0', '1_000.5', '1:30', '1:30.5', '0b1', '0o17', '-0x1F', '1e3', '1.5e3', '+.5',
   'yes', 'Yes', 'NO', 'on', 'Off', 'ON', 'y', 'Y', 'n', 'N',
   '2001-12-14', '2001-12-14t21:59:43.10-05:00', '=',
+  'yEs', 'nO', 'oN', 'oFF', '00', '007', '-007', '+010', '0010.5', '00.5', '01e+2',
+  '.inf', '-.Inf', '+.INF', '.nan', '.NaN',
 ];
 const PORTABLE = [
   '0', '7', '-3', '+12', '100', '0.5', '-0.25', '1.0', '1.0e+3', '2.5E-2',
-  '0x1F', 'true', 'False', 'TRUE', 'null', 'Null', '~', '.inf', '-.Inf', '.nan',
+  '0x1F', 'true', 'False', 'TRUE', 'null', 'Null', '~', '-0', '0.0',
+  '.INf', 'yess', 'none', 'online',
   'Damage', 'Faction.Enemy', 'Ability.Attack.Melee', 'x', 'In', 'Out',
 ];
 

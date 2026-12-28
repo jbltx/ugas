@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { createWorld, DEFAULT_MOVE_SPEED, loadGame } from '../src/index.ts';
 import { arenaFiles } from './helpers.ts';
 
-const speed = DEFAULT_MOVE_SPEED; // the arena has no MoveSpeed attribute
+const speed = DEFAULT_MOVE_SPEED; // the arena's MoveSpeed is 5, the default
 const player = (w: ReturnType<typeof createWorld>) => w.getSnapshot().instances.find((i) => i.controlled)!;
 
 test('Key.D held moves along +x', () => {
@@ -33,12 +33,14 @@ test('released gives zero', () => {
 
 test('MoveSpeed current value is used when present', () => {
   const files = arenaFiles().map((f) =>
-    f.path === 'arena_scene.yaml' ? { ...f, text: f.text.replace('    team: Player\n', '    team: Player\n    attributeOverrides:\n      MoveSpeed: 8\n') }
-      : f.path === 'arena_controllers.yaml' ? { ...f, text: f.text.replace('  - name: VitalStatsSet', '  - name: VitalStatsSet\n  - name: MovementSet') }
-      : f,
+    f.path === 'arena_scene.yaml' ? { ...f, text: f.text.replace('    team: Player\n', '    team: Player\n    attributeOverrides:\n      MoveSpeed: 8\n') } : f,
   );
-  files.push({ path: 'movement.yaml', text: '$schema: https://ugas.jbltx.com/v1.0.0-draft.37/schemas/attribute_set.json\nname: MovementSet\nattributes:\n  - name: MoveSpeed\n    defaultBaseValue: 5\n' });
   const w = createWorld(loadGame(files).game);
   w.setRawInput('Key.A', 1);
   expect(player(w).intent!.velocity[0]).toBe(-8);
+});
+
+test('the arena declares MoveSpeed 5 for the player', () => {
+  const w = createWorld(loadGame(arenaFiles()).game);
+  expect(player(w).base.MoveSpeed).toBe(5);
 });

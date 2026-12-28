@@ -138,11 +138,11 @@ $defs:
       min:
         oneOf:
           - type: number
-          - type: string
+          - $ref: "#/$defs/AttributeReference"
       max:
         oneOf:
           - type: number
-          - type: string
+          - $ref: "#/$defs/AttributeReference"
       replicationMode:
         type: string
         enum: [None, OwnerOnly, All]
@@ -159,6 +159,10 @@ $defs:
             type: string
           icon:
             type: string
+
+  AttributeReference:
+    type: string
+    description: "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"
 ```
 
 ### Example (`schemas/examples/combat_stats_attribute_set.yaml`)
@@ -720,7 +724,7 @@ $defs:
         default: Level
         description: Input parameter for curve evaluation. Level (the EffectSpec level) is the only defined input (§9.4.2)
       backingAttribute:
-        type: string
+        $ref: "#/$defs/AttributeReference"
         description: "Attribute to use for AttributeBased magnitude: its name, or Set.Attribute (§6.5)"
       source:
         type: string
@@ -793,7 +797,7 @@ $defs:
     additionalProperties: false
     properties:
       attribute:
-        type: string
+        $ref: "#/$defs/AttributeReference"
         description: "Target attribute to modify: its name, or Set.Attribute (§6.5)"
       operation:
         type: string
@@ -826,6 +830,10 @@ $defs:
           contributing its magnitude as a factor independently of every other modifier — omission does NOT
           pool modifiers into a shared global channel. Ignored on Add, AddPost, and Override
           modifiers.
+
+  AttributeReference:
+    type: string
+    description: "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"
 ```
 
 ### Example (`schemas/examples/lava_burn_effect.yaml`)
@@ -1520,6 +1528,7 @@ properties:
       type: [object, string]
       description: "A string is the short form of {name: <string>} (§4.6)"
       additionalProperties: false
+      required: [name]
       properties:
         name:
           type: string
@@ -1529,9 +1538,10 @@ properties:
           items:
             type: object
             additionalProperties: false
+            required: [name]
             properties:
               name:
-                type: string
+                $ref: "#/$defs/AttributeReference"
               baseValue:
                 type: number
                 description: Overrides the attribute's defaultBaseValue
@@ -1614,6 +1624,11 @@ properties:
           type: string
       debugCategory:
         type: string
+
+$defs:
+  AttributeReference:
+    type: string
+    description: "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"
 ```
 
 ### Example (`schemas/examples/arena_controllers.yaml`)
@@ -2631,6 +2646,8 @@ properties:
         attributeOverrides:
           type: object
           description: Base Values that replace the configuration's, before any effect is applied (§18.2 rule 3); each key names an attribute the controller registers
+          propertyNames:
+            $ref: "#/$defs/AttributeReference"
           additionalProperties:
             type: number
         enabled:
@@ -2793,6 +2810,11 @@ properties:
     type: object
     description: Non-normative authoring metadata
     additionalProperties: true
+
+$defs:
+  AttributeReference:
+    type: string
+    description: "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"
 ```
 
 ### Example (`schemas/examples/arena_scene.yaml`)
@@ -2906,7 +2928,7 @@ properties:
             additionalProperties: false
             properties:
               name:
-                type: string
+                $ref: "#/$defs/AttributeReference"
                 description: Attribute name, unique within its set
               baseValue:
                 type: number
@@ -3066,11 +3088,15 @@ $defs:
         properties:
           source:
             type: object
+            propertyNames:
+              $ref: "#/$defs/AttributeReference"
             additionalProperties: &id001
               type: number
             description: Captured values read from the source side, by attribute name
           target:
             type: object
+            propertyNames:
+              $ref: "#/$defs/AttributeReference"
             additionalProperties: *id001
             description: Captured values read from the target, by attribute name
       sourceLastValues:
@@ -3164,6 +3190,9 @@ $defs:
         type: integer
         minimum: 0
         description: Raw words drawn so far. The two initialization steps are not counted
+  AttributeReference:
+    type: string
+    description: "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"
 ```
 
 ---
@@ -3324,7 +3353,7 @@ $defs:
                 additionalProperties: false
                 properties:
                   name:
-                    type: string
+                    $ref: "#/$defs/AttributeReference"
                     description: Attribute name, unique within its set
                   baseValue:
                     type: number
@@ -3483,11 +3512,15 @@ $defs:
         properties:
           source:
             type: object
+            propertyNames:
+              $ref: "#/$defs/AttributeReference"
             additionalProperties: &id001
               type: number
             description: Captured values read from the source side, by attribute name
           target:
             type: object
+            propertyNames:
+              $ref: "#/$defs/AttributeReference"
             additionalProperties: *id001
             description: Captured values read from the target, by attribute name
       sourceLastValues:
@@ -3581,4 +3614,7 @@ $defs:
         type: integer
         minimum: 0
         description: Raw words drawn so far. The two initialization steps are not counted
+  AttributeReference:
+    type: string
+    description: "Names an Attribute: its name, or Set.Attribute (§6.5). Every property that names an Attribute refers to this definition; tools find attribute references by it"
 ```
