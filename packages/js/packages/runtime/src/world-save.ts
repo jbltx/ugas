@@ -3,7 +3,7 @@
 // controllers is each running record's `activationOrder`.
 import type { AnchorStore } from './anchors.ts';
 import type { Game } from './game.ts';
-import { GameplayController, type ControllerGroup, type EffectHandle } from './gc/controller.ts';
+import { GameplayController, sameInstant, type ControllerGroup, type EffectHandle } from './gc/controller.ts';
 import type { EffectDefinition } from './gc/effects.ts';
 import {
   asIfCancelled, attributeSetsOf, captureOne, checkCaptureAllowed, checkLoadAllowed, checkSnapshot, installPlans, isWaiting, keepControllerStream, OLD_FORMAT, only, planRestore, refuse, SAVE_VERSION,
@@ -189,10 +189,12 @@ export function checkWorldSave(data: unknown): asserts data is WorldSave {
  * nothing is emitted. A load is accepted or refused as a whole: a refusal throws an
  * `InvalidSavedStateError` (§14.4.1) and leaves nothing of what it created. Requested while an
  * operation is open, or with the save of another scene of the data, it throws `load-too-early`
- * and changes nothing.
+ * and changes nothing. `expectedTime`: the host's own count of tick time for the save (§14.6 rule
+ * 10); a `time` that is not the same instant is refused (`clock-mismatch`).
  */
-export function loadWorld(w: WorldState, data: unknown): void {
+export function loadWorld(w: WorldState, data: unknown, expectedTime?: number): void {
   checkLoadAllowed(w.group);
+  if (expectedTime !== undefined && !Number.isFinite(expectedTime)) throw new Error(`load: expectedTime must be a finite number, got ${expectedTime}`);
   checkWorldSave(data);
   const s = data;
   if (s.scene !== w.scene) {
@@ -232,6 +234,10 @@ export function loadWorld(w: WorldState, data: unknown): void {
           ownerActorId: inst.id, attributeSets: attributeSetsOf(w.game, inst.controller), actor, regions: w.regions,
         }, s.time, `instance ${JSON.stringify(inst.id)}`));
       });
+      // §14.6 rule 10: the host's own count of time is the clock the save was captured at. After the
+      // records' checks (content-mismatch, then each record's window at `time`, §14.3.3).
+      if (expectedTime !== undefined && !sameInstant(expectedTime, s.time))
+        refuse('clock-mismatch', `the save's time is ${s.time} and the host expects ${expectedTime}: the next advance would run every execution due between them (§14.6)`);
       // §14.4 step 6: a record reads late, as its Source, a GC outside the world, which the save does
       // not restore: no copy of the save is compared.
       const outsideSet = new Set(outside);

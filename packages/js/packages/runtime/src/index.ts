@@ -2,7 +2,7 @@ export { loadGame, longDurationPolicy, longEntry, longMagnitude, longPeriod, typ
 export { longForm } from './long-form.ts';
 export { validateEntity } from './validate.ts';
 export { checkYamlPortability, portabilityProblem } from './yaml-portability.ts';
-export { createWorld, DEFAULT_MOVE_SPEED, regionTagsEffect, STARTUP_TAGS_EFFECT, type RegionEvent, type World, type WorldOptions } from './world.ts';
+export { createWorld, DEFAULT_MOVE_SPEED, regionTagsEffect, STARTUP_TAGS_EFFECT, type RegionEvent, type World, type WorldLoadOptions, type WorldOptions } from './world.ts';
 export { containsPoint, rotateInverse, type RegionShape } from './region-geometry.ts';
 export type { ViewerPort } from './port.ts';
 export type { ActiveCueSnapshot, CueSnapshot, InstanceSnapshot, Quat, RegionSnapshot, Snapshot, SpawnPointSnapshot, Vec3 } from './snapshot.ts';

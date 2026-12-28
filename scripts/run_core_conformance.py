@@ -136,7 +136,7 @@ ADVANCE_REFUSED = "advance-refused"
 # order a runtime SHOULD check them in. When several apply, any one is correct,
 # so every refused load of the corpus holds exactly one fault.
 REASONS = ("unsupported-version", "malformed", "unknown-reference", "content-mismatch",
-           "dependency-cycle", "value-mismatch")
+           "clock-mismatch", "dependency-cycle", "value-mismatch")
 
 
 class CorpusError(Exception):
@@ -1149,7 +1149,7 @@ def late_source_attributes(effect: dict) -> set:
 
 def load_refusal(document, sets: list, definitions: dict, curves: dict,
                  abilities: frozenset = frozenset(), late_source: dict | None = None,
-                 advance: bool = False):
+                 advance: bool = False, clock: float = 0.0):
     """§14.4 step 0: `(reason, detail)` when the document must be refused, None
     when it passes every check that changes nothing. `value-mismatch` needs the
     restored state and is checked by the caller (`Reference.load`).
@@ -1171,7 +1171,11 @@ def load_refusal(document, sets: list, definitions: dict, curves: dict,
 
     A `Stream` (§14.3.6) is checked for its form (`stream_problems`, `malformed`),
     its `Profile` (`unknown-reference`) and, on a record, for being there exactly
-    when the effect has `Executions` (`content-mismatch`)."""
+    when the effect has `Executions` (`content-mismatch`).
+
+    `clock` is the restoring clock (§14.3.3): the time of the load, or `0` for the
+    advance of a lone snapshot (§14.5). A running record of a periodic effect
+    outside its window is `clock-mismatch`."""
     version = document.get("version") if isinstance(document, dict) else None
     if type(version) is int and version != S.SNAPSHOT_VERSION:
         return "unsupported-version", f"Version {version}"
@@ -1256,7 +1260,37 @@ def load_refusal(document, sets: list, definitions: dict, curves: dict,
         for attribute in names:
             if attribute not in given:
                 return "content-mismatch", f"no Base Value for {attribute!r}"
+
+    # clock-mismatch: a running periodic record outside the restoring clock's window
+    # (§14.3.3). Its activation time and the clock must be held at a time resolution
+    # below its Period, or the catch-up of its due times has no bound (§9.3 rule 3).
+    for record in document["activeEffects"]:
+        period = definitions[record["effectClass"]].get("period", {}).get("period")
+        if period is None or queue_index(record) > 0:
+            continue
+        state = record["periodicState"]
+        start = activation_time(clock, state["periodElapsed"], state["executionCount"], period)
+        if not (time_resolution(start) < period and time_resolution(clock) < period):
+            return "clock-mismatch", (f"{record['effectClass']}: executionCount "
+                                      f"{state['executionCount']} puts its activation time at "
+                                      f"{start!r}, where the time resolution is not below its "
+                                      f"Period {period!r}")
     return None
+
+
+def time_resolution(time: float) -> float:
+    """The reference's time resolution at clock `time` (§9.3 rule 7): two due times are
+    the same instant when they differ by at most this (`simulate.same_instant`)."""
+    return max(1e-12 * abs(time), S.TIME_EPS)
+
+
+def activation_time(clock: float, period_elapsed: float, count: int, period: float) -> float:
+    """`clock - periodElapsed - executionCount x Period` (§14.3.3 rule 3), infinite when
+    it does not fit a float."""
+    try:
+        return clock - period_elapsed - float(count) * period
+    except OverflowError:
+        return -math.inf
 
 
 # ------------------------------------------------- offline advance (§14.5)
@@ -2425,7 +2459,7 @@ class Reference:
         load leaves the controller exactly as it was."""
         definitions = effect_definitions(self.scenario, self.world)
         found = load_refusal(document, self.world["sets"], definitions, self.world["curves"],
-                             self.world["abilities"], self.world.get("late_source"))
+                             self.world["abilities"], self.world.get("late_source"), clock=now)
         if found is not None:
             return found
         trial = copy.deepcopy(engine)

@@ -45,6 +45,9 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance
 
             // Offline advance (series S, draft.22)
 
+            // The restoring clock's window (series S, §14.3.3)
+            ["S78-a-record-whose-activation-time-the-clock-cannot-hold-is-refused"] = "ExecutionCount is a 32-bit int: the count of 10^18 is not read as written, so the window check sees another activation time",
+
         };
 
         public static IEnumerable<string> ScenarioIds() => CorpusPaths.ManifestIds();

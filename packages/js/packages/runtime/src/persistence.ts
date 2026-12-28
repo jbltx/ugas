@@ -4,7 +4,7 @@
 import { InvalidSavedStateError, UgasError, errorCode, type SaveRefusalReason } from './errors.ts';
 import { longEntry, type Game } from './game.ts';
 import type { ControllerCheckpoint, EffectInstanceState, ModifierState } from './gc/checkpoint.ts';
-import { type ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, sameInstant } from './gc/controller.ts';
+import { type ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, sameInstant, TIME_RESOLUTION } from './gc/controller.ts';
 import { evaluateAttributeBased, type EffectDefinition, type EffectModifier } from './gc/effects.ts';
 import { RNG_PROFILE, type RngState } from './gc/rng.ts';
 import { dropRequest } from './gc/abilities.ts';
@@ -735,6 +735,17 @@ export function planRestore(gc: GameplayController, data: unknown, options: Plan
     if (!queued) ranked.push({ entry: e, order: r.activationOrder });
   }
 
+  // §14.3.3 "The restoring clock's window", after every record's content-mismatch: a running
+  // periodic record whose activation time, or the clock, is held at a time resolution that is not
+  // below its Period has due times that fall behind the clock or stop moving (§9.3 rule 3).
+  for (const r of s.activeEffects) {
+    const P = defs.get(r.effectClass)!.period?.period;
+    if (P === undefined || isWaiting(r)) continue;
+    const t0 = T - r.periodicState!.periodElapsed - r.periodicState!.executionCount * P;
+    if (!(timeResolution(t0) < P && timeResolution(T) < P))
+      refuse('clock-mismatch', `${where}: effect ${JSON.stringify(r.effectClass)} (handle ${r.handle}): executionCount ${r.periodicState!.executionCount} puts its activation time at ${t0}, where the time resolution is not below its period ${P} (§14.3.3)`);
+  }
+
   // The next handle is above lastEffectHandle (§14.4 step 2).
   const nextHandle = Math.max(Number(s.lastEffectHandle ?? 0), ...effects.map((e) => e.handle)) + 1;
 
@@ -788,6 +799,10 @@ export function planRestore(gc: GameplayController, data: unknown, options: Plan
     lateSources,
   };
 }
+
+/** The time resolution at clock `t` (§9.3 rule 7, `sameInstant`): infinite for a time that is not finite. */
+const timeResolution = (t: number): number =>
+  Number.isFinite(t) ? Math.max(TIME_RESOLUTION.relative * Math.abs(t), TIME_RESOLUTION.absolute) : Infinity;
 
 /** The value tolerance of §14.4 step 6: equal, or apart by no more than 1e-12 relative (absolute near zero). */
 export function sameValue(a: number, b: number): boolean {

@@ -179,6 +179,7 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance
                     By = e.TryGetValue("by", out var by) ? Num(by) : (double?)null,
                     As = e.TryGetValue("as", out var asName) ? (string)asName : null,
                     Timestamp = e.TryGetValue("timestamp", out var ts) ? Num(ts) : (double?)null,
+                    ExpectedTime = e.TryGetValue("expected_time", out var et) ? Num(et) : (double?)null,
                 });
             }
             foreach (var o in (List<object>)d["expect"]) s.Expect.Add((Dictionary<string, object>)o);
@@ -257,6 +258,8 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance
         public string As;
         /// <summary>With `advance`: the clock reading written as CaptureTimestamp, or null to remove it.</summary>
         public double? Timestamp;
+        /// <summary>With `load` of a world save: the expected time the host gives the load (§14.6 rule 10), or null for none.</summary>
+        public double? ExpectedTime;
 
         /// <summary>A save, a restore, a load or an advance: processed after everything else of its instant (step 5).</summary>
         public bool IsPersistence => Save != null || Restore != null || Load != null || Advance != null;

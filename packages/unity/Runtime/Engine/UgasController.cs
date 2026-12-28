@@ -2956,6 +2956,7 @@ namespace Jbltx.Ugas.Runtime
             ValidateRecordContent(snapshot);
             ValidateCustomMagnitudes(snapshot, this);
             ValidateSourceLastValues(snapshot, this);
+            ValidateClockWindow(snapshot, _effects.Now);
             ValidateRegions(snapshot, effectHandles);
             // The snapshot is read with its restore-time identities assigned and migrated to the current version, the
             // one way an offline advance reads it; the caller's document is left as it is.
@@ -3949,10 +3950,11 @@ namespace Jbltx.Ugas.Runtime
         /// every rule a load checks except those that need the GC restored into (its identity, the sets and attributes it
         /// registers, a Base Value for each of them, the regions of its world) and except <c>value-mismatch</c> and
         /// <c>dependency-cycle</c>, which need a restored world. A region that is not resolved is refused only when
-        /// <paramref name="regionsResolved"/> is true (a world save, which names its scene).
+        /// <paramref name="regionsResolved"/> is true (a world save, which names its scene). The window of §14.3.3 is
+        /// checked on <paramref name="clock"/>, where the gap starts: 0 for a lone snapshot, Time for a world save.
         /// </summary>
         /// <exception cref="SnapshotRefusedException">The document is refused with its §14.4.1 reason.</exception>
-        internal static void CheckDocument(GCSnapshot snapshot, bool regionsResolved)
+        internal static void CheckDocument(GCSnapshot snapshot, bool regionsResolved, double clock = 0.0)
         {
             if (snapshot.Version > GCSnapshot.CurrentVersion || snapshot.Version < 1)
                 throw new SnapshotRefusedException("unsupported-version", $"Snapshot version {snapshot.Version} is not supported (this runtime reads 1 to {GCSnapshot.CurrentVersion}).");
@@ -3969,6 +3971,7 @@ namespace Jbltx.Ugas.Runtime
             ValidateRecordContent(snapshot);
             ValidateCustomMagnitudes(snapshot, null);
             ValidateSourceLastValues(snapshot, null);
+            ValidateClockWindow(snapshot, clock);
             if (snapshot.Regions.Count == 0) return;
             var handles = new HashSet<int>(effectHandles);
             var seen = new HashSet<string>();
@@ -4085,6 +4088,25 @@ namespace Jbltx.Ugas.Runtime
                     throw new SnapshotRefusedException("content-mismatch", $"Snapshot record of '{e.EffectName}' has a PeriodElapsed that is not below its Period (§14.4.1).");
                 if (e.ExecutionPolicy == ExecutionPolicy.RunInMerge && !merged.Add(e))
                     throw new SnapshotRefusedException("content-mismatch", $"Snapshot holds two records of RunInMerge effect '{e.EffectName}' (§14.4.1).");
+            }
+        }
+
+        // §14.3.3 "The restoring clock's window", §14.4.1 (clock-mismatch): a running record of a periodic effect is
+        // restored onto `clock` only when the time resolution at its activation time
+        // (clock − PeriodElapsed − ExecutionCount × Period) and at the clock is below its Period. Outside it the due
+        // times cannot be told apart from the clock, and the catch-up of §9.3 rule 3 has no bound.
+        internal static void ValidateClockWindow(GCSnapshot snapshot, double clock)
+        {
+            foreach (var r in snapshot.ActiveEffects)
+            {
+                var e = r.Effect;
+                if (e == null || !e.IsPeriodic) continue;
+                if (r.ExecutionPolicyState.HasValue && r.ExecutionPolicyState.Value.QueueIndex > 0) continue;
+                double period = e.Period.Period;
+                double start = clock - r.PeriodElapsed - (double)r.ExecutionCount * period;
+                if (!(GameplayEffectsSystem.TimeResolution(start) < period && GameplayEffectsSystem.TimeResolution(clock) < period))
+                    throw new SnapshotRefusedException("clock-mismatch",
+                        $"Snapshot record of '{e.EffectName}' puts its activation time at {start}, where the time resolution is not below its Period {period} (§14.3.3, §14.4.1).");
             }
         }
 

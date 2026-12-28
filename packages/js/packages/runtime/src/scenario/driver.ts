@@ -927,14 +927,14 @@ export function playCoreScenario(scenario: CoreScenario, options: PlayOptions = 
    * instance it creates gets the Seed of its configuration; the offset becomes t − Time; every id
    * names the GC the world now has for it, and an id the document does not list names none.
    */
-  const loadWorld = (doc: unknown, t: number) => {
+  const loadWorld = (doc: unknown, t: number, expectedTime?: number) => {
     for (const i of ((doc as { instances?: unknown } | null)?.instances ?? []) as Entity[]) {
       const seed = typeof i?.controller === 'string' ? seedOf.get(i.controller) : undefined;
       if (typeof i?.instanceId === 'string' && seed !== undefined) createdSeeds.set(i.instanceId, seed);
     }
     // After an unload this is an ordinary world load into the same world: it brings the scene back
     // inside the call (§18.3, §14.6 rule 5).
-    world!.load(worldDocument(sceneSpec!, doc, 'in'));
+    world!.load(worldDocument(sceneSpec!, doc, 'in'), expectedTime === undefined ? undefined : { expectedTime });
     off = t - (doc as WorldSave).time;
     logOffsets.push({ from: group.events.length, off });
     const w = world!;
@@ -976,7 +976,7 @@ export function playCoreScenario(scenario: CoreScenario, options: PlayOptions = 
       }
     } else if (e.load !== undefined) {
       try {
-        loadWorld(e.load, t);
+        loadWorld(e.load, t, e.expected_time);
         loads.set(e.id!, { outcome: 'loaded' });
         recorder?.loaded(undefined, t, e.id!, i);
       } catch (err) {

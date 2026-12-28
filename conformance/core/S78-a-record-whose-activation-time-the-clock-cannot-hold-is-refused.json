@@ -1,0 +1,106 @@
+{
+  "id": "S78-a-record-whose-activation-time-the-clock-cannot-hold-is-refused",
+  "series": "S",
+  "title": "A running periodic record whose executionCount puts its activation time where the time resolution is not below its period is refused as clock-mismatch",
+  "spec": [
+    "9.3",
+    "14.3.3",
+    "14.4.1"
+  ],
+  "comment": "Burn (Infinite, period 1, Health -1 at each execution) applied at 0 runs when the load is attempted at 0.5. The written record has periodElapsed 0.5 and executionCount 10^18: its activation time is 0.5 - 0.5 - 10^18 = -10^18 (14.3.3 rule 3). Every other field is valid, and its next execution would be due at 1. But no runtime that computes in double precision holds a time near 10^18 to better than 128, far above the period: the due times computed from it fall behind the clock or stop moving, and the catch-up has no bound (9.3 rule 3). The record is outside the restoring clock's window (14.3.3), and the load is refused (clock-mismatch). A refused load changes nothing: Burn goes on, Health 99 at 1 and 98 at 2.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Burn",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1
+        },
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn",
+      "id": "a"
+    },
+    {
+      "at": 0.5,
+      "id": "written",
+      "load": {
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
+          {
+            "name": "attributes",
+            "attributes": [
+              {
+                "name": "Health",
+                "baseValue": 90
+              }
+            ]
+          }
+        ],
+        "activeEffects": [
+          {
+            "handle": "1",
+            "effectClass": "Burn",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller",
+            "periodicState": {
+              "periodElapsed": 0.5,
+              "executionCount": 1000000000000000000
+            }
+          }
+        ],
+        "lastEffectHandle": "1",
+        "grantedAbilities": []
+      }
+    }
+  ],
+  "duration": 2.5,
+  "expect": [
+    {
+      "check": "load",
+      "id": "written",
+      "outcome": "refused",
+      "reason": "clock-mismatch"
+    },
+    {
+      "check": "state",
+      "after": "written",
+      "base": {
+        "Health": 100
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 99
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 98
+      }
+    }
+  ]
+}

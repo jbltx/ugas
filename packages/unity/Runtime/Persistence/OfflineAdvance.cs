@@ -235,7 +235,7 @@ namespace Jbltx.Ugas.Persistence
                 var entry = save.Instances[i];
                 var config = resolved[i].Config;
                 var snapshot = entry.Snapshot;
-                UgasController.CheckDocument(snapshot, regionsResolved: true);
+                UgasController.CheckDocument(snapshot, regionsResolved: true, clock: save.Time);
                 foreach (var m in snapshot.Regions)
                     if (!regions.Contains(m.Region.Name))
                         throw new SnapshotRefusedException("unknown-reference", $"World save entry '{entry.InstanceId}' is a member of region '{m.Region.Name}', which is not a region of scene '{save.Scene}' (§14.4.1).");

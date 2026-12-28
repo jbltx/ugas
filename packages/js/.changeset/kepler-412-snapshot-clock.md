@@ -1,0 +1,7 @@
+---
+'@ugas/runtime': minor
+---
+
+[Added] `world.load(save, { expectedTime })`: the host's own count of tick time for the save, such as a world tick it keeps beside it. A save whose `time` is not that time is refused with `clock-mismatch` (§14.6), since the next `advance` would run every execution due in the gap. `WorldLoadOptions` is exported.
+
+[Fixed] A load refuses a running periodic record whose activation time (`clock − periodElapsed − executionCount × period`), or the clock, is so far from zero that the time resolution there is not below its period (`clock-mismatch`, §14.3.3). Its due times used to fall behind the clock, and the next advance ran an unbounded catch-up. `SaveRefusalReason` gains `clock-mismatch`.

@@ -1,0 +1,201 @@
+{
+  "id": "E134-a-world-load-whose-time-is-behind-the-expected-time-is-refused",
+  "series": "E",
+  "title": "A world load given an expected time that is not the save's time is refused as clock-mismatch",
+  "spec": [
+    "9.3",
+    "14.4.1",
+    "14.6"
+  ],
+  "comment": "The world: a and b in the Yard, each Health 100 and Armor 10. The host applies Shield (4, Armor +50) to a at 0: Armor 60 until 4. The document is a valid world save of the Yard at time 1: a with Shield (2 left, activationOrder 1) and b with Shield (3 left, activationOrder 2). The host gives the load the expected time 10^12, its own count of tick time for the save, such as a world tick it keeps beside it (14.6 rule 10). The save's clock is far behind it: the host's next update would advance the world over the gap and perform every execution due in it (9.3 rule 3). A capture never writes the two apart, so the load is refused (clock-mismatch, 14.4.1) and changes nothing: a's Shield goes on and expires at 4, and b never has one.",
+  "world": {
+    "configurations": [
+      {
+        "name": "Unit",
+        "attributes": [
+          {
+            "name": "Health",
+            "baseValue": 100
+          },
+          {
+            "name": "Armor",
+            "baseValue": 10
+          }
+        ],
+        "owned_tags": [
+          "Unit"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "name": "Shield",
+        "durationPolicy": "HasDuration",
+        "duration": 4,
+        "modifiers": [
+          {
+            "attribute": "Armor",
+            "operation": "Add",
+            "magnitude": 50
+          }
+        ]
+      }
+    ],
+    "scene": {
+      "name": "Yard",
+      "placements": [
+        {
+          "controller": "Unit",
+          "instanceId": "a",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "controller": "Unit",
+          "instanceId": "b",
+          "position": [
+            5,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Shield",
+      "target": "a"
+    },
+    {
+      "at": 1,
+      "id": "behind",
+      "load": {
+        "version": 1,
+        "scene": "Yard",
+        "time": 1,
+        "instances": [
+          {
+            "instanceId": "a",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "a",
+              "attributeSets": [
+                {
+                  "name": "attributes",
+                  "attributes": [
+                    {
+                      "name": "Health",
+                      "baseValue": 100
+                    },
+                    {
+                      "name": "Armor",
+                      "baseValue": 10
+                    }
+                  ]
+                }
+              ],
+              "activeEffects": [
+                {
+                  "handle": "1",
+                  "effectClass": "Shield",
+                  "durationPolicy": "HasDuration",
+                  "level": 1,
+                  "instigatorGC": "a",
+                  "remainingDuration": 2,
+                  "activationOrder": 1
+                }
+              ],
+              "grantedAbilities": []
+            }
+          },
+          {
+            "instanceId": "b",
+            "position": [
+              5,
+              0,
+              0
+            ],
+            "snapshot": {
+              "version": 1,
+              "ownerActorId": "b",
+              "attributeSets": [
+                {
+                  "name": "attributes",
+                  "attributes": [
+                    {
+                      "name": "Health",
+                      "baseValue": 100
+                    },
+                    {
+                      "name": "Armor",
+                      "baseValue": 10
+                    }
+                  ]
+                }
+              ],
+              "activeEffects": [
+                {
+                  "handle": "1",
+                  "effectClass": "Shield",
+                  "durationPolicy": "HasDuration",
+                  "level": 1,
+                  "instigatorGC": "b",
+                  "remainingDuration": 3,
+                  "activationOrder": 2
+                }
+              ],
+              "grantedAbilities": []
+            }
+          }
+        ]
+      },
+      "expected_time": 1000000000000
+    }
+  ],
+  "duration": 5,
+  "expect": [
+    {
+      "check": "load",
+      "id": "behind",
+      "outcome": "refused",
+      "reason": "clock-mismatch"
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "after": "behind",
+      "current": {
+        "Armor": 60
+      },
+      "base": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "b",
+      "at": 2,
+      "current": {
+        "Armor": 10
+      }
+    },
+    {
+      "check": "state",
+      "controller": "a",
+      "at": 4,
+      "current": {
+        "Armor": 10
+      }
+    }
+  ]
+}

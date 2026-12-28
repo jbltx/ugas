@@ -301,10 +301,13 @@ namespace Jbltx.Ugas.Scene
         /// <param name="onCreated">Called for each instance right after its controller is created, before anything is
         /// applied to it or restored, with its <c>InstanceId</c>: the host registers what its effects read (effects,
         /// curves, calculations) and gives it its Seed. It must not move the controller to another world.</param>
+        /// <param name="expectedTime">The host's own count of tick time for the save, such as a world tick it keeps
+        /// beside it (§14.6 rule 10). A save whose <c>Time</c> is not this time is refused (<c>clock-mismatch</c>):
+        /// the next advance would run every execution due in the gap. Null: the load is given none.</param>
         /// <exception cref="SnapshotRefusedException">The save is refused with a §14.4.1 reason; nothing changed.</exception>
         public static LoadedScene LoadWorld(WorldSave save, LoadedScene current, UgasWorld clock,
             Func<string, GameplayControllerConfig> configurations, Func<string, bool> scenes = null,
-            Action<string, UgasController> onCreated = null)
+            Action<string, UgasController> onCreated = null, double? expectedTime = null)
         {
             if (save == null) throw new ArgumentNullException(nameof(save));
             if (current == null) throw new ArgumentNullException(nameof(current));
@@ -317,13 +320,13 @@ namespace Jbltx.Ugas.Scene
 
             // The guard covers the whole load, staging and commit: AddSpawned, Unload and another LoadWorld refuse.
             current._worldLoadCommitting = true;
-            try { return LoadWorldGuarded(save, current, clock, configurations, scenes, onCreated); }
+            try { return LoadWorldGuarded(save, current, clock, configurations, scenes, onCreated, expectedTime); }
             finally { current._worldLoadCommitting = false; }
         }
 
         private static LoadedScene LoadWorldGuarded(WorldSave save, LoadedScene current, UgasWorld clock,
             Func<string, GameplayControllerConfig> configurations, Func<string, bool> scenes,
-            Action<string, UgasController> onCreated)
+            Action<string, UgasController> onCreated, double? expectedTime)
         {
             var plan = CheckWorldSave(save, current, clock, configurations, scenes);
 
@@ -376,6 +379,11 @@ namespace Jbltx.Ugas.Scene
                     created[i].RestoreSnapshot(loaded[i]);
                     created[i].WorldLoadRegionCount = 0;
                 }
+                // §14.6 rule 10: the host's own count of time is the clock the save was captured at; checked after each
+                // snapshot's records, the window of Time included (clock-mismatch, §14.3.3, §14.4.1).
+                if (expectedTime is double expected && !(Math.Abs(expected - save.Time) <= GameplayEffectsSystem.TimeResolution(Math.Max(Math.Abs(expected), Math.Abs(save.Time)))))
+                    throw new SnapshotRefusedException("clock-mismatch",
+                        $"The save's Time is {save.Time} and the host expects {expectedTime}: the next advance would run every execution due between them (§14.6).");
                 foreach (var gc in created) gc.RecalculateAttributes();
                 // The memberships are bound only in the commit, but the restored world is read with each instance's
                 // regions' GrantedTags (§14.4 step 4), by a missing capture and by the value check: they are held on

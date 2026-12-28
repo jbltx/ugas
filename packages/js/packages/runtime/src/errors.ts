@@ -33,10 +33,11 @@ export type RuntimeErrorCode = DataErrorCode | 'invalid-timeout' | 'request-iden
 /**
  * Why a load is refused (§14.4.1), in the order the checks run: a `version` this runtime does not
  * read; a document that breaks a rule of its form; a name the data does not have; a record that
- * disagrees with its definition; restored dependencies that form a cycle; a recomputed Current
- * Value that differs from the save's copy.
+ * disagrees with its definition; times that do not fit the clock restored onto (§14.3.3, §14.6);
+ * restored dependencies that form a cycle; a recomputed Current Value that differs from the save's
+ * copy.
  */
-export type SaveRefusalReason = 'unsupported-version' | 'malformed' | 'unknown-reference' | 'content-mismatch' | 'dependency-cycle' | 'value-mismatch';
+export type SaveRefusalReason = 'unsupported-version' | 'malformed' | 'unknown-reference' | 'content-mismatch' | 'clock-mismatch' | 'dependency-cycle' | 'value-mismatch';
 /**
  * The prediction client's refusals: a Base out of sequence (`invalid-base`), a Sub or parent out of
  * order (`invalid-sub`, `invalid-parent`), an update whose watermark goes back or past what was

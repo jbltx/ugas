@@ -132,6 +132,8 @@
     "E130-a-named-target-of-the-wrong-side-is-refused",
     "E131-a-self-only-ability-refuses-another-target",
     "E132-without-a-target-a-task-excludes-the-owner",
-    "E133-a-named-target-that-no-longer-exists-matches-no-affiliation"
+    "E133-a-named-target-that-no-longer-exists-matches-no-affiliation",
+    "E134-a-world-load-whose-time-is-behind-the-expected-time-is-refused",
+    "E135-a-world-load-given-its-own-time-as-the-expected-time-is-accepted"
   ]
 }

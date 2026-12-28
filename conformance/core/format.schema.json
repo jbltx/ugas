@@ -145,7 +145,7 @@
       "then": {"properties": {"timeline": {"items": {"not": {"required": ["destroy"]}}}}}
     },
     {
-      "description": "Only a scenario with a scene evaluates regions or has a `scene` check.",
+      "description": "Only a scenario with a scene evaluates regions, gives a load an expected time or has a `scene` check.",
       "if": {
         "not": {
           "anyOf": [
@@ -156,7 +156,7 @@
       },
       "then": {
         "properties": {
-          "timeline": {"items": {"not": {"required": ["evaluate"]}}},
+          "timeline": {"items": {"not": {"anyOf": [{"required": ["evaluate"]}, {"required": ["expected_time"]}]}}},
           "expect": {"items": {"properties": {"check": {"not": {"const": "scene"}}}}}
         }
       }
@@ -837,6 +837,11 @@
           }
         },
         {
+          "description": "`expected_time` belongs to a `load` entry.",
+          "if": {"required": ["expected_time"]},
+          "then": {"required": ["load"]}
+        },
+        {
           "description": "`seed` belongs to an `activate` entry.",
           "if": {"required": ["seed"]},
           "then": {"required": ["activate"]}
@@ -1116,6 +1121,10 @@
         "load": {
           "description": "A document written in the scenario, which the runtime loads at this time: a GCSnapshot into the controller with one controller (14.4), a WorldSave into the world in a scenario with a scene (14.6). Accepted, or refused with a reason of 14.4.1 and nothing changed. A free object: the format does not validate it, so a scenario can hold a document a runtime must refuse. Not with several controllers and no scene. It is the last entry of its instant, and it needs an `id`, which a `load` check names.",
           "type": "object"
+        },
+        "expected_time": {
+          "description": "With `load` of a world save: the expected time the host gives the world load (14.6), in tick-time units. A `time` that is not this time refuses the load (`clock-mismatch`, 14.4.1). Omitted: the load is given none.",
+          "type": "number"
         },
         "comment": {"type": "string"}
       }
@@ -1512,7 +1521,7 @@
             "check": {"const": "load"},
             "id": {"type": "string"},
             "outcome": {"enum": ["loaded", "refused"]},
-            "reason": {"enum": ["unsupported-version", "malformed", "unknown-reference", "content-mismatch", "dependency-cycle", "value-mismatch"]},
+            "reason": {"enum": ["unsupported-version", "malformed", "unknown-reference", "content-mismatch", "clock-mismatch", "dependency-cycle", "value-mismatch"]},
             "comment": {"type": "string"}
           },
           "if": {"properties": {"outcome": {"const": "refused"}}},
