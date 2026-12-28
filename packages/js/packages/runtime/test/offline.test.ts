@@ -328,6 +328,19 @@ describe('advanceSnapshot (§14.5)', () => {
     expect(() => advanceSnapshot(gc, stale, 0)).not.toThrow();
   });
 
+  test('the window is checked on the advance clock 0, not the controller\'s time; a restore checks it on its own clock', () => {
+    const source = make();
+    source.applyEffect('Drip');
+    const s = save(source);
+    expect(s.activeEffects[0]!.periodicState).toEqual({ periodElapsed: 0, executionCount: 0 });
+    const gc = make();
+    gc.advance(1e12);
+    expect(() => advanceSnapshot(gc, s, 0)).not.toThrow();
+    expect(() => advanceSnapshot(gc, s, 0, { load: { ownerActorId: 'me', attributeSets: sets } })).not.toThrow();
+    // At 1e12 the time resolution is 1, not below the Period: the restore there is refused.
+    expect(() => load(gc, s)).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+  });
+
   test('equal start times in one snapshot follow the order their predecessors became active, not the snapshot order', () => {
     // A and B: RunInSequence, Override on Speed at one Priority. At 10 the first B and the second A
     // expire; B became active first, so its successor starts first and the third A starts last.
@@ -502,6 +515,19 @@ describe('advanceWorldSave (§14.5, §14.6 rule 4)', () => {
     bad.instances[0]!.snapshot.activeEffects[0]!.durationPolicy = 'Infinite';
     delete bad.instances[0]!.snapshot.activeEffects[0]!.remainingDuration;
     expect(() => advanceWorldSave(game(), bad, 0)).toThrow(expect.objectContaining({ reason: 'content-mismatch' }));
+  });
+
+  test('a load\'s expectedTime is compared with the save\'s time before the advance, so a large elapsed hides no mismatch', () => {
+    const w = createWorld(game());
+    w.advance(1);
+    const s = text(w);
+    expect(s.time).toBe(1);
+    expect(() => createWorld(game()).load(s, { expectedTime: 2, elapsed: 1e12 })).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+    expect(() => createWorld(game()).load(s, { expectedTime: 2, elapsed: 0 })).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+    const fresh = createWorld(game());
+    fresh.load(s, { expectedTime: 1, elapsed: 1e12 });
+    expect(text(fresh).time).toBe(1e12 + 1);
+    expect(() => createWorld(game()).load(s, { expectedTime: Number.NaN, elapsed: 1 })).toThrow(/expectedTime must be a finite number/);
   });
 
   test('the missed executions of every instance, chronological, each naming its instance', () => {

@@ -19,12 +19,12 @@ import {
   type SpawnPointSnapshot,
   type Vec3,
 } from './snapshot.ts';
-import { ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, type EffectHandle } from './gc/controller.ts';
+import { ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, sameInstant, type EffectHandle } from './gc/controller.ts';
 import type { EffectDefinition } from './gc/effects.ts';
 import { controllerFromConfig } from './gc/from-config.ts';
 import type { ExecutionCalculation } from './gc/executions.ts';
 import { loadWorld, saveWorld, type WorldInstance, type WorldSave, type WorldState } from './world-save.ts';
-import { checkLoadAllowed } from './persistence.ts';
+import { checkLoadAllowed, refuse as refuseSave } from './persistence.ts';
 
 export const DEFAULT_MOVE_SPEED = 5;
 const IDENTITY: Quat = [0, 0, 0, 1];
@@ -927,9 +927,19 @@ export function createWorld(game: Game, sceneName?: string, options: WorldOption
       // Too early is decided before anything, the offline advance included (§14.4).
       checkLoadAllowed(group);
       const elapsed = options?.elapsed;
-      const save = elapsed === undefined ? data : advanceWorldSave(game, data, elapsed).save;
-      // The expected time is of the save as given: an advance moves `time` by `elapsed` (§14.5).
-      const expected = options?.expectedTime === undefined ? undefined : options.expectedTime + (elapsed ?? 0);
+      let expected = options?.expectedTime;
+      if (expected !== undefined && !Number.isFinite(expected)) throw new Error(`load: expectedTime must be a finite number, got ${expected}`);
+      let save = data;
+      if (elapsed !== undefined) {
+        save = advanceWorldSave(game, data, elapsed).save;
+        // The expected time is of the save as given, compared before the advance moves `time` by
+        // `elapsed` (§14.5, §14.6 rule 10): offset by `elapsed`, a large gap would hide a mismatch
+        // within the time resolution. The advance checked the save's records first.
+        const time = (data as WorldSave).time;
+        if (expected !== undefined && !sameInstant(expected, time))
+          refuseSave('clock-mismatch', `the save's time is ${time} and the host expects ${expected}: the next advance would run every execution due between them (§14.6)`);
+        expected = undefined;
+      }
       // An accepted load drops a queued unload: it is never carried out and tells nothing (§18.3).
       // A refused one drops nothing.
       const accepted = () => {

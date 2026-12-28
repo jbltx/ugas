@@ -303,7 +303,9 @@ function stampSnapshot(s: GCSnapshot, options: AdvanceOptions | undefined): void
 function checkAsLoad(gc: GameplayController, s: GCSnapshot, load: RestoreOptions | undefined, game: Game | undefined): void {
   const plain = clone(s);
   for (const set of plain.attributeSets) for (const a of set.attributes) delete a.currentValue;
-  if (load) { planRestore(gc, plain, load, gc.time); return; }
+  // The window of §14.3.3 is checked on the advance's clock, where the gap starts: 0 for a lone
+  // snapshot (§14.5), not the controller's time. A restore checks it again on its own clock.
+  if (load) { planRestore(gc, plain, load, 0); return; }
   if (game) {
     // The sets as the game data defines them: a name the data does not have (§14.4.1).
     const defs = game.byType.attribute_set ?? {};
@@ -331,7 +333,7 @@ function checkAsLoad(gc: GameplayController, s: GCSnapshot, load: RestoreOptions
   planRestore(gc, plain, {
     ownerActorId: s.ownerActorId, attributeSets,
     regions: (s.regions ?? []).map((m) => ({ name: m.region, tagsEffect: null })),
-  }, gc.time);
+  }, 0);
 }
 
 /**
