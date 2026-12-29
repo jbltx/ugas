@@ -651,7 +651,9 @@ namespace Jbltx.Ugas.Tests.Editor
             // before them), and the batch of instances that execute in every instant needs a period below the
             // resolution, which the window of §14.3.3 no longer admits: the work there depends on how the three
             // schedules align (38 instants here, hundreds at a gap 100 times longer). Not bounded yet; counted only.
-            if (periods.Length < 3)
+            // Two instances that share a period are one schedule here, so that case keeps the bounds (11 instants, 4
+            // batches).
+            if (new HashSet<double>(periods).Count < 3)
             {
                 Assert.That(work.Instants, Is.LessThanOrEqualTo(32), "instants processed one by one");
                 Assert.That(work.Batches, Is.LessThanOrEqualTo(16), "batches");
