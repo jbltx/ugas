@@ -212,10 +212,12 @@ namespace Jbltx.Ugas.Tests.Editor
 
         [TestCase(1e-24)]
         [TestCase(1e-22)]
+        [TestCase(1e-15)]
         public void APeriodAtOrBelowTheTimeResolution_IsRefusedQuickly(double period)
         {
-            // Live play cannot capture such a record (its instant never closes); the advance refuses the ratio at once
-            // instead of counting executions it cannot tell apart.
+            // Live play cannot apply such an effect (§9.1 test 6) or capture such a record (§14.2). The record is
+            // outside the window of the gap's start clock 0 (§14.3.3): the advance refuses the document at once
+            // (clock-mismatch, §14.5) instead of counting executions it cannot tell apart.
             var gc = Controller();
             var slow = Effect("Slow", DurationPolicy.Infinite, 0f, 1.0, false, ExecutionPolicy.RunInParallel, "Health", -1f);
             gc.ApplyEffect(slow, 1);
@@ -226,19 +228,19 @@ namespace Jbltx.Ugas.Tests.Editor
             saved.ActiveEffects[0] = r;
 
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            var refusal = Assert.Throws<ArgumentOutOfRangeException>(() => OfflineAdvance.Advance(saved, 1e-6, null, out _, NoData));
+            var refusal = Assert.Throws<SnapshotRefusedException>(() => OfflineAdvance.Advance(saved, 1e-6, null, out _, NoData));
 
             Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(2));
-            Assert.That(refusal.ParamName, Is.EqualTo("elapsed"));
+            Assert.That(refusal.Reason, Is.EqualTo("clock-mismatch"));
         }
 
         [Test]
-        public void APeriodAtTheTimeResolution_AdvancesAsLivePlayRunsIt()
+        public void APeriodJustAboveTheTimeResolution_AdvancesAsLivePlayRunsIt()
         {
-            // Live play captures this record (the instant at 0 runs one execution, the next is due at 2e-15) and
-            // advances it: the advance lists what live play performs instead of refusing the period.
+            // The resolution below clock 1 is 1e-15 (§9.3 rule 7): live play applies and captures this record, and the
+            // advance lists what live play performs.
             var gc = Controller();
-            var fast = Effect("Fast", DurationPolicy.Infinite, 0f, 1e-15, false, ExecutionPolicy.RunInParallel, "Health", -1f);
+            var fast = Effect("Fast", DurationPolicy.Infinite, 0f, 1.25e-15, false, ExecutionPolicy.RunInParallel, "Health", -1f);
             gc.ApplyEffect(fast, 1);
             var saved = gc.CaptureSnapshot();
             double gap = 1e-14; // what Tick(1e-14f) advances the clock by (GameplayEffectsSystem.ToTime)
@@ -338,57 +340,56 @@ namespace Jbltx.Ugas.Tests.Editor
         }
 
         [Test]
-        [Timeout(60000)]
-        public void DeadlinesThatRoundToOneClock_AdvanceAsLivePlayRunsThem()
+        public void ASaveWhoseDeadlinesRoundToOneClock_IsRefusedByTheAdvanceAndTheLoad()
         {
-            // At clock 100 a period of 1e-15 is below the clock's spacing: several deadlines round to the same clock,
-            // and later ones move it again. Live play runs each in an instant of its own; the advance must not refuse it.
+            // At clock 100 a period of 1e-15 is below the clock's spacing, and below the time resolution there: the
+            // record is outside the window of the save's Time (§14.3.3), and both the advance (§14.5) and the load
+            // refuse it (clock-mismatch, §14.4.1). The record is written over a captured one: live play could not
+            // apply the effect (§9.1 test 6).
             var clock = new UgasWorld();
+            var slow = Effect("Slow", DurationPolicy.Infinite, 0f, 1.0, false, ExecutionPolicy.RunInParallel, "Armor", 1f);
             var fast = Effect("Fast", DurationPolicy.Infinite, 0f, 1e-15, false, ExecutionPolicy.RunInParallel, "Armor", 1f);
-            var save = SavedWorld(clock, fast, 100, out var scene, out var definition, out var config);
+            var save = SavedWorld(clock, slow, 100, out var scene, out var definition, out var config);
+            var r = save.Instances[0].Snapshot.ActiveEffects[0];
+            r.Effect = fast;
+            save.Instances[0].Snapshot.ActiveEffects[0] = r;
 
-            OfflineAdvance.Advance(save, 1e-12, null, definition, n => config, out var missedEvents, NoData); var missed = missedEvents.Executions;
-            long advanced = 0;
-            foreach (var m in missed) advanced += m.Count;
-
-            var live = SceneLoader.LoadWorld(save, scene, clock, n => config);
-            _scenes.Add(live);
-            float before = live.Instance("a").GetBaseValue("Armor");
-            clock.Tick(1e-12f);
-            live.CaptureWorld();
-            long executed = (long)Math.Round(live.Instance("a").GetBaseValue("Armor") - before);
-
-            Assert.That(executed, Is.GreaterThan(1));
-            Assert.That(advanced, Is.EqualTo(executed));
+            var advance = Assert.Throws<SnapshotRefusedException>(() => OfflineAdvance.Advance(save, 1e-12, null, definition, n => config, out _, NoData));
+            Assert.That(advance.Reason, Is.EqualTo("clock-mismatch"));
+            var load = Assert.Throws<SnapshotRefusedException>(() => SceneLoader.LoadWorld(save, scene, clock, n => config));
+            Assert.That(load.Reason, Is.EqualTo("clock-mismatch"));
         }
+
+        // The least period accepted below clock 1, where the time resolution is 1e-15, with a margin (§9.3 rule 7).
+        private const double DensePeriod = 1.25e-15;
 
         private GCSnapshot Dense(float duration)
         {
             var gc = Controller();
-            gc.ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, 1e-16, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            gc.ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, DensePeriod, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
             gc.ApplyEffect(duration > 0
-                ? Effect("B", DurationPolicy.HasDuration, duration, 1e-16, false, ExecutionPolicy.RunInParallel, "Armor", 1f)
-                : Effect("B", DurationPolicy.Infinite, 0f, 1e-16, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+                ? Effect("B", DurationPolicy.HasDuration, duration, DensePeriod, false, ExecutionPolicy.RunInParallel, "Armor", 1f)
+                : Effect("B", DurationPolicy.Infinite, 0f, DensePeriod, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
             return gc.CaptureSnapshot();
         }
 
         [TestCase(0f)]
-        [TestCase(5e-13f)]
+        [TestCase(5e-12f)]
         [Timeout(60000)]
         public void DenseSchedulesSharingAPeriodAndPhase_AdvanceAsLivePlayCounts(float duration)
         {
-            // Every instant holds one execution of each instance and reaches the next ones; with an expiry in the gap,
-            // the instant it is processed in decides the last execution it allows.
+            // Every instant holds one execution of each instance, and the next ones are due just past its reach; with
+            // an expiry in the gap, the instant it is processed in decides the last execution it allows.
             var saved = Dense(duration);
 
-            OfflineAdvance.Advance(saved, 1e-12, null, out var missedEvents, NoData); var missed = missedEvents.Executions;
+            OfflineAdvance.Advance(saved, 1e-11, null, out var missedEvents, NoData); var missed = missedEvents.Executions;
             long advanced = 0;
             foreach (var m in missed) advanced += m.Count;
 
             var live = Controller();
             live.RestoreSnapshot(saved);
             float before = live.GetBaseValue("Armor");
-            live.Tick(1e-12f);
+            live.Tick(1e-11f);
             live.CaptureSnapshot();
             long executed = (long)Math.Round(live.GetBaseValue("Armor") - before);
 
@@ -401,7 +402,7 @@ namespace Jbltx.Ugas.Tests.Editor
         [Timeout(60000)]
         public void DenseSchedulesSharingAPeriodAndPhase_AdvanceQuickly(float duration)
         {
-            // Ten billion executions of each instance: counted in batches, never one instant at a time.
+            // Eight hundred million executions of each instance: counted in batches, never one instant at a time.
             var saved = Dense(duration);
 
             var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -410,20 +411,20 @@ namespace Jbltx.Ugas.Tests.Editor
 
             Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(1));
             Assert.That(missed, Has.Count.EqualTo(2));
-            Assert.That(missed[0].Count, Is.GreaterThan(9_999_999_000L));
+            Assert.That(missed[0].Count, Is.InRange(799_999_000L, 800_001_000L));
             if (duration == 0f) Assert.That(missed[1].Count, Is.EqualTo(missed[0].Count));
-            else Assert.That(missed[1].Count, Is.InRange(4_999_999_000L, 5_000_001_000L));
+            else Assert.That(missed[1].Count, Is.InRange(399_999_000L, 400_001_000L));
         }
 
         [Test]
         [Timeout(60000)]
         public void DenseSchedulesBesideASlowerEffect_AdvanceQuickly()
         {
-            // The dense pair runs in rounds while the slower instance, due at 1, waits: billions of instants of the
-            // pair are counted in batches though the slower one takes no part in their rounds.
+            // The dense pair runs in rounds while the slower instance, due at 1, waits: hundreds of millions of
+            // instants of the pair are counted in batches though the slower one takes no part in their rounds.
             var gc = Controller();
-            gc.ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, 1e-16, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
-            gc.ApplyEffect(Effect("B", DurationPolicy.HasDuration, 5e-7f, 1e-16, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            gc.ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, DensePeriod, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            gc.ApplyEffect(Effect("B", DurationPolicy.HasDuration, 5e-7f, DensePeriod, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
             gc.ApplyEffect(Effect("C", DurationPolicy.Infinite, 0f, 1.0, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
             var saved = gc.CaptureSnapshot();
 
@@ -433,8 +434,8 @@ namespace Jbltx.Ugas.Tests.Editor
 
             Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(1));
             Assert.That(missed, Has.Count.EqualTo(2));
-            Assert.That(missed[0].Count, Is.GreaterThan(9_999_999_000L));
-            Assert.That(missed[1].Count, Is.InRange(4_999_999_000L, 5_000_001_000L));
+            Assert.That(missed[0].Count, Is.InRange(799_999_000L, 800_001_000L));
+            Assert.That(missed[1].Count, Is.InRange(399_999_000L, 400_001_000L));
         }
 
         [Test]
@@ -443,19 +444,19 @@ namespace Jbltx.Ugas.Tests.Editor
             // The slower instance's executions fall inside the dense run: each is processed in the instant live play
             // gives it, and the dense rounds resume after it.
             var gc = Controller();
-            gc.ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, 1e-16, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
-            gc.ApplyEffect(Effect("B", DurationPolicy.HasDuration, 5e-13f, 1e-16, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
-            gc.ApplyEffect(Effect("C", DurationPolicy.Infinite, 0f, 1.37e-13, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            gc.ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, DensePeriod, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            gc.ApplyEffect(Effect("B", DurationPolicy.HasDuration, 5e-12f, DensePeriod, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            gc.ApplyEffect(Effect("C", DurationPolicy.Infinite, 0f, 1.37e-12, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
             var saved = gc.CaptureSnapshot();
 
-            OfflineAdvance.Advance(saved, 1e-12, null, out var missedEvents, NoData); var missed = missedEvents.Executions;
+            OfflineAdvance.Advance(saved, 1e-11, null, out var missedEvents, NoData); var missed = missedEvents.Executions;
             long advanced = 0;
             foreach (var m in missed) advanced += m.Count;
 
             var live = Controller();
             live.RestoreSnapshot(saved);
             float before = live.GetBaseValue("Armor");
-            live.Tick(1e-12f);
+            live.Tick(1e-11f);
             live.CaptureSnapshot();
             long executed = (long)Math.Round(live.GetBaseValue("Armor") - before);
 
@@ -466,8 +467,8 @@ namespace Jbltx.Ugas.Tests.Editor
         private GCSnapshot UnequalDense(float duration)
         {
             var gc = Controller();
-            gc.ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, 1e-16, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
-            gc.ApplyEffect(Effect("B", DurationPolicy.HasDuration, duration, 1.1e-16, false, ExecutionPolicy.RunInParallel, "Health", -1f), 1);
+            gc.ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, DensePeriod, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            gc.ApplyEffect(Effect("B", DurationPolicy.HasDuration, duration, 1.1 * DensePeriod, false, ExecutionPolicy.RunInParallel, "Health", -1f), 1);
             return gc.CaptureSnapshot();
         }
 
@@ -475,22 +476,22 @@ namespace Jbltx.Ugas.Tests.Editor
         [Timeout(60000)]
         public void DenseSchedulesOfUnequalPeriods_AdvanceAsLivePlayCounts()
         {
-            // B keeps step with A for about a hundred instants, then falls behind and runs in the instants its dues
-            // reach; its expiry decides its last execution.
-            var saved = UnequalDense(5e-13f);
+            // B keeps step with A for a few instants, then falls behind and runs in the instants its dues reach; its
+            // expiry decides its last execution.
+            var saved = UnequalDense(5e-12f);
 
-            OfflineAdvance.Advance(saved, 1e-12, null, out var missedEvents, NoData); var missed = missedEvents.Executions;
+            OfflineAdvance.Advance(saved, 1e-11, null, out var missedEvents, NoData); var missed = missedEvents.Executions;
 
             var live = Controller();
             live.RestoreSnapshot(saved);
             float armor = live.GetBaseValue("Armor"), health = live.GetBaseValue("Health");
-            live.Tick(1e-12f);
+            live.Tick(1e-11f);
             live.CaptureSnapshot();
             long a = (long)Math.Round(live.GetBaseValue("Armor") - armor);
             long b = (long)Math.Round(health - live.GetBaseValue("Health"));
 
             Assert.That(missed, Has.Count.EqualTo(2));
-            Assert.That(b, Is.GreaterThan(4000));
+            Assert.That(b, Is.GreaterThan(3000));
             Assert.That(missed[0].Count, Is.EqualTo(a));
             Assert.That(missed[1].Count, Is.EqualTo(b));
         }
@@ -508,12 +509,13 @@ namespace Jbltx.Ugas.Tests.Editor
 
             Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(1));
             Assert.That(missed, Has.Count.EqualTo(2));
-            Assert.That(missed[0].Count, Is.InRange(9_999_999_000L, 10_000_001_000L));
-            Assert.That(missed[1].Count, Is.InRange((long)(5e-7f / 1.1e-16) - 1000, (long)(5e-7f / 1.1e-16) + 1000));
+            Assert.That(missed[0].Count, Is.InRange(799_999_000L, 800_001_000L));
+            Assert.That(missed[1].Count, Is.InRange((long)(5e-7 / (1.1 * DensePeriod)) - 1000, (long)(5e-7 / (1.1 * DensePeriod)) + 1000));
         }
 
-        // A world at clock 100, where the clock's spacing u is 2^-46 and an instant reaches about 7u: A infinite with a
-        // period of 1.25u, B with a period of 1.5u and `remaining` u left; both with no time of their period elapsed.
+        // A world at clock 100, where the clock's spacing u is 2^-46 and an instant reaches about 7u (the time
+        // resolution there, 1e-13): A infinite with a period of 8.75u, B with a period of 10.5u and `remaining` u left;
+        // both with no time of their period elapsed, both just above the resolution, so in the window of §14.3.3.
         // Advances the save by `gap` u and runs it live: the executions of A and B each way.
         private void RoundingClock(double remaining, double gap, out List<MissedExecutions> missed, out long a, out long b)
         {
@@ -536,8 +538,8 @@ namespace Jbltx.Ugas.Tests.Editor
                 new List<SceneRegionPlacement>(), new List<SceneSpawnPoint>());
             var scene = SceneLoader.Load(definition, new UgasSpatialWorld(), null, (p, gc) => clock.Add(gc));
             _scenes.Add(scene);
-            scene.Instance("a").ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, 1.25 * u, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
-            scene.Instance("a").ApplyEffect(Effect("B", DurationPolicy.HasDuration, 1f, 1.5 * u, false, ExecutionPolicy.RunInParallel, "Health", -1f), 1);
+            scene.Instance("a").ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, 8.75 * u, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            scene.Instance("a").ApplyEffect(Effect("B", DurationPolicy.HasDuration, 1f, 10.5 * u, false, ExecutionPolicy.RunInParallel, "Health", -1f), 1);
             var save = scene.CaptureWorld();
             save.Time = 100;
             var records = save.Instances[0].Snapshot.ActiveEffects;
@@ -565,12 +567,12 @@ namespace Jbltx.Ugas.Tests.Editor
         [Timeout(60000)]
         public void DeadlinesAndReachesThatRoundApart_AdvanceAsLivePlayRunsThem()
         {
-            // Deadlines of 1.25u and 1.5u and their reaches round independently, so whether the next instant holds B is
-            // no monotone function of how many instants are skipped. The advance runs what live play runs.
-            RoundingClock(42, 100, out var missed, out long a, out long b);
+            // Deadlines of 8.75u and 10.5u and their reaches round independently, so whether the next instant holds B
+            // is no monotone function of how many instants are skipped. The advance runs what live play runs.
+            RoundingClock(294, 700, out var missed, out long a, out long b);
 
             Assert.That(missed, Has.Count.EqualTo(2));
-            Assert.That(b, Is.EqualTo(27), "live play");
+            Assert.That(b, Is.EqualTo(28), "live play");
             Assert.That(missed[0].Count, Is.EqualTo(a), "A");
             Assert.That(missed[1].Count, Is.EqualTo(b), "B");
         }
@@ -581,7 +583,7 @@ namespace Jbltx.Ugas.Tests.Editor
         {
             // Thousands of instants where an instant reaches only a few ulps of the clock: the batches the advance takes
             // there group the executions as live play does.
-            RoundingClock(3000, 6000, out var missed, out long a, out long b);
+            RoundingClock(21000, 42000, out var missed, out long a, out long b);
 
             Assert.That(missed, Has.Count.EqualTo(2));
             Assert.That(b, Is.GreaterThan(1500));
@@ -593,11 +595,12 @@ namespace Jbltx.Ugas.Tests.Editor
         [Timeout(60000)]
         public void DenseSchedulesAboveClockOne_BesideASlowerEffect_AdvanceQuickly()
         {
-            // A and B share a period of 1e-14, below an instant's reach past clock 10; C runs once a second. Two
-            // thousand trillion instants, counted in batches between C's executions and B's expiry.
+            // A and B share a period of 2.5e-14, just above the time resolution at the gap's end, clock 20 (2e-14), so
+            // the runs stay in the window of §14.3.3; C runs once a second. Eight hundred trillion instants, counted in
+            // batches between C's executions and B's expiry.
             var gc = Controller();
-            gc.ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, 1e-14, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
-            gc.ApplyEffect(Effect("B", DurationPolicy.HasDuration, 10f, 1e-14, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            gc.ApplyEffect(Effect("A", DurationPolicy.Infinite, 0f, 2.5e-14, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            gc.ApplyEffect(Effect("B", DurationPolicy.HasDuration, 10f, 2.5e-14, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
             gc.ApplyEffect(Effect("C", DurationPolicy.Infinite, 0f, 1.0, false, ExecutionPolicy.RunInParallel, "Health", -1f), 1);
             var saved = gc.CaptureSnapshot();
 
@@ -607,25 +610,26 @@ namespace Jbltx.Ugas.Tests.Editor
 
             Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(1));
             Assert.That(missed, Has.Count.EqualTo(3));
-            Assert.That((double)missed[0].Count, Is.EqualTo(2e15).Within(2e6));
-            Assert.That((double)missed[1].Count, Is.EqualTo(1e15).Within(1e6));
+            Assert.That((double)missed[0].Count, Is.EqualTo(8e14).Within(8e5));
+            Assert.That((double)missed[1].Count, Is.EqualTo(4e14).Within(4e5));
             Assert.That(missed[2].Count, Is.EqualTo(20));
         }
 
         [Test]
-        [Timeout(60000)]
-        public void ACountBelowTheLimit_IsNotRefusedByTheSearchProbe()
+        public void ARunPastTheWindowOfItsEndClock_IsRefused()
         {
-            // About 3e18 executions, under the 2^62 a count holds: the search's last probe passes the limit, but the
-            // count does not.
+            // A period of 1e-15 is accepted at clock 0 but not at clock 3000, where the resolution is 3e-12: a run to
+            // there is outside the window of its end clock, and the advance refuses the document (clock-mismatch,
+            // §14.5) before it counts anything. (Within the window an instance's count stays below about 1e15, far
+            // under the 2^62 a count holds.)
             var gc = Controller();
-            gc.ApplyEffect(Effect("Fast", DurationPolicy.HasDuration, 3000f, 1e-15, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
+            gc.ApplyEffect(Effect("Fast", DurationPolicy.HasDuration, 3000f, 1.25e-15, false, ExecutionPolicy.RunInParallel, "Armor", 1f), 1);
             var saved = gc.CaptureSnapshot();
 
-            OfflineAdvance.Advance(saved, 4000, null, out var missedEvents, NoData); var missed = missedEvents.Executions;
-
-            Assert.That(missed, Has.Count.EqualTo(1));
-            Assert.That((double)missed[0].Count, Is.EqualTo(3e18).Within(1e16));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var e = Assert.Throws<SnapshotRefusedException>(() => OfflineAdvance.Advance(saved, 4000, null, out _, NoData));
+            Assert.That(e.Reason, Is.EqualTo("clock-mismatch"));
+            Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(1));
         }
 
         [Test]
@@ -721,7 +725,10 @@ namespace Jbltx.Ugas.Tests.Editor
             var gc = Controller();
             var regen = Effect("Regen", DurationPolicy.Infinite, 0f, 1f, false, ExecutionPolicy.RunInParallel, "Health", 1f);
             gc.ApplyEffect(regen, 1);
-            Assert.Throws<ArgumentOutOfRangeException>(() => OfflineAdvance.Advance(gc.CaptureSnapshot(), 1e19, null, out _, NoData));
+            // The resolution at 1e19 is 1e4, not below the Period: the run's end clock is outside the window, and the
+            // document is refused before any count is taken (clock-mismatch, §14.5).
+            var e = Assert.Throws<SnapshotRefusedException>(() => OfflineAdvance.Advance(gc.CaptureSnapshot(), 1e19, null, out _, NoData));
+            Assert.That(e.Reason, Is.EqualTo("clock-mismatch"));
         }
 
         [Test]
