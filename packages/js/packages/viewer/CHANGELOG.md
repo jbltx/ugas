@@ -1,5 +1,13 @@
 # @ugas/viewer
 
+## 0.18.0
+
+### Patch Changes
+
+- Updated dependencies [944620e]
+- Updated dependencies [944620e]
+  - @ugas/runtime@0.18.0
+
 ## 0.17.0
 
 ### Patch Changes
