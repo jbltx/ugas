@@ -1209,8 +1209,10 @@ namespace Jbltx.Ugas.Tests.Editor
             var save = scene.CaptureWorld();
             save.Time = 1e308;
 
-            Assert.Throws<ArgumentOutOfRangeException>(() =>
+            // The record is outside the window of the save's Time (§14.3.3): refused, before any count is taken.
+            var e = Assert.Throws<SnapshotRefusedException>(() =>
                 OfflineAdvance.Advance(save, 1, null, _scene, n => n == "Soldier" ? _config : null, out _, NoData));
+            Assert.That(e.Reason, Is.EqualTo("clock-mismatch"));
         }
 
         // Ruling on PR 123 (§8.3, §14.4.1, §14.5): a world save holding a grant GrantRefusal would now refuse is
