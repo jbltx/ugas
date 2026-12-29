@@ -49,6 +49,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A restore refuses a running periodic record outside the restoring clock's window (§14.3.3): the time resolution at
+  its activation time or at the clock is not below its period. It is reported as `clock-mismatch` (§14.4.1). The
+  offline advance checks it on the clock its gap starts at, and each periodic record on the clock its run ends at.
+  `SceneLoader.LoadWorld` takes an optional `expectedTime`, the host's own count of tick time for the save, and
+  refuses a save whose `Time` is not it (§14.6), before any instance is created. Core scenario `S78` is a known
+  failure: `ExecutionCount` is a 32-bit int and cannot hold its count of 10^18.
+  An application of a periodic effect whose `Period` the time resolution at its instant does not exceed fails
+  (§9.1 test 6), and a capture is refused, before its instant closes, while the clock has outgrown the `Period` of a
+  running or waiting instance (§14.2), so `CaptureSnapshot` and `CaptureWorld` never write a record the load refuses.
+  ([jbltx/kepler#412](https://github.com/jbltx/kepler/issues/412))
 - The cost check runs the cost effect's execution after its modifiers (§8.3), on copies of the streams the Commit
   would draw from: the attempt's `PredictionKey` stream when it has one, else the controller stream. The check draws
   nothing. A capture or a result on an Attribute the controller lacks is not affordable. The check changes nothing

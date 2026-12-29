@@ -19,12 +19,12 @@ import {
   type SpawnPointSnapshot,
   type Vec3,
 } from './snapshot.ts';
-import { ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, type EffectHandle } from './gc/controller.ts';
+import { ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, sameInstant, type EffectHandle } from './gc/controller.ts';
 import type { EffectDefinition } from './gc/effects.ts';
 import { controllerFromConfig } from './gc/from-config.ts';
 import type { ExecutionCalculation } from './gc/executions.ts';
-import { loadWorld, saveWorld, type WorldInstance, type WorldSave, type WorldState } from './world-save.ts';
-import { checkLoadAllowed } from './persistence.ts';
+import { checkWorldSave, loadWorld, saveWorld, type WorldInstance, type WorldSave, type WorldState } from './world-save.ts';
+import { checkLoadAllowed, refuse as refuseSave } from './persistence.ts';
 
 export const DEFAULT_MOVE_SPEED = 5;
 const IDENTITY: Quat = [0, 0, 0, 1];
@@ -190,8 +190,20 @@ export interface World extends ViewerPort {
    * any other instance has no player. A host gives a reassigned player its GC again.
    * `options.elapsed`: seconds of tick time that passed offline since the save, advanced first
    * (§14.5, `advanceWorldSave`): the executions missed in the gap are discarded.
+   * `options.expectedTime`: the host's own count of tick time for the save, such as a world tick it
+   * keeps beside it (§14.6 rule 10). A save whose `time` is not this time is refused
+   * (`clock-mismatch`): the next advance would otherwise run every execution due in the gap. With
+   * `elapsed`, it is compared with the save as given, before the advance.
    */
-  load(data: unknown, options?: { elapsed: number }): void;
+  load(data: unknown, options?: WorldLoadOptions): void;
+}
+
+/** The options of `World.load`. */
+export interface WorldLoadOptions {
+  /** Tick time that passed offline since the save, advanced first (§14.5). */
+  elapsed?: number;
+  /** The host's own count of tick time for the save, compared with its `time` (§14.6 rule 10). */
+  expectedTime?: number;
 }
 
 /** A region entry or exit, reported after its applications or its removals (§17.4). */
@@ -914,7 +926,22 @@ export function createWorld(game: Game, sceneName?: string, options: WorldOption
     load: (data, options) => {
       // Too early is decided before anything, the offline advance included (§14.4).
       checkLoadAllowed(group);
-      const save = options === undefined ? data : advanceWorldSave(game, data, options.elapsed).save;
+      const elapsed = options?.elapsed;
+      let expected = options?.expectedTime;
+      if (expected !== undefined && !Number.isFinite(expected)) throw new Error(`load: expectedTime must be a finite number, got ${expected}`);
+      let save = data;
+      if (elapsed !== undefined) {
+        // The expected time is of the save as given, compared before the advance (§14.5, §14.6 rule
+        // 10): it does not depend on the advance, which moves `time` by `elapsed`, and a refused load
+        // runs none. Read once the save's form is checked.
+        if (expected !== undefined) {
+          checkWorldSave(data);
+          if (!sameInstant(expected, data.time))
+            refuseSave('clock-mismatch', `the save's time is ${data.time} and the host expects ${expected}: the next advance would run every execution due between them (§14.6)`);
+        }
+        expected = undefined;
+        save = advanceWorldSave(game, data, elapsed).save;
+      }
       // An accepted load drops a queued unload: it is never carried out and tells nothing (§18.3).
       // A refused one drops nothing.
       const accepted = () => {
@@ -922,7 +949,7 @@ export function createWorld(game: Game, sceneName?: string, options: WorldOption
         queuedUnload = null;
       };
       if (holdsScene) {
-        loadWorld(state, save);
+        loadWorld(state, save, expected);
         return accepted();
       }
       // A world load into a world that holds no scene is an ordinary world load: the scene comes back
@@ -931,7 +958,7 @@ export function createWorld(game: Game, sceneName?: string, options: WorldOption
       buildRegions();
       spawnPoints = sceneSpawnPoints();
       try {
-        loadWorld(state, save);
+        loadWorld(state, save, expected);
       } catch (e) {
         regionList.length = 0;
         regionSnapshots = freeze([]);

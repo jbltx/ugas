@@ -29,6 +29,10 @@ export function sameInstant(a: number, b: number): boolean {
   return Math.abs(a - b) <= bound;
 }
 
+/** The time resolution at clock `t` (§9.3 rule 7, `sameInstant`): infinite for a time that is not finite. */
+export const timeResolution = (t: number): number =>
+  Number.isFinite(t) ? Math.max(TIME_RESOLUTION.relative * Math.abs(t), TIME_RESOLUTION.absolute) : Infinity;
+
 export type EffectEventKind = 'applied' | 'executed' | 'expired' | 'removed' | 'merged' | 'queued' | 'refreshed' | 'rejected';
 export type Outcome =
   | 'applied' | 'merged' | 'queued' | 'refreshed' | 'rejected'
@@ -1437,6 +1441,9 @@ export class GameplayController {
       return { outcome: 'applied', handle };
     }
 
+    // Test 6 (§9.1, §9.3 rule 7): a period the time resolution at this instant does not exceed is
+    // not accepted. Tested here, before anything changes; every failing test has the same outcome.
+    if (def.period && !(timeResolution(now) < def.period.period)) return this.reject(def, now);
     const running = this.active.filter((i) => i.def.name === def.name);
     const queue = this.queue(def.name);
     // Test 4 (§9.1, §9.4.2): the live magnitudes must not close a dependency cycle. A merge is
@@ -1648,6 +1655,19 @@ export class GameplayController {
     return this.definition(effect);
   }
 
+  /**
+   * @internal The first running, then waiting, instance of a periodic effect whose period the time
+   * resolution at the clock does not exceed: its record would be, or would be when it starts, outside the
+   * window of the capture clock (§14.2, §14.3.3). A running instance's activation time was in the window
+   * when it was applied or restored; only the clock moves.
+   */
+  outgrownPeriodic(): { name: string; handle: EffectHandle; period: number } | undefined {
+    const resolution = timeResolution(this.now);
+    const outgrown = (x: Instance) => x.def.period !== undefined && !(resolution < x.def.period.period);
+    const i = this.active.find(outgrown) ?? [...this.queues.values()].flat().find(outgrown);
+    return i && { name: i.def.name, handle: i.handle, period: i.def.period!.period };
+  }
+
   /** Whether `applyEffect` would accept the application now (§9.1 tests, `maxInstances`); changes nothing. */
   wouldAccept(effect: string | EffectDefinition, options: ApplyOptions = {}): boolean {
     const def = this.definition(effect);
@@ -1658,6 +1678,7 @@ export class GameplayController {
     if (!evaluated) return false;
     if (!this.captureOnApplication(this.calculationsOf(def), options.source ?? this)) return false;
     if (def.durationPolicy === 'Instant') return true;
+    if (def.period && !(timeResolution(this.now) < def.period.period)) return false;
     const running = this.active.filter((i) => i.def.name === def.name);
     const merging = def.executionPolicy === 'RunInMerge' ? running[0] : undefined;
     if (this.closesCycle(def, evaluated.modifiers, merging)) return false;

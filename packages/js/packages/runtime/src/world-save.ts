@@ -3,10 +3,10 @@
 // controllers is each running record's `activationOrder`.
 import type { AnchorStore } from './anchors.ts';
 import type { Game } from './game.ts';
-import { GameplayController, type ControllerGroup, type EffectHandle } from './gc/controller.ts';
+import { GameplayController, sameInstant, type ControllerGroup, type EffectHandle } from './gc/controller.ts';
 import type { EffectDefinition } from './gc/effects.ts';
 import {
-  asIfCancelled, attributeSetsOf, captureOne, checkCaptureAllowed, checkLoadAllowed, checkSnapshot, installPlans, isWaiting, keepControllerStream, OLD_FORMAT, only, planRestore, refuse, SAVE_VERSION,
+  asIfCancelled, attributeSetsOf, captureOne, checkCaptureAllowed, checkCaptureWindow, checkLoadAllowed, checkSnapshot, installPlans, isWaiting, keepControllerStream, OLD_FORMAT, only, planRestore, refuse, SAVE_VERSION,
   type Capture, type GCSnapshot, type RestorePlan,
 } from './persistence.ts';
 import { UgasError } from './errors.ts';
@@ -88,6 +88,7 @@ export interface WorldState {
 
 export function saveWorld(w: WorldState, options: { captureTimestamp?: number } = {}): WorldSave {
   checkCaptureAllowed(w.group);
+  checkCaptureWindow(w.instances.map((i) => i.gc));
   // One instant, closed once for the whole world (§14.6 rule 1).
   w.group.flush();
   const { tick, time } = w.clock();
@@ -189,10 +190,12 @@ export function checkWorldSave(data: unknown): asserts data is WorldSave {
  * nothing is emitted. A load is accepted or refused as a whole: a refusal throws an
  * `InvalidSavedStateError` (§14.4.1) and leaves nothing of what it created. Requested while an
  * operation is open, or with the save of another scene of the data, it throws `load-too-early`
- * and changes nothing.
+ * and changes nothing. `expectedTime`: the host's own count of tick time for the save (§14.6 rule
+ * 10); a `time` that is not the same instant is refused (`clock-mismatch`).
  */
-export function loadWorld(w: WorldState, data: unknown): void {
+export function loadWorld(w: WorldState, data: unknown, expectedTime?: number): void {
   checkLoadAllowed(w.group);
+  if (expectedTime !== undefined && !Number.isFinite(expectedTime)) throw new Error(`load: expectedTime must be a finite number, got ${expectedTime}`);
   checkWorldSave(data);
   const s = data;
   if (s.scene !== w.scene) {
@@ -209,6 +212,11 @@ export function loadWorld(w: WorldState, data: unknown): void {
     if (i.controller === undefined) refuse('unknown-reference', `instance ${JSON.stringify(i.instanceId)} names no controller, and scene ${JSON.stringify(w.scene)} has no placement of that id`);
     if (!configs[i.controller!]) refuse('unknown-reference', `instance ${JSON.stringify(i.instanceId)}: no controller configuration ${JSON.stringify(i.controller)}`);
   }
+
+  // §14.6 rule 10: the host's own count of time is the clock the save was captured at. Checked
+  // before any instance is created, so a refusal calls nothing of the host's (§14.4.1).
+  if (expectedTime !== undefined && !sameInstant(expectedTime, s.time))
+    refuse('clock-mismatch', `the save's time is ${s.time} and the host expects ${expectedTime}: the next advance would run every execution due between them (§14.6)`);
 
   // The GCs the host keeps outside the world on its clock: the other members of its group (§14.6 rule 11).
   const outsideNow = () => w.group.controllers.filter((m) => !w.instances.some((i) => i.gc === m));

@@ -4,7 +4,7 @@
 import { InvalidSavedStateError, UgasError, errorCode, type SaveRefusalReason } from './errors.ts';
 import { longEntry, type Game } from './game.ts';
 import type { ControllerCheckpoint, EffectInstanceState, ModifierState } from './gc/checkpoint.ts';
-import { type ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, sameInstant } from './gc/controller.ts';
+import { type ControllerGroup, GameplayController, OWNED_TAGS_EFFECT, sameInstant, timeResolution } from './gc/controller.ts';
 import { evaluateAttributeBased, type EffectDefinition, type EffectModifier } from './gc/effects.ts';
 import { RNG_PROFILE, type RngState } from './gc/rng.ts';
 import { dropRequest } from './gc/abilities.ts';
@@ -116,6 +116,18 @@ const unsupported = (why: string): never => { throw new UgasError('capture-unsup
 export function checkCaptureAllowed(group: ControllerGroup): void {
   if (group.operationOpen)
     throw new UgasError('capture-refused', 'capture: an operation is open (an application, execution, removal or expiry, a wait\'s continuation, or a callback inside one); capture between calls (§14.2)');
+}
+
+/**
+ * A capture writes no record outside the window of the capture clock (§14.2, §14.3.3), so the runtime
+ * never writes a save its own load refuses: refused (`capture-outside-window`) before the instant is
+ * closed, it changes nothing.
+ */
+export function checkCaptureWindow(gcs: Iterable<GameplayController>): void {
+  for (const gc of gcs) {
+    const x = gc.outgrownPeriodic();
+    if (x) throw new UgasError('capture-outside-window', `capture: effect ${JSON.stringify(x.name)} (handle ${x.handle}) runs at the clock ${gc.time}, where the time resolution is not below its period ${x.period} (§14.2, §14.3.3)`);
+  }
 }
 
 /**
@@ -302,11 +314,13 @@ function applicableModifiers(gc: GameplayController, def: EffectDefinition): Eff
  * current time are processed (§14.2). Refused (`capture-refused`) while an operation is open.
  * An active ability is saved as if cancelled now; the live controller goes on unchanged. Throws
  * `capture-unsupported` for state the format cannot name (an effect or ability given as an inline
- * definition), and `instigator-without-identity` for a record whose instigator exists and has no
- * identity (§14.2, §14.3.2).
+ * definition), `instigator-without-identity` for a record whose instigator exists and has no
+ * identity (§14.2, §14.3.2), and `capture-outside-window` for a running periodic instance whose period
+ * the time resolution at the clock does not exceed (§14.2, §14.3.3).
  */
 export function captureController(gc: GameplayController, options: CaptureOptions): GCSnapshot {
   checkCaptureAllowed(gc.group);
+  checkCaptureWindow([gc]);
   gc.group.flush();
   return captureOne(gc, options).snapshot;
 }
@@ -735,6 +749,17 @@ export function planRestore(gc: GameplayController, data: unknown, options: Plan
     if (!queued) ranked.push({ entry: e, order: r.activationOrder });
   }
 
+  // §14.3.3 "The restoring clock's window", after every record's content-mismatch: a running
+  // periodic record whose activation time, or the clock, is held at a time resolution that is not
+  // below its Period has due times that fall behind the clock or stop moving (§9.3 rule 3).
+  for (const r of s.activeEffects) {
+    const P = defs.get(r.effectClass)!.period?.period;
+    if (P === undefined || isWaiting(r)) continue;
+    const t0 = T - r.periodicState!.periodElapsed - r.periodicState!.executionCount * P;
+    if (!(timeResolution(t0) < P && timeResolution(T) < P))
+      refuse('clock-mismatch', `${where}: effect ${JSON.stringify(r.effectClass)} (handle ${r.handle}): executionCount ${r.periodicState!.executionCount} puts its activation time at ${t0}, where the time resolution is not below its period ${P} (§14.3.3)`);
+  }
+
   // The next handle is above lastEffectHandle (§14.4 step 2).
   const nextHandle = Math.max(Number(s.lastEffectHandle ?? 0), ...effects.map((e) => e.handle)) + 1;
 
@@ -788,6 +813,8 @@ export function planRestore(gc: GameplayController, data: unknown, options: Plan
     lateSources,
   };
 }
+
+export { timeResolution };
 
 /** The value tolerance of §14.4 step 6: equal, or apart by no more than 1e-12 relative (absolute near zero). */
 export function sameValue(a: number, b: number): boolean {

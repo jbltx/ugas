@@ -1,0 +1,117 @@
+{
+  "id": "S80-an-advance-past-the-clock-window-is-refused",
+  "series": "S",
+  "title": "An advance that would run a periodic record to a clock outside its window is refused; one whose record expires first is not",
+  "spec": [
+    "14.3.3",
+    "14.4.1",
+    "14.5"
+  ],
+  "comment": "An advance checks each periodic instance it runs on the clock its run ends at, its expiry or the end of the gap (14.5). Burn (HasDuration 3, period 1) is applied at 0 and saved at 0.25 as `short`. Advanced by 1e18 it is accepted: it expires 2.75 after the capture, where the clock holds its period, and the list holds its executions at 0.75, 1.75 and 2.75. Regen (Infinite, period 1) is applied at 0.5, after that save, and both are saved at 1 as `long`. Advanced by 1e18, Regen would run to the clock 1e18, where the time resolution is not below its period: its due times there stop moving, and the advance is refused with clock-mismatch, returning no list. A runtime that counts the due times one by one never ends. The controller goes on: at 2 Burn has executed at 1 and 2, and Regen at 1.5.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Burn",
+        "durationPolicy": "HasDuration",
+        "duration": 3,
+        "period": {
+          "period": 1
+        },
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
+          }
+        ]
+      },
+      {
+        "name": "Regen",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1
+        },
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": 1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn",
+      "id": "burn"
+    },
+    {
+      "at": 0.25,
+      "save": "short"
+    },
+    {
+      "at": 0.5,
+      "apply": "Regen",
+      "id": "regen"
+    },
+    {
+      "at": 1,
+      "save": "long"
+    },
+    {
+      "at": 1,
+      "advance": "short",
+      "by": 1e18,
+      "as": "short-far"
+    },
+    {
+      "at": 1,
+      "advance": "long",
+      "by": 1e18,
+      "as": "long-far"
+    }
+  ],
+  "duration": 2,
+  "expect": [
+    {
+      "check": "advance",
+      "as": "short-far",
+      "outcome": "advanced"
+    },
+    {
+      "check": "missed",
+      "as": "short-far",
+      "list": [
+        {
+          "effect": "Burn",
+          "apply": "burn",
+          "first_at": 0.75,
+          "period": 1,
+          "count": 3,
+          "on_application": false
+        }
+      ]
+    },
+    {
+      "check": "advance",
+      "as": "long-far",
+      "outcome": "refused",
+      "reason": "clock-mismatch"
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 99
+      }
+    }
+  ]
+}

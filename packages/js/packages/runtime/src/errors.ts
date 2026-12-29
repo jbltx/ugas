@@ -26,17 +26,20 @@ import { documentType, KINDS } from '@ugas/spec/format';
  *   definition); it changes nothing.
  * - `instigator-without-identity`: a capture with a record whose instigator exists and has no
  *   stable identity (§14.2, §14.3.2); it changes nothing.
+ * - `capture-outside-window`: a capture with a running periodic record outside the window of the
+ *   capture clock (§14.2, §14.3.3); it changes nothing.
  * - The `PredictionErrorCode`s: a request or an authoritative update the prediction client
  *   (§13.4, §13.5) refuses; see `src/gc/prediction.ts`.
  */
-export type RuntimeErrorCode = DataErrorCode | 'invalid-timeout' | 'request-identity-reused' | 'request-budget-exhausted' | 'time-backwards' | 'checkpoint-unresolved' | SaveRefusalReason | 'capture-refused' | 'load-too-early' | 'capture-unsupported' | 'instigator-without-identity' | PredictionErrorCode;
+export type RuntimeErrorCode = DataErrorCode | 'invalid-timeout' | 'request-identity-reused' | 'request-budget-exhausted' | 'time-backwards' | 'checkpoint-unresolved' | SaveRefusalReason | 'capture-refused' | 'load-too-early' | 'capture-unsupported' | 'instigator-without-identity' | 'capture-outside-window' | PredictionErrorCode;
 /**
  * Why a load is refused (§14.4.1), in the order the checks run: a `version` this runtime does not
  * read; a document that breaks a rule of its form; a name the data does not have; a record that
- * disagrees with its definition; restored dependencies that form a cycle; a recomputed Current
- * Value that differs from the save's copy.
+ * disagrees with its definition; times that do not fit the clock restored onto (§14.3.3, §14.6);
+ * restored dependencies that form a cycle; a recomputed Current Value that differs from the save's
+ * copy.
  */
-export type SaveRefusalReason = 'unsupported-version' | 'malformed' | 'unknown-reference' | 'content-mismatch' | 'dependency-cycle' | 'value-mismatch';
+export type SaveRefusalReason = 'unsupported-version' | 'malformed' | 'unknown-reference' | 'content-mismatch' | 'clock-mismatch' | 'dependency-cycle' | 'value-mismatch';
 /**
  * The prediction client's refusals: a Base out of sequence (`invalid-base`), a Sub or parent out of
  * order (`invalid-sub`, `invalid-parent`), an update whose watermark goes back or past what was

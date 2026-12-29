@@ -328,6 +328,34 @@ describe('advanceSnapshot (§14.5)', () => {
     expect(() => advanceSnapshot(gc, stale, 0)).not.toThrow();
   });
 
+  test('the window is checked on the advance clock 0, not the controller\'s time; a restore checks it on its own clock', () => {
+    const source = make();
+    source.applyEffect('Drip');
+    const s = save(source);
+    expect(s.activeEffects[0]!.periodicState).toEqual({ periodElapsed: 0, executionCount: 0 });
+    const gc = make();
+    gc.advance(1e12);
+    expect(() => advanceSnapshot(gc, s, 0)).not.toThrow();
+    expect(() => advanceSnapshot(gc, s, 0, { load: { ownerActorId: 'me', attributeSets: sets } })).not.toThrow();
+    // At 1e12 the time resolution is 1, not below the Period: the restore there is refused.
+    expect(() => load(gc, s)).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+  });
+
+  test('the window is also checked on the clock each run ends at: a huge elapsed is refused, and terminates, unless the record expires first', () => {
+    const gc = make();
+    gc.applyEffect('Drip');
+    const s = save(gc);
+    const started = Date.now();
+    expect(() => advanceSnapshot(gc, s, 1e18)).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+    expect(Date.now() - started).toBeLessThan(1000);
+    // Exact expires at 3, where the clock holds its Period: its run ends there, not at 1e18.
+    const exact = make();
+    exact.applyEffect('Exact');
+    const { snapshot, missed } = advanceSnapshot(exact, save(exact), 1e18);
+    expect(snapshot.activeEffects).toEqual([]);
+    expect(missed.map((m) => m.Count)).toEqual([3]);
+  });
+
   test('equal start times in one snapshot follow the order their predecessors became active, not the snapshot order', () => {
     // A and B: RunInSequence, Override on Speed at one Priority. At 10 the first B and the second A
     // expire; B became active first, so its successor starts first and the third A starts last.
@@ -420,7 +448,11 @@ describe('advanceWorldSave (§14.5, §14.6 rule 4)', () => {
   ].join('\n') };
   const slow = { path: 'entities/slow.yaml', text: chain.text.replace('name: ChainEffect', 'name: SlowEffect').replace('value: 1 }', 'value: 2 }') };
   const slower = { path: 'entities/slower.yaml', text: chain.text.replace('name: ChainEffect', 'name: SlowerEffect').replace('value: 1 }', 'value: 2.25 }') };
-  const game = () => loadGame([...arenaFiles(), chain, slow, slower]).game;
+  const regen = { path: 'entities/regen.yaml', text: [
+    '$schema: https://ugas.jbltx.com/v1.0.0-draft.31/schemas/gameplay_effect.json', 'name: RegenEffect', 'durationPolicy: Infinite', 'period: { period: 1 }',
+    'modifiers:', '  - attribute: Health', '    operation: Add', '    magnitude: { type: ScalableFloat, value: 1 }', '',
+  ].join('\n') };
+  const game = () => loadGame([...arenaFiles(), chain, slow, slower, regen]).game;
   const setup = (goblin = 'SlowEffect') => {
     const w = createWorld(game());
     const p = w.controller('player-1'), g = w.controller('goblin-1');
@@ -502,6 +534,50 @@ describe('advanceWorldSave (§14.5, §14.6 rule 4)', () => {
     bad.instances[0]!.snapshot.activeEffects[0]!.durationPolicy = 'Infinite';
     delete bad.instances[0]!.snapshot.activeEffects[0]!.remainingDuration;
     expect(() => advanceWorldSave(game(), bad, 0)).toThrow(expect.objectContaining({ reason: 'content-mismatch' }));
+  });
+
+  test('a load\'s expectedTime is compared with the save\'s time before the advance, so a large elapsed hides no mismatch', () => {
+    const w = createWorld(game());
+    w.advance(1);
+    const s = text(w);
+    expect(s.time).toBe(1);
+    expect(() => createWorld(game()).load(s, { expectedTime: 2, elapsed: 1e12 })).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+    expect(() => createWorld(game()).load(s, { expectedTime: 2, elapsed: 0 })).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+    const fresh = createWorld(game());
+    fresh.load(s, { expectedTime: 1, elapsed: 1e12 });
+    expect(text(fresh).time).toBe(1e12 + 1);
+    expect(() => createWorld(game()).load(s, { expectedTime: Number.NaN, elapsed: 1 })).toThrow(/expectedTime must be a finite number/);
+  });
+
+  test('a mismatched expectedTime is refused before the advance runs, whatever elapsed', () => {
+    const w = createWorld(game());
+    w.controller('player-1').applyEffect('RegenEffect');
+    w.advance(0.5);
+    const s = text(w);
+    const started = Date.now();
+    expect(() => createWorld(game()).load(s, { expectedTime: s.time + 1, elapsed: 1e18 })).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  test('an advance whose end clock cannot hold a running Period is refused before the load, and terminates', () => {
+    const w = createWorld(game());
+    w.controller('player-1').applyEffect('RegenEffect');
+    w.advance(0.5);
+    const s = text(w);
+    const started = Date.now();
+    expect(() => advanceWorldSave(game(), s, 1e18)).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+    const into = createWorld(game());
+    const before = JSON.stringify(into.save());
+    let loads = 0;
+    into.subscribeLoad(() => loads++);
+    expect(() => into.load(s, { expectedTime: s.time, elapsed: 1e18 })).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+    expect(() => into.load(s, { elapsed: 1e18 })).toThrow(expect.objectContaining({ reason: 'clock-mismatch' }));
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(JSON.stringify(into.save())).toBe(before);
+    expect(loads).toBe(0);
+    // Within the window the same advance is accepted.
+    into.load(s, { expectedTime: s.time, elapsed: 1e6 });
+    expect(text(into).time).toBe(s.time + 1e6);
   });
 
   test('the missed executions of every instance, chronological, each naming its instance', () => {

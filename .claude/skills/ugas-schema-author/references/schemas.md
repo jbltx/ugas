@@ -2060,11 +2060,12 @@ $defs:
           - Gamepad
           - Touch
           - Gyro
+          - XR
           - Custom
         description: Device family
       input:
         type: string
-        description: "Canonical input identifier (§11.4). For Keyboard, Mouse, Gamepad and Gyro it must be a catalogued name; for Touch it follows the Touch. notation; for Custom it is free."
+        description: "Canonical input identifier (§11.4). For Keyboard, Mouse, Gamepad, Gyro and XR it must be a catalogued name; for Touch it follows the Touch. notation; for Custom it is free."
       customDeviceName:
         type: string
         description: When device is Custom, the specific hardware identifier (e.g. FlightStick, SteeringWheel)
@@ -2109,6 +2110,16 @@ $defs:
           properties:
             input:
               $ref: "#/$defs/GyroInput"
+      - if:
+          required:
+            - device
+          properties:
+            device:
+              const: XR
+        then:
+          properties:
+            input:
+              $ref: "#/$defs/XRInput"
       - if:
           required:
             - device
@@ -2272,6 +2283,33 @@ $defs:
       - Gyro.Pitch
       - Gyro.Yaw
       - Gyro.Roll
+
+  XRInput:
+    type: string
+    description: "XR controller inputs, one set per hand, from the OpenXR controller interaction profiles (§11.4)"
+    enum:
+      - XR.LeftTrigger
+      - XR.LeftTriggerTouch
+      - XR.LeftGrip
+      - XR.LeftStick
+      - XR.LeftStick.X
+      - XR.LeftStick.Y
+      - XR.LeftStickPress
+      - XR.LeftStickTouch
+      - XR.LeftPrimaryButton
+      - XR.LeftSecondaryButton
+      - XR.LeftMenu
+      - XR.RightTrigger
+      - XR.RightTriggerTouch
+      - XR.RightGrip
+      - XR.RightStick
+      - XR.RightStick.X
+      - XR.RightStick.Y
+      - XR.RightStickPress
+      - XR.RightStickTouch
+      - XR.RightPrimaryButton
+      - XR.RightSecondaryButton
+      - XR.RightMenu
 
   CompositeInputs:
     type: object

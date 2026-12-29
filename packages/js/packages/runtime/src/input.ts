@@ -143,7 +143,7 @@ type VectorStep = (v: number[]) => number[];
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Catalogued inputs that report a 2D vector (§11.4); the runtime reads their `.X` and `.Y` inputs. */
-const VECTOR_INPUTS = new Set(['Mouse.Axis', 'Gamepad.LeftStick', 'Gamepad.RightStick']);
+const VECTOR_INPUTS = new Set(['Mouse.Axis', 'Gamepad.LeftStick', 'Gamepad.RightStick', 'XR.LeftStick', 'XR.RightStick']);
 
 /** Scales `v` to length `len`; the zero vector stays zero. */
 const toLength = (v: number[], len: number) => {
@@ -392,10 +392,15 @@ interface BindingSource {
 const bindingKey = (set: string, platform: string | null, binding: number) => `${set}\u0000${platform ?? ''}\u0000${platform === null ? 0 : 1}\u0000${binding}`;
 const slotKey = (s: BindingSource, slot: number | string) => `${bindingKey(s.set, s.platform, s.binding)}\u0000${slot}`;
 
-/** The schema's catalogue (§11.4): the valid inputs of each catalogued device, and the `Touch` notation. */
+/**
+ * The schema's catalogue (§11.4): the valid inputs of each catalogued device, and the `Touch` notation.
+ * A device whose list the pinned schema does not have yet (`XR` before spec 1.0.0-draft.41) is left out:
+ * its inputs then fail as those of a device outside the schema do.
+ */
 const MAPPING_DEFS = (bundle as any).$defs.input_mapping.$defs;
 const CATALOGUE = new Map<string, ReadonlySet<string>>(
-  [['Keyboard', 'KeyboardInput'], ['Mouse', 'MouseInput'], ['Gamepad', 'GamepadInput'], ['Gyro', 'GyroInput']]
+  [['Keyboard', 'KeyboardInput'], ['Mouse', 'MouseInput'], ['Gamepad', 'GamepadInput'], ['Gyro', 'GyroInput'], ['XR', 'XRInput']]
+    .filter(([, def]) => MAPPING_DEFS[def!] !== undefined)
     .map(([device, def]) => [device!, new Set<string>(MAPPING_DEFS[def!].enum)]),
 );
 const TOUCH = new RegExp((MAPPING_DEFS.DeviceInput.allOf as any[]).find((c) => c.if?.properties?.device?.const === 'Touch').then.properties.input.pattern);

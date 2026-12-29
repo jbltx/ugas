@@ -163,6 +163,8 @@ scenario is wrong, and the specification decides which.
 | `E131` | `target: SelfOnly` refuses another named target and accepts the owner | §8.3, §8.7, §10.8, §17.2 |
 | `E132` | Without `target`, a target task uses `ExcludeSelf` and a named target is not checked | §8.3, §10.8, §17.2 |
 | `E133` | A named target that no longer exists fails the Target check, even with `target: Any`: no cost, no cooldown | §8.3, §8.4, §10.8, §17.2 |
+| `E134` | A world load given an expected time that is not the save's `time` is refused as clock-mismatch, and changes nothing | §9.3, §14.4.1, §14.6 |
+| `E135` | A world load given the save's own `time` as the expected time is accepted | §14.4.1, §14.6 |
 
 `E05`, `E06` and `E28` only tell a runtime apart when the clock is advanced in large
 steps as well as small ones. Run them, like the core corpus, at several step sizes.

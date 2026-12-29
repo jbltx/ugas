@@ -125,7 +125,7 @@ EFFECT_TAG_FIELDS = (
 )
 # The device inputs that report a vector, marked (2D) in §11.4; check_device_inputs.py
 # keeps this list equal to that table.
-VECTOR_INPUTS = ("Mouse.Axis", "Gamepad.LeftStick", "Gamepad.RightStick")
+VECTOR_INPUTS = ("Mouse.Axis", "Gamepad.LeftStick", "Gamepad.RightStick", "XR.LeftStick", "XR.RightStick")
 
 # Every $schema basename the checker knows how to read: the 11 entity schemas and the
 # 2 save documents (§14), which a runtime writes and which no rule here reads yet.

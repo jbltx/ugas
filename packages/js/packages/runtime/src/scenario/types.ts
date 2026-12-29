@@ -78,6 +78,8 @@ export interface CoreScenario {
      * (series S).
      */
     load?: Json;
+    /** With `load` of a world save: the expected time the host gives the world load (§14.6 rule 10). */
+    expected_time?: number;
     /**
      * A grant by title code (`GrantAbility`, §4.5) of this ability, at `level` (1 when absent) and
      * bound to `input`; `ungrant_at` removes it with `RemoveAbility` on the handle it returned.

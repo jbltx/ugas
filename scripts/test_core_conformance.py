@@ -642,14 +642,15 @@ def echo(scenario):
             "affordable", "active", "loaded", "grants", "removed", "reason")
     return [{k: e[k] for k in keys if k in e} for e in scenario["expect"]]
 # A world save or a snapshot is a document a runtime writes, which `echo` cannot make
-# from the expectations: those scenarios (E70 to E101, E117, E118) are left out of the echoed
+# from the expectations: those scenarios (E70 to E101, E117, E118, E134, E135) are left out of the echoed
 # results, and out of what the copies of the engine corpus below report. The
 # observations of a world save are tested on their own (`GOOD_WORLD`).
 SAVING = {s["id"] for s in engine
           if {"a world save", "a snapshot of one controller among several"} & set(R.engine_parts(s))}
-check("the scenarios that write a world save or one controller's snapshot are E70 to E101, E117 and E118",
+check("the scenarios that write a world save or one controller's snapshot are E70 to E101, E117, E118, "
+      "E134 and E135",
       sorted(i[:4].rstrip("-") for i in SAVING)
-      == sorted([f"E{n}" for n in range(70, 102)] + ["E117", "E118"]),
+      == sorted([f"E{n}" for n in range(70, 102)] + ["E117", "E118", "E134", "E135"]),
       f"got {sorted(SAVING)}")
 echoed = [s for s in engine if s["id"] not in SAVING]
 agreeing = json.loads(json.dumps({s["id"]: echo(s) for s in echoed}))
@@ -1757,11 +1758,12 @@ print("== 18. Loading a document (14.4 step 0, 14.4.1), series S ==")
 S13 = "S13-a-written-snapshot-loads"
 S30 = "S30-a-current-value-that-does-not-come-back-is-refused"
 S71 = "S71-a-written-snapshot-with-streams-loads"
+S79 = "S79-a-record-a-billion-periods-old-loads-and-executes-once-a-period"
 LOADS = {s["id"]: s for s in loading}
-LOADED = (S13, S71)
+LOADED = (S13, S71, S79)
 REFUSED = {sid: next(e["reason"] for e in s["expect"] if e["check"] == "load")
            for sid, s in LOADS.items() if sid not in LOADED}
-check("every load scenario checks its outcome, and two load",
+check("every load scenario checks its outcome, and three load",
       all(any(e["check"] == "load" for e in s["expect"]) for s in loading)
       and all(sid in LOADS for sid in LOADED) and len(REFUSED) == len(loading) - len(LOADED))
 check("every reason that one controller can show has a scenario (dependency-cycle needs live "
@@ -1770,8 +1772,8 @@ check("every reason that one controller can show has a scenario (dependency-cycl
 
 # Each refused document holds exactly one fault: with that check left out, the
 # reference finds no other one and loads it.
-def faults(document, scenario):
-    """Every reason that applies to `document`, each check made on its own."""
+def faults(document, scenario, clock=0.0):
+    """Every reason that applies to `document` loaded at `clock`, each check made on its own."""
     reference = R.Reference(scenario, GENRES)
     definitions = R.effect_definitions(scenario, reference.world)
     found = set()
@@ -1783,14 +1785,17 @@ def faults(document, scenario):
         found.add("malformed")
         return found  # nothing else can be read from it
     first = R.load_refusal(document, reference.world["sets"], definitions, reference.world["curves"],
-                           reference.world["abilities"])
+                           reference.world["abilities"], clock=clock)
     if first is not None:
         found.add(first[0])
     return found
 
 
-single = {sid: faults(next(st for st in LOADS[sid]["timeline"] if "load" in st)["load"], LOADS[sid])
-          for sid in REFUSED}
+def load_step(sid):
+    return next(st for st in LOADS[sid]["timeline"] if "load" in st)
+
+
+single = {sid: faults(load_step(sid)["load"], LOADS[sid], load_step(sid)["at"]) for sid in REFUSED}
 check("every refused document fails one check, the one its scenario names (14.4.1: when several "
       "fail any reason is correct, so a scenario holds one fault)",
       all(single[sid] <= {REFUSED[sid]} and (single[sid] or REFUSED[sid] == "value-mismatch")
@@ -2379,7 +2384,7 @@ check("a scene scenario that saves, restores, loads or advances already is skipp
 check("the round-trip pass over the engine corpus: counts",
       (len(ENGINE_RT["runs"]), sum(len(i) for _, _, i, _ in ENGINE_RT["runs"]),
        ENGINE_RT["skipped"], ENGINE_RT["skipped_instants"])
-      == (28, 80, {R.SKIP_WORLD: 19, R.SKIP_NO_INSTANT: 48, R.SKIP_PERSISTENCE: 37,
+      == (28, 80, {R.SKIP_WORLD: 19, R.SKIP_NO_INSTANT: 48, R.SKIP_PERSISTENCE: 39,
                    R.SKIP_ROTATION: 1},
           {R.SKIP_ABILITY: 50}),
       f"got {len(ENGINE_RT['runs'])} {ENGINE_RT['skipped']!r} {ENGINE_RT['skipped_instants']!r}")

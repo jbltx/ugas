@@ -1727,12 +1727,14 @@ bad_effect("granted_tags on an Instant effect is rejected",
 check("an empty granted_tags on an Instant effect is fine",
       S.run_trace(world([eff("E", "Instant", mods=MODS, granted_tags=[])]),
                   1.0).count("apply") == 1)
-bad_effect("a period too small to advance the schedule is an error, not a hang",
-           eff("E", "Infinite", mods=MODS, period=1e-11), "does not advance")
-expect_cfg_error("...including at a time so large that adding the period is a no-op",
-                 lambda: S.run_trace(world([eff("E", "Infinite", at=1e12, mods=MODS,
-                                                period=1e-5)]), 2e12),
-                 "does not advance")
+# A period the time resolution does not exceed is rejected at application (§9.1
+# test 6), so it schedules nothing and cannot hang the run.
+tr = S.run_trace(world([eff("E", "Infinite", mods=MODS, period=1e-11)]), 1.0)
+check("a period too small to advance the schedule is rejected, not a hang",
+      kinds(tr, "E") == [("rejected", 0.0)], f"got {kinds(tr, 'E')}")
+tr = S.run_trace(world([eff("E", "Infinite", at=1e12, mods=MODS, period=1e-5)]), 2e12)
+check("...including at a time so large that adding the period is a no-op",
+      kinds(tr, "E") == [("rejected", 1e12)], f"got {kinds(tr, 'E')}")
 real_max_events, real_max_rows = S.MAX_EVENTS, S.MAX_ROWS
 S.MAX_EVENTS = 50
 try:
@@ -2137,6 +2139,21 @@ bad_effect("an expiration_effects name no entry has is an error",
 bad_effect("remove_at on an entry with apply_at null is an error",
            eff("E", "HasDuration", at=None, duration=1.0, remove_at=1.0),
            "remove_at needs an apply_at")
+
+# §9.1 test 6, §9.3 rule 7: a period the time resolution at the instant does not exceed
+# is not accepted, so no capture can write a record its own load refuses (§14.3.3).
+flicker = eff("Flicker", "HasDuration", at=1.0, duration=1.0, period=1e-17,
+              mods=[("Health", "Add", -1.0)])
+pulse = eff("Pulse", "HasDuration", at=1.0, duration=1e-8, period=1e-9,
+            mods=[("Health", "Add", -1.0)])
+tr = S.run_trace(world([flicker, pulse], {"Health": 100.0}), 2.0)
+check("a period the time resolution does not exceed is rejected at application",
+      kinds(tr, "Flicker") == [("rejected", 1.0)], f"got {kinds(tr, 'Flicker')}")
+check("...and a period above it is applied and executes",
+      tr.value_at("Health", 2.0) == 90.0, f"got {tr.value_at('Health', 2.0)}")
+check("the time resolution is 1e-12 relative, 5e-11 absolute near zero",
+      S.time_resolution(0.0) == S.TIME_EPS and S.time_resolution(1e12) == 1.0
+      and S.time_resolution(float("inf")) == float("inf"))
 
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

@@ -1,0 +1,105 @@
+{
+  "id": "S79-a-record-a-billion-periods-old-loads-and-executes-once-a-period",
+  "series": "S",
+  "title": "A running periodic record with executionCount 10^9 is inside the restoring clock's window: it loads, and executes once a period from its next due time",
+  "spec": [
+    "9.3",
+    "14.3.3",
+    "14.4.1"
+  ],
+  "comment": "Burn (Infinite, period 1, Health -1 at each execution) applied at 0 is replaced by the written document loaded at 0.5: Health 90 and a Burn record with periodElapsed 0.5 and executionCount 10^9. Its activation time is 0.5 - 0.5 - 10^9 = -10^9 (14.3.3 rule 3), where the time resolution is far below the period, so the record is inside the window and the load is accepted. Its next execution is due at 0.5 + 1 - 0.5 = 1: no execution is due at or before the load, and none of the billion counted ones runs again. Health 90 after the load, 89 at 1 and 88 at 2.",
+  "world": {
+    "attributes": [
+      {
+        "name": "Health",
+        "baseValue": 100
+      }
+    ],
+    "effects": [
+      {
+        "name": "Burn",
+        "durationPolicy": "Infinite",
+        "period": {
+          "period": 1
+        },
+        "modifiers": [
+          {
+            "attribute": "Health",
+            "operation": "Add",
+            "magnitude": -1
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "at": 0,
+      "apply": "Burn",
+      "id": "a"
+    },
+    {
+      "at": 0.5,
+      "id": "written",
+      "load": {
+        "version": 1,
+        "ownerActorId": "controller",
+        "attributeSets": [
+          {
+            "name": "attributes",
+            "attributes": [
+              {
+                "name": "Health",
+                "baseValue": 90
+              }
+            ]
+          }
+        ],
+        "activeEffects": [
+          {
+            "handle": "1",
+            "effectClass": "Burn",
+            "durationPolicy": "Infinite",
+            "level": 1,
+            "instigatorGC": "controller",
+            "periodicState": {
+              "periodElapsed": 0.5,
+              "executionCount": 1000000000
+            }
+          }
+        ],
+        "lastEffectHandle": "1",
+        "grantedAbilities": []
+      }
+    }
+  ],
+  "duration": 2.5,
+  "expect": [
+    {
+      "check": "load",
+      "id": "written",
+      "outcome": "loaded"
+    },
+    {
+      "check": "state",
+      "after": "written",
+      "base": {
+        "Health": 90
+      }
+    },
+    {
+      "check": "state",
+      "at": 1,
+      "base": {
+        "Health": 89
+      }
+    },
+    {
+      "check": "state",
+      "at": 2,
+      "base": {
+        "Health": 88
+      }
+    }
+  ]
+}

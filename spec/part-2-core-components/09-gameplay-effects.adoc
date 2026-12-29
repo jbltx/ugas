@@ -112,7 +112,9 @@ application:
   than zero;
 . a live magnitude of the effect would close a dependency cycle (§9.4.2);
 . the effect is already at its `maxInstances` on that target and its `overflowPolicy` is `Reject`
-  (§9.6).
+  (§9.6);
+. the effect has a `period` that the runtime's time resolution at the moment of application is not
+  less than (§9.3 rule 7).
 
 An area application (§17.3) is not one application but one per target, and each of them is tested
 as above against its own target. The GC an area application is made to is not tested unless it is
@@ -358,7 +360,10 @@ magnitude, §9.4.2) still counts for that execution, as it does when both are on
     stem:[3 \times 0.1] is greater than stem:[0.3] in binary floating point;
   * the time resolution MUST be less than the shortest `period` the runtime accepts, so that two
     executions of one instance are never the same instant, and SHOULD NOT exceed stem:[10^{-6}] of
-    the shortest `period` or `duration` among the effects whose due times are compared;
+    the shortest `period` or `duration` among the effects whose due times are compared. A runtime
+    accepts a `period` at an instant only when its time resolution there is less than it: an
+    application of a periodic effect fails otherwise (§9.1 test 6). An instance that runs on until
+    the clock outgrows its `period` this way is not portable, and a capture of it is refused (§14.2);
   * the time resolution MUST NOT depend on how long an effect has been active or on how many times
     it has executed. It MAY scale with the magnitude of the clock, as the precision of the clock does.
 
