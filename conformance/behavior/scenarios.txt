@@ -74,9 +74,12 @@ N8-default-limits.json
 N8-invalid-group-shape.json
 N8-invalid-parent.json
 N8-pending-budget.json
+N9-checkpoint-beyond-client-frame.json
 N9-decreasing-watermark.json
 N9-future-watermark.json
+N9-included-unallocated-base.json
 N9-local-failure-receipt.json
+N9-retired-outcome-ignored.json
 N9-stale-update-is-not-validated.json
 N9-terminal-outcome-changed.json
 N9-watermark-allocation-boundary.json

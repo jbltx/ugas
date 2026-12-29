@@ -324,7 +324,7 @@ namespace Jbltx.Ugas.Prediction
                 var resolved = new Dictionary<long, bool[]>();
                 foreach (var group in update.Outcomes)
                 {
-                    if (group.Base <= Watermark) continue; // repeated outcome for a retired request
+                    if (group.Base <= Watermark) continue; // retired: ignored whatever its result (§13.8.6)
                     if (resolved.ContainsKey(group.Base) || !_requests.TryGetValue(group.Base, out var pending))
                         throw new PredictionException(PredictionError.UnknownOrDuplicateOutcome);
                     var nodes = pending.Request.Nodes;
@@ -345,6 +345,13 @@ namespace Jbltx.Ugas.Prediction
                 foreach (var b in _requests.Keys)
                     if (b <= update.ResolvedThrough && !resolved.ContainsKey(b) && !_terminal.ContainsKey(b))
                         throw new PredictionException(PredictionError.WatermarkCrossedPending);
+                // §13.8.6: an included Base the client never allocated names no request; one at or below the
+                // watermark is retired and ignored, as a repeated outcome for it is.
+                foreach (var b in update.Included ?? Array.Empty<long>())
+                    if (b < 1 || (b > Watermark && !_requests.ContainsKey(b)))
+                        throw new PredictionException(PredictionError.UnknownRequest);
+                // §13.8.6: the state cannot represent a step the client has not taken.
+                if (update.CheckpointFrame > Frame) throw new PredictionException(PredictionError.CheckpointBeyondClientFrame);
                 return resolved;
             }
             catch (PredictionException)

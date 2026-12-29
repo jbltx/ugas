@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "id": "N9-included-unallocated-base",
+  "description": "An included Base the client never allocated names no request: the update is invalid and forces resynchronization. An included Base at or below the watermark is retired and ignored.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [],
+        "included": [
+          2
+        ]
+      },
+      "error": "unknown request",
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "ready": false,
+        "revision": 0,
+        "pending": [
+          1
+        ],
+        "journal": [],
+        "watermark": 0
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "outcomes": [
+          {
+            "base": 1,
+            "accepted": [
+              true
+            ]
+          }
+        ],
+        "resolved_through": 1
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "ready": true,
+        "revision": 1,
+        "pending": [],
+        "journal": [],
+        "watermark": 1
+      }
+    },
+    {
+      "op": "submit",
+      "args": {
+        "base": 2,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 20
+          }
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 2,
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "outcomes": [],
+        "resolved_through": 1,
+        "included": [
+          1
+        ]
+      },
+      "expect": {
+        "state": {
+          "mana": 70,
+          "cooldowns": [
+            "1:0",
+            "2:0"
+          ],
+          "tags": [
+            "1:0",
+            "2:0"
+          ],
+          "effects": []
+        },
+        "ready": true,
+        "revision": 2,
+        "pending": [
+          2
+        ],
+        "journal": [
+          2
+        ],
+        "watermark": 1,
+        "trace": [
+          "predict:1",
+          "send:1",
+          "resync",
+          "update:1",
+          "predict:2",
+          "send:2",
+          "replay:2",
+          "update:2"
+        ]
+      }
+    }
+  ]
+}

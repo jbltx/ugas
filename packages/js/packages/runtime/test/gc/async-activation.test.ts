@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { errorCode } from '../../src/errors.ts';
 import { ControllerGroup, GameplayController } from '../../src/gc/controller.ts';
 import { normalizeEffect } from '../../src/gc/effects.ts';
+import { DeterministicRng } from '../../src/gc/rng.ts';
 
 const wait = [{ type: 'WaitGameplayEvent', params: { eventTag: 'Event.Go' } }];
 const effects = [
@@ -158,6 +159,37 @@ describe('asynchronous activation (§8.8 Path A)', () => {
     expect(once.slice(3)).toEqual(['rejected:B', 'rejected:C', 'rejected:A']);
     expect(run(Array.from({ length: 60 }, () => 0.01))).toEqual(once);
     expect(run([0.2, 0.3, 0.1])).toEqual(once);
+  });
+
+  test('equal deadlines on several GCs: one order across them, the order the attempts became pending, not GC order', () => {
+    const group = new ControllerGroup();
+    const first = make({ group }), second = make({ group });
+    const delivered: string[] = [];
+    for (const gc of [first.gc, second.gc]) {
+      const expire = gc.expireTimeout.bind(gc);
+      gc.expireTimeout = (id: string) => { delivered.push(id); expire(id); };
+    }
+    second.gc.startAsyncActivation({ attemptId: 'S1', ability: 'Spell', timeoutMs: 300 });
+    first.gc.startAsyncActivation({ attemptId: 'F1', ability: 'Spell', timeoutMs: 300 });
+    second.gc.startAsyncActivation({ attemptId: 'S2', ability: 'Other', timeoutMs: 300 });
+    first.gc.startAsyncActivation({ attemptId: 'F2', ability: 'Other', timeoutMs: 200 });
+    group.advance(0.3);
+    expect(delivered).toEqual(['F2', 'S1', 'F1', 'S2']);
+  });
+
+  test('a pending attempt draws nothing; it takes its seed from the controller stream at Commit, in commit order', () => {
+    const { gc } = make();
+    const copy = DeterministicRng.fromState(gc.controllerStreamState());
+    const [one, two] = [copy.derive().save(), copy.derive().save()];
+    gc.startAsyncActivation({ attemptId: 'A', ability: 'Spell' });
+    gc.startAsyncActivation({ attemptId: 'B', ability: 'Other' });
+    expect(gc.controllerStreamState().draws).toBe(0);
+    const streams = () => gc.captureState().abilities.active.map((a) => a.stream);
+    gc.resolveAsyncValidation('B', true);
+    expect(streams()).toEqual([one]);
+    gc.resolveAsyncValidation('A', true);
+    expect(streams()).toContainEqual(two);
+    expect(gc.controllerStreamState().draws).toBe(4);
   });
 
   test('deadlines are on the monotonic clock, in milliseconds: advance(dt) moves it by dt × 1000', () => {

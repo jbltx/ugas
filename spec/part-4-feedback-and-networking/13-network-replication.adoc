@@ -217,7 +217,8 @@ predictions overlap.
 function OnAuthoritativeUpdate(update: PredictionUpdate): void {
   // Foreign epoch/owner, or a revision that is not newer: ignore (idempotent, §13.8.6).
   if (!MatchesEpochAndOwner(update) || !IsNewerRevision(update)) return;
-  // Malformed, partial or dependency-violating outcome set, or an invalid watermark:
+  // Malformed, partial or dependency-violating outcome set, a changed terminal outcome, or an
+  // invalid watermark, CheckpointFrame or IncludedBases:
   // resynchronize; never reconcile partially (§13.8.4, §13.8.6).
   if (!ValidateOutcomesAndWatermark(update)) {
     DiscardSpeculationAndPresentation();       // back to the last confirmed baseline
@@ -240,7 +241,8 @@ function OnAuthoritativeUpdate(update: PredictionUpdate): void {
 
 An update is handled in one of three ways. One from a foreign epoch or owner, or whose revision
 is not newer, is ignored. One whose outcome set is malformed, partial, or accepts a child of a
-rejected parent, or whose watermark is invalid, MUST trigger resynchronization (§13.8.4, §13.8.6):
+rejected parent, or changes a terminal outcome, or whose watermark, `CheckpointFrame` or
+`IncludedBases` is invalid, MUST trigger resynchronization (§13.8.4, §13.8.6):
 the client discards speculation, keeps its last confirmed baseline, and installs nothing from
 that update. Only a valid update is installed and replayed over.
 
@@ -579,6 +581,17 @@ Other eligible branches may still replay.
 An activation unwound for a non-predictable dependency found late (§13.4) is ineligible from then
 on, at every replay.
 
+A replay makes the instances of a replayed activation again, and they become active when the
+replay makes them. §9.3 rule 4 ranks them there: after every instance the client then holds, on
+any GC, the instances installed from State included, and among themselves in the order the replay
+makes them. A replayed instance does not take back the place its first prediction gave it. That
+place was the time at which this client predicted, which neither the authority nor any other
+client ranks by, and the journal does not record it. A replayed Base is one that State does not
+represent (§13.8.6), so the authority has not yet made its instances. When it does, they rank
+after every instance active on the authority at that time, those of other GCs included. Ranking
+them last is the order the authority will reach, and the instances on the owning GC stay in the
+authority's order, followed by the replay's in journal order.
+
 A replay emits no cue notification of its own (§12.4). Every `Execute` caused by a replayed frame is
 dropped, including one the first prediction did not emit. Looping cues follow the net result: once
 the rollback and replay are complete, for each GC and cue tag the client compares the cue count of
@@ -624,7 +637,10 @@ An adapter MUST map the checkpoint to the client's input journal without compari
 `Frame <= CheckpointFrame` and replays the later ones. Whether an activation is represented is
 never read from `CheckpointFrame`. It is said by `Outcomes` and `IncludedBases` alone: an
 activation made in a frame after the checkpoint can be incorporated, and one made before it can
-still have to be replayed.
+still have to be replayed. `CheckpointFrame` is at most the client's current frame count, the
+`Frame` its latest step was given (§13.8.5): State cannot represent a step the client has not
+taken. A greater `CheckpointFrame` names no step of the client: the update is invalid and
+triggers resynchronization (§13.5), and the client installs nothing from it.
 
 A Base with a terminal outcome in the update is incorporated in that update's State: its Accepted
 nodes are in State and its Rejected nodes contributed nothing. `IncludedBases` lists every other
@@ -632,6 +648,12 @@ Base that State represents, including commits beyond a still-pending input and a
 has committed while one of its nodes still awaits validation. The client replays no node of an
 incorporated Base, so replay never charges it again. A Base on which the server has executed
 nothing is not listed, and the client keeps replaying it unless it was unwound (§13.4).
+
+Every Base in `IncludedBases` is one the client allocated in the epoch (§13.8.1). A Base it never
+allocated (zero, or above the highest Base allocated) names no request: the update is invalid
+and triggers resynchronization (§13.5). A listed Base at or
+below the client's resolved watermark is retired and is ignored, as a repeated outcome for it is
+(below).
 
 The State of an update sent to the owning client lists every attempt that is active or pending on
 the GC; an attempt that was client-requested is listed with its `(Base, Sub)` identity (§13.4).
@@ -665,7 +687,11 @@ same holds, stream or no stream, for an instance State gives the client whose ef
 `Predictable = false` calculation: the client runs none of that instance's calculations.
 
 Outcomes/identities omitted because they precede the
-acknowledged resolved watermark need not be repeated. A fresh checkpoint plus watermark
+acknowledged resolved watermark need not be repeated. An outcome repeated for a Base at or below
+the client's watermark is ignored, whatever result it carries: that identity is retired
+(§13.8.5), the client no longer holds its outcome, and it compares nothing with it. Above the
+watermark, an outcome that differs from the terminal outcome the client holds for that Base is a
+changed terminal outcome, and the update is invalid (§8.8.2). A fresh checkpoint plus watermark
 must suffice to recover after packet loss; a delta requires its declared base revision.
 
 Only accept a matching epoch/owner and a newer revision with valid, dependency-closed

@@ -49,6 +49,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `PredictionClient.ApplyUpdate` refuses an update whose `Included` names a Base the client never allocated
+  (`UnknownRequest`) or whose `CheckpointFrame` is above the client's `Frame` (the new `CheckpointBeyondClientFrame`),
+  and resynchronizes (§13.8.6). An outcome or an included Base at or below the watermark is ignored, whatever its
+  result. Validation timeouts are still delivered per controller; §8.8.1 now orders equal deadlines across GCs.
+  ([jbltx/kepler#575](https://github.com/jbltx/kepler/pull/575))
 - A restore refuses a running periodic record outside the restoring clock's window (§14.3.3): the time resolution at
   its activation time or at the clock is not below its period. It is reported as `clock-mismatch` (§14.4.1). The
   offline advance checks it on the clock its gap starts at, and each periodic record on the clock its run ends at.

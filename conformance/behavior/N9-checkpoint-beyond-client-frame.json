@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "id": "N9-checkpoint-beyond-client-frame",
+  "description": "A CheckpointFrame may reach the client's frame counter but not pass it: a later frame names a step the client never took, so the update is invalid and forces resynchronization.",
+  "model": "prediction",
+  "steps": [
+    {
+      "op": "submit",
+      "args": {
+        "base": 1,
+        "nodes": [
+          {
+            "sub": 0,
+            "parent": null,
+            "cost": 10
+          }
+        ]
+      }
+    },
+    {
+      "op": "advance",
+      "args": {
+        "milliseconds": 10
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 1,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [],
+        "checkpoint_frame": 1
+      },
+      "expect": {
+        "state": {
+          "mana": 90,
+          "cooldowns": [
+            "1:0"
+          ],
+          "tags": [
+            "1:0"
+          ],
+          "effects": []
+        },
+        "ready": true,
+        "revision": 1,
+        "pending": [
+          1
+        ],
+        "journal": [
+          1
+        ],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "replay:1",
+          "update:1"
+        ]
+      }
+    },
+    {
+      "op": "update",
+      "args": {
+        "revision": 2,
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "outcomes": [],
+        "checkpoint_frame": 2
+      },
+      "error": "checkpoint frame beyond client frame",
+      "expect": {
+        "state": {
+          "mana": 100,
+          "cooldowns": [],
+          "tags": [],
+          "effects": []
+        },
+        "ready": false,
+        "revision": 1,
+        "pending": [
+          1
+        ],
+        "journal": [],
+        "trace": [
+          "predict:1",
+          "send:1",
+          "replay:1",
+          "update:1",
+          "resync"
+        ]
+      }
+    }
+  ]
+}
