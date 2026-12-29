@@ -204,6 +204,7 @@ namespace Jbltx.Ugas.Tests.Editor.Conformance.Behavior
                 case PredictionError.AcceptedDescendantOfRejectedParent: return "accepted descendant of rejected parent";
                 case PredictionError.TerminalOutcomeChanged: return "terminal outcome changed";
                 case PredictionError.WatermarkCrossedPending: return "watermark crossed pending input";
+                case PredictionError.CheckpointBeyondClientFrame: return "checkpoint frame beyond client frame";
                 case PredictionError.EpochUnchanged: return "epoch must change";
                 case PredictionError.EpochRetired: return "epoch already retired";
                 default: return e.ToString();

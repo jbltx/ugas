@@ -575,6 +575,15 @@ start cooldown, grant `activationOwnedTags`, or execute authoritative gameplay T
 ability. Presentation-only wind-up is permitted. Multiple-instance abilities require distinct
 attempt records; one shared `spec.State` cannot represent several concurrent validations.
 
+A pending attempt holds no activation stream and has drawn nothing (§13.8.6). It takes its stream
+at Commit, after the wait, as every attempt does (§9.5 rule 3). An attempt with a `PredictionKey`
+takes the stream of its (`Seed`, `Sub`) (§13.8.1). So an authority that commits a predicted
+attempt (Path B, §8.8.4) starts from the stream the predicting client drew from, however long the
+validation took. An attempt without one takes a derived seed from its GC's controller stream at
+the start of its Commit. Two such attempts therefore draw their seeds in the order they commit,
+not in the order they entered `PendingConfirmation`. An attempt that never commits draws nothing,
+and a Commit that fails gives its seed back (§9.5 rule 3).
+
 A request names the grant it activates, by its handle (§4.5): a GC that holds two grants of one
 ability has two targets, and nothing in this section chooses between them.
 A request always carries a grant handle, never only a name. A client that activates by name
@@ -609,7 +618,9 @@ test, a replay — takes the monotonic clock from its host.
 Timeouts are delivered in a fixed order (normative):
 
 . Several timeouts that are due are delivered in deadline order, and for equal deadlines in the
-  order their attempts entered `PendingConfirmation`.
+  order their attempts entered `PendingConfirmation`. This is one order across all the GCs whose
+  timeouts the runtime delivers, not GC by GC: as in §9.3 rule 4, the order in which the GCs were
+  created and their identities play no part.
 . A timeout is not an event of the tick-time clock, so §9.3 rule 4 and §10.7 rule 8 do not place
   it. Where one call advances both clocks — a host that drives the monotonic clock from its update,
   a replay — the runtime first processes every tick-time event that call makes due, then delivers

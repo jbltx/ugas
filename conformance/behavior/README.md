@@ -225,7 +225,7 @@ does not need to run its runtime in milliseconds.
 A fixture `base` is the request's Base (§13.8.1) and the unit of `resolved_through`, `outcomes`
 and `included`. A node is the attempt `(Base, Sub)`. The journal has one coordinate, the frame:
 the model's frame counter starts at 0 and every step of an `advance` adds 1, simulated or not.
-It is not reset by `reconnect`. `checkpoint_frame` is a value of that counter.
+It is not reset by `reconnect`. `checkpoint_frame` is a value of that counter, at most its current value.
 
 `state` is the owning GC's gameplay state: `mana`, `cooldowns`, `tags`, `effects`, and, when
 `period_ms` is set, `period` with the periodic effect's `elapsed` milliseconds and tick
@@ -323,8 +323,10 @@ Within one `update`, the replay entries appear in journal order, followed by `up
   revive dropped branches.
 - `update` supplies authoritative state; the model never simulates the server. An invalid
   update (decreasing or impossible watermark, watermark over a pending input, unknown,
-  duplicate, partial or dependency-violating outcomes, or a changed terminal outcome) fails
-  with its error, applies nothing, and forces resynchronization.
+  duplicate, partial or dependency-violating outcomes, a changed terminal outcome, an
+  `included` Base never allocated, or a `checkpoint_frame` above the frame counter) fails
+  with its error, applies nothing, and forces resynchronization. An outcome or an `included`
+  Base at or below the watermark is retired and ignored, whatever result it carries (§13.8.6).
 - Draws (§9.5): a node's stream is started again from (`seed`, Sub) each time the node is
   applied, so a replay draws the same words again; it does not continue the stream. The model
   only makes draws at application, so its restart is the "run again from its start" case of
@@ -348,8 +350,8 @@ Errors: `request identity reused with different payload`, `invalid or exhausted 
 `decreasing resolution watermark`, `resolution watermark exceeds allocated inputs`,
 `unknown or duplicate outcome group`, `partial group outcome`,
 `accepted descendant of rejected parent`, `terminal outcome changed`,
-`watermark crossed pending input`, `unknown request`, `epoch must change`,
-`epoch already retired`.
+`watermark crossed pending input`, `unknown request`, `checkpoint frame beyond client frame`,
+`epoch must change`, `epoch already retired`.
 
 ## Scope
 

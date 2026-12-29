@@ -44,13 +44,14 @@ export type SaveRefusalReason = 'unsupported-version' | 'malformed' | 'unknown-r
  * The prediction client's refusals: a Base out of sequence (`invalid-base`), a Sub or parent out of
  * order (`invalid-sub`, `invalid-parent`), an update whose watermark goes back or past what was
  * allocated, an outcome group unknown, repeated, partial, accepting a child of a rejected parent or
- * changing a terminal outcome, a watermark crossing a pending request, a receipt for an unknown
- * request, and a reconnect to the same or a retired epoch.
+ * changing a terminal outcome, a watermark crossing a pending request, a receipt or an included
+ * Base for an unknown request, a checkpoint frame the client has not reached, and a reconnect to
+ * the same or a retired epoch.
  */
 export type PredictionErrorCode =
   | 'invalid-base' | 'invalid-sub' | 'invalid-parent' | 'watermark-decreasing' | 'watermark-beyond-allocation'
   | 'outcome-group-unknown-or-duplicate' | 'outcome-partial' | 'outcome-dependency' | 'outcome-changed'
-  | 'watermark-crossed-pending' | 'unknown-request' | 'epoch-unchanged' | 'epoch-retired';
+  | 'watermark-crossed-pending' | 'unknown-request' | 'checkpoint-beyond-frame' | 'epoch-unchanged' | 'epoch-retired';
 /** The codes that say data cannot be used: a limit of this runtime, or a rule of the specification. */
 export type DataErrorCode = 'not-implemented' | 'data-refused' | 'unknown-calculation';
 export const isDataErrorCode = (c: RuntimeErrorCode | undefined): c is DataErrorCode => c === 'not-implemented' || c === 'data-refused' || c === 'unknown-calculation';

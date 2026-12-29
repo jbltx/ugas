@@ -427,7 +427,7 @@ class Prediction:
             for group in outcomes:
                 base = group["base"]
                 if base <= self.watermark:
-                    continue  # repeated outcome for an already retired request
+                    continue  # retired: ignored whatever its result, nothing to compare it with (§13.8.6)
                 require(base not in resolved and base in self.requests, "unknown or duplicate outcome group")
                 nodes = self.requests[base]["nodes"]
                 accepted = group["accepted"]
@@ -439,6 +439,12 @@ class Prediction:
                 resolved[base] = accepted[:]
             require(all(base in resolved or base in self.terminal for base in self.requests if base <= resolved_through),
                     "watermark crossed pending input")
+            # §13.8.6: an included Base the client never allocated names no request; one at or
+            # below the watermark is retired and ignored, as a repeated outcome for it is.
+            for base in included or []:
+                require(1 <= base <= self.watermark or base in self.requests, "unknown request")
+            # §13.8.6: State cannot represent a step the client has not taken.
+            require(checkpoint_frame <= self.frame, "checkpoint frame beyond client frame")
         except ValueError:
             self._discard("resync")
             raise

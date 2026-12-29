@@ -57,6 +57,7 @@ const ERRORS: Partial<Record<RuntimeErrorCode, string>> = {
   'outcome-changed': 'terminal outcome changed',
   'watermark-crossed-pending': 'watermark crossed pending input',
   'unknown-request': 'unknown request',
+  'checkpoint-beyond-frame': 'checkpoint frame beyond client frame',
   'epoch-unchanged': 'epoch must change',
   'epoch-retired': 'epoch already retired',
 };

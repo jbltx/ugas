@@ -104,9 +104,9 @@ namespace Jbltx.Ugas.Prediction
         public IReadOnlyList<PredictionOutcome> Outcomes = Array.Empty<PredictionOutcome>();
         /// <summary>The contiguous terminal watermark: every Base at or below it is resolved.</summary>
         public long ResolvedThrough;
-        /// <summary>Bases whose execution <see cref="State"/> already represents.</summary>
+        /// <summary>Bases whose execution <see cref="State"/> already represents. A Base never allocated is an unknown request; one at or below the watermark is ignored (§13.8.6).</summary>
         public IReadOnlyCollection<long> Included = Array.Empty<long>();
-        /// <summary>The client frame <see cref="State"/> represents: recorded steps at or before it are not replayed.</summary>
+        /// <summary>The client frame <see cref="State"/> represents: recorded steps at or before it are not replayed. At most the client's frame (§13.8.6).</summary>
         public long CheckpointFrame;
         /// <summary>False when the replay suffix is unavailable.</summary>
         public bool CompleteHistory = true;
@@ -178,6 +178,8 @@ namespace Jbltx.Ugas.Prediction
         AcceptedDescendantOfRejectedParent,
         TerminalOutcomeChanged,
         WatermarkCrossedPending,
+        /// <summary>The update's <c>CheckpointFrame</c> is above the client's frame (§13.8.6).</summary>
+        CheckpointBeyondClientFrame,
         EpochUnchanged,
         EpochRetired,
     }

@@ -106,13 +106,13 @@ export interface PredictionUpdate {
   epoch: number;
   owner: string;
   revision: number;
-  /** `Frame` of the last client step the checkpoint represents; 0 when it represents none. */
+  /** `Frame` of the last client step the checkpoint represents; 0 when it represents none. Above the client's `frame`, the update is `checkpoint-beyond-frame`. */
   checkpointFrame: number;
   /** The highest Base B such that every Base <= B of the epoch is terminal; 0 for none. */
   resolvedThrough: number;
   /** Per request, whether each listed node was accepted, in the request's order (`request(base)`). */
   outcomes: { base: number; accepted: boolean[] }[];
-  /** Bases the checkpoint represents that have no outcome in this update (`IncludedBases`). A Base with an outcome is incorporated without being listed. */
+  /** Bases the checkpoint represents that have no outcome in this update (`IncludedBases`). A Base with an outcome is incorporated without being listed. A Base the client never allocated is `unknown-request`; one at or below the watermark is ignored. */
   includedBases: number[];
   /** False when the authority cannot vouch for the client's whole history: a resync. */
   completeHistory: boolean;
@@ -906,7 +906,7 @@ export class PredictionClient {
       if (u.resolvedThrough < this.watermark) return 'watermark-decreasing';
       if (u.resolvedThrough >= this.nextBase) return 'watermark-beyond-allocation';
       for (const group of u.outcomes) {
-        if (group.base <= this.watermark) continue;
+        if (group.base <= this.watermark) continue; // retired: ignored whatever its result (§13.8.6)
         const req = this.requests.get(group.base);
         if (resolved.has(group.base) || !req) return 'outcome-group-unknown-or-duplicate';
         if (group.accepted.length !== req.nodes.length) return 'outcome-partial';
@@ -920,6 +920,12 @@ export class PredictionClient {
       }
       for (const base of this.requests.keys())
         if (base <= u.resolvedThrough && !resolved.has(base) && !this.terminal.has(base)) return 'watermark-crossed-pending';
+      // §13.8.6: an included Base the client never allocated names no request; one at or below
+      // the watermark is retired and ignored, as a repeated outcome for it is.
+      for (const base of u.includedBases)
+        if (!(Number.isInteger(base) && base >= 1 && (base <= this.watermark || this.requests.has(base)))) return 'unknown-request';
+      // §13.8.6: State cannot represent a step the client has not taken.
+      if (u.checkpointFrame > this.frame) return 'checkpoint-beyond-frame';
       return undefined;
     })();
     if (invalid) {

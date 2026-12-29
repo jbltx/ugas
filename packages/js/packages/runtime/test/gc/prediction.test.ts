@@ -5,6 +5,7 @@ import { ControllerGroup, GameplayController } from '../../src/gc/controller.ts'
 import { PredictionClient, type PredictionOptions, type PredictionUpdate } from '../../src/gc/prediction.ts';
 import type { ControllerCheckpoint } from '../../src/gc/checkpoint.ts';
 import { normalizeAbility } from '../../src/gc/abilities.ts';
+import { normalizeEffect } from '../../src/gc/effects.ts';
 
 const effects: Record<string, unknown> = {
   Cost10: { name: 'Cost10', durationPolicy: 'Instant', modifiers: [{ attribute: 'Mana', operation: 'Add', magnitude: -10 }] },
@@ -931,3 +932,53 @@ describe('PredictionClient: a non-predictable calculation found late (§9.5 rule
   });
 });
 
+
+describe('PredictionClient: the updates §13.8.6 refuses or ignores', () => {
+  test('a replayed instance ranks after every instance the client then holds, not at its first place (§13.8.5)', () => {
+    const { gc, enemy, client, fire, update } = setup();
+    const before = gc.captureState();
+    const order = (c: GameplayController, name: string) =>
+      c.captureState().effects.find((e) => (typeof e.effect === 'string' ? e.effect : e.effect.name) === name)!.order;
+    fire(1, 'AuraUp');
+    enemy.applyEffect(normalizeEffect({ name: 'Mark', durationPolicy: 'Infinite' }));
+    expect(order(gc, 'Aura')).toBeLessThan(order(enemy, 'Mark'));
+    expect(client.receive(update({ revision: 1, state: before })).status).toBe('applied');
+    expect(client.journalBases()).toEqual([1]);
+    expect(order(gc, 'Aura')).toBeGreaterThan(order(enemy, 'Mark'));
+  });
+
+  test('a checkpoint frame the client has not reached is a resync; its own frame is accepted', () => {
+    const { gc, client, fire, update, mana } = setup();
+    const before = gc.captureState();
+    fire(1);
+    client.step(16, 16);
+    expect(client.frame).toBe(1);
+    expect(client.receive(update({ revision: 1, state: before, checkpointFrame: 1 }))).toEqual({ status: 'applied' });
+    expect(mana()).toBe(90);
+    expect(client.receive(update({ revision: 2, state: before, checkpointFrame: 2 }))).toEqual({ status: 'resync', reason: 'checkpoint-beyond-frame' });
+    expect([client.revision, client.ready, client.pending()]).toEqual([1, false, [1]]);
+  });
+
+  test('an included Base never allocated is an unknown request; one at or below the watermark is ignored', () => {
+    const { gc, client, fire, update } = setup();
+    const before = gc.captureState();
+    fire(1);
+    for (const bad of [2, 0])
+      expect(client.receive(update({ revision: 1, state: before, includedBases: [bad] }))).toEqual({ status: 'resync', reason: 'unknown-request' });
+    expect(client.revision).toBe(0);
+    expect(client.receive(update({ revision: 1, state: before, outcomes: [{ base: 1, accepted: [false] }], resolvedThrough: 1 })).status).toBe('applied');
+    fire(2);
+    expect(client.receive(update({ revision: 2, state: before, resolvedThrough: 1, includedBases: [1] })).status).toBe('applied');
+    expect(client.journalBases()).toEqual([2]);
+  });
+
+  test('an outcome repeated below the watermark is ignored whatever its result; above it, a change is a resync', () => {
+    const { gc, client, fire, update } = setup();
+    const before = gc.captureState();
+    fire(1);
+    fire(2);
+    expect(client.receive(update({ revision: 1, state: before, outcomes: [{ base: 1, accepted: [true] }], resolvedThrough: 1 })).status).toBe('applied');
+    expect(client.receive(update({ revision: 2, state: before, outcomes: [{ base: 1, accepted: [false] }, { base: 2, accepted: [false] }], resolvedThrough: 1 })).status).toBe('applied');
+    expect(client.receive(update({ revision: 3, state: before, outcomes: [{ base: 2, accepted: [true] }], resolvedThrough: 1 }))).toEqual({ status: 'resync', reason: 'outcome-changed' });
+  });
+});
